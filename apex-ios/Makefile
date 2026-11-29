@@ -97,11 +97,12 @@ fast: check-fast-scheme
 
 SWIFT_DIRS := App Packages/ApexKit/Sources Packages/ApexKit/Tests SnapshotTests UITests
 
-# swift-format owns formatting; SwiftLint owns everything else. Both are strict. check-gateways.sh holds each outside
-# dependency to the one place scripts/gateways.txt names for it.
+# swift-format owns formatting; SwiftLint owns everything else. Both are strict. check-gateways.py holds every
+# imported module to what scripts/gateways.txt says of it: an outside dependency to its one place, and nothing
+# imported that the table does not list.
 lint:
 	swiftlint lint --strict --quiet
-	scripts/check-gateways.sh
+	python3 -I scripts/check-gateways.py
 	swift format lint --strict --recursive $(SWIFT_DIRS)
 
 format:

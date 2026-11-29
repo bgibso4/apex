@@ -1,17 +1,19 @@
 #!/usr/bin/env bats
 
-# Tests for scripts/check-gateways.sh: an outside dependency is imported only where scripts/gateways.txt says.
+# Tests for scripts/check-gateways.py: every module imported under apex-ios/ is classified in scripts/gateways.txt,
+# and an outside dependency is imported only where the table says.
 # Each test builds a small tree of its own. Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing
 # `[[ ]]` that is not a test's last command does not fail the test.
 APEX_IOS="$BATS_TEST_DIRNAME/../.."
-CHECK="$APEX_IOS/scripts/check-gateways.sh"
+CHECK="$APEX_IOS/scripts/check-gateways.py"
 
 setup() {
   TREE="$(mktemp -d)"
   mkdir -p "$TREE/App" "$TREE/Packages/ApexKit/Sources/Store" "$TREE/Packages/ApexKit/Sources/ScreenModels" \
     "$TREE/Packages/ApexKit/Tests/StoreTests" "$TREE/UITests"
   TABLE="$TREE/gateways.txt"
-  printf '# a comment\n\nGRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/\nCharts -\n' >"$TABLE"
+  printf '%s\n' '# a comment' '' 'Foundation free' 'Testing Packages/ApexKit/Tests/' \
+    'GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/' 'Charts -' >"$TABLE"
 }
 
 teardown() {
@@ -37,7 +39,7 @@ put() {
   put Packages/ApexKit/Sources/ScreenModels/ProgramsModel.swift "import Foundation" "import GRDB"
   run "$CHECK" "$TREE" "$TABLE"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"Packages/ApexKit/Sources/ScreenModels/ProgramsModel.swift:2: error: GRDB is imported outside its gateway"* ]] || false
+  [[ "$output" == *"Packages/ApexKit/Sources/ScreenModels/ProgramsModel.swift:2: error: GRDB is imported outside its place"* ]] || false
   [[ "$output" == *"Packages/ApexKit/Sources/Store/"* ]] || false
 }
 
@@ -93,11 +95,53 @@ put() {
   [ "$status" -eq 0 ]
 }
 
-@test "a name that only starts like the dependency, a comment and a word in a string are not imports" {
-  put Packages/ApexKit/Sources/ScreenModels/A.swift "import GRDBQuery" "// import GRDB" 'let text = "import GRDB"' \
-    "#if canImport(GRDB)" "#endif"
+@test "a comment, a word in a string and a canImport are not imports" {
+  put Packages/ApexKit/Sources/ScreenModels/A.swift "// import GRDB" "    // one; import GRDB" \
+    'let text = "import GRDB"' "#if canImport(GRDB)" "#endif"
   run "$CHECK" "$TREE" "$TABLE"
   [ "$status" -eq 0 ]
+}
+
+@test "a module the table does not list fails, and the message says how to list it" {
+  put Packages/ApexKit/Sources/ScreenModels/A.swift "import Foundation" "import Combine"
+  put Packages/ApexKit/Sources/Store/B.swift "import GRDBQuery"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ScreenModels/A.swift:2: error: Combine is not in scripts/gateways.txt"* ]] || false
+  [[ "$output" == *"Combine free"* ]] || false
+  [[ "$output" == *"Store/B.swift:1: error: GRDBQuery is not in scripts/gateways.txt"* ]] || false
+  [[ "$output" != *"A.swift:1:"* ]] || false
+}
+
+@test "a free module is imported anywhere" {
+  put App/ApexApp.swift "import Foundation"
+  put Packages/ApexKit/Sources/Store/Store.swift "import Foundation"
+  put UITests/AppJourneyTests.swift "@testable import Foundation"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 0 ]
+}
+
+@test "a test framework has its places like any other" {
+  put Packages/ApexKit/Tests/StoreTests/StoreTests.swift "import Testing"
+  put Packages/ApexKit/Sources/Store/Store.swift "import Testing"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Sources/Store/Store.swift:1: error: Testing is imported outside its place"* ]] || false
+  [[ "$output" != *"StoreTests.swift"* ]] || false
+}
+
+@test "a file that starts with a byte-order mark is read like any other" {
+  printf '\xef\xbb\xbfimport GRDB\n' >"$TREE/Packages/ApexKit/Sources/ScreenModels/A.swift"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ScreenModels/A.swift:1: error: GRDB"* ]] || false
+}
+
+@test "a module listed twice stops the check" {
+  printf 'GRDB free\nGRDB -\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"gateways.txt:2"* ]] || false
 }
 
 @test "a dependency with no place yet fails wherever it is imported" {
@@ -148,6 +192,7 @@ put() {
 @test "the app's own sources pass, and the table names GRDB's two places" {
   run "$CHECK"
   [ "$status" -eq 0 ]
+  [ -z "$output" ]
   run grep -E '^GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/$' "$APEX_IOS/scripts/gateways.txt"
   [ "$status" -eq 0 ]
 }
@@ -155,5 +200,5 @@ put() {
 @test "make lint runs the check" {
   run make -n -C "$APEX_IOS" lint
   [ "$status" -eq 0 ]
-  [[ "$output" == *"scripts/check-gateways.sh"* ]] || false
+  [[ "$output" == *"scripts/check-gateways.py"* ]] || false
 }

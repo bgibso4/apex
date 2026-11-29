@@ -1,18 +1,50 @@
-# Outside dependencies and their gateways (read by scripts/check-gateways.sh, which `make lint` runs).
+# Every module the app's Swift imports, and where it may be imported (read by scripts/check-gateways.py, which
+# `make lint` runs). Deny by default: an import of a module that is not listed here fails.
+#
 # A third-party package, or a framework that reaches a system outside the app, is imported in one place only, behind
-# a protocol or a component of our own that the rest of the app uses (AGENTS.md, "Hard rules"). Paths are relative to
-# apex-ios/ and match by prefix.
+# a protocol or a component of our own that the rest of the app uses (AGENTS.md, "Hard rules"). Paths are relative
+# to apex-ios/ and match by prefix.
 #
-#   <module> <path prefix> [<path prefix> ...]   the only places that may import the module
+#   <module> free                                any file may import it
+#   <module> <path prefix> [<path prefix> ...]   the only places that may import it
 #   <module> -                                   known to be coming: nothing may import it until its place is named
-#
-# A new dependency is one line here. Leave a dependency out and nothing holds it.
 
+# The Swift and Apple basics any module may use. Short on purpose: a framework that reaches outside the app is
+# never free.
+CoreGraphics free
+Foundation free
+Observation free
+OSLog free
+Synchronization free
+
+# The UI frameworks. Held to Screens and the app by .swiftlint.yml (no_ui_imports_in_mac_modules), not here.
+SwiftUI free
+UIKit free
+
+# Our own modules. Packages/ApexKit/Package.swift says which may depend on which.
+Core free
+ScreenModels free
+Screens free
+TestSupport free
+Training free
+# The database's gateway is itself held: the app wires it in, fixtures and tests use the real one, and a screen's
+# model reaches it only through a protocol Training defines.
+Store App/ Packages/ApexKit/Sources/TestSupport/ Packages/ApexKit/Tests/
+
+# The package's own manifest.
+PackageDescription Packages/ApexKit/Package.swift
+
+# The test frameworks, in tests only.
+Testing Packages/ApexKit/Tests/
+XCTest SnapshotTests/ UITests/
+
+# Gateways.
+CoreText Packages/ApexKit/Sources/Screens/DesignSystem/
 GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/
 SnapshotTesting SnapshotTests/
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
-# (docs/roadmap.md). The list is what is known today, not every framework that reaches outside the app.
+# (docs/roadmap.md).
 ActivityKit -
 AuthenticationServices -
 Charts -

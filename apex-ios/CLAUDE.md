@@ -6,7 +6,7 @@ Rules, commands and the definition of done are in AGENTS.md. This file holds wha
 
 ## Where we are
 
-The foundation is done (plans 1 to 5): the first screen, the simulator test loop, and CI running both `checks` and the simulator `gate`. Product segments follow `apex-ios/docs/roadmap.md`, which arrives with the first segment's pull request.
+The foundation is done (plans 1 to 5, and the Mac's gate of issue 107): the first screen, the simulator test loop on Ben's Mac with its result posted to the pull request, and CI running `checks`. Product segments follow `apex-ios/docs/roadmap.md`, which arrives with the first segment's pull request.
 
 ## Hooks (committed in the root `.claude/settings.json`, scripts in `apex-ios/scripts/hooks/`)
 

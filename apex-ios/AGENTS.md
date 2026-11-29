@@ -38,23 +38,22 @@ design/                        Ben's design export and what is made from it (des
 scripts/design-import.py       an export zip to design/export/
 scripts/generate-tokens.swift  design/tokens.json to Generated/Tokens.swift
 scripts/render-mocks.py        design/states.json to design/mocks/, through mock-frame.html in headless Chrome
-scripts/sim-tests.sh           every simulator test run: affected, retest, gate, record
+scripts/sim-tests.sh           every simulator test run: affected, retest, gate, steady, record
+scripts/mac-gate.sh            `make gate`: runs every simulator test, then posts the result on the pushed commit
 scripts/affected-tests.sh      which test classes a branch's changes can affect, from scripts/test-map.txt
 scripts/build-fingerprint.sh   whether the last simulator build still matches the sources (for retest)
-scripts/test-times.py          the time report, checked against scripts/gate-ceiling.txt
+scripts/test-times.py          the time report every simulator run ends with, and the two time limits
 scripts/compare-snapshot.swift a state's recorded picture beside its mock
 scripts/frames.sh              a contact sheet of frames from a simulator recording
 scripts/paired-iphone.sh       the iPhone `make device` installs on when `DEVICE` is not given
 scripts/tests/                 bats tests for the scripts above and for the Makefile's recipes, and their fixtures
-scripts/ci/                    what only CI runs: gate-plan.sh (does the gate run for this event), gate-run.sh (which
-                               run passed the gate on a commit's files), and their bats tests
 scripts/pre-commit             lint, only when apex-ios files are staged
 scripts/pre-commit-wrapper     the git hook `make setup` installs: runs pre-commit, passes on a branch without it
 scripts/test-lint-rules.sh     fixture tests for the custom lint rules (lint-fixtures/, lint-negatives/)
 scripts/hooks/                 Claude Code hooks (see CLAUDE.md) and their bats tests
 docs/                          iOS specs, plans and the roadmap. Created with the first product segment
 /.claude/settings.json         the hook wiring
-/.github/workflows/ios.yml     CI: the checks job and the gate
+/.github/workflows/ios.yml     CI: the checks job
 /.github/actions/xcode-setup/  CI: Xcode and tool setup
 ```
 
@@ -70,7 +69,8 @@ docs/                          iOS specs, plans and the roadmap. Created with th
 | `make fast` | Mac tests, no simulator. The loop agents live in |
 | `make retest ONLY="<Target/Class[/test]> …"` | runs the named simulator tests with no build. Refuses when the sources changed since the last build |
 | `make affected` | builds once, then runs the simulator test classes the branch's changes touch (`scripts/test-map.txt`; `BASE=<ref>`, default `origin/main`) |
-| `make gate` | builds once, then runs every simulator test: what CI's `gate` job runs. CI adds `ENFORCE=1` (over the ceiling fails) and `MAIN_RESULTS=<main's tests JSON>` (the report shows the change against `main`) |
+| `make gate` | builds once, runs every simulator test, then posts the result on GitHub as the commit status `mac-gate`: success for a green run, a failure otherwise. It posts only when the working tree is clean and HEAD is the head of its branch on the remote, so push first; otherwise it posts nothing and its last line says why (`scripts/mac-gate.sh`). On Ben's Mac only |
+| `make steady ONLY="<Target/Class[/test]>"` | builds once, then runs the named tests `RUNS` times in a row (default 10), stopping at the first run that is not green, with each run's test time. What a new journey passes before it merges |
 | `make boot` | boots this checkout's simulator and returns when it has finished booting. Every simulator test run calls it itself, after its build |
 | `make snapshots-record` | rewrites each picture's reference that fails or is missing (`ONLY=` narrows it). It exits non-zero, as the library reports recording as a failure: run `retest` after it |
 | `make compare STATE=<name>` | writes `build/compare/<name>.png`: the state's recorded picture on the left, its mock on the right |
@@ -80,14 +80,14 @@ docs/                          iOS specs, plans and the roadmap. Created with th
 | `make unused` | Periphery dead-code scan, over a build of its own in this checkout (`.build/unused/`) |
 | `make test-lint` | fixture tests for the SwiftLint custom rules |
 | `make test-hooks` | bats tests for the hook scripts and the pre-commit script |
-| `make test-scripts` | bats tests for the scripts in `scripts/` and `scripts/ci/`, and for the Makefile's recipes. The mock tests need Google Chrome |
-| `make ci-checks` | everything CI's `checks` job runs: generate, a check that the committed generated files match, the test-map check, lint, hook tests, script tests, lint-rule tests, the Mac tests, Periphery |
+| `make test-scripts` | bats tests for the scripts in `scripts/`, and for the Makefile's recipes. The mock renderer's tests need Google Chrome and run only on a branch that changed the renderer |
+| `make ci-checks` | everything CI's `checks` job runs: generate, a check that the committed generated files match, the test-map check, lint, hook tests, script tests, lint-rule tests, the Mac tests, Periphery. Periphery's build is CI's clean build: the app and its simulator tests, for the simulator, from a fresh copy |
 | `make design-import ZIP=<path>` | replaces `design/export/` from a new export, lists what changed against git, runs `mocks` |
 | `make mocks` | renders `design/mocks/<state>.png` for every state in `design/states.json` (`STATE=<name>` for one). Needs Google Chrome and the network; never runs in CI |
 | `make run` | build, install and launch on this checkout's simulator. `STATE=<name>` opens it in a designed state |
 | `make device` | build, install and launch on the iPhone paired with this Mac (`DEVICE=<name, UDID or serial>` picks one of several). `STATE=<name>` opens it in that state, as `make run` does |
 
-Every simulator test run ends with a time report and appends a line to `.build/test-runs.log`. CI runs them all in its `gate` job: on every pull request, and on a push to `main` unless a run already passed the gate on exactly the same files (`scripts/ci/gate-plan.sh`).
+Every simulator test run ends with a time report and appends a line to `.build/test-runs.log`. CI runs none of them and boots no simulator: they run on Ben's Mac, and `make gate` puts the result on the pull request ("Merging").
 
 A package's version changes in `project.yml`. Then build once without the Makefile's `XCB_FLAGS`, copy `Apex.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` over `Package.resolved` and commit it.
 
@@ -124,21 +124,27 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. Most screens add none. The one today takes about 7 s, of which the device lab's way in is 1.4 s.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. The one today takes about 7 s, of which the device lab's way in is 1.4 s.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
-Which simulator run, when (wall time measured on 2026-11-27 with 8 tests):
+Journeys are welcome (Ben, issue 101: "quite powerful tests"). The rules that keep them steady:
+
+- One journey for each real flow, and one launch walks the whole flow: a launch is about half of a journey's time.
+- A new journey passes ten times in a row on the Mac before it merges: `make steady ONLY=ApexUITests/<Class>`, with the ten times in the pull request.
+- A flaky journey is a bug, fixed that day. It is never re-run until it passes.
+
+Which run, when. Wall time on Ben's Mac, each run three times on 2026-11-29 with 8 tests, while another checkout was building (load 3 to 5):
 
 | When | Run | Took |
 |---|---|---|
-| Fixing one test | `make retest ONLY=…` | 4 s for a picture class, 12 s for the journey |
-| End of a task | `make affected` | 12 to 16 s |
-| Before a pull request | `make gate` | 16 s |
-| On a pull request | CI: `checks` and `gate`, side by side (`plan` decides in 6 s that the gate runs) | `checks` about 5 min, `gate` about 8 min 30 s |
-| On a push to `main` | CI: `checks`. `gate` too, unless a run already passed it on exactly the same files: the merge of a pull request that was up to date with `main` skips it | about 5 min |
+| Fixing one test | `make retest ONLY=…` | 4 to 6 s for a picture class, 12 to 14 s for the journey |
+| End of a task | `make affected` | 18 to 19 s when the changes touch everything, as they did when this was measured |
+| A new journey | `make steady ONLY=…` | 2 min 10 s for ten runs of today's journey |
+| Before a merge, after the push | `make gate` | 18 to 21 s. It posts `mac-gate` on the pushed commit |
+| On a pull request, and on a push to `main` | CI: `checks` | 3 min 30 s to 5 min 30 s |
 
-Of the `gate` job's 8 min 30 s the tests themselves are about 20 s. The rest: tools 25 s, the build about a minute, the simulator's first boot 80 to 120 s, then about 3 min in which `xcodebuild` waits on the freshly booted simulator, and 30 to 45 s launching the two test hosts.
+The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
 
 Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launches with `launchApp()` (`-UITest`) and waits for a condition with `appears(within:)`, `disappears(within:)` or `satisfies(_:within:)`, never for a fixed time.
 
@@ -153,7 +159,7 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 3. A new screen adds `SnapshotTests/<Screen>PictureTests.swift`, one test that calls `SnapshotHost.assertStates(ofScreen:)`, and its rows in `scripts/test-map.txt`. A new state on an existing screen needs no test change.
 4. `make snapshots-record`, then `make retest ONLY=ApexSnapshotTests/<Screen>PictureTests`, then `make compare STATE=<name>` and open the image.
 
-A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte, and CI's is always fresh. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off.
+A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off.
 
 ## Device lab
 
@@ -170,15 +176,12 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 
 ## Keeping it fast
 
-- The simulator tests have a ceiling on their total test time, in `scripts/gate-ceiling.txt`, with how it was recorded. It is CI's number: twice what CI's first gate run measured. The same tests take two to three times as long on CI's runner as on Ben's Mac, so a local share of the ceiling says little; the share that counts is in CI's report.
-- Every simulator run prints the report: the total, its share of the ceiling and the five slowest tests. Over 80% it warns. Over the ceiling it says so. CI's `gate` job fails then (`ENFORCE=1`); a local run never fails on time.
-- In CI the report is on the run's summary page, with the change against `main`: this run's total less the total of the run that passed the gate on `main`'s files. It says unknown when no run passed on exactly those files (a merge that changed nothing under `apex-ios/` starts no iOS run, so `main` moves without one) or when that run's results are gone.
-- A run is never green when no test ran, a test did not pass or was skipped, or one test took over 60 s.
-- Over 80% in CI: say so in the hand-off, with the five slowest tests, and what the next screen will add.
-- Over the ceiling: speed a test up, move the behaviour to a Mac test, or remove the test. Raising the ceiling needs Ben.
-- The journey's time in CI is mostly its launch: 8 to 36 s over 36 runs on 2026-11-29, against 3.8 s on Ben's Mac. Its waits are not it (`UITests/Support/Wait.swift` has the measurement).
+- Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.0 to 7.3 s in 8 of 10 runs in a row, and 9.2 s at most with other work on the Mac. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class. Today's journey takes 7 s and a picture 1 s.
+- Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
+- A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
+- Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
 - Keep the simulator booted: a test run boots it after its build and leaves it running, because a run that finds it shut down takes longer (about 10 s on Ben's Mac).
-- The build comes before the boot on purpose. On CI's runner everything is slow for minutes after a simulator's first boot: a build that started after it took 8 min where it takes about one. What is left is a wait of about 3 min before the first test, inside `xcodebuild`, which no test time counts.
 
 ## Definition of done
 
@@ -189,7 +192,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 4. for a task that touches a screen, `make affected` is green,
 5. for anything visual, the hand-off lists the image paths the agent actually opened. For a designed state that includes its `make compare` image.
 
-**A branch is done** when CI is green on its pull request and the second agent's review has passed.
+**A branch is done** when `checks` is green on its pull request, `mac-gate` is green on its head commit, and the second agent's review has passed.
 
 Anything not checked is stated plainly in the hand-off ("didn't verify X because Y").
 
@@ -197,15 +200,17 @@ Anything not checked is stated plainly in the hand-off ("didn't verify X because
 
 A pull request merges without Ben when all of these hold:
 
-1. Every CI check is green: `checks`, `plan` and `gate`. None skipped, none re-run until it passed by luck. A pull request with no checks reported, or whose `gate` job did not run, is not green.
+1. Both results are green on the pull request's head commit: `checks`, from CI, and `mac-gate`, from Ben's Mac. Neither is re-run until it passes by luck. A pull request that shows only one of them is not green.
 2. The second agent's review has passed.
 3. The hand-off lists the images the agent opened, and states plainly anything it didn't verify.
 
 It merges with a merge commit and the branch is deleted. While CI runs, the next segment may start on top of the open branch.
 
+`mac-gate` is the simulator tests' result. `make gate` posts it, on Ben's Mac, for the commit that was pushed: push, then run the gate. A later push needs the gate again, since the result belongs to one commit. A session that is not on Ben's Mac cannot post it: its pull request waits until a session on the Mac has checked out that commit and run the gate. Nothing in GitHub's settings requires either result; this rule is what holds a merge.
+
 What still waits for Ben:
 
-- Any change to lint config, hook config, test tolerances or the time ceiling. That pull request stays open until he says yes.
+- Any change to lint config, hook config, test tolerances or the time limits. That pull request stays open until he says yes.
 - Anything that touches production: the Worker, its database, secrets.
 - Force-pushes and anything that rewrites `main`. Never done.
 
@@ -215,7 +220,8 @@ Build what the design rules imply, open a GitHub issue labelled `needs-ben` with
 
 ## Hard rules
 
-- Lint config, hook config, test tolerances and the time ceiling change only with Ben's OK. Never widen a threshold to make something pass.
+- Lint config, hook config, test tolerances and the time limits change only with Ben's OK. Never widen a threshold to make something pass.
+- `mac-gate` is posted by `make gate` and by nothing else. Never post a commit status by hand, and never run the gate with a stand-in for one of its tools. A Bash guard blocks the first (`scripts/hooks/guard-status-post.sh`).
 - Never hand-edit the generated `.xcodeproj` or any `Generated/` file; change the source (`project.yml`, `design/tokens.json`) and `make generate`.
 - Colours, type and animations only from the generated tokens; lint rejects raw ones in `Screens` outside `DesignSystem/`. Spacing and radii too: no bare layout number where a token exists, and a measurement with no token is a named private constant that cites its design source.
 - `design/export/` is never edited by hand; `design/export/APEX README.md` is the design system and `_ds/` is stale. `design/export/CLAUDE.md` came with the export: its design rules hold here, its instructions for recording decisions are for the design tool and are not followed in this repo.

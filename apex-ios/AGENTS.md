@@ -168,7 +168,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
-Storage is never faked: a model's tests use the real store in memory (`Store(.inMemory)`), and a designed state reads its records back from one (`TestSupport/Fixtures.swift`). Another conformer of a storage protocol is written only for what the real store cannot be made to do (a read that fails), in that test's file. Every model that reads has a Mac test that a failing read gives `.failed` and not its empty state, and a journey fails when it sees "Could not read your data". The failure's screen is not a designed state, so it has no picture.
+Storage is never faked: a model's tests use the real store in memory (`Store(.inMemory)`), and a designed state reads its records back from one (`TestSupport/Fixtures.swift`). Another conformer of a storage protocol is written only for what the real store cannot be made to do (a read or a write that fails): `Tests/ScreenModelsTests/FailingStorage.swift`, the real store until it is told to fail. Every model that reads has a Mac test that a failing read gives `.failed` and not its empty state, and a journey fails when it sees "Could not read your data". The failure's screen is not a designed state, so it has no picture.
 
 Journeys are welcome (Ben, issue 101: "quite powerful tests"). The rules that keep them steady:
 

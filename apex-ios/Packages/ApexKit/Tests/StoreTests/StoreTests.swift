@@ -35,6 +35,17 @@ struct StoreTests {
         #expect(rows.map { $0["updated_at"] as String } == ["2026-08-20T10:00:00.000Z", "2026-08-20T10:00:00.000Z"])
     }
 
+    /// One change: a start that cannot be written leaves the run the app was on as it was. An empty program id is
+    /// refused by the table, after the run before it would have been ended.
+    @Test func aStartThatCannotBeWrittenEndsNothing() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+
+        #expect(throws: (any Error).self) { try store.startRun(of: "", on: try day("2026-08-20")) }
+
+        #expect(try store.currentRun() == ProgramRun(programID: "pillars", startedOn: try day("2026-08-03")))
+    }
+
     /// A phone whose clock was ahead when a run was made, and right when it ended: the row still never says it
     /// changed before it was made, which the table would refuse.
     @Test func anEndedRunsChangeIsNeverBeforeItsMaking() throws {

@@ -49,6 +49,7 @@ Why these wait, each said once:
 12. **A UI test never opens the real database file.** Under `-UITest` the app's database is `uitest.sqlite`, and `-FreshData` empties that file first. No flag can delete `apex.sqlite`.
 13. **Two tokens added,** from the preview demo, as the README names neither: `lead` 15/600 (the top card's line, turn 16a) and `tile-lit` `#EDEEF01A` (a lit day tile). A day tile's radius is `nested` 6 and its letter `helper` 12/500, where the demo draws 8 and 12/600.
 14. **`v2` ends the runs a `v1` database holds beyond its current one**, each on the day the run made after it began. No build has written a run on the phone; a simulator's database may hold several.
+15. **Starting and ending a run store a day, with no moment or time zone of their own** (added after the review: the 1a note left "whether tapping Start is such a moment" to this segment). The app shows the day a program started or ended, never a time; the instant of the tap is the row's `created_at`. Task 2 has the reasoning. If Ben reads starting a program as "something he did", a later migration adds the columns.
 
 ## Review Focus
 

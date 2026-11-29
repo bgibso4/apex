@@ -110,6 +110,43 @@ struct StoreTests {
         #expect((rows[1]["updated_at"] as String) == "2026-08-21T07:00:00.000Z")
     }
 
+    /// What a UI test starts from: the database it wrote to last time, gone.
+    @Test func aRemovedDatabaseStartsEmpty() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        try Store(.file(folder.database)).startRun(of: "pillars", on: try day("2026-08-03"))
+
+        try Store.remove(at: folder.database)
+
+        let left = try FileManager.default.contentsOfDirectory(atPath: folder.database.deletingLastPathComponent().path)
+        #expect(left == [])
+        #expect(try Store(.file(folder.database)).currentRun() == nil)
+    }
+
+    /// SQLite keeps files beside the database while it works (`-journal`, `-wal`, `-shm`). A database removed
+    /// without them could be given back its old rows.
+    @Test func removingADatabaseRemovesTheFilesSQLiteKeepsBesideIt() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        _ = try Store(.file(folder.database))
+        let beside = ["-journal", "-wal", "-shm"].map { URL(filePath: folder.database.path + $0) }
+        for file in beside { try Data("left behind".utf8).write(to: file) }
+        let other = folder.database.deletingLastPathComponent().appending(path: "other.sqlite")
+        try Data("not ours".utf8).write(to: other)
+
+        try Store.remove(at: folder.database)
+
+        let left = try FileManager.default.contentsOfDirectory(atPath: folder.database.deletingLastPathComponent().path)
+        #expect(left == ["other.sqlite"])
+    }
+
+    @Test func removingWhatIsNotThereIsNotAnError() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+
+        try Store.remove(at: folder.database)
+    }
+
     /// What the app shows at launch rests on this: a file that is no database is an error to catch, never a trap.
     @Test func aFileThatIsNotADatabaseIsRefused() throws {
         let folder = TemporaryFolder()

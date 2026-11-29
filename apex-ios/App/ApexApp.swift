@@ -28,7 +28,7 @@ struct ApexApp: App {
             UIView.setAnimationsEnabled(false)
         }
         do {
-            launch = .loaded(try Self.model(stateName: options.stateName))
+            launch = .loaded(try Self.model(for: options))
         } catch {
             // Shown, not only logged, and the app does not stop: the phone has no console, and a launch that
             // ends at once says nothing.
@@ -54,11 +54,11 @@ struct ApexApp: App {
     /// lab open at one exhibit. An unknown name stops the app and says which names exist: it never opens some other
     /// state under that name. A designed state never opens the database on disk. Throws when the real app's
     /// database cannot be opened.
-    private static func model(stateName: String?) throws -> AppModel {
-        guard let stateName else { return try realApp() }
+    private static func model(for options: LaunchOptions) throws -> AppModel {
+        guard let stateName = options.stateName else { return try realApp(options) }
         #if DEBUG
             if let exhibit = LabExhibit(stateName: stateName) {
-                let app = try realApp()
+                let app = try realApp(options)
                 app.lab.open(at: exhibit)
                 return app
             }
@@ -74,8 +74,16 @@ struct ApexApp: App {
 
     /// The app on its own database: `apex.sqlite` in Application Support, which the phone's backup includes.
     /// Throws when the database cannot be opened: it is the source of truth, and there is nothing to run on.
-    private static func realApp() throws -> AppModel {
-        let store = try Store(.file(URL.applicationSupportDirectory.appending(path: "apex.sqlite")))
+    ///
+    /// Under a UI test the database is `uitest.sqlite` beside it: the same code on a real file, and never Ben's
+    /// data. That file is the only one ever removed, when the test asks to start from nothing.
+    private static func realApp(_ options: LaunchOptions) throws -> AppModel {
+        let database = URL.applicationSupportDirectory.appending(
+            path: options.isUITest ? "uitest.sqlite" : "apex.sqlite")
+        if options.isUITest, options.startsFresh {
+            try Store.remove(at: database)
+        }
+        let store = try Store(.file(database))
         let programs = ProgramsModel(programs: Program.builtIn, storage: store) {
             // Autoupdating: the day follows the phone into another time zone while the app is open.
             Day(.now, in: .autoupdatingCurrent)

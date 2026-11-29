@@ -74,6 +74,24 @@ struct PreviewProgressionTests {
         #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "5×5 · 70 → 75%")
     }
 
+    /// Where every week that plans a weight is a deload, the deloads are all there is to say.
+    @Test func aLiftOfDeloadsAloneReadsInThem() {
+        let lift = MainLift(Lift(id: "lift", name: "Lift"), weeks: [.sets(3, reps: 5, percent: 60)])
+        let program = Program(
+            id: "light",
+            name: "Light",
+            goal: "Strength",
+            level: "Advanced",
+            line: "One easy week.",
+            blocks: [Program.Block("Only", weeks: 1, deloadLast: true)],
+            weekStart: .sunday,
+            sessions: [Program.Session("Lift", on: .monday)],
+            mainLifts: [lift]
+        )
+
+        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "3×5 · 60%")
+    }
+
     @Test func aLiftOfOneWeightSaysItOnce() {
         let program = Program.one(weeks: [.sets(3, reps: 5, percent: 80), .sets(3, reps: 5, percent: 80)])
 

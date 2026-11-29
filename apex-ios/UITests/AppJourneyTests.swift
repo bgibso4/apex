@@ -1,10 +1,14 @@
 import XCTest
 
 /// The wiring from the app's entry point to its tabs, to Programs, a program's Progression and a lift's sheet, and
-/// to the device lab: the real app on a real database file, with no designed state. The file is the UI tests' own, emptied at launch: the simulator keeps it
-/// from run to run, another journey starts a program in it, and this one expects none.
+/// to the device lab: the real app on a real database file, with no designed state. The file is the UI tests' own,
+/// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
+/// expects none.
 @MainActor
 final class AppJourneyTests: XCTestCase {
+    /// How far inside the close button's edge the journey taps it.
+    private let closeEdgeInset: CGFloat = 5
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -53,7 +57,12 @@ final class AppJourneyTests: XCTestCase {
         backSquat.tap()
         let sheetLine = app.staticTexts["In Pillars Hypertrophy · no est. 1RM yet"]
         XCTAssertTrue(sheetLine.appears(within: 5), "The lift's sheet did not open")
-        app.buttons["Close"].tap()
+        // Closed by a tap near the edge of its close button's circle, not on the glyph in its middle: the whole
+        // circle is the tap target.
+        let close = app.buttons["Close"].frame
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: close.minX + closeEdgeInset, dy: close.midY))
+            .tap()
         XCTAssertTrue(sheetLine.disappears(within: 5), "The lift's sheet did not close")
         preview.buttons.firstMatch.tap()
 

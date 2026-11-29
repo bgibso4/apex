@@ -43,7 +43,7 @@ struct SampleProgramsTests {
         #expect(summit.blocks.map(\.accessories) == ["3×10–12", "3×8", "2 sets", nil])
     }
 
-    /// The demos draw no Progression for the other five.
+    /// The demos draw no Progression for the other five, so only Summit has main lifts to check.
     @Test func everyMainLiftHasWorkForEveryWeek() {
         for program in Program.samples {
             for lift in program.mainLifts {

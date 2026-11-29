@@ -46,7 +46,11 @@ struct SheetFrame<Content: View>: View {
         }
         .padding(.top, headerTop)
         .frame(maxHeight: height == .large ? .infinity : nil, alignment: .top)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
+        // Its own height, whatever the sheet offers it: content taller than the first offer is still measured whole.
+        .fixedSize(horizontal: false, vertical: height == .content)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { measured in
+            if height == .content { contentHeight = measured }
+        }
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
     }

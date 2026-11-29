@@ -45,6 +45,15 @@ struct EstimatedMaxTests {
         #expect(throws: DatabaseError.self) { try Max(liftID: "").insert(into: queue) }
     }
 
+    /// A lift has one spelling: lowercase letters, digits and hyphens. Another spelling of a lift would read as
+    /// a lift with no est. 1RM.
+    @Test(arguments: ["Back-Squat", "back squat", "back_squat", "café", " "])
+    func theTableRefusesALiftThatIsNotLowercaseWithHyphens(text: String) throws {
+        let queue = try migrated()
+
+        #expect(throws: DatabaseError.self) { try Max(liftID: text).insert(into: queue) }
+    }
+
     /// One est. 1RM per lift: the lift's row is changed, never joined by another.
     @Test func aLiftHasOneRow() throws {
         let queue = try migrated()

@@ -64,7 +64,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
             path: [.programs]
         )
         home.openPreview(of: "summit")
-        if case .preview(let preview) = home.path.last { arrange(preview) }
+        guard case .preview(let preview) = home.path.last else {
+            fatalError("The fixture preview of Summit did not open: \(home.path)")
+        }
+        arrange(preview)
         return AppModel(home: home)
     }
 }

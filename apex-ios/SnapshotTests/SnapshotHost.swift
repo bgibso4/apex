@@ -24,15 +24,19 @@ enum SnapshotHost {
 
     /// The window as the screen shows it, with what is presented over its root: a sheet is in the window, not in
     /// the root controller's view, so a picture of that view alone would leave it out.
-    private static func picture(of window: UIWindow) -> UIImage {
+    /// A window that was not drawn whole fails: a picture of part of a screen must never become a reference.
+    private static func picture(of window: UIWindow, file: StaticString, line: UInt) -> UIImage {
         UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            if !window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) {
+                XCTFail("The window was not drawn whole", file: file, line: line)
+            }
         }
     }
 
     /// Draws the app in every designed state of `screen` and compares each picture with its reference, which is
     /// named for the state. Each state gets a new window in the host app's scene, on the pinned simulator (an
-    /// iPhone 17, see the Makefile), so the size, the safe areas and the glass are the real ones. A screen with no designed state fails, and so does a host app with animations on.
+    /// iPhone 17, see the Makefile), so the size, the safe areas and the glass are the real ones. A screen with no
+    /// designed state fails, and so does a host app with animations on.
     static func assertStates(ofScreen screen: String, file: StaticString = #filePath, line: UInt = #line) throws {
         // An animation still running when the picture is taken makes it depend on timing, and one that moves no
         // frame (a fade, a rolling number) gets past `settle`.
@@ -51,7 +55,8 @@ enum SnapshotHost {
         for state in states {
             let window = UIWindow(windowScene: scene)
             defer {
-                // Torn down, so windows do not pile up across states.
+                // Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
+                window.rootViewController?.dismiss(animated: false)
                 window.rootViewController = nil
                 window.isHidden = true
             }
@@ -59,7 +64,7 @@ enum SnapshotHost {
             window.makeKeyAndVisible()
             settle(window)
             assertSnapshot(
-                of: picture(of: window),
+                of: picture(of: window, file: file, line: line),
                 as: strategy,
                 named: state.rawValue,
                 file: file,

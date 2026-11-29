@@ -17,10 +17,8 @@
 
     extension LabTrial {
         /// Issue 93: the snappy spring's bounce, on SwiftUI's scale: 0 is no bounce, and at 1 a spring never settles,
-        /// so 0.9 is as far as a trial can usefully go. The steps are wide on purpose: with the first, finer list
-        /// (0.1 apart, up to 0.5) Ben saw barely any difference between neighbours on the phone. For reference, the
-        /// demo's tick pop peaks at 114% of its size (`tickPop` in design/export/Workout Session Demo.dc.html), which
-        /// a spring from nothing reaches near 0.47.
+        /// so 0.9 is as far as a trial can usefully go. The steps are wide on purpose: with a first, finer list
+        /// (0.1 apart, up to 0.5) Ben saw barely any difference between neighbours on the phone. He picked 0.3.
         public static func snappyBounce(token: Double) -> Self {
             Self(token: token, candidates: [0, 0.15, 0.3, 0.5, 0.7, 0.9])
         }

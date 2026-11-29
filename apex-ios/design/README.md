@@ -13,6 +13,17 @@ Ben's design export and what is made from it. Run commands as `make -C apex-ios 
 
 The rules for this folder are among the hard rules in `AGENTS.md`: `export/` is never edited by hand, which file is the design system, and how the export's decisions are read. One fact belongs here only: `shots/` (the exploration screenshots, about 140 MB) is left out of git, so Explorations pages show missing images.
 
+## Decided on the phone
+
+Ben tries what only a phone can judge in the device lab (`AGENTS.md`, "Device lab"). What he picks there is in `tokens.json` and wins over the export, which may still say otherwise until its next version.
+
+| Date | Decision | In `tokens.json` | The export says |
+|---|---|---|---|
+| 2026-11-28 | The snappy spring's bounce is 0.3 (issue 93). Judged on a row let go after a drag | `motion.animation.snappy` | "a small bounce", no number |
+| 2026-11-28 | A tick pops as the demos draw it (`tickPop`): the whole circle goes from 84% to 114% of its size and back to 100% over 320 ms, and the check fades in. Not the check scaling in alone with the snappy spring, which he could barely see | `motion.scale.tick-pop-start`, `tick-pop-peak`; `motion.duration.tick-pop-rise`, `tick-pop-settle` | m10 and w1 in `motion-decisions.md`: "Check pops (snappy)" |
+
+The lab's `SetTick` draws the tick this way. The Workout segment builds the real one from the same tokens.
+
 ## Commands
 
 - `make design-import ZIP=<path>` · replaces `export/`, lists what changed against git, re-renders `mocks/`.

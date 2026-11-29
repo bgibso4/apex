@@ -2,11 +2,10 @@
     import ScreenModels
     import SwiftUI
 
-    /// The lab's Motion exhibit. On trial: the snappy spring's bounce (issue 93), on the two moments the design
-    /// gives that timing to: ticking a set, and a row let go after a drag. Everything else is the tokens' own.
+    /// The lab's Motion exhibit. On trial: the snappy spring's bounce (issue 93), on a row let go after a drag.
+    /// The set ticks beside it pop as the tokens say: Ben picked that pop here, and it takes no bounce.
     struct MotionExhibit: View {
         @State private var bounce = LabTrial.snappyBounce(token: Tokens.Motion.snappyBounce)
-        @State private var tickPop = SetTick.Pop.check
         @State private var ticked: Set<Int> = []
 
         /// The sample rows: enough to tick a few in a row, as in a workout.
@@ -30,19 +29,9 @@
                     }
                 }
                 .pickerStyle(.segmented)
-                Eyebrow(text: "Tick")
-                    .padding(.top, Tokens.Spacing.sectionGap)
-                Picker("Tick", selection: $tickPop) {
-                    ForEach(SetTick.Pop.allCases, id: \.self) { pop in
-                        Text(pop.rawValue).tag(pop)
-                    }
-                }
-                .pickerStyle(.segmented)
-                Text(
-                    "Tick a set, or drag a row left and let go. The token is \(bounce.token.formatted()). Circle pops is the mock's tick and takes no bounce."
-                )
-                .font(Tokens.Typography.helper)
-                .foregroundStyle(Tokens.Color.textSecondary)
+                Text("Drag a row left and let go. The token is \(bounce.token.formatted()). The tick takes no bounce.")
+                    .font(Tokens.Typography.helper)
+                    .foregroundStyle(Tokens.Color.textSecondary)
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.top, Tokens.Spacing.contentTop)
@@ -57,7 +46,7 @@
                     .font(Tokens.Typography.cardName)
                     .foregroundStyle(Tokens.Color.text)
                 Spacer()
-                SetTick(isTicked: ticked.contains(set), pop: tickPop, bounce: bounce.tried) {
+                SetTick(isTicked: ticked.contains(set)) {
                     ticked.formSymmetricDifference([set])
                 }
             }

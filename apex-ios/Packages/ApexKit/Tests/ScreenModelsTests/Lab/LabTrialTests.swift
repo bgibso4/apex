@@ -18,8 +18,7 @@
             #expect(trial.tried == 0.12)
         }
 
-        /// Wide steps up to nearly the top of SwiftUI's scale: on the phone Ben saw barely any difference between
-        /// neighbours in the first, finer list (see `snappyBounce`).
+        /// Wide steps up to nearly the top of SwiftUI's scale (see `snappyBounce`).
         @Test func theSnappyBounceTrialOffersWideStepsUpToNearlyTheTopOfTheScale() {
             #expect(LabTrial.snappyBounce(token: 0.15).options == [0, 0.15, 0.3, 0.5, 0.7, 0.9])
         }

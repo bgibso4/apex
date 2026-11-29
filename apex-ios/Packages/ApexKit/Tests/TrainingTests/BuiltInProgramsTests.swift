@@ -77,6 +77,77 @@ struct BuiltInProgramsTests {
         }
     }
 
+    @Test func everyProgramHasItsSixMainLiftsWithWorkForEveryWeek() {
+        let lifts = programs.map { $0.mainLifts.map(\.lift.name) }
+        let pillarsLifts = [
+            "Back Squat", "Incline Bench Press", "Barbell Row", "Overhead Press", "Zercher Squat", "Romanian Deadlift",
+        ]
+        #expect(
+            lifts == [
+                ["Back Squat", "Bench Press", "Barbell Row", "Overhead Press", "Zercher Squat", "Romanian Deadlift"],
+                pillarsLifts, pillarsLifts,
+            ])
+        for program in programs {
+            for lift in program.mainLifts {
+                #expect(lift.weeks.count == program.weekCount, "\(program.id): \(lift.lift.id)")
+            }
+        }
+    }
+
+    /// Functional Athlete and Pillars give every main lift the same work each week.
+    @Test(arguments: ["functional-athlete", "pillars"])
+    func functionalAthletesMainLiftsShareOneScheme(id: String) throws {
+        let program = try #require(programs.first { $0.id == id })
+        let scheme: [MainLift.Work] = [
+            .sets(4, reps: 8, percent: 75), .sets(4, reps: 8, percent: 77), .sets(4, reps: 8, percent: 79),
+            .sets(4, reps: 8, percent: 81), .sets(3, reps: 8, percent: 65),
+            .sets(4, reps: 5, percent: 80), .sets(4, reps: 5, percent: 83), .sets(4, reps: 5, percent: 85),
+            .sets(4, reps: 5, percent: 87), .sets(3, reps: 5, percent: 70),
+            .sets(3, reps: 3, percent: 90),
+        ]
+
+        for lift in program.mainLifts {
+            #expect(lift.weeks == scheme, "\(lift.lift.id)")
+        }
+    }
+
+    /// Pillars Hypertrophy gives each lift its own percentages: 4×8 every week, weeks 5 and 6 repeating 3 and 4.
+    @Test func pillarsHypertrophysMainLiftsEachHaveTheirOwnPercentages() throws {
+        let program = try #require(programs.first { $0.id == "pillars-hypertrophy" })
+
+        let percents = program.mainLifts.map { lift in
+            lift.weeks.map { work -> Double? in
+                guard case .sets(4, reps: 8, let percent) = work else { return nil }
+                return percent
+            }
+        }
+        #expect(
+            percents == [
+                [79, 81, 83, 84, 83, 84], [77, 79, 81, 83, 81, 83], [74, 76, 78, 80, 78, 80],
+                [75, 77, 79, 81, 79, 81], [77, 79, 81, 83, 81, 83], [75, 77, 79, 81, 79, 81],
+            ])
+    }
+
+    /// An est. 1RM is kept by the lift's id, so a lift two programs share is one lift.
+    @Test func aLiftTwoProgramsShareHasOneID() {
+        let ids = programs.map { Set($0.mainLifts.map(\.lift.id)) }
+
+        #expect(ids[1] == ids[2])
+        #expect(ids[0].intersection(ids[1]).count == 5)
+        #expect(Set(programs.flatMap(\.mainLifts).map(\.lift)).count == 7)
+        #expect(programs[0].mainLifts.first?.lift.id == "back-squat")
+    }
+
+    @Test func aBlockStatesItsAccessoriesAndItsRPECap() {
+        #expect(programs.map(\.accessoryCount) == [15, 17, 18])
+        for program in programs {
+            let schemes = program.blocks.map(\.accessories)
+            #expect(schemes == Array(repeating: "3×8–15", count: program.blocks.count), "\(program.id)")
+        }
+        #expect(programs[1].blocks.map(\.rpeCap) == [8, 8, nil])
+        #expect(programs[2].blocks.map(\.rpeCap) == [8])
+    }
+
     @Test func aBlockBuiltByCountEndsInItsDeload() {
         #expect(Program.Block("Base", weeks: 4, deloadLast: true).weeks.map(\.isDeload) == [false, false, false, true])
         #expect(Program.Block("Test", weeks: 1).weeks.map(\.isDeload) == [false])

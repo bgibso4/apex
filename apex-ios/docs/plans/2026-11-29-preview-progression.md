@@ -167,7 +167,7 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
         id: Int (the week); week: String; scheme: String; isDeload: Bool; percent: String?; value: String
     }
     public let id: Lift.ID; public let title: String; public let line: String; public let blocks: [Block]
-    init(of lift: Program.MainLift, in program: Program, max: Double?)
+    init(of lift: MainLift, in program: Program, max: Double?)
 }
 
 public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {

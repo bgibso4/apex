@@ -109,9 +109,10 @@ format:
 test-hooks:
 	bats scripts/hooks/tests
 
-# Unit tests for the scripts in scripts/ and scripts/ci/, and for this file's recipes (scripts/tests/makefile.bats).
+# Unit tests for the scripts in scripts/, and for this file's recipes (scripts/tests/makefile.bats). The mock
+# renderer's tests run only on a branch that changed it (scripts/tests/mocks.bats).
 test-scripts:
-	bats scripts/tests scripts/ci/tests
+	bats scripts/tests
 
 # Fixture tests for the SwiftLint custom rules.
 test-lint:
@@ -125,6 +126,9 @@ test-lint:
 # its ENABLE_BITCODE=NO: nothing here asks for bitcode, and Xcode has built none by default since 14.
 # Not $(DERIVED): an index the other builds write to keeps what they recorded of a file that has changed since.
 # Periphery warns on every run that Xcode must not be running: Xcode never writes to this folder.
+# In CI this is also the clean build: the app and its simulator tests, compiled for the simulator from a fresh
+# copy, with no simulator booted. CI runs no simulator test (issue 101), so code that only compiles on Ben's Mac
+# fails here.
 UNUSED_DERIVED := $(CURDIR)/.build/unused/DerivedData
 
 unused: generate unused-run
@@ -135,11 +139,12 @@ unused-run: sim
 		DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=YES INDEX_ENABLE_DATA_STORE=YES
 	periphery scan --skip-build --index-store-path $(UNUSED_DERIVED)/Index.noindex/DataStore
 
-# Everything CI's `checks` job runs (.github/workflows/ios.yml). `fast` is the Mac slice: it compiles for macOS every
+# Everything CI's `checks` job runs, which is all of CI (.github/workflows/ios.yml). `fast` is the Mac slice: it compiles for macOS every
 # module the Fast scheme's tests reach, so UIKit or an iOS-only API in one of them fails here. SwiftUI compiles on
 # macOS, so only the lint rule catches that import.
 # It starts by regenerating: a committed Generated/ file that differs from what its source gives fails here.
 # The map check fails when scripts/test-map.txt names a test class that does not exist or leaves one out.
+# It ends with the unused-code scan, whose build is the clean build of the app and its simulator tests.
 ci-checks: generate
 	@[ -z "$$(git status --porcelain -- ':(glob)**/Generated/**')" ] || \
 		{ echo "error: generated files differ from the committed ones: run make -C apex-ios generate and commit" >&2; exit 1; }

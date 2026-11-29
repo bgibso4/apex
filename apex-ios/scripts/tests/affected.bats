@@ -148,3 +148,23 @@ affected() { run --separate-stderr "$AFFECTED" "$@"; }
   affected --check-map
   [ "$status" -eq 0 ]
 }
+
+@test "--changed lists the branch's changed paths: committed, not committed and untracked" {
+  change Sources/Core/A.swift docs/notes.md
+  printf 'more\n' >>scripts/test-map.txt
+  printf 'new\n' >Untracked.swift
+  run --separate-stderr "$AFFECTED" --changed main
+  [ "$status" -eq 0 ]
+  [ "$output" = "$(printf 'Sources/Core/A.swift\nUntracked.swift\ndocs/notes.md\nscripts/test-map.txt')" ]
+}
+
+@test "--changed prints nothing on a branch that changed nothing" {
+  run --separate-stderr "$AFFECTED" --changed main
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "--changed fails when the base is not there to compare with" {
+  run "$AFFECTED" --changed no-such-branch
+  [ "$status" -ne 0 ]
+}

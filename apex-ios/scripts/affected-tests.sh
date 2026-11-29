@@ -3,6 +3,8 @@
 #   affected-tests.sh [BASE]       print the test identifiers to run, one per line (Target/Class), or ALL, or nothing
 #   affected-tests.sh --check-map  exit 1 when scripts/test-map.txt names a class that does not exist, or a test
 #                                  class is missing from it
+#   affected-tests.sh --changed [BASE]  print the changed paths themselves, one per line (scripts/tests/mocks.bats
+#                                  asks whether the branch changed the mock renderer)
 # Changed paths: everything under apex-ios/ since the merge base with BASE (default origin/main), committed or not,
 # plus untracked files. A change outside apex-ios/ affects nothing. Rules are in scripts/test-map.txt. The
 # reasoning goes to stderr.
@@ -82,10 +84,17 @@ check_map() {
 	return $status
 }
 
-if [ "${1:-}" = "--check-map" ]; then
+list_changed=""
+case "${1:-}" in
+--check-map)
 	check_map
 	exit
-fi
+	;;
+--changed)
+	list_changed=1
+	shift
+	;;
+esac
 
 merge_base="$(git merge-base "${1:-origin/main}" HEAD)"
 # --relative: only paths under apex-ios/, written from it. --no-renames: a moved file counts under its old path too.
@@ -95,6 +104,10 @@ changed="$({
 	git -c core.quotePath=false diff --name-only --relative --no-renames "$merge_base"
 	git -c core.quotePath=false ls-files --others --exclude-standard
 } | sort -u)"
+if [ -n "$list_changed" ]; then
+	[ -z "$changed" ] || printf '%s\n' "$changed"
+	exit 0
+fi
 
 # The classes to run, or ALL alone as soon as anything asks for everything.
 picked=""

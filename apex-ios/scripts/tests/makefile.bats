@@ -26,3 +26,13 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [ "$status" -eq 0 ]
   [[ "$output" == *"ONLY='ApexUITests/AppJourneyTests' "*" RUNS='3' "*" scripts/sim-tests.sh steady"* ]] || false
 }
+
+# Issue 107: CI runs no simulator test, so this build is all that shows the app and its simulator tests compile from
+# a fresh copy. It is the build the unused-code scan reads.
+@test "ci-checks builds the app and its simulator tests for the simulator, unsigned" {
+  run make -n -C "$APEX_IOS" ci-checks
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"xcodebuild "*" build-for-testing "*" -scheme Apex "*"-destination 'platform=iOS Simulator,"*" CODE_SIGNING_ALLOWED=NO "* ]] || false
+  [[ "$output" != *"simctl boot"* ]] || false
+  [[ "$output" != *"sim-tests.sh"* ]] || false
+}

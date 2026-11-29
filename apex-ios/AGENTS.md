@@ -174,15 +174,15 @@ Journeys are welcome (Ben, issue 101: "quite powerful tests"). The rules that ke
 - A new journey passes ten times in a row on the Mac before it merges: `make steady ONLY=ApexUITests/<Class>`, with the ten times in the pull request.
 - A flaky journey is a bug, fixed that day. It is never re-run until it passes.
 
-Which run, when. Wall time on Ben's Mac, each run three times on 2026-11-29 with 8 tests, while another checkout was building (load 3 to 5):
+Which run, when. Wall time on Ben's Mac, each run three times on 2026-11-29 with 9 tests, with other work on the Mac (load 4 to 8):
 
 | When | Run | Took |
 |---|---|---|
-| Fixing one test | `make retest ONLY=…` | 4 to 6 s for a picture class, 12 to 14 s for the journey |
-| End of a task | `make affected` | 18 to 19 s when the changes touch everything, as they did when this was measured |
-| A new journey | `make steady ONLY=…` | 2 min 10 s for ten runs of today's journey |
-| Before a merge, after the push | `make gate` | 18 to 21 s. It posts `mac-gate` on the pushed commit |
-| On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (three runs, with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
+| Fixing one test | `make retest ONLY=…` | 5 to 7 s for a picture class, 14 to 15 s for the journey |
+| End of a task | `make affected` | 20 to 23 s when the changes touch everything, as they did when this was measured |
+| A new journey | `make steady ONLY=…` | 2 min 25 s for ten runs of today's journey |
+| Before a merge, after the push | `make gate` | 20 to 21 s, and 27 s for the first run after a merge. It posts `mac-gate` on the pushed commit |
+| On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (five runs with 8 tests, before the store's Mac tests arrived, and with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
 
 The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
 
@@ -216,8 +216,8 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 
 ## Keeping it fast
 
-- Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.0 to 7.3 s in 8 of 10 runs in a row, and 9.2 s at most with other work on the Mac. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today's journey takes 7 s and a picture 1 s.
+- Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today's journey takes about 8 s and each of the two picture classes 1 s, one state each.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.

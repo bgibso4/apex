@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import GRDB
 import Store
 import Testing
@@ -12,17 +13,19 @@ struct StoreTests {
     @Test func aStartedRunIsTheCurrentOne() throws {
         let store = try Store(.inMemory)
 
-        try store.startRun(of: "functional-athlete-pillars", on: try day("2026-08-03"))
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
 
-        let run = ProgramRun(programID: "functional-athlete-pillars", startedOn: try day("2026-08-03"))
-        #expect(try store.currentRun() == run)
+        #expect(try store.currentRun() == ProgramRun(programID: "pillars", startedOn: try day("2026-08-03")))
     }
 
-    @Test func theNewestRunIsTheCurrentOne() throws {
-        let store = try Store(.inMemory)
+    /// Newest by when it was made, not by the order the rows went in: rows have no order of their own once two
+    /// copies of the data are brought together.
+    @Test func theRunMadeLastIsTheCurrentOne() throws {
+        let clock = try Clock("2026-11-08T09:00:00.000Z", "2026-02-23T09:00:00.000Z")
+        let store = try Store(.inMemory, now: clock.now)
 
-        try store.startRun(of: "functional-athlete", on: try day("2026-02-23"))
         try store.startRun(of: "pillars-hypertrophy", on: try day("2026-11-08"))
+        try store.startRun(of: "functional-athlete", on: try day("2026-02-23"))
 
         #expect(try store.currentRun()?.programID == "pillars-hypertrophy")
     }
@@ -37,6 +40,27 @@ struct StoreTests {
         #expect(try Store(.file(folder.database)).currentRun() == run)
     }
 
+    @Test func aRunIsWrittenWithAnIdOfItsOwnAndTheInstantItWasMade() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let clock = try Clock("2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z")
+        let store = try Store(.file(folder.database), now: clock.now)
+
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.startRun(of: "pillars", on: try day("2026-08-24"))
+
+        let rows = try DatabaseQueue(path: folder.database.path).read { database in
+            try Row.fetchAll(database, sql: "SELECT id, created_at, updated_at FROM program_run ORDER BY created_at")
+        }
+        let ids = rows.map { $0["id"] as String }
+        // A UUID as the RFC writes it: lowercase, so two spellings of one id never differ as text.
+        #expect(ids.allSatisfy { UUID(uuidString: $0) != nil && $0 == $0.lowercased() && $0.count == 36 })
+        #expect(Set(ids).count == 2)
+        // UTC, to the millisecond, and the same for both columns on a row nothing has changed.
+        #expect(rows.map { $0["created_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
+        #expect(rows.map { $0["updated_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
+    }
+
     /// The table's check is on the shape. A day with that shape that no calendar has gets past it.
     @Test func aDayThatIsNotADayIsReported() throws {
         let folder = TemporaryFolder()
@@ -44,7 +68,12 @@ struct StoreTests {
         _ = try Store(.file(folder.database))
         try DatabaseQueue(path: folder.database.path).write { database in
             try database.execute(
-                sql: "INSERT INTO program_run (program_id, started_on) VALUES ('pillars', '2026-13-45')")
+                sql: """
+                    INSERT INTO program_run (id, program_id, started_on, created_at, updated_at)
+                    VALUES ('0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b', 'pillars', '2026-13-45',
+                            '2026-08-20T14:03:27.123Z', '2026-08-20T14:03:27.123Z')
+                    """
+            )
         }
         let store = try Store(.file(folder.database))
 

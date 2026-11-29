@@ -5,17 +5,17 @@ struct BuiltInProgramsTests {
     private let programs = Program.builtIn
 
     @Test func theyAreBensThreeInOrder() {
-        #expect(programs.map(\.id) == ["functional-athlete", "functional-athlete-pillars", "pillars-hypertrophy"])
+        #expect(programs.map(\.id) == ["functional-athlete", "pillars", "pillars-hypertrophy"])
         #expect(programs.map(\.name) == ["Functional Athlete", "Pillars", "Pillars Hypertrophy"])
     }
 
-    @Test func theirLengthsAreTheOldDefinitions() {
+    @Test func theirLengthsAreBensPrograms() {
         #expect(programs.map(\.weekCount) == [11, 11, 6])
         #expect(programs.map(\.daysAWeek) == [6, 6, 6])
     }
 
     @Test func aDeloadIsAWeekInsideTheBlockBeforeIt() throws {
-        let pillars = try #require(programs.first { $0.id == "functional-athlete-pillars" })
+        let pillars = try #require(programs.first { $0.id == "pillars" })
 
         #expect(pillars.blocks.map(\.name) == ["Hypertrophy", "Strength", "Realization"])
         #expect(pillars.blocks.map(\.weeks.count) == [5, 5, 1])

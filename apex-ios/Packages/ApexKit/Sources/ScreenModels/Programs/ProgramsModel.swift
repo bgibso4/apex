@@ -9,14 +9,14 @@ import Training
     public private(set) var sections: [ProgramsSection] = []
 
     private let programs: [Program]
-    private let currentRun: () throws -> ProgramRun?
+    private let storage: any ProgramsStorage
     private let today: () -> Day
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    /// `currentRun` reads the run the app is on from the store; `today` is the day it is now.
-    public init(programs: [Program], currentRun: @escaping () throws -> ProgramRun?, today: @escaping () -> Day) {
+    /// `today` is the day it is now.
+    public init(programs: [Program], storage: any ProgramsStorage, today: @escaping () -> Day) {
         self.programs = programs
-        self.currentRun = currentRun
+        self.storage = storage
         self.today = today
         refresh()
     }
@@ -25,7 +25,7 @@ import Training
     /// left open, and the run changes when a program is started.
     public func refresh() {
         do {
-            sections = makeSections(run: try currentRun())
+            sections = makeSections(run: try storage.currentRun())
         } catch {
             // Described as text and public: the phone has no console, and an error logged as it is reads <private>.
             logger.error("The current run could not be read: \(String(describing: error), privacy: .public)")

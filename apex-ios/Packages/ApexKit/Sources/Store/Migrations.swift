@@ -2,19 +2,23 @@ import GRDB
 
 /// The schema, as the changes that made it: one migration per change, named `v1`, `v2`, … and run once each, in
 /// order. A migration that has merged is never edited: a database on the phone has already run it. The schema they
-/// add up to is `Tests/StoreTests/schema.sql`, which `MigrationTests` compares; `AGENTS.md`, "The store", says
-/// how to add one.
+/// add up to is `Tests/StoreTests/schema.sql`, which `MigrationTests` compares; `AGENTS.md`, "Data", has the
+/// rules every table follows and how to add a migration.
 package enum Migrations {
     package static let migrator: DatabaseMigrator = {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { database in
-            // A run of a built-in program: its id, and the day the run's first week began.
+            // A run of a built-in program: the program's id, and the day the run's first week begins. That day is
+            // a day in a plan, so it is a date, not a moment.
             try database.execute(
                 sql: """
                     CREATE TABLE program_run (
-                        id INTEGER PRIMARY KEY,
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
                         program_id TEXT NOT NULL CHECK (program_id <> ''),
-                        started_on TEXT NOT NULL CHECK (started_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+                        started_on TEXT NOT NULL CHECK (started_on GLOB '\(Stored.dayShape)'),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
                     ) STRICT
                     """
             )

@@ -66,7 +66,7 @@ struct ApexApp: App {
         }
         return AppModel(
             home: HomeModel(lastEnded: nil, calendar: .current),
-            programs: ProgramsModel(programs: Program.builtIn, currentRun: store.currentRun) {
+            programs: ProgramsModel(programs: Program.builtIn, storage: store) {
                 // Autoupdating: the day follows the phone into another time zone while the app is open.
                 Day(.now, in: .autoupdatingCurrent)
             }

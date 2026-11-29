@@ -20,7 +20,7 @@ extension ProgramsModel {
         do {
             let store = try Store(.inMemory)
             if let run { try store.startRun(of: run.programID, on: run.startedOn) }
-            return ProgramsModel(programs: Program.samples, currentRun: store.currentRun) { today }
+            return ProgramsModel(programs: Program.samples, storage: store) { today }
         } catch {
             fatalError("The fixture store could not be made: \(error)")
         }

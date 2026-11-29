@@ -1,7 +1,8 @@
 extension Program {
-    /// The programs that come with the app: Ben's own, from the React Native app's definitions
-    /// (`apex-rn/src/data/*.json`), in the order they were written. The ids are those definitions' ids.
-    /// Goal, level and the line are new with the Library (overview-decisions, Library turns 2 and 3).
+    /// The programs that come with the app: Ben's own, in the order he wrote them. Their weeks and days are the
+    /// facts of those programs. Goal, level and the line come with the Library (overview-decisions, Library
+    /// turns 2 and 3). An id is the program's name in lowercase with hyphens. It is what the database keeps, so
+    /// it stays as it is when a name changes.
     public static let builtIn: [Program] = [
         Program(
             id: "functional-athlete",
@@ -13,7 +14,7 @@ extension Program {
             daysAWeek: 6
         ),
         Program(
-            id: "functional-athlete-pillars",
+            id: "pillars",
             name: "Pillars",
             goal: "Hybrid",
             level: "Intermediate",

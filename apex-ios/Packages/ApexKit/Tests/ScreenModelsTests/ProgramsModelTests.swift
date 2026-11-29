@@ -5,8 +5,28 @@ import TestSupport
 import Testing
 import Training
 
+/// The model against the real store in memory. The two tests of a read that fails use a storage of their own:
+/// nothing can make the real one fail from here.
 struct ProgramsModelTests {
     private struct ReadFailed: Error {}
+
+    /// A storage whose read always fails.
+    private struct BrokenStorage: ProgramsStorage {
+        func currentRun() throws -> ProgramRun? { throw ReadFailed() }
+    }
+
+    /// The real store, until it is told to fail.
+    private final class FailingLater: ProgramsStorage {
+        var fails = false
+        private let store: Store
+
+        init(_ store: Store) { self.store = store }
+
+        func currentRun() throws -> ProgramRun? {
+            if fails { throw ReadFailed() }
+            return try store.currentRun()
+        }
+    }
 
     private let store: Store
     private let pillars: Program
@@ -99,7 +119,7 @@ struct ProgramsModelTests {
     @Test func refreshFollowsTheDay() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         var today = try day("2026-08-09")
-        let model = ProgramsModel(programs: Program.samples, currentRun: store.currentRun) { today }
+        let model = ProgramsModel(programs: Program.samples, storage: store) { today }
         #expect(model.sections.first?.cards.first?.tag == "Week 1 of 11")
 
         today = try day("2026-08-10")
@@ -121,7 +141,7 @@ struct ProgramsModelTests {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         let today = try day("2026-08-20")
 
-        let model = ProgramsModel(programs: [pillars], currentRun: store.currentRun) { today }
+        let model = ProgramsModel(programs: [pillars], storage: store) { today }
 
         #expect(model.sections.map(\.label) == ["Active"])
     }
@@ -129,7 +149,7 @@ struct ProgramsModelTests {
     @Test func aRunThatCannotBeReadShowsTheProgramsWithNoActive() throws {
         let today = try day("2026-08-20")
 
-        let model = ProgramsModel(programs: Program.samples, currentRun: { throw ReadFailed() }, today: { today })
+        let model = ProgramsModel(programs: Program.samples, storage: BrokenStorage()) { today }
 
         #expect(model.sections.map(\.label) == [nil])
         #expect(model.sections.first?.cards.count == 6)
@@ -138,17 +158,10 @@ struct ProgramsModelTests {
     @Test func aReadThatFailsLaterKeepsWhatWasShown() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         let today = try day("2026-08-20")
-        var fails = false
-        let model = ProgramsModel(
-            programs: Program.samples,
-            currentRun: { [store] in
-                if fails { throw ReadFailed() }
-                return try store.currentRun()
-            },
-            today: { today }
-        )
+        let storage = FailingLater(store)
+        let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
 
-        fails = true
+        storage.fails = true
         model.refresh()
 
         #expect(model.sections.map(\.label) == ["Active", "All programs"])
@@ -156,7 +169,7 @@ struct ProgramsModelTests {
 
     private func model(today: String) throws -> ProgramsModel {
         let today = try day(today)
-        return ProgramsModel(programs: Program.samples, currentRun: store.currentRun) { today }
+        return ProgramsModel(programs: Program.samples, storage: store) { today }
     }
 
     private func activeCard(today: String) throws -> ProgramCard {

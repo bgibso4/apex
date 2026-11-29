@@ -1,7 +1,7 @@
 # Run as `make -C apex-ios <target>` from the repo root.
 #
 # The pinned simulator: an iPhone 17 on iOS 27.0, named for this checkout, so two worktrees never share one.
-# `make sim` creates it on demand. CI uses the image's `iPhone 17`.
+# `make sim` creates it on demand. CI builds for the image's `iPhone 17` and boots nothing.
 # The checkout's folder name, from this Makefile's own folder: no git call, so it is right under a git hook too.
 CHECKOUT   := $(notdir $(patsubst %/,%,$(dir $(CURDIR))))
 SIM_DEVICE ?= APEX $(CHECKOUT) iPhone 17
@@ -21,7 +21,7 @@ DEVICE_PRODUCT := $(DERIVED)/Build/Products/Debug-iphoneos/Apex.app
 DEVICE         ?=
 
 .PHONY: setup sim boot generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
-	ci-checks affected retest gate steady snapshots-record compare frames run device design-import mocks
+	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
 
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
 # a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses.
@@ -54,8 +54,8 @@ XCB_FLAGS     := -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates
 # about 10 s on Ben's Mac, a boot that finds it running under a second. Every simulator test run calls this after
 # its build (scripts/sim-tests.sh). Left to xcodebuild, a shut-down simulator is booted and shut down again by
 # every run.
-# By ID: CI's image has an iPhone 17 for more than one iOS version, so its name alone is ambiguous to simctl.
-# Waiting: on a slow CI runner filing-cabinet's UI test runner once started before the simulator's accessibility had
+# By ID: a Mac with an iPhone 17 for more than one iOS version makes the name alone ambiguous to simctl.
+# Waiting: on a slow machine filing-cabinet's UI test runner once started before the simulator's accessibility had
 # loaded, and failed before any test ran.
 boot: sim
 	@udid="$$($(SIM_LISTED) | head -1 | grep -oE '[0-9A-F-]{36}')"; mkdir -p .build; \
@@ -164,9 +164,8 @@ ci-checks: generate
 #   make snapshots-record [ONLY=…]              rewrites each picture's reference that fails or is missing. A non-zero
 #                                               exit is expected: the library reports recording as a failure. Run
 #                                               `make retest ONLY=<the classes>` to confirm green
-SIM_ENV   = ONLY='$(ONLY)' BASE='$(BASE)' RUNS='$(RUNS)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' \
-	PROJECT='$(PROJECT)' DERIVED='$(DERIVED)'
-SIM_TESTS = $(SIM_ENV) scripts/sim-tests.sh
+SIM_TESTS = ONLY='$(ONLY)' BASE='$(BASE)' RUNS='$(RUNS)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' \
+	PROJECT='$(PROJECT)' DERIVED='$(DERIVED)' scripts/sim-tests.sh
 
 affected: sim generate
 	@$(SIM_TESTS) affected
@@ -174,9 +173,14 @@ affected: sim generate
 retest: sim
 	@$(SIM_TESTS) retest
 
-# The gate posts its result on GitHub (scripts/mac-gate.sh says when, and when not).
-gate: sim generate
-	@$(SIM_ENV) scripts/mac-gate.sh
+# The gate posts its result on GitHub (scripts/mac-gate.sh says when, and when not). The script runs the tests
+# through a make of its own, `gate-tests`, which is handed nothing from this make's command line: no variable given
+# to `make gate` can narrow what the posted result covers.
+gate:
+	@scripts/mac-gate.sh
+
+gate-tests: sim generate
+	@$(SIM_TESTS) gate
 
 steady: sim generate
 	@$(SIM_TESTS) steady

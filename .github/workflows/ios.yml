@@ -35,6 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # The whole history: the mock renderer's tests ask what the branch changed since it left main
+          # (apex-ios/scripts/tests/mocks.bats).
           fetch-depth: 0
       - uses: ./.github/actions/xcode-setup
       - run: make -C apex-ios ci-checks

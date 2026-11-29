@@ -69,7 +69,8 @@ docs/                          iOS specs, plans and the roadmap. Created with th
 | `make fast` | Mac tests, no simulator. The loop agents live in |
 | `make retest ONLY="<Target/Class[/test]> …"` | runs the named simulator tests with no build. Refuses when the sources changed since the last build |
 | `make affected` | builds once, then runs the simulator test classes the branch's changes touch (`scripts/test-map.txt`; `BASE=<ref>`, default `origin/main`) |
-| `make gate` | builds once, runs every simulator test, then posts the result on GitHub as the commit status `mac-gate`: success for a green run, a failure otherwise. It posts only when the working tree is clean and HEAD is the head of its branch on the remote, so push first; otherwise it posts nothing and its last line says why (`scripts/mac-gate.sh`). On Ben's Mac only |
+| `make gate` | builds once, runs every simulator test, then posts the result on GitHub as the commit status `mac-gate`: success for a green run, a failure otherwise. It posts only when the working tree is clean and HEAD is the head of its branch on the remote, so push first; otherwise it posts nothing and its last line says why (`scripts/mac-gate.sh`). It takes no variables: what is given on its command line does not reach the test run. On Ben's Mac only |
+| `make gate-tests` | the gate's run alone: builds once and runs every simulator test, posting nothing |
 | `make steady ONLY="<Target/Class[/test]>"` | builds once, then runs the named tests `RUNS` times in a row (default 10), stopping at the first run that is not green, with each run's test time. What a new journey passes before it merges |
 | `make boot` | boots this checkout's simulator and returns when it has finished booting. Every simulator test run calls it itself, after its build |
 | `make snapshots-record` | rewrites each picture's reference that fails or is missing (`ONLY=` narrows it). It exits non-zero, as the library reports recording as a failure: run `retest` after it |
@@ -177,7 +178,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.0 to 7.3 s in 8 of 10 runs in a row, and 9.2 s at most with other work on the Mac. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class. Today's journey takes 7 s and a picture 1 s.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today's journey takes 7 s and a picture 1 s.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
@@ -221,7 +222,7 @@ Build what the design rules imply, open a GitHub issue labelled `needs-ben` with
 ## Hard rules
 
 - Lint config, hook config, test tolerances and the time limits change only with Ben's OK. Never widen a threshold to make something pass.
-- `mac-gate` is posted by `make gate` and by nothing else. Never post a commit status by hand, and never run the gate with a stand-in for one of its tools. A Bash guard blocks the first (`scripts/hooks/guard-status-post.sh`).
+- `mac-gate` is posted by `make gate` and by nothing else. Never post a commit status by any other means, and never run the gate with a stand-in for one of its tools. This rule is what holds: Ben's token can post from any shell, and the Bash guard (`scripts/hooks/guard-status-post.sh`) only blocks the plain command in Claude Code.
 - Never hand-edit the generated `.xcodeproj` or any `Generated/` file; change the source (`project.yml`, `design/tokens.json`) and `make generate`.
 - Colours, type and animations only from the generated tokens; lint rejects raw ones in `Screens` outside `DesignSystem/`. Spacing and radii too: no bare layout number where a token exists, and a measurement with no token is a named private constant that cites its design source.
 - `design/export/` is never edited by hand; `design/export/APEX README.md` is the design system and `_ds/` is stale. `design/export/CLAUDE.md` came with the export: its design rules hold here, its instructions for recording decisions are for the design tool and are not followed in this repo.

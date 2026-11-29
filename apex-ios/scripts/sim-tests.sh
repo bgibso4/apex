@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Every simulator test run goes through here (`make affected`, `make retest`, `make gate`, `make snapshots-record`).
+# Every simulator test run goes through here (`make affected`, `make retest`, `make gate`, `make steady`,
+# `make snapshots-record`).
 #   sim-tests.sh affected  the classes the branch's changes touch (scripts/affected-tests.sh, BASE=origin/main)
 #   sim-tests.sh retest    ONLY, or the affected classes, without building; refuses when the sources changed since
 #                          the last good build
-#   sim-tests.sh gate      every simulator test: what scripts/mac-gate.sh runs before a merge
+#   sim-tests.sh gate      every simulator test (`make gate-tests`): what scripts/mac-gate.sh runs before a merge
 #   sim-tests.sh record    the pictures (ONLY narrows them), rewriting each reference that fails or is missing. The
 #                          library reports a rewritten reference as a failure: run retest to confirm green
 #   sim-tests.sh steady    ONLY, RUNS times in a row (default 10), stopping at the first run that is not green, with
@@ -15,9 +16,10 @@
 # no test ran, a test did not pass, or a test took longer than its limit (a picture 2 s a state, a journey 20 s).
 # Every run appends a line to .build/test-runs.log: time, mode, scope, build seconds, test seconds, exit status.
 # Reads ONLY BASE RUNS SIM_DEST XCB_FLAGS PROJECT DERIVED from the environment (the Makefile exports them).
-# The simulator boots after the build, not before it (`make boot`). On a CI runner everything is slow for minutes
-# after a simulator's first boot: in run 46052910220, which booted first, the token generator took 212 s where it
-# takes 8 s and the build about 8 min. So the build runs with the simulator still shut down.
+# The simulator boots after the build, not before it (`make boot`). When these tests still ran in CI, everything on
+# a runner was slow for minutes after a simulator's first boot: in run 46052910220, which booted first, the token
+# generator took 212 s where it takes 8 s and the build about 8 min. A new checkout's first run on the Mac boots a
+# simulator that has never run, so the order stays.
 # APEX_XCODEBUILD, APEX_XCRESULTTOOL, APEX_AFFECTED_CMD, APEX_BEAUTIFY and APEX_BOOT_CMD are seams for the bats tests.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)/apex-ios" || exit

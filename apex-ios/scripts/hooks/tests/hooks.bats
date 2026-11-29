@@ -499,6 +499,12 @@ nojq_path() {
   for script in stop-gate format-on-edit guard-generated guard-hook-bypass guard-status-post; do
     grep -qF "/$script.sh" <<<"$commands"
   done
+  # The two Bash guards are where they act: before a Bash command runs.
+  for script in guard-hook-bypass guard-status-post; do
+    jq -e --arg script "/$script.sh" \
+      '[.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[].command] | any(endswith($script))' \
+      "$REPO/.claude/settings.json"
+  done
 }
 
 # --- guard-status-post: the gate's result reaches GitHub through `make gate` alone (issue 107) ---

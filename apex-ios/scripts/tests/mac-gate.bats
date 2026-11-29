@@ -2,9 +2,11 @@
 bats_require_minimum_version 1.5.0
 
 # scripts/mac-gate.sh: when `make gate` posts its result on GitHub, what it posts, and every reason it posts nothing.
-# The repo is a clone of a bare `origin` with one pushed commit on the branch `work`. In it scripts/sim-tests.sh is a
-# stand-in, committed like the real one: it prints STUB_REPORT, runs STUB_DURING and exits STUB_STATUS. `gh` is a
-# stand-in on PATH that logs its arguments and exits STUB_GH_STATUS, so nothing here reaches GitHub. Every `[[ ]]`
+# The repo is a clone of a bare `origin` with one pushed commit on the branch `work`. In it the Makefile has the two
+# targets the real one has (`gate` runs the script, `gate-tests` runs the tests with the Makefile's own XCB_FLAGS), and
+# scripts/sim-tests.sh is a stand-in, committed like the real one: it prints the flags it was given and STUB_REPORT,
+# runs STUB_DURING and exits STUB_STATUS. `gh` is a stand-in on PATH that logs its arguments and exits
+# STUB_GH_STATUS, so nothing here reaches GitHub. Every `[[ ]]`
 # below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command does not fail the
 # test.
 SCRIPTS="$BATS_TEST_DIRNAME/.."
@@ -21,12 +23,13 @@ setup() {
   cp "$SCRIPTS/mac-gate.sh" scripts/
   cat >scripts/sim-tests.sh <<'STUB'
 #!/usr/bin/env bash
-echo "ran: $*"
+echo "ran: $* with ${FLAGS:-no flags}"
 echo "${STUB_REPORT-test time: 28.0 s · 7 passed}"
 eval "${STUB_DURING:-}"
 exit "${STUB_STATUS:-0}"
 STUB
   chmod +x scripts/sim-tests.sh
+  printf 'XCB_FLAGS := pinned\ngate:\n\t@scripts/mac-gate.sh\ngate-tests:\n\t@FLAGS="$(XCB_FLAGS)" scripts/sim-tests.sh gate\n' >Makefile
   printf '.build/\n' >.gitignore
   printf 'let a = 1\n' >A.swift
   git add -A
@@ -53,7 +56,7 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
 @test "a pass on a clean, pushed commit posts success on that commit" {
   gate
   [ "$status" -eq 0 ]
-  [[ "$output" == *"ran: gate"* ]] || false
+  [[ "$output" == *"ran: gate with pinned"* ]] || false
   [ "$(wc -l <"$GH_CALLS" | tr -d ' ')" -eq 1 ]
   posted "api --silent -X POST repos/{owner}/{repo}/statuses/$SHA "
   posted "-f state=success"
@@ -62,9 +65,9 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
   [ "$(last_line)" = "mac-gate: posted success on ${SHA:0:7}: 28.0 s · 7 passed" ]
 }
 
-@test "a run that is not green posts a failure and keeps its exit status" {
+@test "a run that is not green posts a failure and exits non-zero" {
   STUB_STATUS=65 STUB_REPORT="test time: 5.0 s · 1 passed, 1 failed" gate
-  [ "$status" -eq 65 ]
+  [ "$status" -ne 0 ]
   posted "-f state=failure"
   posted "-f description=5.0 s · 1 passed, 1 failed"
   run ! posted "state=success"
@@ -72,14 +75,14 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
 
 @test "a test over its time limit posts a failure" {
   STUB_STATUS=1 STUB_REPORT="test time: 28.7 s · 3 passed, 3 over their limit" gate
-  [ "$status" -eq 1 ]
+  [ "$status" -ne 0 ]
   posted "-f state=failure"
   posted "-f description=28.7 s · 3 passed, 3 over their limit"
 }
 
 @test "a run that stopped before its report posts a failure that says no test ran" {
   STUB_STATUS=65 STUB_REPORT="" gate
-  [ "$status" -eq 65 ]
+  [ "$status" -ne 0 ]
   posted "-f state=failure"
   posted "-f description=no test ran: the build or the simulator's boot failed"
 }
@@ -95,6 +98,15 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
   posted "-f description=2.0 s · 2 passed"
 }
 
+@test "the run takes nothing from make's command line, nor from the environment through make -e" {
+  run make gate XCB_FLAGS=-skip-testing:ApexUITests
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ran: gate with pinned"* ]] || false
+  XCB_FLAGS=-skip-testing:ApexUITests run make -e gate
+  [[ "$output" == *"ran: gate with pinned"* ]] || false
+  [ "$(grep -c "state=success" "$GH_CALLS")" -eq 2 ]
+}
+
 @test "a changed tracked file posts nothing" {
   printf 'let a = 2\n' >A.swift
   gate
@@ -106,6 +118,36 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
 @test "an untracked file posts nothing" {
   printf 'let b = 1\n' >B.swift
   gate
+  nothing_posted
+  [[ "$(last_line)" == "mac-gate: not posted: the working tree has changes"* ]] || false
+}
+
+@test "a tree that had changes when the run began posts nothing, though it is clean when the run ends" {
+  printf 'let a = 2\n' >A.swift
+  STUB_DURING="git checkout -q -- A.swift" gate
+  [ -z "$(git status --porcelain)" ]
+  nothing_posted
+  [[ "$(last_line)" == "mac-gate: not posted: the working tree has changes"* ]] || false
+}
+
+@test "an untracked file posts nothing when git is set to leave untracked files out" {
+  git config status.showUntrackedFiles no
+  printf 'let b = 1\n' >B.swift
+  gate
+  nothing_posted
+  [[ "$(last_line)" == "mac-gate: not posted: the working tree has changes"* ]] || false
+}
+
+@test "a tree git cannot read stops the gate before the tests" {
+  printf 'not an index\n' >"$(git rev-parse --git-path index)"
+  gate
+  [ "$status" -ne 0 ]
+  [[ "$output" != *"ran: gate"* ]] || false
+  nothing_posted
+}
+
+@test "a tree git cannot read after the run posts nothing" {
+  STUB_DURING="printf 'not an index\n' >\"\$(git rev-parse --git-path index)\"" gate
   nothing_posted
   [[ "$(last_line)" == "mac-gate: not posted: the working tree has changes"* ]] || false
 }
@@ -166,10 +208,10 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
   [[ "$(last_line)" == "mac-gate: not posted: APEX_XCODEBUILD is set"* ]] || false
 }
 
-@test "a failing run on a commit that cannot be posted says both and keeps its exit status" {
+@test "a failing run on a commit that cannot be posted exits non-zero" {
   printf 'let a = 2\n' >A.swift
   STUB_STATUS=65 gate
-  [ "$status" -eq 65 ]
+  [ "$status" -ne 0 ]
   nothing_posted
 }
 
@@ -179,7 +221,7 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
   [[ "$(last_line)" == "mac-gate: error: GitHub did not take the result"* ]] || false
 }
 
-@test "a failing run GitHub does not take keeps the run's exit status" {
+@test "a failing run GitHub does not take exits non-zero" {
   STUB_GH_STATUS=1 STUB_STATUS=65 gate
-  [ "$status" -eq 65 ]
+  [ "$status" -ne 0 ]
 }

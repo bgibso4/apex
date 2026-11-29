@@ -1,33 +1,42 @@
 #!/usr/bin/env bash
-# `make gate`: every simulator test (scripts/sim-tests.sh gate), then the result on GitHub, as a commit status named
+# `make gate`: every simulator test (`make gate-tests`), then the result on GitHub, as a commit status named
 # `mac-gate` on HEAD. A pull request shows it beside CI's `checks` and may not merge without it (AGENTS.md, "Merging").
 # The simulator tests run on Ben's Mac and nowhere else (issue 101), so this status is the only record that they ran.
 #
 # A commit status and not a check run: GitHub lets only a GitHub App create a check run, and `gh` here holds a
 # person's token.
 #
-# It takes no arguments and no verdict: it runs the tests itself. It posts success when the run was green, and a
-# failure when it was not, with the report's counts and test time as the description. It posts nothing, and says
-# why in its last line, when the result would not be about the commit GitHub has:
+# It takes no arguments and no verdict: it runs the tests itself, through a make of its own that is handed nothing
+# from the command line of the make that called it (`make gate XCB_FLAGS=-skip-testing:…` skips nothing). It posts
+# success when the run was green, and a failure when it was not, with the report's counts and test time as the
+# description. It posts nothing, and says why in its last line, when the result would not be about the commit
+# GitHub has:
 #   - the working tree has changes, before the run or after it (untracked files count: the build compiles them)
 #   - HEAD moved during the run, is not on a branch, or is not the head of the branch on origin (the remote itself
 #     is asked, not the local copy of it)
 #   - a test seam of sim-tests.sh (an APEX_ variable) is in the environment: those swap its tools for stand-ins
 # So a change to this script or to anything it runs is in the pushed commit, where the review sees it.
-# Nothing else may post a commit status: scripts/hooks/guard-status-post.sh keeps an agent's shell from it.
+# Nothing else may post a commit status (AGENTS.md, the hard rules). scripts/hooks/guard-status-post.sh blocks the
+# plain way to do it from an agent's shell. What nothing here can stop: a script written to make the call, and
+# stand-ins for the tools put first on PATH.
 #
-# Exit status: the run's. 1 when the run was green and GitHub did not take the result, or there was no report.
+# Exit status: 0 for a green run, also when nothing was posted (read the last line). Otherwise make's own, 2 for a
+# run that was not green; and 1 for a green run when GitHub did not take the result or there was no report.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)/apex-ios" || exit
 context="mac-gate"
 log=".build/gate.log"
 
+# What differs from HEAD in the working tree, untracked files included whatever git is set to show.
+tree_changes() { git status --porcelain --untracked-files=normal; }
+
 sha="$(git rev-parse HEAD)" || exit
-changes="$(git status --porcelain)"
+changes="$(tree_changes)" || exit
 mkdir -p .build
-scripts/sim-tests.sh gate 2>&1 | tee "$log"
+# MAKEFLAGS is how a make hands its command line (variables, -e) to the makes under it.
+env -u MAKEFLAGS -u MFLAGS -u MAKEOVERRIDES make --no-print-directory gate-tests 2>&1 | tee "$log"
 status="${PIPESTATUS[0]}"
-changes+="$(git status --porcelain)"
+changes+="$(tree_changes)" || changes="git could not read the tree"
 
 # Why this run's result is not posted. Prints nothing when it may be.
 why_not() {

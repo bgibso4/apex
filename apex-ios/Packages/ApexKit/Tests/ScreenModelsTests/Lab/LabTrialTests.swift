@@ -14,13 +14,14 @@
         @Test func aTokenValueNobodyListedIsStillOffered() {
             let trial = LabTrial.snappyBounce(token: 0.12)
 
-            #expect(trial.options == [0, 0.1, 0.12, 0.15, 0.2, 0.3, 0.4, 0.5])
+            #expect(trial.options == [0, 0.12, 0.15, 0.3, 0.5, 0.7, 0.9])
             #expect(trial.tried == 0.12)
         }
 
-        /// Issue 93's five values, and two more that reach the demo's pop (see `snappyBounce`).
-        @Test func theSnappyBounceTrialOffersTheIssuesValuesAndTwoBouncier() {
-            #expect(LabTrial.snappyBounce(token: 0.15).options == [0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5])
+        /// Wide steps up to nearly the top of SwiftUI's scale: on the phone Ben saw barely any difference between
+        /// neighbours in the first, finer list (see `snappyBounce`).
+        @Test func theSnappyBounceTrialOffersWideStepsUpToNearlyTheTopOfTheScale() {
+            #expect(LabTrial.snappyBounce(token: 0.15).options == [0, 0.15, 0.3, 0.5, 0.7, 0.9])
         }
     }
 #endif

@@ -59,7 +59,7 @@ Why they wait: neither reads or writes data, both are about how every pushed scr
 
 ### Task 0: The numbers before
 
-- [x] **Step 1:** On the clean tree at `1734d33`, 2026-11-29: `make fast`, `make build` and `make gate-tests`, with the times. Recorded in Task 8.
+- [x] **Step 1:** On the clean tree at `1734d33`, 2026-11-29: `make fast` 19 s the first time and 5 s warm (126 passing lines); `make build` 12 s; `make gate-tests` 11 tests: 33.4 s of test time on this checkout's first run, with the start journey at 20.2 s, over its limit (a simulator that had never run); 29.0 s on the second; 23.2 s on the third (the journeys 12.7 s and 7.7 s, a picture class 0.9 s).
 
 ### Task 1: What a program's main lifts are, and how a weight is rounded
 
@@ -93,11 +93,11 @@ public enum PlannedWeight {
 }
 ```
 
-- [ ] **Step 1: Failing tests.** `PlannedWeightTests`: `(70, 368) → 260`, `(72.5, 368) → 265`, `(60, 368) → 220`, `(70, 425) → 300`, `(92.5, 255) → 235`, `(70, 160) → 110` (the demo's numbers). `BuiltInProgramsTests`: every built-in program's main lifts have one work per week; the six lifts of each by name (Bench Press in Functional Athlete, Incline Bench Press in the two Pillars); Functional Athlete's Back Squat is 4×8 at 75, 77, 79, 81, then 3×8 at 65, 4×5 at 80, 83, 85, 87, 3×5 at 70, 3×3 at 90; Pillars Hypertrophy's Back Squat is 4×8 at 79, 81, 83, 84, 83, 84 and its Barbell Row at 74, 76, 78, 80, 78, 80; accessory counts 15, 17, 18; Hypertrophy and Strength cap RPE at 8 and Realization has none; a lift shared by two programs has one id. `SampleProgramsTests`: Summit has four main lifts of twelve weeks, the last a test.
-- [ ] **Step 2:** `make fast` fails to compile on the missing types.
-- [ ] **Step 3: Implement.** `PlannedWeight.pounds` computes `percent * max / 500` (so 70% of 425 is 59.5 steps, exactly), rounds half up, times 5. Ben's programs from `apex-rn/src/data/*.json` (facts only): Pillars Hypertrophy's per-lift percentages are Back Squat 79/81/83/84/83/84, Incline Bench Press 77/79/81/83/81/83, Barbell Row 74/76/78/80/78/80, Overhead Press and Romanian Deadlift 75/77/79/81/79/81, Zercher Squat 77/79/81/83/81/83. Summit (the demo): Back Squat, Bench Press, Deadlift (`Lift(id: "deadlift", …)` in `TestSupport`), Overhead Press, each 5×5 at 70, 72.5, 75, 3×5 at 60, 4×4 at 77.5, 80, 82.5, 3×3 at 65, 3×2 at 87.5, 90, 92.5, then a test; 8 accessories; blocks Base (cap 8, "3×10–12"), Build (cap 9, "3×8"), Peak (cap 9, "2 sets"), Test (none).
-- [ ] **Step 4:** `make fast` passes.
-- [ ] **Step 5:** Commit: `feat(ios): a program's main lifts, and a planned weight to the nearest 5 lb`.
+- [x] **Step 1: Failing tests.** `PlannedWeightTests`: `(70, 368) → 260`, `(72.5, 368) → 265`, `(60, 368) → 220`, `(70, 425) → 300`, `(92.5, 255) → 235`, `(70, 160) → 110` (the demo's numbers). `BuiltInProgramsTests`: every built-in program's main lifts have one work per week; the six lifts of each by name (Bench Press in Functional Athlete, Incline Bench Press in the two Pillars); Functional Athlete's Back Squat is 4×8 at 75, 77, 79, 81, then 3×8 at 65, 4×5 at 80, 83, 85, 87, 3×5 at 70, 3×3 at 90; Pillars Hypertrophy's Back Squat is 4×8 at 79, 81, 83, 84, 83, 84 and its Barbell Row at 74, 76, 78, 80, 78, 80; accessory counts 15, 17, 18; Hypertrophy and Strength cap RPE at 8 and Realization has none; a lift shared by two programs has one id. `SampleProgramsTests`: Summit has four main lifts of twelve weeks, the last a test.
+- [x] **Step 2:** `make fast` fails to compile on the missing types.
+- [x] **Step 3: Implement.** `PlannedWeight.pounds` computes `percent * max / 500` (so 70% of 425 is 59.5 steps, exactly), rounds half up, times 5. Ben's programs from `apex-rn/src/data/*.json` (facts only): Pillars Hypertrophy's per-lift percentages are Back Squat 79/81/83/84/83/84, Incline Bench Press 77/79/81/83/81/83, Barbell Row 74/76/78/80/78/80, Overhead Press and Romanian Deadlift 75/77/79/81/79/81, Zercher Squat 77/79/81/83/81/83. Summit (the demo): Back Squat, Bench Press, Deadlift (`Lift(id: "deadlift", …)` in `TestSupport`), Overhead Press, each 5×5 at 70, 72.5, 75, 3×5 at 60, 4×4 at 77.5, 80, 82.5, 3×3 at 65, 3×2 at 87.5, 90, 92.5, then a test; 8 accessories; blocks Base (cap 8, "3×10–12"), Build (cap 9, "3×8"), Peak (cap 9, "2 sets"), Test (none).
+- [x] **Step 4:** `make fast` passes.
+- [x] **Step 5:** Commit: `feat(ios): a program's main lifts, and a planned weight to the nearest 5 lb`.
 
 ### Task 2: Est. 1RMs in the database
 
@@ -132,11 +132,11 @@ CREATE TABLE estimated_max (
 ) STRICT
 ```
 
-- [ ] **Step 1: Failing tests.** `MigrationTests`: a `v2` database with a run migrates to `v3` with the run untouched and an empty `estimated_max`; the schema is the committed one; the table refuses a bad id, an empty `lift_id`, a second row for one lift, `pounds` of 0, -5, 10000 and `9e999`, and a bad moment. `StoreTests`: no row reads as an empty dictionary; a max set reads back; setting it again changes the one row, keeps `created_at`, moves `updated_at`, and with a clock set back writes `updated_at = created_at`; two lifts read back as two.
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** `setEstimatedMax` is one statement: `INSERT … ON CONFLICT (lift_id) DO UPDATE SET pounds = excluded.pounds, updated_at = MAX(excluded.updated_at, created_at)`. `schema.sql` holds exactly what `sqlite_master` gives after the three migrations. `FailingStorage.estimatedMaxes()` throws when `failsReads`.
-- [ ] **Step 4:** `make fast` passes.
-- [ ] **Step 5:** Commit: `feat(ios): est. 1RMs in the database, keyed by the lift (migration v3)`.
+- [x] **Step 1: Failing tests.** `MigrationTests`: a `v2` database with a run migrates to `v3` with the run untouched and an empty `estimated_max`; the schema is the committed one; the table refuses a bad id, an empty `lift_id`, a second row for one lift, `pounds` of 0, -5, 10000 and `9e999`, and a bad moment. `StoreTests`: no row reads as an empty dictionary; a max set reads back; setting it again changes the one row, keeps `created_at`, moves `updated_at`, and with a clock set back writes `updated_at = created_at`; two lifts read back as two.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** `setEstimatedMax` is one statement: `INSERT … ON CONFLICT (lift_id) DO UPDATE SET pounds = excluded.pounds, updated_at = MAX(excluded.updated_at, created_at)`. `schema.sql` holds exactly what `sqlite_master` gives after the three migrations. `FailingStorage.estimatedMaxes()` throws when `failsReads`.
+- [x] **Step 4:** `make fast` passes.
+- [x] **Step 5:** Commit: `feat(ios): est. 1RMs in the database, keyed by the lift (migration v3)`.
 
 ### Task 3: What Progression says
 
@@ -176,7 +176,7 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
 }
 ```
 
-- [ ] **Step 1: Failing tests,** on Summit with the demo's maxes (368, 255, 425, 160) unless said:
+- [x] **Step 1: Failing tests,** on Summit with the demo's maxes (368, 255, 425, 160) unless said:
   - Rows: "5×5 · 260 lb → 3×2 · 340 lb", "5×5 · 180 lb → 3×2 · 235 lb", "5×5 · 300 lb → 3×2 · 395 lb", "5×5 · 110 lb → 3×2 · 150 lb"; note "From your est. 1RM"; Back Squat's steps have 12 entries, the last nil, the lowest (week 4, 220 lb) 0 and the highest (week 11) 1.
   - No maxes: "5×5 · 70% → 3×2 · 92.5%", note nil, steps from the percentages. One max of four: that lift in pounds, the others in percentages, the note shown.
   - Pillars Hypertrophy (built in), Back Squat at 300 lb: "4×8 · 235 → 250 lb"; with no max "4×8 · 79 → 84%".
@@ -184,10 +184,10 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
   - Accessories: "8 accessories", "Base 3×10–12 · step up when easy"; one accessory reads "1 accessory".
   - `LiftPlan` for Back Squat: title "Back Squat", line "In Summit · from your est. 1RM 368 lb"; blocks Base "5×5 · 70 → 75%", Build "4×4 · 77.5 → 82.5%", Peak "3×2 · 87.5 → 92.5%", Test "A heavy single"; week 2 is ("Week 2", "5×5", not deload, "72.5%", "265 lb"); week 4 is 3×5, deload, "60%", "220 lb"; week 12 is ("Week 12", "Heavy single", nil, "Test"). With no max: line "In Summit · no est. 1RM yet", week 2's percent nil and value "72.5%". A max of 367.6 reads "368 lb".
   - `BlockPlan` for Summit's Base: title "Base", line "Block 1 of 4", rows Weeks "1–4", Main lifts "5×5 · 70 → 75%", RPE cap "8", Accessories "3×10–12, step up when easy", Deload "Week 4, no step-ups". Test: Weeks "12", Main lifts "A heavy single", the other three "None". Pillars Hypertrophy's block: Main lifts "4×8", Deload "None". A block whose lifts share neither percentages nor sets and reps: "By lift".
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** `ProgressionText` (internal) is the one place the wording lives: a work's scheme ("5×5", "Heavy single"), a percentage ("72.5%", "70%"; `en_US`), pounds ("260 lb"), and the span between a first and a last work, which states what the two share once. A span's ends are the working weeks (not a deload, not a test); a block with none reads "A heavy single" when it tests, and takes its deload weeks otherwise. A block's weeks are written once: `PreviewBlock` gains `range: String` ("1–4", or "12" for one week), its `note` is made from it, and `BlockPlan` takes the same text.
-- [ ] **Step 4:** `make fast` passes.
-- [ ] **Step 5:** Commit: `feat(ios): what the preview's Progression says, in pounds or in percentages`.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** `ProgressionText` (internal) is the one place the wording lives: a work's scheme ("5×5", "Heavy single"), a percentage ("72.5%", "70%"; `en_US`), pounds ("260 lb"), and the span between a first and a last work, which states what the two share once. A span's ends are the working weeks (not a deload, not a test); a block with none reads "A heavy single" when it tests, and takes its deload weeks otherwise. A block's weeks are written once: `PreviewBlock` gains `range: String` ("1–4", or "12" for one week), its `note` is made from it, and `BlockPlan` takes the same text.
+- [x] **Step 4:** `make fast` passes.
+- [x] **Step 5:** Commit: `feat(ios): what the preview's Progression says, in pounds or in percentages`.
 
 ### Task 4: The preview's model holds the tab, the Progression and a sheet
 
@@ -210,11 +210,11 @@ public func open(lift id: Lift.ID)
 public func open(block id: PreviewBlock.ID)
 ```
 
-- [ ] **Step 1: Failing tests.** A new preview is on Weeks with no sheet. With maxes in the store, `progression` is `.loaded` in pounds; with none, in percentages. With `FailingStorage(failsReads: true)`, `progression` is `.failed`, and `open(lift:)` opens nothing; `blocks` are still there. `open(lift: "back-squat")` sets `.lift` with that lift's plan in the same unit as the row; an id that is no lift's opens nothing. `open(block: 0)` sets `.block`; an index past the last opens nothing. Start still works after a failed read of the maxes.
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** The model keeps the maxes it read, so a row and its sheet can never disagree. A failed read is logged as the model's other failures are.
-- [ ] **Step 4:** `make fast` passes.
-- [ ] **Step 5:** Commit: `feat(ios): the preview's model holds its tab, its Progression and the open sheet`.
+- [x] **Step 1: Failing tests.** A new preview is on Weeks with no sheet. With maxes in the store, `progression` is `.loaded` in pounds; with none, in percentages. With `FailingStorage(failsReads: true)`, `progression` is `.failed`, and `open(lift:)` opens nothing; `blocks` are still there. `open(lift: "back-squat")` sets `.lift` with that lift's plan in the same unit as the row; an id that is no lift's opens nothing. `open(block: 0)` sets `.block`; an index past the last opens nothing. Start still works after a failed read of the maxes.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** The model keeps the maxes it read, so a row and its sheet can never disagree. A failed read is logged as the model's other failures are.
+- [x] **Step 4:** `make fast` passes.
+- [x] **Step 5:** Commit: `feat(ios): the preview's model holds its tab, its Progression and the open sheet`.
 
 ### Task 5: The switch and Progression on the screen
 
@@ -232,10 +232,10 @@ public func open(block id: PreviewBlock.ID)
 - Screen order: top card, switch (8 pt under the card, as a label sits over its card), then the tab's content at the section gap.
 - `ProgramsModel.samples(run:maxes:today:)` writes the maxes into the state's own store. `DesignedState.previewProgression = "preview.progression"`: Summit's preview on Progression with the demo's four maxes. `states.json`: `"clicks": ["Progression"]`.
 
-- [ ] **Step 1:** `make generate` after the token change; a failing `DesignedStateTests` case: the state's preview is on Progression and its first row reads "5×5 · 260 lb → 3×2 · 340 lb".
-- [ ] **Step 2:** Build the views. `make build`, `make fast`, `make lint`.
-- [ ] **Step 3:** `make mocks STATE=preview.progression`, `make snapshots-record ONLY=ApexSnapshotTests/PreviewPictureTests` on a fresh boot, `make retest`, `make compare STATE=preview.progression`: open the image. `preview.weeks` gains the switch: its reference changes, named in the commit.
-- [ ] **Step 4:** Commit: `feat(ios): the Weeks | Progression switch and the Progression tab`.
+- [x] **Step 1:** `make generate` after the token change; a failing `DesignedStateTests` case: the state's preview is on Progression and its first row reads "5×5 · 260 lb → 3×2 · 340 lb".
+- [x] **Step 2:** Build the views. `make build`, `make fast`, `make lint`.
+- [x] **Step 3:** `make mocks STATE=preview.progression`, `make snapshots-record ONLY=ApexSnapshotTests/PreviewPictureTests` on a fresh boot, `make retest`, `make compare STATE=preview.progression`: open the image. `preview.weeks` gains the switch: its reference changes, named in the commit.
+- [x] **Step 4:** Commit: `feat(ios): the Weeks | Progression switch and the Progression tab`.
 
 ### Task 6: The sheets
 
@@ -251,23 +251,34 @@ public func open(block id: PreviewBlock.ID)
 - `DesignedState.previewLift = "preview.lift"` (clicks "Progression", "Back Squat") and `previewBlock = "preview.block"` (clicks "Progression", "Base": check which element the renderer clicks, and name the row's own text if "Base" matches the bars first).
 - If the picture host cannot see a presented sheet (it draws the root controller's view), it draws the window instead, for every state, and the existing references must still match unchanged. If they do not, stop and say so: how every picture is taken is not changed to fit one screen.
 
-- [ ] **Step 1:** Failing `DesignedStateTests` cases for the two states (the sheet each holds).
-- [ ] **Step 2:** Build. `make build`, `make fast`, `make lint`.
-- [ ] **Step 3:** Mocks, record, retest, `make compare` for both: open the images.
-- [ ] **Step 4:** Commit: `feat(ios): the lift sheet and the block sheet, on the app's first sheet`.
+- [x] **Step 1:** Failing `DesignedStateTests` cases for the two states (the sheet each holds).
+- [x] **Step 2:** Build. `make build`, `make fast`, `make lint`.
+- [x] **Step 3:** Mocks, record, retest, `make compare` for both: open the images.
+- [x] **Step 4:** Commit: `feat(ios): the lift sheet and the block sheet, on the app's first sheet`.
 
 ### Task 7: The journey reads Progression before it starts
 
 **Files:** Modify `UITests/StartProgramJourneyTests.swift`
 
-- [ ] **Step 1:** In the first launch, before Start: tap "Progression"; "4×8 · 79 → 84%" appears (the real database holds no est. 1RM, so Back Squat reads in percentages: the read is wired); tap "Back Squat"; "Week 6" appears on the sheet; close it; then Start as before.
-- [ ] **Step 2:** `make affected`, then `make steady ONLY=ApexUITests/StartProgramJourneyTests`: ten in a row, each under 20 s. The times go in the pull request.
-- [ ] **Step 3:** A screenshot of the real app's Progression with no est. 1RM, and of its lift sheet, by the temporary line the hand-off note describes; open both; remove the line.
-- [ ] **Step 4:** Commit: `test(ios): the journey reads a program's Progression and a lift's sheet before Start`.
+- [x] **Step 1:** In the first launch, before Start: tap "Progression"; "4×8 · 79 → 84%" appears (the real database holds no est. 1RM, so Back Squat reads in percentages: the read is wired); tap "Back Squat"; "Week 6" appears on the sheet; close it; then Start as before.
+- [x] **Step 2:** `make affected`, then `make steady ONLY=ApexUITests/StartProgramJourneyTests`: ten in a row, each under 20 s. The times go in the pull request.
+- [x] **Step 3:** A screenshot of the real app's Progression with no est. 1RM, and of its lift sheet, by the temporary line the hand-off note describes; open both; remove the line.
+- [x] **Step 4:** Commit: `test(ios): the journey reads a program's Progression and a lift's sheet before Start`.
 
 ### Task 8: Docs, evidence, review, merge
 
-- [ ] **Step 1:** `AGENTS.md`: the map (`Training`, the journeys), "Data" (the est. 1RM table's rule: one row per lift, pounds), "When the mock doesn't cover it" (a worker lists the gap with the default taken under NEEDS BEN in its report; the lead files the issue), "Where tests go" (the journey's new time). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: 1c ticked, 1d added. `design/README.md` if the token note needs the two new names.
-- [ ] **Step 2:** `make ci-checks` green. One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make lint`, `make gate-tests`), one fresh reviewer agent with the Review Focus.
-- [ ] **Step 3:** Push, open the pull request, `make gate`; `checks` and `mac-gate` green on the head commit.
-- [ ] **Step 4:** Rewrite `docs/superpowers/handoff.md` (with the lead's three stale things fixed), merge, delete the branch on the remote, report to the lead.
+- [x] **Step 1:** `AGENTS.md`: the map (`Training`, the journeys), "Data" (the est. 1RM table's rule: one row per lift, pounds), "When the mock doesn't cover it" (a worker lists the gap with the default taken under NEEDS BEN in its report; the lead files the issue), "Where tests go" (the journey's new time). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: 1c ticked, 1d added. `design/README.md` if the token note needs the two new names.
+- [x] **Step 2:** `make ci-checks` green. One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make lint`, `make gate-tests`), one fresh reviewer agent with the Review Focus.
+- [x] **Step 3:** Push, open the pull request, `make gate`; `checks` and `mac-gate` green on the head commit.
+- [x] **Step 4:** Rewrite `docs/superpowers/handoff.md` (with the lead's three stale things fixed), merge, delete the branch on the remote, report to the lead.
+
+## What changed against this plan while it was built
+
+- **The week opens on Sunday** (the lead, 2026-11-29, with Ben's answer on issue 111): `Program.weekStart`, a commit of its own between Tasks 6 and 7. The preview's pictures were recorded once, after it.
+- **`MainLift` is a type of its own,** not `Program.MainLift`: lint allows one level of nesting.
+- **The slide is a view modifier** (`slidesIn(from:on:)`, a phase animator), not a `Transition`: a removed view stays in the layout while a transition runs.
+- **The switch sits 12 pt under the top card** (`card-gap`), not 8: the demo draws 4 + 8.
+- **The three mocks are captured by hand** and are not in `design/states.json`: the renderer clicks only switches outside the phone.
+- **The picture host draws the window.** The four references that existed matched unchanged.
+- **The Progression steps are in `AppJourneyTests`,** the shorter journey, not `StartProgramJourneyTests`.
+- **After the review:** a lift's id takes only lowercase letters, digits and hyphens (`v3`, before it merged); the journey closes the sheet by a tap near the edge of its close button; the test map runs `AppJourneyTests` for a change to the preview; a picture whose window was not drawn whole fails.

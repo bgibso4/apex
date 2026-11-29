@@ -3,15 +3,14 @@ import SwiftUI
 import TestSupport
 
 /// A program's preview: what it is, its weeks or its progression, and Start program pinned above the tab bar.
-/// Design: APEX README, "Lists, search, filters" › Program preview; overview-decisions, turns 11 to 13. The large
-/// title comes with the next segment.
+/// Design: APEX README, "Lists, search, filters" › Program preview; overview-decisions, turns 11 to 13.
 struct ProgramPreviewScreen: View {
     @Bindable var model: ProgramPreviewModel
     /// The side the tab's content comes in from: the side moved toward.
     @State private var arrivalEdge = HorizontalEdge.trailing
 
     var body: some View {
-        ScrollView {
+        PushedPage(title: model.title) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
                 VStack(spacing: Tokens.Spacing.cardGap) {
                     PreviewTopCard(model: model)
@@ -30,14 +29,11 @@ struct ProgramPreviewScreen: View {
                 .slidesIn(from: arrivalEdge, on: model.tab)
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
-            .padding(.top, Tokens.Spacing.contentTop)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StartBar(start: model.start)
         }
         .background { ScreenField() }
-        .navigationTitle(model.title)
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .lift(let plan): LiftSheet(plan: plan)

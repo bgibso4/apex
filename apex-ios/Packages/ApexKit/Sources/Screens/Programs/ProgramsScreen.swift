@@ -9,21 +9,25 @@ struct ProgramsScreen: View {
     /// A card that is not the active program's opens that program's preview.
     let open: (ProgramCard.ID) -> Void
 
+    private static let title = "Programs"
+
     var body: some View {
         Group {
             switch model.content {
             case .loaded(let sections): list(of: sections)
-            case .failed(let failure): StorageFailedView(failure: failure)
+            case .failed(let failure):
+                // Not a page that scrolls: the system's own small title, and no large one.
+                StorageFailedView(failure: failure)
+                    .navigationTitle(Self.title)
+                    .navigationBarTitleDisplayMode(.inline)
             }
         }
         .background { ScreenField() }
-        .navigationTitle("Programs")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.refresh() }
     }
 
     private func list(of sections: [ProgramsSection]) -> some View {
-        ScrollView {
+        PushedPage(title: Self.title) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
                 ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
@@ -50,7 +54,6 @@ struct ProgramsScreen: View {
                 }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
-            .padding(.top, Tokens.Spacing.contentTop)
         }
     }
 }

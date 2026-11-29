@@ -18,33 +18,50 @@ struct StoreTests {
         #expect(try store.currentRun() == ProgramRun(programID: "pillars", startedOn: try day("2026-08-03")))
     }
 
-    /// Newest by when it was made, not by the order the rows went in: rows have no order of their own once two
-    /// copies of the data are brought together. The run made last goes in second of three, so neither the first
-    /// row nor the last row is the answer by accident.
-    @Test func theRunMadeLastIsTheCurrentOne() throws {
-        let clock = try Clock(["2026-08-03T09:00:00.000Z", "2026-11-08T09:00:00.000Z", "2026-02-23T09:00:00.000Z"])
+    /// Starting a program ends the one the app was on, that day, in the same change. The ended row says it changed.
+    @Test func startingARunEndsTheOneBeforeItThatDay() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let clock = try Clock(["2026-08-03T09:00:00.000Z", "2026-08-20T10:00:00.000Z"])
+        let store = try Store(.file(folder.database), now: clock.now)
+
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.startRun(of: "summit", on: try day("2026-08-20"))
+
+        #expect(try store.currentRun() == ProgramRun(programID: "summit", startedOn: try day("2026-08-20")))
+        let rows = try runs(in: folder)
+        #expect(rows.map { $0["program_id"] as String } == ["pillars", "summit"])
+        #expect(rows.map { $0["ended_on"] as String? } == ["2026-08-20", nil])
+        #expect(rows.map { $0["updated_at"] as String } == ["2026-08-20T10:00:00.000Z", "2026-08-20T10:00:00.000Z"])
+    }
+
+    /// A phone whose clock was ahead when a run was made, and right when it ended: the row still never says it
+    /// changed before it was made, which the table would refuse.
+    @Test func anEndedRunsChangeIsNeverBeforeItsMaking() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let clock = try Clock(["2026-08-03T10:00:00.000Z", "2026-08-03T09:00:00.000Z"])
+        let store = try Store(.file(folder.database), now: clock.now)
+
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.startRun(of: "summit", on: try day("2026-08-03"))
+
+        let first = try #require(try runs(in: folder).first { ($0["program_id"] as String) == "pillars" })
+        #expect((first["ended_on"] as String?) == "2026-08-03")
+        #expect((first["updated_at"] as String) == "2026-08-03T10:00:00.000Z")
+    }
+
+    /// The current run is the one that has not ended, never the newest by a clock: here the last start is made
+    /// with the earliest instant, and two are made in the same one.
+    @Test func aRunMadeBeforeTheCurrentOneIsNeverCurrentAgain() throws {
+        let clock = try Clock(["2026-11-08T09:00:00.000Z", "2026-11-08T09:00:00.000Z", "2026-02-23T09:00:00.000Z"])
         let store = try Store(.inMemory, now: clock.now)
 
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         try store.startRun(of: "pillars-hypertrophy", on: try day("2026-11-08"))
-        try store.startRun(of: "functional-athlete", on: try day("2026-02-23"))
+        try store.startRun(of: "functional-athlete", on: try day("2026-11-08"))
 
-        #expect(try store.currentRun()?.programID == "pillars-hypertrophy")
-    }
-
-    /// Two runs made in the same millisecond have no newest. The answer is then the same every time: the greater id.
-    @Test func runsMadeInTheSameInstantGiveTheSameAnswerEveryTime() throws {
-        let folder = TemporaryFolder()
-        defer { folder.remove() }
-        let store = try Store(.file(folder.database), now: try Clock(["2026-08-20T14:03:27.123Z"]).now)
-        for program in ["one", "two", "three", "four", "five", "six"] {
-            try store.startRun(of: program, on: try day("2026-08-03"))
-        }
-
-        let ofTheGreatestId = try DatabaseQueue(path: folder.database.path).read { database in
-            try String.fetchOne(database, sql: "SELECT program_id FROM program_run ORDER BY id DESC LIMIT 1")
-        }
-        #expect(try store.currentRun()?.programID == ofTheGreatestId)
+        #expect(try store.currentRun()?.programID == "functional-athlete")
     }
 
     /// A moment is written to the nearest millisecond, so one read back and written again is the same text.
@@ -83,16 +100,14 @@ struct StoreTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         try store.startRun(of: "pillars", on: try day("2026-08-24"))
 
-        let rows = try DatabaseQueue(path: folder.database.path).read { database in
-            try Row.fetchAll(database, sql: "SELECT id, created_at, updated_at FROM program_run ORDER BY created_at")
-        }
+        let rows = try runs(in: folder)
         let ids = rows.map { $0["id"] as String }
         // A UUID as the RFC writes it: lowercase, so two spellings of one id never differ as text.
         #expect(ids.allSatisfy { UUID(uuidString: $0) != nil && $0 == $0.lowercased() && $0.count == 36 })
         #expect(Set(ids).count == 2)
-        // UTC, to the millisecond, and the same for both columns on a row nothing has changed.
+        // UTC, to the millisecond, and the same for both columns on a row nothing has changed: the second run.
         #expect(rows.map { $0["created_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
-        #expect(rows.map { $0["updated_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
+        #expect((rows[1]["updated_at"] as String) == "2026-08-21T07:00:00.000Z")
     }
 
     /// What the app shows at launch rests on this: a file that is no database is an error to catch, never a trap.
@@ -141,6 +156,13 @@ struct StoreTests {
         let store = try Store(.file(folder.database))
 
         #expect(throws: StoreError.notADay("2026-13-45")) { try store.currentRun() }
+    }
+
+    /// Every run in the file, in the order they were made.
+    private func runs(in folder: TemporaryFolder) throws -> [Row] {
+        try DatabaseQueue(path: folder.database.path).read { database in
+            try Row.fetchAll(database, sql: "SELECT * FROM program_run ORDER BY created_at, rowid")
+        }
     }
 
     private func day(_ iso: String) throws -> Day {

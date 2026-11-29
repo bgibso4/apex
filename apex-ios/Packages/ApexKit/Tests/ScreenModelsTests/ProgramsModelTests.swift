@@ -5,30 +5,12 @@ import TestSupport
 import Testing
 import Training
 
-/// The model against the real store in memory. The tests of a read that fails wrap it in a storage of their own:
-/// nothing can make the real one fail from here.
+/// The model against the real store in memory. The tests of a read that fails wrap it in `FailingStorage`: nothing
+/// can make the real one fail from here.
 struct ProgramsModelTests {
-    private struct ReadFailed: Error {}
-
     /// The model held a failure where a test expected what it read.
     private struct NotLoaded: Error {
         let reason: String
-    }
-
-    /// The real store, until it is told to fail.
-    private final class FailingWhenTold: ProgramsStorage {
-        var fails: Bool
-        private let store: Store
-
-        init(_ store: Store, fails: Bool = false) {
-            self.store = store
-            self.fails = fails
-        }
-
-        func currentRun() throws -> ProgramRun? {
-            if fails { throw ReadFailed() }
-            return try store.currentRun()
-        }
     }
 
     private let store: Store
@@ -154,30 +136,30 @@ struct ProgramsModelTests {
     @Test func aReadThatFailsIsShownAsAFailureNeverAsNoProgram() throws {
         let today = try day("2026-08-20")
 
-        let model = ProgramsModel(programs: Program.samples, storage: FailingWhenTold(store, fails: true)) { today }
+        let model = ProgramsModel(programs: Program.samples, storage: FailingStorage(store, failsReads: true)) { today }
 
-        #expect(model.content == .failed(StorageFailure(reason: "ReadFailed()")))
+        #expect(model.content == .failed(StorageFailure(reason: "Failed()")))
     }
 
     @Test func aReadThatFailsLaterTakesTheProgramsOffTheScreen() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         let today = try day("2026-08-20")
-        let storage = FailingWhenTold(store)
+        let storage = FailingStorage(store)
         let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
         #expect(try sections(of: model).map(\.label) == ["Active", "All programs"])
 
-        storage.fails = true
+        storage.failsReads = true
         model.refresh()
 
-        #expect(model.content == .failed(StorageFailure(reason: "ReadFailed()")))
+        #expect(model.content == .failed(StorageFailure(reason: "Failed()")))
     }
 
     @Test func aReadThatWorksAgainBringsTheProgramsBack() throws {
         let today = try day("2026-08-20")
-        let storage = FailingWhenTold(store, fails: true)
+        let storage = FailingStorage(store, failsReads: true)
         let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
 
-        storage.fails = false
+        storage.failsReads = false
         model.refresh()
 
         #expect(try sections(of: model).map(\.label) == [nil])

@@ -1,0 +1,29 @@
+import Core
+import Store
+import Training
+
+/// The real store, until it is told to fail. The one storage that is not the real one: nothing can make the real
+/// store fail from a test.
+final class FailingStorage: ProgramsStorage {
+    struct Failed: Error {}
+
+    var failsReads: Bool
+    var failsWrites: Bool
+    private let store: Store
+
+    init(_ store: Store, failsReads: Bool = false, failsWrites: Bool = false) {
+        self.store = store
+        self.failsReads = failsReads
+        self.failsWrites = failsWrites
+    }
+
+    func currentRun() throws -> ProgramRun? {
+        if failsReads { throw Failed() }
+        return try store.currentRun()
+    }
+
+    func startRun(of programID: Program.ID, on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.startRun(of: programID, on: day)
+    }
+}

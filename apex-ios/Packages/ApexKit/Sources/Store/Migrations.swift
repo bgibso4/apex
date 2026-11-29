@@ -24,6 +24,28 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v2") { database in
+            // A run can end, and the run the app is on is the one that has not: a clock is not an order, so it
+            // is no longer the run made last. The day a run ended is a date, as the day it started is: the app
+            // shows the day ("Ended Aug 20"), never a time. The index refuses a second run that has not ended.
+            //
+            // `v1` could not end a run, so a database it made may hold several. Each but the one `v1` called
+            // current (made last, then the greater id) ends on the day the run made after it began. A migration
+            // is not a change Ben made, so `updated_at` stays.
+            try database.execute(
+                sql: """
+                    ALTER TABLE program_run
+                        ADD COLUMN ended_on TEXT CHECK (ended_on IS NULL OR ended_on GLOB '\(Stored.dayShape)');
+                    UPDATE program_run SET ended_on = (
+                        SELECT next.started_on FROM program_run AS next
+                        WHERE (next.created_at, next.id) > (program_run.created_at, program_run.id)
+                        ORDER BY next.created_at, next.id LIMIT 1
+                    );
+                    CREATE UNIQUE INDEX program_run_current ON program_run ((ended_on IS NULL))
+                        WHERE ended_on IS NULL;
+                    """
+            )
+        }
         return migrator
     }()
 }

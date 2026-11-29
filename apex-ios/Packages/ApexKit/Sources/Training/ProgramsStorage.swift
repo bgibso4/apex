@@ -1,6 +1,12 @@
+import Core
+
 /// What Programs needs from storage. The contract is the domain's: the app's database (`Store`) implements it, and
 /// a screen's model uses it without knowing what is behind it.
 public protocol ProgramsStorage {
-    /// The run the app is on. Nil when no program has been started.
+    /// The run the app is on: the one that has not ended. Nil when no program is active.
     func currentRun() throws -> ProgramRun?
+
+    /// Starts a run of the program on `day`, which becomes the run the app is on. The run it was on until then
+    /// ends that day. One change: both happen, or neither.
+    func startRun(of programID: Program.ID, on day: Day) throws
 }

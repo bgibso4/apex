@@ -23,7 +23,7 @@ Pull request 102 was stopped before it merged so that Ben could review what it i
 - **The statements are written out as SQL** in `Store+ProgramRuns.swift`; `ProgramRunRow` is gone.
 - **Nothing is shaped by the old app's database.** The one name that was: the Pillars program's id, `functional-athlete-pillars`, kept from the old definitions so a later import could match it. It is now `pillars`, the program's own name. The other two ids are already their names.
 - **Every outside dependency has a gateway, and a check holds it by denying by default:** `scripts/gateways.txt` lists every module the app imports, and `scripts/check-gateways.py`, in `make lint`, fails on an import of anything not listed or out of its place.
-- **Segment 1a is not done until 102 merges**, and it merges when Ben has seen it. The roadmap and the hand-off note say so.
+- **Segment 1a was done when 102 merged**, on 2026-11-29, after Ben had read the stack and the lead had checked the rework against his decisions.
 
 ## Scope: segment 1 is two pull requests
 

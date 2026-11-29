@@ -7,7 +7,7 @@ import Training
 /// (`design/export/app/preview.dc.html`).
 struct PreviewProgressionTests {
     @Test func aLiftWithAMaxReadsInPoundsFromItsFirstWorkingWeekToItsLast() throws {
-        let progression = PreviewProgression(of: try .sample("summit"), maxes: .demo)
+        let progression = PreviewProgression(of: try .sample("summit"), maxes: Program.sampleMaxes)
 
         #expect(progression.lifts.map(\.name) == ["Back Squat", "Bench Press", "Deadlift", "Overhead Press"])
         #expect(
@@ -83,7 +83,8 @@ struct PreviewProgressionTests {
     /// The step line: a step per week, as high as the week's percentage sits between the lowest and the highest.
     /// The test week plans no weight, so the line ends before it.
     @Test func theStepsFollowTheWeeksPercentages() throws {
-        let steps = try #require(PreviewProgression(of: try .sample("summit"), maxes: .demo).lifts.first?.steps)
+        let steps = try #require(
+            PreviewProgression(of: try .sample("summit"), maxes: Program.sampleMaxes).lifts.first?.steps)
 
         #expect(steps.count == 12)
         #expect(steps[3] == 0)
@@ -123,7 +124,7 @@ struct PreviewProgressionTests {
 
     /// The demo draws no Progression for Anchor: no main lift, no accessory.
     @Test func aProgramWithNeitherHasNeitherSection() throws {
-        let progression = PreviewProgression(of: try .sample("anchor"), maxes: .demo)
+        let progression = PreviewProgression(of: try .sample("anchor"), maxes: Program.sampleMaxes)
 
         #expect(progression.lifts == [])
         #expect(progression.accessories == nil)
@@ -150,9 +151,4 @@ extension Program {
             accessoryCount: accessoryCount
         )
     }
-}
-
-extension [Lift.ID: Double] {
-    /// The preview demo's sample est. 1RMs.
-    static let demo: Self = ["back-squat": 368, "bench-press": 255, "deadlift": 425, "overhead-press": 160]
 }

@@ -14,12 +14,15 @@ extension Day {
 }
 
 extension ProgramsModel {
-    /// Programs over the mock's sample programs, with `run` as the current run, read back from a database of the
-    /// state's own in memory, on `today`.
-    @MainActor static func samples(run: ProgramRun? = nil, today: Day) -> ProgramsModel {
+    /// Programs over the mock's sample programs, with `run` as the current run and `maxes` as the est. 1RMs, in
+    /// pounds by lift: all read back from a database of the state's own in memory, on `today`.
+    @MainActor static func samples(
+        run: ProgramRun? = nil, maxes: [Lift.ID: Double] = [:], today: Day
+    ) -> ProgramsModel {
         do {
             let store = try Store(.inMemory)
             if let run { try store.startRun(of: run.programID, on: run.startedOn) }
+            for (lift, pounds) in maxes { try store.setEstimatedMax(pounds, for: lift) }
             return ProgramsModel(programs: Program.samples, storage: store) { today }
         } catch {
             fatalError("The fixture store could not be made: \(error)")

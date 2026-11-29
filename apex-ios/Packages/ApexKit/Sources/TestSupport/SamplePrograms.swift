@@ -85,6 +85,12 @@ extension Program {
         ),
     ]
 
+    /// The est. 1RMs the preview demo's Progression is drawn from, in pounds, by lift. Sample content, as every
+    /// number of the demo is.
+    package static let sampleMaxes: [Lift.ID: Double] = [
+        Lift.backSquat.id: 368, Lift.benchPress.id: 255, Lift.deadlift.id: 425, Lift.overheadPress.id: 160,
+    ]
+
     /// Summit's main lifts all follow the weeks the preview demo's lift sheets draw: Base, Build and Peak climbing,
     /// a deload closing the first two, then a week that tests a heavy single.
     private static let summitWork: [MainLift.Work] =

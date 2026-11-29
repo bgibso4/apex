@@ -72,6 +72,50 @@ struct DesignedStateTests {
         #expect(model.home.program == .loaded(.none(eyebrow: nil)))
     }
 
+    /// Summit's preview, as the three Progression states open it. Nil when it is not on top of Programs.
+    private func summitPreview(in state: DesignedState) -> ProgramPreviewModel? {
+        let model = state.appModel()
+        guard state.screen == "preview", model.home.path.count == 2, case .preview(let preview) = model.home.path.last
+        else { return nil }
+        return preview
+    }
+
+    @Test func previewProgressionIsTheMocksProgressionInPounds() throws {
+        let preview = try #require(summitPreview(in: .previewProgression))
+
+        #expect(preview.tab == .progression)
+        #expect(preview.sheet == nil)
+        guard case .loaded(let progression) = preview.progression else {
+            Issue.record("The state's own store could not be read")
+            return
+        }
+        #expect(progression.lifts.first?.line == "5×5 · 260 lb → 3×2 · 340 lb")
+        #expect(progression.lifts.last?.line == "5×5 · 110 lb → 3×2 · 150 lb")
+        #expect(progression.accessories?.title == "8 accessories")
+    }
+
+    @Test func previewLiftIsTheMocksBackSquatSheet() throws {
+        let preview = try #require(summitPreview(in: .previewLift))
+
+        guard case .lift(let plan) = preview.sheet else {
+            Issue.record("No lift's sheet is open: \(String(describing: preview.sheet))")
+            return
+        }
+        #expect(plan.title == "Back Squat")
+        #expect(plan.line == "In Summit · from your est. 1RM 368 lb")
+    }
+
+    @Test func previewBlockIsTheMocksBasePlan() throws {
+        let preview = try #require(summitPreview(in: .previewBlock))
+
+        guard case .block(let plan) = preview.sheet else {
+            Issue.record("No block's plan is open: \(String(describing: preview.sheet))")
+            return
+        }
+        #expect(plan.title == "Base")
+        #expect(plan.line == "Block 1 of 4")
+    }
+
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {
         let message = DesignedState.unknownMessage(for: "home.nope")
 

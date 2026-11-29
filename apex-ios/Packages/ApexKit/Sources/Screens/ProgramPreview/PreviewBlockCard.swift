@@ -11,8 +11,6 @@ struct PreviewBlockCard: View {
     let toggle: (Int) -> Void
 
     private enum Metric {
-        /// A label sits this far in from its card's edge.
-        static let labelInset: CGFloat = 2
         static let titleToNote: CGFloat = 8
         static let dayColumn: CGFloat = 58
         static let dayToName: CGFloat = 10
@@ -20,12 +18,7 @@ struct PreviewBlockCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-            HStack {
-                Eyebrow(text: block.name)
-                Spacer()
-                Eyebrow(text: block.note)
-            }
-            .padding(.horizontal, Metric.labelInset)
+            SectionLabel(text: block.name, note: block.note)
             Card(form: .rows) {
                 VStack(spacing: 0) {
                     ForEach(block.weeks) { week in

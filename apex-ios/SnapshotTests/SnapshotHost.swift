@@ -11,20 +11,10 @@ enum SnapshotHost {
     /// Every pixel must be within this perceptual precision of the reference. Changing it needs Ben's OK.
     private static let perceptualPrecision: Float = 0.98
 
-    /// The pinned simulator: an iPhone 17, portrait (see the Makefile). SnapshotTesting needs the size and safe area
-    /// spelled out; without them the content would sit under the status bar.
-    private static let device = ViewImageConfig(
-        safeArea: UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0),
-        size: CGSize(width: 402, height: 874),
-        traits: UITraitCollection(displayScale: 3)
-    )
-
     // Computed: Snapshotting is not Sendable, so it cannot be a shared static.
-    /// The library's image strategy, with `CPUImageMatch` checked first (see there for why).
-    static var strategy: Snapshotting<UIViewController, UIImage> {
-        var strategy = Snapshotting<UIViewController, UIImage>.image(
-            on: device, drawHierarchyInKeyWindow: true, perceptualPrecision: perceptualPrecision
-        )
+    /// The library's image comparison, with `CPUImageMatch` checked first (see there for why).
+    static var strategy: Snapshotting<UIImage, UIImage> {
+        var strategy = Snapshotting<UIImage, UIImage>.image(perceptualPrecision: perceptualPrecision)
         let libraryDiff = strategy.diffing.diffV2
         strategy.diffing.diffV2 = { old, new in
             CPUImageMatch.matches(old, new, perceptualPrecision: perceptualPrecision) ? nil : libraryDiff(old, new)
@@ -32,9 +22,17 @@ enum SnapshotHost {
         return strategy
     }
 
+    /// The window as the screen shows it, with what is presented over its root: a sheet is in the window, not in
+    /// the root controller's view, so a picture of that view alone would leave it out.
+    private static func picture(of window: UIWindow) -> UIImage {
+        UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+    }
+
     /// Draws the app in every designed state of `screen` and compares each picture with its reference, which is
-    /// named for the state. Each state gets a new window in the host app's scene, so the safe areas and the glass
-    /// are the real ones. A screen with no designed state fails, and so does a host app with animations on.
+    /// named for the state. Each state gets a new window in the host app's scene, on the pinned simulator (an
+    /// iPhone 17, see the Makefile), so the size, the safe areas and the glass are the real ones. A screen with no designed state fails, and so does a host app with animations on.
     static func assertStates(ofScreen screen: String, file: StaticString = #filePath, line: UInt = #line) throws {
         // An animation still running when the picture is taken makes it depend on timing, and one that moves no
         // frame (a fade, a rolling number) gets past `settle`.
@@ -57,12 +55,11 @@ enum SnapshotHost {
                 window.rootViewController = nil
                 window.isHidden = true
             }
-            let controller = UIHostingController(rootView: RootScreen(model: state.appModel()))
-            window.rootViewController = controller
+            window.rootViewController = UIHostingController(rootView: RootScreen(model: state.appModel()))
             window.makeKeyAndVisible()
             settle(window)
             assertSnapshot(
-                of: controller,
+                of: picture(of: window),
                 as: strategy,
                 named: state.rawValue,
                 file: file,

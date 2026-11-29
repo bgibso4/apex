@@ -37,6 +37,22 @@ struct DesignedStateTests {
         #expect(model.home.noProgramEyebrow == "Pillars ended Aug 20")
     }
 
+    @Test func programsActiveIsTheMocksLibrary() {
+        let model = DesignedState.programsActive.appModel()
+
+        #expect(DesignedState.programsActive.screen == "programs")
+        #expect(model.selectedTab == .home)
+        #expect(model.home.path == [.programs])
+        guard case .loaded(let sections) = model.programs.content else {
+            Issue.record("The state's own store could not be read")
+            return
+        }
+        #expect(sections.map(\.label) == ["Active", "All programs"])
+        #expect(sections.first?.cards.map(\.name) == ["Pillars"])
+        #expect(sections.first?.cards.first?.tag == "Week 3 of 11")
+        #expect(sections.last?.cards.count == 5)
+    }
+
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {
         let message = DesignedState.unknownMessage(for: "home.nope")
 

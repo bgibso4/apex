@@ -1,0 +1,30 @@
+import Foundation
+
+/// How each kind of value is written in the database: one format per kind, everywhere, and the `GLOB` pattern a
+/// table's `CHECK` holds it to. A pattern here is part of every migration that has used it: once such a migration
+/// has merged the pattern never changes (`MigrationTests.theSchemaIsTheCommittedOne` would fail).
+enum Stored {
+    private static let digit = "[0-9]"
+    private static let hex = "[0-9a-f]"
+
+    /// A record's id: a UUID as RFC 9562 writes it, in lowercase, `0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b`.
+    /// Text, so the file reads the same in any SQLite tool and in a backup; lowercase only, so one id never has
+    /// two spellings that differ as text.
+    static let idShape = [8, 4, 4, 4, 12].map { String(repeating: hex, count: $0) }.joined(separator: "-")
+
+    /// A moment: UTC, to the millisecond, `2026-08-20T14:03:27.123Z`. One width, so text order is time order.
+    static let instantShape = "\(dayShape)T\(digit)\(digit):\(digit)\(digit):\(digit)\(digit).\(digit)\(digit)\(digit)Z"
+
+    /// A calendar day, `2026-08-03` (`Day.iso`): a day in a plan is not a moment and has no time zone.
+    static let dayShape = "\(digit)\(digit)\(digit)\(digit)-\(digit)\(digit)-\(digit)\(digit)"
+
+    private static let instantStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
+
+    static func id(_ uuid: UUID) -> String { uuid.uuidString.lowercased() }
+
+    /// To the nearest millisecond. The format itself cuts a moment short, and a moment a hair under its
+    /// millisecond (as one read back from this text is) would then be written a millisecond early.
+    static func instant(_ date: Date) -> String { date.addingTimeInterval(halfAMillisecond).formatted(instantStyle) }
+
+    private static let halfAMillisecond: TimeInterval = 0.0005
+}

@@ -148,6 +148,12 @@ struct BuiltInProgramsTests {
         #expect(programs[2].blocks.map(\.rpeCap) == [8])
     }
 
+    @Test func aBlocksWeeksAreNumberedThroughTheProgram() throws {
+        let pillars = try #require(programs.first { $0.id == "pillars" })
+
+        #expect(pillars.blocks.indices.map(pillars.weeks(ofBlock:)) == [1...5, 6...10, 11...11])
+    }
+
     @Test func aBlockBuiltByCountEndsInItsDeload() {
         #expect(Program.Block("Base", weeks: 4, deloadLast: true).weeks.map(\.isDeload) == [false, false, false, true])
         #expect(Program.Block("Test", weeks: 1).weeks.map(\.isDeload) == [false])

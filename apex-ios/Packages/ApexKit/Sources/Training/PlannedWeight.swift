@@ -8,7 +8,7 @@ public enum PlannedWeight {
 
     /// `percent` of `max`, in pounds, to the nearest step, a half going up.
     public static func pounds(percent: Double, of max: Double) -> Int {
-        // One division: 70% of 425 lb is then 59.5 steps exactly. Through 0.7 it is a hair under, and rounds down.
+        // One division: 70% of 325 lb is then 45.5 steps exactly. Through 0.7 it is a hair under, and rounds down.
         let steps = (percent * max / (wholePercent * step)).rounded(.toNearestOrAwayFromZero)
         return Int(steps * step)
     }

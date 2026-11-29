@@ -12,9 +12,12 @@ struct PlannedWeightTests {
         #expect(PlannedWeight.pounds(percent: percent, of: max) == pounds)
     }
 
-    /// 70% of 425 lb is 297.5. Worked out through 0.7 it comes to a hair under, and would round down.
+    /// 70% of 425 lb is 297.5, and of 325 lb 227.5. Worked out through 0.7, the second comes to a hair under its
+    /// half step and would round down.
     @Test func aHalfStepGoesUp() {
         #expect(PlannedWeight.pounds(percent: 70, of: 425) == 300)
+        #expect(PlannedWeight.pounds(percent: 70, of: 325) == 230)
+        #expect(PlannedWeight.pounds(percent: 70, of: 175) == 125)
         #expect(PlannedWeight.pounds(percent: 50, of: 205) == 105)
     }
 

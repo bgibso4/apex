@@ -57,6 +57,12 @@ public struct Program: Identifiable, Equatable, Sendable {
     public let accessoryCount: Int
 
     public var weekCount: Int { blocks.reduce(0) { $0 + $1.weeks.count } }
+
+    /// The weeks of the program that the block at `index` holds, numbered from 1 through the whole program.
+    public func weeks(ofBlock index: Int) -> ClosedRange<Int> {
+        let before = blocks[..<index].reduce(0) { $0 + $1.weeks.count }
+        return (before + 1)...(before + blocks[index].weeks.count)
+    }
     public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
     /// Two sessions on one day are one training day.
     public var daysAWeek: Int { trainingDays.count }

@@ -33,6 +33,7 @@ struct BuiltInProgramsTests {
         #expect(weekdays == [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday])
         #expect(program.trainingDays == Set(Weekday.allCases).subtracting([.saturday]))
         #expect(program.daysAWeek == 6)
+        #expect(program.weekStart == .sunday)
     }
 
     @Test func twoSessionsOnOneDayAreOneTrainingDay() {
@@ -43,6 +44,7 @@ struct BuiltInProgramsTests {
             level: "Advanced",
             line: "Lift, then run.",
             blocks: [Program.Block("Base", weeks: 1)],
+            weekStart: .sunday,
             sessions: [Program.Session("Lift", on: .monday), Program.Session("Run", on: .monday)]
         )
 

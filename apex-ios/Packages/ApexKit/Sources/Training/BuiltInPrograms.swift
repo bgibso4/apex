@@ -13,6 +13,7 @@ extension Program {
             level: "Intermediate",
             line: "Strength, power and conditioning, six days a week.",
             blocks: functionalAthleteBlocks,
+            weekStart: .sunday,
             sessions: week(tuesday: "Run + Movement"),
             mainLifts: [.backSquat, .benchPress, .barbellRow, .overheadPress, .zercherSquat, .romanianDeadlift]
                 .map { MainLift($0, weeks: functionalAthleteWork) },
@@ -25,6 +26,7 @@ extension Program {
             level: "Intermediate",
             line: "Functional Athlete with more for hips, core and back.",
             blocks: functionalAthleteBlocks,
+            weekStart: .sunday,
             sessions: week(tuesday: "Run + Hips"),
             mainLifts: [.backSquat, .inclineBenchPress, .barbellRow, .overheadPress, .zercherSquat, .romanianDeadlift]
                 .map { MainLift($0, weeks: functionalAthleteWork) },
@@ -37,6 +39,7 @@ extension Program {
             level: "Intermediate",
             line: "Six weeks of Pillars' hypertrophy block, no deload.",
             blocks: [Block("Hypertrophy", weeks: 6, rpeCap: accessoryRPECap, accessories: accessories)],
+            weekStart: .sunday,
             sessions: week(tuesday: "Run + Hips"),
             mainLifts: [
                 MainLift(.backSquat, weeks: hypertrophyWork(79, 81, 83, 84)),

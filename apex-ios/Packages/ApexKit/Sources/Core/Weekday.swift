@@ -1,7 +1,12 @@
-/// A day of the week. In the design's order: a week is drawn Monday to Sunday, so that is how the cases sort.
-public enum Weekday: Int, CaseIterable, Comparable, Sendable {
-    case monday = 1
-    case tuesday, wednesday, thursday, friday, saturday, sunday
+/// A day of the week. A week has no first day of its own: the program says which day its week opens on, and a
+/// screen lists the days from there (`week`).
+public enum Weekday: CaseIterable, Sendable {
+    case monday, tuesday, wednesday, thursday, friday, saturday, sunday
 
-    public static func < (earlier: Self, later: Self) -> Bool { earlier.rawValue < later.rawValue }
+    /// The seven days of a week that opens on this day, in order.
+    public var week: [Self] {
+        let days = Self.allCases
+        guard let first = days.firstIndex(of: self) else { return days }
+        return Array(days[first...] + days[..<first])
+    }
 }

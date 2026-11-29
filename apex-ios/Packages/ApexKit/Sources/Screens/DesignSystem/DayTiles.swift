@@ -1,7 +1,7 @@
 import ScreenModels
 import SwiftUI
 
-/// The week as seven day tiles, Monday first, the training days lit.
+/// The week as seven day tiles, from the day the program's week opens on, the training days lit.
 /// Design: APEX README, Program overview ("the training days as seven day tiles (M–S, training days lit)",
 /// turn 13b). The measurements are the preview demo's (design/export/app/preview.dc.html); the corners and the
 /// letter are the design system's nested radius and its 12 pt text, where the demo draws 8 and 12/600.

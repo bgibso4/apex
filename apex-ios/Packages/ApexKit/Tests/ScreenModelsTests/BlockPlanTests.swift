@@ -52,6 +52,7 @@ struct BlockPlanTests {
             level: one.level,
             line: one.line,
             blocks: one.blocks,
+            weekStart: one.weekStart,
             sessions: one.sessions,
             mainLifts: one.mainLifts + [
                 MainLift(Lift(id: "other", name: "Other"), weeks: [.sets(3, reps: 8, percent: 60)])

@@ -2,11 +2,20 @@ import Core
 import Testing
 
 struct WeekdayTests {
-    /// The design draws a week Monday to Sunday, and the order of the cases is what a screen lists a week in.
-    @Test func theWeekRunsMondayToSunday() {
-        #expect(Weekday.allCases.count == 7)
-        #expect(Weekday.allCases.first == .monday)
-        #expect(Weekday.allCases.last == .sunday)
-        #expect(Weekday.allCases == Weekday.allCases.sorted())
+    @Test func aWeekThatOpensOnSundayRunsSundayToSaturday() {
+        #expect(
+            Weekday.sunday.week == [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday])
+    }
+
+    @Test func aWeekThatOpensOnMondayRunsMondayToSunday() {
+        #expect(
+            Weekday.monday.week == [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday])
+    }
+
+    @Test(arguments: Weekday.allCases)
+    func aWeekHasEveryDayOnceAndOpensOnItsFirst(first: Weekday) {
+        #expect(first.week.first == first)
+        #expect(first.week.count == 7)
+        #expect(Set(first.week).count == 7)
     }
 }

@@ -60,6 +60,7 @@ struct PreviewProgressionTests {
             level: "Advanced",
             line: "Ends on a deload.",
             blocks: [Program.Block("Only", weeks: 3, deloadLast: true)],
+            weekStart: .sunday,
             sessions: [Program.Session("Lift", on: .monday)],
             mainLifts: [
                 MainLift(
@@ -146,6 +147,7 @@ extension Program {
             level: "Advanced",
             line: "One lift.",
             blocks: [Block("Only", weeks: weeks.count)],
+            weekStart: .sunday,
             sessions: [Session("Lift", on: .monday)],
             mainLifts: [MainLift(Lift(id: "lift", name: "Lift"), weeks: weeks)],
             accessoryCount: accessoryCount

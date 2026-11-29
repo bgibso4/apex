@@ -48,6 +48,9 @@ public struct Program: Identifiable, Equatable, Sendable {
     /// The one-line description.
     public let line: String
     public let blocks: [Block]
+    /// The day the program's week opens on: every view of a week of it starts there (Ben, 2026-11-29: his
+    /// programs' weeks open on Sunday).
+    public let weekStart: Weekday
     /// The week's sessions, in the order the program is written in.
     public let sessions: [Session]
     /// The lifts whose progression the program writes out, in the order it trains them. Each has work for every
@@ -74,6 +77,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         level: String,
         line: String,
         blocks: [Block],
+        weekStart: Weekday,
         sessions: [Session],
         mainLifts: [MainLift] = [],
         accessoryCount: Int = 0
@@ -84,6 +88,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.level = level
         self.line = line
         self.blocks = blocks
+        self.weekStart = weekStart
         self.sessions = sessions
         self.mainLifts = mainLifts
         self.accessoryCount = accessoryCount

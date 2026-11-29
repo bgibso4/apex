@@ -34,10 +34,11 @@ public nonisolated struct PreviewBlock: Equatable, Identifiable, Sendable {
 
     /// Every block of `program`, its weeks numbered through the whole program.
     static func all(of program: Program) -> [Self] {
-        // Monday first, as the day tiles are drawn. Two sessions on one day keep the order they are written in.
-        let sessions = program.sessions.enumerated()
-            .sorted { ($0.element.weekday, $0.offset) < ($1.element.weekday, $1.offset) }
-            .map { Session(day: $0.element.weekday.short, name: $0.element.name) }
+        // From the day the program's week opens on, as the day tiles are drawn. Two sessions on one day keep the
+        // order they are written in.
+        let sessions = program.weekStart.week.flatMap { day in
+            program.sessions.filter { $0.weekday == day }.map { Session(day: day.short, name: $0.name) }
+        }
         let count = sessions.count == 1 ? "1 session" : "\(sessions.count) sessions"
 
         return program.blocks.enumerated().map { index, block in

@@ -302,7 +302,7 @@ nojq_path() {
 @test "guards still fail closed with a message when jq is missing" {
   local bin
   bin="$(nojq_path)"
-  for script in format-on-edit guard-generated guard-hook-bypass; do
+  for script in format-on-edit guard-generated guard-hook-bypass guard-status-post; do
     run env PATH="$bin" "$bin/bash" "$HOOKS/$script.sh" <<<"$(stop_json)"
     [ "$status" -eq 2 ]
     [[ "$output" == *"jq missing: brew install jq"* ]] || false
@@ -489,14 +489,54 @@ nojq_path() {
 @test "settings.json wires every hook script and each one exists" {
   local commands command script
   commands="$(jq -r '.hooks[][].hooks[].command' "$REPO/.claude/settings.json")"
-  [ "$(wc -l <<<"$commands")" -eq 5 ]
+  [ "$(wc -l <<<"$commands")" -eq 6 ]
   while read -r command; do
     [[ "$command" == '"$CLAUDE_PROJECT_DIR"/apex-ios/scripts/hooks/'*.sh ]] || false
     script="$REPO/${command#\"\$CLAUDE_PROJECT_DIR\"/}"
     [ -f "$script" ]
     [ -x "$script" ]
   done <<<"$commands"
-  for script in stop-gate format-on-edit guard-generated guard-hook-bypass; do
+  for script in stop-gate format-on-edit guard-generated guard-hook-bypass guard-status-post; do
     grep -qF "/$script.sh" <<<"$commands"
+  done
+}
+
+# --- guard-status-post: the gate's result reaches GitHub through `make gate` alone (issue 107) ---
+
+@test "guard blocks posting a commit status, through gh or curl" {
+  for c in \
+    'gh api repos/o/r/statuses/abc123 -f state=success -f context=mac-gate' \
+    'gh api -X POST "repos/{owner}/{repo}/statuses/$(git rev-parse HEAD)" -f state=success' \
+    'curl -H "Authorization: Bearer $(gh auth token)" -d @s.json https://api.github.com/repos/o/r/statuses/abc123' \
+    'cd apex-ios && gh api repos/o/r/statuses/abc123 -f state=success'; do
+    run "$HOOKS/guard-status-post.sh" <<<"$(bash_json "$c")"
+    [ "$status" -eq 2 ]
+    [[ "$output" == "Blocked: a commit status is posted only by the gate (make -C apex-ios gate)"* ]] || false
+  done
+}
+
+@test "guard blocks the status path written with quotes, capitals or a line continuation" {
+  for c in \
+    'gh api repos/o/r/"statuses"/abc123 -f state=success' \
+    "gh api repos/o/r/'statuses'/abc123 -f state=success" \
+    'gh api repos/o/r/STATUSES/abc123 -f state=success' \
+    'gh api repos/o/r/sta\tuses/abc123 -f state=success' \
+    $'gh api repos/o/r/\\\nstatuses/abc123 -f state=success'; do
+    run "$HOOKS/guard-status-post.sh" <<<"$(bash_json "$c")"
+    [ "$status" -eq 2 ]
+  done
+}
+
+@test "guard allows the gate, and reading a commit's statuses and checks" {
+  for c in \
+    'make -C apex-ios gate' \
+    'gh pr checks 107' \
+    'gh api repos/o/r/commits/abc123/statuses' \
+    'gh api repos/o/r/commits/abc123/status --jq .state' \
+    'git status --short' \
+    'gh run list --workflow ios.yml'; do
+    run "$HOOKS/guard-status-post.sh" <<<"$(bash_json "$c")"
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
   done
 }

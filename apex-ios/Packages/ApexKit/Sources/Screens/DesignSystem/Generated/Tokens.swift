@@ -101,13 +101,13 @@ enum Tokens {
         static let monthFlip = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let quick = Animation.easeOut(duration: 0.18)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
-        static let snappy = Animation.spring(duration: 0.3, bounce: 0.15)
+        static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
 
         #if DEBUG
             // For the device lab: each spring's bounce, and the same spring with another bounce.
             static let smoothBounce: Double = 0
             static func smooth(bounce: Double) -> Animation { .spring(duration: 0.35, bounce: bounce) }
-            static let snappyBounce: Double = 0.15
+            static let snappyBounce: Double = 0.3
             static func snappy(bounce: Double) -> Animation { .spring(duration: 0.3, bounce: bounce) }
         #endif
 
@@ -115,6 +115,8 @@ enum Tokens {
             static let chartBarStagger: TimeInterval = 0.04
             static let chartBars: TimeInterval = 0.5
             static let numberRoll: TimeInterval = 0.45
+            static let tickPopRise: TimeInterval = 0.176
+            static let tickPopSettle: TimeInterval = 0.144
             static let tintFade: TimeInterval = 0.6
             static let toastHold: TimeInterval = 3
         }
@@ -122,6 +124,11 @@ enum Tokens {
         enum Distance {
             static let monthFlip: CGFloat = 28
             static let toastRise: CGFloat = 10
+        }
+
+        enum Scale {
+            static let tickPopPeak: CGFloat = 1.14
+            static let tickPopStart: CGFloat = 0.84
         }
     }
 }

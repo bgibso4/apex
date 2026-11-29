@@ -2,8 +2,8 @@
     import ScreenModels
     import SwiftUI
 
-    /// The lab's Motion exhibit. On trial: the snappy spring's bounce (issue 93), on the two moments the design
-    /// gives that timing to: ticking a set, and a row let go after a drag. Everything else is the tokens' own.
+    /// The lab's Motion exhibit. On trial: the snappy spring's bounce (issue 93), on a row let go after a drag.
+    /// The set ticks beside it pop as the tokens say: Ben picked that pop here, and it takes no bounce.
     struct MotionExhibit: View {
         @State private var bounce = LabTrial.snappyBounce(token: Tokens.Motion.snappyBounce)
         @State private var ticked: Set<Int> = []
@@ -13,7 +13,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-                Eyebrow(text: "Snappy spring")
+                Eyebrow(text: "Sets")
                 Card {
                     VStack(spacing: 0) {
                         ForEach(Self.sets, id: \.self) { set in
@@ -29,7 +29,7 @@
                     }
                 }
                 .pickerStyle(.segmented)
-                Text("Tick a set, or drag a row left and let go. The token is \(bounce.token.formatted()).")
+                Text("Drag a row left and let go. The token is \(bounce.token.formatted()). The tick takes no bounce.")
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
@@ -46,7 +46,7 @@
                     .font(Tokens.Typography.cardName)
                     .foregroundStyle(Tokens.Color.text)
                 Spacer()
-                SetTick(isTicked: ticked.contains(set), bounce: bounce.tried) {
+                SetTick(isTicked: ticked.contains(set)) {
                     ticked.formSymmetricDifference([set])
                 }
             }

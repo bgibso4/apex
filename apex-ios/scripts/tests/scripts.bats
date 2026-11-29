@@ -104,7 +104,8 @@ TOKENS='{
       "month-flip": { "curve": "bezier", "duration": 0.26, "control": [0.2, 0.8, 0.2, 1] }
     },
     "duration": { "toast-hold": 3 },
-    "distance": { "month-flip": 28 }
+    "distance": { "month-flip": 28 },
+    "scale": { "tick-pop-peak": 1.14 }
   }
 }'
 
@@ -146,6 +147,8 @@ fails_untouched() {
   has_line "static let monthFlip = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)"
   has_line "static let toastHold: TimeInterval = 3"
   has_line "static let monthFlip: CGFloat = 28"
+  # A scale is written in its own enum, not among the distances.
+  [ "$(sed -n '/enum Scale {/,/}/p' Tokens.swift | grep -c 'static let tickPopPeak: CGFloat = 1.14')" -eq 1 ]
 }
 
 @test "a spring gets its bounce and a way to try another, in Debug builds only" {

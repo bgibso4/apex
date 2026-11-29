@@ -11,9 +11,22 @@ struct ProgramsScreen: View {
     private static let labelInset: CGFloat = 2
 
     var body: some View {
+        Group {
+            switch model.content {
+            case .loaded(let sections): list(of: sections)
+            case .failed(let failure): StorageFailedView(failure: failure)
+            }
+        }
+        .background { ScreenField() }
+        .navigationTitle("Programs")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { model.refresh() }
+    }
+
+    private func list(of sections: [ProgramsSection]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
-                ForEach(model.sections) { section in
+                ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         if let label = section.label {
                             Eyebrow(text: label)
@@ -30,10 +43,6 @@ struct ProgramsScreen: View {
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.top, Tokens.Spacing.contentTop)
         }
-        .background { ScreenField() }
-        .navigationTitle("Programs")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { model.refresh() }
     }
 }
 

@@ -35,7 +35,7 @@ struct ProgramsModelTests {
     }
 
     @Test func withNoRunThereAreNoLabels() throws {
-        let sections = try model(today: "2026-08-20").sections
+        let sections = try sections(of: try model(today: "2026-08-20"))
 
         #expect(sections.map(\.label) == [nil])
         #expect(sections.first?.cards.map(\.name) == Program.samples.map(\.name))
@@ -47,7 +47,7 @@ struct ProgramsModelTests {
     @Test func theActiveProgramSitsAloneUnderActive() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
 
-        let sections = try model(today: "2026-08-20").sections
+        let sections = try sections(of: try model(today: "2026-08-20"))
 
         #expect(sections.map(\.label) == ["Active", "All programs"])
         #expect(
@@ -70,7 +70,7 @@ struct ProgramsModelTests {
     }
 
     @Test func aCardSaysWhatTheProgramIs() throws {
-        let cards = try #require(try model(today: "2026-08-20").sections.first?.cards)
+        let cards = try #require(try sections(of: try model(today: "2026-08-20")).first?.cards)
         let summit = try #require(cards.first { $0.name == "Summit" })
 
         #expect(summit.eyebrow == "Strength · Advanced")
@@ -81,7 +81,7 @@ struct ProgramsModelTests {
     @Test func theOtherProgramsAreNotMarkedWhileOneIsActive() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
 
-        let others = try #require(try model(today: "2026-08-20").sections.last?.cards)
+        let others = try #require(try sections(of: try model(today: "2026-08-20")).last?.cards)
 
         #expect(others.allSatisfy { $0.tag == nil })
         #expect(others.flatMap(\.blocks).flatMap(\.bars).allSatisfy { $0.fill == .plain })
@@ -108,7 +108,7 @@ struct ProgramsModelTests {
     @Test func aRunOfAProgramThatIsGoneShowsNoActive() throws {
         try store.startRun(of: "retired", on: try day("2026-08-03"))
 
-        let sections = try model(today: "2026-08-20").sections
+        let sections = try sections(of: try model(today: "2026-08-20"))
 
         #expect(sections.map(\.label) == [nil])
         #expect(sections.first?.cards.count == 6)
@@ -118,12 +118,12 @@ struct ProgramsModelTests {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         var today = try day("2026-08-09")
         let model = ProgramsModel(programs: Program.samples, storage: store) { today }
-        #expect(model.sections.first?.cards.first?.tag == "Week 1 of 11")
+        #expect(try sections(of: model).first?.cards.first?.tag == "Week 1 of 11")
 
         today = try day("2026-08-10")
         model.refresh()
 
-        #expect(model.sections.first?.cards.first?.tag == "Week 2 of 11")
+        #expect(try sections(of: model).first?.cards.first?.tag == "Week 2 of 11")
     }
 
     @Test func refreshFollowsTheStore() throws {
@@ -132,7 +132,7 @@ struct ProgramsModelTests {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         model.refresh()
 
-        #expect(model.sections.map(\.label) == ["Active", "All programs"])
+        #expect(try sections(of: model).map(\.label) == ["Active", "All programs"])
     }
 
     @Test func theOnlyProgramBeingActiveLeavesNoAllPrograms() throws {
@@ -141,28 +141,48 @@ struct ProgramsModelTests {
 
         let model = ProgramsModel(programs: [pillars], storage: store) { today }
 
-        #expect(model.sections.map(\.label) == ["Active"])
+        #expect(try sections(of: model).map(\.label) == ["Active"])
     }
 
-    @Test func aRunThatCannotBeReadShowsTheProgramsWithNoActive() throws {
+    /// A read that fails must never look like "no program": the phone has no console to say otherwise.
+    @Test func aReadThatFailsIsShownAsAFailureNeverAsNoProgram() throws {
         let today = try day("2026-08-20")
 
         let model = ProgramsModel(programs: Program.samples, storage: FailingWhenTold(store, fails: true)) { today }
 
-        #expect(model.sections.map(\.label) == [nil])
-        #expect(model.sections.first?.cards.count == 6)
+        #expect(model.content == .failed(StorageFailure(reason: "ReadFailed()")))
     }
 
-    @Test func aReadThatFailsLaterKeepsWhatWasShown() throws {
+    @Test func aReadThatFailsLaterTakesTheProgramsOffTheScreen() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         let today = try day("2026-08-20")
         let storage = FailingWhenTold(store)
         let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
+        #expect(try sections(of: model).map(\.label) == ["Active", "All programs"])
 
         storage.fails = true
         model.refresh()
 
-        #expect(model.sections.map(\.label) == ["Active", "All programs"])
+        #expect(model.content == .failed(StorageFailure(reason: "ReadFailed()")))
+    }
+
+    @Test func aReadThatWorksAgainBringsTheProgramsBack() throws {
+        let today = try day("2026-08-20")
+        let storage = FailingWhenTold(store, fails: true)
+        let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
+
+        storage.fails = false
+        model.refresh()
+
+        #expect(try sections(of: model).map(\.label) == [nil])
+    }
+
+    /// What the model read, or a failed test when its read failed.
+    private func sections(of model: ProgramsModel) throws -> [ProgramsSection] {
+        guard case .loaded(let sections) = model.content else {
+            throw ReadFailed()
+        }
+        return sections
     }
 
     private func model(today: String) throws -> ProgramsModel {
@@ -171,7 +191,7 @@ struct ProgramsModelTests {
     }
 
     private func activeCard(today: String) throws -> ProgramCard {
-        let sections = try model(today: today).sections
+        let sections = try sections(of: try model(today: today))
         #expect(sections.first?.label == "Active")
         return try #require(sections.first?.cards.first)
     }

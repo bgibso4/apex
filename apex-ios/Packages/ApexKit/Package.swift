@@ -28,13 +28,8 @@ let package = Package(
     targets: [
         .target(name: "Core", swiftSettings: moduleSettings),
         .target(name: "Training", dependencies: ["Core"], swiftSettings: moduleSettings),
-        // Store takes ScreenModels for the storage protocols it conforms to: each is defined beside the model that
-        // uses it, and the database depends on them, never the other way round.
-        .target(
-            name: "Store",
-            dependencies: ["Core", "Training", "ScreenModels", grdb],
-            swiftSettings: moduleSettings
-        ),
+        // Store implements the storage protocols Training defines. It never depends on ScreenModels.
+        .target(name: "Store", dependencies: ["Core", "Training", grdb], swiftSettings: moduleSettings),
         .target(name: "ScreenModels", dependencies: ["Core", "Training"], swiftSettings: mainActorSettings),
         .target(
             name: "TestSupport",

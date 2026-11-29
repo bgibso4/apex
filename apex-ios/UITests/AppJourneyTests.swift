@@ -11,7 +11,12 @@ final class AppJourneyTests: XCTestCase {
     func testTheAppLaunchesToHomeTheTabsSwitchAndTheLabOpens() {
         let app = launchApp()
         let homeCard = app.staticTexts["No Active Program"]
-        XCTAssertTrue(homeCard.appears(within: 10))
+        // What the app shows in the place of data it could not read, at launch or on a screen. Seeing it fails the
+        // journey: a store that does not work must never pass for an empty one.
+        let storageFailed = app.staticTexts["Could not read your data"]
+        XCTAssertTrue(
+            homeCard.appears(within: 10),
+            storageFailed.exists ? "The app could not open its database" : "Home did not appear")
 
         let tabs = app.tabBars.buttons
         for title in ["Workout", "Progress", "Run"] {
@@ -23,11 +28,12 @@ final class AppJourneyTests: XCTestCase {
         tabs["Home"].tap()
         XCTAssertTrue(homeCard.appears(within: 5))
 
-        // Home's way to Programs. The app opened its database at launch (it stops if it cannot) and lists the
-        // built-in programs. Which of them is active is the model's to prove, on the Mac.
+        // Home's way to Programs, which reads the run from the database on disk and lists the built-in programs.
+        // Which of them is active is the model's to prove, on the Mac.
         app.buttons["Choose a program"].tap()
         let programs = app.navigationBars["Programs"]
         XCTAssertTrue(programs.appears(within: 5), "Programs did not open from Home")
+        XCTAssertFalse(storageFailed.exists, "Programs could not read the store")
         XCTAssertTrue(
             app.staticTexts["Pillars Hypertrophy"].appears(within: 5), "The built-in programs are not listed")
         programs.buttons.firstMatch.tap()

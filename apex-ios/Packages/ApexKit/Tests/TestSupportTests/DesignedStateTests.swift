@@ -43,10 +43,14 @@ struct DesignedStateTests {
         #expect(DesignedState.programsActive.screen == "programs")
         #expect(model.selectedTab == .home)
         #expect(model.home.path == [.programs])
-        #expect(model.programs.sections.map(\.label) == ["Active", "All programs"])
-        #expect(model.programs.sections.first?.cards.map(\.name) == ["Pillars"])
-        #expect(model.programs.sections.first?.cards.first?.tag == "Week 3 of 11")
-        #expect(model.programs.sections.last?.cards.count == 5)
+        guard case .loaded(let sections) = model.programs.content else {
+            Issue.record("The state's own store could not be read")
+            return
+        }
+        #expect(sections.map(\.label) == ["Active", "All programs"])
+        #expect(sections.first?.cards.map(\.name) == ["Pillars"])
+        #expect(sections.first?.cards.first?.tag == "Week 3 of 11")
+        #expect(sections.last?.cards.count == 5)
     }
 
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {

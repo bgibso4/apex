@@ -6,7 +6,8 @@ import Training
 /// Programs' model (the Library): every built-in program as a card, the active one alone under "Active".
 /// Design: APEX README, "Lists, search, filters" › Programs; overview-decisions, Library turns 1 to 4.
 @Observable public final class ProgramsModel {
-    public private(set) var sections: [ProgramsSection] = []
+    /// The cards in their sections, or the failure of the read they come from.
+    public private(set) var content: Loaded<[ProgramsSection]> = .loaded([])
 
     private let programs: [Program]
     private let storage: any ProgramsStorage
@@ -22,15 +23,15 @@ import Training
     }
 
     /// Reads the run and the day again. The screen calls it each time it appears: the day changes under an app
-    /// left open, and the run changes when a program is started.
+    /// left open, and the run changes when a program is started. A read that fails takes the programs off the
+    /// screen and puts the failure there: it must never look like no program.
     public func refresh() {
         do {
-            sections = makeSections(run: try storage.currentRun())
+            content = .loaded(makeSections(run: try storage.currentRun()))
         } catch {
-            // Described as text and public: the phone has no console, and an error logged as it is reads <private>.
-            logger.error("The current run could not be read: \(String(describing: error), privacy: .public)")
-            // Nothing shown yet: the programs with none active. Otherwise what was shown stays.
-            if sections.isEmpty { sections = makeSections(run: nil) }
+            let failure = StorageFailure(reason: String(describing: error))
+            logger.error("The current run could not be read: \(failure.reason, privacy: .public)")
+            content = .failed(failure)
         }
     }
 

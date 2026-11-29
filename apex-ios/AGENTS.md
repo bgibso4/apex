@@ -17,10 +17,10 @@ Signing.xcconfig               team and bundle ID
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened
 Packages/ApexKit/              all logic, one local package (Package.swift)
-  Sources/Core/                shared vocabulary (Day, a calendar day), the launch options, and arithmetic a view
-                               needs tested on the Mac (Proportion). Mac-buildable
-  Sources/Training/            what a program is: a built-in definition, a run of it, the week a day falls in.
-                               Mac-buildable
+  Sources/Core/                shared vocabulary (Day, a calendar day; Weekday), the launch options, and arithmetic
+                               a view needs tested on the Mac (Proportion). Mac-buildable
+  Sources/Training/            what a program is: a built-in definition with its blocks of weeks and its week's
+                               sessions, a run of it, the week a day falls in. Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
                                SQL or GRDB (see "Data"). Mac-buildable
   Sources/ScreenModels/        AppModel and one observable model per screen: all behaviour. Mac-buildable
@@ -36,7 +36,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Tests/StoreTests/schema.sql  the schema every migration adds up to: a test compares
 SnapshotTests/                 the pictures (ApexSnapshotTests, hosted in the app): SnapshotHost, CPUImageMatch,
                                one <Screen>PictureTests per screen, __Snapshots__/ (the references, committed)
-UITests/                       the journeys (ApexUITests): AppJourneyTests, Support/ (launchApp, the waits)
+UITests/                       the journeys (ApexUITests): AppJourneyTests, StartProgramJourneyTests, Support/
+                               (launchApp, the waits)
 design/                        Ben's design export and what is made from it (design/README.md)
   export/                      the export as imported; replaced whole by `make design-import`
   tokens.json                  the token source, written from export/APEX README.md (and, for a value the demos
@@ -128,9 +129,9 @@ Ben's rules, decided on 2026-11-29 (`docs/specs/2026-11-29-tech-stack-decisions.
 - **Ids.** Every record the user creates has a UUID, made by the app when the row is written, so records can be brought together from a backup or another device without two claiming one id. Stored as lowercase text, `0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b`: text reads the same in any tool and in a backup, and one case means one spelling. A column that points at another record has the same shape and declares `REFERENCES` to it (GRDB keeps foreign keys on), with an index.
 - **A moment** (a workout started, a set logged, a row made or changed) is stored in UTC in one format, `2026-08-20T14:03:27.123Z`, to the nearest millisecond. One width, so text order is time order. It becomes local time only on the screen.
 - **A moment that is something Ben did** (a workout, a set) also stores the IANA time zone it happened in, `Pacific/Honolulu`, in a column beside it: the app can show the time it was where he was, and "which day did this count for" has one answer. No table has one yet; the first that does adds the column and its check.
-- **A calendar day in a plan** (a program starts on Monday 3 August) is not a moment and has no time zone. It is a date, `2026-08-03` (`Day.iso`). Storing it as a moment is the off-by-one-day bug.
+- **A calendar day in a plan** (a program starts on Monday 3 August) is not a moment and has no time zone. It is a date, `2026-08-03` (`Day.iso`). Storing it as a moment is the off-by-one-day bug. The day a run started and the day it ended are dates too (`started_on`, `ended_on`): the app shows the day ("Ended Aug 20"), never a time, and the stored day is the one answer to "which day did this count for". Tapping Start has no moment of its own beyond the row's `created_at`.
 - **Every table of user data has `created_at` and `updated_at`**, with `CHECK (updated_at >= created_at)`: a restore into a phone holding newer data needs them to tell which copy of a row is newer. A change writes `updated_at = MAX(?, created_at)` with the store's clock (`Store.now`, which a test replaces), so a clock that was ahead when the row was made never gets a later change refused.
-- **A clock is not an order.** "Newest" is by `created_at`, then by id so the answer is the same every time; never by the order rows went in, which means nothing once two copies of the data meet. Two rows in one millisecond have no newest, and a phone whose clock was set back makes an "older" row. Nothing that must be right may rest on it: the run the app is on will be the one not ended, once a run can end.
+- **A clock is not an order.** "Newest" is by `created_at`, then by id so the answer is the same every time; never by the order rows went in, which means nothing once two copies of the data meet. Two rows in one millisecond have no newest, and a phone whose clock was set back makes an "older" row. Nothing that must be right may rest on it: the run the app is on is the one that has not ended (`ended_on IS NULL`), and an index (`program_run_current`) refuses a second such row. Starting a program ends the run before it in the same transaction (`Store.startRun`).
 - **Every value goes into SQL through `Stored`** (`Stored.id`, `Stored.instant`, `Day.iso`), in a `WHERE` as much as in an `INSERT`. GRDB given a bare `UUID` or `Date` writes its own format: the table refuses it on an insert, but a lookup, an update or a delete then matches nothing, without an error.
 - **Tables are `STRICT`,** and a text column with a shape has a `CHECK` built from the one pattern in `Sources/Store/Stored.swift`. What a check cannot see (a day no calendar has) is reported when it is read (`StoreError.notADay`), never replaced by a guess. A table's statements are written out as SQL in an extension of `Store` named for it; there are no record types.
 - **A migration is SQL text**, registered in `Sources/Store/Migrations.swift` as `v1`, `v2`, … and run once, in order. To add one: register `vN`; update `schema.sql` (`MigrationTests` compares); add a test that builds the schema before it (`migrator.migrate(queue, upTo: "v<N-1>")`), adds rows, migrates and checks them; add tests that the table refuses each bad shape.
@@ -146,7 +147,8 @@ Debug builds only; a Release build ignores them. Parsed in `Core/Launch/LaunchOp
 
 | Flag | Does |
 |---|---|
-| `-UITest` | no animations |
+| `-UITest` | no animations, and the database is `uitest.sqlite`, the UI tests' own, beside the real `apex.sqlite`: a UI test never opens Ben's data |
+| `-FreshData` | with `-UITest` only: that database is removed before it is opened, so the app starts from nothing. Alone it does nothing: no flag removes the real database |
 | `-State <name>` | opens the app in a designed state (`make run STATE=`), or with the device lab open at an exhibit (`lab.motion`). An unknown name stops the app with a message listing the known ones |
 
 ## Import line
@@ -162,7 +164,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. The one today takes about 8 s, of which the device lab's way in is 1.4 s and opening Programs about 1 s.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are two: `AppJourneyTests` (the tabs, Programs, the device lab; about 8 s, of which the lab's way in is 1.4 s) and `StartProgramJourneyTests` (start a program, kill the app, find it active, start another through the alert; about 12 s, two launches).
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -171,17 +173,18 @@ Storage is never faked: a model's tests use the real store in memory (`Store(.in
 Journeys are welcome (Ben, issue 101: "quite powerful tests"). The rules that keep them steady:
 
 - One journey for each real flow, and one launch walks the whole flow: a launch is about half of a journey's time.
+- A journey starts from a known database: its first launch passes `-FreshData` (`launchApp(["-FreshData"])`). The simulator keeps the UI tests' database from run to run, so a journey that writes would otherwise meet its own rows the second time, and one that expects no data would meet another journey's. A launch after a kill passes no flag: that is what proves the data was written.
 - A new journey passes ten times in a row on the Mac before it merges: `make steady ONLY=ApexUITests/<Class>`, with the ten times in the pull request.
 - A flaky journey is a bug, fixed that day. It is never re-run until it passes.
 
-Which run, when. Wall time on Ben's Mac, each run three times on 2026-11-29 with 9 tests, with other work on the Mac (load 4 to 8):
+Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measured with 9 tests and other work on the Mac (load 4 to 8); the others with 11 tests, three runs each, and nothing else running:
 
 | When | Run | Took |
 |---|---|---|
 | Fixing one test | `make retest ONLY=…` | 5 to 7 s for a picture class, 14 to 15 s for the journey |
-| End of a task | `make affected` | 20 to 23 s when the changes touch everything, as they did when this was measured |
-| A new journey | `make steady ONLY=…` | 2 min 25 s for ten runs of today's journey |
-| Before a merge, after the push | `make gate` | 20 to 21 s, and 27 s for the first run after a merge. It posts `mac-gate` on the pushed commit |
+| End of a task | `make affected` | 36 to 40 s when the changes touch everything, as they did when this was measured |
+| A new journey | `make steady ONLY=…` | 3 min for ten runs of the 12 s journey |
+| Before a merge, after the push | `make gate` | 34 to 35 s: build 3 s, tests 30 s, of which 23 s is test time. It posts `mac-gate` on the pushed commit |
 | On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (five runs with 8 tests, before the store's Mac tests arrived, and with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
 
 The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
@@ -217,7 +220,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today's journey takes about 8 s and each of the two picture classes 1 s, one state each.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the two journeys take about 8 s and 12 s, and each of the three picture classes 1 s, one state each.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.

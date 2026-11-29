@@ -143,7 +143,7 @@ Which run, when. Wall time on Ben's Mac, each run three times on 2026-11-29 with
 | End of a task | `make affected` | 18 to 19 s when the changes touch everything, as they did when this was measured |
 | A new journey | `make steady ONLY=…` | 2 min 10 s for ten runs of today's journey |
 | Before a merge, after the push | `make gate` | 18 to 21 s. It posts `mac-gate` on the pushed commit |
-| On a pull request, and on a push to `main` | CI: `checks` | 3 min 30 s to 5 min 30 s |
+| On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (three runs, with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
 
 The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
 

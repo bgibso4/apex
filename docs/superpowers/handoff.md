@@ -2,46 +2,51 @@
 
 The one place a fresh session learns where the work stands. Overwrite it at every hand-off. Keep it short: anything durable belongs in the design doc, a plan, `apex-ios/docs/roadmap.md` or `apex-ios/AGENTS.md`.
 
-Last updated: 2026-11-27, by the session that built segment 1a (worker `programs`).
+Last updated: 2026-11-29, by the session that built segment 1a (worker `programs`), after Ben's review of the tech stack.
 
 ## Read first, in this order
 
 1. `docs/superpowers/specs/2026-11-27-ios-agentic-foundations-design.html` · the approved design. Ben approved it on 2026-11-27.
-2. `apex-ios/AGENTS.md` · the iOS rules ("The store" is new), then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
-3. `apex-ios/docs/roadmap.md` · the ordered product segments.
-4. Ben's standing rules for this effort, including the approval to push, open pull requests and merge on green CI. A session in a worktree does not load them by itself: read `~/.claude/projects/-Users-ben-projects-apex/memory/MEMORY.md`, then the files it lists under Feedback and the two it names "iOS data stack" and "Lead/worker sessions in Herdr".
+2. `apex-ios/AGENTS.md` · the iOS rules. New: "Data", and under "Hard rules" the gateway rule. Then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
+3. `apex-ios/docs/specs/2026-11-29-tech-stack-decisions.md` · what Ben decided about the stack, in his words, and `apex-ios/docs/specs/2026-11-28-tech-stack.html`, the page he read.
+4. `apex-ios/docs/roadmap.md` · the ordered product segments, and the technology choices that go to Ben first.
+5. Ben's standing rules for this effort. A session in a worktree does not load them by itself: read `~/.claude/projects/-Users-ben-projects-apex/memory/MEMORY.md`, then the files it lists under Feedback (among them "Stack decisions need Ben") and the two it names "iOS data stack" and "Lead/worker sessions in Herdr".
 
 ## Where things stand
 
-- **The foundation is done** (plans 1 to 5, pull requests #88 to #99) and the device lab (#100).
-- **Segment 1a is done: the store and Programs, the Library.** Pull request #102. Plan, with the comparison of GRDB, SwiftData and our own layer at its top: `apex-ios/docs/plans/2026-11-27-programs-library.md`.
-  - The app's data is a SQLite database on the phone (`apex.sqlite` in Application Support), opened through GRDB 7.12.0 inside the `Store` module. One table so far, `program_run`. The rules, and how a migration is added and tested, are in `AGENTS.md`, "The store".
+- **The foundation is done** (plans 1 to 5, pull requests #88 to #99), the device lab (#100), Ben's picks from the phone (#103) and the unused-code scan's own build folder (#105).
+- **Segment 1a is built and NOT merged.** Pull request #102 is an open draft: the store and Programs, the Library. It was stopped on 2026-11-28 so Ben could review what it is built on, reworked on 2026-11-29 to his decisions, and stays a draft until he has seen it. Nothing of it is on `main`. Plan: `apex-ios/docs/plans/2026-11-27-programs-library.md`.
+  - The app's data is a SQLite database on the phone (`apex.sqlite` in Application Support), opened through GRDB 7.12.0 inside the `Store` module, its gateway. One table so far, `program_run`: a UUID for its id, `created_at` and `updated_at` in UTC, the run's first day as a date. The rules every later table follows are in `AGENTS.md`, "Data".
+  - `ProgramsModel` depends on a protocol, `ProgramsStorage`, defined beside it. `Store` conforms.
   - `Training` holds what a program is. The three built-in programs are Ben's own, as code (`Program.builtIn`), card data only: name, goal, level, one line, blocks of weeks, days a week.
   - Home's "Choose a program" pushes Programs. A card opens nothing yet.
   - Nothing in the app writes a run yet. `Store.startRun` is called by tests and by the designed state's fixture.
-- **Segment 1 was split in its plan.** 1b is the preview and Start (the roadmap has both rows). The roadmap and this note rode with #102; `docs/ios-roadmap` is deleted.
-- **Branches:** `main` only.
+  - `make lint` now also runs `scripts/check-gateways.sh`: an outside dependency is imported only where `scripts/gateways.txt` says. That is a change to what lint checks, asked for by Ben through the lead; the lead names it to him before 102 merges.
+- **Segment 1 was split in its plan.** 1b is the preview and Start (the roadmap has both rows). The roadmap and this note have no pull request of their own and ride with #102.
+- **Branches:** `main`; `feat/ios-programs` (#102); `docs/ios-roadmap`, which #102 started from and which is deleted when #102 merges.
 
 ## Do now
 
-Build segment 1b in `apex-ios/docs/roadmap.md`: the program preview, and Start.
+**Nothing starts until the lead says.** #102 waits for Ben. Do not merge it, do not mark it ready, and do not start 1b on top of it unless the lead tells you to.
+
+When 1b does start, it is the program preview, and Start:
 
 - **You are in your own Herdr worktree** (Ben, 2026-11-27: one worktree per worker); the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. First command: `make -C apex-ios setup`. If you find changes in your working tree that you did not make, stop and say so.
+- **A technology choice goes to Ben before it is built on** (Ben, 2026-11-28): a package, a framework that reaches outside the app, an architecture choice. Look the options up, put them in your report with a recommendation, and wait for that answer. "Never wait on Ben" covers building screens from his mocks.
 - **The design:** `design/export/app/preview.dc.html` (`Program Preview Demo`), `overview-decisions.md` overview turns 11 to 13, and the "Program preview" bullet in `APEX README.md`. It is large: the top card, Weeks, Progression (pounds from the est. 1RM), the lift sheets, the block sheets, the Accessories row, Start pinned above the tab bar. If the plan shows more than one pull request, split it again and say so.
-- **What 1b must settle in data, each with its migration** (`AGENTS.md`, "The store"):
-  - What Start does when a run exists. Today the current run is simply the newest row; nothing ends a run. The design says Start asks first with a system alert (wording not set) and that ending is final.
+- **What 1b must settle in data, each with its migration and by the rules in `AGENTS.md`, "Data":**
+  - What Start does when a run exists. Today the current run is simply the one made last; nothing ends a run. The design says Start asks first with a system alert (wording not set) and that ending is final. Starting a program is something Ben does: decide whether the row needs that moment and its time zone beside `started_on`.
   - A run that has passed its last week stays under Active today, with no week tag and every bar done. Program complete is segment 7; say what Start does meanwhile.
-  - The built-in programs need their sessions, training days and main lifts for the preview. They are in `apex-rn/src/data/*.json`. `Program` has `daysAWeek` only: the day tiles need the days themselves.
-  - Est. 1RMs: the preview's Progression is in pounds from the current est. 1RM, and nothing stores one yet. The old definitions carry seed values (`one_rm`).
+  - The built-in programs need their sessions, training days and main lifts for the preview. `Program` has `daysAWeek` only: the day tiles need the days themselves. Ben's programs are his to describe; nothing is shaped by how the old app stored them.
+  - Est. 1RMs: the preview's Progression is in pounds from the current est. 1RM, and nothing stores one yet.
 - **Left for 1b from the Library:** a card opens its preview (the active one opens the overview, segment 2); the motion (labels and cards rise in 12 pt over 420 ms, 55 ms apart; bars grow from the left; a card presses in), which needs new motion tokens and a way to keep pictures still; the journey that starts a program, kills the app and finds it active (the UI test then needs a clean database at launch: there is no reset flag yet).
 - **Programs does not notice the app coming back from the background.** `ProgramsModel.refresh()` runs when the screen appears, and a screen left showing does not appear again. Nothing shows a week yet, so nothing is stale today; with Start, "Week 2 of 11" would stay on a Monday morning until the screen is left and reopened. Refresh when the scene becomes active, in whatever way the preview does too.
 - **The pushed screen's large title is not built.** The design says every pushed screen opens on its small title and pulling down brings in the large one. Programs has the system's inline title only. SwiftUI has no setting for it; it is one shared piece for every pushed screen. Build it with the preview (its title is the program's name) or say why not.
-- **Ben has not yet seen the roadmap's order.**
-- Write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, execute it yourself with `superpowers:executing-plans`. The design export is the approved brief: do not wait for a design approval. A gap in a mock goes in your report under NEEDS BEN with the default taken; the lead files the issue.
+- Write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, execute it yourself with `superpowers:executing-plans`. The design export is the approved brief for a screen: do not wait for a design approval. A gap in a mock goes in your report under NEEDS BEN with the default taken; the lead files the issue.
 - Before a merge: one `ios-verifier` agent for the evidence and one fresh reviewer agent. Then tick the segment in the roadmap, rewrite this note, report to the lead.
-- **Check "Open with Ben" below before you start, and read "Numbers when segment 1a merged": the gate was at 94% of its ceiling on a slow CI runner.** If your pull request fails on time, read the report's lines before changing anything: a run where the build and the boot are also 1.5 times slower is the runner. The rule still holds (speed a test up, move a behaviour to the Mac, or remove a test; the ceiling is Ben's), and a re-run until it passes is not green.
+- **Check "Open with Ben" below before you start, and read the numbers: the gate was at 94% of its ceiling on a slow CI runner.** If your pull request fails on time, read the report's lines before changing anything: a run where the build and the boot are also 1.5 times slower is the runner. The rule still holds (speed a test up, move a behaviour to the Mac, or remove a test; the ceiling is Ben's), and a re-run until it passes is not green.
 
-## Numbers when segment 1a merged
+## Numbers for segment 1a (pull request 102, not merged)
 
 Local numbers are from Ben's Mac. The suite: 9 simulator tests (8 before), 69 Mac tests (26 before).
 
@@ -142,7 +147,7 @@ Not verified, plainly:
   - **The list with no active program has no mock.** Built from the rule (no labels, just the cards).
   - **`AGENTS.md` still says an agent opens the `needs-ben` issue itself** ("When the mock doesn't cover it"), while workers now put questions in their report for the lead to file. The rule's wording is the lead's or Ben's to change.
   - **A one-week block with a long name draws one long bar** ("Realization"), by the demo's own rule that a block is never narrower than its name.
-- **The ceiling was nearly reached in segment 1a, by the runner alone: 37.8 s of 40 s on a slow runner, 19.5 s on a normal one, same tests** ("Numbers when segment 1a merged"). It is no longer a question for two or three segments from now: the next pull request can fail on time with nothing wrong in it. On a normal runner a picture costs about 1.5 s and there is room for about 13 more; Home alone has seven states. The design's rule (twice the first measurement) gave a ceiling sized for 8 tests; the design's own model works in minutes (its slider starts at 6). Asked of Ben in issue 101 (the lead recommends: each new picture of a designed state adds 2 s to the ceiling, nothing else raises it). Until he answers, the rule in `AGENTS.md` holds and the ceiling does not move.
+- **The ceiling was nearly reached in segment 1a, by the runner alone: 37.8 s of 40 s on a slow runner, 19.5 s on a normal one, same tests** ("Numbers for segment 1a"). It is no longer a question for two or three segments from now: the next pull request can fail on time with nothing wrong in it. On a normal runner a picture costs about 1.5 s and there is room for about 13 more; Home alone has seven states. The design's rule (twice the first measurement) gave a ceiling sized for 8 tests; the design's own model works in minutes (its slider starts at 6). Asked of Ben in issue 101 (the lead recommends: each new picture of a designed state adds 2 s to the ceiling, nothing else raises it). Until he answers, the rule in `AGENTS.md` holds and the ceiling does not move.
 - **Issue 98, closed, yes to both** (Ben, 2026-11-27): `CPUImageMatch` stays and the tolerance stays 0.98; `swift-fingerprint.sh` was made faster in pull request #99 with tests that pin its output.
 - **Issue 93, open:** the "snappy" spring's bounce is 0.15, a default nobody has seen on a phone. The device lab exists for this: Ben picks a value there, then one number changes in `tokens.json`. The lab offers 0, 0.1, 0.15, 0.2, 0.3, 0.4 and 0.5; the mock's tick pop overshoots about 14%, which this spring reaches only near 0.47, so if he wants the demo's look exactly that is keyframes, not this token.
 - **To verify on the phone** (labelled `verify-on-device`, never blocking): the bounce on the tick and on the row; whether a drag to the right on a lab row takes him back; whether pressing and holding the wordmark ever gets in the way once Home scrolls. Is press and hold on the wordmark an acceptable way in for now? Default: yes.

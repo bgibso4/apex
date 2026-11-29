@@ -21,7 +21,7 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Sources/Training/            what a program is: a built-in definition, a run of it, the week a day falls in.
                                Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
-                               SQL or GRDB (see "The store"). Mac-buildable
+                               SQL or GRDB (see "Data"). Mac-buildable
   Sources/ScreenModels/        AppModel and one observable model per screen: all behaviour. Mac-buildable
   Sources/TestSupport/         DesignedState, the Swift side of the state catalog, and fixtures (the mocks' sample
                                programs). Mac-buildable
@@ -58,6 +58,8 @@ scripts/ci/                    what only CI runs: gate-plan.sh (does the gate ru
 scripts/pre-commit             lint, only when apex-ios files are staged
 scripts/pre-commit-wrapper     the git hook `make setup` installs: runs pre-commit, passes on a branch without it
 scripts/test-lint-rules.sh     fixture tests for the custom lint rules (lint-fixtures/, lint-negatives/)
+scripts/gateways.txt           every outside dependency and the one place that may import it
+scripts/check-gateways.sh      fails on an import outside those places, and on any re-export (in `make lint`)
 scripts/hooks/                 Claude Code hooks (see CLAUDE.md) and their bats tests
 docs/                          iOS specs, plans (docs/plans/) and the roadmap (docs/roadmap.md)
 /.claude/settings.json         the hook wiring
@@ -82,7 +84,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
 | `make snapshots-record` | rewrites each picture's reference that fails or is missing (`ONLY=` narrows it). It exits non-zero, as the library reports recording as a failure: run `retest` after it |
 | `make compare STATE=<name>` | writes `build/compare/<name>.png`: the state's recorded picture on the left, its mock on the right |
 | `make frames STATE=<name>` | records the app launching into the state and writes `build/frames/<name>.png`, 10 frames a second for `DURATION` seconds (default 2). Needs `ffmpeg` |
-| `make lint` | SwiftLint and swift-format, both strict |
+| `make lint` | SwiftLint and swift-format, both strict, and the gateway check (`scripts/check-gateways.sh`) |
 | `make format` | apply swift-format |
 | `make unused` | Periphery dead-code scan, over a build of its own in this checkout (`.build/unused/`) |
 | `make test-lint` | fixture tests for the SwiftLint custom rules |
@@ -104,30 +106,61 @@ A package's version changes where it is declared: `project.yml` for what the app
 |---|---|
 | `Core` | nothing |
 | `Training` | `Core` |
-| `Store` | `Core`, `Training`, GRDB |
+| `Store` | `Core`, `Training`, `ScreenModels` (for the storage protocols it conforms to), GRDB |
 | `ScreenModels` | `Core`, `Training` |
 | `TestSupport` | `Core`, `Training`, `Store`, `ScreenModels` |
 | `Screens` | `Core`, `ScreenModels`, `TestSupport` |
 
 A module exists only once it has code. `Screens` takes `TestSupport` for its previews, and the app for `-State`; a Release build ignores that flag.
 
-`ScreenModels` does not depend on `Store`. A model is given the reads and writes it needs as functions (`ProgramsModel(programs:currentRun:today:)`), and the app passes the store's own (`store.currentRun`). A test passes the same from a store in memory, or a function that throws.
+`ScreenModels` never depends on `Store`. A screen's model depends on a small protocol that says what its area needs from storage, defined beside the model (`ScreenModels/Programs/ProgramsStorage.swift`). `Store` conforms to it, which is why `Store` depends on `ScreenModels` and never the other way round.
 
-## The store
+## Data
 
-The app's data is a SQLite database on the phone, `apex.sqlite` in Application Support, and it is the source of truth. `Store` opens it with GRDB (pinned in `Packages/ApexKit/Package.swift`); no other module imports GRDB or writes SQL. Why GRDB and not SwiftData or our own layer: `docs/plans/2026-11-27-programs-library.md`.
+Ben's rules for data, decided on 2026-11-29 (`docs/specs/2026-11-29-tech-stack-decisions.md`; the page he read is `docs/specs/2026-11-28-tech-stack.html`). Every later segment follows them without being told.
 
-- **Tables are designed with the first screen that stores the data**, never ahead of it. The schema today is `Tests/StoreTests/schema.sql`.
-- **A migration is SQL text**, registered in `Sources/Store/Migrations.swift` as `v1`, `v2`, … and run once, in order. One migration per change.
-- **A merged migration is never edited.** A database on the phone has already run it. A change is a new migration. Nothing but this rule and the review holds it: editing `v1` together with `schema.sql` passes every test.
+**The database**
+
+- The app's data is a SQLite database on the phone, `apex.sqlite` in Application Support, and it is the source of truth. The library is GRDB, pinned in `Packages/ApexKit/Package.swift`. Only `Sources/Store/` and `Tests/StoreTests/` import it or write SQL: it is GRDB's gateway (see "Hard rules"), and `make lint` fails on an import anywhere else.
+- Nothing in a table is shaped by the React Native app's database: no table, column, name or id is chosen because the old app had it. Bringing the old records over is a later segment, and it fits them to these tables, never the reverse.
+- Tables are designed with the first screen that stores the data, never ahead of it. The schema today is `Tests/StoreTests/schema.sql`.
+- The built-in programs are code (`Program.builtIn` in `Training`), not rows. The database holds what Ben does with them, by program id: the program's name in lowercase with hyphens, which stays as it is when a name changes.
+
+**Protocols in front of it**
+
+- A screen's model never names `Store`. It takes a protocol named for what its area needs (`ProgramsStorage`), defined beside the model, small, with only the reads and writes that model uses. `Store` conforms in an extension beside that table's SQL (`Store+ProgramRuns.swift`).
+- Tests use the real store in memory (`Store(.inMemory)`), never a stand-in. A second conformer is written only when a test needs what the real store cannot be made to do (a read that fails), and it lives in that test file.
+- A designed state reads its records back from a store of its own in memory (`TestSupport/Fixtures.swift`), and never opens the file.
+
+**Ids**
+
+- Every record the user creates has a UUID for its id, made by the app when the row is written. Records can then be brought together from a backup, a restore or another device without two of them claiming one id.
+- It is stored as text in lowercase, `0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b`, with a `CHECK` on that shape (`Stored.idShape`). Text, because the file then reads the same in any SQLite tool and in a backup; lowercase only, because two spellings of one id differ as text. A column that points at another record has the same type and the same check.
+
+**Time**
+
+- **A moment** (a workout started, a set logged, a row made or changed) is stored in UTC, in one format everywhere: `2026-08-20T14:03:27.123Z`, to the millisecond, with a `CHECK` on that shape (`Stored.instantShape`, written by `Stored.instant`). One width, so text order is time order. It is turned into local time only on the screen.
+- **Every table of user data has `created_at` and `updated_at`**, both moments, with `CHECK (updated_at >= created_at)`. Every write sets `updated_at` from the store's clock (`Store.now`, which a test replaces). A restore into a phone holding newer data needs them to tell which copy of a row is newer.
+- **A moment that is something Ben did** (a workout, a set) also stores the IANA time zone it happened in, `Pacific/Honolulu`, in a column beside it. The app can then show the time it was where he was, and "which day did this count for" has one answer. No table has such a moment yet: the first one that does adds the column and its check.
+- **A calendar day in a plan** (a program starts on Monday 3 August) is not a moment and has no time zone. It is a date, `2026-08-03` (`Day.iso`, checked by `Stored.dayShape`). Storing it as a moment is the off-by-one-day bug.
+- "Newest" means by `created_at`, never by the order rows went in: rows have no order of their own once two copies of the data are brought together.
+
+**Tables**
+
+- Tables are `STRICT`. A text column with a shape has a `CHECK` for it, built from the one pattern in `Sources/Store/Stored.swift`, so a bad value is refused when it is written. What a check cannot see (a day no calendar has) is reported when it is read (`StoreError.notADay`), never replaced by a guess.
+- A table's statements are written out as SQL in an extension of `Store` named for the table. No record types: the SQL is the only description of a row.
+
+**Migrations**
+
+- A migration is SQL text, registered in `Sources/Store/Migrations.swift` as `v1`, `v2`, … and run once, in order. One migration per change.
+- **A merged migration is never edited**, and neither is a pattern in `Stored.swift` that one has used: a database on the phone has already run it. A change is a new migration. Nothing but this rule and the review holds it: editing `v1` together with `schema.sql` passes every test. (`v1` was rewritten once, on 2026-11-29, before it had merged.)
 - **A migration reaches the phone only from `main`.** A database records each migration by name. A build with an unmerged `vN` marks the phone's file with that name for good, and a different `vN` merged later is then never run on it. Two branches that each add the next migration settle the name before either merges.
-- **To add one:** register `vN` with its SQL; update `schema.sql` to what the schema now is (`MigrationTests` compares the two); add a test to `MigrationTests` that builds the schema before it (`migrator.migrate(queue, upTo: "v<N-1>")`), adds rows, migrates, and checks the rows. All of it runs on the Mac, in memory, in milliseconds.
-- **Tables are `STRICT`.** A text column with a shape has a `CHECK` for it, so a bad value is refused when it is written. What a check cannot see (a day no calendar has) is reported when it is read (`StoreError.notADay`), never replaced by a guess.
-- **A calendar day is text, `2026-08-03`** (`Day.iso`), never an instant: a schedule is in days, and an instant read in another time zone lands on another day.
-- **A database a newer build has migrated is refused** (`StoreError.newerSchema`) and nothing in it is changed. Every checkout's build has the same bundle ID, so an older build can meet a newer file. The app stops at launch when its database cannot be opened, with the reason logged.
-- **Reads and writes are synchronous** on one connection: each is a query of a row or two, and a screen's state is whole the moment its model exists, which is what a picture needs. A screen with long lists may add `async` reads inside `Store`.
-- **Tests use the real store in memory** (`Store(.inMemory)`), never a stand-in. A designed state reads its records back from a store of its own in memory (`TestSupport/Fixtures.swift`), and never opens the file.
-- **The built-in programs are code** (`Program.builtIn` in `Training`), not rows: the database holds what Ben does with them, by program id. An id never changes once a build has shipped it.
+- **To add one:** register `vN` with its SQL; update `schema.sql` to what the schema now is (`MigrationTests` compares the two); add a test to `MigrationTests` that builds the schema before it (`migrator.migrate(queue, upTo: "v<N-1>")`), adds rows, migrates, and checks the rows; add tests that the table refuses each bad shape. All of it runs on the Mac, in memory, in milliseconds.
+- A database a newer build has migrated is refused (`StoreError.newerSchema`) and nothing in it is changed: every checkout's build has the same bundle ID, so an older build can meet a newer file. The app stops at launch when its database cannot be opened, with the reason logged.
+
+**Reading**
+
+- Reads and writes are synchronous on one connection: each is a query of a row or two, and a screen's state is whole the moment its model exists, which is what a picture needs. Before a screen with long lists, how a screen learns that data changed is decided with Ben.
 
 ## Launch flags
 
@@ -258,6 +291,9 @@ Build what the design rules imply, open a GitHub issue labelled `needs-ben` with
 - User-facing copy uses middots (" · ") and never em dashes.
 - Log with `os.Logger` (subsystem `com.cadre.apex`, category = module); never `print()`. `try?` only with a comment saying why.
 - One primary type per file. Inject collaborators; no singletons. Protocols only at real seams.
+- **Everything outside the app is reached through a gateway** (Ben, 2026-11-29: "This is foundational"). A third-party package, or a framework that reaches a system outside the app (the database library, iCloud, Cloudflare, Whoop, crash reporting, a charts library, the Live Activity framework), is imported in exactly one module or folder. That place puts a protocol or a component of our own in front of it, and the rest of the app uses only that: nothing else imports the dependency or names its types. The reason: what is plugged in behind the gateway (another database, another server, another library) can then change without the rest of the code changing, and its logic never leaks into the app. The gateway is built with the first use, not later. SwiftUI is the exception, and stays inside `Screens`.
+  - The check: `scripts/gateways.txt` lists every such dependency with the one place that may import it, and `make lint` (`scripts/check-gateways.sh`) fails on an import anywhere else and on any `@_exported import`. A new dependency is one line there, added with the dependency. A dependency listed with `-` may not be imported at all until its place is named.
+  - What the check cannot see, and review must: a dependency left out of the table; a dependency's type handed on through its gateway's own public API; a system reached with no import of its own (a server, through `URLSession`).
 - Third-party packages are pinned with `exact:`.
 - Periphery suppressions are per declaration (`// periphery:ignore - <reason>`), never file- or config-wide.
 

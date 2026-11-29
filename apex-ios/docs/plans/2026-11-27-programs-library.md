@@ -10,6 +10,20 @@
 
 **Spec:** `apex-ios/docs/roadmap.md` segment 1; `design/export/APEX README.md`, "Lists, search, filters" › Programs; `design/export/overview-decisions.md`, Library turns 1 to 4; the reference build `design/export/app/library.dc.html`. The foundation's design is `docs/superpowers/specs/2026-11-27-ios-agentic-foundations-design.html` (repo root).
 
+## Revised on 2026-11-29, after Ben read the tech stack
+
+Pull request 102 was stopped before it merged so that Ben could review what it is built on. His decisions are in `docs/specs/2026-11-29-tech-stack-decisions.md` (the page he read: `docs/specs/2026-11-28-tech-stack.html`), and the rules they became are in `AGENTS.md`, "Data" and "Hard rules". Where the plan below says otherwise, this section wins:
+
+- **GRDB stays** (the comparison below is what he read a summary of).
+- **A protocol in front of the store.** `ProgramsModel` takes `ProgramsStorage`, defined beside it; `Store` conforms, and so depends on `ScreenModels`. The plan's Task 4 passed the store, then a function.
+- **Ids are UUIDs**, lowercase text with a `CHECK`. The plan's `id INTEGER PRIMARY KEY` is gone.
+- **Time:** `created_at` and `updated_at` on the table, UTC to the millisecond in one checked format; the store takes its clock; "the current run" is the one made last by `created_at`. `started_on` stays a date.
+- **`v1` itself was rewritten**, as it had not merged. The table is in `Tests/StoreTests/schema.sql`.
+- **The statements are written out as SQL** in `Store+ProgramRuns.swift`; `ProgramRunRow` is gone.
+- **Nothing is shaped by the old app's database.** The one name that was: the Pillars program's id, `functional-athlete-pillars`, kept from the old definitions so a later import could match it. It is now `pillars`, the program's own name. The other two ids are already their names.
+- **Every outside dependency has a gateway, and a check holds it:** `scripts/gateways.txt`, `scripts/check-gateways.sh` in `make lint`.
+- **Segment 1a is not done until 102 merges**, and it merges when Ben has seen it. The roadmap and the hand-off note say so.
+
 ## Scope: segment 1 is two pull requests
 
 The hand-off note asked for a split if the plan showed more than one pull request of work. It does.

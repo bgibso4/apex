@@ -139,7 +139,7 @@ guard let data = FileManager.default.contents(atPath: input.path),
 else { fail("\(input.path) is not readable JSON") }
 
 let source = record(json, "tokens.json", keys: ["color", "type", "spacing", "radius", "size", "motion"])
-let motion = record(source["motion"], "motion", keys: ["animation", "duration", "distance"])
+let motion = record(source["motion"], "motion", keys: ["animation", "duration", "distance", "scale"])
 let animations = tokens(motion["animation"], "motion.animation")
 let sections = [
     enumeration("Color", depth: 1, tokens(source["color"], "color").map(color)),
@@ -154,6 +154,7 @@ let sections = [
         nested: [springTrials(animations, depth: 2)].compactMap { $0 } + [
             enumeration("Duration", depth: 2, numbers(motion["duration"], "motion.duration", type: "TimeInterval")),
             enumeration("Distance", depth: 2, numbers(motion["distance"], "motion.distance", type: "CGFloat")),
+            enumeration("Scale", depth: 2, numbers(motion["scale"], "motion.scale", type: "CGFloat")),
         ]),
 ]
 

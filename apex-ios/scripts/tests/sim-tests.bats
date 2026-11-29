@@ -19,7 +19,8 @@ setup() {
   cd "$FIX"
 
   # Stub xcodebuild: logs each call. build-for-testing makes the app and exits STUB_BUILD_STATUS;
-  # test-without-building logs the record mode it was given and exits STUB_TEST_STATUS.
+  # test-without-building logs the record mode it was given and exits STUB_TEST_STATUS, or 65 on its
+  # STUB_FAIL_ON_RUN-th call.
   export CALLS="$BATS_TEST_TMPDIR/calls"
   cat >"$FIX/bin/xcodebuild" <<'STUB'
 #!/usr/bin/env bash
@@ -30,6 +31,7 @@ case " $* " in
   exit "${STUB_BUILD_STATUS:-0}" ;;
 *" test-without-building "*)
   echo "record=${TEST_RUNNER_SNAPSHOT_TESTING_RECORD:-unset}" >>"$CALLS"
+  [ "$(grep -c test-without-building "$CALLS")" -ne "${STUB_FAIL_ON_RUN:-0}" ] || exit 65
   exit "${STUB_TEST_STATUS:-0}" ;;
 esac
 STUB
@@ -53,7 +55,7 @@ STUB
   export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_AFFECTED_CMD="$FIX/bin/affected" APEX_BEAUTIFY=cat
   export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot"
   export DERIVED="$FIX/.build/DerivedData" PROJECT=P.xcodeproj SIM_DEST="platform=iOS Simulator,name=X"
-  unset ONLY BASE
+  unset ONLY BASE RUNS
 }
 
 sim() { run --separate-stderr scripts/sim-tests.sh "$@"; }
@@ -239,6 +241,52 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   STUB_RESULTS=at-limits sim gate
   [ "$status" -eq 0 ]
   [[ "$output" == *"ScreenPictureTests/testStates() (limit 6 s)"* ]] || false
+}
+
+@test "steady builds once, then runs the named test ten times in a row" {
+  ONLY="ApexUITests/A" sim steady
+  [ "$status" -eq 0 ]
+  [ "$(grep -c build-for-testing "$CALLS")" -eq 1 ]
+  [ "$(grep -c boot "$CALLS")" -eq 1 ]
+  [ "$(grep -c -- "test-without-building.*-only-testing:ApexUITests/A" "$CALLS")" -eq 10 ]
+  [[ "$output" == *"steady: run 1 of 10 · 28.0 s · passed"* ]] || false
+  [[ "$output" == *"steady: run 10 of 10 · 28.0 s · passed"* ]] || false
+  [ "$(wc -l <.build/test-runs.log | tr -d ' ')" -eq 1 ]
+  [ "$(cut -f2,3,6 .build/test-runs.log)" = "$(printf 'steady\tApexUITests/A\t0')" ]
+}
+
+@test "steady takes RUNS" {
+  ONLY="ApexUITests/A" RUNS=3 sim steady
+  [ "$status" -eq 0 ]
+  [ "$(grep -c test-without-building "$CALLS")" -eq 3 ]
+  [[ "$output" == *"steady: run 3 of 3 · 28.0 s · passed"* ]] || false
+}
+
+@test "steady stops at the first run that fails, with that run's exit status" {
+  ONLY="ApexUITests/A" RUNS=5 STUB_FAIL_ON_RUN=2 sim steady
+  [ "$status" -eq 65 ]
+  [ "$(grep -c test-without-building "$CALLS")" -eq 2 ]
+  [[ "$output" == *"steady: run 1 of 5 · 28.0 s · passed"* ]] || false
+  [[ "$output" == *"steady: run 2 of 5 · 28.0 s · failed"* ]] || false
+  [[ "$output" != *"run 3 of 5"* ]] || false
+}
+
+@test "steady stops at a run whose report fails: a test over its time limit" {
+  ONLY="ApexUITests/A" RUNS=5 STUB_RESULTS=over-limits sim steady
+  [ "$status" -eq 1 ]
+  [ "$(grep -c test-without-building "$CALLS")" -eq 1 ]
+  [[ "$output" == *"steady: run 1 of 5 · 28.7 s · failed"* ]] || false
+}
+
+@test "steady with no ONLY, or a RUNS that is not a whole number above zero, is a usage error" {
+  sim steady
+  [ "$status" -eq 64 ]
+  [[ "$stderr" == "usage: make steady ONLY="* ]] || false
+  for runs in 0 -1 two 1.5; do
+    ONLY="ApexUITests/A" RUNS="$runs" sim steady
+    [ "$status" -eq 64 ]
+  done
+  [ ! -e "$CALLS" ]
 }
 
 @test "an unknown mode is a usage error" {

@@ -20,3 +20,9 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" == *" SIM_DEST='platform=iOS Simulator,name="*" scripts/mac-gate.sh"* ]] || false
   [[ "$output" != *"scripts/sim-tests.sh"* ]] || false
 }
+
+@test "steady hands the test and the number of runs to the test script" {
+  run make -n -C "$APEX_IOS" steady ONLY=ApexUITests/AppJourneyTests RUNS=3
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ONLY='ApexUITests/AppJourneyTests' "*" RUNS='3' "*" scripts/sim-tests.sh steady"* ]] || false
+}

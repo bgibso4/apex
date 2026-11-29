@@ -21,7 +21,7 @@ DEVICE_PRODUCT := $(DERIVED)/Build/Products/Debug-iphoneos/Apex.app
 DEVICE         ?=
 
 .PHONY: setup sim boot generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
-	ci-checks affected retest gate snapshots-record compare frames run device design-import mocks
+	ci-checks affected retest gate steady snapshots-record compare frames run device design-import mocks
 
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
 # a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses.
@@ -154,11 +154,13 @@ ci-checks: generate
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
 #   make gate                                   before a merge: every simulator test, and the result posted on the
 #                                               pushed commit as the `mac-gate` status
+#   make steady ONLY="<Target/Class[/test]>"    a named test, RUNS times in a row (default 10), stopping at the first
+#                                               failure: what a new journey passes before it merges
 #   make snapshots-record [ONLY=…]              rewrites each picture's reference that fails or is missing. A non-zero
 #                                               exit is expected: the library reports recording as a failure. Run
 #                                               `make retest ONLY=<the classes>` to confirm green
-SIM_ENV   = ONLY='$(ONLY)' BASE='$(BASE)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' PROJECT='$(PROJECT)' \
-	DERIVED='$(DERIVED)'
+SIM_ENV   = ONLY='$(ONLY)' BASE='$(BASE)' RUNS='$(RUNS)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' \
+	PROJECT='$(PROJECT)' DERIVED='$(DERIVED)'
 SIM_TESTS = $(SIM_ENV) scripts/sim-tests.sh
 
 affected: sim generate
@@ -170,6 +172,9 @@ retest: sim
 # The gate posts its result on GitHub (scripts/mac-gate.sh says when, and when not).
 gate: sim generate
 	@$(SIM_ENV) scripts/mac-gate.sh
+
+steady: sim generate
+	@$(SIM_TESTS) steady
 
 snapshots-record: sim generate
 	@$(SIM_TESTS) record

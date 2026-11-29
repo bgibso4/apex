@@ -293,8 +293,8 @@ Measurements, all from `design/export/app/library.dc.html` unless a token is nam
 
 ### Task 7: Docs, evidence, review, merge
 
-- [ ] **Step 1:** `AGENTS.md`: the map (`Training`, `Store`, the new folders), the module table, a section "The store" (the decisions listed under the comparison above, and how to add a migration: a new `vN` in `Migrations.swift`, its SQL, update `schema.sql`, a test that carries rows across), the measured times. `CLAUDE.md`, "Where we are". `docs/roadmap.md`: segment 1 as 1a (ticked) and 1b.
-- [ ] **Step 2:** `make ci-checks` green (after a commit, as it starts with the drift check).
-- [ ] **Step 3:** One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make gate`); one fresh reviewer agent on the branch against this plan and `AGENTS.md`. Fix what they find.
-- [ ] **Step 4:** Push, open the pull request (images opened, anything not verified, the defaults). CI green on `checks`, `plan` and `gate`: merge with a merge commit, delete `feat/ios-programs` and `docs/ios-roadmap` on the remote.
-- [ ] **Step 5:** Rewrite `docs/superpowers/handoff.md` (before the merge, so it rides with the code), then report to the lead.
+- [x] **Step 1:** `AGENTS.md`: the map (`Training`, `Store`, the new folders), the module table, a section "The store" (the decisions listed under the comparison above, and how to add a migration: a new `vN` in `Migrations.swift`, its SQL, update `schema.sql`, a test that carries rows across), the measured times. `CLAUDE.md`, "Where we are". `docs/roadmap.md`: segment 1 as 1a (ticked) and 1b.
+- [x] **Step 2:** `make ci-checks` green (after a commit, as it starts with the drift check).
+- [x] **Step 3:** One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make gate`); one fresh reviewer agent on the branch against this plan and `AGENTS.md`. Fix what they find.
+- [x] **Step 4:** Push, open the pull request (images opened, anything not verified, the defaults). CI green on `checks`, `plan` and `gate`: merge with a merge commit, delete `feat/ios-programs` and `docs/ios-roadmap` on the remote.
+- [x] **Step 5:** Rewrite `docs/superpowers/handoff.md` (before the merge, so it rides with the code), then report to the lead.

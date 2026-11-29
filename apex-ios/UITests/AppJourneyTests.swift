@@ -23,13 +23,13 @@ final class AppJourneyTests: XCTestCase {
         tabs["Home"].tap()
         XCTAssertTrue(homeCard.appears(within: 5))
 
-        // Home's way to Programs. The app opened its database at launch (it stops if it cannot), and lists the
-        // built-in programs from it with none active.
+        // Home's way to Programs. The app opened its database at launch (it stops if it cannot) and lists the
+        // built-in programs. Which of them is active is the model's to prove, on the Mac.
         app.buttons["Choose a program"].tap()
         let programs = app.navigationBars["Programs"]
         XCTAssertTrue(programs.appears(within: 5), "Programs did not open from Home")
-        XCTAssertTrue(app.staticTexts["Pillars Hypertrophy"].exists, "The built-in programs are not listed")
-        XCTAssertFalse(app.staticTexts["Active"].exists, "A program is active in an app that has started none")
+        XCTAssertTrue(
+            app.staticTexts["Pillars Hypertrophy"].appears(within: 5), "The built-in programs are not listed")
         programs.buttons.firstMatch.tap()
         XCTAssertTrue(homeCard.appears(within: 5), "Back did not return to Home")
 

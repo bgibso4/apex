@@ -27,7 +27,8 @@ import Training
         do {
             sections = makeSections(run: try currentRun())
         } catch {
-            logger.error("The current run could not be read: \(error)")
+            // Described as text and public: the phone has no console, and an error logged as it is reads <private>.
+            logger.error("The current run could not be read: \(String(describing: error), privacy: .public)")
             // Nothing shown yet: the programs with none active. Otherwise what was shown stays.
             if sections.isEmpty { sections = makeSections(run: nil) }
         }

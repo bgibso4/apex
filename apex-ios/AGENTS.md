@@ -16,7 +16,8 @@ Signing.xcconfig               team and bundle ID
 .swiftlint.yml .swift-format .periphery.yml   lint, format and dead-code config
 App/ApexApp.swift              @main: reads the launch options, builds the AppModel, shows RootScreen
 Packages/ApexKit/              all logic, one local package (Package.swift)
-  Sources/Core/                shared vocabulary (Day, a calendar day), the launch options. Mac-buildable
+  Sources/Core/                shared vocabulary (Day, a calendar day), the launch options, and arithmetic a view
+                               needs tested on the Mac (Proportion). Mac-buildable
   Sources/Training/            what a program is: a built-in definition, a run of it, the week a day falls in.
                                Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
@@ -95,7 +96,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
 
 Every simulator test run ends with a time report and appends a line to `.build/test-runs.log`. CI runs them all in its `gate` job: on every pull request, and on a push to `main` unless a run already passed the gate on exactly the same files (`scripts/ci/gate-plan.sh`).
 
-A package's version changes in `project.yml`. Then build once without the Makefile's `XCB_FLAGS`, copy `Apex.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` over `Package.resolved` and commit it.
+A package's version changes where it is declared: `project.yml` for what the app or its tests take (swift-snapshot-testing), `Packages/ApexKit/Package.swift` for what a module takes (GRDB). Then `make generate`, resolve once without the Makefile's `XCB_FLAGS` (`xcodebuild -resolvePackageDependencies -project Apex.xcodeproj -scheme Fast -derivedDataPath .build/DerivedData`), copy `Apex.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` over `Package.resolved` and commit it.
 
 ## Module dependencies
 
@@ -118,7 +119,8 @@ The app's data is a SQLite database on the phone, `apex.sqlite` in Application S
 
 - **Tables are designed with the first screen that stores the data**, never ahead of it. The schema today is `Tests/StoreTests/schema.sql`.
 - **A migration is SQL text**, registered in `Sources/Store/Migrations.swift` as `v1`, `v2`, … and run once, in order. One migration per change.
-- **A merged migration is never edited.** A database on the phone has already run it. A change is a new migration.
+- **A merged migration is never edited.** A database on the phone has already run it. A change is a new migration. Nothing but this rule and the review holds it: editing `v1` together with `schema.sql` passes every test.
+- **A migration reaches the phone only from `main`.** A database records each migration by name. A build with an unmerged `vN` marks the phone's file with that name for good, and a different `vN` merged later is then never run on it. Two branches that each add the next migration settle the name before either merges.
 - **To add one:** register `vN` with its SQL; update `schema.sql` to what the schema now is (`MigrationTests` compares the two); add a test to `MigrationTests` that builds the schema before it (`migrator.migrate(queue, upTo: "v<N-1>")`), adds rows, migrates, and checks the rows. All of it runs on the Mac, in memory, in milliseconds.
 - **Tables are `STRICT`.** A text column with a shape has a `CHECK` for it, so a bad value is refused when it is written. What a check cannot see (a day no calendar has) is reported when it is read (`StoreError.notADay`), never replaced by a guess.
 - **A calendar day is text, `2026-08-03`** (`Day.iso`), never an instant: a schedule is in days, and an instant read in another time zone lands on another day.

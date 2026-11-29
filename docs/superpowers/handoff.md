@@ -2,66 +2,86 @@
 
 The one place a fresh session learns where the work stands. Overwrite it at every hand-off. Keep it short: anything durable belongs in the design doc, a plan, `apex-ios/docs/roadmap.md` or `apex-ios/AGENTS.md`.
 
-Last updated: 2026-11-27, by the session that executed plan 5 (worker `ci-gate`). It folds in the report of the device-lab worker.
+Last updated: 2026-11-27, by the session that built segment 1a (worker `programs`).
 
 ## Read first, in this order
 
 1. `docs/superpowers/specs/2026-11-27-ios-agentic-foundations-design.html` · the approved design. Ben approved it on 2026-11-27.
-2. `apex-ios/AGENTS.md` · the iOS rules, then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
+2. `apex-ios/AGENTS.md` · the iOS rules ("The store" is new), then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
 3. `apex-ios/docs/roadmap.md` · the ordered product segments.
 4. Ben's standing rules for this effort, including the approval to push, open pull requests and merge on green CI. A session in a worktree does not load them by itself: read `~/.claude/projects/-Users-ben-projects-apex/memory/MEMORY.md`, then the files it lists under Feedback and the two it names "iOS data stack" and "Lead/worker sessions in Herdr".
 
 ## Where things stand
 
-- **The foundation is done.** Plan 1 (repo split) merged as pull request #88, plan 2 (skeleton and hooks) as #90, plan 3 (design export, tokens, `make mocks`) as #94, plan 4 (the first screen, pictures, a journey, the local gate) as #97, plan 5 (the simulator gate in CI) as #99, merge commit `88c77bc`.
-- **The device lab** merged as #100 (issue 96): a Debug-only sheet for trying a token's value on the phone. Ben has not seen it on the phone yet. The one command, from `main`, phone connected and unlocked: `make -C apex-ios device STATE=lab.motion`. The build on his phone is from before the lab's review fixes.
-- **CI on a pull request** runs three jobs: `checks` (as before), `plan` (6 s: does the gate run, and which run holds `main`'s test times) and `gate` (every picture and journey, on the simulator, with the time ceiling enforced). On a push to `main` the gate is skipped only when a run already passed it on exactly the same files.
-- **The skip on `main` works.** The push run for #99's merge (46084531493) said "same files as run 46083158020, which passed the gate: the gate is skipped", skipped `gate`, and `checks` was green in 3 min 49 s.
-- **Branches:** `main`, and `docs/ios-roadmap`, which holds this note and the roadmap and has no pull request of its own.
+- **The foundation is done** (plans 1 to 5, pull requests #88 to #99) and the device lab (#100).
+- **Segment 1a is done: the store and Programs, the Library.** Pull request #102. Plan, with the comparison of GRDB, SwiftData and our own layer at its top: `apex-ios/docs/plans/2026-11-27-programs-library.md`.
+  - The app's data is a SQLite database on the phone (`apex.sqlite` in Application Support), opened through GRDB 7.12.0 inside the `Store` module. One table so far, `program_run`. The rules, and how a migration is added and tested, are in `AGENTS.md`, "The store".
+  - `Training` holds what a program is. The three built-in programs are Ben's own, as code (`Program.builtIn`), card data only: name, goal, level, one line, blocks of weeks, days a week.
+  - Home's "Choose a program" pushes Programs. A card opens nothing yet.
+  - Nothing in the app writes a run yet. `Store.startRun` is called by tests and by the designed state's fixture.
+- **Segment 1 was split in its plan.** 1b is the preview and Start (the roadmap has both rows). The roadmap and this note rode with #102; `docs/ios-roadmap` is deleted.
+- **Branches:** `main` only.
 
 ## Do now
 
-Build the first segment in `apex-ios/docs/roadmap.md` that is not ticked: segment 1, Programs and starting one. It brings the store (the SQL database on the phone), so read "iOS data stack" in the memory files first.
+Build segment 1b in `apex-ios/docs/roadmap.md`: the program preview, and Start.
 
-- **You are in your own Herdr worktree** (Ben, 2026-11-27: one worktree per worker); the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. Your branch `feat/ios-programs` already exists and is checked out. First command: `make -C apex-ios setup`, which makes this worktree's own simulator. If you find changes in your working tree that you did not make, stop and say so.
-- **The store is the one part of this segment the mocks do not decide, and every later segment builds on it** (the lead, 2026-11-27). Before the plan's tasks, compare the ways to hold a SQL database on the phone (at least GRDB, SwiftData, and SQLite behind a thin layer of your own) against Ben's rules: the phone's SQL database is the source of truth, migrations are tested on the Mac, tests stay fast, Swift 6. Look the options up (Axiom's data skills, current documentation); do not go from memory. Put the comparison and your choice at the top of the plan and under NEEDS BEN in your report, with the default taken. Do not wait for an answer.
-- **Two points about data the lead has not settled with Ben.** Take these defaults and say so in your report. (a) July's spec (`docs/superpowers/specs/2026-07-15-swiftui-migration-redesign-design.md`) says no schema changes until cutover; the redesign needs other shapes (exercises keyed by ID, muscle tags, more than one session a day). Default: the native app has its own schema, shaped for the redesign, and the old database is read once in roadmap segment 11. (b) A backup counts only if it can be restored. Backup and restore are segment 16, not yours: build nothing for them now.
-- **If the plan shows more than one pull request of work, split it:** the store with the Library first, then the preview and Start. Say so in your report; the lead updates the roadmap.
-- **Ben has not yet seen the roadmap's order.** Segment 1 stays first whatever he changes.
-- **The roadmap and this note have no pull request and ride with yours:** your branch starts from `docs/ios-roadmap`. When yours has merged, delete `docs/ios-roadmap` on the remote too. For later hand-offs: a pull request that touches neither `apex-ios/` nor `apex-rn/` gets no checks and cannot merge itself, so a note or a root-level plan alone always rides with code.
-- Write the segment's plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, execute it yourself with `superpowers:executing-plans`. The design export is the approved brief: do not wait for a design approval. A gap in a mock becomes a `needs-ben` issue with the default taken.
+- **You are in your own Herdr worktree** (Ben, 2026-11-27: one worktree per worker); the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. First command: `make -C apex-ios setup`. If you find changes in your working tree that you did not make, stop and say so.
+- **The design:** `design/export/app/preview.dc.html` (`Program Preview Demo`), `overview-decisions.md` overview turns 11 to 13, and the "Program preview" bullet in `APEX README.md`. It is large: the top card, Weeks, Progression (pounds from the est. 1RM), the lift sheets, the block sheets, the Accessories row, Start pinned above the tab bar. If the plan shows more than one pull request, split it again and say so.
+- **What 1b must settle in data, each with its migration** (`AGENTS.md`, "The store"):
+  - What Start does when a run exists. Today the current run is simply the newest row; nothing ends a run. The design says Start asks first with a system alert (wording not set) and that ending is final.
+  - A run that has passed its last week stays under Active today, with no week tag and every bar done. Program complete is segment 7; say what Start does meanwhile.
+  - The built-in programs need their sessions, training days and main lifts for the preview. They are in `apex-rn/src/data/*.json`. `Program` has `daysAWeek` only: the day tiles need the days themselves.
+  - Est. 1RMs: the preview's Progression is in pounds from the current est. 1RM, and nothing stores one yet. The old definitions carry seed values (`one_rm`).
+- **Left for 1b from the Library:** a card opens its preview (the active one opens the overview, segment 2); the motion (labels and cards rise in 12 pt over 420 ms, 55 ms apart; bars grow from the left; a card presses in), which needs new motion tokens and a way to keep pictures still; the journey that starts a program, kills the app and finds it active (the UI test then needs a clean database at launch: there is no reset flag yet).
+- **Programs does not notice the app coming back from the background.** `ProgramsModel.refresh()` runs when the screen appears, and a screen left showing does not appear again. Nothing shows a week yet, so nothing is stale today; with Start, "Week 2 of 11" would stay on a Monday morning until the screen is left and reopened. Refresh when the scene becomes active, in whatever way the preview does too.
+- **The pushed screen's large title is not built.** The design says every pushed screen opens on its small title and pulling down brings in the large one. Programs has the system's inline title only. SwiftUI has no setting for it; it is one shared piece for every pushed screen. Build it with the preview (its title is the program's name) or say why not.
+- **Ben has not yet seen the roadmap's order.**
+- Write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, execute it yourself with `superpowers:executing-plans`. The design export is the approved brief: do not wait for a design approval. A gap in a mock goes in your report under NEEDS BEN with the default taken; the lead files the issue.
 - Before a merge: one `ios-verifier` agent for the evidence and one fresh reviewer agent. Then tick the segment in the roadmap, rewrite this note, report to the lead.
-- **Check "Open with Ben" below before you start.** The ceiling question there decides how many pictures the next segments can add.
+- **Check "Open with Ben" below before you start.**
 
-## Numbers when plan 5 merged
+## Numbers when segment 1a merged
 
-Local numbers are from Ben's Mac with 8 simulator tests, 26 Mac tests, 47 hook tests, 96 script tests, 43 lint fixtures.
+Local numbers are from Ben's Mac. The suite: 9 simulator tests (8 before), 69 Mac tests (26 before).
 
-| Command | Result | Wall time | Before plan 5 |
+| Command | Result | Wall time | Before 1a |
 |---|---|---|---|
-| `make -C apex-ios fast` | 26 Mac tests | 4.6 s warm | 4.4 s (15 tests) |
-| `make -C apex-ios build` | Build Succeeded | 2.9 s incremental | 2.9 s |
-| `make -C apex-ios ci-checks` | green | 52.5 s | 48.9 s, 53.7 s after the lab |
-| `make -C apex-ios gate` | 8 tests, 7.7 s of test time | 20 s: build 4 s, boot 0 s, tests 15 s | 16.9 s, 7.2 s of test time |
-| CI `checks` | green | 4 min 32 s to 5 min 50 s over five runs on the pull request; 3 min 49 s on `main` | 4 min 54 s |
-| CI `gate` | green, 15.7 to 20.9 s of test time over four runs | 7 min 22 s to 10 min 16 s of work; one run waited 3 min 15 s more for its runner | did not exist |
-| CI `plan` | green | 6 s | did not exist |
+| `make -C apex-ios fast` | 69 Mac tests | 5 s warm; 10 s the first time GRDB is built | 4 s (26 tests) |
+| `make -C apex-ios build` | Build Succeeded | 5 s incremental | 3 to 9 s |
+| `make -C apex-ios ci-checks` | green | 58 s | 52.5 s |
+| `make -C apex-ios gate` | 9 tests, 9.4 to 10.2 s of test time over four runs | 20 to 22 s: build 4 s, boot 0 s, tests 16 s | 10.1 s of test time with 8 tests, measured in this worktree before the work |
+| CI `checks` | green | 4 min 0 s (run 46087712357), `make ci-checks` 200 s of it | 4 min 32 s to 5 min 50 s |
+| CI `gate` | green, 19.5 s of test time, 49% of the ceiling | 6 min 13 s: build 74 s, boot 62 s, 185 s in the test run | 7 min 22 s to 10 min 16 s; 15.7 to 20.9 s of test time |
+| CI `plan` | green | 6 s | 6 s |
 
-- **The ceiling is 40 s** of test time, recorded from CI's first measurement (15.7 s, run 46055171364; twice, rounded up to the next 10 s). CI's measurements so far: 15.7 s, 19.0 s, 16.9 s and 20.9 s (52% at most; the last two with the lab's step in the journey). The journey is 13 to 18 s of that in CI (6.7 s locally); a picture 1.3 to 1.5 s (0.9 to 1.0 s locally).
-- **Where the `gate` job's time goes** (run 46077897942, 7 min 22 s): tools 33 s, generate 8 s, build 62 s, the simulator's first boot 77 s, then 219 s in `test-without-building`, of which about 180 s is `xcodebuild` waiting on the freshly booted simulator before its Test action starts, 30 to 45 s launching the two test hosts, and about 20 s of tests. Report and uploads 10 s. The slowest run (46083158020, 10 min 16 s) had build 88 s, boot 88 s and 364 s in `test-without-building`: the wait before the first test was about 5 min.
-- **Where `checks`' time goes** (same run, 4 min 40 s): setup 36 s, generate 18 s, lint 2 s, hook tests 26 s, script tests 70 s (62 s before plan 5: 32 more bats tests, each making a small git repo), lint fixtures 11 s, the Mac tests 46 s, Periphery 58 s.
-- **`scripts/hooks/swift-fingerprint.sh`** takes 0.03 s where it took 0.75 s (74 files), in every `make fast` and every stop-gate check. Same value: `hooks.bats` pins it.
-- **If CI must get shorter, try in this order:** (1) the 3 min wait after the boot: boot the simulator alongside a build that names no device, as filing-cabinet's `ci-sim` does (its Makefile says what CI taught it); worth about 75 s, at the price of a build path only CI uses. (2) In `checks`, run the three mock tests that launch Chrome only when `render-mocks.py` or `mock-frame.html` changes. (3) The `gate` job installs SwiftLint, bats and Periphery it never uses (about 11 s).
+- **The ceiling is 40 s and CI used 19.5 s (49%)** with the new picture and the journey's new step: the journey 15.4 s, a picture 1.5 to 1.6 s. Run to run the journey alone moves by more than this segment added (13 to 18 s before it).
+- **"Change against main" now has a number in CI**, which the last note listed as never seen: `change against main: -1.4 s (main 20.9 s)`.
+- **What 1a cost:** one picture (about 1.5 s in CI) and one journey step (about 1 s on the Mac). GRDB added nothing measurable to a warm run and did not lengthen either CI job.
+- **If CI must get shorter**, the list in the plan-5 hand-off still holds: boot the simulator alongside a build that names no device (about 75 s); run the three Chrome mock tests only when their script changes; drop the tools the `gate` job never uses (about 11 s).
 
 Not verified, plainly:
 
-- **The change against `main` with a number.** Every gate run so far said "unknown (no gate results for main)", correctly: no run had passed the gate on `main`'s files. The step that downloads `main`'s results with the job's own token has never run in CI. The reviewer ran the same download and report by hand with Ben's token and got `change against main: -2.1 s (main 19.0 s)`. It first runs on the next iOS pull request. If it fails, the line says unknown and nothing else changes.
-- **A failed picture in CI.** None has failed there, so what lands in the `gate-failures` artifact's `snapshot-artifacts` folder is not yet seen. The result bundle, which holds the reference, the failure and the difference, is uploaded too.
-- **From the device lab:** what the phone's screen shows, and the merged build on the phone. The launch-state wiring in `ApexApp` has no automated test (`lab.motion` opens the exhibit; `lab.nope` stops with a message that lists the known states: checked by hand). Each use of the lab outside its folders sits in `#if DEBUG`, but nothing checks that and no Release build runs in CI: build Release once after changing the lab's wiring.
-- **From plans 2 to 4, still:** the stop gate's block message live; the two buttons' pressed states; any motion token in a picture.
+- **Nothing on the phone.** The store has only run on the Mac and the simulator.
+- **The app stopping when its database cannot be opened** (`ApexApp.realApp`): read, not tested. The store's own refusals are tested.
+- **The list with no active program** has no mock, so no picture: Mac tests and one screenshot of the real app, opened by hand.
+- **A failed picture in CI** has still never happened, so what lands in `gate-failures` is unseen.
+- **From before, still:** what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states; any motion token in a picture.
 
 ## What earlier sessions learned that the docs don't say
 
+- **From segment 1a (the store and the Library).**
+  - Periphery scans the `Apex` scheme only: the app and the simulator tests. A symbol only the Mac tests use reads as unused, a `public` type only they use reads as "redundant public" (make it `package`), and a `Codable` property nothing reads is unused. So a new module is not clean in `make unused` until the app uses it: check at the end of the task that wires it in.
+  - SwiftLint wants names of three letters or more: GRDB's customary `db` is `database` here.
+  - `Screens` is main-actor by default. A `Layout` and its `LayoutValueKey` must be marked `nonisolated`, or the build fails with "main actor-isolated conformance … cannot be used in nonisolated context".
+  - Inside `#expect`, a `rethrows` call given a key path (`contains(where: \.isDeload)`) fails to compile with "call can throw, but it is not marked with 'try'". Compare mapped values, or bind the result to a `let` first. The same goes for a throwing call nested in another call's argument.
+  - A package target with no source file fails package resolution ("target … is empty"), and `make fast` is red for that reason until the first file exists.
+  - A new package: add it to `Packages/ApexKit/Package.swift` with `exact:`, `make generate`, then `xcodebuild -resolvePackageDependencies -project Apex.xcodeproj -scheme Fast -derivedDataPath .build/DerivedData` from `apex-ios/` (no `XCB_FLAGS`), and copy `Apex.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` over `Package.resolved`.
+  - `Tests/StoreTests/schema.sql` is excluded from its test target and read through `#filePath`, as `DesignedStateTests` reads the mocks.
+  - Arrays of `CGFloat` and `Double` do not convert to each other; single values do. `Core.Proportion` works in `Double`.
+  - A screenshot of the real app without a tap tool: one temporary line in the journey, `XCUIScreen.main.screenshot().pngRepresentation.write(to:)` with a path on the Mac (the simulator's test runner writes there), removed before the commit.
+  - An agent dispatch whose prompt spelled out an `rm -rf` and how to phrase it was refused by Claude Code's own checks. Keep clean-up in your own session; give a verifier only the make targets.
+  - On a card, a block's bar row is as wide as its share of the weeks but never narrower than its name. Pillars' one-week "Realization" block is therefore one long bar. It is the demo's rule (its blocks have minimum widths); Ben has not seen it on a real program.
 - **CI's macOS runner after a simulator's first boot.** Everything that goes through Xcode's tools is slow for minutes. In run 46052910220, which booted first, `swift scripts/generate-tokens.swift` took 212 s where it takes 8 s, and the build about 8 min where it takes one. So `sim-tests.sh` builds first and boots after. `xcodebuild` then still waits 3 to 5 min before its Test action starts; no test time counts that wait. `simctl bootstatus -b` itself takes 77 to 123 s there, most of it data migration.
 - **xcbeautify holds its output back when piped.** In a CI log a whole build arrives with one timestamp. For where time goes, read the `test-runs:` line (build, boot and test seconds), `make`'s own echoed lines, and the result bundle: `xcrun xcresulttool get log --path <bundle> --type action --compact` gives each launch and suite with its start time.
 - **The runner's bash is 3.2 too** (`/bin/bash -e` for every `run:` block of a macOS job). It reads a quote character inside `"${var:-…}"` as an open string: run 46055171364 failed on an apostrophe there. Before pushing a workflow change, extract each `run:` block (`ruby -ryaml`) and run `/bin/bash -n` on it.
@@ -89,6 +109,11 @@ Not verified, plainly:
 - **No tool here can tap the simulator.** Axiom's xcui needs AXe, which is not installed. The device-lab worker used a scratch UI test, never committed.
 - **SwiftUI and Swift on this toolchain.** The system navigation bar is 54 pt tall on iOS 27; the mocks draw a 44 pt row. `Image(_:bundle:)` reads only asset catalogs; a loose PNG in a package's resources loads through `UIImage(named:in:with:)`. `Exo2-ExtraBold.ttf` is a variable font named "Exo 2"; ExtraBold is its instance `Exo2-Regular_ExtraBold`. A generic type cannot hold a static stored property. A Swift script run with `swift file.swift` does not take bare regex literals. xcbeautify prints only "recorded an issue with 1 argument(s)" for a failing parameterised Swift Testing case, and loses Swift Testing's summary line: count the ✔ lines. `ScreenModels` has main-actor default isolation; its plain value types are marked `nonisolated`.
 - **CI installs Homebrew's XcodeGen.** Only SwiftLint's version is checked. Homebrew disables its `periphery` formula on 2027-08-12; the install step fails then.
+- **Left from segment 1a's review, all minor.** The reviewer found nothing Critical and one Important thing, fixed before the merge (no test compared a day made from an instant with one made from text; the test now fails without the code that keeps them equal). Also taken: an error from the store is logged as public text; the journey waits for Programs' content and no longer asserts what the model's Mac tests prove; a change to Home now runs the Programs picture in `make affected`; today's time zone follows the phone. Not taken:
+  - The journey taps `programs.buttons.firstMatch` as the back button. The first toolbar item added to Programs would be tapped instead.
+  - `MigrationTests.aDatabaseFromANewerBuildIsRefusedAndLeftAlone` fails when the check is removed, but would pass with the check moved after the migration: an older migrator has nothing pending on such a file. The order in `Store.init` is held by reading.
+  - `Proportion.shares` trusts that it gets one minimum per weight. Its one caller builds both from the same views.
+  - `Program.Block("x", weeks: 0)` traps on its range with no message. Only code builds a block.
 - **Left from plan 5's review, all minor.**
   - A `plan` job that fails or times out makes the run red and skips the gate, where the design says an unclear answer runs it. On `main` that leaves a tree untested until someone re-runs. The reviewer's fix: `if: ${{ !cancelled() && needs.plan.outputs.gate != 'false' }}` on the `gate` job. Not taken before the merge because it could not be proven without breaking `plan` on purpose. First follow-up.
   - Only `ENFORCE=1` enforces; `ENFORCE=true` in a later workflow edit would silently not.
@@ -105,7 +130,18 @@ Not verified, plainly:
 
 ## Open with Ben
 
-- **The ceiling will be reached within two or three segments.** It is 40 s and CI uses 16 to 21 s today, 13 to 18 of them the one journey. A picture costs about 1.4 s in CI: room for about 15 more, and Home alone has seven states. The design's rule (twice the first measurement) gave a ceiling sized for 8 tests; the design's own model works in minutes (its slider starts at 6). Asked of Ben in issue 101 (the lead recommends: each new picture of a designed state adds 2 s to the ceiling, nothing else raises it). Until he answers, the rule in `AGENTS.md` holds and the ceiling does not move.
+- **From segment 1a, each with the default taken (the lead files what needs an issue):**
+  - **The store is GRDB 7.12.0**, one package, used only inside `Store`. SwiftData was turned down because its tables are Core Data's and never ours to write; our own layer because the migrator, locking and row decoding would be ours to write and prove. The comparison is at the top of the plan.
+  - **The native app has its own schema** (the lead's default): nothing follows July's "no schema changes until cutover".
+  - **The built-in programs' goal, level and one line are written by the agent**: Functional Athlete (Hybrid · Intermediate, "Strength, power and conditioning, six days a week."), Pillars (Hybrid · Intermediate, "Functional Athlete with more for hips, core and back."), Pillars Hypertrophy (Hypertrophy · Intermediate, "Six weeks of Pillars' hypertrophy block, no deload."). The names lose their em dashes: "Functional Athlete — Pillars" is "Pillars", "Pillars — Hypertrophy" is "Pillars Hypertrophy". Deload blocks became the last week of the block before them. Ben's words go in `Training/BuiltInPrograms.swift`.
+  - **Where the Library demo and the design system differ, the design system won:** card padding 14 × 16 (the demo draws 16 at the top), cards 12 apart (8), 24 between a card and the next label (20), the tag's tint 10% (12%). Same question as issue 95.
+  - **Five tokens added.** `program-name` 20/700 is the design system's own words. From the demo, as it names no value: `bar-done` #A4A5AC, `bar-upcoming` #2C3039, `bar-plain` #3A3F4A, `metric-label` 11/600.
+  - **The pushed screen's large title** that pulling down brings in is not built (see "Do now").
+  - **The app stops at launch if its database cannot be opened**, with the reason logged. No screen is designed for it.
+  - **The list with no active program has no mock.** Built from the rule (no labels, just the cards).
+  - **`AGENTS.md` still says an agent opens the `needs-ben` issue itself** ("When the mock doesn't cover it"), while workers now put questions in their report for the lead to file. The rule's wording is the lead's or Ben's to change.
+  - **A one-week block with a long name draws one long bar** ("Realization"), by the demo's own rule that a block is never narrower than its name.
+- **The ceiling will be reached within two or three segments.** It is 40 s and CI used 19.5 s after segment 1a, 15.4 of them the one journey. A picture costs about 1.5 s in CI: room for about 13 more, and Home alone has seven states. The design's rule (twice the first measurement) gave a ceiling sized for 8 tests; the design's own model works in minutes (its slider starts at 6). Asked of Ben in issue 101 (the lead recommends: each new picture of a designed state adds 2 s to the ceiling, nothing else raises it). Until he answers, the rule in `AGENTS.md` holds and the ceiling does not move.
 - **Issue 98, closed, yes to both** (Ben, 2026-11-27): `CPUImageMatch` stays and the tolerance stays 0.98; `swift-fingerprint.sh` was made faster in pull request #99 with tests that pin its output.
 - **Issue 93, open:** the "snappy" spring's bounce is 0.15, a default nobody has seen on a phone. The device lab exists for this: Ben picks a value there, then one number changes in `tokens.json`. The lab offers 0, 0.1, 0.15, 0.2, 0.3, 0.4 and 0.5; the mock's tick pop overshoots about 14%, which this spring reaches only near 0.47, so if he wants the demo's look exactly that is keyframes, not this token.
 - **To verify on the phone** (labelled `verify-on-device`, never blocking): the bounce on the tick and on the row; whether a drag to the right on a lab row takes him back; whether pressing and holding the wordmark ever gets in the way once Home scrolls. Is press and hold on the wordmark an acceptable way in for now? Default: yes.

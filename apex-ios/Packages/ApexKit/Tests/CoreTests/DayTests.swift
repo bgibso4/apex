@@ -7,8 +7,21 @@ struct DayTests {
         let gmt = try calendar(in: "GMT")
         let instant = try #require(gmt.date(from: DateComponents(year: 2026, month: 8, day: 21, hour: 2)))
 
-        #expect(Day(instant, in: try #require(TimeZone(identifier: "America/Toronto"))).iso == "2026-08-20")
-        #expect(Day(instant, in: .gmt).iso == "2026-08-21")
+        #expect(Day(instant, in: try #require(TimeZone(identifier: "America/Toronto"))) == Day(iso: "2026-08-20"))
+        #expect(Day(instant, in: .gmt) == Day(iso: "2026-08-21"))
+    }
+
+    /// Today comes from an instant and a run's first day from text: the two must be the same value for the same
+    /// day, or no week is ever found. In Havana the clocks skip midnight on 2026-03-08, so that day starts at 01:00.
+    @Test func aDayWhoseClocksSkipMidnightIsStillThatDay() throws {
+        let gmt = try calendar(in: "GMT")
+        let instant = try #require(gmt.date(from: DateComponents(year: 2026, month: 3, day: 8, hour: 15)))
+        let havana = try #require(TimeZone(identifier: "America/Havana"))
+
+        let day = Day(instant, in: havana)
+
+        #expect(day == Day(iso: "2026-03-08"))
+        #expect(day.days(since: try #require(Day(iso: "2026-03-07"))) == 1)
     }
 
     @Test func aZoneAheadOfGMTIsAlreadyOnTheNextDay() throws {

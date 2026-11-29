@@ -109,7 +109,7 @@ format:
 test-hooks:
 	bats scripts/hooks/tests
 
-# Unit tests for the scripts in scripts/ and scripts/ci/.
+# Unit tests for the scripts in scripts/ and scripts/ci/, and for this file's recipes (scripts/tests/makefile.bats).
 test-scripts:
 	bats scripts/tests scripts/ci/tests
 
@@ -117,11 +117,22 @@ test-scripts:
 test-lint:
 	scripts/test-lint-rules.sh
 
-# Dead-code scan (.periphery.yml, strict). Builds with its own derived data, on this checkout's simulator.
+# Dead-code scan (.periphery.yml, strict), on this checkout's simulator. The build is made here, into a folder of
+# this checkout, and Periphery reads its index. Left to build for itself, Periphery 3.8 keeps one build folder under
+# ~/Library/Caches for each project name and scheme, whatever the checkout: two checkouts on one Mac then share an
+# index, and each one's scan reports the other's files as unused (issue 104). It has no option for where that
+# folder goes. The build is the one Periphery makes (Sources/XcodeSupport/Xcodebuild.swift in its repository).
+# Not $(DERIVED): an index the other builds write to keeps what they recorded of a file that has changed since.
+# Periphery warns on every run that Xcode must not be running: Xcode never writes to this folder.
+UNUSED_DERIVED := $(CURDIR)/.build/unused/DerivedData
+
 unused: generate unused-run
 
 unused-run: sim
-	periphery scan -- -destination '$(SIM_DEST)' $(XCB_FLAGS)
+	xcodebuild $(XCB_FLAGS) build-for-testing -quiet -project $(PROJECT) -scheme Apex -parallelizeTargets \
+		-destination '$(SIM_DEST)' -derivedDataPath $(UNUSED_DERIVED) CODE_SIGNING_ALLOWED=NO \
+		DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=YES INDEX_ENABLE_DATA_STORE=YES
+	periphery scan --skip-build --index-store-path $(UNUSED_DERIVED)/Index.noindex/DataStore
 
 # Everything CI's `checks` job runs (.github/workflows/ios.yml). `fast` is the Mac slice: it compiles for macOS every
 # module the Fast scheme's tests reach, so UIKit or an iOS-only API in one of them fails here. SwiftUI compiles on

@@ -36,13 +36,13 @@ runs:
     # products are never reused. Package.resolved holds the pins, so a changed pin starts a new cache.
     # Not for `gate`: measured on 2026-11-27, its cache took 8 s to restore and 15 s to save (266 MB) and its build
     # was no faster with it (62 s against 56 s without). And sharing one key would let `gate` save first, without
-    # the checkouts Periphery makes.
+    # the checkouts the dead-code scan's build makes (apex-ios/.build/unused, the Makefile's `unused-run`).
     - name: Cache Swift packages
       if: inputs.job == 'checks'
       uses: actions/cache@v6
       with:
         path: |
           apex-ios/.build/DerivedData/SourcePackages
-          ~/Library/Caches/com.github.peripheryapp/*/SourcePackages
+          apex-ios/.build/unused/DerivedData/SourcePackages
           ~/Library/Caches/org.swift.swiftpm
         key: ${{ runner.os }}-xcode${{ steps.xcode.outputs.version }}-checks-${{ hashFiles('apex-ios/Package.resolved', 'apex-ios/Packages/ApexKit/Package.swift', 'apex-ios/project.yml') }}

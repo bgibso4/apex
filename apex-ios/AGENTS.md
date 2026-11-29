@@ -45,7 +45,7 @@ scripts/test-times.py          the time report, checked against scripts/gate-cei
 scripts/compare-snapshot.swift a state's recorded picture beside its mock
 scripts/frames.sh              a contact sheet of frames from a simulator recording
 scripts/paired-iphone.sh       the iPhone `make device` installs on when `DEVICE` is not given
-scripts/tests/                 bats tests for the scripts above, and their fixtures
+scripts/tests/                 bats tests for the scripts above and for the Makefile's recipes, and their fixtures
 scripts/ci/                    what only CI runs: gate-plan.sh (does the gate run for this event), gate-run.sh (which
                                run passed the gate on a commit's files), and their bats tests
 scripts/pre-commit             lint, only when apex-ios files are staged
@@ -77,10 +77,10 @@ docs/                          iOS specs, plans and the roadmap. Created with th
 | `make frames STATE=<name>` | records the app launching into the state and writes `build/frames/<name>.png`, 10 frames a second for `DURATION` seconds (default 2). Needs `ffmpeg` |
 | `make lint` | SwiftLint and swift-format, both strict |
 | `make format` | apply swift-format |
-| `make unused` | Periphery dead-code scan |
+| `make unused` | Periphery dead-code scan, over a build of its own in this checkout (`.build/unused/`) |
 | `make test-lint` | fixture tests for the SwiftLint custom rules |
 | `make test-hooks` | bats tests for the hook scripts and the pre-commit script |
-| `make test-scripts` | bats tests for the scripts in `scripts/` and `scripts/ci/`. The mock tests need Google Chrome |
+| `make test-scripts` | bats tests for the scripts in `scripts/` and `scripts/ci/`, and for the Makefile's recipes. The mock tests need Google Chrome |
 | `make ci-checks` | everything CI's `checks` job runs: generate, a check that the committed generated files match, the test-map check, lint, hook tests, script tests, lint-rule tests, the Mac tests, Periphery |
 | `make design-import ZIP=<path>` | replaces `design/export/` from a new export, lists what changed against git, runs `mocks` |
 | `make mocks` | renders `design/mocks/<state>.png` for every state in `design/states.json` (`STATE=<name>` for one). Needs Google Chrome and the network; never runs in CI |

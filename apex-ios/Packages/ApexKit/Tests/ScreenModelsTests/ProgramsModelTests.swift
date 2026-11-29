@@ -5,10 +5,15 @@ import TestSupport
 import Testing
 import Training
 
-/// The model against the real store in memory. The two tests of a read that fails wrap it in a storage of their
-/// own: nothing can make the real one fail from here.
+/// The model against the real store in memory. The tests of a read that fails wrap it in a storage of their own:
+/// nothing can make the real one fail from here.
 struct ProgramsModelTests {
     private struct ReadFailed: Error {}
+
+    /// The model held a failure where a test expected what it read.
+    private struct NotLoaded: Error {
+        let reason: String
+    }
 
     /// The real store, until it is told to fail.
     private final class FailingWhenTold: ProgramsStorage {
@@ -105,13 +110,14 @@ struct ProgramsModelTests {
         #expect(card.blocks.flatMap(\.bars).allSatisfy { $0.fill == .done })
     }
 
-    @Test func aRunOfAProgramThatIsGoneShowsNoActive() throws {
+    /// A run the build cannot place is not "no program": that would hide a program Ben is on.
+    @Test func aRunOfAProgramThisBuildDoesNotHaveIsAFailure() throws {
         try store.startRun(of: "retired", on: try day("2026-08-03"))
 
-        let sections = try sections(of: try model(today: "2026-08-20"))
+        let model = try model(today: "2026-08-20")
 
-        #expect(sections.map(\.label) == [nil])
-        #expect(sections.first?.cards.count == 6)
+        let reason = "The current run is of a program this build does not have: retired"
+        #expect(model.content == .failed(StorageFailure(reason: reason)))
     }
 
     @Test func refreshFollowsTheDay() throws {
@@ -179,10 +185,10 @@ struct ProgramsModelTests {
 
     /// What the model read, or a failed test when its read failed.
     private func sections(of model: ProgramsModel) throws -> [ProgramsSection] {
-        guard case .loaded(let sections) = model.content else {
-            throw ReadFailed()
+        switch model.content {
+        case .loaded(let sections): return sections
+        case .failed(let failure): throw NotLoaded(reason: failure.reason)
         }
-        return sections
     }
 
     private func model(today: String) throws -> ProgramsModel {

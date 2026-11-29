@@ -9,10 +9,12 @@ outside the places the table gives a module, an import of a module listed with n
 (`@_exported import`), which would hand a dependency to every module that imports the one re-exporting it.
 
 It reads every .swift file under ROOT but build output (.build/ anywhere, build/ at the top) and scripts/ (the tools
-and the lint fixtures), and goes by import statements alone, in any spelling a person writes by habit. It cannot
-see: a dependency's type handed on through its gateway's own public API; a system reached without an import (a
-server, through URLSession); an import hidden behind a block comment that opens its line. AGENTS.md, "Hard rules",
-leaves those to review.
+and the lint fixtures, which are not the app), and goes by import statements alone, in any spelling a person
+writes by habit. It errs on the loud side: a line shaped like an import inside a string or a block comment fails
+too, and the fix is to reword that line. It cannot see: a dependency's type handed on through its gateway's own
+public API; anything a free module holds (Foundation has URLSession, UserDefaults and iCloud's key-value store),
+so a system reached through one has no import to hold; an import written to hide (behind a block comment, in
+backticks); a folder that is a symbolic link. AGENTS.md, "Hard rules", leaves those to review.
 
 Exit: 0 clean, 1 an import out of place, 2 the table cannot be read.
 """
@@ -38,13 +40,17 @@ FREE = "free"
 NO_PLACE_YET = "-"
 
 
-def read_table(table):
-    """{module: "free" | "-" | [place, ...]}, or exit 2 naming the line that cannot be read."""
+def read_table(table, root):
+    """{module: "free" | "-" | [place, ...]}, or exit 2 naming the line that cannot be trusted."""
+
+    def stop(number, message):
+        print(f"error: {table}:{number}: {message}", file=sys.stderr)
+        sys.exit(2)
 
     try:
         lines = table.read_text(encoding="utf-8").splitlines()
-    except OSError as error:
-        print(f"error: no table of gateways at {table} ({error.strerror})", file=sys.stderr)
+    except (OSError, UnicodeDecodeError) as error:
+        print(f"error: the table of gateways at {table} cannot be read ({error})", file=sys.stderr)
         sys.exit(2)
     modules = {}
     for number, line in enumerate(lines, start=1):
@@ -53,24 +59,24 @@ def read_table(table):
             continue
         module, places = words[0], words[1:]
         if not re.fullmatch(NAME, module):
-            print(f"error: {table}:{number}: {module} is not a module's name", file=sys.stderr)
-            sys.exit(2)
+            stop(number, f"{module} is not a module's name")
         if module in modules:
-            print(f"error: {table}:{number}: {module} is listed twice", file=sys.stderr)
-            sys.exit(2)
+            stop(number, f"{module} is listed twice")
         if not places:
-            print(
-                f"error: {table}:{number}: {module} has no place; write free, its path prefixes, or - for none yet",
-                file=sys.stderr,
-            )
-            sys.exit(2)
+            stop(number, f"{module} has no place; write free, its path prefixes, or - for none yet")
         if FREE in places or NO_PLACE_YET in places:
             if len(places) > 1:
-                print(f"error: {table}:{number}: {module}: free and - stand alone", file=sys.stderr)
-                sys.exit(2)
+                stop(number, f"{module}: free and - stand alone on a line")
             modules[module] = places[0]
-        else:
-            modules[module] = places
+            continue
+        # A place is a folder, written with its slash, or one Swift file, and it is there. Anything else would
+        # let more through than the line says: a bare prefix (App also allows AppExtras/), a comment's words.
+        for place in places:
+            if not (place.endswith("/") and (root / place).is_dir()) and not (
+                place.endswith(".swift") and (root / place).is_file()
+            ):
+                stop(number, f"{module}: {place} is not a folder (written with its /) or a Swift file under {root}")
+        modules[module] = places
     return modules
 
 
@@ -111,21 +117,24 @@ def problems(root, modules):
                     )
                 elif where == NO_PLACE_YET:
                     yield (
-                        f"{file}:{number}: error: {module} has no gateway yet. Name the one place that may import "
-                        "it in scripts/gateways.txt (AGENTS.md, Hard rules)."
+                        f"{file}:{number}: error: {module} has no gateway yet. It is a choice that goes to Ben "
+                        "first; then name the one place that may import it in scripts/gateways.txt (AGENTS.md, "
+                        "Hard rules)."
                     )
                 elif where != FREE and not any(str(file).startswith(place) for place in where):
                     yield (
                         f"{file}:{number}: error: {module} is imported outside its place ({' '.join(where)}). "
-                        "The rest of the app reaches it through a protocol or a component of our own "
-                        "(AGENTS.md, Hard rules)."
+                        "scripts/gateways.txt says where each module may be imported (AGENTS.md, Hard rules)."
                     )
 
 
 def main(arguments):
     root = Path(arguments[0]).resolve() if arguments else Path(__file__).resolve().parent.parent
     table = Path(arguments[1]) if len(arguments) > 1 else root / "scripts" / "gateways.txt"
-    found = list(problems(root, read_table(table)))
+    if not root.is_dir():
+        print(f"error: no folder at {root}", file=sys.stderr)
+        return 2
+    found = list(problems(root, read_table(table, root)))
     for line in found:
         print(line)
     return 1 if found else 0

@@ -174,12 +174,67 @@ put() {
   [ "$status" -eq 2 ]
 }
 
-@test "a place is a path, never a pattern" {
+@test "a place that is a pattern, not a path, stops the check" {
   printf 'GRDB *\n' >"$TABLE"
   put Packages/ApexKit/Sources/ScreenModels/A.swift "import GRDB"
   cd "$TREE"
   run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+}
+
+@test "words after a place are not more places: a comment at the end of a line stops the check" {
+  printf '%s\n' 'GRDB Packages/ApexKit/Sources/Store/ # not the App/ folder' >"$TABLE"
+  put App/ApexApp.swift "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"gateways.txt:1"* ]] || false
+}
+
+@test "a place is a folder with its slash, or a Swift file: a bare prefix stops the check" {
+  mkdir -p "$TREE/UITestsExtra"
+  printf 'GRDB UITests\n' >"$TABLE"
+  put UITestsExtra/A.swift "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"gateways.txt:1"* ]] || false
+}
+
+@test "a place that is not there stops the check" {
+  printf 'GRDB Packages/ApexKit/Sources/Stor/\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Packages/ApexKit/Sources/Stor/"* ]] || false
+}
+
+@test "a place may be one Swift file" {
+  put App/ApexApp.swift "import GRDB"
+  put App/Other.swift "import Foundation"
+  printf 'Foundation free\nGRDB App/ApexApp.swift\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 0 ]
+  put App/Other.swift "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
   [ "$status" -eq 1 ]
+  [[ "$output" == *"App/Other.swift:1: error: GRDB"* ]] || false
+}
+
+@test "free and - stand alone on a line" {
+  printf 'Foundation free App/\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  printf 'Charts - App/\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+}
+
+@test "no table, a table that is not text, or no such folder stops the check" {
+  run "$CHECK" "$TREE" "$TREE/none.txt"
+  [ "$status" -eq 2 ]
+  printf '\xff\xfe\x00bad\n' >"$TABLE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+  run "$CHECK" "$TREE/none" "$APEX_IOS/scripts/gateways.txt"
+  [ "$status" -eq 2 ]
 }
 
 @test "a line of the table with no place stops the check" {

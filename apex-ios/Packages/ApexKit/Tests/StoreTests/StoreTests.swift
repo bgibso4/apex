@@ -95,6 +95,35 @@ struct StoreTests {
         #expect(rows.map { $0["updated_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
     }
 
+    /// What the app shows at launch rests on this: a file that is no database is an error to catch, never a trap.
+    @Test func aFileThatIsNotADatabaseIsRefused() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        try FileManager.default.createDirectory(
+            at: folder.database.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("not a database, and longer than a database's first page header".utf8).write(to: folder.database)
+
+        #expect(throws: (any Error).self) { try Store(.file(folder.database)) }
+    }
+
+    @Test func aFolderWhereTheDatabaseShouldBeIsRefused() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        try FileManager.default.createDirectory(at: folder.database, withIntermediateDirectories: true)
+
+        #expect(throws: (any Error).self) { try Store(.file(folder.database)) }
+    }
+
+    /// The reason is shown on the phone as it is, so each of the store's own errors says what happened.
+    @Test func theStoresOwnErrorsSayWhatHappened() {
+        #expect(
+            String(describing: StoreError.newerSchema)
+                == "A newer build of the app has changed this database, and this build cannot use it.")
+        #expect(
+            String(describing: StoreError.notADay("2026-13-45"))
+                == "The database holds a day that no calendar has: 2026-13-45")
+    }
+
     /// The table's check is on the shape. A day with that shape that no calendar has gets past it.
     @Test func aDayThatIsNotADayIsReported() throws {
         let folder = TemporaryFolder()

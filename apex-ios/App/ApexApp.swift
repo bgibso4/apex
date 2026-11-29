@@ -17,6 +17,8 @@ struct ApexApp: App {
         private static let isDebugBuild = false
     #endif
 
+    private static let logger = Logger(subsystem: "com.cadre.apex", category: "App")
+
     /// The app, or why its database could not be opened.
     private let launch: Loaded<AppModel>
 
@@ -31,7 +33,7 @@ struct ApexApp: App {
             // Shown, not only logged, and the app does not stop: the phone has no console, and a launch that
             // ends at once says nothing.
             let failure = StorageFailure(reason: "The database could not be opened: \(error)")
-            Logger(subsystem: "com.cadre.apex", category: "App").fault("\(failure.reason, privacy: .public)")
+            Self.logger.fault("\(failure.reason, privacy: .public)")
             launch = .failed(failure)
         }
     }
@@ -84,7 +86,7 @@ struct ApexApp: App {
     }
 
     private static func stop(_ message: String) -> Never {
-        Logger(subsystem: "com.cadre.apex", category: "App").fault("\(message, privacy: .public)")
+        logger.fault("\(message, privacy: .public)")
         fatalError(message)
     }
 }

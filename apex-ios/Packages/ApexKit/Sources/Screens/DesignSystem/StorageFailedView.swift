@@ -13,9 +13,11 @@ struct StorageFailedView: View {
                 .font(Tokens.Typography.screenTitle)
                 .foregroundStyle(Tokens.Color.text)
         } description: {
+            // Selectable: the phone has no console, so this text is how the reason leaves it.
             Text(failure.reason)
                 .font(Tokens.Typography.helper)
                 .foregroundStyle(Tokens.Color.textSecondary)
+                .textSelection(.enabled)
         }
     }
 }

@@ -9,8 +9,9 @@
 #   <module> <path prefix> [<path prefix> ...]   the only places that may import it
 #   <module> -                                   known to be coming: nothing may import it until its place is named
 
-# The Swift and Apple basics any module may use. Short on purpose: a framework that reaches outside the app is
-# never free.
+# The Swift and Apple basics any module may use. Short on purpose: a framework whose purpose is to reach outside
+# the app is never free. Foundation is free and does hold ways out (URLSession, UserDefaults, iCloud's key-value
+# store): this check goes by imports and cannot hold those. The gateway rule still does, by review.
 CoreGraphics free
 Foundation free
 Observation free
@@ -21,9 +22,11 @@ Synchronization free
 SwiftUI free
 UIKit free
 
-# Our own modules. Packages/ApexKit/Package.swift says which may depend on which.
+# Our own modules. Packages/ApexKit/Package.swift says which may depend on which; the two lines with places hold
+# what must never happen even by mistake.
 Core free
-ScreenModels free
+# The database never depends on the screens' models.
+ScreenModels App/ Packages/ApexKit/Sources/ScreenModels/ Packages/ApexKit/Sources/Screens/ Packages/ApexKit/Sources/TestSupport/ Packages/ApexKit/Tests/
 Screens free
 TestSupport free
 Training free

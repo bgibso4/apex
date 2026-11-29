@@ -58,8 +58,8 @@ scripts/ci/                    what only CI runs: gate-plan.sh (does the gate ru
 scripts/pre-commit             lint, only when apex-ios files are staged
 scripts/pre-commit-wrapper     the git hook `make setup` installs: runs pre-commit, passes on a branch without it
 scripts/test-lint-rules.sh     fixture tests for the custom lint rules (lint-fixtures/, lint-negatives/)
-scripts/gateways.txt           every outside dependency and the one place that may import it
-scripts/check-gateways.sh      fails on an import outside those places, and on any re-export (in `make lint`)
+scripts/gateways.txt           every module the app imports, and where it may be imported
+scripts/check-gateways.py      fails on an import the table does not allow, and on any re-export (in `make lint`)
 scripts/hooks/                 Claude Code hooks (see CLAUDE.md) and their bats tests
 docs/                          iOS specs, plans (docs/plans/) and the roadmap (docs/roadmap.md)
 /.claude/settings.json         the hook wiring
@@ -84,7 +84,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
 | `make snapshots-record` | rewrites each picture's reference that fails or is missing (`ONLY=` narrows it). It exits non-zero, as the library reports recording as a failure: run `retest` after it |
 | `make compare STATE=<name>` | writes `build/compare/<name>.png`: the state's recorded picture on the left, its mock on the right |
 | `make frames STATE=<name>` | records the app launching into the state and writes `build/frames/<name>.png`, 10 frames a second for `DURATION` seconds (default 2). Needs `ffmpeg` |
-| `make lint` | SwiftLint and swift-format, both strict, and the gateway check (`scripts/check-gateways.sh`) |
+| `make lint` | SwiftLint and swift-format, both strict, and the gateway check (`scripts/check-gateways.py`) |
 | `make format` | apply swift-format |
 | `make unused` | Periphery dead-code scan, over a build of its own in this checkout (`.build/unused/`) |
 | `make test-lint` | fixture tests for the SwiftLint custom rules |
@@ -106,14 +106,14 @@ A package's version changes where it is declared: `project.yml` for what the app
 |---|---|
 | `Core` | nothing |
 | `Training` | `Core` |
-| `Store` | `Core`, `Training`, `ScreenModels` (for the storage protocols it conforms to), GRDB |
+| `Store` | `Core`, `Training`, GRDB |
 | `ScreenModels` | `Core`, `Training` |
 | `TestSupport` | `Core`, `Training`, `Store`, `ScreenModels` |
 | `Screens` | `Core`, `ScreenModels`, `TestSupport` |
 
 A module exists only once it has code. `Screens` takes `TestSupport` for its previews, and the app for `-State`; a Release build ignores that flag.
 
-`ScreenModels` never depends on `Store`: `Store` depends on `ScreenModels`, for the storage protocols it conforms to (see "Data").
+`ScreenModels` and `Store` never depend on each other. Both depend on `Training`, which defines the storage protocols: `Store` implements them and a screen's model uses them (see "Data"). `scripts/gateways.txt` holds it: only the app, the fixtures and the tests may import `Store`.
 
 ## Data
 
@@ -122,7 +122,7 @@ Ben's rules, decided on 2026-11-29 (`docs/specs/2026-11-29-tech-stack-decisions.
 - **The database** is SQLite on the phone, `apex.sqlite` in Application Support, and it is the source of truth. The library is GRDB, and `Store` is its gateway ("Hard rules"): only `Sources/Store/` and `Tests/StoreTests/` import it or write SQL.
 - **The old app never shapes a table.** No table, column, name or id is chosen because the React Native app had it. Bringing its records over is a later segment, and it fits them to these tables.
 - **Tables are designed with the first screen that stores the data**, never ahead of it. The schema today is `Tests/StoreTests/schema.sql`. The built-in programs are code (`Program.builtIn`), not rows; the database keeps a program's id, its name in lowercase with hyphens, which stays when a name changes.
-- **A protocol in front.** A screen's model never names `Store`. It takes a small protocol named for what its area needs, defined beside the model (`ScreenModels/Programs/ProgramsStorage.swift`); `Store` conforms beside that table's SQL (`Store+ProgramRuns.swift`). Tests use the real store in memory (`Store(.inMemory)`). Another conformer is written only for what the real store cannot be made to do (a read that fails), in that test's file.
+- **A protocol in front, owned by the domain.** A screen's model never names `Store`. It takes a small protocol named for what its area needs (`ProgramsStorage`), defined in `Training`; `Store` implements it beside that table's SQL (`Store+ProgramRuns.swift`). In `Training`, not beside the model, because a storage user that is not a screen (a backup, an import) needs a home for its contract too, and the database must not depend on the screens. Tests use the real store in memory (`Store(.inMemory)`). Another conformer is written only for what the real store cannot be made to do (a read that fails), in that test's file.
 - **Ids.** Every record the user creates has a UUID, made by the app when the row is written, so records can be brought together from a backup or another device without two claiming one id. Stored as lowercase text, `0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b`: text reads the same in any tool and in a backup, and one case means one spelling. A column that points at another record has the same shape and declares `REFERENCES` to it (GRDB keeps foreign keys on), with an index.
 - **A moment** (a workout started, a set logged, a row made or changed) is stored in UTC in one format, `2026-08-20T14:03:27.123Z`, to the nearest millisecond. One width, so text order is time order. It becomes local time only on the screen.
 - **A moment that is something Ben did** (a workout, a set) also stores the IANA time zone it happened in, `Pacific/Honolulu`, in a column beside it: the app can show the time it was where he was, and "which day did this count for" has one answer. No table has one yet; the first that does adds the column and its check.
@@ -134,7 +134,8 @@ Ben's rules, decided on 2026-11-29 (`docs/specs/2026-11-29-tech-stack-decisions.
 - **A migration is SQL text**, registered in `Sources/Store/Migrations.swift` as `v1`, `v2`, … and run once, in order. To add one: register `vN`; update `schema.sql` (`MigrationTests` compares); add a test that builds the schema before it (`migrator.migrate(queue, upTo: "v<N-1>")`), adds rows, migrates and checks them; add tests that the table refuses each bad shape.
 - **A merged migration is never edited**, nor a pattern in `Stored.swift` that one has used: a database somewhere has already run it, records it by name, and will never run it again. Only this rule and review hold it. `v1` was rewritten once, on 2026-11-29, before it merged: a simulator that ran the build before that keeps the old table, and every read on it fails, until the app is deleted from it (`xcrun simctl uninstall "<simulator>" com.cadre.apex`).
 - **A migration reaches the phone only from `main`**, for the same reason: an unmerged `vN` marks the phone's file with that name for good. Two branches that each add the next migration settle the name before either merges.
-- **A database a newer build has migrated is refused** (`StoreError.newerSchema`) and left untouched: every checkout's build has one bundle ID. The app stops at launch when its database cannot be opened, with the reason logged.
+- **A database a newer build has migrated is refused** (`StoreError.newerSchema`) and left untouched: every checkout's build has one bundle ID.
+- **A failure is shown, never passed off as no data.** The phone has no console. A model that reads from storage holds `Loaded<Value>`: what it read, or `.failed(StorageFailure)` with the reason, and nothing in between; a read that fails takes what was shown off the screen. The screen draws `.failed` with `StorageFailedView` (the system's unavailable-content view, in the tokens), in the place the data would be. A database that cannot be opened at launch is shown the same way (`StorageFailedScreen`); the app does not stop. Every screen that reads has a Mac test that a failing read gives `.failed` and not its empty state, and a journey fails when it sees the failure. It is not a designed state, so it has no picture.
 - **Reads and writes are synchronous** on one connection: each is a row or two, and a screen's state is whole the moment its model exists, which a picture needs. Before a screen with long lists, how a screen learns that data changed goes to Ben.
 
 ## Launch flags
@@ -267,8 +268,8 @@ Build what the design rules imply, open a GitHub issue labelled `needs-ben` with
 - Log with `os.Logger` (subsystem `com.cadre.apex`, category = module); never `print()`. `try?` only with a comment saying why.
 - One primary type per file. Inject collaborators; no singletons. Protocols only at real seams.
 - **Everything outside the app is reached through a gateway** (Ben, 2026-11-29: "This is foundational"). A third-party package, or a framework that reaches a system outside the app (the database library, iCloud, Cloudflare, Whoop, crash reporting, a charts library, the Live Activity framework), is imported in exactly one module or folder. That place puts a protocol or a component of our own in front of it, and the rest of the app uses only that: nothing else imports the dependency or names its types. The reason: what is plugged in behind the gateway (another database, another server, another library) can then change without the rest of the code changing, and its logic never leaks into the app. The gateway is built with the first use, not later. SwiftUI is the exception, and stays inside `Screens`.
-  - The check: `scripts/gateways.txt` lists every such dependency with the one place that may import it, and `make lint` (`scripts/check-gateways.sh`) fails on an import anywhere else and on any `@_exported import`. A new dependency is one line there, added with the dependency. A dependency listed with `-` may not be imported at all until its place is named.
-  - What the check cannot see, and review must: a dependency left out of the table; a dependency's type handed on through its gateway's own public or `package` API (a gateway's tests reach its internals with `@testable import`); a system reached with no import of its own (a server, through `URLSession`); an import written to hide, behind a comment that opens its line.
+  - The check denies by default: `scripts/gateways.txt` lists every module the app's Swift imports, and `make lint` (`scripts/check-gateways.py`) fails on an import of anything it does not list. A module is `free` (the Swift and Apple basics any module may use, our own modules, and SwiftUI and UIKit, which `no_ui_imports_in_mac_modules` holds to `Screens`), or held to the places on its line (a gateway; the test frameworks in tests; `Store` itself, which only the app, the fixtures and the tests import), or listed with `-`: known to be coming, and not importable until its place is named. A framework that reaches outside the app is never `free`. A re-export (`@_exported import`) fails anywhere.
+  - What the check cannot see, and review must: a dependency's type handed on through its gateway's own public or `package` API (a gateway's tests reach its internals with `@testable import`); a system reached with no import of its own (a server, through `URLSession`); an import written to hide, behind a block comment that opens its line; a module wrongly listed as `free`.
 - Third-party packages are pinned with `exact:`.
 - Periphery suppressions are per declaration (`// periphery:ignore - <reason>`), never file- or config-wide.
 

@@ -17,11 +17,12 @@ Last updated: 2026-11-29, by the session that built segment 1a (worker `programs
 - **The foundation is done** (plans 1 to 5, pull requests #88 to #99), the device lab (#100), Ben's picks from the phone (#103) and the unused-code scan's own build folder (#105).
 - **Segment 1a is built and NOT merged.** Pull request #102 is an open draft: the store and Programs, the Library. It was stopped on 2026-11-28 so Ben could review what it is built on, reworked on 2026-11-29 to his decisions, and stays a draft until he has seen it. Nothing of it is on `main`. Plan: `apex-ios/docs/plans/2026-11-27-programs-library.md`.
   - The app's data is a SQLite database on the phone (`apex.sqlite` in Application Support), opened through GRDB 7.12.0 inside the `Store` module, its gateway. One table so far, `program_run`: a UUID for its id, `created_at` and `updated_at` in UTC, the run's first day as a date. The rules every later table follows are in `AGENTS.md`, "Data".
-  - `ProgramsModel` depends on a protocol, `ProgramsStorage`, defined beside it. `Store` conforms.
+  - `ProgramsModel` depends on a protocol, `ProgramsStorage`, which `Training` defines and `Store` implements. `ScreenModels` and `Store` do not depend on each other.
+  - A read that fails is shown as a failure, never as no program: the model holds what it read or `.failed` with the reason, and the screen shows it. A database that cannot be opened is shown at launch; the app does not stop.
   - `Training` holds what a program is. The three built-in programs are Ben's own, as code (`Program.builtIn`), card data only: name, goal, level, one line, blocks of weeks, days a week.
   - Home's "Choose a program" pushes Programs. A card opens nothing yet.
   - Nothing in the app writes a run yet. `Store.startRun` is called by tests and by the designed state's fixture.
-  - `make lint` now also runs `scripts/check-gateways.sh`: an outside dependency is imported only where `scripts/gateways.txt` says. That is a change to what lint checks, asked for by Ben through the lead; the lead names it to him before 102 merges.
+  - `make lint` now also runs `scripts/check-gateways.py`, which denies by default: every module the app imports is listed in `scripts/gateways.txt` as free, held to its places, or not yet importable, and an import of anything unlisted fails. That is a change to what lint checks, asked for by Ben through the lead; the lead names it to him before 102 merges.
 - **Segment 1 was split in its plan.** 1b is the preview and Start (the roadmap has both rows). The roadmap and this note have no pull request of their own and ride with #102.
 - **Branches:** `main`; `feat/ios-programs` (#102); `docs/ios-roadmap`, which #102 started from and which is deleted when #102 merges.
 
@@ -48,11 +49,11 @@ When 1b does start, it is the program preview, and Start:
 
 ## Numbers for segment 1a (pull request 102, not merged)
 
-Local numbers are from Ben's Mac, after the rework of 2026-11-29. The suite: 9 simulator tests (8 before), Mac tests that print 75 passing lines (26 before; a test with arguments prints no line of its own, so the lines undercount), 160 hook and script tests.
+Local numbers are from Ben's Mac, after the rework of 2026-11-29. The suite: 9 simulator tests (8 before), Mac tests that print 76 passing lines (26 before; a test with arguments prints no line of its own, so the lines undercount), 165 hook and script tests.
 
 | Command | Result | Wall time | Before 1a |
 |---|---|---|---|
-| `make -C apex-ios fast` | 75 passing lines | 5 s warm; 10 s the first time GRDB is built | 4 s (26 tests) |
+| `make -C apex-ios fast` | 76 passing lines | 5 s warm; 10 s the first time GRDB is built | 4 s (26 tests) |
 | `make -C apex-ios build` | Build Succeeded | 5 s incremental | 3 to 9 s |
 | `make -C apex-ios ci-checks` | green | 70 s, of which the unused-code scan's own build is about 15 s since #105 | 52.5 s |
 | `make -C apex-ios gate` | 9 tests, 9.4 to 10.2 s of test time over seven runs | 20 to 22 s: build 4 s, boot 0 s, tests 16 s | 10.1 s of test time with 8 tests, measured in this worktree before the work |
@@ -68,10 +69,10 @@ Local numbers are from Ben's Mac, after the rework of 2026-11-29. The suite: 9 s
 
 Not verified, plainly:
 
-- **Two local gate runs of 2026-11-29 were green while every read of the store failed.** This checkout's simulator still held the database the first `v1` had made, the rewritten `v1` never ran on it, and the app showed "no program active", which is also what a healthy empty database shows. The second reviewer found it in the simulator's log. The app was then deleted from the simulator and the gate run again: green, no error logged, and the file on the simulator has the new table. The numbers in the table above are from before and after; the journey cannot tell a failed read from an empty database, and that is still so. CI's simulator is always new.
+- **Two local gate runs of 2026-11-29 were green while every read of the store failed.** This checkout's simulator still held the database the first `v1` had made, the rewritten `v1` never ran on it, and the app showed "no program active", which is also what a healthy empty database shows. The second reviewer found it in the simulator's log. The app was then deleted from the simulator and the gate run again: green, no error logged, and the file on the simulator has the new table. Since then a failed read has a screen of its own and the journey fails when it sees it, so this cannot pass quietly again. CI's simulator is always new.
 
 - **Nothing on the phone.** The store has only run on the Mac and the simulator.
-- **The app stopping when its database cannot be opened** (`ApexApp.realApp`): read, not tested. The store's own refusals are tested.
+- **The app showing the failure when its database cannot be opened** (`ApexApp.init`): read, not run. The same view on Programs was seen on the simulator with the read broken on purpose (the journey and the Programs picture both failed, as they should), and the store's own refusals are tested.
 - **The list with no active program** has no mock, so no picture: Mac tests and one screenshot of the real app, opened by hand.
 - **A failed picture in CI** has still never happened, so what lands in `gate-failures` is unseen.
 - **From before, still:** what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states; any motion token in a picture.
@@ -122,6 +123,7 @@ Not verified, plainly:
   - `MigrationTests.aDatabaseFromANewerBuildIsRefusedAndLeftAlone` fails when the check is removed, but would pass with the check moved after the migration: an older migrator has nothing pending on such a file. The order in `Store.init` is held by reading.
   - `Proportion.shares` trusts that it gets one minimum per weight. Its one caller builds both from the same views.
   - `Program.Block("x", weeks: 0)` traps on its range with no message. Only code builds a block.
+- **After the second review the lead asked for three more changes** (2026-11-29): the storage protocols moved to `Training`; the gateway check denies by default; a failed read is a state of its own with a screen. A third review and its outcome are in the report to the lead for that round.
 - **From the second review, of the rework (2026-11-29).** Nothing Critical. Three Important, all fixed: the stale simulator database above; the test of "the run made last" passed with the `ORDER BY` deleted (it now has three runs and fails without it); `AGENTS.md` "Data" lacked four rules the next table needs (values bound through `Stored`, what "newest" cannot promise, what an update writes, foreign keys). Also taken: a moment is written to the nearest millisecond, not cut short (one read back and written again came out a millisecond early); the migrator is internal, reached by its tests with `@testable import`; the gateway check catches an import that shares its line and reads a source folder named `build`. Not taken:
   - A valid id or moment followed by a NUL byte passes its `CHECK` (`GLOB` stops at the NUL). No code can write one.
   - A moment no clock has (`24:00:00`, month 13) passes its `CHECK`. Nothing reads a moment back yet; the first reader reports it, as `StoreError.notADay` does for a day.
@@ -147,7 +149,7 @@ Not verified, plainly:
 - **Decided by Ben on 2026-11-29** (`apex-ios/docs/specs/2026-11-29-tech-stack-decisions.md`), and built into #102: GRDB; new tables that nothing in the old app shapes; a protocol in front of the database; UUIDs; moments in UTC with the time zone beside what he did, a plan's day as a date; a gateway in front of everything outside the app. For later segments: the Live Activity, iCloud first for backup, MetricKit, a charts investigation before Progress.
 - **Still for Ben from segment 1a, each with the default taken (the lead files what needs an issue):**
   - **#102 itself:** it merges when he has seen it. It changes what lint checks (the gateway check), which is his to allow.
-  - **Where the storage protocols live.** Built as told: beside the model that uses each, in `ScreenModels`, so `Store` depends on `ScreenModels` to conform. The worker and the second reviewer would both put them in `Training`: `ProgramsStorage` speaks only of programs and runs, both modules already depend on `Training`, the database module would no longer sit above every screen's model and rebuild with each, and a user of storage that is not a screen (the backup, the import of old records) would have a home for its protocol. The price is the protocol living one module away from its one user. Moving it is one file and one dependency line.
+  - **A failure of the store has a screen that nobody designed.** "Could not read your data", the reason as the store gave it, the system's unavailable-content view in the tokens' type and colours; on a screen in the place of its data, and in the place of the whole app when the database cannot be opened. A gap in the mocks: no wording, no way to retry, nothing that says what to do next. The reason shown is the database's own text (`SQLite error 1: no such column …`), which is for whoever fixes it, not for reading.
   - **`CHECK (updated_at >= created_at)` is kept, with a rule that a change writes the later of now and `created_at`.** The reviewer would drop the check: a wall clock cannot promise it, and without the rule a clock that was ahead would get a later change refused. No table is changed by anything yet.
   - **Foreign keys declare `REFERENCES`, with an index** (`AGENTS.md`, "Data"). The worker's call, written as a rule so the next table has one; no table points at another yet.
   - **Eight frameworks are listed in `scripts/gateways.txt` with no place yet** (ActivityKit, WidgetKit, Charts, CloudKit, MetricKit, AuthenticationServices, Security, SQLite3), beyond GRDB and SnapshotTesting, which are in use. It makes "goes to Ben first" hold by a check. It is not every framework that reaches outside the app.
@@ -157,7 +159,7 @@ Not verified, plainly:
   - **Where the Library demo and the design system differ, the design system won:** card padding 14 × 16 (the demo draws 16 at the top), cards 12 apart (8), 24 between a card and the next label (20), the tag's tint 10% (12%). Same question as issue 95.
   - **Five tokens added.** `program-name` 20/700 is the design system's own words. From the demo, as it names no value: `bar-done` #A4A5AC, `bar-upcoming` #2C3039, `bar-plain` #3A3F4A, `metric-label` 11/600.
   - **The pushed screen's large title** that pulling down brings in is not built (see "Do now").
-  - **The app stops at launch if its database cannot be opened**, with the reason logged. No screen is designed for it.
+  - **The gateway table holds three things nobody asked for by name:** `CoreText` to the design system (the wordmark's font), the test frameworks to tests, and `Store` itself to the app, the fixtures and the tests, so a screen's model cannot import the database even by mistake.
   - **The list with no active program has no mock.** Built from the rule (no labels, just the cards).
   - **`AGENTS.md` still says an agent opens the `needs-ben` issue itself** ("When the mock doesn't cover it"), while workers now put questions in their report for the lead to file. The rule's wording is the lead's or Ben's to change.
   - **A one-week block with a long name draws one long bar** ("Realization"), by the demo's own rule that a block is never narrower than its name.

@@ -15,13 +15,14 @@
 Pull request 102 was stopped before it merged so that Ben could review what it is built on. His decisions are in `docs/specs/2026-11-29-tech-stack-decisions.md` (the page he read: `docs/specs/2026-11-28-tech-stack.html`), and the rules they became are in `AGENTS.md`, "Data" and "Hard rules". Where the plan below says otherwise, this section wins:
 
 - **GRDB stays** (the comparison below is what he read a summary of).
-- **A protocol in front of the store.** `ProgramsModel` takes `ProgramsStorage`, defined beside it; `Store` conforms, and so depends on `ScreenModels`. The plan's Task 4 passed the store, then a function.
+- **A protocol in front of the store, owned by the domain.** `ProgramsModel` takes `ProgramsStorage`, defined in `Training`; `Store` implements it. Neither `ScreenModels` nor `Store` depends on the other. The plan's Task 4 passed the store, then a function; the first rework put the protocol in `ScreenModels`, which made the database depend on the screens' models.
+- **A failed read is a state of its own.** `ProgramsModel.content` is what it read or `.failed` with the reason, and the screen shows the failure; a database that cannot be opened is shown at launch and the app no longer stops (the plan's default 7). Before, a failed read was logged and looked like no program.
 - **Ids are UUIDs**, lowercase text with a `CHECK`. The plan's `id INTEGER PRIMARY KEY` is gone.
 - **Time:** `created_at` and `updated_at` on the table, UTC to the millisecond in one checked format; the store takes its clock; "the current run" is the one made last by `created_at`. `started_on` stays a date.
 - **`v1` itself was rewritten**, as it had not merged. The table is in `Tests/StoreTests/schema.sql`.
 - **The statements are written out as SQL** in `Store+ProgramRuns.swift`; `ProgramRunRow` is gone.
 - **Nothing is shaped by the old app's database.** The one name that was: the Pillars program's id, `functional-athlete-pillars`, kept from the old definitions so a later import could match it. It is now `pillars`, the program's own name. The other two ids are already their names.
-- **Every outside dependency has a gateway, and a check holds it:** `scripts/gateways.txt`, `scripts/check-gateways.sh` in `make lint`.
+- **Every outside dependency has a gateway, and a check holds it by denying by default:** `scripts/gateways.txt` lists every module the app imports, and `scripts/check-gateways.py`, in `make lint`, fails on an import of anything not listed or out of its place.
 - **Segment 1a is not done until 102 merges**, and it merges when Ben has seen it. The roadmap and the hand-off note say so.
 
 ## Scope: segment 1 is two pull requests

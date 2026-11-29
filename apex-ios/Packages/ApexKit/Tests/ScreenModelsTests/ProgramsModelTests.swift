@@ -5,22 +5,20 @@ import TestSupport
 import Testing
 import Training
 
-/// The model against the real store in memory. The two tests of a read that fails use a storage of their own:
-/// nothing can make the real one fail from here.
+/// The model against the real store in memory. The two tests of a read that fails wrap it in a storage of their
+/// own: nothing can make the real one fail from here.
 struct ProgramsModelTests {
     private struct ReadFailed: Error {}
 
-    /// A storage whose read always fails.
-    private struct BrokenStorage: ProgramsStorage {
-        func currentRun() throws -> ProgramRun? { throw ReadFailed() }
-    }
-
     /// The real store, until it is told to fail.
-    private final class FailingLater: ProgramsStorage {
-        var fails = false
+    private final class FailingWhenTold: ProgramsStorage {
+        var fails: Bool
         private let store: Store
 
-        init(_ store: Store) { self.store = store }
+        init(_ store: Store, fails: Bool = false) {
+            self.store = store
+            self.fails = fails
+        }
 
         func currentRun() throws -> ProgramRun? {
             if fails { throw ReadFailed() }
@@ -149,7 +147,7 @@ struct ProgramsModelTests {
     @Test func aRunThatCannotBeReadShowsTheProgramsWithNoActive() throws {
         let today = try day("2026-08-20")
 
-        let model = ProgramsModel(programs: Program.samples, storage: BrokenStorage()) { today }
+        let model = ProgramsModel(programs: Program.samples, storage: FailingWhenTold(store, fails: true)) { today }
 
         #expect(model.sections.map(\.label) == [nil])
         #expect(model.sections.first?.cards.count == 6)
@@ -158,7 +156,7 @@ struct ProgramsModelTests {
     @Test func aReadThatFailsLaterKeepsWhatWasShown() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
         let today = try day("2026-08-20")
-        let storage = FailingLater(store)
+        let storage = FailingWhenTold(store)
         let model = ProgramsModel(programs: Program.samples, storage: storage) { today }
 
         storage.fails = true

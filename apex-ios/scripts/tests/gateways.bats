@@ -63,6 +63,36 @@ put() {
   done
 }
 
+@test "an import that shares its line is caught" {
+  put Packages/ApexKit/Sources/ScreenModels/A.swift "import Foundation; import GRDB"
+  put Packages/ApexKit/Sources/ScreenModels/B.swift "import GRDB;"
+  put Packages/ApexKit/Sources/ScreenModels/C.swift "import GRDB// why"
+  put Packages/ApexKit/Sources/ScreenModels/D.swift "import GRDB/* why */"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  for file in A B C D; do
+    [[ "$output" == *"ScreenModels/$file.swift:1: error: GRDB"* ]] || false
+  done
+}
+
+@test "a source folder named build is read like any other" {
+  mkdir -p "$TREE/Packages/ApexKit/Sources/ScreenModels/build"
+  put Packages/ApexKit/Sources/ScreenModels/build/A.swift "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"ScreenModels/build/A.swift:1: error: GRDB"* ]] || false
+}
+
+@test "build output is not read: the package checkouts import what they like" {
+  mkdir -p "$TREE/.build/DerivedData/SourcePackages/checkouts/X" "$TREE/build/compare" \
+    "$TREE/Packages/ApexKit/.build/x"
+  put .build/DerivedData/SourcePackages/checkouts/X/A.swift "import GRDB"
+  put build/compare/A.swift "import GRDB"
+  put Packages/ApexKit/.build/x/A.swift "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 0 ]
+}
+
 @test "a name that only starts like the dependency, a comment and a word in a string are not imports" {
   put Packages/ApexKit/Sources/ScreenModels/A.swift "import GRDBQuery" "// import GRDB" 'let text = "import GRDB"' \
     "#if canImport(GRDB)" "#endif"
@@ -84,6 +114,28 @@ put() {
   [ "$status" -eq 1 ]
   [[ "$output" == *"Store/Store.swift:1: error: a re-export"* ]] || false
   [[ "$output" == *"ScreenModels/A.swift:1: error: a re-export"* ]] || false
+}
+
+@test "a re-export whose import is on the next line fails too" {
+  put Packages/ApexKit/Sources/Store/Store.swift "@_exported" "import GRDB"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Store/Store.swift:1: error: a re-export"* ]] || false
+}
+
+@test "a module name the search cannot read stops the check: it never passes for want of looking" {
+  printf 'GRDB( -\n' >"$TABLE"
+  put Packages/ApexKit/Sources/Store/Store.swift "import Foundation"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 2 ]
+}
+
+@test "a place is a path, never a pattern" {
+  printf 'GRDB *\n' >"$TABLE"
+  put Packages/ApexKit/Sources/ScreenModels/A.swift "import GRDB"
+  cd "$TREE"
+  run "$CHECK" "$TREE" "$TABLE"
+  [ "$status" -eq 1 ]
 }
 
 @test "a line of the table with no place stops the check" {

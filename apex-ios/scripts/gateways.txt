@@ -11,8 +11,13 @@
 GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/
 SnapshotTesting SnapshotTests/
 
-# Not in use. Each is a technology choice that goes to Ben before its segment starts (docs/roadmap.md).
+# Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
+# (docs/roadmap.md). The list is what is known today, not every framework that reaches outside the app.
 ActivityKit -
+AuthenticationServices -
 Charts -
 CloudKit -
 MetricKit -
+Security -
+SQLite3 -
+WidgetKit -

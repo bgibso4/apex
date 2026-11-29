@@ -1,7 +1,8 @@
 import Foundation
 import GRDB
-import Store
 import Testing
+
+@testable import Store
 
 /// How the schema is held still: `schema.sql` is the schema after every migration, and a migration that has
 /// merged never changes. Each migration after `v1` adds a test here that builds the schema before it

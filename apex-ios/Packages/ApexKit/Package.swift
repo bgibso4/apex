@@ -22,7 +22,7 @@ let package = Package(
         .library(name: "TestSupport", targets: ["TestSupport"]),
     ],
     dependencies: [
-        // The only module that imports it is Store.
+        // Imported by Store and its tests only: Store is its gateway (scripts/gateways.txt).
         .package(url: "https://github.com/groue/GRDB.swift", exact: "7.12.0")
     ],
     targets: [

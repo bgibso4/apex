@@ -22,5 +22,9 @@ enum Stored {
 
     static func id(_ uuid: UUID) -> String { uuid.uuidString.lowercased() }
 
-    static func instant(_ date: Date) -> String { date.formatted(instantStyle) }
+    /// To the nearest millisecond. The format itself cuts a moment short, and a moment a hair under its
+    /// millisecond (as one read back from this text is) would then be written a millisecond early.
+    static func instant(_ date: Date) -> String { date.addingTimeInterval(halfAMillisecond).formatted(instantStyle) }
+
+    private static let halfAMillisecond: TimeInterval = 0.0005
 }

@@ -19,15 +19,49 @@ struct StoreTests {
     }
 
     /// Newest by when it was made, not by the order the rows went in: rows have no order of their own once two
-    /// copies of the data are brought together.
+    /// copies of the data are brought together. The run made last goes in second of three, so neither the first
+    /// row nor the last row is the answer by accident.
     @Test func theRunMadeLastIsTheCurrentOne() throws {
-        let clock = try Clock("2026-11-08T09:00:00.000Z", "2026-02-23T09:00:00.000Z")
+        let clock = try Clock(["2026-08-03T09:00:00.000Z", "2026-11-08T09:00:00.000Z", "2026-02-23T09:00:00.000Z"])
         let store = try Store(.inMemory, now: clock.now)
 
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
         try store.startRun(of: "pillars-hypertrophy", on: try day("2026-11-08"))
         try store.startRun(of: "functional-athlete", on: try day("2026-02-23"))
 
         #expect(try store.currentRun()?.programID == "pillars-hypertrophy")
+    }
+
+    /// Two runs made in the same millisecond have no newest. The answer is then the same every time: the greater id.
+    @Test func runsMadeInTheSameInstantGiveTheSameAnswerEveryTime() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database), now: try Clock(["2026-08-20T14:03:27.123Z"]).now)
+        for program in ["one", "two", "three", "four", "five", "six"] {
+            try store.startRun(of: program, on: try day("2026-08-03"))
+        }
+
+        let ofTheGreatestId = try DatabaseQueue(path: folder.database.path).read { database in
+            try String.fetchOne(database, sql: "SELECT program_id FROM program_run ORDER BY id DESC LIMIT 1")
+        }
+        #expect(try store.currentRun()?.programID == ofTheGreatestId)
+    }
+
+    /// A moment is written to the nearest millisecond, so one read back and written again is the same text.
+    @Test func aMomentIsWrittenAsTheMillisecondItIs() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let instants = [
+            "000", "001", "002", "003", "007", "009", "010", "099", "100", "123", "499", "500", "998", "999",
+        ]
+        .map { "2026-08-20T14:03:27.\($0)Z" }
+        let store = try Store(.file(folder.database), now: try Clock(instants).now)
+        for _ in instants { try store.startRun(of: "pillars", on: try day("2026-08-03")) }
+
+        let written = try DatabaseQueue(path: folder.database.path).read { database in
+            try String.fetchAll(database, sql: "SELECT created_at FROM program_run ORDER BY created_at")
+        }
+        #expect(written == instants)
     }
 
     @Test func aRunSurvivesClosingTheFile() throws {
@@ -43,7 +77,7 @@ struct StoreTests {
     @Test func aRunIsWrittenWithAnIdOfItsOwnAndTheInstantItWasMade() throws {
         let folder = TemporaryFolder()
         defer { folder.remove() }
-        let clock = try Clock("2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z")
+        let clock = try Clock(["2026-08-20T14:03:27.123Z", "2026-08-21T07:00:00.000Z"])
         let store = try Store(.file(folder.database), now: clock.now)
 
         try store.startRun(of: "pillars", on: try day("2026-08-03"))

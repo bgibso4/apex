@@ -6,7 +6,7 @@ final class Clock: Sendable {
     private let instants: Mutex<[Date]>
 
     /// `texts` are instants as the database writes them: `2026-08-20T14:03:27.123Z`.
-    init(_ texts: String...) throws {
+    init(_ texts: [String]) throws {
         let style = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
         instants = Mutex(try texts.map { try Date($0, strategy: style) })
     }

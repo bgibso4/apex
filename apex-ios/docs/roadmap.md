@@ -39,7 +39,7 @@ The app is useful to Ben only once he can run a program and log a workout in it,
 
 ## Technology choices that go to Ben first
 
-None of these is chosen by a session. Each is brought to Ben with its options looked up (current documentation, not memory) before the segment that needs it starts, and each gets a gateway of its own with its first use (`AGENTS.md`, "Hard rules"; `scripts/gateways.txt` already lists the frameworks below with no place yet, so none can be imported before then).
+None of these is chosen by a session. Each is brought to Ben with its options looked up (current documentation, not memory) before the segment that needs it starts, and each gets a gateway of its own with its first use (`AGENTS.md`, "Hard rules"; `scripts/gateways.txt` lists the frameworks known today with no place yet (ActivityKit and WidgetKit, Charts, CloudKit, MetricKit, AuthenticationServices, Security), so none of those can be imported before then; a choice that needs another framework adds its line).
 
 | For | The choice | Where it stands |
 |---|---|---|

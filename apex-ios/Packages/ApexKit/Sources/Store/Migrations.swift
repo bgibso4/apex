@@ -4,8 +4,9 @@ import GRDB
 /// order. A migration that has merged is never edited: a database on the phone has already run it. The schema they
 /// add up to is `Tests/StoreTests/schema.sql`, which `MigrationTests` compares; `AGENTS.md`, "Data", has the
 /// rules every table follows and how to add a migration.
-package enum Migrations {
-    package static let migrator: DatabaseMigrator = {
+enum Migrations {
+    /// Internal: a GRDB type never leaves the gateway. `StoreTests` reaches it with `@testable import Store`.
+    static let migrator: DatabaseMigrator = {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { database in
             // A run of a built-in program: the program's id, and the day the run's first week begins. That day is

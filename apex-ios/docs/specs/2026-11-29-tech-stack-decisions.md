@@ -1,6 +1,6 @@
 # Ben's stack decisions, 2026-11-29 (from the lead)
 
-Ben read the tech stack page (a copy is beside this file: apex-tech-stack.html) and answered. His words are quoted where the wording matters.
+Ben read the tech stack page (a copy is beside this file: apex-tech-stack.html; in this repository it is `2026-11-28-tech-stack.html`) and answered. His words are quoted where the wording matters.
 
 ## Decided by Ben
 

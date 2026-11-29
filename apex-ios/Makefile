@@ -152,12 +152,14 @@ ci-checks: generate
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
-#   make gate                                   before a pull request: every simulator test
+#   make gate                                   before a merge: every simulator test, and the result posted on the
+#                                               pushed commit as the `mac-gate` status
 #   make snapshots-record [ONLY=…]              rewrites each picture's reference that fails or is missing. A non-zero
 #                                               exit is expected: the library reports recording as a failure. Run
 #                                               `make retest ONLY=<the classes>` to confirm green
-SIM_TESTS = ONLY='$(ONLY)' BASE='$(BASE)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' PROJECT='$(PROJECT)' \
-	DERIVED='$(DERIVED)' scripts/sim-tests.sh
+SIM_ENV   = ONLY='$(ONLY)' BASE='$(BASE)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' PROJECT='$(PROJECT)' \
+	DERIVED='$(DERIVED)'
+SIM_TESTS = $(SIM_ENV) scripts/sim-tests.sh
 
 affected: sim generate
 	@$(SIM_TESTS) affected
@@ -165,8 +167,9 @@ affected: sim generate
 retest: sim
 	@$(SIM_TESTS) retest
 
+# The gate posts its result on GitHub (scripts/mac-gate.sh says when, and when not).
 gate: sim generate
-	@$(SIM_TESTS) gate
+	@$(SIM_ENV) scripts/mac-gate.sh
 
 snapshots-record: sim generate
 	@$(SIM_TESTS) record

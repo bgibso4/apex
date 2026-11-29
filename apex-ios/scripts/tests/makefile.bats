@@ -12,3 +12,11 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" == *" -derivedDataPath $checkout/.build/unused/DerivedData "* ]] || false
   [[ "$output" == *"periphery scan --skip-build --index-store-path $checkout/.build/unused/DerivedData/Index.noindex/DataStore"* ]] || false
 }
+
+# Issue 107: the gate's result is posted by the gate alone, so `make gate` must go through the script that posts it.
+@test "the gate goes through the script that posts its result, with what the test run needs" {
+  run make -n -C "$APEX_IOS" gate
+  [ "$status" -eq 0 ]
+  [[ "$output" == *" SIM_DEST='platform=iOS Simulator,name="*" scripts/mac-gate.sh"* ]] || false
+  [[ "$output" != *"scripts/sim-tests.sh"* ]] || false
+}

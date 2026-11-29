@@ -6,7 +6,7 @@ How to read it:
 
 - **Design** names the reference build and the log that settles questions. Only options stamped Locked count; the notes file, where there is one, lists what the demo cannot show.
 - **Brings** is what the segment adds besides its screens: tables, a module, a rule that later segments use.
-- A segment adds its designed states to `design/states.json`, one picture each, and a journey only when it crosses a seam nothing else covers (`AGENTS.md`, "Where tests go").
+- A segment adds its designed states to `design/states.json`, one picture each, and a journey for each real flow it brings: one launch walks the whole flow, and a new journey passes ten times in a row before it merges (`AGENTS.md`, "Where tests go").
 - Tick a segment here in the pull request that finishes it.
 - **A technology choice goes to Ben before its segment starts**, with the options looked up: a library, a framework that reaches outside the app, an architecture choice (Ben, 2026-11-28). "Never wait on Ben" covers building screens from his mocks, not choosing what they are built on. The choices known today are under "Technology choices that go to Ben first".
 
@@ -71,6 +71,6 @@ Reserved in the inventory, not designed: training without a program (#71), run h
 
 ## What every segment should know
 
-- **The time ceiling is 40 s of test time in CI and 16 to 21 s were used when the foundation finished**, 13 to 18 of them by the one journey; segment 1a added one picture and one journey step, and its five runs used 40% to 94% of the ceiling, the runner deciding which. The gate is being rebuilt under issue 107 (pull request 109): when that lands, this paragraph and the ceiling go. A picture costs about 1.4 s there. That is room for about 14 more pictures: Home alone has seven states. Segment 3 or 4 will reach 80%. What happens then is Ben's call and is asked of him in the foundation's last report; until he answers, the rule in `AGENTS.md` holds: say so in the hand-off at 80%, and over the ceiling speed a test up, move a behaviour to the Mac or remove a test.
+- **Time is judged on Ben's Mac, one test at a time** (issue 101, built in pull request 109). A journey may take 20 s and a picture test 2 s for each state it draws; today the journey takes about 8 s and a picture 1 s. CI runs no simulator test: `make gate` on the Mac posts the result on the pull request, and a merge needs it beside CI's `checks`. Journeys are welcome, one for each real flow, and a new one passes `make steady` ten times in a row before it merges. Over a limit: speed the test up, split a journey, or move the behaviour to a Mac test; changing a limit is Ben's (`AGENTS.md`, "Keeping it fast").
 - **Tables are designed with the first screen that stores the data**, never ahead of it (Ben, 2026-11-27). The phone's database is the source of truth; the Cloudflare copy is a backup.
 - **A gap in a mock** becomes a GitHub issue labelled `needs-ben` with the default taken. Work goes on.

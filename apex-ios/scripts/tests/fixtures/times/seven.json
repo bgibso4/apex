@@ -12,63 +12,84 @@
           "result": "Passed",
           "children": [
             {
-              "name": "PictureTests",
+              "name": "ScreenPictureTests",
               "nodeType": "Test Suite",
               "result": "Passed",
               "children": [
                 {
-                  "duration": "3s",
-                  "durationInSeconds": 3,
-                  "name": "test3()",
-                  "nodeIdentifier": "PictureTests/test3()",
-                  "nodeType": "Test Case",
-                  "result": "Passed"
-                },
-                {
-                  "duration": "7s",
-                  "durationInSeconds": 7,
-                  "name": "test7()",
-                  "nodeIdentifier": "PictureTests/test7()",
-                  "nodeType": "Test Case",
-                  "result": "Passed"
-                },
-                {
-                  "duration": "1s",
-                  "durationInSeconds": 1,
-                  "name": "test1()",
-                  "nodeIdentifier": "PictureTests/test1()",
-                  "nodeType": "Test Case",
-                  "result": "Passed"
-                },
-                {
-                  "duration": "5s",
-                  "durationInSeconds": 5,
-                  "name": "test5()",
-                  "nodeIdentifier": "PictureTests/test5()",
-                  "nodeType": "Test Case",
-                  "result": "Passed"
-                },
-                {
                   "duration": "2s",
                   "durationInSeconds": 2,
+                  "name": "testStates()",
+                  "nodeIdentifier": "ScreenPictureTests/testStates()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            },
+            {
+              "name": "MatchTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "1.9s",
+                  "durationInSeconds": 1.9,
+                  "name": "test1()",
+                  "nodeIdentifier": "MatchTests/test1()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "1.8s",
+                  "durationInSeconds": 1.8,
                   "name": "test2()",
-                  "nodeIdentifier": "PictureTests/test2()",
+                  "nodeIdentifier": "MatchTests/test2()",
                   "nodeType": "Test Case",
                   "result": "Passed"
                 },
                 {
-                  "duration": "6s",
-                  "durationInSeconds": 6,
-                  "name": "test6()",
-                  "nodeIdentifier": "PictureTests/test6()",
+                  "duration": "1.7s",
+                  "durationInSeconds": 1.7,
+                  "name": "test3()",
+                  "nodeIdentifier": "MatchTests/test3()",
                   "nodeType": "Test Case",
                   "result": "Passed"
                 },
                 {
-                  "duration": "4s",
-                  "durationInSeconds": 4,
+                  "duration": "0.6s",
+                  "durationInSeconds": 0.6,
                   "name": "test4()",
-                  "nodeIdentifier": "PictureTests/test4()",
+                  "nodeIdentifier": "MatchTests/test4()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ApexUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed",
+          "children": [
+            {
+              "name": "JourneyTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "12.5s",
+                  "durationInSeconds": 12.5,
+                  "name": "testFlow()",
+                  "nodeIdentifier": "JourneyTests/testFlow()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "7.5s",
+                  "durationInSeconds": 7.5,
+                  "name": "testOther()",
+                  "nodeIdentifier": "JourneyTests/testOther()",
                   "nodeType": "Test Case",
                   "result": "Passed"
                 }

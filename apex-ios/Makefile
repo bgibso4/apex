@@ -1,7 +1,7 @@
 # Run as `make -C apex-ios <target>` from the repo root.
 #
 # The pinned simulator: an iPhone 17 on iOS 27.0, named for this checkout, so two worktrees never share one.
-# `make sim` creates it on demand. CI uses the image's `iPhone 17`.
+# `make sim` creates it on demand. CI builds for the image's `iPhone 17` and boots nothing.
 # The checkout's folder name, from this Makefile's own folder: no git call, so it is right under a git hook too.
 CHECKOUT   := $(notdir $(patsubst %/,%,$(dir $(CURDIR))))
 SIM_DEVICE ?= APEX $(CHECKOUT) iPhone 17
@@ -21,7 +21,7 @@ DEVICE_PRODUCT := $(DERIVED)/Build/Products/Debug-iphoneos/Apex.app
 DEVICE         ?=
 
 .PHONY: setup sim boot generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
-	ci-checks affected retest gate snapshots-record compare frames run device design-import mocks
+	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
 
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
 # a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses.
@@ -54,8 +54,8 @@ XCB_FLAGS     := -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates
 # about 10 s on Ben's Mac, a boot that finds it running under a second. Every simulator test run calls this after
 # its build (scripts/sim-tests.sh). Left to xcodebuild, a shut-down simulator is booted and shut down again by
 # every run.
-# By ID: CI's image has an iPhone 17 for more than one iOS version, so its name alone is ambiguous to simctl.
-# Waiting: on a slow CI runner filing-cabinet's UI test runner once started before the simulator's accessibility had
+# By ID: a Mac with an iPhone 17 for more than one iOS version makes the name alone ambiguous to simctl.
+# Waiting: on a slow machine filing-cabinet's UI test runner once started before the simulator's accessibility had
 # loaded, and failed before any test ran.
 boot: sim
 	@udid="$$($(SIM_LISTED) | head -1 | grep -oE '[0-9A-F-]{36}')"; mkdir -p .build; \
@@ -112,9 +112,10 @@ format:
 test-hooks:
 	bats scripts/hooks/tests
 
-# Unit tests for the scripts in scripts/ and scripts/ci/, and for this file's recipes (scripts/tests/makefile.bats).
+# Unit tests for the scripts in scripts/, and for this file's recipes (scripts/tests/makefile.bats). The mock
+# renderer's tests run only on a branch that changed it (scripts/tests/mocks.bats).
 test-scripts:
-	bats scripts/tests scripts/ci/tests
+	bats scripts/tests
 
 # Fixture tests for the SwiftLint custom rules.
 test-lint:
@@ -128,6 +129,9 @@ test-lint:
 # its ENABLE_BITCODE=NO: nothing here asks for bitcode, and Xcode has built none by default since 14.
 # Not $(DERIVED): an index the other builds write to keeps what they recorded of a file that has changed since.
 # Periphery warns on every run that Xcode must not be running: Xcode never writes to this folder.
+# In CI this is also the clean build: the app and its simulator tests, compiled for the simulator from a fresh
+# copy, with no simulator booted. CI runs no simulator test (issue 101), so code that only compiles on Ben's Mac
+# fails here.
 UNUSED_DERIVED := $(CURDIR)/.build/unused/DerivedData
 
 unused: generate unused-run
@@ -138,11 +142,12 @@ unused-run: sim
 		DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=YES INDEX_ENABLE_DATA_STORE=YES
 	periphery scan --skip-build --index-store-path $(UNUSED_DERIVED)/Index.noindex/DataStore
 
-# Everything CI's `checks` job runs (.github/workflows/ios.yml). `fast` is the Mac slice: it compiles for macOS every
+# Everything CI's `checks` job runs, which is all of CI (.github/workflows/ios.yml). `fast` is the Mac slice: it compiles for macOS every
 # module the Fast scheme's tests reach, so UIKit or an iOS-only API in one of them fails here. SwiftUI compiles on
 # macOS, so only the lint rule catches that import.
 # It starts by regenerating: a committed Generated/ file that differs from what its source gives fails here.
 # The map check fails when scripts/test-map.txt names a test class that does not exist or leaves one out.
+# It ends with the unused-code scan, whose build is the clean build of the app and its simulator tests.
 ci-checks: generate
 	@[ -z "$$(git status --porcelain -- ':(glob)**/Generated/**')" ] || \
 		{ echo "error: generated files differ from the committed ones: run make -C apex-ios generate and commit" >&2; exit 1; }
@@ -155,14 +160,15 @@ ci-checks: generate
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
-#   make gate                                   before a pull request: every simulator test. CI adds ENFORCE=1 (over
-#                                               the ceiling fails) and MAIN_RESULTS=<main's tests JSON> (the report
-#                                               shows the change against main)
+#   make gate                                   before a merge: every simulator test, and the result posted on the
+#                                               pushed commit as the `mac-gate` status
+#   make steady ONLY="<Target/Class[/test]>"    a named test, RUNS times in a row (default 10), stopping at the first
+#                                               failure: what a new journey passes before it merges
 #   make snapshots-record [ONLY=…]              rewrites each picture's reference that fails or is missing. A non-zero
 #                                               exit is expected: the library reports recording as a failure. Run
 #                                               `make retest ONLY=<the classes>` to confirm green
-SIM_TESTS = ONLY='$(ONLY)' BASE='$(BASE)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' PROJECT='$(PROJECT)' \
-	DERIVED='$(DERIVED)' ENFORCE='$(ENFORCE)' MAIN_RESULTS='$(MAIN_RESULTS)' scripts/sim-tests.sh
+SIM_TESTS = ONLY='$(ONLY)' BASE='$(BASE)' RUNS='$(RUNS)' SIM_DEST='$(SIM_DEST)' XCB_FLAGS='$(XCB_FLAGS)' \
+	PROJECT='$(PROJECT)' DERIVED='$(DERIVED)' scripts/sim-tests.sh
 
 affected: sim generate
 	@$(SIM_TESTS) affected
@@ -170,8 +176,17 @@ affected: sim generate
 retest: sim
 	@$(SIM_TESTS) retest
 
-gate: sim generate
+# The gate posts its result on GitHub (scripts/mac-gate.sh says when, and when not). The script runs the tests
+# through a make of its own, `gate-tests`, which is handed nothing from this make's command line: no variable given
+# to `make gate` can narrow what the posted result covers.
+gate:
+	@scripts/mac-gate.sh
+
+gate-tests: sim generate
 	@$(SIM_TESTS) gate
+
+steady: sim generate
+	@$(SIM_TESTS) steady
 
 snapshots-record: sim generate
 	@$(SIM_TESTS) record

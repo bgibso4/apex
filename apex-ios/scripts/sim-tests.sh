@@ -3,18 +3,15 @@
 #   sim-tests.sh affected  the classes the branch's changes touch (scripts/affected-tests.sh, BASE=origin/main)
 #   sim-tests.sh retest    ONLY, or the affected classes, without building; refuses when the sources changed since
 #                          the last good build
-#   sim-tests.sh gate      every simulator test: what CI runs before a merge
+#   sim-tests.sh gate      every simulator test: what scripts/mac-gate.sh runs before a merge
 #   sim-tests.sh record    the pictures (ONLY narrows them), rewriting each reference that fails or is missing. The
 #                          library reports a rewritten reference as a failure: run retest to confirm green
 # affected, gate and record build once (build-for-testing), record the build fingerprint (even when tests then fail, so
 # retest works next), then run test-without-building. The run's result bundle is .build/results/<mode>.xcresult.
-# A run that ran tests ends with the time report (scripts/test-times.py, against scripts/gate-ceiling.txt), and
-# is not green when the report is not: no test ran, a test did not pass, or one test took over 60 s.
+# A run that ran tests ends with the time report (scripts/test-times.py), and is not green when the report is not:
+# no test ran, a test did not pass, or a test took longer than its limit (a picture 2 s a state, a journey 20 s).
 # Every run appends a line to .build/test-runs.log: time, mode, scope, build seconds, test seconds, exit status.
-# CI's gate sets two more: ENFORCE=1 fails a run that is over the ceiling, and MAIN_RESULTS=<main's tests JSON> adds
-# the change against main to the report (.github/workflows/ios.yml).
-# Reads ONLY BASE SIM_DEST XCB_FLAGS PROJECT DERIVED ENFORCE MAIN_RESULTS from the environment (the Makefile exports
-# them).
+# Reads ONLY BASE SIM_DEST XCB_FLAGS PROJECT DERIVED from the environment (the Makefile exports them).
 # The simulator boots after the build, not before it (`make boot`). On a CI runner everything is slow for minutes
 # after a simulator's first boot: in run 46052910220, which booted first, the token generator took 212 s where it
 # takes 8 s and the build about 8 min. So the build runs with the simulator still shut down.
@@ -96,11 +93,8 @@ if [ "$status" -eq 0 ]; then
 	status=$?
 	test_seconds=$((SECONDS - start))
 	mkdir -p .build/results
-	report=()
-	[ "${ENFORCE:-}" = 1 ] && report+=(--enforce)
-	[ -n "${MAIN_RESULTS:-}" ] && report+=(--main "$MAIN_RESULTS")
 	$xcresulttool get test-results tests --path "$results" --compact >"$results.json" &&
-		python3 -I scripts/test-times.py "$results.json" scripts/gate-ceiling.txt ${report[@]+"${report[@]}"}
+		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__
 	report_status=$?
 	[ "$status" -ne 0 ] || status=$report_status
 fi

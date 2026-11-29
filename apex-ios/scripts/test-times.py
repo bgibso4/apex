@@ -1,114 +1,89 @@
 #!/usr/bin/env python3
 """The time report every simulator test run ends with (scripts/sim-tests.sh).
 
-    test-times.py TESTS_JSON CEILING_FILE [--enforce] [--main MAIN_TESTS_JSON]
+    test-times.py TESTS_JSON SNAPSHOTS_DIR
 
-TESTS_JSON is the output of `xcrun xcresulttool get test-results tests --path <bundle> --compact`. CEILING_FILE
-(scripts/gate-ceiling.txt) holds `#` comment lines and one number above zero: the most seconds the tests may take in
-all.
+TESTS_JSON is the output of `xcrun xcresulttool get test-results tests --path <bundle> --compact`. SNAPSHOTS_DIR
+(SnapshotTests/__Snapshots__) holds the pictures' reference images, one folder for each test class.
 
-Prints the total test time, its share of the ceiling and the five slowest tests. Over 80% of the ceiling it warns.
-Over the ceiling it says so, and exits 1 only with --enforce: CI passes that flag, and a local run never fails on
-time. It always exits 1 when no test ran, when a test did not pass, and when one test took over 60 s.
-With --main the second line is the change against main's total: MAIN_TESTS_JSON is the TESTS_JSON of the run that
-passed the gate on exactly main's files. A file that is missing or cannot be read makes that line say unknown,
-nothing more: no run has passed on those files (main moved without an iOS run), or its results are gone.
+Prints the total test time, how many tests passed, and the five slowest tests with their limits. It exits 1 when no
+test ran, when a test did not pass, and when a test took longer than its limit:
+
+    a journey   20 s. A journey is a test in a UI test bundle.
+    a picture   2 s for each state the test drew. Any other test is a picture test, and one of them draws every
+                state of a screen, so the states are counted: the `state.*.png` references in the folder of the
+                test's class, and one when there are none. The limit is on the class's average state.
+
+Time is judged on Ben's Mac, where the same test takes the same time from run to run (AGENTS.md, "Keeping it fast").
+Changing a limit needs Ben.
 Run with `python3 -I`. Standard library only.
 """
 
-import argparse
+import collections
 import json
-import math
 import pathlib
 import sys
 
 SLOWEST_SHOWN = 5
-WARN_SHARE = 0.8
-ONE_TEST_LIMIT = 60  # seconds: stops a hang, and one giant journey
+JOURNEY_LIMIT = 20  # seconds
+PICTURE_LIMIT = 2  # seconds for each state drawn
+
+Test = collections.namedtuple("Test", "identifier seconds result is_journey")
 
 
-def test_cases(node):
+def tests_under(node, in_ui_bundle=False):
     """Every test case under a node of the result tree, however deep its suites nest."""
+    in_ui_bundle = in_ui_bundle or node.get("nodeType") == "UI test bundle"
     if node.get("nodeType") == "Test Case":
-        yield node
+        yield Test(node["nodeIdentifier"], node.get("durationInSeconds", 0), node.get("result"), in_ui_bundle)
         return
     for child in node.get("children", []):
-        yield from test_cases(child)
+        yield from tests_under(child, in_ui_bundle)
 
 
-def tests_in(path):
-    """Every test case in a results file."""
-    return [case for node in json.loads(path.read_text()).get("testNodes", []) for case in test_cases(node)]
+def limit_of(test, snapshots):
+    """The most seconds a test may take, and what that is the limit of, for the message."""
+    if test.is_journey:
+        return JOURNEY_LIMIT, "a journey"
+    pictures = max(1, len(list((snapshots / test.identifier.split("/")[0]).glob("state.*.png"))))
+    return PICTURE_LIMIT * pictures, "1 picture" if pictures == 1 else f"{pictures} pictures"
 
 
-def seconds(test):
-    return test.get("durationInSeconds", 0)
-
-
-def change_against_main(main_results, total):
-    """The report's line for this run's total against the total in main's results file."""
-    try:
-        main_total = sum(seconds(test) for test in tests_in(main_results))
-    except (OSError, ValueError, AttributeError, TypeError):  # whatever is wrong with the file, only this line says so
-        return "change against main: unknown (no gate results for main)"
-    change = round(total - main_total, 1) + 0.0  # adding 0.0 turns -0.0 into 0.0, so no change prints as +0.0
-    return f"change against main: {change:+.1f} s (main {main_total:.1f} s)"
-
-
-def ceiling_in(path):
-    """The one number in the ceiling file, or None when there is no file or no one number above zero in it."""
-    try:
-        numbers = [line for line in path.read_text().split("\n") if line.strip() and not line.startswith("#")]
-        ceiling = float(numbers[0]) if len(numbers) == 1 else None
-    except (OSError, ValueError):
-        return None
-    return ceiling if ceiling is not None and math.isfinite(ceiling) and ceiling > 0 else None
+def counts(tests, over):
+    """How many tests passed, how many ended any other way, and how many are over their limit."""
+    by_result = collections.Counter(str(test.result).lower() for test in tests)
+    parts = [f"{by_result.pop('passed', 0)} passed"] + [f"{count} {result}" for result, count in sorted(by_result.items())]
+    if over:
+        parts.append(f"{over} over {'its' if over == 1 else 'their'} limit")
+    return ", ".join(parts)
 
 
 def main(arguments):
-    parser = argparse.ArgumentParser(usage="test-times.py TESTS_JSON CEILING_FILE [--enforce] [--main MAIN_TESTS_JSON]")
-    parser.add_argument("results", type=pathlib.Path)
-    parser.add_argument("ceiling_file", type=pathlib.Path)
-    parser.add_argument("--enforce", action="store_true")
-    parser.add_argument("--main", type=pathlib.Path)
-    options = parser.parse_args(arguments)
-    ceiling_file = options.ceiling_file
-
-    ceiling = ceiling_in(ceiling_file)
-    if ceiling is None:
-        print(f"error: {ceiling_file} must hold one number above zero, the ceiling in seconds")
-        return 1
-    tests = tests_in(options.results)
+    if len(arguments) != 2:
+        print("usage: test-times.py TESTS_JSON SNAPSHOTS_DIR", file=sys.stderr)
+        return 64
+    results, snapshots = (pathlib.Path(argument) for argument in arguments)
+    tests = [test for node in json.loads(results.read_text()).get("testNodes", []) for test in tests_under(node)]
     if not tests:
         print("error: no test ran, so this run proves nothing")
         return 1
 
-    total = sum(seconds(test) for test in tests)
-    share = total / ceiling
-    print(f"test time: {total:.1f} s of a {ceiling:g} s ceiling ({share:.0%}) · {len(tests)} tests")
-    if options.main:
-        print(change_against_main(options.main, total))
+    limits = {test: limit_of(test, snapshots) for test in tests}
+    over = [test for test in tests if test.seconds > limits[test][0]]
+    print(f"test time: {sum(test.seconds for test in tests):.1f} s · {counts(tests, len(over))}")
     print("slowest:")
-    for test in sorted(tests, key=seconds, reverse=True)[:SLOWEST_SHOWN]:
-        print(f"{seconds(test):6.1f} s  {test['nodeIdentifier']}")
+    for test in sorted(tests, key=lambda test: test.seconds, reverse=True)[:SLOWEST_SHOWN]:
+        print(f"{test.seconds:6.1f} s  {test.identifier} (limit {limits[test][0]:g} s)")
 
-    failed = False
-    for test in tests:
-        if test.get("result") != "Passed":
-            print(f"error: {test['nodeIdentifier']} did not pass ({test.get('result')})")
-            failed = True
-        if seconds(test) > ONE_TEST_LIMIT:
-            print(f"error: {test['nodeIdentifier']} took {seconds(test):.1f} s; one test may take {ONE_TEST_LIMIT} s")
-            failed = True
-    if share > 1:
-        print(
-            f"error: the tests are over the ceiling by {total - ceiling:.1f} s. Speed one up, move it to the Mac,"
-            " or remove it; raising the ceiling needs Ben."
-        )
-        failed = failed or options.enforce
-    elif share > WARN_SHARE:
-        print(f"warning: the tests use over {WARN_SHARE:.0%} of the ceiling")
-    return 1 if failed else 0
+    not_passed = [test for test in tests if test.result != "Passed"]
+    for test in not_passed:
+        print(f"error: {test.identifier} did not pass ({test.result})")
+    for test in over:
+        limit, what = limits[test]
+        print(f"error: {test.identifier} took {test.seconds:.1f} s; {what} may take {limit:g} s")
+    if over:
+        print('Speed it up or move the behaviour to a Mac test (AGENTS.md, "Keeping it fast"). Changing a limit needs Ben.')
+    return 1 if not_passed or over else 0
 
 
 if __name__ == "__main__":

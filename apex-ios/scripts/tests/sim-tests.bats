@@ -11,7 +11,6 @@ setup() {
   FIX="$BATS_TEST_TMPDIR/repo/apex-ios"
   mkdir -p "$FIX/scripts" "$FIX/SnapshotTests/__Snapshots__/HomePictureTests" "$FIX/docs" "$FIX/bin"
   cp "$SCRIPTS/sim-tests.sh" "$SCRIPTS/build-fingerprint.sh" "$SCRIPTS/test-times.py" "$FIX/scripts/"
-  printf '# For the tests.\n100\n' >"$FIX/scripts/gate-ceiling.txt"
   printf 'let a = 1\n' >"$FIX/A.swift"
   printf 'png\n' >"$FIX/SnapshotTests/__Snapshots__/HomePictureTests/home.noProgram.png"
   printf 'notes\n' >"$FIX/docs/notes.md"
@@ -54,7 +53,7 @@ STUB
   export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_AFFECTED_CMD="$FIX/bin/affected" APEX_BEAUTIFY=cat
   export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot"
   export DERIVED="$FIX/.build/DerivedData" PROJECT=P.xcodeproj SIM_DEST="platform=iOS Simulator,name=X"
-  unset ONLY BASE ENFORCE MAIN_RESULTS
+  unset ONLY BASE
 }
 
 sim() { run --separate-stderr scripts/sim-tests.sh "$@"; }
@@ -209,7 +208,7 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
 @test "a run that ran tests ends with the time report" {
   sim gate
   [ "$status" -eq 0 ]
-  [[ "$output" == *"test time: 28.0 s of a 100 s ceiling (28%) · 7 tests"* ]] || false
+  [[ "$output" == *"test time: 28.0 s · 7 passed"* ]] || false
   ONLY="ApexUITests/A" sim retest
   [[ "$output" == *"test time: 28.0 s"* ]] || false
 }
@@ -227,22 +226,19 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   [[ "$output" == *"did not pass (Failed)"* ]] || false
 }
 
-@test "ENFORCE=1 fails a run over the ceiling" {
-  printf '# For the tests.\n20\n' >scripts/gate-ceiling.txt
-  sim gate
-  [ "$status" -eq 0 ]
-  [[ "$output" == *"over the ceiling"* ]] || false
-  ENFORCE=1 sim gate
+@test "a test over its time limit fails the run, though xcodebuild passed" {
+  STUB_RESULTS=over-limits sim gate
   [ "$status" -eq 1 ]
-  [ "$(sed -n 2p .build/test-runs.log | cut -f6)" = 1 ]
+  [[ "$output" == *"error: JourneyTests/testFlow() took 20.5 s; a journey may take 20 s"* ]] || false
+  [ "$(cut -f6 .build/test-runs.log)" = 1 ]
 }
 
-@test "MAIN_RESULTS reaches the report" {
-  sim gate
-  [[ "$output" != *"change against main"* ]] || false
-  MAIN_RESULTS="$TIMES/main.json" sim gate
+@test "the report counts a picture test's states from the references folder" {
+  mkdir -p SnapshotTests/__Snapshots__/ScreenPictureTests
+  touch SnapshotTests/__Snapshots__/ScreenPictureTests/state.{a,b,c}.png
+  STUB_RESULTS=at-limits sim gate
   [ "$status" -eq 0 ]
-  [[ "$output" == *"change against main: +1.5 s (main 26.5 s)"* ]] || false
+  [[ "$output" == *"ScreenPictureTests/testStates() (limit 6 s)"* ]] || false
 }
 
 @test "an unknown mode is a usage error" {

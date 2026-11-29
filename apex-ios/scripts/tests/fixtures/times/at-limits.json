@@ -1,0 +1,71 @@
+{
+  "devices": [],
+  "testNodes": [
+    {
+      "name": "Apex",
+      "nodeType": "Test Plan",
+      "result": "Passed",
+      "children": [
+        {
+          "name": "ApexSnapshotTests",
+          "nodeType": "Unit test bundle",
+          "result": "Passed",
+          "children": [
+            {
+              "name": "ScreenPictureTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "5.9s",
+                  "durationInSeconds": 5.9,
+                  "name": "testStates()",
+                  "nodeIdentifier": "ScreenPictureTests/testStates()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            },
+            {
+              "name": "MatchTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "1.9s",
+                  "durationInSeconds": 1.9,
+                  "name": "testA()",
+                  "nodeIdentifier": "MatchTests/testA()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ApexUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed",
+          "children": [
+            {
+              "name": "JourneyTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "19.9s",
+                  "durationInSeconds": 19.9,
+                  "name": "testFlow()",
+                  "nodeIdentifier": "JourneyTests/testFlow()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

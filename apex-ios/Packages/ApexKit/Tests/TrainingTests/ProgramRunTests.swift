@@ -11,6 +11,7 @@ struct ProgramRunTests {
         level: "Intermediate",
         line: "Eleven weeks.",
         blocks: [.init("Only", weeks: 11)],
+        weekStart: .sunday,
         sessions: []
     )
 

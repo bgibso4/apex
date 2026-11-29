@@ -1,0 +1,33 @@
+import SwiftUI
+
+/// A row of the preview's Progression: a name over one line, and something at its right.
+/// The measurements are the preview demo's (design/export/app/preview.dc.html).
+struct PreviewRow<Trailing: View>: View {
+    let title: String
+    let line: String
+    @ViewBuilder let trailing: Trailing
+
+    /// Instance constants: a generic type cannot hold static ones.
+    private let minHeight: CGFloat = 56
+    private let titleToLine: CGFloat = 2
+    private let textToTrailing: CGFloat = 10
+
+    var body: some View {
+        HStack(spacing: textToTrailing) {
+            VStack(alignment: .leading, spacing: titleToLine) {
+                Text(title)
+                    .font(Tokens.Typography.cardName)
+                    .foregroundStyle(Tokens.Color.text)
+                Text(line)
+                    .font(Tokens.Typography.helper)
+                    .foregroundStyle(Tokens.Color.textMuted)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            trailing
+        }
+        .frame(minHeight: minHeight)
+        .contentShape(.rect)
+    }
+}

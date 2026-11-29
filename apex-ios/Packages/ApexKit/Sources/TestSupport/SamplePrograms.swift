@@ -18,6 +18,7 @@ extension Program {
                 Block("Strength", weeks: 4, deloadLast: true),
                 Block("Peak", weeks: 2),
             ],
+            weekStart: .sunday,
             sessions: [
                 Session("Lower Strength · Squat", on: .monday),
                 Session("Upper Strength · Heavy Push", on: .tuesday),
@@ -33,6 +34,7 @@ extension Program {
             level: "Intermediate",
             line: "A short strength block around squat, bench and deadlift.",
             blocks: [Block("Volume", weeks: 3), Block("Strength", weeks: 2), Block("Test", weeks: 1)],
+            weekStart: .sunday,
             sessions: numbered(on: [.monday, .tuesday, .thursday, .friday])
         ),
         Program(
@@ -42,17 +44,20 @@ extension Program {
             level: "Advanced",
             line: "Builds to a heavy single on each main lift.",
             blocks: [
-                Block("Base", weeks: 4, deloadLast: true),
-                Block("Build", weeks: 4, deloadLast: true),
-                Block("Peak", weeks: 3),
+                Block("Base", weeks: 4, deloadLast: true, rpeCap: 8, accessories: "3×10–12"),
+                Block("Build", weeks: 4, deloadLast: true, rpeCap: 9, accessories: "3×8"),
+                Block("Peak", weeks: 3, rpeCap: 9, accessories: "2 sets"),
                 Block("Test", weeks: 1),
             ],
+            weekStart: .sunday,
             sessions: [
                 Session("Lower · Squat", on: .monday),
                 Session("Upper · Bench", on: .tuesday),
                 Session("Lower · Deadlift", on: .thursday),
                 Session("Upper · Press", on: .saturday),
-            ]
+            ],
+            mainLifts: [.backSquat, .benchPress, .deadlift, .overheadPress].map { MainLift($0, weeks: summitWork) },
+            accessoryCount: 8
         ),
         Program(
             id: "foundations",
@@ -61,6 +66,7 @@ extension Program {
             level: "Beginner",
             line: "Learn the main lifts, three full-body days a week.",
             blocks: [Block("Learn", weeks: 4), Block("Build", weeks: 4, deloadLast: true)],
+            weekStart: .sunday,
             sessions: numbered(on: [.monday, .wednesday, .friday])
         ),
         Program(
@@ -70,6 +76,7 @@ extension Program {
             level: "All levels",
             line: "Ease back in after time off.",
             blocks: [Block("Rebuild", weeks: 4)],
+            weekStart: .sunday,
             sessions: numbered(on: [.monday, .wednesday, .friday])
         ),
         Program(
@@ -79,11 +86,30 @@ extension Program {
             level: "All levels",
             line: "Two lifting days and two runs a week.",
             blocks: [Block("Base", weeks: 4, deloadLast: true), Block("Build", weeks: 4)],
+            weekStart: .sunday,
             sessions: numbered(on: [.monday, .tuesday, .thursday, .friday])
         ),
     ]
 
+    /// The est. 1RMs the preview demo's Progression is drawn from, in pounds, by lift. Sample content, as every
+    /// number of the demo is.
+    package static let sampleMaxes: [Lift.ID: Double] = [
+        Lift.backSquat.id: 368, Lift.benchPress.id: 255, Lift.deadlift.id: 425, Lift.overheadPress.id: 160,
+    ]
+
+    /// Summit's main lifts all follow the weeks the preview demo's lift sheets draw: Base, Build and Peak climbing,
+    /// a deload closing the first two, then a week that tests a heavy single.
+    private static let summitWork: [MainLift.Work] =
+        [70, 72.5, 75].map { .sets(5, reps: 5, percent: $0) } + [.sets(3, reps: 5, percent: 60)]
+        + [77.5, 80, 82.5].map { .sets(4, reps: 4, percent: $0) } + [.sets(3, reps: 3, percent: 65)]
+        + [87.5, 90, 92.5].map { .sets(3, reps: 2, percent: $0) } + [.test]
+
     private static func numbered(on weekdays: [Weekday]) -> [Session] {
         weekdays.enumerated().map { Session("Session \($0.offset + 1)", on: $0.element) }
     }
+}
+
+extension Lift {
+    /// The demo's third main lift. None of the app's own programs trains it.
+    fileprivate static let deadlift = Lift(id: "deadlift", name: "Deadlift")
 }

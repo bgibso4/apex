@@ -9,9 +9,6 @@ struct ProgramsScreen: View {
     /// A card that is not the active program's opens that program's preview.
     let open: (ProgramCard.ID) -> Void
 
-    /// A label sits this far in from its cards' edge (design/export/app/library.dc.html).
-    private static let labelInset: CGFloat = 2
-
     var body: some View {
         Group {
             switch model.content {
@@ -31,8 +28,7 @@ struct ProgramsScreen: View {
                 ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         if let label = section.label {
-                            Eyebrow(text: label)
-                                .padding(.horizontal, Self.labelInset)
+                            SectionLabel(text: label)
                         }
                         VStack(spacing: Tokens.Spacing.cardGap) {
                             ForEach(section.cards) { card in

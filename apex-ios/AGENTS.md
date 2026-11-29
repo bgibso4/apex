@@ -17,10 +17,12 @@ Signing.xcconfig               team and bundle ID
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened
 Packages/ApexKit/              all logic, one local package (Package.swift)
-  Sources/Core/                shared vocabulary (Day, a calendar day; Weekday), the launch options, and arithmetic
-                               a view needs tested on the Mac (Proportion). Mac-buildable
-  Sources/Training/            what a program is: a built-in definition with its blocks of weeks and its week's
-                               sessions, a run of it, the week a day falls in. Mac-buildable
+  Sources/Core/                shared vocabulary (Day, a calendar day; Weekday, and the week that opens on one), the
+                               launch options, and arithmetic a view needs tested on the Mac (Proportion).
+                               Mac-buildable
+  Sources/Training/            what a program is: a built-in definition with its blocks of weeks, the day its week
+                               opens on, its week's sessions and its main lifts (each lift's work in every week); a
+                               run of it, the week a day falls in; a planned weight (PlannedWeight). Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
                                SQL or GRDB (see "Data"). Mac-buildable
   Sources/ScreenModels/        AppModel and one observable model per screen: all behaviour. Mac-buildable
@@ -29,7 +31,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Sources/Screens/             SwiftUI views, one folder per screen. iOS-only
   Sources/ScreenModels/Lab/    the device lab's models: LabModel, LabExhibit, LabTrial. Debug builds only
   Sources/Screens/Lab/         the device lab's screens. Debug builds only (see "Device lab")
-  Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, …)
+  Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
+                               sheet (SheetFrame), …)
   Sources/Screens/DesignSystem/Generated/   Tokens.swift, generated from design/tokens.json
   Sources/Screens/DesignSystem/Generated/Resources/   the wordmark's font and logo mark, copied from design/export
   Tests/<Module>Tests/         Mac tests, one target per Mac-buildable module
@@ -43,7 +46,8 @@ design/                        Ben's design export and what is made from it (des
   tokens.json                  the token source, written from export/APEX README.md (and, for a value the demos
                                use that the README does not name, from the demos: issue 95)
   states.json                  the mock side of the state catalog: state name, demo page, switches to click
-  mocks/<state>.png            generated reference images, committed
+  mocks/<state>.png            reference images, committed: generated, or captured by hand for a state reached by
+                               taps inside the phone (design/README.md)
 scripts/design-import.py       an export zip to design/export/
 scripts/generate-tokens.swift  design/tokens.json to Generated/Tokens.swift
 scripts/render-mocks.py        design/states.json to design/mocks/, through mock-frame.html in headless Chrome
@@ -125,6 +129,7 @@ Ben's rules, decided on 2026-11-29 (`docs/specs/2026-11-29-tech-stack-decisions.
 - **The database** is SQLite on the phone, `apex.sqlite` in Application Support, and it is the source of truth. The library is GRDB, and `Store` is its gateway ("Hard rules"): only `Sources/Store/` and `Tests/StoreTests/` import it or write SQL.
 - **The old app never shapes a table.** No table, column, name or id is chosen because the React Native app had it. Bringing its records over is a later segment, and it fits them to these tables.
 - **Tables are designed with the first screen that stores the data**, never ahead of it. The schema today is `Tests/StoreTests/schema.sql`. The built-in programs are code (`Program.builtIn`), not rows; the database keeps a program's id, its name in lowercase with hyphens, which stays when a name changes.
+- **What Ben states about himself is data, never code.** An est. 1RM lives in `estimated_max`: one row per lift, in pounds, keyed by the lift's id (its name in lowercase with hyphens, `back-squat`, as a program's is), changed in place. None of his numbers is written into `Training`, a migration or a fixture of his own programs; the designed states use the demo's sample numbers on the demo's sample program. A lift with no row has no est. 1RM, and its plan reads in percentages. The app has no way to write one yet (issue 111).
 - **A protocol in front, owned by the domain.** A screen's model never names `Store`. It takes a small protocol named for what its area needs (`ProgramsStorage`), defined in `Training`; `Store` implements it beside that table's SQL (`Store+ProgramRuns.swift`). In `Training`, not beside the model, because a storage user that is not a screen (a backup, an import) needs a home for its contract too, and the database must not depend on the screens.
 - **Ids.** Every record the user creates has a UUID, made by the app when the row is written, so records can be brought together from a backup or another device without two claiming one id. Stored as lowercase text, `0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b`: text reads the same in any tool and in a backup, and one case means one spelling. A column that points at another record has the same shape and declares `REFERENCES` to it (GRDB keeps foreign keys on), with an index.
 - **A moment** (a workout started, a set logged, a row made or changed) is stored in UTC in one format, `2026-08-20T14:03:27.123Z`, to the nearest millisecond. One width, so text order is time order. It becomes local time only on the screen.
@@ -164,7 +169,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are two: `AppJourneyTests` (the tabs, Programs, the device lab; about 8 s, of which the lab's way in is 1.4 s) and `StartProgramJourneyTests` (start a program, kill the app, find it active, start another through the alert; about 12 s, two launches).
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are two: `AppJourneyTests` (the tabs, Programs, a preview's Progression and a lift's sheet, the device lab; about 10 s, of which the lab's way in is 1.4 s) and `StartProgramJourneyTests` (start a program, kill the app, find it active, start another through the alert; about 12 s, two launches).
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -193,7 +198,7 @@ Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launc
 
 ## Designed states
 
-A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and the switches that reach it, and `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched. A state that clicks cannot reach gets a hand-captured image in the same folder, named in the commit.
+A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and the switches that reach it, and `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched. A state that clicks cannot reach gets a hand-captured image in the same folder, named in the commit: the renderer clicks a demo's switches outside the phone, never a control inside it, so a tab or a sheet is captured by hand and is not in `design/states.json` (`design/README.md`, "Captured by hand").
 
 The Swift side is `DesignedState` in `TestSupport`: one case per state, with the same name, that builds the `AppModel` the mock shows. That one value drives `make run STATE=`, the state's picture and its preview. To add a state:
 
@@ -202,7 +207,7 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 3. A new screen adds `SnapshotTests/<Screen>PictureTests.swift`, one test that calls `SnapshotHost.assertStates(ofScreen:)`, and its rows in `scripts/test-map.txt`. A new state on an existing screen needs no test change.
 4. `make snapshots-record`, then `make retest ONLY=ApexSnapshotTests/<Screen>PictureTests`, then `make compare STATE=<name>` and open the image.
 
-A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off.
+A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off. The picture is of the whole window, so a sheet the state has open is in it.
 
 ## Device lab
 
@@ -220,7 +225,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the two journeys take about 8 s and 12 s, and each of the three picture classes 1 s, one state each.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the two journeys take about 10 s and 13 s; the Home and Programs picture classes 1 s for one state each, and the preview's 3.6 s for four.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
@@ -259,7 +264,7 @@ What still waits for Ben:
 
 ## When the mock doesn't cover it
 
-Build what the design rules imply, open a GitHub issue labelled `needs-ben` with the default taken, and keep going. The same goes for anything only Ben can judge, such as how a motion feels on the phone. Work never waits on the answer.
+Build what the design rules imply and keep going. A worker lists the gap, with the default it took, under NEEDS BEN in its report to the lead; the lead files the GitHub issue labelled `needs-ben`. The same goes for anything only Ben can judge, such as how a motion feels on the phone. Work never waits on the answer.
 
 ## Hard rules
 
@@ -268,7 +273,7 @@ Build what the design rules imply, open a GitHub issue labelled `needs-ben` with
 - Never hand-edit the generated `.xcodeproj` or any `Generated/` file; change the source (`project.yml`, `design/tokens.json`) and `make generate`.
 - Colours, type and animations only from the generated tokens; lint rejects raw ones in `Screens` outside `DesignSystem/`. Spacing and radii too: no bare layout number where a token exists, and a measurement with no token is a named private constant that cites its design source.
 - `design/export/` is never edited by hand; `design/export/APEX README.md` is the design system and `_ds/` is stale. `design/export/CLAUDE.md` came with the export: its design rules hold here, its instructions for recording decisions are for the design tool and are not followed in this repo.
-- Only options stamped Locked count; the highest turn wins; where a demo and a Motion tile differ the tile is right. What Ben picked on his phone wins over all of them, Locked included: read `design/README.md`, "Decided on the phone", before building any motion.
+- Only options stamped Locked count; the highest turn wins; where a demo and a Motion tile differ the tile is right. What Ben has said since wins over all of them, Locked included: read `design/README.md`, "Decided by Ben" (a week opens on the day its program says, Sunday for his) and "Decided on the phone" (before building any motion).
 - No shadows.
 - Never bypass git hooks: no `--no-verify`, no `git commit -n` (or any short-flag cluster containing `n`), no `-c core.hooksPath=…`. The Bash guard blocks these, and any Bash command whose non-message text contains them. If the pre-commit hook fails, fix the cause; never skip it.
 - Every new piece of logic gets unit tests; every bug fix gets a regression test.

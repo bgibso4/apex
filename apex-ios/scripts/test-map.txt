@@ -54,7 +54,7 @@ Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests Programs
 # Home shows the active program as its Programs card, and Programs' model makes a preview's.
 Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
 Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/Screens/ProgramPreview/ PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
 # The names a weekday is shown by.
 Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift PreviewPictureTests

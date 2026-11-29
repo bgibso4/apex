@@ -36,8 +36,12 @@ enum Tokens {
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x1A / 255)
         static let onAccent = SwiftUI.Color(
             .sRGB, red: 0x0B / 255, green: 0x0C / 255, blue: 0x0E / 255, opacity: 1)
+        static let segmentLit = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let text = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 1)
+        static let textDim = SwiftUI.Color(
+            .sRGB, red: 0x5C / 255, green: 0x5F / 255, blue: 0x68 / 255, opacity: 1)
         static let textMuted = SwiftUI.Color(
             .sRGB, red: 0x7C / 255, green: 0x7E / 255, blue: 0x86 / 255, opacity: 1)
         static let textSecondary = SwiftUI.Color(
@@ -101,8 +105,8 @@ enum Tokens {
 
     enum Motion {
         static let contentSwap = Animation.easeOut(duration: 0.24)
-        static let monthFlip = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let quick = Animation.easeOut(duration: 0.18)
+        static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
 
@@ -125,7 +129,7 @@ enum Tokens {
         }
 
         enum Distance {
-            static let monthFlip: CGFloat = 28
+            static let sideSlide: CGFloat = 28
             static let toastRise: CGFloat = 10
         }
 

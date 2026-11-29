@@ -1,0 +1,47 @@
+import Training
+
+/// A block's sheet in the preview: The plan. Design: APEX README, Program overview ("The plan (weeks, main-lift
+/// scheme, RPE cap, accessories, deload)") and Program preview ("a block opens The plan, no So far").
+public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
+    /// The block's place in the program, from 0.
+    public let id: Int
+    public let title: String
+    /// "Block 1 of 4".
+    public let line: String
+    /// The plan, a row per fact.
+    public let rows: [Stat]
+
+    /// Nil when the program has no block at `index`.
+    package init?(ofBlock index: Int, in program: Program) {
+        guard program.blocks.indices.contains(index) else { return nil }
+        let block = program.blocks[index]
+        let weeks = program.weeks(ofBlock: index)
+        let deload = zip(weeks, block.weeks).first { $0.1.isDeload }?.0
+        id = index
+        title = block.name
+        line = "Block \(index + 1) of \(program.blocks.count)"
+        rows = [
+            Stat(value: PreviewBlock.range(weeks), label: "Weeks"),
+            Stat(value: Self.mainLifts(ofBlock: index, in: program), label: "Main lifts"),
+            Stat(value: block.rpeCap.map(String.init) ?? ProgressionText.none, label: "RPE cap"),
+            Stat(
+                value: block.accessories.map { "\($0), \(ProgressionText.stepUp)" } ?? ProgressionText.none,
+                label: "Accessories"
+            ),
+            // Deloads never step up (overview-decisions, turn 2).
+            Stat(value: deload.map { "Week \($0), no step-ups" } ?? ProgressionText.none, label: "Deload"),
+        ]
+    }
+
+    /// What the block's main lifts share: their whole scheme where every lift has the same ("5×5 · 70 → 75%"),
+    /// their sets and reps where only the percentages differ ("4×8"), and otherwise that they differ.
+    private static func mainLifts(ofBlock index: Int, in program: Program) -> String {
+        let weeks = program.mainLifts.map { program.weeks(of: $0, inBlock: index) }
+        guard !weeks.isEmpty else { return ProgressionText.none }
+        for wording in [{ ProgressionText.span(of: $0, max: nil) }, ProgressionText.schemes(of:)] {
+            let said = Set(weeks.map(wording))
+            if said.count == 1, let one = said.first { return one }
+        }
+        return "By lift"
+    }
+}

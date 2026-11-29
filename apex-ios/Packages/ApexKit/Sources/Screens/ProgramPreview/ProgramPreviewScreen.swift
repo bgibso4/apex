@@ -2,19 +2,32 @@ import ScreenModels
 import SwiftUI
 import TestSupport
 
-/// A program's preview: what it is, its weeks, and Start program pinned above the tab bar.
-/// Design: APEX README, "Lists, search, filters" › Program preview; overview-decisions, turns 11 to 13. The
-/// Weeks | Progression switch, Progression and the large title come with the next segment.
+/// A program's preview: what it is, its weeks or its progression, and Start program pinned above the tab bar.
+/// Design: APEX README, "Lists, search, filters" › Program preview; overview-decisions, turns 11 to 13. The large
+/// title comes with the next segment.
 struct ProgramPreviewScreen: View {
     @Bindable var model: ProgramPreviewModel
+    /// The side the tab's content comes in from: the side moved toward.
+    @State private var arrivalEdge = HorizontalEdge.trailing
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
-                PreviewTopCard(model: model)
-                ForEach(model.blocks) { block in
-                    PreviewBlockCard(block: block, openWeeks: model.openWeeks, toggle: model.toggle(week:))
+                VStack(spacing: Tokens.Spacing.cardGap) {
+                    PreviewTopCard(model: model)
+                    SegmentSwitch(segments: PreviewTab.allCases.map { ($0.title, $0) }, selection: tab)
                 }
+                VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
+                    switch model.tab {
+                    case .weeks:
+                        ForEach(model.blocks) { block in
+                            PreviewBlockCard(block: block, openWeeks: model.openWeeks, toggle: model.toggle(week:))
+                        }
+                    case .progression:
+                        PreviewProgressionView(model: model)
+                    }
+                }
+                .slidesIn(from: arrivalEdge, on: model.tab)
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.top, Tokens.Spacing.contentTop)
@@ -25,6 +38,12 @@ struct ProgramPreviewScreen: View {
         .background { ScreenField() }
         .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $model.sheet) { sheet in
+            switch sheet {
+            case .lift(let plan): LiftSheet(plan: plan)
+            case .block(let plan): BlockSheet(plan: plan)
+            }
+        }
         // Apple's own alerts, never a drawn one (APEX README, Forms and editing).
         .alert(
             model.question?.title ?? "", isPresented: Binding(holding: $model.question), presenting: model.question
@@ -42,6 +61,31 @@ struct ProgramPreviewScreen: View {
     }
 }
 
+extension ProgramPreviewScreen {
+    /// The switch's choice. The new tab's content comes in from the side it sits on.
+    private var tab: Binding<PreviewTab> {
+        Binding(
+            get: { model.tab },
+            set: { chosen in
+                arrivalEdge = chosen > model.tab ? .trailing : .leading
+                model.tab = chosen
+            }
+        )
+    }
+}
+
 #Preview("preview.weeks") {
     RootScreen(model: DesignedState.previewWeeks.appModel())
+}
+
+#Preview("preview.progression") {
+    RootScreen(model: DesignedState.previewProgression.appModel())
+}
+
+#Preview("preview.lift") {
+    RootScreen(model: DesignedState.previewLift.appModel())
+}
+
+#Preview("preview.block") {
+    RootScreen(model: DesignedState.previewBlock.appModel())
 }

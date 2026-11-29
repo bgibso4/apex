@@ -1,10 +1,14 @@
 import XCTest
 
-/// The wiring from the app's entry point to its tabs, to Programs and to the device lab: the real app on a real
-/// database file, with no designed state. The file is the UI tests' own, emptied at launch: the simulator keeps it
-/// from run to run, another journey starts a program in it, and this one expects none.
+/// The wiring from the app's entry point to its tabs, to Programs, a program's Progression and a lift's sheet, and
+/// to the device lab: the real app on a real database file, with no designed state. The file is the UI tests' own,
+/// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
+/// expects none.
 @MainActor
 final class AppJourneyTests: XCTestCase {
+    /// How far inside the close button's edge the journey taps it.
+    private let closeEdgeInset: CGFloat = 5
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -37,6 +41,31 @@ final class AppJourneyTests: XCTestCase {
         XCTAssertFalse(storageFailed.exists, "Programs could not read the store")
         XCTAssertTrue(
             app.staticTexts["Pillars Hypertrophy"].appears(within: 5), "The built-in programs are not listed")
+
+        // A program's preview, its Progression and a lift's sheet. The database holds no est. 1RM, so the lift reads
+        // in percentages: the read of the est. 1RMs is wired, and found none.
+        app.buttons["program.pillars-hypertrophy"].tap()
+        let preview = app.navigationBars["Pillars Hypertrophy"]
+        XCTAssertTrue(preview.appears(within: 5), "The preview did not open")
+        app.buttons["Progression"].tap()
+        let backSquat = app.buttons["lift.back-squat"]
+        XCTAssertTrue(backSquat.appears(within: 5), "Progression does not list the main lifts")
+        XCTAssertFalse(storageFailed.exists, "Progression could not read the store")
+        XCTAssertTrue(
+            backSquat.satisfies("label CONTAINS '4×8 · 79 → 84%'", within: 5),
+            "Back Squat does not read in percentages: \(backSquat.label)")
+        backSquat.tap()
+        let sheetLine = app.staticTexts["In Pillars Hypertrophy · no est. 1RM yet"]
+        XCTAssertTrue(sheetLine.appears(within: 5), "The lift's sheet did not open")
+        // Closed by a tap near the edge of its close button's circle, not on the glyph in its middle: the whole
+        // circle is the tap target.
+        let close = app.buttons["Close"].frame
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: close.minX + closeEdgeInset, dy: close.midY))
+            .tap()
+        XCTAssertTrue(sheetLine.disappears(within: 5), "The lift's sheet did not close")
+        preview.buttons.firstMatch.tap()
+
         programs.buttons.firstMatch.tap()
         XCTAssertTrue(homeCard.appears(within: 5), "Back did not return to Home")
 

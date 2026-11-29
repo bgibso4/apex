@@ -6,9 +6,9 @@ public nonisolated struct DayTile: Equatable, Sendable {
     public let letter: String
     public let isTrainingDay: Bool
 
-    /// The seven tiles of `program`'s week, Monday first.
+    /// The seven tiles of `program`'s week, from the day its week opens on.
     static func week(of program: Program) -> [Self] {
         let trainingDays = program.trainingDays
-        return Weekday.allCases.map { Self(letter: $0.letter, isTrainingDay: trainingDays.contains($0)) }
+        return program.weekStart.week.map { Self(letter: $0.letter, isTrainingDay: trainingDays.contains($0)) }
     }
 }

@@ -9,6 +9,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case homeNoProgram = "home.noProgram"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
+    case previewProgression = "preview.progression"
+    case previewLift = "preview.lift"
+    case previewBlock = "preview.block"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -35,12 +38,37 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 )
             )
         case .previewWeeks:
-            // The preview demo: Summit, opened from Programs with no program active.
-            let home = HomeModel(
-                programs: .samples(today: .mockToday), lastEnded: nil, calendar: .gmt, path: [.programs])
-            home.openPreview(of: "summit")
-            return AppModel(home: home)
+            return summitPreview { _ in }
+        case .previewProgression:
+            return summitPreview { $0.tab = .progression }
+        case .previewLift:
+            return summitPreview { preview in
+                preview.tab = .progression
+                preview.open(lift: "back-squat")
+            }
+        case .previewBlock:
+            return summitPreview { preview in
+                preview.tab = .progression
+                preview.open(block: 0)
+            }
         }
+    }
+
+    /// The preview demo: Summit, opened from Programs with no program active, and the demo's est. 1RMs stored.
+    /// `arrange` puts the preview where the state's mock has it.
+    @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
+        let home = HomeModel(
+            programs: .samples(maxes: Program.sampleMaxes, today: .mockToday),
+            lastEnded: nil,
+            calendar: .gmt,
+            path: [.programs]
+        )
+        home.openPreview(of: "summit")
+        guard case .preview(let preview) = home.path.last else {
+            fatalError("The fixture preview of Summit did not open: \(home.path)")
+        }
+        arrange(preview)
+        return AppModel(home: home)
     }
 }
 

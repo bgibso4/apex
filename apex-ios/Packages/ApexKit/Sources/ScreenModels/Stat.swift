@@ -1,4 +1,4 @@
-/// A number or word with its label under it, as the centred stats on a card show it.
+/// A number or a few words with their label: a centred stat at the foot of a card, or a row of a sheet.
 public nonisolated struct Stat: Equatable, Sendable {
     public let value: String
     public let label: String

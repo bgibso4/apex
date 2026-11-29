@@ -25,36 +25,42 @@ public nonisolated struct PreviewBlock: Equatable, Identifiable, Sendable {
     /// The block's place in the program, from 0.
     public let id: Int
     public let name: String
-    /// "Weeks 1–4", or "Week 12" for a block of one week.
-    public let note: String
+    /// "1–4", or "12" for a block of one week.
+    public let range: String
     public let weeks: [Week]
+
+    /// "Weeks 1–4", or "Week 12".
+    public var note: String { weeks.count == 1 ? "Week \(range)" : "Weeks \(range)" }
 
     /// Every block of `program`, its weeks numbered through the whole program.
     static func all(of program: Program) -> [Self] {
-        // Monday first, as the day tiles are drawn. Two sessions on one day keep the order they are written in.
-        let sessions = program.sessions.enumerated()
-            .sorted { ($0.element.weekday, $0.offset) < ($1.element.weekday, $1.offset) }
-            .map { Session(day: $0.element.weekday.short, name: $0.element.name) }
+        // From the day the program's week opens on, as the day tiles are drawn. Two sessions on one day keep the
+        // order they are written in.
+        let sessions = program.weekStart.week.flatMap { day in
+            program.sessions.filter { $0.weekday == day }.map { Session(day: day.short, name: $0.name) }
+        }
         let count = sessions.count == 1 ? "1 session" : "\(sessions.count) sessions"
 
-        var number = 0
         return program.blocks.enumerated().map { index, block in
-            let weeks = block.weeks.map { week in
-                number += 1
-                return Week(
-                    number: number,
-                    title: "Week \(number)",
-                    note: week.isDeload ? "Deload · \(count)" : count,
-                    sessions: sessions
-                )
-            }
-            let first = number - weeks.count + 1
+            let numbers = program.weeks(ofBlock: index)
             return Self(
                 id: index,
                 name: block.name,
-                note: weeks.count == 1 ? "Week \(number)" : "Weeks \(first)–\(number)",
-                weeks: weeks
+                range: range(numbers),
+                weeks: zip(numbers, block.weeks).map { number, week in
+                    Week(
+                        number: number,
+                        title: "Week \(number)",
+                        note: week.isDeload ? "Deload · \(count)" : count,
+                        sessions: sessions
+                    )
+                }
             )
         }
+    }
+
+    /// "1–4", or "12" for one week.
+    static func range(_ weeks: ClosedRange<Int>) -> String {
+        weeks.count == 1 ? "\(weeks.lowerBound)" : "\(weeks.lowerBound)–\(weeks.upperBound)"
     }
 }

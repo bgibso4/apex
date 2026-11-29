@@ -37,11 +37,12 @@ struct ProgramPreviewModelTests {
         #expect(bars.map(\.isDeload) == [3, 7].reduce(into: Array(repeating: false, count: 12)) { $0[$1] = true })
     }
 
-    @Test func theTilesAreTheWeekMondayFirst() throws {
+    /// The week opens on the day the program says: Sunday for Summit, as for Ben's own.
+    @Test func theTilesAreTheWeekFromTheDayItOpensOn() throws {
         let model = try preview()
 
-        #expect(model.days.map(\.letter) == ["M", "T", "W", "T", "F", "S", "S"])
-        #expect(model.days.map(\.isTrainingDay) == [true, true, false, true, false, true, false])
+        #expect(model.days.map(\.letter) == ["S", "M", "T", "W", "T", "F", "S"])
+        #expect(model.days.map(\.isTrainingDay) == [false, true, true, false, true, false, true])
     }
 
     @Test func everyWeekIsListedUnderItsBlock() throws {
@@ -64,16 +65,57 @@ struct ProgramPreviewModelTests {
         #expect(week.sessions.map(\.name) == ["Lower · Squat", "Upper · Bench", "Lower · Deadlift", "Upper · Press"])
     }
 
-    /// The screen draws a week Monday to Sunday, as the tiles are. Ben's programs are written Sunday first.
-    @Test func aWeekIsListedMondayFirstHoweverTheProgramIsWritten() throws {
+    /// Ben's week opens on Sunday, and his programs say so: Sunday's session is listed first.
+    @Test func aWeekIsListedFromTheDayTheProgramOpensItOn() throws {
         let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
-        #expect(pillars.sessions.first?.weekday == .sunday)
+        #expect(pillars.weekStart == .sunday)
 
         let week = try #require(try preview(of: "pillars", catalog: Program.builtIn).blocks.first?.weeks.first)
 
-        #expect(week.sessions.map(\.day) == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sun"])
-        #expect(week.sessions.last?.name == "Athletic Power & Conditioning")
+        #expect(week.sessions.map(\.day) == ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"])
+        #expect(week.sessions.first?.name == "Athletic Power & Conditioning")
         #expect(week.note == "6 sessions")
+    }
+
+    /// The first day is the program's, never the screen's: the same sessions under a week that opens on Monday.
+    @Test func aProgramWhoseWeekOpensOnMondayIsListedAndTiledFromMonday() throws {
+        let program = Program(
+            id: "monday-first",
+            name: "Monday first",
+            goal: "Strength",
+            level: "Advanced",
+            line: "Opens on Monday.",
+            blocks: [Program.Block("Only", weeks: 1)],
+            weekStart: .monday,
+            sessions: [Program.Session("Long run", on: .sunday), Program.Session("Lift", on: .monday)]
+        )
+
+        let model = try preview(of: "monday-first", catalog: [program])
+
+        #expect(model.days.map(\.letter) == ["M", "T", "W", "T", "F", "S", "S"])
+        #expect(model.days.map(\.isTrainingDay) == [true, false, false, false, false, false, true])
+        #expect(model.blocks.first?.weeks.first?.sessions.map(\.day) == ["Mon", "Sun"])
+    }
+
+    /// Two sessions on one day keep the order the program writes them in.
+    @Test func twoSessionsOnOneDayKeepTheirOrder() throws {
+        let program = Program(
+            id: "two-a-day",
+            name: "Two a day",
+            goal: "Hybrid",
+            level: "Advanced",
+            line: "Lift, then run.",
+            blocks: [Program.Block("Only", weeks: 1)],
+            weekStart: .sunday,
+            sessions: [
+                Program.Session("Lift", on: .monday), Program.Session("Swim", on: .sunday),
+                Program.Session("Run", on: .monday),
+            ]
+        )
+
+        let week = try #require(try preview(of: "two-a-day", catalog: [program]).blocks.first?.weeks.first)
+
+        #expect(week.sessions.map(\.name) == ["Swim", "Lift", "Run"])
     }
 
     @Test func aWeekOfOneSessionSaysSession() throws {
@@ -84,6 +126,7 @@ struct ProgramPreviewModelTests {
             level: "Beginner",
             line: "One day a week.",
             blocks: [Program.Block("Only", weeks: 1)],
+            weekStart: .sunday,
             sessions: [Program.Session("Full Body", on: .wednesday)]
         )
 

@@ -11,11 +11,19 @@ public struct Program: Identifiable, Equatable, Sendable {
     public struct Block: Equatable, Sendable {
         public let name: String
         public let weeks: [Week]
+        /// The hardest an accessory may feel in this block and still step up. Nil when the block states none.
+        public let rpeCap: Int?
+        /// The block's accessory work in the program's own words ("3×10–12"). Nil when the block has none.
+        public let accessories: String?
 
         /// A block of `weeks` weeks. With `deloadLast`, its last week is a deload.
-        public init(_ name: String, weeks: Int, deloadLast: Bool = false) {
+        public init(
+            _ name: String, weeks: Int, deloadLast: Bool = false, rpeCap: Int? = nil, accessories: String? = nil
+        ) {
             self.name = name
             self.weeks = (1...weeks).map { Week(isDeload: deloadLast && $0 == weeks) }
+            self.rpeCap = rpeCap
+            self.accessories = accessories
         }
     }
 
@@ -40,16 +48,39 @@ public struct Program: Identifiable, Equatable, Sendable {
     /// The one-line description.
     public let line: String
     public let blocks: [Block]
+    /// The day the program's week opens on: every view of a week of it starts there (Ben, 2026-11-29: his
+    /// programs' weeks open on Sunday).
+    public let weekStart: Weekday
     /// The week's sessions, in the order the program is written in.
     public let sessions: [Session]
+    /// The lifts whose progression the program writes out, in the order it trains them. Each has work for every
+    /// week of the program.
+    public let mainLifts: [MainLift]
+    /// How many accessories the program trains.
+    public let accessoryCount: Int
 
     public var weekCount: Int { blocks.reduce(0) { $0 + $1.weeks.count } }
+
+    /// The weeks of the program that the block at `index` holds, numbered from 1 through the whole program.
+    public func weeks(ofBlock index: Int) -> ClosedRange<Int> {
+        let before = blocks[..<index].reduce(0) { $0 + $1.weeks.count }
+        return (before + 1)...(before + blocks[index].weeks.count)
+    }
     public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
     /// Two sessions on one day are one training day.
     public var daysAWeek: Int { trainingDays.count }
 
     public init(
-        id: String, name: String, goal: String, level: String, line: String, blocks: [Block], sessions: [Session]
+        id: String,
+        name: String,
+        goal: String,
+        level: String,
+        line: String,
+        blocks: [Block],
+        weekStart: Weekday,
+        sessions: [Session],
+        mainLifts: [MainLift] = [],
+        accessoryCount: Int = 0
     ) {
         self.id = id
         self.name = name
@@ -57,6 +88,9 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.level = level
         self.line = line
         self.blocks = blocks
+        self.weekStart = weekStart
         self.sessions = sessions
+        self.mainLifts = mainLifts
+        self.accessoryCount = accessoryCount
     }
 }

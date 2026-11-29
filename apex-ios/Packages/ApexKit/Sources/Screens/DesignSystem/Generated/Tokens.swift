@@ -42,6 +42,8 @@ enum Tokens {
             .sRGB, red: 0x7C / 255, green: 0x7E / 255, blue: 0x86 / 255, opacity: 1)
         static let textSecondary = SwiftUI.Color(
             .sRGB, red: 0x8F / 255, green: 0x90 / 255, blue: 0x98 / 255, opacity: 1)
+        static let tileLit = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1A / 255)
         static let tonalFill = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x0F / 255)
     }
@@ -60,6 +62,7 @@ enum Tokens {
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5
+        static let lead = Font.system(size: 15, weight: .semibold).monospacedDigit()
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()

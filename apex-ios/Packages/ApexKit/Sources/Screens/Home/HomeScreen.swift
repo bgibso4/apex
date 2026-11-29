@@ -22,9 +22,8 @@ struct HomeScreen: View {
             .onAppear { model.refresh() }
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
-                case .programs: ProgramsScreen(model: model.programs)
-                // Not built yet: the bare field under the program's name.
-                case .preview(let preview): ScreenField().navigationTitle(preview.title)
+                case .programs: ProgramsScreen(model: model.programs, open: model.openPreview(of:))
+                case .preview(let preview): ProgramPreviewScreen(model: preview)
                 }
             }
             .toolbar {

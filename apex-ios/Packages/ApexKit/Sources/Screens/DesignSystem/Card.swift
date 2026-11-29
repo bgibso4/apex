@@ -3,6 +3,13 @@ import SwiftUI
 /// A content card: painted light, never glass.
 /// Design: APEX README, Color ("cards use the vertical gradient + lighter top edge") and Shape and spacing.
 struct Card<Content: View>: View {
+    /// What a card holds: content inside the card's own padding, or rows that run from its top edge to its foot
+    /// ("Lists group into cards") and bring their own height.
+    enum Form {
+        case padded, rows
+    }
+
+    var form = Form.padded
     @ViewBuilder let content: Content
 
     /// An instance constant: a generic type cannot hold a static one.
@@ -11,7 +18,7 @@ struct Card<Content: View>: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Tokens.Radius.card)
         content
-            .padding(.vertical, Tokens.Spacing.cardPaddingVertical)
+            .padding(.vertical, form == .rows ? 0 : Tokens.Spacing.cardPaddingVertical)
             .padding(.horizontal, Tokens.Spacing.cardPaddingHorizontal)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(

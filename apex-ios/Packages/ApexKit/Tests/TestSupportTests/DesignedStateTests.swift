@@ -55,6 +55,23 @@ struct DesignedStateTests {
         #expect(model.home.program == .loaded(.active(try #require(sections.first?.cards.first))))
     }
 
+    @Test func previewWeeksIsTheMocksSummit() {
+        let model = DesignedState.previewWeeks.appModel()
+
+        #expect(DesignedState.previewWeeks.screen == "preview")
+        #expect(model.selectedTab == .home)
+        #expect(model.home.path.first == .programs)
+        guard model.home.path.count == 2, case .preview(let preview) = model.home.path.last else {
+            Issue.record("Summit's preview is not on top of Programs: \(model.home.path)")
+            return
+        }
+        #expect(preview.title == "Summit")
+        #expect(preview.openWeeks == [1])
+        #expect(preview.blocks.flatMap(\.weeks).count == 12)
+        // The demo shows the preview with no program active.
+        #expect(model.home.program == .loaded(.none(eyebrow: nil)))
+    }
+
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {
         let message = DesignedState.unknownMessage(for: "home.nope")
 

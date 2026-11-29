@@ -8,6 +8,7 @@ import Training
 public enum DesignedState: String, CaseIterable, Sendable {
     case homeNoProgram = "home.noProgram"
     case programsActive = "programs.active"
+    case previewWeeks = "preview.weeks"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -21,10 +22,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeNoProgram:
-            AppModel(home: HomeModel(programs: .samples(today: .mockToday), lastEnded: .pillars, calendar: .gmt))
+            return AppModel(home: HomeModel(programs: .samples(today: .mockToday), lastEnded: .pillars, calendar: .gmt))
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
-            AppModel(
+            return AppModel(
                 home: HomeModel(
                     programs: .samples(
                         run: ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03")), today: .mockToday),
@@ -33,6 +34,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     path: [.programs]
                 )
             )
+        case .previewWeeks:
+            // The preview demo: Summit, opened from Programs with no program active.
+            let home = HomeModel(
+                programs: .samples(today: .mockToday), lastEnded: nil, calendar: .gmt, path: [.programs])
+            home.openPreview(of: "summit")
+            return AppModel(home: home)
         }
     }
 }

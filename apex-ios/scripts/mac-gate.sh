@@ -7,7 +7,8 @@
 # person's token.
 #
 # It takes no arguments and no verdict: it runs the tests itself, through a make of its own that is handed nothing
-# from the command line of the make that called it (`make gate XCB_FLAGS=-skip-testing:…` skips nothing). It posts
+# from the command line of the make that called it (`make gate XCB_FLAGS=-skip-testing:…` skips nothing) and no
+# other simulator than the pinned one. It posts
 # success when the run was green, and a failure when it was not, with the report's counts and test time as the
 # description. It posts nothing, and says why in its last line, when the result would not be about the commit
 # GitHub has:
@@ -33,8 +34,11 @@ tree_changes() { git status --porcelain --untracked-files=normal; }
 sha="$(git rev-parse HEAD)" || exit
 changes="$(tree_changes)" || exit
 mkdir -p .build
-# MAKEFLAGS is how a make hands its command line (variables, -e) to the makes under it.
-env -u MAKEFLAGS -u MFLAGS -u MAKEOVERRIDES make --no-print-directory gate-tests 2>&1 | tee "$log"
+# MAKEFLAGS is how a make hands its command line (variables, -e) to the makes under it; MAKEFILES names makefiles
+# to read first. SIM_DEVICE and SIM_OS are the two the Makefile takes from the environment: the gate runs on the
+# pinned simulator.
+env -u MAKEFLAGS -u MFLAGS -u MAKEOVERRIDES -u GNUMAKEFLAGS -u MAKEFILES -u SIM_DEVICE -u SIM_OS \
+	make --no-print-directory gate-tests 2>&1 | tee "$log"
 status="${PIPESTATUS[0]}"
 changes+="$(tree_changes)" || changes="git could not read the tree"
 

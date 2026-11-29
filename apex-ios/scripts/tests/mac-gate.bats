@@ -29,7 +29,7 @@ eval "${STUB_DURING:-}"
 exit "${STUB_STATUS:-0}"
 STUB
   chmod +x scripts/sim-tests.sh
-  printf 'XCB_FLAGS := pinned\ngate:\n\t@scripts/mac-gate.sh\ngate-tests:\n\t@FLAGS="$(XCB_FLAGS)" scripts/sim-tests.sh gate\n' >Makefile
+  printf 'XCB_FLAGS := pinned\nSIM_OS ?= 27.0\ngate:\n\t@scripts/mac-gate.sh\ngate-tests:\n\t@FLAGS="$(XCB_FLAGS) on $(SIM_OS)" scripts/sim-tests.sh gate\n' >Makefile
   printf '.build/\n' >.gitignore
   printf 'let a = 1\n' >A.swift
   git add -A
@@ -56,7 +56,7 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
 @test "a pass on a clean, pushed commit posts success on that commit" {
   gate
   [ "$status" -eq 0 ]
-  [[ "$output" == *"ran: gate with pinned"* ]] || false
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
   [ "$(wc -l <"$GH_CALLS" | tr -d ' ')" -eq 1 ]
   posted "api --silent -X POST repos/{owner}/{repo}/statuses/$SHA "
   posted "-f state=success"
@@ -101,10 +101,23 @@ last_line() { echo "${lines[${#lines[@]} - 1]}"; }
 @test "the run takes nothing from make's command line, nor from the environment through make -e" {
   run make gate XCB_FLAGS=-skip-testing:ApexUITests
   [ "$status" -eq 0 ]
-  [[ "$output" == *"ran: gate with pinned"* ]] || false
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
   XCB_FLAGS=-skip-testing:ApexUITests run make -e gate
-  [[ "$output" == *"ran: gate with pinned"* ]] || false
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
   [ "$(grep -c "state=success" "$GH_CALLS")" -eq 2 ]
+}
+
+@test "the run is on the pinned simulator, whatever simulator the caller names" {
+  run make gate SIM_OS=27.1
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
+  SIM_OS=27.1 gate
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
+}
+
+@test "a makefile named in the environment does not reach the run" {
+  printf 'override XCB_FLAGS := -skip-testing:ApexUITests\n' >"$BATS_TEST_TMPDIR/extra.mk"
+  MAKEFILES="$BATS_TEST_TMPDIR/extra.mk" gate
+  [[ "$output" == *"ran: gate with pinned on 27.0"* ]] || false
 }
 
 @test "a changed tracked file posts nothing" {

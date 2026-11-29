@@ -122,7 +122,7 @@ test-lint:
 # ~/Library/Caches for each project name and scheme, whatever the checkout: two checkouts on one Mac then share an
 # index, and each one's scan reports the other's files as unused (issue 104). It has no option for where that
 # folder goes. The build is the one Periphery makes (Sources/XcodeSupport/Xcodebuild.swift in its repository), less
-# its ENABLE_BITCODE=NO: Xcode has built no bitcode since 14.
+# its ENABLE_BITCODE=NO: nothing here asks for bitcode, and Xcode has built none by default since 14.
 # Not $(DERIVED): an index the other builds write to keeps what they recorded of a file that has changed since.
 # Periphery warns on every run that Xcode must not be running: Xcode never writes to this folder.
 UNUSED_DERIVED := $(CURDIR)/.build/unused/DerivedData

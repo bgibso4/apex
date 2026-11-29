@@ -19,6 +19,12 @@ extension XCUIElement {
 
 /// How long a wait rests between two checks. Filing-cabinet measured this: at 0.1 s a wait returned in the middle
 /// of a transition and the next step ran into it.
+///
+/// Measured here on 2026-11-29 (issue 104, pull request 105): the rest is never reached. Each of the journey's nine
+/// waits held on its first check in all 36 runs logged in CI, 18 at 1 s and 18 at 0.1 s, so the two give the same
+/// times: 16 to 22 s against 15 to 24 s in CI's gate, and a median of 7.1 s for both over 20 runs on Ben's Mac. CI's
+/// spread is the app's launch, 8 to 36 s. With no wait that rests, no shorter value has been shown to be steady or
+/// to save anything, so this stays at 1 s. Measure again when a journey has a wait that misses its first check.
 private let checkPause: TimeInterval = 1
 
 /// True once `predicate` holds for `object`, in a check that started within `timeout` seconds of the call.

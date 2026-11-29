@@ -1,4 +1,7 @@
-/// A training program as it is defined: what the Library shows of it. A program is built into the app.
+import Core
+
+/// A training program as it is defined: its blocks of weeks, and the sessions of its week. A program is built into
+/// the app.
 public struct Program: Identifiable, Equatable, Sendable {
     public struct Week: Equatable, Sendable {
         /// A deload is a week inside a block, never a block of its own.
@@ -16,6 +19,18 @@ public struct Program: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// One training session of the program's week, on its weekday. Every week of a program has the same sessions:
+    /// the training days belong to the program (overview-decisions, turn 21).
+    public struct Session: Equatable, Sendable {
+        public let name: String
+        public let weekday: Weekday
+
+        public init(_ name: String, on weekday: Weekday) {
+            self.name = name
+            self.weekday = weekday
+        }
+    }
+
     /// Kept in the database with every run of the program: it never changes once a build has shipped it.
     public let id: String
     public let name: String
@@ -25,12 +40,16 @@ public struct Program: Identifiable, Equatable, Sendable {
     /// The one-line description.
     public let line: String
     public let blocks: [Block]
-    public let daysAWeek: Int
+    /// The week's sessions, in the order the program is written in.
+    public let sessions: [Session]
 
     public var weekCount: Int { blocks.reduce(0) { $0 + $1.weeks.count } }
+    public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
+    /// Two sessions on one day are one training day.
+    public var daysAWeek: Int { trainingDays.count }
 
     public init(
-        id: String, name: String, goal: String, level: String, line: String, blocks: [Block], daysAWeek: Int
+        id: String, name: String, goal: String, level: String, line: String, blocks: [Block], sessions: [Session]
     ) {
         self.id = id
         self.name = name
@@ -38,6 +57,6 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.level = level
         self.line = line
         self.blocks = blocks
-        self.daysAWeek = daysAWeek
+        self.sessions = sessions
     }
 }

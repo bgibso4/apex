@@ -6,6 +6,8 @@ import TestSupport
 /// Design: APEX README, "Lists, search, filters" › Programs; overview-decisions, Library turns 1 to 4.
 struct ProgramsScreen: View {
     let model: ProgramsModel
+    /// A card that is not the active program's opens that program's preview.
+    let open: (ProgramCard.ID) -> Void
 
     /// A label sits this far in from its cards' edge (design/export/app/library.dc.html).
     private static let labelInset: CGFloat = 2
@@ -34,7 +36,18 @@ struct ProgramsScreen: View {
                         }
                         VStack(spacing: Tokens.Spacing.cardGap) {
                             ForEach(section.cards) { card in
-                                ProgramCardView(card: card)
+                                if card.isActive {
+                                    // Opens the program's overview, which is not built yet.
+                                    ProgramCardView(card: card)
+                                } else {
+                                    Button {
+                                        open(card.id)
+                                    } label: {
+                                        ProgramCardView(card: card)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("program.\(card.id)")
+                                }
                             }
                         }
                     }

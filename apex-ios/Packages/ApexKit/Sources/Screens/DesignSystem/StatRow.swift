@@ -9,14 +9,13 @@ struct StatRow: View {
     let stats: [Stat]
 
     private enum Metric {
-        static let hairline: CGFloat = 1
         static let hairlineToStats: CGFloat = 12
         static let valueToLabel: CGFloat = 2
     }
 
     var body: some View {
         VStack(spacing: Metric.hairlineToStats) {
-            Tokens.Color.border.frame(height: Metric.hairline)
+            Hairline()
             HStack(spacing: 0) {
                 ForEach(stats, id: \.label) { stat in
                     VStack(spacing: Metric.valueToLabel) {
@@ -30,7 +29,7 @@ struct StatRow: View {
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .leading) {
                         if stat != stats.first {
-                            Tokens.Color.border.frame(width: Metric.hairline)
+                            Hairline(.vertical)
                         }
                     }
                 }

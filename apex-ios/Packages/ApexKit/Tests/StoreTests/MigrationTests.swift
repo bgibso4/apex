@@ -15,15 +15,21 @@ struct MigrationTests {
         var startedOn = "2026-08-03"
         var createdAt = "2026-08-20T14:03:27.123Z"
         var updatedAt = "2026-08-20T14:03:27.123Z"
+        /// Nil for a run that has not ended. The column is then left out, so the row also goes into `v1`'s table.
+        var endedOn: String?
 
         func insert(into queue: DatabaseQueue) throws {
+            var columns = ["id", "program_id", "started_on", "created_at", "updated_at"]
+            var values: [String] = [id, programID, startedOn, createdAt, updatedAt]
+            if let endedOn {
+                columns.append("ended_on")
+                values.append(endedOn)
+            }
+            let marks = values.map { _ in "?" }.joined(separator: ", ")
             try queue.write { database in
                 try database.execute(
-                    sql: """
-                        INSERT INTO program_run (id, program_id, started_on, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?)
-                        """,
-                    arguments: [id, programID, startedOn, createdAt, updatedAt]
+                    sql: "INSERT INTO program_run (\(columns.joined(separator: ", "))) VALUES (\(marks))",
+                    arguments: StatementArguments(values)
                 )
             }
         }
@@ -74,7 +80,10 @@ struct MigrationTests {
         let queue = try migrated()
         try Run().insert(into: queue)
 
-        #expect(throws: DatabaseError.self) { try Run(startedOn: "2026-09-07").insert(into: queue) }
+        // Ended, so the id is all the two rows cannot share.
+        #expect(throws: DatabaseError.self) {
+            try Run(startedOn: "2026-09-07", endedOn: "2026-09-30").insert(into: queue)
+        }
     }
 
     @Test func theTableRefusesAnEmptyProgram() throws {
@@ -112,6 +121,60 @@ struct MigrationTests {
         }
     }
 
+    @Test(arguments: ["", "Aug 3", "2026-8-3", "2026-08-03 ", "2026-08-03T00:00:00.000Z"])
+    func theTableRefusesABadDayOfEnding(text: String) throws {
+        let queue = try migrated()
+
+        #expect(throws: DatabaseError.self) { try Run(endedOn: text).insert(into: queue) }
+    }
+
+    /// The run the app is on is the one that has not ended, so the table holds one such row at most.
+    @Test func twoRunsCannotBothBeCurrent() throws {
+        let queue = try migrated()
+        try Run().insert(into: queue)
+
+        #expect(throws: DatabaseError.self) { try Run(id: Self.id(2)).insert(into: queue) }
+        try Run(id: Self.id(3), endedOn: "2026-08-20").insert(into: queue)
+        try Run(id: Self.id(4), endedOn: "2026-08-20").insert(into: queue)
+    }
+
+    /// `v1` called the run made last the current one, and no run could end. `v2` ends every other run on the day
+    /// the run made after it began. The third and fourth are made in the same millisecond, where `v1` took the
+    /// greater id; the rows go in out of order, so the order they went in is never the answer.
+    @Test func v2EndsEveryRunButTheOneV1CalledCurrent() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v1")
+        let made = [
+            (1, "2026-08-03", "2026-08-03T09:00:00.000Z"), (2, "2026-09-07", "2026-08-03T10:00:00.000Z"),
+            (3, "2026-10-05", "2026-08-03T11:00:00.000Z"), (4, "2026-10-12", "2026-08-03T11:00:00.000Z"),
+        ]
+        for index in [3, 1, 0, 2] {
+            let (number, startedOn, instant) = made[index]
+            try Run(id: Self.id(number), startedOn: startedOn, createdAt: instant, updatedAt: instant)
+                .insert(into: queue)
+        }
+
+        try Migrations.migrator.migrate(queue, upTo: "v2")
+
+        let rows = try queue.read { database in
+            try Row.fetchAll(database, sql: "SELECT ended_on, created_at, updated_at FROM program_run ORDER BY id")
+        }
+        #expect(rows.map { $0["ended_on"] as String? } == ["2026-09-07", "2026-10-05", "2026-10-12", nil])
+        // A migration is not a change Ben made: no row says it changed.
+        #expect(rows.allSatisfy { ($0["updated_at"] as String) == ($0["created_at"] as String) })
+    }
+
+    @Test func v2LeavesASingleRunCurrent() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v1")
+        try Run().insert(into: queue)
+
+        try Migrations.migrator.migrate(queue, upTo: "v2")
+
+        let ended = try queue.read { try String?.fetchAll($0, sql: "SELECT ended_on FROM program_run") }
+        #expect(ended == [nil])
+    }
+
     @Test func aDatabaseFromANewerBuildIsRefusedAndLeftAlone() throws {
         let folder = TemporaryFolder()
         defer { folder.remove() }
@@ -127,7 +190,12 @@ struct MigrationTests {
         let applied = try DatabaseQueue(path: folder.database.path).read { database in
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations ORDER BY identifier")
         }
-        #expect(applied == ["v1", "v999"])
+        #expect(applied == ["v1", "v2", "v999"])
+    }
+
+    /// A well-formed id that ends in `number`.
+    private static func id(_ number: Int) -> String {
+        "00000000-0000-4000-8000-00000000000\(number)"
     }
 
     private func migrated() throws -> DatabaseQueue {

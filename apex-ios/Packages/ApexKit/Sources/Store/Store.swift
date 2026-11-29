@@ -30,4 +30,15 @@ public struct Store: Sendable {
         guard try !queue.read(Migrations.migrator.hasBeenSuperseded) else { throw StoreError.newerSchema }
         try Migrations.migrator.migrate(queue)
     }
+
+    /// Removes the database at `url`, with the files SQLite keeps beside one while it works: left behind, they
+    /// could give a new database its old rows back. Nothing there to remove is not an error. For a UI test's
+    /// database only: the app never removes the real one.
+    public static func remove(at url: URL) throws {
+        for suffix in ["", "-journal", "-wal", "-shm"] {
+            let file = URL(filePath: url.path + suffix)
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            try FileManager.default.removeItem(at: file)
+        }
+    }
 }

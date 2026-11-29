@@ -1,7 +1,8 @@
 import XCTest
 
-/// The wiring from the app's entry point to its tabs, to Programs and to the device lab: the real app on its real
-/// database file, with no designed state.
+/// The wiring from the app's entry point to its tabs, to Programs and to the device lab: the real app on a real
+/// database file, with no designed state. The file is the UI tests' own, emptied at launch: the simulator keeps it
+/// from run to run, another journey starts a program in it, and this one expects none.
 @MainActor
 final class AppJourneyTests: XCTestCase {
     override func setUp() {
@@ -9,7 +10,7 @@ final class AppJourneyTests: XCTestCase {
     }
 
     func testTheAppLaunchesToHomeTheTabsSwitchAndTheLabOpens() {
-        let app = launchApp()
+        let app = launchApp(["-FreshData"])
         let homeCard = app.staticTexts["No Active Program"]
         // What the app shows in the place of data it could not read, at launch or on a screen. Seeing it fails the
         // journey: a store that does not work must never pass for an empty one.

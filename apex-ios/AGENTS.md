@@ -176,7 +176,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 - A run is never green when no test ran, a test did not pass or was skipped, or one test took over 60 s.
 - Over 80% in CI: say so in the hand-off, with the five slowest tests, and what the next screen will add.
 - Over the ceiling: speed a test up, move the behaviour to a Mac test, or remove the test. Raising the ceiling needs Ben.
-- The journey's time in CI is mostly its launch: 8 to 36 s over 36 runs on 2026-11-29, against 3.8 s on Ben's Mac. Its waits are not it: each held on its first check in every one of those runs, so the rest between two checks (`UITests/Support/Wait.swift`) was never reached (issue 104).
+- The journey's time in CI is mostly its launch: 8 to 36 s over 36 runs on 2026-11-29, against 3.8 s on Ben's Mac. Its waits are not it (`UITests/Support/Wait.swift` has the measurement).
 - Keep the simulator booted: a test run boots it after its build and leaves it running, because a run that finds it shut down takes longer (about 10 s on Ben's Mac).
 - The build comes before the boot on purpose. On CI's runner everything is slow for minutes after a simulator's first boot: a build that started after it took 8 min where it takes about one. What is left is a wait of about 3 min before the first test, inside `xcodebuild`, which no test time counts.
 

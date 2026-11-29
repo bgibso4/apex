@@ -18,7 +18,7 @@ permissions:
 
 env:
   CODE_SIGNING_ALLOWED: "NO"
-  # The image's own simulator; the tests run on it and Periphery builds for it. Locally the Makefile names one per
+  # The image's own simulator; the tests run on it and the dead-code scan builds for it. Locally the Makefile names one per
   # checkout.
   SIM_DEVICE: iPhone 17
 

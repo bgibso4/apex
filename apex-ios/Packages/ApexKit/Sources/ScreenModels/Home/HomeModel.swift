@@ -1,28 +1,46 @@
 import Foundation
 import Observation
 
-/// Home's model.
+/// Home's model, and the owner of the screens pushed over Home.
 @Observable public final class HomeModel {
     /// The screens pushed over Home, the last one on top.
     public var path: [HomeDestination]
+    /// Programs, pushed from Home. It makes the one read of the run the app is on, and Home shows its program from
+    /// that read: the two screens can never disagree.
+    public let programs: ProgramsModel
 
     private let lastEnded: EndedProgram?
     private let calendar: Calendar
 
-    public init(lastEnded: EndedProgram?, calendar: Calendar, path: [HomeDestination] = []) {
+    public init(
+        programs: ProgramsModel, lastEnded: EndedProgram?, calendar: Calendar, path: [HomeDestination] = []
+    ) {
+        self.programs = programs
         self.lastEnded = lastEnded
         self.calendar = calendar
         self.path = path
     }
 
-    /// "Choose a program": opens Programs.
-    public func chooseProgram() {
+    /// The program the app is on, or that none is active, or the failure of the read that would say which. Never
+    /// "no program" without a read that found none.
+    public var program: Loaded<HomeProgram> {
+        programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
+    }
+
+    /// Reads again. The screen calls it each time it appears, and the app when it comes back from the background:
+    /// the day changes under an app left open.
+    public func refresh() {
+        programs.refresh()
+    }
+
+    /// "Choose a program", and the active program's card: both open Programs.
+    public func openPrograms() {
         path = [.programs]
     }
 
     /// The line above the "No Active Program" card: the program that last ended and its day, in the calendar's time
     /// zone. Nil when no program has ever ended.
-    public var noProgramEyebrow: String? {
+    private var noProgramEyebrow: String? {
         guard let lastEnded else { return nil }
         let day = Date.FormatStyle(locale: Locale(identifier: "en_US"), calendar: calendar, timeZone: calendar.timeZone)
             .month(.abbreviated).day()

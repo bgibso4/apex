@@ -76,13 +76,11 @@ struct ApexApp: App {
     /// Throws when the database cannot be opened: it is the source of truth, and there is nothing to run on.
     private static func realApp() throws -> AppModel {
         let store = try Store(.file(URL.applicationSupportDirectory.appending(path: "apex.sqlite")))
-        return AppModel(
-            home: HomeModel(lastEnded: nil, calendar: .current),
-            programs: ProgramsModel(programs: Program.builtIn, storage: store) {
-                // Autoupdating: the day follows the phone into another time zone while the app is open.
-                Day(.now, in: .autoupdatingCurrent)
-            }
-        )
+        let programs = ProgramsModel(programs: Program.builtIn, storage: store) {
+            // Autoupdating: the day follows the phone into another time zone while the app is open.
+            Day(.now, in: .autoupdatingCurrent)
+        }
+        return AppModel(home: HomeModel(programs: programs, lastEnded: nil, calendar: .current))
     }
 
     private static func stop(_ message: String) -> Never {

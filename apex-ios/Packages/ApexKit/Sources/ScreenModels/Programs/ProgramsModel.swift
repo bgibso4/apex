@@ -9,6 +9,11 @@ import Training
     /// The cards in their sections, or the failure of the read they come from.
     public private(set) var content: Loaded<[ProgramsSection]> = .failed(StorageFailure(reason: "Not read yet"))
 
+    /// The card of the program the app is on, from the same read: nil when none is active. Home shows it.
+    public var activeCard: Loaded<ProgramCard?> {
+        content.map { sections in sections.flatMap(\.cards).first(where: \.isActive) }
+    }
+
     private let programs: [Program]
     private let storage: any ProgramsStorage
     private let today: () -> Day

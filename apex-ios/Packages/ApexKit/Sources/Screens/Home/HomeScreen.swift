@@ -5,7 +5,6 @@ import TestSupport
 /// The Home tab. Design: home-decisions (the Locked table; turn 37c for the header).
 struct HomeScreen: View {
     @Bindable var model: HomeModel
-    let programs: ProgramsModel
 
     var body: some View {
         NavigationStack(path: $model.path) {
@@ -15,14 +14,15 @@ struct HomeScreen: View {
                         #if DEBUG
                             .opensLab()
                         #endif
-                    NoProgramCard(eyebrow: model.noProgramEyebrow, chooseProgram: model.chooseProgram)
+                    program
                 }
                 .padding(.horizontal, Tokens.Spacing.screenPadding)
             }
             .background { ScreenField() }
+            .onAppear { model.refresh() }
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
-                case .programs: ProgramsScreen(model: programs)
+                case .programs: ProgramsScreen(model: model.programs)
                 }
             }
             .toolbar {
@@ -33,6 +33,25 @@ struct HomeScreen: View {
                     .tint(Tokens.Color.text)
                 }
             }
+        }
+    }
+}
+
+extension HomeScreen {
+    /// The program the app is on, in the place Home's own program cards will take. Until they exist it is the
+    /// program's Programs card, and it opens Programs: the overview, where it will lead, is not built.
+    @ViewBuilder private var program: some View {
+        switch model.program {
+        case .loaded(.none(let eyebrow)):
+            NoProgramCard(eyebrow: eyebrow, chooseProgram: model.openPrograms)
+        case .loaded(.active(let card)):
+            Button(action: model.openPrograms) {
+                ProgramCardView(card: card)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.program")
+        case .failed(let failure):
+            StorageFailedView(failure: failure)
         }
     }
 }

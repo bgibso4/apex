@@ -4,6 +4,7 @@ import SwiftUI
 /// The app's root: the system tab bar over one screen per tab.
 public struct RootScreen: View {
     @Bindable private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(model: AppModel) {
         self.model = model
@@ -18,6 +19,10 @@ public struct RootScreen: View {
             }
         }
         .tint(Tokens.Color.accent)
+        // An app left open shows what it read before: the week it is in may have changed overnight.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { model.refresh() }
+        }
         #if DEBUG
             .labSheet(model.lab)
         #endif
@@ -25,7 +30,7 @@ public struct RootScreen: View {
 
     @ViewBuilder private func screen(for tab: AppTab) -> some View {
         switch tab {
-        case .home: HomeScreen(model: model.home, programs: model.programs)
+        case .home: HomeScreen(model: model.home)
         // Not built yet: the bare field.
         case .workout, .progress, .run: ScreenField()
         }

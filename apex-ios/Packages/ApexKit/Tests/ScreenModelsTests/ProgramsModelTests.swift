@@ -43,6 +43,32 @@ struct ProgramsModelTests {
             ])
     }
 
+    @Test func theActiveCardIsTheOneUnderActive() throws {
+        try store.startRun(of: pillars.id, on: try day("2026-08-03"))
+
+        let model = try model(today: "2026-08-20")
+
+        guard case .loaded(let active?) = model.activeCard else {
+            Issue.record("No active card: \(model.activeCard)")
+            return
+        }
+        #expect(active.name == "Pillars")
+        #expect(active.isActive)
+        let activeCount = try sections(of: model).flatMap(\.cards).filter(\.isActive).count
+        #expect(activeCount == 1)
+    }
+
+    @Test func withNoRunNoCardIsActive() throws {
+        #expect(try model(today: "2026-08-20").activeCard == .loaded(nil))
+    }
+
+    @Test func aReadThatFailsHasNoActiveCardToGive() throws {
+        let today = try day("2026-08-20")
+        let model = ProgramsModel(programs: Program.samples, storage: FailingStorage(store, failsReads: true)) { today }
+
+        #expect(model.activeCard == .failed(StorageFailure(reason: "Failed()")))
+    }
+
     @Test func theActiveCardShowsItsWeek() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
 

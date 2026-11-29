@@ -6,4 +6,14 @@ public nonisolated enum Loaded<Value> {
     case failed(StorageFailure)
 }
 
+extension Loaded {
+    /// What was read, seen as something else. A failure stays the failure it is.
+    public func map<New>(_ transform: (Value) -> New) -> Loaded<New> {
+        switch self {
+        case .loaded(let value): .loaded(transform(value))
+        case .failed(let failure): .failed(failure)
+        }
+    }
+}
+
 extension Loaded: Equatable where Value: Equatable {}

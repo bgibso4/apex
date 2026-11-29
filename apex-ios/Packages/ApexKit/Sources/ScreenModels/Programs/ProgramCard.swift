@@ -13,6 +13,8 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     public let eyebrow: String
     public let name: String
     public let line: String
+    /// True for the program the app is on.
+    public let isActive: Bool
     /// "Week 3 of 11", on the active program while one of its weeks is running.
     public let tag: String?
     public let blocks: [Block]
@@ -22,6 +24,7 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     init(_ program: Program, run: ProgramRun? = nil, today: Day) {
         let week = run?.week(on: today, of: program)
         id = program.id
+        isActive = run != nil
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line

@@ -34,16 +34,16 @@ struct DesignedStateTests {
         let model = DesignedState.homeNoProgram.appModel()
 
         #expect(model.selectedTab == .home)
-        #expect(model.home.noProgramEyebrow == "Pillars ended Aug 20")
+        #expect(model.home.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
     }
 
-    @Test func programsActiveIsTheMocksLibrary() {
+    @Test func programsActiveIsTheMocksLibrary() throws {
         let model = DesignedState.programsActive.appModel()
 
         #expect(DesignedState.programsActive.screen == "programs")
         #expect(model.selectedTab == .home)
         #expect(model.home.path == [.programs])
-        guard case .loaded(let sections) = model.programs.content else {
+        guard case .loaded(let sections) = model.home.programs.content else {
             Issue.record("The state's own store could not be read")
             return
         }
@@ -51,6 +51,8 @@ struct DesignedStateTests {
         #expect(sections.first?.cards.map(\.name) == ["Pillars"])
         #expect(sections.first?.cards.first?.tag == "Week 3 of 11")
         #expect(sections.last?.cards.count == 5)
+        // Home, under the pushed screen, shows the same program: both read it once, through Programs.
+        #expect(model.home.program == .loaded(.active(try #require(sections.first?.cards.first))))
     }
 
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {

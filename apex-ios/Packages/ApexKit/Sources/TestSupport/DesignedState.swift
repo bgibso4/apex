@@ -21,16 +21,17 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeNoProgram:
-            AppModel(
-                home: HomeModel(lastEnded: .pillars, calendar: .gmt),
-                programs: .samples(today: .mockToday)
-            )
+            AppModel(home: HomeModel(programs: .samples(today: .mockToday), lastEnded: .pillars, calendar: .gmt))
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             AppModel(
-                home: HomeModel(lastEnded: nil, calendar: .gmt, path: [.programs]),
-                programs: .samples(
-                    run: ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03")), today: .mockToday)
+                home: HomeModel(
+                    programs: .samples(
+                        run: ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03")), today: .mockToday),
+                    lastEnded: nil,
+                    calendar: .gmt,
+                    path: [.programs]
+                )
             )
         }
     }

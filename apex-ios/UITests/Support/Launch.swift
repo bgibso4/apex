@@ -6,7 +6,9 @@ extension XCTestCase {
     func launchApp(_ flags: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-UITest"] + flags
+        measurementLog("launch starts")
         app.launch()
+        measurementLog("launch returned")
         return app
     }
 }

@@ -11,7 +11,7 @@ struct ProgramRunTests {
         level: "Intermediate",
         line: "Eleven weeks.",
         blocks: [.init("Only", weeks: 11)],
-        daysAWeek: 5
+        sessions: []
     )
 
     @Test(arguments: [

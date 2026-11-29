@@ -36,14 +36,21 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
 
         // Outside the run's weeks nothing is current: before its first day no week is done, after its last all are.
         let weeksDone = run.map { run in week.map { $0 - 1 } ?? (today < run.startedOn ? 0 : program.weekCount) }
+        blocks = Block.all(of: program, done: weeksDone, current: week)
+    }
+}
+
+nonisolated extension ProgramCard.Block {
+    /// A bar per week of `program`, in its blocks. `done` is how many weeks of a run are behind it and `current`
+    /// the week it is in; with no run, `done` is nil and every bar is plain.
+    static func all(of program: Program, done: Int?, current: Int?) -> [Self] {
         var number = 0
-        blocks = program.blocks.map { block in
-            Block(
+        return program.blocks.map { block in
+            Self(
                 name: block.name,
-                bars: block.weeks.map { blockWeek in
+                bars: block.weeks.map { week in
                     number += 1
-                    return WeekBar(
-                        isDeload: blockWeek.isDeload, fill: Self.fill(ofWeek: number, done: weeksDone, current: week))
+                    return WeekBar(isDeload: week.isDeload, fill: fill(ofWeek: number, done: done, current: current))
                 }
             )
         }

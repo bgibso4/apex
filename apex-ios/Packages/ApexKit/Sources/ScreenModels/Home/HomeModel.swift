@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import Training
 
 /// Home's model, and the owner of the screens pushed over Home.
 @Observable public final class HomeModel {
@@ -36,6 +37,19 @@ import Observation
     /// "Choose a program", and the active program's card: both open Programs.
     public func openPrograms() {
         path = [.programs]
+    }
+
+    /// A program's card in Programs: opens its preview. The active program has none, so its card opens nothing.
+    public func openPreview(of id: Program.ID) {
+        let preview = programs.preview(of: id) { [weak self] in self?.programStarted() }
+        guard let preview else { return }
+        path.append(.preview(preview))
+    }
+
+    /// Start went through: back to Home, which now shows the program.
+    private func programStarted() {
+        path = []
+        refresh()
     }
 
     /// The line above the "No Active Program" card: the program that last ended and its day, in the calendar's time

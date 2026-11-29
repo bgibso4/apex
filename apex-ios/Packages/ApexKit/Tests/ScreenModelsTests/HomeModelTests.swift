@@ -106,6 +106,49 @@ struct HomeModelTests {
         #expect(model.path == [.programs])
     }
 
+    @Test func openingAProgramPushesItsPreview() throws {
+        let model = try home(today: "2026-08-20")
+        model.openPrograms()
+
+        model.openPreview(of: "summit")
+
+        #expect(model.path.count == 2)
+        #expect(model.path.first == .programs)
+        #expect(try preview(on: model).title == "Summit")
+    }
+
+    /// The active program opens its overview, which is not built yet: its card opens nothing.
+    @Test func openingTheActiveProgramPushesNothing() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openPrograms()
+
+        model.openPreview(of: "pillars")
+
+        #expect(model.path == [.programs])
+    }
+
+    @Test func startingFromThePreviewGoesHomeToTheProgram() throws {
+        let model = try home(today: "2026-08-20")
+        model.openPrograms()
+        model.openPreview(of: "summit")
+
+        try preview(on: model).start()
+
+        #expect(model.path.isEmpty)
+        #expect(try activeTag(of: model) == "Week 1 of 12")
+    }
+
+    /// The preview on top of Home's path.
+    private func preview(on model: HomeModel) throws -> ProgramPreviewModel {
+        guard case .preview(let preview) = model.path.last else {
+            throw NoPreview()
+        }
+        return preview
+    }
+
+    private struct NoPreview: Error {}
+
     private func home(today: String, lastEnded: EndedProgram? = nil, calendar: Calendar? = nil) throws -> HomeModel {
         let today = try day(today)
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }

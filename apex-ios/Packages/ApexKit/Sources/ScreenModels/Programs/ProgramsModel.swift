@@ -14,6 +14,15 @@ import Training
         content.map { sections in sections.flatMap(\.cards).first(where: \.isActive) }
     }
 
+    /// The preview of a program, for its card to open. Nil for the active program, which opens its overview (not
+    /// built yet), and for an id that is no program's. `started` is called once, when that program has been started.
+    public func preview(of id: Program.ID, started: @escaping () -> Void) -> ProgramPreviewModel? {
+        if case .loaded(let active?) = activeCard, active.id == id { return nil }
+        guard let program = programs.first(where: { $0.id == id }) else { return nil }
+        return ProgramPreviewModel(
+            program: program, catalog: programs, storage: storage, today: today, started: started)
+    }
+
     private let programs: [Program]
     private let storage: any ProgramsStorage
     private let today: () -> Day

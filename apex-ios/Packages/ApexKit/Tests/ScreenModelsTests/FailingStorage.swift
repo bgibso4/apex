@@ -9,6 +9,8 @@ final class FailingStorage: ProgramsStorage {
 
     var failsReads: Bool
     var failsWrites: Bool
+    /// How many runs it has started.
+    private(set) var starts = 0
     private let store: Store
 
     init(_ store: Store, failsReads: Bool = false, failsWrites: Bool = false) {
@@ -25,5 +27,6 @@ final class FailingStorage: ProgramsStorage {
     func startRun(of programID: Program.ID, on day: Day) throws {
         if failsWrites { throw Failed() }
         try store.startRun(of: programID, on: day)
+        starts += 1
     }
 }

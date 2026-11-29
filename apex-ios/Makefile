@@ -97,9 +97,11 @@ fast: check-fast-scheme
 
 SWIFT_DIRS := App Packages/ApexKit/Sources Packages/ApexKit/Tests SnapshotTests UITests
 
-# swift-format owns formatting; SwiftLint owns everything else. Both are strict.
+# swift-format owns formatting; SwiftLint owns everything else. Both are strict. check-gateways.sh holds each outside
+# dependency to the one place scripts/gateways.txt names for it.
 lint:
 	swiftlint lint --strict --quiet
+	scripts/check-gateways.sh
 	swift format lint --strict --recursive $(SWIFT_DIRS)
 
 format:

@@ -1,0 +1,18 @@
+# Outside dependencies and their gateways (read by scripts/check-gateways.sh, which `make lint` runs).
+# A third-party package, or a framework that reaches a system outside the app, is imported in one place only, behind
+# a protocol or a component of our own that the rest of the app uses (AGENTS.md, "Hard rules"). Paths are relative to
+# apex-ios/ and match by prefix.
+#
+#   <module> <path prefix> [<path prefix> ...]   the only places that may import the module
+#   <module> -                                   known to be coming: nothing may import it until its place is named
+#
+# A new dependency is one line here. Leave a dependency out and nothing holds it.
+
+GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/
+SnapshotTesting SnapshotTests/
+
+# Not in use. Each is a technology choice that goes to Ben before its segment starts (docs/roadmap.md).
+ActivityKit -
+Charts -
+CloudKit -
+MetricKit -

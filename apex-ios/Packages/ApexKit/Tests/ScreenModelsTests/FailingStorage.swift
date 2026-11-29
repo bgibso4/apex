@@ -29,4 +29,9 @@ final class FailingStorage: ProgramsStorage {
         try store.startRun(of: programID, on: day)
         starts += 1
     }
+
+    func estimatedMaxes() throws -> [Lift.ID: Double] {
+        if failsReads { throw Failed() }
+        return try store.estimatedMaxes()
+    }
 }

@@ -46,6 +46,23 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v3") { database in
+            // A lift's est. 1RM, in pounds: what a program's percentages are taken of. One row per lift, changed
+            // in place; the lift's id is its name in lowercase with hyphens, as a program's is. The weight is
+            // above nothing and under 10,000 lb, which no bar holds: arithmetic on it stays in range.
+            try database.execute(
+                sql: """
+                    CREATE TABLE estimated_max (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        lift_id TEXT NOT NULL UNIQUE CHECK (lift_id <> ''),
+                        pounds REAL NOT NULL CHECK (pounds > 0 AND pounds < 10000),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT
+                    """
+            )
+        }
         return migrator
     }()
 }

@@ -22,7 +22,7 @@ Ben tries what only a phone can judge in the device lab (`AGENTS.md`, "Device la
 | 2026-11-28 | The snappy spring's bounce is 0.3 (issue 93). Judged on a row let go after a drag | `motion.animation.snappy` | "a small bounce", no number |
 | 2026-11-28 | A tick pops as the demos draw it (`tickPop`): the whole circle goes from 84% to 114% of its size and back to 100% over 320 ms, and the check fades in. Not the check scaling in alone with the snappy spring, which he could barely see | `motion.scale.tick-pop-start`, `tick-pop-peak`; `motion.duration.tick-pop-rise`, `tick-pop-settle` | m10 and w1 in `motion-decisions.md`: "Check pops (snappy)" |
 
-The lab's `SetTick` draws the tick this way. The Workout segment builds the real one from the same tokens.
+The lab's `SetTick` draws the tick this way, and its keyframes are what Ben approved: a jump to the start size, a cubic rise to the peak, a cubic settle to full size. The Workout segment builds the real tick from the same tokens and the same keyframes, in the design system, and the lab then uses that one.
 
 ## Commands
 

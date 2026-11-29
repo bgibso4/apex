@@ -13,7 +13,7 @@
         /// One line on what the exhibit tries.
         public var summary: String {
             switch self {
-            case .motion: "The snappy spring's bounce · issue 93"
+            case .motion: "A row's snap back · a set's tick"
             }
         }
 

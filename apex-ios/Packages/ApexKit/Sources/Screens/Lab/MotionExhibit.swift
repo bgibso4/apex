@@ -13,7 +13,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-                Eyebrow(text: "Snappy spring")
+                Eyebrow(text: "Sets")
                 Card {
                     VStack(spacing: 0) {
                         ForEach(Self.sets, id: \.self) { set in

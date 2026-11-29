@@ -16,10 +16,10 @@ setup() {
 }
 
 # Whether the branch changed the renderer: a commit since it left origin/main, a change not yet committed, or a new
-# file (scripts/affected-tests.sh --changed).
+# file (scripts/affected-tests.sh --changed, asked from inside the checkout: a test's own folder is outside it).
 renderer_changed() {
   local changed
-  changed="$("$SCRIPTS/affected-tests.sh" --changed 2>/dev/null)" || return 0
+  changed="$(cd "$SCRIPTS" && ./affected-tests.sh --changed 2>/dev/null)" || return 0
   grep -qE "$RENDERER" <<<"$changed"
 }
 

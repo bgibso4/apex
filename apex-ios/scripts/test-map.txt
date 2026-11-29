@@ -49,12 +49,12 @@ SnapshotTests/CPUImageMatch.swift ALL CPUImageMatchTests
 # One screen each.
 # Programs and a program's preview are pushed over Home, inside Home's stack: a change to Home can change their
 # pictures, and Home's model owns theirs.
-Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests
-Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests
+Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
 # Home shows the active program as its Programs card, and Programs' model makes a preview's.
-Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests
-Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests
-Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ PreviewPictureTests
-Packages/ApexKit/Sources/Screens/ProgramPreview/ PreviewPictureTests
+Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/Screens/ProgramPreview/ PreviewPictureTests StartProgramJourneyTests
 # The names a weekday is shown by.
 Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift PreviewPictureTests

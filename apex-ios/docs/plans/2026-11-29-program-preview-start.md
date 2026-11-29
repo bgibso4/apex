@@ -1,6 +1,6 @@
 # The program preview and Start · Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A program's card in Programs opens its preview (the top card and Weeks), and Start program starts it: the run before it ends, Home shows the program, and it is still active after the app is killed.
 
@@ -104,15 +104,15 @@ Why these wait, each said once:
 
 - The samples: Summit, as `preview.dc.html` draws it: Monday "Lower · Squat", Tuesday "Upper · Bench", Thursday "Lower · Deadlift", Saturday "Upper · Press". Pillars, as `program.dc.html` draws it: Monday "Lower Strength · Squat", Tuesday "Upper Strength · Heavy Push", Thursday "Upper Strength · Heavy Pull", Friday "Run + Hips", Saturday "Full Body · Volume". The other four are drawn nowhere but as a count: "Session 1" to "Session N", Anchor and Engine on Monday, Tuesday, Thursday, Friday; Foundations and Rebuild on Monday, Wednesday, Friday.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `WeekdayTests.theWeekRunsMondayToSunday`: `Weekday.allCases.first == .monday`, `.last == .sunday`, `allCases == allCases.sorted()`, count 7.
   - `BuiltInProgramsTests.theirWeeksAreBensSessions`: each program's `sessions.map(\.name)` and `map(\.weekday)` equal the table, written Sunday first as Ben's week runs; `trainingDays` is every weekday but `.saturday`; `daysAWeek == 6`.
   - `BuiltInProgramsTests.everyCardFieldIsWrittenAndHasNoEmDash`: also every session name.
   - `SampleProgramsTests.theyAreTheMocksSixInItsOrder`: days a week still 5, 4, 4, 3, 3, 4; `summitsWeekIsThePreviewDemos`: the four names and weekdays above.
-- [ ] **Step 2:** `make fast` fails to compile.
-- [ ] **Step 3: Implement.** `Functional Athlete` and the two Pillars programs share their sessions but for Tuesday's: write the six once.
-- [ ] **Step 4:** `make fast`, `make lint`, `make build` pass.
-- [ ] **Step 5: Commit** `feat(ios): a program's week: its sessions and their weekdays`.
+- [x] **Step 2:** `make fast` fails to compile.
+- [x] **Step 3: Implement.** `Functional Athlete` and the two Pillars programs share their sessions but for Tuesday's: write the six once.
+- [x] **Step 4:** `make fast`, `make lint`, `make build` pass.
+- [x] **Step 5: Commit** `feat(ios): a program's week: its sessions and their weekdays`.
 
 ### Task 2: A run can end, and starting one ends the run before it
 
@@ -143,7 +143,7 @@ Why these wait, each said once:
   `ended_on` is a day, as `started_on` is: the app shows the day a program ended ("Ended Aug 20"), never a time, and the day is the answer to "which day did this count for". Tapping Start needs no moment of its own: `created_at` is that instant, and `started_on` the day it counted for. The index is what makes "the run not ended" one run: two rows that have not ended are refused.
 - `startRun` in one `queue.write`: `UPDATE program_run SET ended_on = ?, updated_at = MAX(?, created_at) WHERE ended_on IS NULL`, then the `INSERT`. `currentRun` selects `WHERE ended_on IS NULL`; its `ORDER BY` goes.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `MigrationTests.v2EndsEveryRunButTheOneV1CalledCurrent`: migrate `upTo: "v1"`; insert three runs with `created_at` an hour apart and `started_on` 2026-08-03, 2026-09-07, 2026-10-05, and a fourth made in the same millisecond as the third with a greater id and `started_on` 2026-10-12; migrate; the four `ended_on` are `2026-09-07`, `2026-10-05`, `2026-10-12`, `NULL`, and each `updated_at` is unchanged.
   - `v2LeavesAnEmptyDatabaseAndASingleRunAlone`: one run stays `NULL`.
   - `theTableRefusesABadDayOfEnding`, arguments `""`, `"Aug 3"`, `"2026-8-3"`, `"2026-08-03T00:00:00.000Z"`.
@@ -152,10 +152,10 @@ Why these wait, each said once:
   - `StoreTests.startingARunEndsTheOneBeforeItThatDay`: start `pillars` on 2026-08-03, then `summit` on 2026-08-20 with the clock an hour on; `currentRun()` is summit's; read with a plain query: the first row has `ended_on = '2026-08-20'` and `updated_at` the second instant, the second `ended_on` NULL.
   - `anEndedRunsChangeIsNeverBeforeItsMaking`: the clock set back an hour before the second start; the first row's `updated_at == created_at`.
   - `aRunMadeBeforeTheCurrentOneIsNeverCurrentAgain` replaces `theRunMadeLastIsTheCurrentOne` and `runsMadeInTheSameInstantGiveTheSameAnswerEveryTime`: three starts, two in the same instant; the current run is the third.
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** `Store.startRun` becomes the protocol's; the doc comments on `currentRun` and in `Migrations.swift` say what is true now.
-- [ ] **Step 4:** `make fast`, `make lint` pass.
-- [ ] **Step 5: Commit** `feat(ios): a run ends, and the current run is the one that has not`.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** `Store.startRun` becomes the protocol's; the doc comments on `currentRun` and in `Migrations.swift` say what is true now.
+- [x] **Step 4:** `make fast`, `make lint` pass.
+- [x] **Step 5: Commit** `feat(ios): a run ends, and the current run is the one that has not`.
 
 ### Task 3: Home reads its program, and the app comes back from the background
 
@@ -188,15 +188,15 @@ Why these wait, each said once:
   ```
 - `HomeScreen` switches on `model.program`: `.failed` shows `StorageFailedView`; `.none` the `NoProgramCard`; `.active` a `Button` holding `ProgramCardView`, plain style, identifier `home.program`, calling `openPrograms()`. It calls `model.refresh()` when it appears. `RootScreen` reads `scenePhase` and calls `model.refresh()` when it becomes `.active`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `ProgramsModelTests.theActiveCardIsTheOneUnderActive`: Pillars started → `activeCard == .loaded(card)` with `card.isActive`, name "Pillars"; no run → `.loaded(nil)`; every other card has `isActive == false`; a failing read → `.failed`.
   - `HomeModelTests`: `withNoRunHomeSaysNoProgram` (`.loaded(.none(eyebrow: "Pillars ended Aug 20"))`, and `eyebrow: nil` with no `lastEnded`; the three existing eyebrow tests read it there); `homeShowsTheActiveProgram` (`.loaded(.active(card))`, tag "Week 3 of 11"); `aReadThatFailsIsShownAsAFailureNeverAsNoProgram` (a storage whose read throws → `.failed`, not `.none`); `aRunOfAProgramThisBuildDoesNotHaveIsAFailure`; `refreshFollowsTheStoreAndTheDay` (a run started through the store shows after `refresh()`; today moving from Aug 9 to Aug 10 turns "Week 1 of 11" into "Week 2 of 11"); `openingProgramsPushesItOnce`.
   - `AppModelTests.comingBackRefreshesWhatHomeShows`: a run started through the store, then `app.refresh()` → `app.home.program` is `.active`.
   - `DesignedStateTests`: both existing states still hold, read through `home.programs` and `home.program`.
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** The failing-storage conformer in `ProgramsModelTests` is used by `HomeModelTests` too: move it to a file of its own in `ScreenModelsTests` (`FailingStorage.swift`), with `startRun` that throws too.
-- [ ] **Step 4:** `make fast`, `make lint`, `make build` pass. `make affected` green on unchanged references.
-- [ ] **Step 5: Commit** `feat(ios): Home reads the program the app is on, and again when the app comes back`.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** The failing-storage conformer in `ProgramsModelTests` is used by `HomeModelTests` too: move it to a file of its own in `ScreenModelsTests` (`FailingStorage.swift`), with `startRun` that throws too.
+- [x] **Step 4:** `make fast`, `make lint`, `make build` pass. `make affected` green on unchanged references.
+- [x] **Step 5: Commit** `feat(ios): Home reads the program the app is on, and again when the app comes back`.
 
 ### Task 4: The preview's model, and Start
 
@@ -257,7 +257,7 @@ Why these wait, each said once:
 - `start()`: reads `currentRun()`. No run: starts at once. A run: sets `question` and writes nothing. The question names the run's program by its name in `catalog`, or "your current program" for an id the catalog does not have; its texts are default 2's. `confirmStart()` and the direct start call `storage.startRun(of:on: today())`, then `started()`. An error from either sets `failure` (`String(describing:)`, logged as `ProgramsModel` logs). After one start has succeeded the model starts nothing more.
 - `ProgramCard`'s bars are built once: `ProgramCard.Block.all(of: Program, done: Int?, current: Int?)` (static, internal) is what the card's `init` and the preview both call.
 
-- [ ] **Step 1: Write the failing tests** (`ProgramPreviewModelTests`, Summit from `Program.samples`, a real store in memory, a fixed today unless said):
+- [x] **Step 1: Write the failing tests** (`ProgramPreviewModelTests`, Summit from `Program.samples`, a real store in memory, a fixed today unless said):
   - `itSaysWhatTheProgramIs`: title "Summit", goal "Strength", line "Builds to a heavy single on each main lift.", stats `[Stat("12", "Weeks"), Stat("Advanced", "Level")]`.
   - `theBarsShowNoProgress`: blocks Base 4, Build 4, Peak 3, Test 1; every fill `.plain`; weeks 4 and 8 the only deloads.
   - `theTilesAreTheWeekMondayFirst`: letters `M T W T F S S`; lit: Monday, Tuesday, Thursday, Saturday.
@@ -274,10 +274,10 @@ Why these wait, each said once:
   - `theRunStartsOnTheDayStartIsTapped` (Review Focus 4): today moves from 2026-08-20 to 2026-08-21 after the model is made → the run's `startedOn` is 2026-08-21.
   - `ProgramsModelTests.aProgramThatIsNotActiveHasAPreview`: `preview(of: "summit")?.title == "Summit"`; `preview(of: "pillars")` is nil while Pillars runs; `preview(of: "nope")` is nil.
   - `HomeModelTests.openingAProgramPushesItsPreview`: `openPrograms()`, `openPreview(of: "summit")` → the path's last is `.preview` of a model titled "Summit"; opening the active program leaves the path as it was. `startingFromThePreviewGoesHomeToTheProgram`: on that preview `start()` → `path == []` and `program` is `.active` with tag "Week 1 of 12".
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4:** `make fast`, `make lint` pass.
-- [ ] **Step 5: Commit** `feat(ios): the preview's model: a program's weeks, and Start`.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.**
+- [x] **Step 4:** `make fast`, `make lint` pass.
+- [x] **Step 5: Commit** `feat(ios): the preview's model: a program's weeks, and Start`.
 
 ### Task 5: The preview screen, its designed state and its picture
 
@@ -300,12 +300,12 @@ Measurements, from `design/export/app/preview.dc.html` unless a token is named:
 - The alerts are the system's: `.alert(question.title, …)` with the confirm button and Cancel, the message under; `.alert(failureTitle, …)` with the reason and OK.
 - A Programs card that is not active is a `Button` (plain style, identifier `program.<id>`) calling `open(card.id)`; `ProgramsScreen` takes `open: (Program.ID) -> Void`, and `HomeScreen` passes `model.openPreview(of:)`.
 
-- [ ] **Step 1:** Tokens: add `lead` and `tile-lit` (default 13) to `design/tokens.json`; `make generate`. `design/states.json`: `{ "name": "preview.weeks", "page": "design/export/app/preview.dc.html" }`; `make mocks STATE=preview.weeks`; open the image.
-- [ ] **Step 2: Write the failing tests.** `DesignedStateTests.previewWeeksIsTheMocksSummit`: Home's path ends in `.preview` of a model titled "Summit" with `openWeeks == [1]`, twelve weeks, and no run in its store (`home.program == .loaded(.none(eyebrow: nil))`). Add the case, `PreviewPictureTests` (one test: `SnapshotHost.assertStates(ofScreen: "preview")`), and the `test-map.txt` rows: `ScreenModels/ProgramPreview/` and `Screens/ProgramPreview/` run `StartProgramJourneyTests PreviewPictureTests`; the Home rows add `PreviewPictureTests StartProgramJourneyTests`; the Programs rows add them too.
-- [ ] **Step 3: Build the screen.**
-- [ ] **Step 4:** `make fast`, `make lint`, `make build`. On a freshly booted simulator: `make snapshots-record ONLY=ApexSnapshotTests/PreviewPictureTests`, `make retest ONLY=ApexSnapshotTests/PreviewPictureTests`, `make compare STATE=preview.weeks`. Open `build/compare/preview.weeks.png` and fix what differs from the mock for a reason other than the defaults (no switch, no large title, no lengths). The other pictures pass on unchanged references.
-- [ ] **Step 5:** By hand on the simulator (`make run`): Programs, a preview scrolled to its foot, a week opened and closed, Start, Home with the program, a second program's alert. Screenshot each (`xcrun simctl io "<simulator>" screenshot`), open them, list the paths for the pull request.
-- [ ] **Step 6: Commit** `feat(ios): the program preview: the top card, Weeks and Start` (the body names the new reference image).
+- [x] **Step 1:** Tokens: add `lead` and `tile-lit` (default 13) to `design/tokens.json`; `make generate`. `design/states.json`: `{ "name": "preview.weeks", "page": "design/export/app/preview.dc.html" }`; `make mocks STATE=preview.weeks`; open the image.
+- [x] **Step 2: Write the failing tests.** `DesignedStateTests.previewWeeksIsTheMocksSummit`: Home's path ends in `.preview` of a model titled "Summit" with `openWeeks == [1]`, twelve weeks, and no run in its store (`home.program == .loaded(.none(eyebrow: nil))`). Add the case, `PreviewPictureTests` (one test: `SnapshotHost.assertStates(ofScreen: "preview")`), and the `test-map.txt` rows: `ScreenModels/ProgramPreview/` and `Screens/ProgramPreview/` run `StartProgramJourneyTests PreviewPictureTests`; the Home rows add `PreviewPictureTests StartProgramJourneyTests`; the Programs rows add them too.
+- [x] **Step 3: Build the screen.**
+- [x] **Step 4:** `make fast`, `make lint`, `make build`. On a freshly booted simulator: `make snapshots-record ONLY=ApexSnapshotTests/PreviewPictureTests`, `make retest ONLY=ApexSnapshotTests/PreviewPictureTests`, `make compare STATE=preview.weeks`. Open `build/compare/preview.weeks.png` and fix what differs from the mock for a reason other than the defaults (no switch, no large title, no lengths). The other pictures pass on unchanged references.
+- [x] **Step 5:** By hand on the simulator (`make run`): Programs, a preview scrolled to its foot, a week opened and closed, Start, Home with the program, a second program's alert. Screenshot each (`xcrun simctl io "<simulator>" screenshot`), open them, list the paths for the pull request.
+- [x] **Step 6: Commit** `feat(ios): the program preview: the top card, Weeks and Start` (the body names the new reference image).
 
 ### Task 6: The database a UI test starts from
 
@@ -325,13 +325,13 @@ Measurements, from `design/export/app/preview.dc.html` unless a token is named:
   ```
 - `ApexApp.realApp(options:)`: the file is `uitest.sqlite` under `-UITest` and `apex.sqlite` otherwise, both in Application Support; `Store.remove(at:)` is called only on `uitest.sqlite`, when `startsFresh`. A removal that fails is a launch failure, shown like any other.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `LaunchOptionsTests`: `freshDataIsReadUnderAUITest` (`["-UITest", "-FreshData"]` → true); `freshDataAloneDoesNothing` (`["-FreshData"]` → false); `aReleaseBuildIgnoresFreshData`.
   - `StoreTests.aRemovedDatabaseStartsEmpty`: a file store with a run; let it go; `Store.remove(at:)`; open again → no run, and the folder holds no file whose name starts with the database's. `removingWhatIsNotThereIsNotAnError`.
-- [ ] **Step 2:** `make fast` fails.
-- [ ] **Step 3: Implement.** `AppJourneyTests` launches with `["-FreshData"]`: it expects no program, and the simulator keeps its database from run to run.
-- [ ] **Step 4:** `make fast`, `make lint`, `make build`; `make retest ONLY=ApexUITests/AppJourneyTests` after a build (`make affected`).
-- [ ] **Step 5: Commit** `feat(ios): a UI test runs on a database of its own, emptied when it asks`.
+- [x] **Step 2:** `make fast` fails.
+- [x] **Step 3: Implement.** `AppJourneyTests` launches with `["-FreshData"]`: it expects no program, and the simulator keeps its database from run to run.
+- [x] **Step 4:** `make fast`, `make lint`, `make build`; `make retest ONLY=ApexUITests/AppJourneyTests` after a build (`make affected`).
+- [x] **Step 5: Commit** `feat(ios): a UI test runs on a database of its own, emptied when it asks`.
 
 ### Task 7: The journey that starts a program
 
@@ -339,21 +339,21 @@ Measurements, from `design/export/app/preview.dc.html` unless a token is named:
 - Create: `UITests/StartProgramJourneyTests.swift`
 - Modify: `scripts/test-map.txt` (if Task 5 left the class unnamed anywhere)
 
-- [ ] **Step 1: Write the journey** `testAProgramIsStartedSurvivesAKillAndAnotherAsksFirst`, one flow, two launches. Every wait is `appears`/`disappears`; "Could not read your data" seen at any step fails it with what could not be read.
+- [x] **Step 1: Write the journey** `testAProgramIsStartedSurvivesAKillAndAnotherAsksFirst`, one flow, two launches. Every wait is `appears`/`disappears`; "Could not read your data" seen at any step fails it with what could not be read.
   1. `launchApp(["-FreshData"])`: "No Active Program".
   2. "Choose a program" → `program.pillars-hypertrophy` → the bar "Pillars Hypertrophy", and "Week 1" on the page.
   3. "Start program": no alert; Home shows "Week 1 of 6" and "No Active Program" is gone.
   4. `app.terminate()`, `launchApp()` with no flag: "Week 1 of 6" is there.
   5. `home.program` → the bar "Programs" → `program.pillars` → "Start program": the alert "End Pillars Hypertrophy and start Pillars?" → "Start Pillars": Home shows "Week 1 of 11".
-- [ ] **Step 2:** `make affected` green. Then `make steady ONLY=ApexUITests/StartProgramJourneyTests`: ten in a row, each under 20 s. Note the ten times. If it is over the limit, step 5 becomes a journey of its own launch only if no faster wait fixes it; the limit does not move.
-- [ ] **Step 3:** `make steady ONLY=ApexUITests/AppJourneyTests RUNS=3`: still green beside a database that now holds runs between launches.
-- [ ] **Step 4: Commit** `test(ios): the journey starts a program, kills the app and finds it active`.
+- [x] **Step 2:** `make affected` green. Then `make steady ONLY=ApexUITests/StartProgramJourneyTests`: ten in a row, each under 20 s. Note the ten times. If it is over the limit, step 5 becomes a journey of its own launch only if no faster wait fixes it; the limit does not move.
+- [x] **Step 3:** `make steady ONLY=ApexUITests/AppJourneyTests RUNS=3`: still green beside a database that now holds runs between launches.
+- [x] **Step 4: Commit** `test(ios): the journey starts a program, kills the app and finds it active`.
 
 ### Task 8: Docs, evidence, review, merge
 
-- [ ] **Step 1:** `AGENTS.md`: the map (`Weekday`, `ProgramPreview/`, the new journey); "Data" (the current run is the one not ended, held by an index; a day a run ended is a date); "Launch flags" (`-FreshData`, and the file a UI test opens); "Where tests go" (a journey that writes starts with `-FreshData`; the two journeys' times; the picture count). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: 1b ticked as this plan, a row 1c for the next.
-- [ ] **Step 2:** `make ci-checks` green, after a commit (it starts with the drift check). `make unused` is part of it: a symbol only the Mac tests use reads as unused.
-- [ ] **Step 3:** A Release build once (`xcodebuild build -configuration Release … CODE_SIGNING_ALLOWED=NO`): `-FreshData` and the test file are Debug only by `LaunchOptions`, and the build shows nothing else leans on Debug.
-- [ ] **Step 4:** One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make gate-tests`); one fresh reviewer agent on the branch against this plan, the hand-off note's "Do now" and `AGENTS.md`. Fix what they find.
-- [ ] **Step 5:** Push, open the pull request (the images opened, the ten steady times, anything not verified, the defaults). `make -C apex-ios gate` on the pushed head; `checks` green from CI. Both green on the head commit: merge with a merge commit, delete the branch on the remote.
-- [ ] **Step 6:** Rewrite `docs/superpowers/handoff.md` before the merge, so it rides with the code. Report to the lead with `herdr agent prompt lead`.
+- [x] **Step 1:** `AGENTS.md`: the map (`Weekday`, `ProgramPreview/`, the new journey); "Data" (the current run is the one not ended, held by an index; a day a run ended is a date); "Launch flags" (`-FreshData`, and the file a UI test opens); "Where tests go" (a journey that writes starts with `-FreshData`; the two journeys' times; the picture count). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: 1b ticked as this plan, a row 1c for the next.
+- [x] **Step 2:** `make ci-checks` green, after a commit (it starts with the drift check). `make unused` is part of it: a symbol only the Mac tests use reads as unused.
+- [x] **Step 3:** A Release build once (`xcodebuild build -configuration Release … CODE_SIGNING_ALLOWED=NO`): `-FreshData` and the test file are Debug only by `LaunchOptions`, and the build shows nothing else leans on Debug.
+- [x] **Step 4:** One `ios-verifier` agent for the evidence (`make build`, `make fast`, `make gate-tests`); one fresh reviewer agent on the branch against this plan, the hand-off note's "Do now" and `AGENTS.md`. Fix what they find.
+- [x] **Step 5:** Push, open the pull request (the images opened, the ten steady times, anything not verified, the defaults). `make -C apex-ios gate` on the pushed head; `checks` green from CI. Both green on the head commit: merge with a merge commit, delete the branch on the remote.
+- [x] **Step 6:** Rewrite `docs/superpowers/handoff.md` before the merge, so it rides with the code. Report to the lead with `herdr agent prompt lead`.

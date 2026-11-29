@@ -6,7 +6,7 @@ How to read it:
 
 - **Design** names the reference build and the log that settles questions. Only options stamped Locked count; the notes file, where there is one, lists what the demo cannot show.
 - **Brings** is what the segment adds besides its screens: tables, a module, a rule that later segments use.
-- A segment adds its designed states to `design/states.json`, one picture each, and a journey only when it crosses a seam nothing else covers (`AGENTS.md`, "Where tests go").
+- A segment adds its designed states to `design/states.json`, one picture each, and a journey for each real flow it brings: one launch walks the whole flow, and a new journey passes ten times in a row before it merges (`AGENTS.md`, "Where tests go").
 - Tick a segment here in the pull request that finishes it.
 - **A technology choice goes to Ben before its segment starts**, with the options looked up: a library, a framework that reaches outside the app, an architecture choice (Ben, 2026-11-28). "Never wait on Ben" covers building screens from his mocks, not choosing what they are built on. The choices known today are under "Technology choices that go to Ben first".
 

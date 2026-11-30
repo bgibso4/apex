@@ -32,28 +32,38 @@ struct ProgramsScreen: View {
                 ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         if let label = section.label {
+                            // A label arrives with the card under it.
                             SectionLabel(text: label)
+                                .risesIn(order: section.cardsBefore)
                         }
                         VStack(spacing: Tokens.Spacing.cardGap) {
-                            ForEach(section.cards) { card in
-                                if card.isActive {
-                                    // Opens the program's overview, which is not built yet.
-                                    ProgramCardView(card: card)
-                                } else {
-                                    Button {
-                                        open(card.id)
-                                    } label: {
-                                        ProgramCardView(card: card)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("program.\(card.id)")
-                                }
+                            ForEach(Array(section.cards.enumerated()), id: \.element.id) { index, card in
+                                self.card(card)
+                                    .risesIn(order: section.cardsBefore + index)
                             }
                         }
                     }
                 }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
+        }
+    }
+}
+
+extension ProgramsScreen {
+    /// A program's card. The active one opens the program's overview, which is not built yet; another opens its
+    /// preview.
+    @ViewBuilder private func card(_ card: ProgramCard) -> some View {
+        if card.isActive {
+            ProgramCardView(card: card)
+        } else {
+            Button {
+                open(card.id)
+            } label: {
+                ProgramCardView(card: card)
+            }
+            .buttonStyle(.cardPress)
+            .accessibilityIdentifier("program.\(card.id)")
         }
     }
 }

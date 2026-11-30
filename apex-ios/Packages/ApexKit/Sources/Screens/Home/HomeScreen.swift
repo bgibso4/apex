@@ -49,7 +49,7 @@ extension HomeScreen {
             Button(action: model.openPrograms) {
                 ProgramCardView(card: card)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.cardPress)
             .accessibilityIdentifier("home.program")
         case .failed(let failure):
             StorageFailedView(failure: failure)

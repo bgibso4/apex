@@ -43,6 +43,24 @@ struct ProgramsModelTests {
             ])
     }
 
+    @Test func aSectionKnowsHowManyCardsComeBeforeIt() throws {
+        #expect(try sections(of: try model(today: "2026-08-20")).map(\.cardsBefore) == [0])
+
+        try store.startRun(of: pillars.id, on: try day("2026-08-03"))
+
+        #expect(try sections(of: try model(today: "2026-08-20")).map(\.cardsBefore) == [0, 1])
+    }
+
+    @Test func aCardsBarsAreNumberedByWeekAcrossItsBlocks() throws {
+        let cards = try sections(of: try model(today: "2026-08-20")).flatMap(\.cards)
+
+        #expect(!cards.isEmpty)
+        for card in cards {
+            let weeks = card.blocks.flatMap(\.bars).map(\.week)
+            #expect(weeks == Array(1...weeks.count), "\(card.name)")
+        }
+    }
+
     @Test func theActiveCardIsTheOneUnderActive() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
 

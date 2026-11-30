@@ -7,6 +7,8 @@ public nonisolated struct WeekBar: Equatable, Sendable {
         case plain
     }
 
+    /// The week's number in its program, from 1.
+    public let week: Int
     /// A deload week is drawn at half height.
     public let isDeload: Bool
     public let fill: Fill

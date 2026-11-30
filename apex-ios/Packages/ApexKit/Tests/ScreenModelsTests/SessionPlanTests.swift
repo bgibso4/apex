@@ -196,4 +196,55 @@ struct SessionPlanTests {
         #expect(plan.sections[1].groups.count == 1)
         #expect(rows(of: plan.sections[1].groups[0]).count == 11)
     }
+
+    /// A program of one block and one week, with `session` in it.
+    private func oneWeek(_ session: Program.Session) -> Program {
+        Program(
+            id: "one-week",
+            name: "One week",
+            goal: "Hybrid",
+            level: "Beginner",
+            line: "One week.",
+            blocks: [Program.Block("Base", weeks: 1)],
+            weekStart: .sunday,
+            sessions: [session]
+        )
+    }
+
+    /// Review: a time is in seconds up to two minutes and in minutes from there; a superset done once is one
+    /// round.
+    @Test func timesTurnToMinutesAtTwoAndOneRoundIsSaidSo() {
+        let hold = Exercise(id: "hold", name: "Hold")
+        let carry = Exercise(id: "carry", name: "Carry")
+        let session = Program.Session(
+            "Odd",
+            on: .monday,
+            slots: [
+                .single(.work(hold, [SetWork(sets: 2, .seconds(119))])),
+                .single(.work(hold, [SetWork(sets: 2, .seconds(120))])),
+                .single(.work(hold, [SetWork(sets: 1, .seconds(150))])),
+                .superset([
+                    .work(carry, [SetWork(sets: 1, .meters(40))]), .work(hold, [SetWork(sets: 1, .seconds(45))]),
+                ]),
+            ])
+
+        let plan = SessionPlan(of: [session], inWeek: 1, of: oneWeek(session), maxes: [:])
+
+        #expect(rows(of: plan.sections[0].groups[0]).map(\.amount) == ["2 × 119 sec", "2 × 2 min", "2 min 30 sec"])
+        #expect(
+            plan.sections[0].groups[1]
+                == .superset(
+                    rounds: "1 round",
+                    rows: [PlanRow(name: "Carry", amount: "40 m"), PlanRow(name: "Hold", amount: "45 sec")]))
+    }
+
+    /// Review: a number that is no week's lays nothing out. No warm-up stands alone over no exercises.
+    @Test(arguments: [0, 12])
+    func aNumberThatIsNoWeeksLaysNothingOut(number: Int) throws {
+        let pillars = try Program.sample("pillars")
+
+        let plan = SessionPlan(of: pillars.sessions(on: .thursday), inWeek: number, of: pillars, maxes: [:])
+
+        #expect(plan.sections.isEmpty)
+    }
 }

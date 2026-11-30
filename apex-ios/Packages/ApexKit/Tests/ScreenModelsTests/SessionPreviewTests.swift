@@ -14,6 +14,14 @@ struct SessionPreviewTests {
         store = try Store(.inMemory)
     }
 
+    private struct NotLaidOut: Error {}
+
+    /// The session laid out on `preview`.
+    private func plan(of preview: SessionPreview) throws -> SessionPlan {
+        guard case .loaded(let plan) = preview.plan else { throw NotLaidOut() }
+        return plan
+    }
+
     /// The preview a row of `content` opens, as whoever holds the screens is handed it.
     private func preview(of id: SessionLine.ID, in content: ProgramContentModel) -> SessionPreview? {
         var shown: SessionPreview?
@@ -39,7 +47,7 @@ struct SessionPreviewTests {
             preview.card
                 == SessionCard(
                     eyebrow: "Fri, Aug 21 · Week 3 · Hypertrophy", title: "Run + Hips", line: "5 exercises"))
-        #expect(preview.plan.sections.map(\.title) == ["Warm-up", "Exercises", "Post-workout"])
+        #expect(try plan(of: preview).sections.map(\.title) == ["Warm-up", "Exercises", "Post-workout"])
     }
 
     @Test func todaysSessionSaysToday() throws {
@@ -64,7 +72,7 @@ struct SessionPreviewTests {
 
         #expect(preview.title == "Mon, Aug 31")
         #expect(preview.card.eyebrow == "Mon, Aug 31 · Week 5 · Hypertrophy")
-        guard case .rows(let rows) = preview.plan.sections[1].groups[0] else {
+        guard case .rows(let rows) = try plan(of: preview).sections[1].groups[0] else {
             Issue.record("Monday's exercises do not open with plain rows")
             return
         }
@@ -120,7 +128,7 @@ struct SessionPreviewTests {
             preview.card
                 == SessionCard(
                     eyebrow: "Tue, Aug 18 · Week 3 · Hypertrophy", title: "Upper Strength · Heavy Push", line: nil))
-        #expect(preview.plan.sections.isEmpty)
+        #expect(try plan(of: preview).sections.isEmpty)
     }
 
     @Test(arguments: [
@@ -131,13 +139,19 @@ struct SessionPreviewTests {
         #expect(preview(of: id, in: ProgramContentModel(program: try .sample("pillars"), storage: store)) == nil)
     }
 
-    /// A main lift's weight would be missing with nothing to say why: nothing opens, as no lift's sheet does.
-    @Test func nothingOpensWhenTheMaxesCouldNotBeRead() throws {
+    /// Review: a row must never be a dead tap. When the est. 1RMs could not be read the preview opens, with what
+    /// needs no read (the day, the name, the count), and says the failure where the session would be laid out:
+    /// never rows whose main lifts have lost their weights.
+    @Test func aFailedReadOfTheMaxesIsSaidOnThePreview() throws {
         let storage = FailingStorage(store, failsReads: true)
         let content = ProgramContentModel(
             program: try .sample("pillars"), storage: storage, progress: try .pillars())
 
-        #expect(preview(of: SessionLine.ID(week: 3, index: 2), in: content) == nil)
+        let preview = try #require(preview(of: SessionLine.ID(week: 3, index: 2), in: content))
+
+        #expect(preview.card.title == "Upper Strength · Heavy Pull")
+        #expect(preview.card.line == "6 exercises")
+        #expect(preview.plan == .failed(StorageFailure(reason: "Failed()")))
     }
 
     /// The preview is pushed over the screen whose row opened it, in Home's stack: the overview, and a program's
@@ -176,5 +190,46 @@ struct SessionPreviewTests {
         #expect(home.path.count == 3)
         #expect(first.title == "Week 1")
         #expect(first.card.title == "Lower · Squat")
+    }
+
+    /// Review: a preview is over the overview of the run it is of. When the read no longer finds that run, the
+    /// overview goes and the preview with it: Home says what the read found.
+    @Test func whenTheRunEndsThePreviewLeavesWithItsOverview() throws {
+        let home = try homeWithAPreviewOpen()
+
+        try store.endRun(on: try #require(Day(iso: "2026-08-20")))
+        home.refresh()
+
+        #expect(home.path.isEmpty)
+        #expect(home.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+    }
+
+    /// A preview is a value: the overview under it is shown the new day, and the preview still says the day it
+    /// was opened for until it is opened again. A default, for Ben.
+    @Test func aPreviewLeftOpenOvernightSaysTheDayItWasOpenedFor() throws {
+        let today = Today("2026-08-20")
+        let home = try homeWithAPreviewOpen(today)
+
+        today.iso = "2026-08-21"
+        home.refresh()
+
+        guard home.path.count == 2, case .overview(let overview) = home.path[0],
+            case .session(let preview) = home.path[1]
+        else {
+            Issue.record("The overview and the preview are not both on the path: \(home.path)")
+            return
+        }
+        #expect(overview.content.thisWeek?.map(\.note) == [nil, nil, nil, "Today", nil])
+        #expect(preview.card.eyebrow == "Today · Thu, Aug 20")
+    }
+
+    /// Home on the demo's run of Pillars, its overview open and Thursday's preview over it.
+    private func homeWithAPreviewOpen(_ today: Today = Today("2026-08-20")) throws -> HomeModel {
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
+        let home = HomeModel(programs: ProgramsModel(programs: Program.samples, storage: store) { today.day })
+        home.openOverview()
+        guard case .overview(let overview) = home.path.last else { throw NotLaidOut() }
+        overview.content.open(session: SessionLine.ID(week: 3, index: 2))
+        return home
     }
 }

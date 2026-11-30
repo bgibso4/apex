@@ -92,16 +92,15 @@ import Training
         sheet = BlockPlan(ofBlock: id, in: program, progress: progress).map(ProgramSheet.block)
     }
 
-    /// A session's row: opens its preview. An id that is no session's opens nothing, and nothing opens when the
-    /// est. 1RMs could not be read: a main lift's weight would be missing with nothing to say why.
+    /// A session's row: opens its preview. An id that is no session's opens nothing. When the est. 1RMs could not
+    /// be read the preview still opens, and says the failure where the session would be laid out.
     public func open(session id: SessionLine.ID) {
         guard let preview = preview(of: id) else { return }
         showSession(preview)
     }
 
     /// The preview of the session `id` names: with a run, on the day the run puts it; with none, of that week.
-    func preview(of id: SessionLine.ID) -> SessionPreview? {
-        guard case .loaded(let maxes) = maxes else { return nil }
+    private func preview(of id: SessionLine.ID) -> SessionPreview? {
         if let progress {
             let sessions = progress.run.sessions(inWeek: id.week, of: program)
             guard sessions.indices.contains(id.index) else { return nil }

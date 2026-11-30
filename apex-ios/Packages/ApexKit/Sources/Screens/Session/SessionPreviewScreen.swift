@@ -15,7 +15,10 @@ struct SessionPreviewScreen: View {
                 Card {
                     CardHeading(eyebrow: preview.card.eyebrow, title: preview.card.title, line: preview.card.line)
                 }
-                SessionPlanView(plan: preview.plan)
+                switch preview.plan {
+                case .loaded(let plan): SessionPlanView(plan: plan)
+                case .failed(let failure): StorageFailedView(failure: failure)
+                }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
         }

@@ -15,7 +15,7 @@ public enum ExerciseSlot<Member: Equatable & Sendable>: Equatable, Sendable {
 
     /// The slot with each member seen as something else. A member that gives nothing is left out, and a slot left
     /// with none is no slot.
-    public func compactMap<New>(_ transform: (Member) -> New?) -> ExerciseSlot<New>? {
+    func compactMap<New>(_ transform: (Member) -> New?) -> ExerciseSlot<New>? {
         switch self {
         case .single(let member):
             return transform(member).map(ExerciseSlot<New>.single)

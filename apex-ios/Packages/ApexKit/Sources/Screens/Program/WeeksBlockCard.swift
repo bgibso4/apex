@@ -60,7 +60,7 @@ struct WeeksBlockCard: View {
     }
 
     private func sessions(of week: WeeksBlock.Week) -> some View {
-        ForEach(Array(week.sessions.enumerated()), id: \.offset) { _, session in
+        ForEach(week.sessions) { session in
             Hairline()
             SessionRow(line: session, open: openSession)
         }

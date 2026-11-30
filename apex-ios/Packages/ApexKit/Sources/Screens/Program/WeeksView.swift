@@ -14,8 +14,8 @@ struct WeeksView: View {
                 SectionLabel(text: "This week", note: content.thisWeekNote)
                 Card(form: .rows) {
                     VStack(spacing: 0) {
-                        ForEach(Array(thisWeek.enumerated()), id: \.offset) { index, line in
-                            if index > 0 {
+                        ForEach(thisWeek) { line in
+                            if line.id != thisWeek.first?.id {
                                 Hairline()
                             }
                             SessionRow(line: line, open: content.open(session:))

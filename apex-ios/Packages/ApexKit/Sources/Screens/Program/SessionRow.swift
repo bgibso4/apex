@@ -3,8 +3,9 @@ import SwiftUI
 
 /// One session in a week's list: its day, its name, and "Today" at its right on the day itself. A session whose
 /// day is behind is drawn grey. The whole row opens the session's preview (overview-decisions turn 6: "a session
-/// previews"), with no chevron: a row that opens something has none. Design: APEX README, Program overview ("a row per session: day and date, name,
-/// length or ✓ or Today"). The measurements are the overview demo's (design/export/app/program.dc.html).
+/// previews"), with no chevron: a row that opens something has none. Design: APEX README, Program overview ("a
+/// row per session: day and date, name, length or ✓ or Today"). The measurements are the overview demo's
+/// (design/export/app/program.dc.html).
 struct SessionRow: View {
     let line: SessionLine
     let open: (SessionLine.ID) -> Void

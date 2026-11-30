@@ -110,6 +110,35 @@ struct PlannedSessionTests {
                 == [.superset([PlannedExercise(exercise: Self.plank, sets: 2, amount: .seconds(20))])])
     }
 
+    /// Review: a superset none of whose members has work for the week is no slot at all, never an empty one; and
+    /// a main lift whose weeks stop short of the program's is left out like any other.
+    @Test func aSupersetLeftWithNoMemberIsNoSlot() {
+        let short = Program(
+            id: "short",
+            name: "Short",
+            goal: "Strength",
+            level: "Beginner",
+            line: "Two weeks.",
+            blocks: [Program.Block("Base", weeks: 2)],
+            weekStart: .sunday,
+            sessions: [],
+            mainLifts: [MainLift(Self.squat, weeks: [.sets(3, reps: 5, percent: 70)])]
+        )
+        let session = Program.Session(
+            "Odd",
+            on: .tuesday,
+            slots: [
+                .single(.mainLift(Self.squat)),
+                .superset([
+                    .work(Self.carry, [SetWork(sets: 3, .meters(40))]),
+                    .work(Self.plank, [SetWork(sets: 2, .seconds(20))]),
+                ]),
+            ])
+
+        #expect(short.planned(session, inWeek: 1).count == 2)
+        #expect(short.planned(session, inWeek: 2).isEmpty)
+    }
+
     @Test func aSessionCountsEachMemberOfASuperset() {
         #expect(Self.session.exercises.map(\.exercise) == [Self.squat, Self.curl, Self.carry, Self.plank])
     }

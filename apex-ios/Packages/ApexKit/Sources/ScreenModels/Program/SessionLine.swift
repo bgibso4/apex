@@ -67,10 +67,3 @@ nonisolated extension SessionLine {
         }
     }
 }
-
-nonisolated extension Program {
-    /// The week's sessions in the order they are trained with no run: from the day the program's week opens on.
-    var sessionsInOrder: [Session] {
-        weekStart.week.flatMap { sessions(on: $0) }
-    }
-}

@@ -14,8 +14,13 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     package init(
         of sessions: [Program.Session], inWeek number: Int, of program: Program, maxes: [Exercise.ID: Double]
     ) {
+        count = Self.count(of: sessions)
+        // A number that is no week's asks nothing: no warm-up stands alone over no exercises.
+        guard program.blockIndex(ofWeek: number) != nil else {
+            sections = []
+            return
+        }
         let slots = sessions.flatMap { program.planned($0, inWeek: number) }
-        count = Self.count(slots.flatMap(\.members).count)
         sections = [
             Self.protocols("Warm-up", sessions.flatMap(\.warmUp), saysHowLong: true),
             Self.exercises(slots, maxes: maxes),
@@ -23,12 +28,15 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         ].compactMap(\.self)
     }
 
-    /// "6 exercises", "1 exercise". Nil for none: a session that lists no exercises says nothing of them.
-    static func count(_ exercises: Int) -> String? {
+    /// "6 exercises", "1 exercise": how many exercises `sessions` list, each member of a superset one. Nil for
+    /// none: a session that lists no exercises says nothing of them. The one count a card of a session shows, on
+    /// Home, on the Workout tab and on a preview.
+    static func count(of sessions: [Program.Session]) -> String? {
+        let exercises = sessions.reduce(0) { $0 + $1.exercises.count }
         switch exercises {
-        case 0: nil
-        case 1: "1 exercise"
-        default: "\(exercises) exercises"
+        case 0: return nil
+        case 1: return "1 exercise"
+        default: return "\(exercises) exercises"
         }
     }
 
@@ -92,17 +100,16 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     private static func amount(_ planned: PlannedExercise, isOneRound: Bool) -> String {
         guard let amount = planned.amount else { return ProgressionText.scheme(of: .test) }
         let each: String
-        var isReps = false
         switch amount {
         case .reps(let reps):
-            each = "\(reps)"
-            isReps = true
+            // One set of reps still says so: "1 × 1".
+            return isOneRound ? "\(reps)" : "\(planned.sets) × \(reps)"
         case .seconds(let seconds):
             each = duration(seconds)
         case .meters(let meters):
             each = "\(meters) m"
         }
-        return isOneRound || (planned.sets == 1 && !isReps) ? each : "\(planned.sets) × \(each)"
+        return isOneRound || planned.sets == 1 ? each : "\(planned.sets) × \(each)"
     }
 
     private static let secondsInAMinute = 60

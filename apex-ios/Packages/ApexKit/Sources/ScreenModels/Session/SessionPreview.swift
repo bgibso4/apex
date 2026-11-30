@@ -10,28 +10,30 @@ public nonisolated struct SessionPreview: Hashable, Sendable {
     /// that is not running, and one a pause leaves undated.
     public let title: String
     public let card: SessionCard
-    public let plan: SessionPlan
+    /// The session laid out, or the failure of the read of the est. 1RMs its main lifts' weights come from: the
+    /// page says the failure where the lists would be, never rows that have lost their weights.
+    public let plan: Loaded<SessionPlan>
 
     /// `session` in week `number` of `program`. `day` is the day a run puts it on, and `today` the day it is.
+    /// `maxes` are the est. 1RMs in pounds by exercise, or the failure of their read.
     package init(
         of session: Program.Session,
         inWeek number: Int,
         of program: Program,
         day: Day?,
         today: Day?,
-        maxes: [Exercise.ID: Double]
+        maxes: Loaded<[Exercise.ID: Double]>
     ) {
         let week = "Week \(number)"
-        // A program of one block names none, as Home's line does not.
-        let block = program.blocks.count > 1 ? program.blockIndex(ofWeek: number).map { program.blocks[$0].name } : nil
+        let block = program.blockName(ofWeek: number)
         let eyebrow: String =
             if let day, day == today {
                 "Today · \(day.weekdayMonthAndDay)"
             } else {
                 [day?.weekdayMonthAndDay, week, block].compactMap(\.self).joined(separator: " · ")
             }
-        plan = SessionPlan(of: [session], inWeek: number, of: program, maxes: maxes)
+        plan = maxes.map { SessionPlan(of: [session], inWeek: number, of: program, maxes: $0) }
         title = day?.weekdayMonthAndDay ?? week
-        card = SessionCard(eyebrow: eyebrow, title: session.name, line: plan.count)
+        card = SessionCard(eyebrow: eyebrow, title: session.name, line: SessionPlan.count(of: [session]))
     }
 }

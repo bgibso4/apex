@@ -40,10 +40,8 @@ public nonisolated struct HomeRun: Equatable, Sendable {
                 "Paused"
             } else if progress.isFinished {
                 "Complete"
-            } else if program.blocks.count > 1 {
-                progress.block.map { program.blocks[$0].name }
             } else {
-                nil
+                progress.blockName
             }
         return [program.name, progress.weekOfProgram, state].compactMap(\.self).joined(separator: " · ")
     }

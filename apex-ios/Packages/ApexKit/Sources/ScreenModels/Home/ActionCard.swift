@@ -46,7 +46,7 @@ nonisolated extension ActionCard {
         Self(
             eyebrow: "Today · \(today.weekdayNameMonthAndDay)",
             title: sessions.map(\.name).joined(separator: ", "),
-            line: SessionPlan.count(sessions.flatMap(\.exercises).count),
+            line: SessionPlan.count(of: sessions),
             primary: "Start Workout",
             secondary: "Preview session"
         )

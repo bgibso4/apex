@@ -113,7 +113,7 @@ import Training
         let overview = programs.overview(
             browse: { [weak self] in self?.path.append(.programs) }, changed: { [weak self] in self?.refresh() })
         guard let overview else { return }
-        overview.content.showSession = { [weak self] in self?.path.append(.session($0)) }
+        overview.content.showSession = { [weak self] in self?.show($0) }
         path.append(.overview(overview))
     }
 
@@ -121,11 +121,16 @@ import Training
     /// no program's opens nothing.
     public func open(program id: Program.ID) {
         if let preview = programs.preview(of: id, started: { [weak self] in self?.programStarted() }) {
-            preview.content.showSession = { [weak self] in self?.path.append(.session($0)) }
+            preview.content.showSession = { [weak self] in self?.show($0) }
             path.append(.preview(preview))
         } else if case .loaded(let active?) = programs.activeCard, active.id == id {
             openOverview()
         }
+    }
+
+    /// A session's row, in the overview or a program's preview: pushes the session's preview over that screen.
+    private func show(_ preview: SessionPreview) {
+        path.append(.session(preview))
     }
 
     /// Start went through: back to Home, which now shows the program.

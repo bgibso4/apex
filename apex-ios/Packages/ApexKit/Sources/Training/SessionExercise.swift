@@ -17,7 +17,7 @@ public struct SessionExercise: Equatable, Sendable {
         self.plan = plan
     }
 
-    public var isAccessory: Bool {
+    var isAccessory: Bool {
         if case .weeks(_, isAccessory: true) = plan { true } else { false }
     }
 }

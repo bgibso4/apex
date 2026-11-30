@@ -109,6 +109,12 @@ public struct Program: Identifiable, Equatable, Sendable {
         sessions.filter { $0.weekday == weekday }
     }
 
+    /// The week's sessions in the order they are trained when no run moves them: from the day the program's week
+    /// opens on.
+    package var sessionsInOrder: [Session] {
+        weekStart.week.flatMap { sessions(on: $0) }
+    }
+
     public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
     /// Two sessions on one day are one training day.
     public var daysAWeek: Int { trainingDays.count }

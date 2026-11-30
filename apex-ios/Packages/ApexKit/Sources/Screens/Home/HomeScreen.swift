@@ -48,9 +48,9 @@ extension HomeScreen {
         switch model.program {
         case .loaded(.none(let eyebrow)):
             NoProgramCard(eyebrow: eyebrow, chooseProgram: model.openPrograms)
-        case .loaded(.active(let card)):
+        case .loaded(.active(let home)):
             Button(action: model.openOverview) {
-                ProgramCardView(card: card)
+                ProgramCardView(card: home.card)
             }
             .buttonStyle(.cardPress)
             .accessibilityIdentifier("home.program")

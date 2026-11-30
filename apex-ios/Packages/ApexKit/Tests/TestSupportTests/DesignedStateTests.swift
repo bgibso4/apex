@@ -52,7 +52,11 @@ struct DesignedStateTests {
         #expect(sections.first?.cards.first?.tag == "Week 3 of 11")
         #expect(sections.last?.cards.count == 5)
         // Home, under the pushed screen, shows the same program: both read it once, through Programs.
-        #expect(model.home.program == .loaded(.active(try #require(sections.first?.cards.first))))
+        guard case .loaded(.active(let home)) = model.home.program else {
+            Issue.record("Home, under Programs, shows no active program: \(model.home.program)")
+            return
+        }
+        #expect(home.card == sections.first?.cards.first)
     }
 
     @Test func previewWeeksIsTheMocksSummit() {

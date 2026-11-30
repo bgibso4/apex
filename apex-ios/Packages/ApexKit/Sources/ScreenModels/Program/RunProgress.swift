@@ -23,8 +23,12 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// week it was paused in.
     package var week: Int? { run.week(on: today, of: program) }
 
+    /// "Week 3 of 11": the week the run is in, of its program's. Nil outside the run's weeks.
+    package var weekOfProgram: String? { week.map { "Week \($0) of \(program.weekCount)" } }
+
     /// Whether the run is past its last week. It is still the run the app is on until another starts or it is ended
-    /// (Program complete is a later segment's). Never before its first day, and never while paused.
+    /// (Program complete is a later segment's). Never before its first day; and a run paused with a session left
+    /// stays in the week it was paused in, whatever the day.
     package var isFinished: Bool { week == nil && today >= run.startedOn }
 
     /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.

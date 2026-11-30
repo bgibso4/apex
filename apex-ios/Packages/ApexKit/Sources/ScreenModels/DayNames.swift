@@ -13,8 +13,14 @@ nonisolated extension Day {
     /// "Thu, Aug 20": a day said in full, as the day a run was paused.
     var weekdayMonthAndDay: String { "\(weekday.short), \(monthAndDay)" }
 
+    /// "Thursday, Aug 20": today, on Home's Today card.
+    var weekdayNameMonthAndDay: String { "\(weekday.name), \(monthAndDay)" }
+
     /// "Mon 17": the day beside a session in a week's list.
-    var weekdayAndDay: String {
-        "\(weekday.short) \(formatted(Date.FormatStyle(locale: Self.english).day()))"
+    var weekdayAndDay: String { "\(weekday.short) \(dayOfMonth)" }
+
+    /// "17": the day in a week's strip.
+    var dayOfMonth: String {
+        formatted(Date.FormatStyle(locale: Self.english).day())
     }
 }

@@ -18,7 +18,7 @@ import Training
     /// that read failed. `browse` opens Programs from it; `changed` is called once a write to its run has gone
     /// through (it was paused, resumed or ended).
     public func overview(browse: @escaping () -> Void, changed: @escaping () -> Void) -> ProgramOverviewModel? {
-        guard let active else { return nil }
+        guard let active = activeProgress else { return nil }
         return ProgramOverviewModel(
             program: active.program,
             run: active.run,
@@ -30,7 +30,22 @@ import Training
     }
 
     /// The run the app is on, as the last read found it. Nil when none is active, and when that read failed.
-    var activeRun: ProgramRun? { active?.run }
+    var activeRun: ProgramRun? { activeProgress?.run }
+
+    /// The run the app is on with its program, on the day of the last read: Home's cards are made from it, so
+    /// they and the active program's card here are of one read and one day. Nil when none is active, and when
+    /// that read failed.
+    private(set) var activeProgress: RunProgress?
+
+    /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
+    /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
+    /// again.
+    func resume() -> (title: String, failure: StorageFailure)? {
+        guard let program = activeProgress?.program else { return nil }
+        let title = "Could not resume \(program.name)"
+        return StorageFailure.writing(title, logger: logger) { try storage.resumeRun(on: today()) }
+            .map { (title, $0) }
+    }
 
     /// The preview of a program, for its card to open. Nil for the active program, which opens its overview, and
     /// for an id that is no program's. `started` is called once, when that program has been started.
@@ -45,8 +60,6 @@ import Training
     /// while one is, when no run has ever ended, when the read failed, and for a program this build does not have.
     private(set) var lastEnded: EndedProgram?
 
-    /// The run the last read found, with its program. Nil when none is active, and when the read failed.
-    private var active: (program: Program, run: ProgramRun)?
     private let programs: [Program]
     private let storage: any ProgramsStorage
     private let today: () -> Day
@@ -64,7 +77,7 @@ import Training
     /// left open, and the run changes when a program is started. A read that fails takes the programs off the
     /// screen and puts the failure there: it must never look like no program.
     public func refresh() {
-        active = nil
+        activeProgress = nil
         lastEnded = nil
         do {
             let run = try storage.currentRun()
@@ -103,7 +116,7 @@ import Training
             return .failed(
                 StorageFailure(reason: "The current run is of a program this build does not have: \(run.programID)"))
         }
-        self.active = (active, run)
+        activeProgress = RunProgress(run: run, of: active, on: today)
         let others = programs.filter { $0.id != active.id }.map { ProgramCard($0, today: today) }
         let activeSection = ProgramsSection(
             label: "Active", cards: [ProgramCard(active, run: run, today: today)], cardsBefore: 0)

@@ -29,7 +29,7 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
-        let week = progress?.week.map { "Week \($0) of \(program.weekCount)" }
+        let week = progress?.weekOfProgram
         tag = progress?.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · ")
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),

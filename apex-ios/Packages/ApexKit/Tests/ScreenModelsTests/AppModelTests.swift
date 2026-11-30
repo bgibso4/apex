@@ -18,10 +18,22 @@ struct AppModelTests {
         try store.startRun(of: "summit", on: today)
         app.refresh()
 
-        guard case .loaded(.active(let card)) = app.home.program else {
+        guard case .loaded(.active(let home)) = app.home.program else {
             Issue.record("Home still shows what it read before: \(app.home.program)")
             return
         }
-        #expect(card.name == "Summit")
+        #expect(home.card.name == "Summit")
+    }
+
+    /// Home's Start Workout and Preview session open the Workout tab, as the Home demo wires them.
+    @Test func homesWayToTheWorkoutTabSelectsIt() throws {
+        let store = try Store(.inMemory)
+        let today = try #require(Day(iso: "2026-08-20"))
+        let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
+        let app = AppModel(home: HomeModel(programs: programs))
+
+        app.home.openWorkout()
+
+        #expect(app.selectedTab == .workout)
     }
 }

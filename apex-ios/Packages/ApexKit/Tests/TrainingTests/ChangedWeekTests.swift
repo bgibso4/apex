@@ -262,6 +262,14 @@ struct ChangedWeekTests {
             try self.run().choosing(.friday, on: day("2026-08-01")).weekStarts.map(\.chosenOn.iso) == ["2026-08-03"])
     }
 
+    /// Review: nor before the day he last resumed, on a phone whose date went back across it.
+    @Test func aChoiceToComeIsNeverDatedBeforeTheLastResume() throws {
+        let run = try run(pauses: [("2026-08-10", "2026-08-12"), ("2026-08-21", "2026-09-01")])
+
+        #expect(try run.choosing(.wednesday, on: day("2026-08-31")).weekStarts.map(\.chosenOn.iso) == ["2026-09-01"])
+        #expect(try run.choosing(.wednesday, on: day("2026-09-02")).weekStarts.map(\.chosenOn.iso) == ["2026-09-02"])
+    }
+
     // MARK: Fixtures
 
     /// The overview demo's week: five sessions, Wednesday and Sunday off, each named for the day the program

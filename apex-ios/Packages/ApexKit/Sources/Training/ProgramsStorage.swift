@@ -28,8 +28,8 @@ public protocol ProgramsStorage {
 
     /// Chooses `weekday` as the day the weeks of the run the app is on open on, on `day`: from the week after the
     /// one that day is in (`ProgramRun`). A day has one choice: chosen again that day, it is the later one. A
-    /// choice is never dated before its run's first day, nor before that run's last choice: asked for an earlier
-    /// day (a phone whose date went back), it is dated the later of those. With no run, nothing changes.
+    /// choice is never dated before its run's first day, that run's last choice or its last resume: asked for an
+    /// earlier day (a phone whose date went back), it is dated the latest of those. With no run, nothing changes.
     func chooseWeekStart(_ weekday: Weekday, on day: Day) throws
 
     /// The run that ended last, whether a tap ended it or the next program starting: by its last day, and of two

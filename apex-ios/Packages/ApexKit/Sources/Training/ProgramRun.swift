@@ -29,9 +29,10 @@ public struct ProgramRun: Equatable, Sendable {
 
     /// The run as it would be with `weekday` chosen on `day` as the day its week opens on: what a screen shows
     /// before the choice is saved. Dated as storage dates it (`ProgramsStorage.chooseWeekStart`): no earlier than
-    /// the run's first day and its last choice.
+    /// the run's first day, its last choice and its last resume.
     public func choosing(_ weekday: Weekday, on day: Day) -> Self {
-        let chosenOn = max(day, weekStarts.last?.chosenOn ?? startedOn, startedOn)
+        let earliest = [startedOn] + weekStarts.suffix(1).map(\.chosenOn) + pauses.compactMap(\.resumedOn)
+        let chosenOn = earliest.reduce(day, max)
         return Self(
             programID: programID,
             startedOn: startedOn,

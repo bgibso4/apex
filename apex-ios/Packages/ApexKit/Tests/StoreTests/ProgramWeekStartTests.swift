@@ -155,6 +155,23 @@ struct ProgramWeekStartTests {
         #expect(try store.currentRun() == pillars(choices: [(.wednesday, "2026-08-10"), (.sunday, "2026-08-20")]))
     }
 
+    /// Review: and one whose date went back across a resume: the choice is dated the day he resumed, never
+    /// inside the pause he came back from, where it would count from the week he paused in.
+    @Test func aChoiceIsNeverDatedBeforeTheRunWasLastResumed() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.pauseRun(on: try day("2026-08-10"))
+        try store.resumeRun(on: try day("2026-08-12"))
+        try store.pauseRun(on: try day("2026-08-21"))
+        try store.resumeRun(on: try day("2026-09-01"))
+
+        try store.chooseWeekStart(.wednesday, on: try day("2026-08-31"))
+
+        #expect(
+            try store.currentRun()?.weekStarts
+                == [ProgramWeekStart(weekday: .wednesday, chosenOn: try day("2026-09-01"))])
+    }
+
     @Test func pausingResumingAndEndingLeaveTheChoicesAsTheyWere() throws {
         let folder = TemporaryFolder()
         defer { folder.remove() }

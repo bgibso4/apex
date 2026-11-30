@@ -51,7 +51,7 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
         }
     }
 
-    public let id: Lift.ID
+    public let id: Exercise.ID
     public let title: String
     /// "In Summit · from your est. 1RM 368 lb"; in a run, "Planned in Pillars · from your est. 1RM 368 lb".
     public let line: String

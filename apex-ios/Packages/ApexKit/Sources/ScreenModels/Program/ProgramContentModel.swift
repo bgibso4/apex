@@ -19,7 +19,7 @@ import Training
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
     /// an est. 1RM while it is open.
-    private let maxes: Loaded<[Lift.ID: Double]>
+    private let maxes: Loaded<[Exercise.ID: Double]>
     /// The run and the day everything below is shown for. Nil for a program with no run.
     private var progress: RunProgress?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
@@ -77,7 +77,7 @@ import Training
 
     /// A main lift's row: opens its sheet. An id that is no main lift's of this program opens nothing, and nothing
     /// opens when the est. 1RMs could not be read.
-    public func open(lift id: Lift.ID) {
+    public func open(lift id: Exercise.ID) {
         guard case .loaded(let maxes) = maxes, let lift = program.mainLifts.first(where: { $0.lift.id == id }) else {
             return
         }

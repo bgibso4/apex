@@ -65,7 +65,7 @@ struct ProgramProgressionTests {
             sessions: [Program.Session("Lift", on: .monday)],
             mainLifts: [
                 MainLift(
-                    Lift(id: "lift", name: "Lift"),
+                    Exercise(id: "lift", name: "Lift"),
                     weeks: [
                         .sets(5, reps: 5, percent: 70), .sets(5, reps: 5, percent: 75), .sets(3, reps: 5, percent: 60),
                     ])
@@ -77,7 +77,7 @@ struct ProgramProgressionTests {
 
     /// Where every week that plans a weight is a deload, the deloads are all there is to say.
     @Test func aLiftOfDeloadsAloneReadsInThem() {
-        let lift = MainLift(Lift(id: "lift", name: "Lift"), weeks: [.sets(3, reps: 5, percent: 60)])
+        let lift = MainLift(Exercise(id: "lift", name: "Lift"), weeks: [.sets(3, reps: 5, percent: 60)])
         let program = Program(
             id: "light",
             name: "Light",
@@ -228,7 +228,7 @@ extension Program {
             blocks: [Block("Only", weeks: weeks.count)],
             weekStart: .sunday,
             sessions: [Session("Lift", on: .monday)],
-            mainLifts: [MainLift(Lift(id: "lift", name: "Lift"), weeks: weeks)],
+            mainLifts: [MainLift(Exercise(id: "lift", name: "Lift"), weeks: weeks)],
             accessoryCount: accessoryCount
         )
     }

@@ -47,7 +47,7 @@ struct SampleProgramsTests {
     /// its lift sheets draw (`design/export/app/program.dc.html`).
     @Test func pillarsMainLiftsPlanTheOverviewDemosWeights() throws {
         let pillars = try #require(Program.samples.first { $0.id == "pillars" })
-        let demo: [Lift.ID: [Int]] = [
+        let demo: [Exercise.ID: [Int]] = [
             "back-squat": [240, 250, 260, 265, 220, 275, 285, 300, 240, 325, 350],
             "bench-press": [175, 185, 190, 195, 165, 205, 210, 225, 175, 240, 260],
             "trap-bar-deadlift": [270, 280, 290, 300, 250, 310, 320, 340, 270, 365, 390],

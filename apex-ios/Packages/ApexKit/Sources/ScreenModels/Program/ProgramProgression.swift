@@ -5,7 +5,7 @@ import Training
 /// 15a) and Program overview ("this week's sets × reps · weight, and a step line of the planned weight").
 public nonisolated struct ProgramProgression: Equatable, Sendable {
     public struct LiftRow: Equatable, Identifiable, Sendable {
-        public let id: Lift.ID
+        public let id: Exercise.ID
         public let name: String
         /// "5×5 · 260 lb → 3×2 · 340 lb", or in percentages for a lift with no est. 1RM. In a week of a run, that
         /// week's work: "This week 4×7 · 260 lb".
@@ -35,7 +35,7 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
 
     /// `maxes` is the est. 1RM, in pounds, of every lift that has one. With `progress`, a run of the program, each
     /// lift says the work of the week the run is in.
-    package init(of program: Program, maxes: [Lift.ID: Double], progress: RunProgress? = nil) {
+    package init(of program: Program, maxes: [Exercise.ID: Double], progress: RunProgress? = nil) {
         let currentStep = progress?.week.map { $0 - 1 }
         lifts = program.mainLifts.map { lift in
             let max = maxes[lift.lift.id]

@@ -96,15 +96,16 @@ extension Program {
 
     /// The est. 1RMs the preview demo's Progression is drawn from, in pounds, by lift. Sample content, as every
     /// number of the demo is.
-    package static let sampleMaxes: [Lift.ID: Double] = [
-        Lift.backSquat.id: 368, Lift.benchPress.id: 255, Lift.deadlift.id: 425, Lift.overheadPress.id: 160,
+    package static let sampleMaxes: [Exercise.ID: Double] = [
+        Exercise.backSquat.id: 368, Exercise.benchPress.id: 255, Exercise.deadlift.id: 425,
+        Exercise.overheadPress.id: 160,
     ]
 
     /// The est. 1RMs the overview demo's Progression is drawn from, in pounds, by lift. Its fourth lift, Weighted
     /// Pull-up, has none here: the demo plans it in added weight, which the app does not model, so in the app's
     /// pictures it is the lift that reads in percentages.
-    package static let overviewSampleMaxes: [Lift.ID: Double] = [
-        Lift.backSquat.id: 368, Lift.benchPress.id: 272, Lift.trapBarDeadlift.id: 413,
+    package static let overviewSampleMaxes: [Exercise.ID: Double] = [
+        Exercise.backSquat.id: 368, Exercise.benchPress.id: 272, Exercise.trapBarDeadlift.id: 413,
     ]
 
     /// Pillars' main lifts all follow the weeks the overview demo's lift sheets draw (`program.dc.html`). The demo
@@ -130,9 +131,8 @@ extension Program {
     }
 }
 
-extension Lift {
+extension Exercise {
     /// The demos' own main lifts. None of the app's own programs trains them.
-    fileprivate static let deadlift = Lift(id: "deadlift", name: "Deadlift")
-    fileprivate static let trapBarDeadlift = Lift(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
-    fileprivate static let weightedPullUp = Lift(id: "weighted-pull-up", name: "Weighted Pull-up")
+    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift")
+    fileprivate static let trapBarDeadlift = Exercise(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
 }

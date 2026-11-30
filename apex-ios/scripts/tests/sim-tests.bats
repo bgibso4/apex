@@ -41,10 +41,13 @@ STUB
 #!/usr/bin/env bash
 printf '%s' "${STUB_AFFECTED:-}"
 STUB
-  # Stub xcresulttool: prints the test results of STUB_RESULTS, one of the time report's fixtures.
+  # Stub xcresulttool: prints the test results of STUB_RESULTS, one of the time report's fixtures; from a steady's
+  # second run on, those of STUB_LATER_RESULTS when it is set.
   cat >"$FIX/bin/xcresulttool" <<'STUB'
 #!/usr/bin/env bash
-cat "$TIMES/${STUB_RESULTS:-seven}.json"
+results="${STUB_RESULTS:-seven}"
+[ "$(grep -c test-without-building "$CALLS")" -le 1 ] || results="${STUB_LATER_RESULTS:-$results}"
+cat "$TIMES/$results.json"
 STUB
   # Stub boot: logs the call beside xcodebuild's and exits STUB_BOOT_STATUS.
   cat >"$FIX/bin/boot" <<'STUB'
@@ -430,6 +433,7 @@ until_in() {
   called test-without-building
   [[ "$output" == *"mac before the run: CPU 5% idle, load 40.00, 1 other xcodebuild running · BUSY: not calm after a wait of "[01]" s"* ]] || false
   [[ "$(cut -f9 .build/test-runs.log)" == "CPU 5% idle, load 40.00, 1 other xcodebuild running · BUSY: "* ]] || false
+  [[ "$output" != *"repeated"* ]] || false # green: nothing to repeat
 }
 
 @test "a busy Mac makes no test over its limit green, and the report says the run may be repeated once" {
@@ -460,10 +464,11 @@ until_in() {
   [[ "$output" != *"repeated"* ]] || false
 }
 
-@test "a green run on a busy Mac is green" {
-  readings "5 40.00 0"
-  APEX_CALM_CAP=0 sim gate
-  [ "$status" -eq 0 ]
+@test "in a steady each run goes by its own reading: a calm run over its limit after a busy green one may not be repeated" {
+  readings "5 40.00 0" "85 2.00 0"
+  ONLY="ApexUITests/A" RUNS=2 APEX_CALM_CAP=0 STUB_LATER_RESULTS=over-limits sim steady
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"· BUSY: not calm"*"steady: run 1 of 2 · 28.0 s · passed"*"· calm"*"steady: run 2 of 2 · 28.7 s · failed"* ]] || false
   [[ "$output" != *"repeated"* ]] || false
 }
 

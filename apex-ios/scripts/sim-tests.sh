@@ -125,7 +125,7 @@ while [ "$status" -eq 0 ] && [ "$run" -lt "$runs" ]; do
 	run=$((run + 1))
 	[ "$mode" = steady ] && results=".build/results/steady-$run.xcresult" || results=".build/results/$mode.xcresult"
 	start=$SECONDS
-	mac="$("$turn" calm)" && busy="" || busy=--busy
+	mac="$("$turn" calm)"
 	calm_seconds=$((calm_seconds + SECONDS - start))
 	start=$SECONDS
 	rm -rf "$results" # xcodebuild refuses a result bundle path that exists
@@ -133,7 +133,10 @@ while [ "$status" -eq 0 ] && [ "$run" -lt "$runs" ]; do
 	status=$?
 	test_seconds=$((test_seconds + SECONDS - start))
 	mkdir -p .build/results
-	[ "$status" -eq 0 ] || busy="" # a run xcodebuild itself failed has more wrong with it than its times
+	# The report is told the run went ahead marked BUSY, by the reading's own word, so the two cannot disagree. Not
+	# when xcodebuild itself failed: that run has more wrong with it than its times.
+	busy=""
+	case "$status $mac" in "0 "*" · BUSY: "*) busy=--busy ;; esac
 	report="$($xcresulttool get test-results tests --path "$results" --compact >"$results.json" &&
 		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__ $busy)"
 	report_status=$?

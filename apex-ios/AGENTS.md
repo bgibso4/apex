@@ -199,7 +199,7 @@ Journeys are welcome (Ben, issue 101: "quite powerful tests"). The rules that ke
 - One journey for each real flow, and one launch walks the whole flow: a launch is about half of a journey's time.
 - A journey starts from a known database: its first launch passes `-FreshData` (`launchApp(["-FreshData"])`). The simulator keeps the UI tests' database from run to run, so a journey that writes would otherwise meet its own rows the second time, and one that expects no data would meet another journey's. A launch after a kill passes no flag: that is what proves the data was written.
 - A new journey passes ten times in a row on the Mac before it merges: `make steady ONLY=ApexUITests/<Class>`, with the ten times in the pull request.
-- A flaky journey is a bug, fixed that day. It is never re-run until it passes.
+- A flaky journey is a bug, fixed that day. It is never re-run until it passes. (A run that went ahead on a busy Mac and failed only on time limits is another matter, and may be repeated once: "Keeping it fast".)
 
 Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measured with 9 tests and other work on the Mac (load 4 to 8); the others with 11 tests, three runs each, and nothing else running:
 

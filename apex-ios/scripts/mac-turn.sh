@@ -7,9 +7,8 @@
 #                                      the lock.
 #   mac-turn.sh calm                   waits until the Mac is calm, saying on stderr what it read at each check,
 #                                      and prints the last reading: "CPU 85% idle, load 2.10 · calm". After
-#                                      CALM_CAP seconds it stops waiting, the reading says BUSY and the exit
-#                                      status is 1. The run goes ahead either way, and its report carries the
-#                                      reading.
+#                                      CALM_CAP seconds it stops waiting and the reading says BUSY. Always exit 0:
+#                                      the run goes ahead either way, and its report carries the reading.
 # Why: test times are judged on this Mac with limits (scripts/test-times.py), and another checkout building or
 # testing at the same moment makes the same test take longer through no fault of the code (Ben, 2026-11-30).
 #
@@ -67,7 +66,7 @@ hold() {
 }
 
 calm() {
-	local start=$SECONDS sample=$CALM_SAMPLE waited_before="" gave_up=0 line idle load builds now waited verdict
+	local start=$SECONDS sample=$CALM_SAMPLE waited_before="" line idle load builds now waited verdict
 	while :; do
 		line="$(${APEX_MAC_READING:-reading} "$sample")"
 		read -r idle load builds <<<"$line"
@@ -83,7 +82,6 @@ calm() {
 			break
 		elif [ "$waited" -ge "$cap" ]; then
 			verdict="BUSY: not calm after a wait of $waited s"
-			gave_up=1
 			break
 		fi
 		sample=$CALM_RECHECK
@@ -91,7 +89,6 @@ calm() {
 		echo "mac-turn: waiting for a calm Mac: $now · $waited s of $cap (calm is $CALM_IDLE% idle or more and no other xcodebuild)" >&2
 	done
 	echo "$now · $verdict"
-	return "$gave_up"
 }
 
 if [ "${1:-}" = hold ] && [ $# -ge 3 ]; then

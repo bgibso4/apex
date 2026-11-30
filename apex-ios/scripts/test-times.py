@@ -64,7 +64,7 @@ def counts(tests, over):
 
 
 def main(arguments):
-    if len(arguments) not in (2, 3) or arguments[2:] not in ([], ["--busy"]):
+    if len(arguments) < 2 or arguments[2:] not in ([], ["--busy"]):
         print("usage: test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]", file=sys.stderr)
         return 64
     results, snapshots = (pathlib.Path(argument) for argument in arguments[:2])

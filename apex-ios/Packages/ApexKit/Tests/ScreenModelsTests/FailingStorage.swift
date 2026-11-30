@@ -37,6 +37,16 @@ final class FailingStorage: ProgramsStorage {
         try store.endRun(on: day)
     }
 
+    func pauseRun(on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.pauseRun(on: day)
+    }
+
+    func resumeRun(on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.resumeRun(on: day)
+    }
+
     func lastEndedRun() throws -> EndedRun? {
         if failsReads || failsEndedRead { throw Failed() }
         return try store.lastEndedRun()

@@ -32,19 +32,19 @@ struct ProgramRunTests {
     }
 
     @Test func aWeekOpensSevenDaysAfterTheOneBeforeIt() throws {
-        #expect(try run().firstDay(ofWeek: 1) == day("2026-08-03"))
-        #expect(try run().firstDay(ofWeek: 3) == day("2026-08-17"))
-        #expect(try run().firstDay(ofWeek: 11) == day("2026-10-12"))
+        #expect(try run().firstDay(ofWeek: 1, of: program) == day("2026-08-03"))
+        #expect(try run().firstDay(ofWeek: 3, of: program) == day("2026-08-17"))
+        #expect(try run().firstDay(ofWeek: 11, of: program) == day("2026-10-12"))
     }
 
     @Test func aWeekEndsTheDayBeforeTheNextOpens() throws {
-        #expect(try run().lastDay(ofWeek: 1) == day("2026-08-09"))
-        #expect(try run().lastDay(ofWeek: 5) == day("2026-09-06"))
+        #expect(try run().lastDay(ofWeek: 1, of: program) == day("2026-08-09"))
+        #expect(try run().lastDay(ofWeek: 5, of: program) == day("2026-09-06"))
     }
 
     @Test func theRunEndsOnTheLastDayOfItsLastWeek() throws {
         #expect(try run().lastDay(of: program) == day("2026-10-18"))
-        #expect(try run().lastDay(of: program) == run().lastDay(ofWeek: 11))
+        #expect(try run().lastDay(of: program) == run().lastDay(ofWeek: 11, of: program))
     }
 
     /// Review focus: a run started in the middle of its program's week. The week is the seven days from the day
@@ -61,20 +61,20 @@ struct ProgramRunTests {
         let first = wednesday.sessions(inWeek: 1, of: sixDays)
         #expect(first.map(\.session.name) == ["Four", "Five", "Six", "One", "Two", "Three"])
         #expect(
-            first.map(\.day.iso) == [
+            first.map(\.day?.iso) == [
                 "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-09", "2026-08-10", "2026-08-11",
             ])
 
         let second = wednesday.sessions(inWeek: 2, of: sixDays)
-        #expect(second.map(\.day.iso).first == "2026-08-12")
-        #expect(second.map(\.day.iso).last == "2026-08-18")
+        #expect(second.first?.day?.iso == "2026-08-12")
+        #expect(second.last?.day?.iso == "2026-08-18")
     }
 
     @Test func aRunStartedOnItsProgramsFirstDayListsTheWeekAsWritten() throws {
         let twoDays = program(sessions: [.init("One", on: .sunday), .init("Two", on: .thursday)])
         let sunday = ProgramRun(programID: twoDays.id, startedOn: try day("2026-08-02"))
 
-        #expect(sunday.sessions(inWeek: 3, of: twoDays).map(\.day.iso) == ["2026-08-16", "2026-08-20"])
+        #expect(sunday.sessions(inWeek: 3, of: twoDays).map(\.day?.iso) == ["2026-08-16", "2026-08-20"])
     }
 
     @Test func twoSessionsOnOneDayKeepTheOrderTheyAreWrittenIn() throws {
@@ -84,11 +84,21 @@ struct ProgramRunTests {
         let week = try ProgramRun(programID: twice.id, startedOn: day("2026-08-03")).sessions(inWeek: 1, of: twice)
 
         #expect(week.map(\.session.name) == ["Lift", "Evening", "Morning"])
-        #expect(week.map(\.day.iso) == ["2026-08-03", "2026-08-07", "2026-08-07"])
+        #expect(week.map(\.day?.iso) == ["2026-08-03", "2026-08-07", "2026-08-07"])
     }
 
     @Test func aProgramWithNoSessionsHasNoneInAWeek() throws {
         #expect(try run().sessions(inWeek: 1, of: program).isEmpty)
+    }
+
+    /// A number that is no week's has no day and no sessions; the one after the last opens the day after the run.
+    @Test func aWeekTheProgramDoesNotHaveHasNoDays() throws {
+        #expect(try run().firstDay(ofWeek: 0, of: program) == nil)
+        #expect(try run().firstDay(ofWeek: 12, of: program) == day("2026-10-19"))
+        #expect(try run().firstDay(ofWeek: 13, of: program) == nil)
+        #expect(try run().lastDay(ofWeek: 12, of: program) == nil)
+        #expect(try run().sessions(inWeek: 0, of: program).isEmpty)
+        #expect(try run().sessions(inWeek: 12, of: program).isEmpty)
     }
 
     private func program(sessions: [Program.Session]) -> Program {

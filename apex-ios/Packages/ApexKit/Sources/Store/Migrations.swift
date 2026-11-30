@@ -64,6 +64,31 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v4") { database in
+            // A time Ben paused a run: the day he paused and, once he has, the day he resumed. What he did, never
+            // what follows from it: where the run's sessions land afterwards is worked out from the two days
+            // (`ProgramRun`). Both are dates, as the days a run started and ended are: the app shows the day
+            // ("Since Thu, Aug 20"), never a time. A resume is never before its pause. `program_pause_open`
+            // refuses a second pause not yet resumed on one run; a run that ended while paused keeps its pause as
+            // it was. `program_pause_run` is the index a column that points at another record has.
+            try database.execute(
+                sql: """
+                    CREATE TABLE program_pause (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        run_id TEXT NOT NULL REFERENCES program_run (id),
+                        paused_on TEXT NOT NULL CHECK (paused_on GLOB '\(Stored.dayShape)'),
+                        resumed_on TEXT CHECK (resumed_on IS NULL OR resumed_on GLOB '\(Stored.dayShape)'),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (resumed_on IS NULL OR resumed_on >= paused_on),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE INDEX program_pause_run ON program_pause (run_id);
+                    CREATE UNIQUE INDEX program_pause_open ON program_pause (run_id)
+                        WHERE resumed_on IS NULL;
+                    """
+            )
+        }
         return migrator
     }()
 }

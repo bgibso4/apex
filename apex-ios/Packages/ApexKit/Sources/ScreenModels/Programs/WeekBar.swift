@@ -3,6 +3,9 @@ public nonisolated struct WeekBar: Equatable, Sendable {
     public enum Fill: Sendable {
         /// A week of the active program: behind it, the one it is in, or ahead.
         case done, current, upcoming
+        /// The week a paused run stands in, on the bars alone: grey, not the accent (APEX README, Program actions:
+        /// "the current week’s bar is grey"). A list still calls that week the current one.
+        case paused
         /// A week of a program that is not active: no progress to show.
         case plain
     }

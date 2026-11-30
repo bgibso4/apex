@@ -4,7 +4,8 @@ import SwiftUI
 /// A program as a picture: a bar per week, grouped by block, each block's name under its bars. A block is as wide
 /// as its share of the weeks, and never narrower than its name. Design: APEX README, Programs and Program overview
 /// ("a bar per week grouped by block (done grey, this week blue, deload weeks half height)"). The measurements and
-/// the three greys are the Library demo's (design/export/app/library.dc.html).
+/// the three greys are the Library demo's (design/export/app/library.dc.html); the grey of the week a paused run
+/// stands in is the overview demo's (program.dc.html: the done grey at 55%).
 ///
 /// The bars grow from the left when their screen arrives, one after another in week order. Design: APEX README,
 /// Program screens motion ("week bars grow from the left once per visit") and Locked moments ("500ms, 40ms
@@ -58,6 +59,7 @@ struct BlockBars: View {
         switch fill {
         case .done: Tokens.Color.barDone
         case .current: Tokens.Color.accent
+        case .paused: Tokens.Color.barPaused
         case .upcoming: Tokens.Color.barUpcoming
         case .plain: Tokens.Color.barPlain
         }

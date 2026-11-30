@@ -15,7 +15,8 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     public let line: String
     /// True for the program the app is on.
     public let isActive: Bool
-    /// "Week 3 of 11", on the active program while one of its weeks is running.
+    /// "Week 3 of 11", on the active program while one of its weeks is running; "Paused · Week 3 of 11" while that
+    /// run is paused (APEX README, Program actions: "the program card reads “Paused · Week 3 of 11”").
     public let tag: String?
     public let blocks: [Block]
     public let stats: [Stat]
@@ -28,7 +29,8 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
-        tag = progress?.week.map { "Week \($0) of \(program.weekCount)" }
+        let week = progress?.week.map { "Week \($0) of \(program.weekCount)" }
+        tag = progress?.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · ")
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),
             Stat(value: String(program.daysAWeek), label: "Days a week"),
@@ -39,16 +41,21 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
 
 nonisolated extension ProgramCard.Block {
     /// A bar per week of `program`, in its blocks. With `progress`, a run of it, each bar says how its week
-    /// stands; with none every bar is plain.
+    /// stands, and the week a paused run stands in is not the current one but the paused one; with none every bar
+    /// is plain.
     static func all(of program: Program, progress: RunProgress?) -> [Self] {
         var number = 0
+        let fill = { (week: Int) -> WeekBar.Fill in
+            guard let progress else { return .plain }
+            let fill = progress.fill(ofWeek: week)
+            return fill == .current && progress.pausedSince != nil ? .paused : fill
+        }
         return program.blocks.map { block in
             Self(
                 name: block.name,
                 bars: block.weeks.map { week in
                     number += 1
-                    return WeekBar(
-                        week: number, isDeload: week.isDeload, fill: progress?.fill(ofWeek: number) ?? .plain)
+                    return WeekBar(week: number, isDeload: week.isDeload, fill: fill(number))
                 }
             )
         }

@@ -10,6 +10,9 @@ nonisolated extension Day {
         formatted(Date.FormatStyle(locale: Self.english).month(.abbreviated).day())
     }
 
+    /// "Thu, Aug 20": a day said in full, as the day a run was paused.
+    var weekdayMonthAndDay: String { "\(weekday.short), \(monthAndDay)" }
+
     /// "Mon 17": the day beside a session in a week's list.
     var weekdayAndDay: String {
         "\(weekday.short) \(formatted(Date.FormatStyle(locale: Self.english).day()))"

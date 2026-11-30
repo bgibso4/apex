@@ -12,6 +12,8 @@ enum Tokens {
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x1A / 255)
         static let barDone = SwiftUI.Color(
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
+        static let barPaused = SwiftUI.Color(
+            .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 0x8C / 255)
         static let barPlain = SwiftUI.Color(
             .sRGB, red: 0x3A / 255, green: 0x3F / 255, blue: 0x4A / 255, opacity: 1)
         static let barUpcoming = SwiftUI.Color(
@@ -107,6 +109,8 @@ enum Tokens {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let quick = Animation.easeOut(duration: 0.18)
+        static let revealFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)
+        static let revealFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2)
         static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
@@ -124,6 +128,7 @@ enum Tokens {
             static let barsAfterRise: TimeInterval = 0.2
             static let chartBarStagger: TimeInterval = 0.04
             static let numberRoll: TimeInterval = 0.45
+            static let revealFadeDelay: TimeInterval = 0.12
             static let riseStagger: TimeInterval = 0.055
             static let tickPopRise: TimeInterval = 0.176
             static let tickPopSettle: TimeInterval = 0.144

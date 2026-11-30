@@ -29,19 +29,20 @@ import Training
         }
     }
 
-    /// Reads again, and shows an open overview on the day it is now. The screen calls it each time it appears, and
-    /// the app when it comes back from the background: the day changes under an app left open.
+    /// Reads again, and shows an open overview the run as the read found it, on the day it is now. The screen
+    /// calls it each time it appears, the app when it comes back from the background (the day changes under an
+    /// app left open), and an overview once it has paused, resumed or ended its run.
     public func refresh() {
         programs.refresh()
         for case .overview(let overview) in path {
-            guard overview.run == programs.activeRun else {
+            guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
                 // the app is on another) the overview goes, and Home says what the read found: left on top it
                 // would go on showing what could no longer be read.
                 path = []
                 return
             }
-            overview.refresh()
+            overview.show(run)
         }
     }
 
@@ -58,10 +59,11 @@ import Training
             path = Array(path[...open])
             return
         }
-        // Ended, the run is no longer the app's: the read that follows takes its overview off the path, and Home
-        // says what it found. The Program summary End should land on is a later segment (roadmap, 15).
+        // A write to the run is followed by a read. Paused or resumed, the overview is shown what was read. Ended,
+        // the run is no longer the app's: the read takes its overview off the path, and Home says what it found.
+        // The Program summary End should land on is a later segment (roadmap, 15).
         let overview = programs.overview(
-            browse: { [weak self] in self?.path.append(.programs) }, ended: { [weak self] in self?.refresh() })
+            browse: { [weak self] in self?.path.append(.programs) }, changed: { [weak self] in self?.refresh() })
         guard let overview else { return }
         path.append(.overview(overview))
     }

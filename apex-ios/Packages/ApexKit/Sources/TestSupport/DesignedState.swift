@@ -15,6 +15,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case overviewProgression = "overview.progression"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
+    case overviewPaused = "overview.paused"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -38,43 +39,58 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     path: [.programs]
                 )
             )
-        case .previewWeeks:
-            return summitPreview { _ in }
+        case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
+            return summitPreview(arrange)
+        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock:
+            return pillarsOverview(arrange)
+        case .overviewPaused:
+            // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.
+            return pillarsOverview(pausedOn: .mockToday, arrange)
+        }
+    }
+
+    /// Puts Summit's preview where this state's mock has it: on its tab, with its sheet open.
+    @MainActor private func arrange(_ preview: ProgramPreviewModel) {
+        switch self {
         case .previewProgression:
-            return summitPreview { $0.content.tab = .progression }
+            preview.content.tab = .progression
         case .previewLift:
-            return summitPreview { preview in
-                preview.content.tab = .progression
-                preview.content.open(lift: "back-squat")
-            }
+            preview.content.tab = .progression
+            preview.content.open(lift: "back-squat")
         case .previewBlock:
-            return summitPreview { preview in
-                preview.content.tab = .progression
-                preview.content.open(block: 0)
-            }
-        case .overviewWeeks:
-            return pillarsOverview { _ in }
+            preview.content.tab = .progression
+            preview.content.open(block: 0)
+        default:
+            break
+        }
+    }
+
+    /// Puts Pillars' overview where this state's mock has it: on its tab, with its sheet open.
+    @MainActor private func arrange(_ overview: ProgramOverviewModel) {
+        switch self {
         case .overviewProgression:
-            return pillarsOverview { $0.content.tab = .progression }
+            overview.content.tab = .progression
         case .overviewLift:
-            return pillarsOverview { overview in
-                overview.content.tab = .progression
-                overview.content.open(lift: "back-squat")
-            }
+            overview.content.tab = .progression
+            overview.content.open(lift: "back-squat")
         case .overviewBlock:
             // Strength, a block ahead: the block the run is in would show So far, which waits for logged sessions.
-            return pillarsOverview { overview in
-                overview.content.tab = .progression
-                overview.content.open(block: 1)
-            }
+            overview.content.tab = .progression
+            overview.content.open(block: 1)
+        default:
+            break
         }
     }
 
     /// The overview demo: Pillars in week 3 of 11, opened from Home's card, and the demo's est. 1RMs stored.
-    /// `arrange` puts the overview where the state's mock has it.
-    @MainActor private func pillarsOverview(_ arrange: (ProgramOverviewModel) -> Void) -> AppModel {
+    /// `pausedOn` is the day the run was paused, for the demo's paused state. `arrange` puts the overview where
+    /// the state's mock has it.
+    @MainActor private func pillarsOverview(
+        pausedOn: Day? = nil, _ arrange: (ProgramOverviewModel) -> Void
+    ) -> AppModel {
         let home = HomeModel(
-            programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: .mockToday))
+            programs: .samples(
+                run: .pillars, pausedOn: pausedOn, maxes: Program.overviewSampleMaxes, today: .mockToday))
         home.openOverview()
         guard case .overview(let overview) = home.path.last else {
             fatalError("The fixture overview of Pillars did not open: \(home.path)")

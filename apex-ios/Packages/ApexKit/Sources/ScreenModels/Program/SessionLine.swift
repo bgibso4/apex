@@ -3,7 +3,7 @@ import Training
 /// One session in a list of a week's sessions: its day, its name, and what stands at its right.
 /// Design: APEX README, Program overview ("a row per session: day and date, name, length or ✓ or Today").
 public nonisolated struct SessionLine: Equatable, Sendable {
-    /// "Mon" for a program with no run; "Mon 17" in a run.
+    /// "Mon" for a program with no run; "Mon 17" in a run; "—" while a pause leaves the session undated.
     public let day: String
     public let name: String
     /// "Today", on the day itself. A session's length and its ✓ come with the data they need: a program states
@@ -21,14 +21,18 @@ public nonisolated struct SessionLine: Equatable, Sendable {
 }
 
 nonisolated extension SessionLine {
-    /// The sessions of week `number` of the run, each on its day.
+    /// The sessions of week `number` of the run, each on its day. One a pause leaves undated has no day to be
+    /// behind or to be today: nothing is due while paused.
     static func week(_ number: Int, of progress: RunProgress) -> [Self] {
         progress.run.sessions(inWeek: number, of: progress.program).map { scheduled in
-            Self(
-                day: scheduled.day.weekdayAndDay,
+            guard let day = scheduled.day else {
+                return Self(day: RunProgress.undated, name: scheduled.session.name, note: nil, isPast: false)
+            }
+            return Self(
+                day: day.weekdayAndDay,
                 name: scheduled.session.name,
-                note: scheduled.day == progress.today ? "Today" : nil,
-                isPast: scheduled.day < progress.today
+                note: day == progress.today ? "Today" : nil,
+                isPast: day < progress.today
             )
         }
     }

@@ -19,7 +19,7 @@ struct ProgramOverviewModelTests {
         let today = try day("2026-08-20")
 
         let overview = try #require(
-            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, ended: {}))
+            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, changed: {}))
 
         #expect(overview.title == "Pillars")
         #expect(overview.card == OverviewCard(try .pillars()))
@@ -31,7 +31,7 @@ struct ProgramOverviewModelTests {
         let today = try day("2026-08-20")
 
         #expect(
-            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, ended: {}) == nil)
+            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, changed: {}) == nil)
     }
 
     /// A read that failed found no run: nothing is made from a guess.
@@ -42,7 +42,7 @@ struct ProgramOverviewModelTests {
             today
         }
 
-        #expect(programs.overview(browse: {}, ended: {}) == nil)
+        #expect(programs.overview(browse: {}, changed: {}) == nil)
     }
 
     /// Review focus: the day changes under an open overview, as it does under an app left open overnight.
@@ -50,7 +50,7 @@ struct ProgramOverviewModelTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         var today = try day("2026-08-20")
         let overview = try #require(
-            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, ended: {}))
+            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, changed: {}))
         overview.content.tab = .progression
 
         today = try day("2026-08-24")
@@ -67,7 +67,7 @@ struct ProgramOverviewModelTests {
         var asked = 0
         let overview = try #require(
             ProgramsModel(programs: Program.samples, storage: store) { today }.overview(
-                browse: { asked += 1 }, ended: {}))
+                browse: { asked += 1 }, changed: {}))
 
         overview.browsePrograms()
 
@@ -81,7 +81,7 @@ struct ProgramOverviewModelTests {
         var ended = 0
         let overview = try #require(
             ProgramsModel(programs: Program.samples, storage: store) { today }
-                .overview(browse: {}, ended: { ended += 1 }))
+                .overview(browse: {}, changed: { ended += 1 }))
         #expect(overview.endQuestion == nil)
 
         overview.askToEnd()
@@ -96,7 +96,7 @@ struct ProgramOverviewModelTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         var today = try day("2026-08-20")
         let overview = try #require(
-            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, ended: {}))
+            ProgramsModel(programs: Program.samples, storage: store) { today }.overview(browse: {}, changed: {}))
 
         today = try day("2026-08-24")
         overview.askToEnd()
@@ -112,7 +112,7 @@ struct ProgramOverviewModelTests {
         var ended = 0
         let overview = try #require(
             ProgramsModel(programs: Program.samples, storage: store) { today }
-                .overview(browse: {}, ended: { ended += 1 }))
+                .overview(browse: {}, changed: { ended += 1 }))
         overview.askToEnd()
 
         today = try day("2026-08-21")
@@ -133,7 +133,7 @@ struct ProgramOverviewModelTests {
         let storage = FailingStorage(store, failsWrites: true)
         let overview = try #require(
             ProgramsModel(programs: Program.samples, storage: storage) { today }
-                .overview(browse: {}, ended: { ended += 1 }))
+                .overview(browse: {}, changed: { ended += 1 }))
         overview.askToEnd()
 
         overview.confirmEnd()

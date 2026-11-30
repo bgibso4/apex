@@ -50,6 +50,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let sheet = SwiftUI.Color(
             .sRGB, red: 0x18 / 255, green: 0x1A / 255, blue: 0x1F / 255, opacity: 1)
+        static let supersetRail = SwiftUI.Color(
+            .sRGB, red: 0x4A / 255, green: 0x4D / 255, blue: 0x56 / 255, opacity: 1)
         static let text = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 1)
         static let textDim = SwiftUI.Color(
@@ -58,6 +60,8 @@ enum Tokens {
             .sRGB, red: 0x7C / 255, green: 0x7E / 255, blue: 0x86 / 255, opacity: 1)
         static let textSecondary = SwiftUI.Color(
             .sRGB, red: 0x8F / 255, green: 0x90 / 255, blue: 0x98 / 255, opacity: 1)
+        static let textSoft = SwiftUI.Color(
+            .sRGB, red: 0xC9 / 255, green: 0xCA / 255, blue: 0xD0 / 255, opacity: 1)
         static let tileLit = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1A / 255)
         static let tonalFill = SwiftUI.Color(

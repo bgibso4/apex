@@ -5,7 +5,7 @@ import Training
 /// The `estimated_max` table: every statement that reads or writes it. A lift has one row, its est. 1RM in pounds.
 extension Store {
     /// The est. 1RM of every lift that has one, in pounds, by the lift's id.
-    public func estimatedMaxes() throws -> [Lift.ID: Double] {
+    public func estimatedMaxes() throws -> [Exercise.ID: Double] {
         let rows = try queue.read { database in
             try Row.fetchAll(database, sql: "SELECT lift_id, pounds FROM estimated_max")
         }
@@ -14,7 +14,7 @@ extension Store {
 
     /// States a lift's est. 1RM, in pounds: the lift's one row is made, or changed. The table refuses a weight
     /// that is not above nothing and under 10,000 lb.
-    public func setEstimatedMax(_ pounds: Double, for liftID: Lift.ID) throws {
+    public func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
         let made = Stored.instant(now())
         try queue.write { database in
             try database.execute(

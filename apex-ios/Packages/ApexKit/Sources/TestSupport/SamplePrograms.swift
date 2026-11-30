@@ -5,7 +5,9 @@ extension Program {
     /// The mock's six sample programs, as `design/export/app/library.dc.html` draws them. Every number is the
     /// demo's sample content; the app's own programs are `Program.builtIn`. Summit's week is the preview demo's
     /// (`preview.dc.html`) and Pillars' the overview demo's (`program.dc.html`). The demos draw the other four as a
-    /// count of days only, so their sessions are numbered.
+    /// count of days only, so their sessions are numbered. Three of Pillars' sessions have the exercises the Workout
+    /// demo lists for a session of that name (`workout.dc.html`); no demo lists the other two's, nor Summit's, so
+    /// those have none and the two programs state their count of accessories.
     public static let samples: [Program] = [
         Program(
             id: "pillars",
@@ -14,16 +16,30 @@ extension Program {
             level: "Intermediate",
             line: "Get stronger on the big four, with size along the way.",
             blocks: [
-                Block("Hypertrophy", short: "Hyp", weeks: 5, deloadLast: true, rpeCap: 8, accessories: "3×10–12"),
-                Block("Strength", short: "Str", weeks: 4, deloadLast: true, rpeCap: 9, accessories: "3×8"),
-                Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets"),
+                Block(
+                    "Hypertrophy",
+                    short: "Hyp",
+                    weeks: 5,
+                    deloadLast: true,
+                    rpeCap: 8,
+                    accessories: "3×10–12",
+                    mainLiftRPE: pillarsRPE(weeks: 5)),
+                Block(
+                    "Strength",
+                    short: "Str",
+                    weeks: 4,
+                    deloadLast: true,
+                    rpeCap: 9,
+                    accessories: "3×8",
+                    mainLiftRPE: pillarsRPE(weeks: 4)),
+                Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets", mainLiftRPE: pillarsRPE(weeks: 2)),
             ],
             weekStart: .sunday,
             sessions: [
-                Session("Lower Strength · Squat", on: .monday),
+                pillarsSquat,
                 Session("Upper Strength · Heavy Push", on: .tuesday),
-                Session("Upper Strength · Heavy Pull", on: .thursday),
-                Session("Run + Hips", on: .friday),
+                pillarsHeavyPull,
+                pillarsRunAndHips,
                 Session("Full Body · Volume", on: .saturday),
             ],
             mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
@@ -96,15 +112,16 @@ extension Program {
 
     /// The est. 1RMs the preview demo's Progression is drawn from, in pounds, by lift. Sample content, as every
     /// number of the demo is.
-    package static let sampleMaxes: [Lift.ID: Double] = [
-        Lift.backSquat.id: 368, Lift.benchPress.id: 255, Lift.deadlift.id: 425, Lift.overheadPress.id: 160,
+    package static let sampleMaxes: [Exercise.ID: Double] = [
+        Exercise.backSquat.id: 368, Exercise.benchPress.id: 255, Exercise.deadlift.id: 425,
+        Exercise.overheadPress.id: 160,
     ]
 
     /// The est. 1RMs the overview demo's Progression is drawn from, in pounds, by lift. Its fourth lift, Weighted
     /// Pull-up, has none here: the demo plans it in added weight, which the app does not model, so in the app's
     /// pictures it is the lift that reads in percentages.
-    package static let overviewSampleMaxes: [Lift.ID: Double] = [
-        Lift.backSquat.id: 368, Lift.benchPress.id: 272, Lift.trapBarDeadlift.id: 413,
+    package static let overviewSampleMaxes: [Exercise.ID: Double] = [
+        Exercise.backSquat.id: 368, Exercise.benchPress.id: 272, Exercise.trapBarDeadlift.id: 413,
     ]
 
     /// Pillars' main lifts all follow the weeks the overview demo's lift sheets draw (`program.dc.html`). The demo
@@ -125,14 +142,90 @@ extension Program {
         + [77.5, 80, 82.5].map { .sets(4, reps: 4, percent: $0) } + [.sets(3, reps: 3, percent: 65)]
         + [87.5, 90, 92.5].map { .sets(3, reps: 2, percent: $0) } + [.test]
 
+    /// The Workout demo writes "RPE ≤ 8" under every lift it gives a cap.
+    private static func pillarsRPE(weeks: Int) -> [Int] { Array(repeating: 8, count: weeks) }
+
+    /// The same work in every week of Pillars: the Workout demo draws one week.
+    private static func steady(_ sets: Int, _ amount: SetWork.Amount) -> [SetWork] {
+        Array(repeating: SetWork(sets: sets, amount), count: 11)
+    }
+
+    /// The warm-up and the post-workout protocols the Workout demo lists under every session, "about 12 min" of
+    /// warm-up among them.
+    private static let demoWarmUp = [
+        TrainingProtocol("Jump Rope", minutes: 3),
+        TrainingProtocol("Ankle Protocol", minutes: 5, detail: "5 exercises"),
+        TrainingProtocol("Dynamic Warm-up", minutes: 4, detail: "Pick 3 to 5"),
+    ]
+    private static let demoPostWorkout = [
+        TrainingProtocol("Hip Mobility", minutes: 6),
+        TrainingProtocol("Dead Hang", minutes: 2, detail: "2 × 45 sec"),
+    ]
+
+    /// The Workout demo's Monday.
+    private static let pillarsSquat = Session(
+        "Lower Strength · Squat",
+        on: .monday,
+        warmUp: demoWarmUp,
+        slots: [
+            .single(.mainLift(.backSquat)),
+            .single(.accessory(.romanianDeadlift, steady(3, .reps(8)))),
+            .single(.accessory(.walkingLunge, steady(3, .reps(10)))),
+            .single(.accessory(.legCurl, steady(3, .reps(12)))),
+            .single(.accessory(.calfRaise, steady(4, .reps(12)))),
+            .single(.work(.pallofPress, steady(3, .reps(10)))),
+        ],
+        postWorkout: demoPostWorkout)
+
+    /// The Workout demo's Thursday, the day the mocks are drawn on. Weighted Pull-up is one of the sample's main
+    /// lifts (the overview demo's), so its row follows the lift's weeks where the Workout demo draws 4 × 5.
+    private static let pillarsHeavyPull = Session(
+        "Upper Strength · Heavy Pull",
+        on: .thursday,
+        warmUp: demoWarmUp,
+        slots: [
+            .single(.mainLift(.weightedPullUp)),
+            .single(.accessory(.barbellRow, steady(4, .reps(8)))),
+            .single(.accessory(.overheadPress, steady(3, .reps(6)))),
+            .superset([
+                .work(.plyoPushUp, steady(3, .reps(8))),
+                .work(.copenhagenPlank, steady(3, .seconds(30))),
+            ]),
+            .single(.accessory(.hammerCurl, steady(4, .reps(12)))),
+        ],
+        postWorkout: demoPostWorkout)
+
+    /// The Workout demo's Run + Hips, which it draws on Tuesday and the overview demo on Friday.
+    private static let pillarsRunAndHips = Session(
+        "Run + Hips",
+        on: .friday,
+        warmUp: demoWarmUp,
+        slots: [
+            .single(.work(.easyRun, steady(1, .seconds(1800)))),
+            .single(.work(.hipCARs, steady(2, .reps(8)))),
+            .single(.work(.hipSwitch, steady(2, .reps(10)))),
+            .single(.work(.copenhagenPlank, steady(3, .seconds(20)))),
+            .single(.work(.couchStretch, steady(2, .seconds(60)))),
+        ],
+        postWorkout: demoPostWorkout)
+
     private static func numbered(on weekdays: [Weekday]) -> [Session] {
         weekdays.enumerated().map { Session("Session \($0.offset + 1)", on: $0.element) }
     }
 }
 
-extension Lift {
+extension Exercise {
     /// The demos' own main lifts. None of the app's own programs trains them.
-    fileprivate static let deadlift = Lift(id: "deadlift", name: "Deadlift")
-    fileprivate static let trapBarDeadlift = Lift(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
-    fileprivate static let weightedPullUp = Lift(id: "weighted-pull-up", name: "Weighted Pull-up")
+    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift")
+    fileprivate static let trapBarDeadlift = Exercise(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
+
+    /// The Workout demo's own exercises.
+    fileprivate static let walkingLunge = Exercise(id: "walking-lunge", name: "Walking Lunge")
+    fileprivate static let legCurl = Exercise(id: "leg-curl", name: "Leg Curl")
+    fileprivate static let calfRaise = Exercise(id: "calf-raise", name: "Calf Raise")
+    fileprivate static let pallofPress = Exercise(id: "pallof-press", name: "Pallof Press")
+    fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl")
+    fileprivate static let hipCARs = Exercise(id: "hip-cars", name: "Hip CARs")
+    fileprivate static let hipSwitch = Exercise(id: "90-90-hip-switch", name: "90/90 Hip Switch")
+    fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch")
 }

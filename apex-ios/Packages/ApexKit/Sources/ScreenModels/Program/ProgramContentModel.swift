@@ -16,10 +16,13 @@ import Training
     /// the run and the day: the screen binds to it. `show(_:)` keeps it in step.
     public var sheet: ProgramSheet?
 
+    /// Shows a session's preview. Whoever holds the screens pushed over this one sets it.
+    package var showSession: (SessionPreview) -> Void = { _ in }
+
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
     /// an est. 1RM while it is open.
-    private let maxes: Loaded<[Lift.ID: Double]>
+    private let maxes: Loaded<[Exercise.ID: Double]>
     /// The run and the day everything below is shown for. Nil for a program with no run.
     private var progress: RunProgress?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
@@ -77,7 +80,7 @@ import Training
 
     /// A main lift's row: opens its sheet. An id that is no main lift's of this program opens nothing, and nothing
     /// opens when the est. 1RMs could not be read.
-    public func open(lift id: Lift.ID) {
+    public func open(lift id: Exercise.ID) {
         guard case .loaded(let maxes) = maxes, let lift = program.mainLifts.first(where: { $0.lift.id == id }) else {
             return
         }
@@ -87,6 +90,34 @@ import Training
     /// A block's row: opens its plan.
     public func open(block id: BlockRow.ID) {
         sheet = BlockPlan(ofBlock: id, in: program, progress: progress).map(ProgramSheet.block)
+    }
+
+    /// A session's row: opens its preview. An id that is no session's opens nothing. When the est. 1RMs could not
+    /// be read the preview still opens, and says the failure where the session would be laid out.
+    public func open(session id: SessionLine.ID) {
+        guard let preview = preview(of: id) else { return }
+        showSession(preview)
+    }
+
+    /// The preview of the session `id` names: with a run, on the day the run puts it; with none, of that week.
+    private func preview(of id: SessionLine.ID) -> SessionPreview? {
+        if let progress {
+            let sessions = progress.run.sessions(inWeek: id.week, of: program)
+            guard sessions.indices.contains(id.index) else { return nil }
+            let scheduled = sessions[id.index]
+            return SessionPreview(
+                of: scheduled.session,
+                inWeek: id.week,
+                of: program,
+                day: scheduled.day,
+                today: progress.today,
+                maxes: maxes
+            )
+        }
+        let sessions = program.sessionsInOrder
+        guard (1...program.weekCount).contains(id.week), sessions.indices.contains(id.index) else { return nil }
+        return SessionPreview(
+            of: sessions[id.index], inWeek: id.week, of: program, day: nil, today: nil, maxes: maxes)
     }
 
     /// Opens a week to its sessions, or closes it. Each week opens alone.

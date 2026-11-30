@@ -40,6 +40,9 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// The block the run is in, by its place from 0. Nil outside the run's weeks.
     package var block: Int? { week.flatMap(program.blockIndex(ofWeek:)) }
 
+    /// The name of the block the run is in. Nil outside the run's weeks, and for a program of one block.
+    package var blockName: String? { week.flatMap(program.blockName(ofWeek:)) }
+
     /// How week `number` stands: behind the run, the one it is in, or ahead. Before the run's first day every week
     /// is ahead, and past its last week every week is behind.
     package func fill(ofWeek number: Int) -> WeekBar.Fill {
@@ -71,5 +74,14 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         guard let days = days(ofBlock: index) else { return nil }
         return today < days.lowerBound
             ? "Starts \(days.lowerBound.monthAndDay)" : "Ended \(days.upperBound.monthAndDay)"
+    }
+}
+
+nonisolated extension Program {
+    /// The name of the block that holds week `number`, for a line that says where a week is. Nil for a program of
+    /// one block, which names none (the Home demo's `single`), and for a number that is no week's.
+    func blockName(ofWeek number: Int) -> String? {
+        guard blocks.count > 1 else { return nil }
+        return blockIndex(ofWeek: number).map { blocks[$0].name }
     }
 }

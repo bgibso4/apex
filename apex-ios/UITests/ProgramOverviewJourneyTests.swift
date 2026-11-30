@@ -1,9 +1,9 @@
 import XCTest
 
-/// The active program's overview: from Home's card to its weeks, its Progression and a lift's sheet, through its
-/// menu to Change schedule and a week that opens a day later, and to Programs and back. The real app on a real
-/// database file, which the launch empties: the journey starts a program, and the simulator keeps the file from
-/// run to run. What each screen says on which day is the models' to prove, on the Mac: the run here starts on the
+/// The active program's overview: from Home's card to its weeks and a session's preview, its Progression and a
+/// lift's sheet, through its menu to Change schedule and a week that opens a day later, and to Programs and back.
+/// The real app on a real database file, which the launch empties: the journey starts a program, and the simulator
+/// keeps the file from run to run. What each screen says on which day is the models' to prove, on the Mac: the run here starts on the
 /// day the test runs.
 @MainActor
 final class ProgramOverviewJourneyTests: XCTestCase {
@@ -28,13 +28,17 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         XCTAssertTrue(overview.appears(within: 5), failure(in: app, "The overview did not open from Home's card"))
         XCTAssertTrue(app.staticTexts["of 11 · Hypertrophy"].exists, "The top card does not say where the run is")
         XCTAssertTrue(app.staticTexts["This week"].exists, "This week is not listed")
-        let session = app.staticTexts.matching(identifier: "Athletic Lower & Agility")
+        // A session's row is one button: its day and its name.
+        let session = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Athletic Lower & Agility'"))
         XCTAssertEqual(session.count, 1, "This week does not list the week's sessions once")
 
         // A week opens in place to its sessions.
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Week 2'")).firstMatch.tap()
         XCTAssertTrue(
             session.element(boundBy: 1).appears(within: 5), "Week 2 did not open to its sessions")
+
+        previewFridaysSession(session.element(boundBy: 1), in: app)
+        XCTAssertTrue(overview.exists, "Back from the preview did not return to the overview")
 
         // Progression, in the week the run is in. The database holds no est. 1RM, so the lift reads in
         // percentages; its sheet says it is planned in this program.
@@ -77,6 +81,18 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         app.buttons["program.pillars"].tap()
         XCTAssertTrue(programs.disappears(within: 5), "The active program's card did not leave Programs")
         XCTAssertTrue(overview.exists, "The active program's card did not go back to the overview")
+    }
+
+    /// A session's row opens its preview: the session's card, then the session laid out from the program,
+    /// Friday's first exercise among its rows. Back leaves it.
+    private func previewFridaysSession(_ row: XCUIElement, in app: XCUIApplication) {
+        row.tap()
+        let exercise = app.staticTexts["One-Foot Lateral Box Jump"]
+        XCTAssertTrue(exercise.appears(within: 5), failure(in: app, "The session's preview did not open"))
+        XCTAssertTrue(app.staticTexts["7 exercises"].exists, "The preview's card does not count the exercises")
+        XCTAssertTrue(app.staticTexts["Warm-up"].exists, "The preview does not list the warm-up")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(exercise.disappears(within: 5), "Back did not leave the session's preview")
     }
 
     /// "Monday": the day of the week it is `days` from now, as the app names it.

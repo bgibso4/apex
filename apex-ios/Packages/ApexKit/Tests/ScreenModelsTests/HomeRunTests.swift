@@ -26,7 +26,7 @@ struct HomeRunTests {
                     ActionCard(
                         eyebrow: "Today · Thursday, Aug 20",
                         title: "Upper Strength · Heavy Pull",
-                        line: nil,
+                        line: "6 exercises",
                         primary: "Start Workout",
                         secondary: "Preview session"
                     )))

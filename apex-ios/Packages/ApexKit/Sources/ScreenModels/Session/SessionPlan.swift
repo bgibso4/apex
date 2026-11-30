@@ -1,0 +1,125 @@
+import Training
+
+/// A session laid out for reading before it is trained: its warm-up, its exercises and its post-workout
+/// protocols, as one week of the program asks them. The Workout tab and a session's preview both
+/// show it. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
+public nonisolated struct SessionPlan: Hashable, Sendable {
+    /// The lists that have rows, in their order. A part a session does not have is not there.
+    public let sections: [PlanSection]
+
+    /// `sessions` in week `number` of `program`. More than one is a day that plans several: their lists follow
+    /// each other. `maxes` are the est. 1RMs in pounds by exercise: a main lift with one shows its weight.
+    package init(
+        of sessions: [Program.Session], inWeek number: Int, of program: Program, maxes: [Exercise.ID: Double]
+    ) {
+        // A number that is no week's asks nothing: no warm-up stands alone over no exercises.
+        guard program.blockIndex(ofWeek: number) != nil else {
+            sections = []
+            return
+        }
+        let slots = sessions.flatMap { program.planned($0, inWeek: number) }
+        sections = [
+            Self.protocols("Warm-up", sessions.flatMap(\.warmUp), saysHowLong: true),
+            Self.exercises(slots, maxes: maxes),
+            Self.protocols("Post-workout", sessions.flatMap(\.postWorkout), saysHowLong: false),
+        ].compactMap(\.self)
+    }
+
+    /// "6 exercises", "1 exercise": how many exercises `sessions` list, each member of a superset one. Nil for
+    /// none: a session that lists no exercises says nothing of them. The one count a card of a session shows, on
+    /// Home, on the Workout tab and on a preview. It counts what the sessions list, which is how many rows a week
+    /// lays out as long as every exercise has work in every week, as every exercise of the built-in programs does.
+    package static func count(of sessions: [Program.Session]) -> String? {
+        let exercises = sessions.reduce(0) { $0 + $1.exercises.count }
+        switch exercises {
+        case 0: return nil
+        case 1: return "1 exercise"
+        default: return "\(exercises) exercises"
+        }
+    }
+
+    /// A list of protocols: each its name and what it is made of, or its minutes. The warm-up says about how long
+    /// it takes at its label's right, as the demo does ("about 12 min"): the sum of what its protocols state.
+    private static func protocols(_ title: String, _ list: [TrainingProtocol], saysHowLong: Bool) -> PlanSection? {
+        guard !list.isEmpty else { return nil }
+        let rows = list.map { PlanRow(name: $0.name, amount: $0.detail ?? minutes($0.minutes)) }
+        let total = list.reduce(0) { $0 + $1.minutes }
+        return PlanSection(title: title, note: saysHowLong ? "about \(minutes(total))" : nil, groups: [.rows(rows)])
+    }
+
+    /// The exercises as the card's groups: plain rows run together, and each superset is a group of its own.
+    private static func exercises(
+        _ slots: [ExerciseSlot<PlannedExercise>], maxes: [Exercise.ID: Double]
+    ) -> PlanSection? {
+        guard !slots.isEmpty else { return nil }
+        var groups: [PlanSection.Group] = []
+        for slot in slots {
+            switch slot {
+            case .single(let exercise):
+                let row = row(exercise, maxes: maxes, isOneRound: false)
+                if case .rows(let rows) = groups.last {
+                    groups[groups.count - 1] = .rows(rows + [row])
+                } else {
+                    groups.append(.rows([row]))
+                }
+            case .superset(let members):
+                // Rounds are the sets its members share. When they differ no number is true of the superset.
+                let sets = Set(members.map(\.sets))
+                let shared = sets.count == 1 ? sets.first : nil
+                groups.append(
+                    .superset(
+                        rounds: shared.map { $0 == 1 ? "1 round" : "\($0) rounds" },
+                        rows: members.map { row($0, maxes: maxes, isOneRound: shared != nil) }
+                    ))
+            }
+        }
+        return PlanSection(title: "Exercises", groups: groups)
+    }
+
+    private static func row(
+        _ planned: PlannedExercise, maxes: [Exercise.ID: Double], isOneRound: Bool
+    ) -> PlanRow {
+        // A weight is planned only for a main lift with an est. 1RM. An accessory's comes from his own last
+        // session, which nothing records yet; no weight is ever estimated (workout-decisions, Review).
+        let weight = planned.percent.flatMap { percent in
+            maxes[planned.exercise.id].map { ProgressionText.pounds(PlannedWeight.pounds(percent: percent, of: $0)) }
+        }
+        let note = [planned.percent.map(ProgressionText.percent), planned.rpeCap.map { "RPE ≤ \($0)" }]
+            .compactMap(\.self)
+        return PlanRow(
+            name: planned.exercise.name,
+            amount: [amount(planned, isOneRound: isOneRound), weight].compactMap(\.self).joined(separator: " · "),
+            note: note.isEmpty ? nil : note.joined(separator: " · ")
+        )
+    }
+
+    /// "4 × 8", "3 × 30 sec", "3 × 60 m"; the one set's amount alone for a single run or hold ("30 min") and for
+    /// one round of a superset ("8"); "Heavy single" in a week that tests.
+    private static func amount(_ planned: PlannedExercise, isOneRound: Bool) -> String {
+        guard let amount = planned.amount else { return ProgressionText.scheme(of: .test) }
+        let each: String
+        switch amount {
+        case .reps(let reps):
+            // One set of reps still says so: "1 × 1".
+            return isOneRound ? "\(reps)" : "\(planned.sets) × \(reps)"
+        case .seconds(let seconds):
+            each = duration(seconds)
+        case .meters(let meters):
+            each = "\(meters) m"
+        }
+        return isOneRound || planned.sets == 1 ? each : "\(planned.sets) × \(each)"
+    }
+
+    private static let secondsInAMinute = 60
+    /// From here a time is written in minutes: the demo writes "60 sec" for a stretch and "30 min" for a run.
+    private static let writtenInMinutesFrom = 120
+
+    /// "30 sec", "15 min", "6 min 30 sec".
+    private static func duration(_ seconds: Int) -> String {
+        guard seconds >= writtenInMinutesFrom else { return "\(seconds) sec" }
+        let (whole, rest) = seconds.quotientAndRemainder(dividingBy: secondsInAMinute)
+        return rest == 0 ? minutes(whole) : "\(minutes(whole)) \(rest) sec"
+    }
+
+    private static func minutes(_ count: Int) -> String { "\(count) min" }
+}

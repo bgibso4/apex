@@ -9,11 +9,11 @@ public struct MainLift: Equatable, Sendable {
         case test
     }
 
-    public let lift: Lift
+    public let lift: Exercise
     /// The lift's work in each week of the program, the first week first.
     public let weeks: [Work]
 
-    public init(_ lift: Lift, weeks: [Work]) {
+    public init(_ lift: Exercise, weeks: [Work]) {
         self.lift = lift
         self.weeks = weeks
     }

@@ -12,8 +12,6 @@ struct ActionCardView: View {
     var secondary: () -> Void = {}
 
     private enum Gap {
-        static let eyebrowToTitle: CGFloat = 6
-        static let titleToLine: CGFloat = 4
         static let textToPrimary: CGFloat = 16
         static let primaryToSecondary: CGFloat = 6
         /// The secondary's tap row reaches this far into the card's bottom padding.
@@ -23,20 +21,7 @@ struct ActionCardView: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 0) {
-                if let eyebrow = card.eyebrow {
-                    Eyebrow(text: eyebrow)
-                        .padding(.bottom, Gap.eyebrowToTitle)
-                }
-                Text(card.title)
-                    .font(Tokens.Typography.cardTitle)
-                    .tracking(Tokens.Typography.cardTitleTracking)
-                    .foregroundStyle(Tokens.Color.text)
-                if let line = card.line {
-                    Text(line)
-                        .font(Tokens.Typography.value)
-                        .foregroundStyle(Tokens.Color.textSecondary)
-                        .padding(.top, Gap.titleToLine)
-                }
+                CardHeading(eyebrow: card.eyebrow, title: card.title, line: card.line)
                 Button(card.primary, action: primary)
                     .buttonStyle(.primary)
                     .padding(.top, Gap.textToPrimary)

@@ -5,6 +5,8 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case preview(ProgramPreviewModel)
     /// The active program's overview, with the model of that screen.
     case overview(ProgramOverviewModel)
+    /// A session's preview, opened from a session's row in either of those.
+    case session(SessionPreview)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

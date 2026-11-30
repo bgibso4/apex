@@ -21,7 +21,7 @@ extension ProgramsModel {
         run: ProgramRun? = nil,
         pausedOn: Day? = nil,
         endedOn: Day? = nil,
-        maxes: [Lift.ID: Double] = [:],
+        maxes: [Exercise.ID: Double] = [:],
         today: Day
     ) -> ProgramsModel {
         do {

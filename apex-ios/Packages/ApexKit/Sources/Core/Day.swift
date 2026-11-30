@@ -34,12 +34,36 @@ public struct Day: Hashable, Comparable, Sendable {
         midnight = date
     }
 
+    private init(midnight: Date) {
+        self.midnight = midnight
+    }
+
     public var iso: String { midnight.formatted(Self.isoStyle) }
 
     /// How many days after `other` this day is. Negative when it is earlier.
     public func days(since other: Self) -> Int {
         // Both are GMT midnights, so the calendar always has a whole number of days to give.
         Self.gmt.dateComponents([.day], from: other.midnight, to: midnight).day ?? 0
+    }
+
+    /// The day `days` after this one, or before it when the count is negative.
+    public func adding(days: Int) -> Self {
+        // A GMT midnight a whole number of days from another is a GMT midnight, and the calendar can always count it.
+        Self(midnight: Self.gmt.date(byAdding: .day, value: days, to: midnight) ?? midnight)
+    }
+
+    public var weekday: Weekday {
+        // The calendar counts a week's days from Sunday, 1 to 7.
+        Weekday.sunday.week[Self.gmt.component(.weekday, from: midnight) - 1]
+    }
+
+    /// The day as `style` writes it, read on the day's own calendar whatever zone the style came with: a day has
+    /// none. "Aug 3" for a style of the month and the day.
+    public func formatted(_ style: Date.FormatStyle) -> String {
+        var style = style
+        style.calendar = Self.gmt
+        style.timeZone = .gmt
+        return midnight.formatted(style)
     }
 
     public static func < (earlier: Self, later: Self) -> Bool { earlier.midnight < later.midnight }

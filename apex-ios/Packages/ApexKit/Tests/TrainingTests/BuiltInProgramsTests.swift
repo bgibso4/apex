@@ -156,6 +156,14 @@ struct BuiltInProgramsTests {
         #expect(pillars.blocks.indices.map(pillars.weeks(ofBlock:)) == [1...5, 6...10, 11...11])
     }
 
+    @Test func aWeekIsInOneBlock() throws {
+        let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
+
+        #expect([1, 5, 6, 10, 11].map(pillars.blockIndex(ofWeek:)) == [0, 0, 1, 1, 2])
+        #expect(pillars.blockIndex(ofWeek: 0) == nil)
+        #expect(pillars.blockIndex(ofWeek: 12) == nil)
+    }
+
     @Test func aBlockBuiltByCountEndsInItsDeload() {
         #expect(Program.Block("Base", weeks: 4, deloadLast: true).weeks.map(\.isDeload) == [false, false, false, true])
         #expect(Program.Block("Test", weeks: 1).weeks.map(\.isDeload) == [false])

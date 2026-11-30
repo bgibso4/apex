@@ -56,6 +56,33 @@ struct DayTests {
         #expect(try !(day("2026-08-20") < day("2026-08-20")))
     }
 
+    @Test func aDayAFewDaysOn() throws {
+        #expect(try day("2026-08-03").adding(days: 14) == day("2026-08-17"))
+        #expect(try day("2026-08-03").adding(days: 77) == day("2026-10-19"))
+        #expect(try day("2026-08-03").adding(days: 0) == day("2026-08-03"))
+        #expect(try day("2026-03-01").adding(days: -1) == day("2026-02-28"))
+        // Across the night the clocks go back in North America: still the day after.
+        #expect(try day("2026-10-31").adding(days: 2) == day("2026-11-02"))
+    }
+
+    @Test(arguments: [
+        ("2026-08-02", Weekday.sunday), ("2026-08-03", .monday), ("2026-08-04", .tuesday), ("2026-08-05", .wednesday),
+        ("2026-08-06", .thursday), ("2026-08-07", .friday), ("2026-08-08", .saturday),
+    ])
+    func aDayHasItsWeekday(iso: String, weekday: Weekday) throws {
+        #expect(try day(iso).weekday == weekday)
+    }
+
+    /// A day has no time zone, so it is written the same wherever the machine is.
+    @Test func aDayIsWrittenOnItsOwnCalendar() throws {
+        let english = Locale(identifier: "en_US")
+        var honolulu = Date.FormatStyle(locale: english).month(.abbreviated).day()
+        honolulu.timeZone = try #require(TimeZone(identifier: "Pacific/Honolulu"))
+
+        #expect(try day("2026-08-03").formatted(honolulu) == "Aug 3")
+        #expect(try day("2026-12-31").formatted(Date.FormatStyle(locale: english).day()) == "31")
+    }
+
     private func day(_ iso: String) throws -> Day {
         try #require(Day(iso: iso))
     }

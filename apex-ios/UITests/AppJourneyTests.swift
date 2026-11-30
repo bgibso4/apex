@@ -1,9 +1,9 @@
 import XCTest
 
-/// The wiring from the app's entry point to its tabs, to Programs, a program's Progression and a lift's sheet, and
-/// to the device lab: the real app on a real database file, with no designed state. The file is the UI tests' own,
-/// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
-/// expects none.
+/// The wiring from the app's entry point to its tabs, through the Workout tab's card to Programs, a program's
+/// Progression and a lift's sheet, and to the device lab: the real app on a real database file, with no designed
+/// state. The file is the UI tests' own, emptied at launch: the simulator keeps it from run to run, another journey
+/// starts a program in it, and this one expects none.
 @MainActor
 final class AppJourneyTests: XCTestCase {
     /// How far inside the close button's edge the journey taps it.
@@ -24,20 +24,24 @@ final class AppJourneyTests: XCTestCase {
             storageFailed.exists ? "The app could not open its database" : "Home did not appear")
 
         let tabs = app.tabBars.buttons
-        for title in ["Workout", "Progress", "Run"] {
+        for title in ["Progress", "Run"] {
             tabs[title].tap()
             XCTAssertTrue(tabs[title].satisfies("isSelected == true", within: 5), "\(title) is not selected")
             XCTAssertTrue(homeCard.disappears(within: 5), "Home's card is still there under \(title)")
         }
 
-        tabs["Home"].tap()
-        XCTAssertTrue(homeCard.appears(within: 5))
-
-        // Home's way to Programs, which reads the run from the database on disk and lists the built-in programs.
-        // Which of them is active is the model's to prove, on the Mac.
+        // The Workout tab with no program is Home's card under its own title, and its Choose a program is the
+        // way to Programs, which is pushed over Home: the app goes there. Programs reads the run from the database
+        // on disk and lists the built-in programs. Which of them is active is the model's to prove, on the Mac.
+        tabs["Workout"].tap()
+        XCTAssertTrue(
+            app.scrollViews.staticTexts["Workout"].appears(within: 5),
+            failure(in: app, "The Workout tab did not appear"))
+        XCTAssertFalse(storageFailed.exists, "The Workout tab could not read the store")
         app.buttons["Choose a program"].tap()
         let programs = app.navigationBars["Programs"]
-        XCTAssertTrue(programs.appears(within: 5), "Programs did not open from Home")
+        XCTAssertTrue(programs.appears(within: 5), "Programs did not open from the Workout tab")
+        XCTAssertTrue(tabs["Home"].satisfies("isSelected == true", within: 5), "Programs is not over Home")
         XCTAssertFalse(storageFailed.exists, "Programs could not read the store")
         XCTAssertTrue(
             app.staticTexts["Pillars Hypertrophy"].appears(within: 5), "The built-in programs are not listed")

@@ -30,6 +30,7 @@ final class StartProgramJourneyTests: XCTestCase {
             failure(in: app, "Home's line does not say where the run is"))
         XCTAssertTrue(app.descendants(matching: .any)["home.today"].exists, "Home has no Today card")
         XCTAssertTrue(app.staticTexts["This week"].exists, "Home has no This week card")
+        walkTheWorkoutTab(in: app)
 
         // Killed and launched again, with no flag: the run was written to the file, not kept in memory.
         app.terminate()
@@ -57,6 +58,29 @@ final class StartProgramJourneyTests: XCTestCase {
     }
 
     /// Taps a program's card in Programs and waits for its preview.
+    /// The Workout tab reads the same run from the database: its day card is there on today, another day of the
+    /// strip shows that day, and today's brings today back. Nothing here depends on the weekday: the card is found
+    /// by its identifier and a day by its place in the week, which opens on Sunday as the program's does.
+    private func walkTheWorkoutTab(in app: XCUIApplication) {
+        app.tabBars.buttons["Workout"].tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any)["workout.day"].appears(within: 5),
+            failure(in: app, "The Workout tab does not show the day's card"))
+        let today = Calendar(identifier: .gregorian).component(.weekday, from: .now) - 1
+        let another = today == lastDayOfTheStrip ? today - 1 : today + 1
+        let todays = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Today · '")).firstMatch
+        XCTAssertTrue(todays.exists, "The Workout tab did not open on today")
+        app.buttons["workout.strip.\(another)"].tap()
+        XCTAssertTrue(todays.disappears(within: 5), failure(in: app, "Another day of the strip was not shown"))
+        app.buttons["workout.strip.\(today)"].tap()
+        XCTAssertTrue(todays.appears(within: 5), "Today's day of the strip did not bring today back")
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.staticTexts["This week"].appears(within: 5), "Home did not come back")
+    }
+
+    /// The strip's seventh day, counted from 0.
+    private let lastDayOfTheStrip = 6
+
     private func open(_ card: String, titled title: String, in app: XCUIApplication) {
         XCTAssertTrue(app.navigationBars["Programs"].appears(within: 5), failure(in: app, "Programs did not open"))
         app.buttons[card].tap()

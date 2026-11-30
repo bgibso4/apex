@@ -164,22 +164,22 @@
 - `WorkoutContent` = `.week(WorkoutWeek) | .card(ActionCard, Action)`, `Action` = `.choosePrograms | .resume`.
 - `WorkoutModel`: `content: Loaded<WorkoutContent>`, `pick(_ day: Day)`, `showToday()`, `primary()`, `refresh()`; the closures `choosePrograms`, `resume`, `readAgain` set by `AppModel`.
 
-- [ ] Tests first: today picked by default; Start Workout on today's session, Do this today on another, past or ahead; a rest day's card and footnote (Default 11); the eyebrow "Today · Thursday, Aug 20" and "Friday, Aug 21"; Review Focus 3 and 4; no program, paused and finished give Home's cards; a failed read is `.failed`; `AppModel` wires Home's two buttons to the tab on today, and the tab's cards to Home.
-- [ ] Implement; `make fast`. Commit.
+- [x] Tests first: today picked by default; Start Workout on today's session, Do this today on another, past or ahead; a rest day's card and footnote (Default 11); the eyebrow "Today · Thursday, Aug 20" and "Friday, Aug 21"; Review Focus 3 and 4; no program, paused and finished give Home's cards; a failed read is `.failed`; `AppModel` wires Home's two buttons to the tab on today, and the tab's cards to Home.
+- [x] Implement; `make fast`. Commit.
 
 ### Task B2: The screen (`Screens/Workout/`), the states, the pictures, the journey
 
 **Files:** Create `WorkoutScreen.swift`, `WorkoutDayCardView.swift`, `WeekStrip.swift`; modify `RootScreen.swift`, `Home/HomeScreen.swift` (the alert moves), `DesignSystem/` (a tonal button style, `size.button-tonal` exists), `design/states.json`, `DesignedState.swift` (`workout.today`, `workout.otherDay`, `workout.restDay`, `workout.noProgram`), `scripts/test-map.txt`, `SnapshotTests/WorkoutPictureTests.swift`, `UITests/StartProgramJourneyTests.swift`.
 
-- [ ] The strip is inside the card over a hairline (3c): letter 11/700, a 32 pt circle, the 16 × 3 pt marker under the picked day. The picked day's content slides in from the side it lies on (`slidesIn`).
-- [ ] The journey: after Start, the Workout tab shows `workout.day`; pick the next day on the strip and find the card change; back on Home. Nothing depends on the weekday.
-- [ ] Look at the tab's foot on a long day (the section's gap above the tab bar: segment 3's note).
-- [ ] `make build`, `make fast`, `make lint`, `make affected`, `make compare` for each state. Commit.
+- [x] The strip is inside the card over a hairline (3c): letter 11/700, a 32 pt circle, the 16 × 3 pt marker under the picked day. The picked day's content slides in from the side it lies on (`slidesIn`).
+- [x] The journey: after Start, the Workout tab shows `workout.day`; pick the next day on the strip and find the card change; back on Home. Nothing depends on the weekday.
+- [x] Look at the tab's foot on a long day (the section's gap above the tab bar: segment 3's note).
+- [x] `make build`, `make fast`, `make lint`, `make affected`, `make compare` for each state. Commit.
 
 ### Task B3: The docs, then verify, review, merge
 
-- [ ] `AGENTS.md` (a section "The Workout tab and a session's preview", the map, the journeys' times), `CLAUDE.md`, the roadmap's ticks for 2e and 4, the hand-off note rewritten, this plan's last section.
-- [ ] `ios-verifier`, a fresh reviewer, push, `make gate`, CI, merge, delete the branch. `make compare` for every state on the merged code, copied to `~/projects/apex/apex-ios/build/segment-4-workout/`. Report to the lead.
+- [x] `AGENTS.md` (a section "The Workout tab and a session's preview", the map, the journeys' times), `CLAUDE.md`, the roadmap's ticks for 2e and 4, the hand-off note rewritten, this plan's last section.
+- [x] `ios-verifier`, a fresh reviewer, push, `make gate`, CI, merge, delete the branch. `make compare` for every state on the merged code, copied to `~/projects/apex/apex-ios/build/segment-4-workout/`. Report to the lead.
 
 ## What did not go as planned
 
@@ -196,3 +196,13 @@
 - **TDD in one step for the data and the values**: each test file was written before its code, and the first run of each was the compiler refusing it; no test was first seen failing on an assertion.
 - **The review of A** (a fresh reviewer, told to build nothing): PASS WITH FIXES, nothing Critical. Its own script, independent of the author's dump, evaluated the Swift source and compared 1,133 exercise-weeks with the three JSON files: none differed, and nine mutations it made were each caught. Two Important things, both taken: a session's row was a dead tap when the est. 1RMs could not be read (the preview now opens and says the failure where the lists would be: `SessionPreview.plan` is `Loaded<SessionPlan>`), and nothing proved what Home's refresh does with a preview on the path (two tests: it leaves with its overview when the run ends; left open overnight it says the day it was opened for). Minors taken: a superset left with no member is no slot (proved); "1 round" and the two-minute boundary proved; a main lift whose weeks stop short proved; one function pushes a preview; "a program of one block names none" has one home (`Program.blockName(ofWeek:)`); a card's count of exercises has one (`SessionPlan.count(of:)`); the Weeks lists iterate by the row's id; `preview(of:)` is private, `isAccessory` and `ExerciseSlot.compactMap` internal; `sessionsInOrder` sits with `Program`; a number that is no week's lays nothing out. Not taken: the sample Pillars states 8 accessories while the three sessions the Workout demo draws list 7 (the overview demo's Progression says 8, and no demo lists the other two sessions); `planned.mapValues` written in `HomeRun` and `TodayCard` (pull request B gives the run's sessions by day one home, `RunProgress.planned`). Noted by the reviewer, not a finding: `pillars-hypertrophy.json`'s `run_progression` says 12 minutes for week 5 where the exercise's own targets say 18; the app follows the targets, as the old app does.
 - **Numbers.** Main in this worktree, second run: 15 tests, 76.8 s of test time (`mac before the run: CPU 92% idle, load 25.54 · calm`). With A: 16 tests, 78.8 s (`CPU 87% idle, load 33.62 · calm`). The new picture class is about 0.9 s and the overview journey went from 11.7 to 12.8 s. No launch was added.
+
+**Pull request B.**
+
+- **`WorkoutContent` is a line and a body**, where the plan had the two cases alone: the paused card and Up next keep the line under the title ("Pillars · Week 3 of 11 · Paused").
+- **The strip's day is Home's `WeekStripDay`** with its `Day` added, and the picked day is `WorkoutWeek.picked`; the plan's `WorkoutStripDay` would have been a second type for one day of a strip.
+- **`WorkoutModel` takes Programs' model alone**: the est. 1RMs come through `ProgramsModel.estimatedMaxes()`, and the read-or-failure with its log is `Loaded.reading`, which `ProgramContentModel` now uses too.
+- **The second pass's four minors on A were taken here**: the helper checks the preview is on the path, "1 × 1" has its test, a comment line was wrapped, and the count's doc was corrected. Then CI's dead-code scan found the stored `SessionPlan.count` unread in A, and it went from A itself (one more commit there, a second gate).
+- **The tab's models were written before their tests** (they were drafted outside the checkout while A's verifier held it still), and the tests passed on their first run. Each was then read against the code it claims: none was seen failing first.
+- **Not built, against the plan's list:** nothing more. The marker slides and the day's content slides in (both built); Start's fade-through and today's tick are segment 5's.
+- **Seen on the simulator with Ben's real Pillars** (a scratch journey, never committed): a long day's foot stops a section's gap above the tab bar, and the small title sits at the bar's centre once the large one has gone under it.

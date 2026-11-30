@@ -29,7 +29,7 @@ struct ProgramOverviewScreen: View {
                 .tint(Tokens.Color.text)
                 // Apple's confirmation dialog, with the title shown and a red button (overview-decisions 17a, 17c).
                 // On the menu's button, because iOS 27 draws the dialog as a bubble pointing at what it is
-                // attached to, and closes it on a tap outside: there is no Cancel to draw.
+                // attached to. Cancel is the system's own: a tap outside the bubble, with no button drawn.
                 .confirmationDialog(
                     model.endQuestion?.title ?? "",
                     isPresented: Binding(holding: $model.endQuestion),
@@ -37,7 +37,6 @@ struct ProgramOverviewScreen: View {
                     presenting: model.endQuestion
                 ) { question in
                     Button(question.confirm, role: .destructive, action: model.confirmEnd)
-                    Button("Cancel", role: .cancel) {}
                 } message: { question in
                     Text(question.message)
                 }

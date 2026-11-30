@@ -28,12 +28,17 @@ struct HomeModelTests {
         #expect(try home(today: "2026-08-20").program == .loaded(.none(eyebrow: nil)))
     }
 
-    /// The line stays what it was on a later day: it is the day the run ended, not how long ago.
-    @Test func whatEndedIsStillNamedOnALaterDay() throws {
+    /// What ended is said only while no program is active, so it is read only then: a read of it that would
+    /// fail is never made while one is, and Home shows the program.
+    @Test func whileAProgramIsActiveWhatEndedIsNotRead() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
-        try store.endRun(on: try day("2026-08-20"))
+        let today = try day("2026-08-20")
+        let storage = FailingStorage(store)
+        storage.failsEndedRead = true
 
-        #expect(try home(today: "2026-09-14").program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        let model = HomeModel(programs: ProgramsModel(programs: Program.samples, storage: storage) { today })
+
+        #expect(try activeTag(of: model) == "Week 3 of 11")
     }
 
     /// The line is context, and Ben is no longer on that program: Home stays, without it.

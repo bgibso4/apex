@@ -50,10 +50,4 @@ final class EndProgramJourneyTests: XCTestCase {
             failure(in: app, "The program was active again after the app was killed"))
         XCTAssertEqual(ended.count, 1, "Home no longer names the program that ended")
     }
-
-    /// What went wrong, and whether the app is showing that it could not read its data: a store that does not work
-    /// must never pass for an empty one.
-    private func failure(in app: XCUIApplication, _ message: String) -> String {
-        app.staticTexts["Could not read your data"].exists ? "\(message): the app could not read its data" : message
-    }
 }

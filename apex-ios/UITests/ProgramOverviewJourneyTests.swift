@@ -59,10 +59,4 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         XCTAssertTrue(programs.disappears(within: 5), "The active program's card did not leave Programs")
         XCTAssertTrue(overview.exists, "The active program's card did not go back to the overview")
     }
-
-    /// What went wrong, and whether the app is showing that it could not read its data: a store that does not work
-    /// must never pass for an empty one.
-    private func failure(in app: XCUIApplication, _ message: String) -> String {
-        app.staticTexts["Could not read your data"].exists ? "\(message): the app could not read its data" : message
-    }
 }

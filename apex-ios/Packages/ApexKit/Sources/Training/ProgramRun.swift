@@ -90,9 +90,16 @@ public struct ProgramRun: Equatable, Sendable {
         return weeks.indices.contains(number - 1) ? weeks[number - 1].sessions : []
     }
 
+    /// Every session of the run, week after week in the order they are trained, each with its day, or none while a
+    /// pause leaves it undated. What a screen that shows days and not weeks reads (Home's Today and This week): a
+    /// day is a training day when one of these is dated on it, whatever the program's own weekdays say.
+    public func sessions(of program: Program) -> [ScheduledSession] {
+        weeks(of: program).flatMap(\.sessions)
+    }
+
     /// The session a paused run picks up at: the first one a pause leaves undated. Nil when the run is not paused,
     /// and when no session is left.
     public func leftOff(of program: Program) -> Program.Session? {
-        weeks(of: program).lazy.flatMap(\.sessions).first { $0.day == nil }?.session
+        sessions(of: program).first { $0.day == nil }?.session
     }
 }

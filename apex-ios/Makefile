@@ -157,13 +157,16 @@ ci-checks: generate
 # Simulator test runs, all through scripts/sim-tests.sh. It builds once, boots the simulator (`make boot`, after the
 # build: the script says why), runs the tests without building again and
 # appends a line per run to .build/test-runs.log.
+# Each of them waits its turn (scripts/mac-turn.sh): one simulator test run at a time on this Mac, whatever the
+# checkout, and a calm Mac before its tests are timed. `make build` and `make fast` wait for nothing.
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
 #   make gate                                   before a merge: every simulator test, and the result posted on the
 #                                               pushed commit as the `mac-gate` status
 #   make steady ONLY="<Target/Class[/test]>"    a named test, RUNS times in a row (default 10), stopping at the first
-#                                               failure: what a new journey passes before it merges
+#                                               failure: what a new journey passes before it merges. Every run's
+#                                               result bundle is kept (.build/results/steady-<run>.xcresult)
 #   make snapshots-record [ONLY=…]              rewrites each picture's reference that fails or is missing. A non-zero
 #                                               exit is expected: the library reports recording as a failure. Run
 #                                               `make retest ONLY=<the classes>` to confirm green

@@ -43,7 +43,35 @@ struct SampleProgramsTests {
         #expect(summit.blocks.map(\.accessories) == ["3×10–12", "3×8", "2 sets", nil])
     }
 
-    /// The demos draw no Progression for the other five, so only Summit has main lifts to check.
+    /// Pillars' main lifts are the four the overview demo's Progression lists, and every planned weight is the one
+    /// its lift sheets draw (`design/export/app/program.dc.html`).
+    @Test func pillarsMainLiftsPlanTheOverviewDemosWeights() throws {
+        let pillars = try #require(Program.samples.first { $0.id == "pillars" })
+        let demo: [Lift.ID: [Int]] = [
+            "back-squat": [240, 250, 260, 265, 220, 275, 285, 300, 240, 325, 350],
+            "bench-press": [175, 185, 190, 195, 165, 205, 210, 225, 175, 240, 260],
+            "trap-bar-deadlift": [270, 280, 290, 300, 250, 310, 320, 340, 270, 365, 390],
+        ]
+
+        #expect(
+            pillars.mainLifts.map(\.lift.name) == [
+                "Back Squat", "Bench Press", "Trap Bar Deadlift", "Weighted Pull-up",
+            ])
+        #expect(Set(Program.overviewSampleMaxes.keys) == Set(demo.keys))
+        for lift in pillars.mainLifts {
+            guard let max = Program.overviewSampleMaxes[lift.lift.id] else { continue }
+            let planned = lift.weeks.map { work -> Int? in
+                guard case .sets(_, _, let percent) = work else { return nil }
+                return PlannedWeight.pounds(percent: percent, of: max)
+            }
+            #expect(planned == demo[lift.lift.id], "\(lift.lift.id)")
+        }
+        #expect(pillars.accessoryCount == 8)
+        #expect(pillars.blocks.map(\.rpeCap) == [8, 9, 9])
+        #expect(pillars.blocks.map(\.accessories) == ["3×10–12", "3×8", "2 sets"])
+    }
+
+    /// The demos draw no Progression for the other four, so only Summit and Pillars have main lifts to check.
     @Test func everyMainLiftHasWorkForEveryWeek() {
         for program in Program.samples {
             for lift in program.mainLifts {

@@ -1,0 +1,66 @@
+import Core
+import ScreenModels
+import TestSupport
+import Testing
+import Training
+
+/// Where a run stands on a day. The run is the overview demo's: Pillars, eleven weeks from Monday 2026-08-03, seen
+/// on Thursday 2026-08-20 (`design/export/app/program.dc.html`).
+struct RunProgressTests {
+    @Test func onADayOfTheRunTheWeeksBehindAreDoneAndTheOneItIsInIsCurrent() throws {
+        let progress = try RunProgress.pillars()
+
+        #expect(progress.week == 3)
+        #expect(progress.block == 0)
+        #expect(
+            (1...11).map(progress.fill(ofWeek:)) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
+    }
+
+    /// Review focus: a run before its first day. Nothing has begun, so nothing is behind it and no week is current.
+    @Test func beforeTheRunsFirstDayEveryWeekIsAhead() throws {
+        let progress = try RunProgress.pillars(on: "2026-08-02")
+
+        #expect(progress.week == nil)
+        #expect(progress.block == nil)
+        #expect((1...11).map(progress.fill(ofWeek:)).allSatisfy { $0 == .upcoming })
+        #expect((0...2).map(progress.line(ofBlock:)) == ["Starts Aug 3", "Starts Sep 7", "Starts Oct 5"])
+    }
+
+    /// Review focus: a run past its last week is still the run the app is on, until another starts.
+    @Test func pastTheRunsLastWeekEveryWeekIsBehind() throws {
+        let progress = try RunProgress.pillars(on: "2026-10-19")
+
+        #expect(progress.week == nil)
+        #expect(progress.block == nil)
+        #expect((1...11).map(progress.fill(ofWeek:)).allSatisfy { $0 == .done })
+        #expect((0...2).map(progress.line(ofBlock:)) == ["Ended Sep 6", "Ended Oct 4", "Ended Oct 18"])
+    }
+
+    @Test func aBlockSaysWhereItStands() throws {
+        let inWeekThree = try RunProgress.pillars()
+        let asStrengthOpens = try RunProgress.pillars(on: "2026-09-07")
+        let onTheLastDay = try RunProgress.pillars(on: "2026-10-18")
+
+        #expect((0...2).map(inWeekThree.line(ofBlock:)) == ["Week 3 of 5", "Starts Sep 7", "Starts Oct 5"])
+        #expect((0...2).map(asStrengthOpens.line(ofBlock:)) == ["Ended Sep 6", "Week 1 of 4", "Starts Oct 5"])
+        #expect(onTheLastDay.line(ofBlock: 2) == "Week 2 of 2")
+    }
+
+    @Test func aBlockRunsFromItsFirstWeeksFirstDayToItsLastWeeksLast() throws {
+        let days = try RunProgress.pillars().days(ofBlock: 1)
+
+        #expect(days.lowerBound.iso == "2026-09-07")
+        #expect(days.upperBound.iso == "2026-10-04")
+    }
+}
+
+extension RunProgress {
+    /// The overview demo's run of the sample Pillars, seen on `iso`.
+    static func pillars(on iso: String = "2026-08-20") throws -> RunProgress {
+        RunProgress(
+            run: ProgramRun(programID: "pillars", startedOn: try #require(Day(iso: "2026-08-03"))),
+            of: try .sample("pillars"),
+            on: try #require(Day(iso: iso))
+        )
+    }
+}

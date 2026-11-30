@@ -51,6 +51,15 @@ nonisolated enum ProgressionText {
             ? "\(first.scheme) · \(amounts[0])\(unit)" : "\(first.scheme) · \(amounts[0]) → \(amounts[1])\(unit)"
     }
 
+    /// A lift's work in the week a run is in, in pounds of `max` or, with none, as its percentage: "This week
+    /// 4×7 · 260 lb" (the overview demo's line). A week that tests plans no weight: "Heavy single this week".
+    static func thisWeek(_ work: MainLift.Work, max: Double?) -> String {
+        guard let planned = planned(work) else { return "\(scheme(of: work)) this week" }
+        let amount =
+            max.map { pounds(PlannedWeight.pounds(percent: planned.percent, of: $0)) } ?? percent(planned.percent)
+        return "This week \(planned.scheme) · \(amount)"
+    }
+
     /// The sets and reps of the same span, with no weight: "4×8", "5×5 → 3×2".
     static func schemes(of weeks: [Week]) -> String {
         guard let (first, last) = ends(of: weeks) else { return heavySingle }

@@ -1,25 +1,23 @@
 import Training
 
-/// A block of a program as the preview's Weeks list shows it: its name, which weeks it holds, and each week with
-/// its sessions. Design: APEX README, Program preview ("each week shows its session count (and Deload) and opens in
-/// place to its days").
+/// A block of a program as the Weeks list shows it: its name, which weeks it holds, and each week with its
+/// sessions. Design: APEX README, Program preview ("each week shows its session count (and Deload) and opens in
+/// place to its days") and Program overview ("every week grouped by block; a week opens in place").
 public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
     public struct Week: Equatable, Identifiable, Sendable {
         /// The week's number in the program, from 1.
         public let number: Int
         /// "Week 4".
         public let title: String
-        /// "4 sessions", and "Deload · 4 sessions" for a deload week.
+        /// With no run: "4 sessions", and "Deload · 4 sessions" for a deload week. In a run: "This week", or the
+        /// day the week opens, "Aug 24".
         public let note: String
-        public let sessions: [Session]
+        /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
+        /// accent. Plain with no run.
+        public let fill: WeekBar.Fill
+        public let sessions: [SessionLine]
 
         public var id: Int { number }
-    }
-
-    public struct Session: Equatable, Sendable {
-        /// "Mon".
-        public let day: String
-        public let name: String
     }
 
     /// The block's place in the program, from 0.
@@ -32,14 +30,11 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
     /// "Weeks 1–4", or "Week 12".
     public var note: String { weeks.count == 1 ? "Week \(range)" : "Weeks \(range)" }
 
-    /// Every block of `program`, its weeks numbered through the whole program.
-    static func all(of program: Program) -> [Self] {
-        // From the day the program's week opens on, as the day tiles are drawn. Two sessions on one day keep the
-        // order they are written in.
-        let sessions = program.weekStart.week.flatMap { day in
-            program.sessions.filter { $0.weekday == day }.map { Session(day: day.short, name: $0.name) }
-        }
-        let count = sessions.count == 1 ? "1 session" : "\(sessions.count) sessions"
+    /// Every block of `program`, its weeks numbered through the whole program. With `progress`, a run of it, each
+    /// week says where it stands and its sessions carry their dates.
+    package static func all(of program: Program, progress: RunProgress? = nil) -> [Self] {
+        let undated = SessionLine.week(of: program)
+        let count = undated.count == 1 ? "1 session" : "\(undated.count) sessions"
 
         return program.blocks.enumerated().map { index, block in
             let numbers = program.weeks(ofBlock: index)
@@ -48,11 +43,22 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                 name: block.name,
                 range: range(numbers),
                 weeks: zip(numbers, block.weeks).map { number, week in
-                    Week(
+                    guard let progress else {
+                        return Week(
+                            number: number,
+                            title: "Week \(number)",
+                            note: week.isDeload ? "Deload · \(count)" : count,
+                            fill: .plain,
+                            sessions: undated
+                        )
+                    }
+                    let fill = progress.fill(ofWeek: number)
+                    return Week(
                         number: number,
                         title: "Week \(number)",
-                        note: week.isDeload ? "Deload · \(count)" : count,
-                        sessions: sessions
+                        note: fill == .current ? "This week" : progress.run.firstDay(ofWeek: number).monthAndDay,
+                        fill: fill,
+                        sessions: SessionLine.week(number, of: progress)
                     )
                 }
             )

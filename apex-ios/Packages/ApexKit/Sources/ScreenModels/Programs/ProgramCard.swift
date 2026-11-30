@@ -22,28 +22,25 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
 
     /// The card of `program`. With `run`, a run of it, the card shows how far that run is on `today`.
     init(_ program: Program, run: ProgramRun? = nil, today: Day) {
-        let week = run?.week(on: today, of: program)
+        let progress = run.map { RunProgress(run: $0, of: program, on: today) }
         id = program.id
         isActive = run != nil
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
-        tag = week.map { "Week \($0) of \(program.weekCount)" }
+        tag = progress?.week.map { "Week \($0) of \(program.weekCount)" }
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),
             Stat(value: String(program.daysAWeek), label: "Days a week"),
         ]
-
-        // Outside the run's weeks nothing is current: before its first day no week is done, after its last all are.
-        let weeksDone = run.map { run in week.map { $0 - 1 } ?? (today < run.startedOn ? 0 : program.weekCount) }
-        blocks = Block.all(of: program, done: weeksDone, current: week)
+        blocks = Block.all(of: program, progress: progress)
     }
 }
 
 nonisolated extension ProgramCard.Block {
-    /// A bar per week of `program`, in its blocks. `done` is how many weeks of a run are behind it and `current`
-    /// the week it is in; with no run, `done` is nil and every bar is plain.
-    static func all(of program: Program, done: Int?, current: Int?) -> [Self] {
+    /// A bar per week of `program`, in its blocks. With `progress`, a run of it, each bar says how its week
+    /// stands; with none every bar is plain.
+    static func all(of program: Program, progress: RunProgress?) -> [Self] {
         var number = 0
         return program.blocks.map { block in
             Self(
@@ -51,15 +48,9 @@ nonisolated extension ProgramCard.Block {
                 bars: block.weeks.map { week in
                     number += 1
                     return WeekBar(
-                        week: number, isDeload: week.isDeload, fill: fill(ofWeek: number, done: done, current: current))
+                        week: number, isDeload: week.isDeload, fill: progress?.fill(ofWeek: number) ?? .plain)
                 }
             )
         }
-    }
-
-    private static func fill(ofWeek number: Int, done: Int?, current: Int?) -> WeekBar.Fill {
-        guard let done else { return .plain }
-        if number == current { return .current }
-        return number <= done ? .done : .upcoming
     }
 }

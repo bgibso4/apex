@@ -74,4 +74,28 @@ struct BlockPlanTests {
         #expect(BlockPlan(ofBlock: 4, in: summit) == nil)
         #expect(BlockPlan(ofBlock: -1, in: summit) == nil)
     }
+
+    // MARK: With a run (the overview demo's Pillars, in week 3)
+
+    @Test func inARunABlockSaysWhereItStandsAndItsDates() throws {
+        let pillars = try Program.sample("pillars")
+
+        let strength = try #require(BlockPlan(ofBlock: 1, in: pillars, progress: try .pillars()))
+        #expect(strength.title == "Strength")
+        #expect(strength.line == "Block 2 of 3")
+        #expect(strength.note == "Starts Sep 7")
+        #expect(strength.rows.first == Stat(value: "6–9 · Sep 7 – Oct 4", label: "Weeks"))
+        #expect(strength.rows.last == Stat(value: "Week 9, no step-ups", label: "Deload"))
+
+        let hypertrophy = try #require(BlockPlan(ofBlock: 0, in: pillars, progress: try .pillars()))
+        #expect(hypertrophy.note == "Week 3 of 5")
+        #expect(hypertrophy.rows.first == Stat(value: "1–5 · Aug 3 – Sep 6", label: "Weeks"))
+    }
+
+    @Test func withNoRunABlockHasNoNoteAndNoDates() throws {
+        let plan = try #require(BlockPlan(ofBlock: 0, in: try .sample("summit")))
+
+        #expect(plan.note == nil)
+        #expect(plan.rows.first == Stat(value: "1–4", label: "Weeks"))
+    }
 }

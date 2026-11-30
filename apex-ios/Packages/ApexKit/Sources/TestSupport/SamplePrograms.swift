@@ -14,9 +14,9 @@ extension Program {
             level: "Intermediate",
             line: "Get stronger on the big four, with size along the way.",
             blocks: [
-                Block("Hypertrophy", weeks: 5, deloadLast: true),
-                Block("Strength", weeks: 4, deloadLast: true),
-                Block("Peak", weeks: 2),
+                Block("Hypertrophy", weeks: 5, deloadLast: true, rpeCap: 8, accessories: "3×10–12"),
+                Block("Strength", weeks: 4, deloadLast: true, rpeCap: 9, accessories: "3×8"),
+                Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets"),
             ],
             weekStart: .sunday,
             sessions: [
@@ -25,7 +25,10 @@ extension Program {
                 Session("Upper Strength · Heavy Pull", on: .thursday),
                 Session("Run + Hips", on: .friday),
                 Session("Full Body · Volume", on: .saturday),
-            ]
+            ],
+            mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
+                .map { MainLift($0, weeks: pillarsWork) },
+            accessoryCount: 8
         ),
         Program(
             id: "anchor",
@@ -97,6 +100,24 @@ extension Program {
         Lift.backSquat.id: 368, Lift.benchPress.id: 255, Lift.deadlift.id: 425, Lift.overheadPress.id: 160,
     ]
 
+    /// The est. 1RMs the overview demo's Progression is drawn from, in pounds, by lift. Its fourth lift, Weighted
+    /// Pull-up, has none here: the demo plans it in added weight, which the app does not model, so in the app's
+    /// pictures it is the lift that reads in percentages.
+    package static let overviewSampleMaxes: [Lift.ID: Double] = [
+        Lift.backSquat.id: 368, Lift.benchPress.id: 272, Lift.trapBarDeadlift.id: 413,
+    ]
+
+    /// Pillars' main lifts all follow the weeks the overview demo's lift sheets draw (`program.dc.html`). The demo
+    /// states weights, not percentages: each percentage here is one that gives the demo's weight for all three
+    /// est. 1RMs (`SampleProgramsTests` compares every one).
+    private static let pillarsWork: [MainLift.Work] = [
+        .sets(4, reps: 8, percent: 65), .sets(4, reps: 8, percent: 68), .sets(4, reps: 7, percent: 70.5),
+        .sets(4, reps: 6, percent: 72.5), .sets(3, reps: 5, percent: 60),
+        .sets(5, reps: 5, percent: 75), .sets(5, reps: 4, percent: 77.5), .sets(5, reps: 3, percent: 82),
+        .sets(3, reps: 5, percent: 65),
+        .sets(4, reps: 2, percent: 88.5), .sets(1, reps: 1, percent: 95),
+    ]
+
     /// Summit's main lifts all follow the weeks the preview demo's lift sheets draw: Base, Build and Peak climbing,
     /// a deload closing the first two, then a week that tests a heavy single.
     private static let summitWork: [MainLift.Work] =
@@ -110,6 +131,8 @@ extension Program {
 }
 
 extension Lift {
-    /// The demo's third main lift. None of the app's own programs trains it.
+    /// The demos' own main lifts. None of the app's own programs trains them.
     fileprivate static let deadlift = Lift(id: "deadlift", name: "Deadlift")
+    fileprivate static let trapBarDeadlift = Lift(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
+    fileprivate static let weightedPullUp = Lift(id: "weighted-pull-up", name: "Weighted Pull-up")
 }

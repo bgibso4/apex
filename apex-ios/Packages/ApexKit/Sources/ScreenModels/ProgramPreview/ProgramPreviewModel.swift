@@ -50,7 +50,7 @@ import Training
         title = program.name
         goal = program.goal
         line = program.line
-        bars = ProgramCard.Block.all(of: program, done: nil, current: nil)
+        bars = ProgramCard.Block.all(of: program, progress: nil)
         days = DayTile.week(of: program)
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),

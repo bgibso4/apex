@@ -20,4 +20,28 @@ public struct ProgramRun: Equatable, Sendable {
         let week = daysIn / Self.daysInAWeek + 1
         return week <= program.weekCount ? week : nil
     }
+
+    /// The day week `number` of the run opens on: the run's first day for week 1, seven days on for each after.
+    public func firstDay(ofWeek number: Int) -> Day {
+        startedOn.adding(days: (number - 1) * Self.daysInAWeek)
+    }
+
+    /// The last day of week `number`: the day before the next week opens.
+    public func lastDay(ofWeek number: Int) -> Day {
+        firstDay(ofWeek: number + 1).adding(days: -1)
+    }
+
+    /// The last day of the run's last week.
+    public func lastDay(of program: Program) -> Day {
+        lastDay(ofWeek: program.weekCount)
+    }
+
+    /// The sessions of week `number`, each on its own weekday inside that week's seven days, in date order. Two on
+    /// one day keep the order the program writes them in.
+    public func sessions(inWeek number: Int, of program: Program) -> [ScheduledSession] {
+        let days = (0..<Self.daysInAWeek).map(firstDay(ofWeek: number).adding(days:))
+        return days.flatMap { day in
+            program.sessions(on: day.weekday).map { ScheduledSession(session: $0, day: day) }
+        }
+    }
 }

@@ -1,0 +1,72 @@
+import Training
+
+/// A block of a program as the Weeks list shows it: its name, which weeks it holds, and each week with its
+/// sessions. Design: APEX README, Program preview ("each week shows its session count (and Deload) and opens in
+/// place to its days") and Program overview ("every week grouped by block; a week opens in place").
+public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
+    public struct Week: Equatable, Identifiable, Sendable {
+        /// The week's number in the program, from 1.
+        public let number: Int
+        /// "Week 4".
+        public let title: String
+        /// With no run: "4 sessions", and "Deload · 4 sessions" for a deload week. In a run: "This week", or the
+        /// day the week opens, "Aug 24".
+        public let note: String
+        /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
+        /// accent. Plain with no run.
+        public let fill: WeekBar.Fill
+        public let sessions: [SessionLine]
+
+        public var id: Int { number }
+    }
+
+    /// The block's place in the program, from 0.
+    public let id: Int
+    public let name: String
+    /// "1–4", or "12" for a block of one week.
+    public let range: String
+    public let weeks: [Week]
+
+    /// "Weeks 1–4", or "Week 12".
+    public var note: String { weeks.count == 1 ? "Week \(range)" : "Weeks \(range)" }
+
+    /// Every block of `program`, its weeks numbered through the whole program. With `progress`, a run of it, each
+    /// week says where it stands and its sessions carry their dates.
+    package static func all(of program: Program, progress: RunProgress? = nil) -> [Self] {
+        let undated = SessionLine.week(of: program)
+        let count = undated.count == 1 ? "1 session" : "\(undated.count) sessions"
+
+        return program.blocks.enumerated().map { index, block in
+            let numbers = program.weeks(ofBlock: index)
+            return Self(
+                id: index,
+                name: block.name,
+                range: range(numbers),
+                weeks: zip(numbers, block.weeks).map { number, week in
+                    guard let progress else {
+                        return Week(
+                            number: number,
+                            title: "Week \(number)",
+                            note: week.isDeload ? "Deload · \(count)" : count,
+                            fill: .plain,
+                            sessions: undated
+                        )
+                    }
+                    let fill = progress.fill(ofWeek: number)
+                    return Week(
+                        number: number,
+                        title: "Week \(number)",
+                        note: fill == .current ? "This week" : progress.run.firstDay(ofWeek: number).monthAndDay,
+                        fill: fill,
+                        sessions: SessionLine.week(number, of: progress)
+                    )
+                }
+            )
+        }
+    }
+
+    /// "1–4", or "12" for one week.
+    static func range(_ weeks: ClosedRange<Int>) -> String {
+        weeks.count == 1 ? "\(weeks.lowerBound)" : "\(weeks.lowerBound)–\(weeks.upperBound)"
+    }
+}

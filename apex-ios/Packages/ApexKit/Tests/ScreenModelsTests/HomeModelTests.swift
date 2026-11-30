@@ -110,28 +110,164 @@ struct HomeModelTests {
         let model = try home(today: "2026-08-20")
         model.openPrograms()
 
-        model.openPreview(of: "summit")
+        model.open(program: "summit")
 
         #expect(model.path.count == 2)
         #expect(model.path.first == .programs)
         #expect(try preview(on: model).title == "Summit")
     }
 
-    /// The active program opens its overview, which is not built yet: its card opens nothing.
-    @Test func openingTheActiveProgramPushesNothing() throws {
+    @Test func aProgramThatIsNoProgramOpensNothing() throws {
+        let model = try home(today: "2026-08-20")
+        model.openPrograms()
+
+        model.open(program: "no-such-program")
+
+        #expect(model.path == [.programs])
+    }
+
+    // MARK: The overview
+
+    @Test func homesCardOpensTheActiveProgramsOverview() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+
+        model.openOverview()
+
+        #expect(model.path.count == 1)
+        #expect(try overview(on: model).title == "Pillars")
+        #expect(try overview(on: model).card.headline == "Week 3")
+    }
+
+    @Test func withNoProgramActiveNoOverviewOpens() throws {
+        let model = try home(today: "2026-08-20")
+
+        model.openOverview()
+
+        #expect(model.path.isEmpty)
+    }
+
+    /// Review focus: a fast double tap on Home's card is still one overview.
+    @Test func openingTheOverviewTwiceLeavesOne() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+
+        model.openOverview()
+        let first = try overview(on: model)
+        model.openOverview()
+
+        #expect(model.path == [.overview(first)])
+    }
+
+    @Test func browseProgramsPutsProgramsOverTheOverview() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+        let overview = try overview(on: model)
+
+        overview.browsePrograms()
+
+        #expect(model.path == [.overview(overview), .programs])
+    }
+
+    /// Review focus: the active program's card in Programs, with its overview already under Programs, goes back
+    /// to that overview. It never stacks a second one.
+    @Test func theActiveProgramsCardGoesBackToTheOverviewUnderPrograms() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+        let overview = try overview(on: model)
+        overview.browsePrograms()
+
+        model.open(program: "pillars")
+
+        #expect(model.path == [.overview(overview)])
+    }
+
+    /// Programs can be on the path with no overview under it: the active program's card then pushes one.
+    @Test func theActiveProgramsCardPushesTheOverviewWhenNoneIsUnderPrograms() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         let model = try home(today: "2026-08-20")
         model.openPrograms()
 
-        model.openPreview(of: "pillars")
+        model.open(program: "pillars")
 
-        #expect(model.path == [.programs])
+        #expect(model.path.count == 2)
+        #expect(model.path.first == .programs)
+        #expect(try overview(on: model).title == "Pillars")
+    }
+
+    @Test func anotherProgramsCardStillOpensItsPreviewAndStartingItGoesHome() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+        try overview(on: model).browsePrograms()
+
+        model.open(program: "summit")
+        #expect(model.path.count == 3)
+        let preview = try preview(on: model)
+        #expect(preview.title == "Summit")
+
+        preview.start()
+        preview.confirmStart()
+
+        #expect(model.path.isEmpty)
+        #expect(try activeTag(of: model) == "Week 1 of 12")
+    }
+
+    /// Review focus: the day changes under an open overview. Home's refresh, which the app calls when it comes
+    /// back from the background, reaches the overview on the path.
+    @Test func refreshReachesAnOpenOverview() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        var today = try day("2026-08-20")
+        let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
+        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        model.openOverview()
+        #expect(try overview(on: model).card.headline == "Week 3")
+
+        today = try day("2026-08-24")
+        model.refresh()
+
+        #expect(try overview(on: model).card.headline == "Week 4")
+        #expect(try activeTag(of: model) == "Week 4 of 11")
+    }
+
+    /// A read that fails takes what was shown off the screen: an overview left on top would go on showing a run
+    /// the app could no longer read, over a Home that says so.
+    @Test func aReadThatFailsUnderAnOpenOverviewLeavesHomeWithTheFailure() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let today = try day("2026-08-20")
+        let storage = FailingStorage(store)
+        let programs = ProgramsModel(programs: Program.samples, storage: storage) { today }
+        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        model.openOverview()
+        try overview(on: model).browsePrograms()
+        #expect(model.path.count == 2)
+
+        storage.failsReads = true
+        model.refresh()
+
+        #expect(model.path.isEmpty)
+        #expect(model.program == .failed(StorageFailure(reason: "Failed()")))
+    }
+
+    /// An overview is of the run the app is on. When a read finds another run, the overview of the old one goes.
+    @Test func whenTheRunIsNoLongerTheOverviewsTheOverviewGoes() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+
+        try store.startRun(of: "summit", on: try day("2026-08-20"))
+        model.refresh()
+
+        #expect(model.path.isEmpty)
+        #expect(try activeTag(of: model) == "Week 1 of 12")
     }
 
     @Test func startingFromThePreviewGoesHomeToTheProgram() throws {
         let model = try home(today: "2026-08-20")
         model.openPrograms()
-        model.openPreview(of: "summit")
+        model.open(program: "summit")
 
         try preview(on: model).start()
 
@@ -148,6 +284,16 @@ struct HomeModelTests {
     }
 
     private struct NoPreview: Error {}
+
+    /// The overview on Home's path.
+    private func overview(on model: HomeModel) throws -> ProgramOverviewModel {
+        for case .overview(let overview) in model.path {
+            return overview
+        }
+        throw NoOverview()
+    }
+
+    private struct NoOverview: Error {}
 
     private func home(today: String, lastEnded: EndedProgram? = nil, calendar: Calendar? = nil) throws -> HomeModel {
         let today = try day(today)

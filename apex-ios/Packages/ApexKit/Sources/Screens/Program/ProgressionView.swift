@@ -1,24 +1,25 @@
 import ScreenModels
 import SwiftUI
 
-/// The preview's Progression: the main lifts, each with its plan across the program; the accessories; the blocks.
-/// A lift opens its sheet and a block its plan. The Accessories row opens nothing yet: its sheet for a program
-/// not started is to design. Design: APEX README, Program preview (overview-decisions 15a, 10b, 11a).
-struct PreviewProgressionView: View {
-    let model: ProgramPreviewModel
+/// A program's Progression: the main lifts, each with its plan across the program; the accessories; the blocks.
+/// A lift opens its sheet and a block its plan. The Accessories row opens nothing yet: its sheet lists each
+/// accessory, which no program holds yet, and for a program not started it is to design. Design: APEX README,
+/// Program preview and Program overview (overview-decisions 3a, 15a, 10b, 11a).
+struct ProgressionView: View {
+    let content: ProgramContentModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
-            switch model.progression {
+            switch content.progression {
             case .loaded(let progression): plan(progression)
             case .failed(let failure): StorageFailedView(failure: failure)
             }
             section("Blocks") {
-                rows(model.blocks) { block in
+                rows(content.blockRows) { block in
                     Button {
-                        model.open(block: block.id)
+                        content.open(block: block.id)
                     } label: {
-                        PreviewRow(title: block.name, line: block.note) { chevron }
+                        ProgressionRow(title: block.name, line: block.line, isLineAccented: block.isCurrent) { chevron }
                     }
                     .buttonStyle(.plain)
                 }
@@ -26,14 +27,16 @@ struct PreviewProgressionView: View {
         }
     }
 
-    @ViewBuilder private func plan(_ progression: PreviewProgression) -> some View {
+    @ViewBuilder private func plan(_ progression: ProgramProgression) -> some View {
         if !progression.lifts.isEmpty {
             section("Main lifts", note: progression.note) {
                 rows(progression.lifts) { lift in
                     Button {
-                        model.open(lift: lift.id)
+                        content.open(lift: lift.id)
                     } label: {
-                        PreviewRow(title: lift.name, line: lift.line) { StepLine(steps: lift.steps) }
+                        ProgressionRow(title: lift.name, line: lift.line) {
+                            StepLine(steps: lift.steps, current: lift.currentStep)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("lift.\(lift.id)")
@@ -42,7 +45,7 @@ struct PreviewProgressionView: View {
         }
         if let accessories = progression.accessories {
             section("Accessories") {
-                PreviewRow(title: accessories.title, line: accessories.line) { chevron }
+                ProgressionRow(title: accessories.title, line: accessories.line) { chevron }
             }
         }
     }

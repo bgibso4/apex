@@ -68,4 +68,43 @@ struct LiftPlanTests {
                 == LiftPlan.Row(id: 2, week: "Week 2", scheme: "5×5", isDeload: false, percent: nil, value: "72.5%"))
         #expect(plan.blocks.last?.rows.last?.value == "Test")
     }
+
+    // MARK: With a run (the overview demo's Back Squat sheet, in week 3 of Pillars)
+
+    @Test func inARunTheSheetSaysItIsPlannedAndItsBlocksSayTheirSetsAndReps() throws {
+        let plan = try pillarsPlan()
+
+        #expect(plan.line == "Planned in Pillars · from your est. 1RM 368 lb")
+        #expect(plan.blocks.map(\.name) == ["Hypertrophy", "Strength", "Peak"])
+        #expect(plan.blocks.map(\.note) == ["4×8 → 4×6", "5×5 → 5×3", "4×2 → 1×1"])
+    }
+
+    @Test func inARunTheWeeksBehindAreDoneThisWeekIsCurrentAndAWeightStandsAlone() throws {
+        let rows = try pillarsPlan().blocks.flatMap(\.rows)
+
+        #expect(rows.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
+        #expect(
+            rows.map(\.value) == [
+                "240 lb", "250 lb", "260 lb", "265 lb", "220 lb", "275 lb", "285 lb", "300 lb", "240 lb", "325 lb",
+                "350 lb",
+            ])
+        #expect(rows.allSatisfy { $0.percent == nil })
+        #expect(rows.filter(\.isDeload).map(\.id) == [5, 9])
+    }
+
+    @Test func inARunWithNoMaxAWeekReadsInItsPercentage() throws {
+        let plan = try pillarsPlan(max: nil)
+
+        #expect(plan.line == "Planned in Pillars · no est. 1RM yet")
+        #expect(plan.blocks.first?.rows.map(\.value) == ["65%", "68%", "70.5%", "72.5%", "60%"])
+    }
+
+    @Test func withNoRunNoWeekShowsProgress() throws {
+        #expect(try plan().blocks.flatMap(\.rows).allSatisfy { $0.fill == .plain })
+    }
+
+    private func pillarsPlan(max: Double? = 368) throws -> LiftPlan {
+        let pillars = try Program.sample("pillars")
+        return LiftPlan(of: try #require(pillars.mainLifts.first), in: pillars, max: max, progress: try .pillars())
+    }
 }

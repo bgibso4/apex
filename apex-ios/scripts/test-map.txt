@@ -47,14 +47,21 @@ SnapshotTests/SnapshotHost.swift ALL
 SnapshotTests/CPUImageMatch.swift ALL CPUImageMatchTests
 
 # One screen each.
-# Programs and a program's preview are pushed over Home, inside Home's stack: a change to Home can change their
-# pictures, and Home's model owns theirs.
-Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
-# Home shows the active program as its Programs card, and Programs' model makes a preview's.
-Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
-Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
-# The names a weekday is shown by.
-Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift PreviewPictureTests
+# Programs, a program's preview and the active program's overview are pushed over Home, inside Home's stack: a
+# change to Home can change their pictures, and Home's model owns theirs.
+Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+# Home shows the active program as its Programs card, and Programs' model makes a preview's and the overview's.
+Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+# What a program's two screens share: its weeks, its progression and their sheets.
+Packages/ApexKit/Sources/ScreenModels/Program/ AppJourneyTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/Screens/Program/ AppJourneyTests PreviewPictureTests OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+# The start journey reaches its second program through the overview's menu.
+Packages/ApexKit/Sources/ScreenModels/ProgramOverview/ OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+Packages/ApexKit/Sources/Screens/ProgramOverview/ OverviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests
+# The names a weekday and a day are shown by.
+Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift PreviewPictureTests OverviewPictureTests
+Packages/ApexKit/Sources/ScreenModels/DayNames.swift OverviewPictureTests

@@ -66,8 +66,8 @@ struct DesignedStateTests {
             return
         }
         #expect(preview.title == "Summit")
-        #expect(preview.openWeeks == [1])
-        #expect(preview.blocks.flatMap(\.weeks).count == 12)
+        #expect(preview.content.openWeeks == [1])
+        #expect(preview.content.blocks.flatMap(\.weeks).count == 12)
         // The demo shows the preview with no program active.
         #expect(model.home.program == .loaded(.none(eyebrow: nil)))
     }
@@ -83,9 +83,9 @@ struct DesignedStateTests {
     @Test func previewProgressionIsTheMocksProgressionInPounds() throws {
         let preview = try #require(summitPreview(in: .previewProgression))
 
-        #expect(preview.tab == .progression)
-        #expect(preview.sheet == nil)
-        guard case .loaded(let progression) = preview.progression else {
+        #expect(preview.content.tab == .progression)
+        #expect(preview.content.sheet == nil)
+        guard case .loaded(let progression) = preview.content.progression else {
             Issue.record("The state's own store could not be read")
             return
         }
@@ -97,8 +97,8 @@ struct DesignedStateTests {
     @Test func previewLiftIsTheMocksBackSquatSheet() throws {
         let preview = try #require(summitPreview(in: .previewLift))
 
-        guard case .lift(let plan) = preview.sheet else {
-            Issue.record("No lift's sheet is open: \(String(describing: preview.sheet))")
+        guard case .lift(let plan) = preview.content.sheet else {
+            Issue.record("No lift's sheet is open: \(String(describing: preview.content.sheet))")
             return
         }
         #expect(plan.title == "Back Squat")
@@ -108,12 +108,70 @@ struct DesignedStateTests {
     @Test func previewBlockIsTheMocksBasePlan() throws {
         let preview = try #require(summitPreview(in: .previewBlock))
 
-        guard case .block(let plan) = preview.sheet else {
-            Issue.record("No block's plan is open: \(String(describing: preview.sheet))")
+        guard case .block(let plan) = preview.content.sheet else {
+            Issue.record("No block's plan is open: \(String(describing: preview.content.sheet))")
             return
         }
         #expect(plan.title == "Base")
         #expect(plan.line == "Block 1 of 4")
+    }
+
+    /// Pillars' overview, as the four overview states open it: pushed from Home's card, in week 3 of 11. Nil when
+    /// it is not the one screen over Home.
+    private func pillarsOverview(in state: DesignedState) -> ProgramOverviewModel? {
+        let model = state.appModel()
+        guard state.screen == "overview", model.home.path.count == 1, case .overview(let overview) = model.home.path[0]
+        else { return nil }
+        return overview
+    }
+
+    @Test func overviewWeeksIsTheMocksPillarsInWeekThree() throws {
+        let overview = try #require(pillarsOverview(in: .overviewWeeks))
+
+        #expect(overview.title == "Pillars")
+        #expect(overview.card.headline == "Week 3")
+        #expect(overview.card.note == "of 11 · Hypertrophy")
+        #expect(overview.content.tab == .weeks)
+        #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "Thu 20", "Fri 21", "Sat 22"])
+        #expect(overview.content.openWeeks.isEmpty)
+    }
+
+    @Test func overviewProgressionIsTheMocksPlannedWeights() throws {
+        let overview = try #require(pillarsOverview(in: .overviewProgression))
+
+        #expect(overview.content.tab == .progression)
+        #expect(overview.content.sheet == nil)
+        guard case .loaded(let progression) = overview.content.progression else {
+            Issue.record("The state's own store could not be read")
+            return
+        }
+        #expect(
+            progression.lifts.map(\.line) == [
+                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · 70.5%",
+            ])
+        #expect(progression.accessories?.line == "This block 3×10–12 · step up when easy")
+    }
+
+    @Test func overviewLiftIsTheMocksBackSquatSheet() throws {
+        let overview = try #require(pillarsOverview(in: .overviewLift))
+
+        guard case .lift(let plan) = overview.content.sheet else {
+            Issue.record("No lift's sheet is open: \(String(describing: overview.content.sheet))")
+            return
+        }
+        #expect(plan.title == "Back Squat")
+        #expect(plan.line == "Planned in Pillars · from your est. 1RM 368 lb")
+    }
+
+    @Test func overviewBlockIsTheMocksStrengthPlan() throws {
+        let overview = try #require(pillarsOverview(in: .overviewBlock))
+
+        guard case .block(let plan) = overview.content.sheet else {
+            Issue.record("No block's plan is open: \(String(describing: overview.content.sheet))")
+            return
+        }
+        #expect(plan.title == "Strength")
+        #expect(plan.note == "Starts Sep 7")
     }
 
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {

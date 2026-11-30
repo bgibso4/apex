@@ -1,3 +1,4 @@
+import Core
 import ScreenModels
 import TestSupport
 import Testing
@@ -5,9 +6,9 @@ import Training
 
 /// What the preview's Progression says. Summit and its four est. 1RMs are the preview demo's
 /// (`design/export/app/preview.dc.html`).
-struct PreviewProgressionTests {
+struct ProgramProgressionTests {
     @Test func aLiftWithAMaxReadsInPoundsFromItsFirstWorkingWeekToItsLast() throws {
-        let progression = PreviewProgression(of: try .sample("summit"), maxes: Program.sampleMaxes)
+        let progression = ProgramProgression(of: try .sample("summit"), maxes: Program.sampleMaxes)
 
         #expect(progression.lifts.map(\.name) == ["Back Squat", "Bench Press", "Deadlift", "Overhead Press"])
         #expect(
@@ -19,14 +20,14 @@ struct PreviewProgressionTests {
     }
 
     @Test func aLiftWithNoMaxReadsInPercentages() throws {
-        let progression = PreviewProgression(of: try .sample("summit"), maxes: [:])
+        let progression = ProgramProgression(of: try .sample("summit"), maxes: [:])
 
         #expect(progression.lifts.map(\.line) == Array(repeating: "5×5 · 70% → 3×2 · 92.5%", count: 4))
         #expect(progression.note == nil)
     }
 
     @Test func eachLiftReadsInWhatItHas() throws {
-        let progression = PreviewProgression(of: try .sample("summit"), maxes: ["bench-press": 255])
+        let progression = ProgramProgression(of: try .sample("summit"), maxes: ["bench-press": 255])
 
         #expect(
             progression.lifts.map(\.line) == [
@@ -40,15 +41,15 @@ struct PreviewProgressionTests {
     @Test func endsThatShareTheirSetsAndRepsSayThemOnce() throws {
         let program = try #require(Program.builtIn.first { $0.id == "pillars-hypertrophy" })
 
-        #expect(PreviewProgression(of: program, maxes: ["back-squat": 300]).lifts.first?.line == "4×8 · 235 → 250 lb")
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "4×8 · 79 → 84%")
+        #expect(ProgramProgression(of: program, maxes: ["back-squat": 300]).lifts.first?.line == "4×8 · 235 → 250 lb")
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.line == "4×8 · 79 → 84%")
     }
 
     /// Functional Athlete runs from 4×8 to its Realization week's 3×3.
     @Test func endsThatDifferEachSayTheirSetsAndReps() throws {
         let program = try #require(Program.builtIn.first { $0.id == "functional-athlete" })
 
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "4×8 · 75% → 3×3 · 90%")
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.line == "4×8 · 75% → 3×3 · 90%")
     }
 
     /// A deload is never an end: a program that closes on one reads to the week before it.
@@ -71,7 +72,7 @@ struct PreviewProgressionTests {
             ]
         )
 
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "5×5 · 70 → 75%")
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.line == "5×5 · 70 → 75%")
     }
 
     /// Where every week that plans a weight is a deload, the deloads are all there is to say.
@@ -89,21 +90,21 @@ struct PreviewProgressionTests {
             mainLifts: [lift]
         )
 
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "3×5 · 60%")
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.line == "3×5 · 60%")
     }
 
     @Test func aLiftOfOneWeightSaysItOnce() {
         let program = Program.one(weeks: [.sets(3, reps: 5, percent: 80), .sets(3, reps: 5, percent: 80)])
 
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.line == "3×5 · 80%")
-        #expect(PreviewProgression(of: program, maxes: ["lift": 200]).lifts.first?.line == "3×5 · 160 lb")
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.line == "3×5 · 80%")
+        #expect(ProgramProgression(of: program, maxes: ["lift": 200]).lifts.first?.line == "3×5 · 160 lb")
     }
 
     /// The step line: a step per week, as high as the week's percentage sits between the lowest and the highest.
     /// The test week plans no weight, so the line ends before it.
     @Test func theStepsFollowTheWeeksPercentages() throws {
         let steps = try #require(
-            PreviewProgression(of: try .sample("summit"), maxes: Program.sampleMaxes).lifts.first?.steps)
+            ProgramProgression(of: try .sample("summit"), maxes: Program.sampleMaxes).lifts.first?.steps)
 
         #expect(steps.count == 12)
         #expect(steps[3] == 0)
@@ -116,19 +117,19 @@ struct PreviewProgressionTests {
     @Test func aLiftThatNeverChangesIsAFlatLine() {
         let program = Program.one(weeks: [.sets(3, reps: 5, percent: 80), .sets(3, reps: 5, percent: 80)])
 
-        #expect(PreviewProgression(of: program, maxes: [:]).lifts.first?.steps == [0.5, 0.5])
+        #expect(ProgramProgression(of: program, maxes: [:]).lifts.first?.steps == [0.5, 0.5])
     }
 
     @Test func aLiftThatOnlyTestsHasNoLineAndSaysSo() {
         let program = Program.one(weeks: [.test, .test])
-        let lift = PreviewProgression(of: program, maxes: ["lift": 200]).lifts.first
+        let lift = ProgramProgression(of: program, maxes: ["lift": 200]).lifts.first
 
         #expect(lift?.steps == [nil, nil])
         #expect(lift?.line == "A heavy single")
     }
 
     @Test func theAccessoriesRowCountsThemAndSaysTheFirstBlocksWork() throws {
-        let row = PreviewProgression(of: try .sample("summit"), maxes: [:]).accessories
+        let row = ProgramProgression(of: try .sample("summit"), maxes: [:]).accessories
 
         #expect(row?.title == "8 accessories")
         #expect(row?.line == "Base 3×10–12 · step up when easy")
@@ -137,17 +138,77 @@ struct PreviewProgressionTests {
     @Test func oneAccessoryIsNotPlural() {
         let program = Program.one(weeks: [.test, .test], accessoryCount: 1)
 
-        #expect(PreviewProgression(of: program, maxes: [:]).accessories?.title == "1 accessory")
-        #expect(PreviewProgression(of: program, maxes: [:]).accessories?.line == "Step up when easy")
+        #expect(ProgramProgression(of: program, maxes: [:]).accessories?.title == "1 accessory")
+        #expect(ProgramProgression(of: program, maxes: [:]).accessories?.line == "Step up when easy")
     }
 
     /// The demo draws no Progression for Anchor: no main lift, no accessory.
     @Test func aProgramWithNeitherHasNeitherSection() throws {
-        let progression = PreviewProgression(of: try .sample("anchor"), maxes: Program.sampleMaxes)
+        let progression = ProgramProgression(of: try .sample("anchor"), maxes: Program.sampleMaxes)
 
         #expect(progression.lifts == [])
         #expect(progression.accessories == nil)
         #expect(progression.note == nil)
+    }
+
+    // MARK: With a run (the overview demo's Pillars, in week 3)
+
+    @Test func inARunALiftSaysThisWeeksWorkInPoundsOrInPercentages() throws {
+        let progression = ProgramProgression(
+            of: try .sample("pillars"), maxes: Program.overviewSampleMaxes, progress: try .pillars())
+
+        #expect(
+            progression.lifts.map(\.line) == [
+                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · 70.5%",
+            ])
+        #expect(progression.note == "Planned weight")
+        #expect(progression.lifts.map(\.currentStep) == [2, 2, 2, 2])
+    }
+
+    @Test func inARunWithNoMaxesNothingIsSaidToBeAPlannedWeight() throws {
+        let progression = ProgramProgression(of: try .sample("pillars"), maxes: [:], progress: try .pillars())
+
+        #expect(progression.note == nil)
+        #expect(progression.lifts.first?.line == "This week 4×7 · 70.5%")
+    }
+
+    @Test func aWeekThatTestsSaysSo() throws {
+        let program = Program.one(weeks: [.sets(3, reps: 3, percent: 90), .test])
+        let run = ProgramRun(programID: program.id, startedOn: try #require(Day(iso: "2026-08-03")))
+        let progress = RunProgress(run: run, of: program, on: try #require(Day(iso: "2026-08-10")))
+
+        let lift = ProgramProgression(of: program, maxes: ["lift": 200], progress: progress).lifts.first
+
+        #expect(lift?.line == "Heavy single this week")
+        #expect(lift?.currentStep == 1)
+    }
+
+    /// Review focus: outside the run's weeks there is no "this week", so a lift reads as it does in a preview.
+    @Test(arguments: ["2026-08-02", "2026-10-19"])
+    func outsideTheRunsWeeksALiftSaysItsWholePlan(iso: String) throws {
+        let progression = ProgramProgression(
+            of: try .sample("pillars"), maxes: Program.overviewSampleMaxes, progress: try .pillars(on: iso))
+
+        #expect(progression.lifts.first?.line == "4×8 · 240 lb → 1×1 · 350 lb")
+        #expect(progression.lifts.first?.currentStep == nil)
+        #expect(progression.accessories?.line == "Hypertrophy 3×10–12 · step up when easy")
+    }
+
+    @Test func inARunTheAccessoriesAreTheBlocksTheRunIsIn() throws {
+        let pillars = try Program.sample("pillars")
+
+        #expect(
+            ProgramProgression(of: pillars, maxes: [:], progress: try .pillars()).accessories?.line
+                == "This block 3×10–12 · step up when easy")
+        #expect(
+            ProgramProgression(of: pillars, maxes: [:], progress: try .pillars(on: "2026-09-10")).accessories?.line
+                == "This block 3×8 · step up when easy")
+    }
+
+    @Test func withNoRunNoStepIsCurrent() throws {
+        let progression = ProgramProgression(of: try .sample("summit"), maxes: Program.sampleMaxes)
+
+        #expect(progression.lifts.allSatisfy { $0.currentStep == nil })
     }
 }
 

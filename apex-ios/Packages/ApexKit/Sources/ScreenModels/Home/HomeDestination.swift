@@ -3,4 +3,10 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case programs
     /// A program's preview, with the model of that screen: it lives as long as the screen is on the path.
     case preview(ProgramPreviewModel)
+    /// The active program's overview, with the model of that screen.
+    case overview(ProgramOverviewModel)
+
+    var isOverview: Bool {
+        if case .overview = self { true } else { false }
+    }
 }

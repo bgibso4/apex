@@ -6,40 +6,15 @@ import TestSupport
 /// Design: APEX README, "Lists, search, filters" › Program preview; overview-decisions, turns 11 to 13.
 struct ProgramPreviewScreen: View {
     @Bindable var model: ProgramPreviewModel
-    /// The side the tab's content comes in from: the side moved toward.
-    @State private var arrivalEdge = HorizontalEdge.trailing
 
     var body: some View {
-        PushedPage(title: model.title) {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
-                VStack(spacing: Tokens.Spacing.cardGap) {
-                    PreviewTopCard(model: model)
-                    SegmentSwitch(segments: PreviewTab.allCases.map { ($0.title, $0) }, selection: tab)
-                }
-                VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
-                    switch model.tab {
-                    case .weeks:
-                        ForEach(model.blocks) { block in
-                            PreviewBlockCard(block: block, openWeeks: model.openWeeks, toggle: model.toggle(week:))
-                        }
-                    case .progression:
-                        PreviewProgressionView(model: model)
-                    }
-                }
-                .slidesIn(from: arrivalEdge, on: model.tab)
-            }
-            .padding(.horizontal, Tokens.Spacing.screenPadding)
+        ProgramPage(title: model.title, content: model.content) {
+            PreviewTopCard(model: model)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StartBar(start: model.start)
         }
         .background { ScreenField() }
-        .sheet(item: $model.sheet) { sheet in
-            switch sheet {
-            case .lift(let plan): LiftSheet(plan: plan)
-            case .block(let plan): BlockSheet(plan: plan)
-            }
-        }
         // Apple's own alerts, never a drawn one (APEX README, Forms and editing).
         .alert(
             model.question?.title ?? "", isPresented: Binding(holding: $model.question), presenting: model.question
@@ -54,19 +29,6 @@ struct ProgramPreviewScreen: View {
         } message: { failure in
             Text(failure.reason)
         }
-    }
-}
-
-extension ProgramPreviewScreen {
-    /// The switch's choice. The new tab's content comes in from the side it sits on.
-    private var tab: Binding<PreviewTab> {
-        Binding(
-            get: { model.tab },
-            set: { chosen in
-                arrivalEdge = chosen > model.tab ? .trailing : .leading
-                model.tab = chosen
-            }
-        )
     }
 }
 

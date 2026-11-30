@@ -17,25 +17,25 @@ struct ProgramPreviewProgressionTests {
     @Test func aPreviewOpensOnWeeksWithNoSheet() throws {
         let model = try preview()
 
-        #expect(model.tab == .weeks)
-        #expect(model.sheet == nil)
-        #expect(PreviewTab.allCases.map(\.title) == ["Weeks", "Progression"])
+        #expect(model.content.tab == .weeks)
+        #expect(model.content.sheet == nil)
+        #expect(ProgramTab.allCases.map(\.title) == ["Weeks", "Progression"])
     }
 
     @Test func progressionReadsInPoundsFromTheStoredMaxes() throws {
         try store.setEstimatedMax(368, for: "back-squat")
         let model = try preview()
 
-        guard case .loaded(let progression) = model.progression else {
-            Issue.record("Progression was not read: \(model.progression)")
+        guard case .loaded(let progression) = model.content.progression else {
+            Issue.record("Progression was not read: \(model.content.progression)")
             return
         }
-        #expect(progression == PreviewProgression(of: try .sample("summit"), maxes: ["back-squat": 368]))
+        #expect(progression == ProgramProgression(of: try .sample("summit"), maxes: ["back-squat": 368]))
         #expect(progression.lifts.first?.line == "5×5 · 260 lb → 3×2 · 340 lb")
     }
 
     @Test func withNoStoredMaxProgressionReadsInPercentages() throws {
-        #expect(try preview().progression == .loaded(PreviewProgression(of: try .sample("summit"), maxes: [:])))
+        #expect(try preview().content.progression == .loaded(ProgramProgression(of: try .sample("summit"), maxes: [:])))
     }
 
     /// Review focus: a read that fails is a failure on the screen, never "no est. 1RM". Weeks and Start do not
@@ -46,11 +46,11 @@ struct ProgramPreviewProgressionTests {
         storage.failsReads = true
         let model = try #require(programs.preview(of: "summit") {})
 
-        #expect(model.progression == .failed(StorageFailure(reason: "Failed()")))
-        #expect(model.blocks.count == 4)
+        #expect(model.content.progression == .failed(StorageFailure(reason: "Failed()")))
+        #expect(model.content.blocks.count == 4)
 
-        model.open(lift: "back-squat")
-        #expect(model.sheet == nil)
+        model.content.open(lift: "back-squat")
+        #expect(model.content.sheet == nil)
 
         storage.failsReads = false
         model.start()
@@ -63,12 +63,12 @@ struct ProgramPreviewProgressionTests {
         let model = try preview()
         let summit = try Program.sample("summit")
 
-        model.open(lift: "back-squat")
-        #expect(model.sheet == .lift(LiftPlan(of: summit.mainLifts[0], in: summit, max: 368)))
-        #expect(model.sheet?.id == "lift.back-squat")
+        model.content.open(lift: "back-squat")
+        #expect(model.content.sheet == .lift(LiftPlan(of: summit.mainLifts[0], in: summit, max: 368)))
+        #expect(model.content.sheet?.id == "lift.back-squat")
 
-        model.open(lift: "bench-press")
-        #expect(model.sheet == .lift(LiftPlan(of: summit.mainLifts[1], in: summit, max: nil)))
+        model.content.open(lift: "bench-press")
+        #expect(model.content.sheet == .lift(LiftPlan(of: summit.mainLifts[1], in: summit, max: nil)))
     }
 
     /// A max stored after the preview opened does not split a row from its sheet.
@@ -77,34 +77,34 @@ struct ProgramPreviewProgressionTests {
         let summit = try Program.sample("summit")
         try store.setEstimatedMax(368, for: "back-squat")
 
-        model.open(lift: "back-squat")
+        model.content.open(lift: "back-squat")
 
-        #expect(model.sheet == .lift(LiftPlan(of: summit.mainLifts[0], in: summit, max: nil)))
+        #expect(model.content.sheet == .lift(LiftPlan(of: summit.mainLifts[0], in: summit, max: nil)))
     }
 
     @Test func aLiftTheProgramDoesNotTrainOpensNothing() throws {
         let model = try preview()
 
-        model.open(lift: "zercher-squat")
+        model.content.open(lift: "zercher-squat")
 
-        #expect(model.sheet == nil)
+        #expect(model.content.sheet == nil)
     }
 
     @Test func aBlockOpensItsPlan() throws {
         let model = try preview()
 
-        model.open(block: 1)
+        model.content.open(block: 1)
 
-        #expect(model.sheet == .block(try #require(BlockPlan(ofBlock: 1, in: try .sample("summit")))))
-        #expect(model.sheet?.id == "block.1")
+        #expect(model.content.sheet == .block(try #require(BlockPlan(ofBlock: 1, in: try .sample("summit")))))
+        #expect(model.content.sheet?.id == "block.1")
     }
 
     @Test func aBlockTheProgramDoesNotHaveOpensNothing() throws {
         let model = try preview()
 
-        model.open(block: 4)
+        model.content.open(block: 4)
 
-        #expect(model.sheet == nil)
+        #expect(model.content.sheet == nil)
     }
 
     private func preview() throws -> ProgramPreviewModel {

@@ -28,22 +28,48 @@ import Training
         programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
     }
 
-    /// Reads again. The screen calls it each time it appears, and the app when it comes back from the background:
-    /// the day changes under an app left open.
+    /// Reads again, and shows an open overview on the day it is now. The screen calls it each time it appears, and
+    /// the app when it comes back from the background: the day changes under an app left open.
     public func refresh() {
         programs.refresh()
+        for case .overview(let overview) in path {
+            guard overview.run == programs.activeRun else {
+                // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
+                // the app is on another) the overview goes, and Home says what the read found: left on top it
+                // would go on showing what could no longer be read.
+                path = []
+                return
+            }
+            overview.refresh()
+        }
     }
 
-    /// "Choose a program", and the active program's card: both open Programs.
+    /// "Choose a program": opens Programs.
     public func openPrograms() {
         path = [.programs]
     }
 
-    /// A program's card in Programs: opens its preview. The active program has none, so its card opens nothing.
-    public func openPreview(of id: Program.ID) {
-        let preview = programs.preview(of: id) { [weak self] in self?.programStarted() }
-        guard let preview else { return }
-        path.append(.preview(preview))
+    /// The active program's card on Home: opens its overview. With one already on the path it goes back to that
+    /// one, so the active program's card in Programs, reached through the overview's menu, never stacks a second.
+    /// With no program active it opens nothing.
+    public func openOverview() {
+        if let open = path.firstIndex(where: \.isOverview) {
+            path = Array(path[...open])
+            return
+        }
+        let overview = programs.overview { [weak self] in self?.path.append(.programs) }
+        guard let overview else { return }
+        path.append(.overview(overview))
+    }
+
+    /// A program's card in Programs: the active program's opens its overview, another's its preview. An id that is
+    /// no program's opens nothing.
+    public func open(program id: Program.ID) {
+        if let preview = programs.preview(of: id, started: { [weak self] in self?.programStarted() }) {
+            path.append(.preview(preview))
+        } else if case .loaded(let active?) = programs.activeCard, active.id == id {
+            openOverview()
+        }
     }
 
     /// Start went through: back to Home, which now shows the program.

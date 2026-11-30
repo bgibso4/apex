@@ -1,19 +1,18 @@
 import ScreenModels
 import SwiftUI
 
-/// One block of the preview's Weeks list: its name and its weeks over a card with a row per week. A week opens in
-/// place to its sessions. Design: APEX README, Program preview. The measurements are the preview demo's
-/// (design/export/app/preview.dc.html).
-struct PreviewBlockCard: View {
-    let block: PreviewBlock
+/// One block of a program's Weeks list: its name and its weeks over a card with a row per week. A week opens in
+/// place to its sessions. In a run a week behind it is drawn grey, and the one it is in says so in the accent.
+/// Design: APEX README, Program preview and Program overview. The measurements are the two demos'
+/// (design/export/app/preview.dc.html, program.dc.html).
+struct WeeksBlockCard: View {
+    let block: WeeksBlock
     /// The numbers of the weeks that are open.
     let openWeeks: Set<Int>
     let toggle: (Int) -> Void
 
     private enum Metric {
         static let titleToNote: CGFloat = 8
-        static let dayColumn: CGFloat = 58
-        static let dayToName: CGFloat = 10
     }
 
     var body: some View {
@@ -36,17 +35,18 @@ struct PreviewBlockCard: View {
     }
 
     /// The whole row opens and closes the week, the chevron turning with it (expand in place: smooth).
-    private func row(for week: PreviewBlock.Week) -> some View {
+    private func row(for week: WeeksBlock.Week) -> some View {
         Button {
             withAnimation(Tokens.Motion.smooth) { toggle(week.number) }
         } label: {
             HStack(spacing: Metric.titleToNote) {
                 Text(week.title)
                     .font(Tokens.Typography.cardName)
-                    .foregroundStyle(Tokens.Color.text)
+                    .foregroundStyle(week.fill == .done ? Tokens.Color.textSecondary : Tokens.Color.text)
                 Spacer(minLength: 0)
                 Text(week.note)
                     .font(Tokens.Typography.helper)
+                    .foregroundStyle(week.fill == .current ? Tokens.Color.accent : Tokens.Color.textMuted)
                 Image(systemName: "chevron.down")
                     .font(Tokens.Typography.helper)
                     .rotationEffect(openWeeks.contains(week.number) ? .degrees(180) : .zero)
@@ -58,20 +58,10 @@ struct PreviewBlockCard: View {
         .buttonStyle(.plain)
     }
 
-    private func sessions(of week: PreviewBlock.Week) -> some View {
+    private func sessions(of week: WeeksBlock.Week) -> some View {
         ForEach(Array(week.sessions.enumerated()), id: \.offset) { _, session in
             Hairline()
-            HStack(spacing: Metric.dayToName) {
-                Text(session.day)
-                    .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textMuted)
-                    .frame(width: Metric.dayColumn, alignment: .leading)
-                Text(session.name)
-                    .font(Tokens.Typography.cardName)
-                    .foregroundStyle(Tokens.Color.text)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: Tokens.Size.tapTarget)
+            SessionRow(line: session)
         }
     }
 }

@@ -66,6 +66,17 @@ public struct Program: Identifiable, Equatable, Sendable {
         let before = blocks[..<index].reduce(0) { $0 + $1.weeks.count }
         return (before + 1)...(before + blocks[index].weeks.count)
     }
+
+    /// The block that holds week `number` of the program, by its place from 0. Nil for a number that is no week's.
+    public func blockIndex(ofWeek number: Int) -> Int? {
+        blocks.indices.first { weeks(ofBlock: $0).contains(number) }
+    }
+
+    /// The sessions on `weekday`, in the order the program is written in: two on one day keep that order.
+    public func sessions(on weekday: Weekday) -> [Session] {
+        sessions.filter { $0.weekday == weekday }
+    }
+
     public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
     /// Two sessions on one day are one training day.
     public var daysAWeek: Int { trainingDays.count }

@@ -1,7 +1,8 @@
 import XCTest
 
 /// Starting a program: from Home with none, through Programs and a preview, to Home with the program; still there
-/// after the app is killed; and a second program asking before it ends the first. The real app on a real database
+/// after the app is killed; and a second program, reached through the overview's menu, asking before it ends the
+/// first. The real app on a real database
 /// file, which the first launch empties: the journey writes, and the simulator keeps the file from run to run.
 @MainActor
 final class StartProgramJourneyTests: XCTestCase {
@@ -30,8 +31,13 @@ final class StartProgramJourneyTests: XCTestCase {
             app.staticTexts["Week 1 of 6"].appears(within: 10),
             failure(in: app, "The program was not active after the app was killed"))
 
-        // A second program: its Start asks first, and going ahead ends the first.
+        // A second program, reached as it is while one is active: Home's card opens the overview, and its menu
+        // Programs. Its Start asks first, and going ahead ends the first.
         app.buttons["home.program"].tap()
+        XCTAssertTrue(
+            app.navigationBars["Pillars Hypertrophy"].appears(within: 5), failure(in: app, "The overview did not open"))
+        app.buttons["More"].tap()
+        app.buttons["Browse programs"].tap()
         open("program.pillars", titled: "Pillars", in: app)
         app.buttons["Start program"].tap()
         let alert = app.alerts["End Pillars Hypertrophy and start Pillars?"]

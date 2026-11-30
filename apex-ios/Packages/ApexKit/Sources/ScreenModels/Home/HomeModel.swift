@@ -20,6 +20,15 @@ import Training
         programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
     }
 
+    /// Which card is at the top of Home: the screen fades it in when this changes.
+    public var topCard: HomeTopCard {
+        switch program {
+        case .loaded(.active(let card)): .program(card.id)
+        case .loaded(.none): .noProgram
+        case .failed: .failed
+        }
+    }
+
     /// Reads again, and shows an open overview on the day it is now. The screen calls it each time it appears, and
     /// the app when it comes back from the background: the day changes under an app left open.
     public func refresh() {

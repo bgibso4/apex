@@ -24,11 +24,7 @@ struct ProgramPreviewScreen: View {
         } message: { question in
             Text(question.message)
         }
-        .alert(model.failureTitle, isPresented: Binding(holding: $model.failure), presenting: model.failure) { _ in
-            Button("OK", role: .cancel) {}
-        } message: { failure in
-            Text(failure.reason)
-        }
+        .failureAlert(model.failureTitle, failure: $model.failure)
     }
 }
 

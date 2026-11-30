@@ -126,8 +126,8 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
 @test "the Mac itself gives a reading: the real measuring command, once" {
   unset APEX_MAC_READING
   APEX_CALM_CAP=0 turn calm
-  [ "$status" -eq 0 ]
   [[ "$output" =~ ^CPU\ [0-9]+%\ idle,\ load\ [0-9]+\.[0-9]+(,\ [0-9]+\ other\ xcodebuild\ running)?\ ·\ (calm|BUSY: ) ]] || false
+  [[ "$status $output" == "0 "*"· calm" || "$status $output" == "1 "*"· BUSY: "* ]] || false
 }
 
 @test "a calm Mac is not waited for" {
@@ -172,10 +172,10 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
   [ "$(tr '\n' ' ' <asked)" = "over 2 s over 5 s over 5 s " ]
 }
 
-@test "past the cap the wait ends, and the reading says the Mac was busy" {
+@test "past the cap the wait ends, the reading says the Mac was busy, and so does the exit status" {
   readings "12 30.50 2"
   APEX_CALM_CAP=0 turn calm
-  [ "$status" -eq 0 ]
+  [ "$status" -eq 1 ]
   [[ "$output" == "CPU 12% idle, load 30.50, 2 other xcodebuild running · BUSY: not calm after a wait of "[01]" s" ]] || false
   [ -z "$stderr" ]
 }

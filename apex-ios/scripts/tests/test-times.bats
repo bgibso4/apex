@@ -11,8 +11,9 @@ setup() {
   cd "$BATS_TEST_TMPDIR"
 }
 
-# report FIXTURE: the report for a fixture.
-report() { run python3 -I "$SCRIPTS/test-times.py" "$TIMES/$1.json" "$TIMES/snapshots"; }
+# report FIXTURE [--busy]: the report for a fixture, of a run that went ahead on a busy Mac when it says so.
+report() { run python3 -I "$SCRIPTS/test-times.py" "$TIMES/$1.json" "$TIMES/snapshots" ${2:-}; }
+REPEAT="BUSY and only over time limits: this run may be repeated once (Ben, 2026-11-30). A repeat is never repeated."
 
 @test "the report gives the total, the count and the slowest five with their limits" {
   report seven
@@ -90,8 +91,42 @@ report() { run python3 -I "$SCRIPTS/test-times.py" "$TIMES/$1.json" "$TIMES/snap
   [ "${lines[2]}" = "   3.0 s  InnerTests/testInner() (limit 20 s)" ]
 }
 
-@test "anything but two arguments is a usage error" {
+@test "a run on a busy Mac whose only failures are tests over their limit may be repeated once, and the report says so" {
+  report over-limits --busy
+  [ "$status" -eq 1 ]
+  [ "${lines[${#lines[@]} - 1]}" = "$REPEAT" ]
+  [[ "$output" == *"error: JourneyTests/testFlow() took 20.5 s; a journey may take 20 s"* ]] || false
+}
+
+@test "the same run on a Mac that was calm may not, and the report says nothing of repeating" {
+  report over-limits
+  [ "$status" -eq 1 ]
+  [[ "$output" != *"repeated"* ]] || false
+}
+
+@test "a busy Mac excuses no test that failed: beside one over its limit, alone, or skipped" {
+  for fixture in failed-and-over failed skipped empty; do
+    report "$fixture" --busy
+    [ "$status" -eq 1 ]
+    [[ "$output" != *"repeated"* ]] || false
+  done
+  report failed-and-over --busy
+  [[ "$output" == *"error: JourneyTests/testSlow() took 21.0 s; a journey may take 20 s"* ]] || false
+  [[ "$output" == *"error: JourneyTests/testBroken() did not pass (Failed)"* ]] || false
+}
+
+@test "a green run on a busy Mac is green, and has nothing to repeat" {
+  report seven --busy
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"repeated"* ]] || false
+}
+
+@test "anything but two arguments, or a third that is not --busy, is a usage error" {
   run python3 -I "$SCRIPTS/test-times.py" "$TIMES/seven.json"
   [ "$status" -eq 64 ]
-  [[ "$output" == "usage: test-times.py TESTS_JSON SNAPSHOTS_DIR" ]] || false
+  [[ "$output" == "usage: test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]" ]] || false
+  report seven --calm
+  [ "$status" -eq 64 ]
+  run python3 -I "$SCRIPTS/test-times.py" "$TIMES/seven.json" "$TIMES/snapshots" --busy more
+  [ "$status" -eq 64 ]
 }

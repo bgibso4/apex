@@ -432,13 +432,39 @@ until_in() {
   [[ "$(cut -f9 .build/test-runs.log)" == "CPU 5% idle, load 40.00, 1 other xcodebuild running · BUSY: "* ]] || false
 }
 
-@test "a busy Mac makes no test over its limit green" {
+@test "a busy Mac makes no test over its limit green, and the report says the run may be repeated once" {
   readings "5 40.00 0"
   APEX_CALM_CAP=0 STUB_RESULTS=over-limits sim gate
   [ "$status" -eq 1 ]
   [[ "$output" == *"a journey may take 20 s"* ]] || false
-  [[ "$output" == *"· BUSY: not calm"* ]] || false
+  [[ "$output" == *"BUSY and only over time limits: this run may be repeated once (Ben, 2026-11-30)."*"· BUSY: not calm"* ]] || false
   [ "$(cut -f6 .build/test-runs.log)" = 1 ]
+}
+
+@test "a test over its limit on a calm Mac, or after a wait that found calm, may not be repeated" {
+  STUB_RESULTS=over-limits sim gate
+  [ "$status" -eq 1 ]
+  [[ "$output" != *"repeated"* ]] || false
+  readings "5 40.00 0" "85 2.00 0"
+  STUB_RESULTS=over-limits sim gate
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"· calm after a wait of "* ]] || false
+  [[ "$output" != *"repeated"* ]] || false
+}
+
+@test "a run on a busy Mac that xcodebuild itself failed may not be repeated, whatever the times" {
+  readings "5 40.00 0"
+  APEX_CALM_CAP=0 STUB_TEST_STATUS=65 STUB_RESULTS=over-limits sim gate
+  [ "$status" -eq 65 ]
+  [[ "$output" == *"· BUSY: not calm"* ]] || false
+  [[ "$output" != *"repeated"* ]] || false
+}
+
+@test "a green run on a busy Mac is green" {
+  readings "5 40.00 0"
+  APEX_CALM_CAP=0 sim gate
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"repeated"* ]] || false
 }
 
 @test "a run that never reached its tests logs that the Mac was not read" {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The time report every simulator test run ends with (scripts/sim-tests.sh).
 
-    test-times.py TESTS_JSON SNAPSHOTS_DIR
+    test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]
 
 TESTS_JSON is the output of `xcrun xcresulttool get test-results tests --path <bundle> --compact`. SNAPSHOTS_DIR
 (SnapshotTests/__Snapshots__) holds the pictures' reference images, one folder for each test class.
@@ -16,6 +16,10 @@ test ran, when a test did not pass, and when a test took longer than its limit:
 
 Time is judged on Ben's Mac, where the same test takes the same time from run to run (AGENTS.md, "Keeping it fast").
 Changing a limit needs Ben.
+
+--busy says the run went ahead on a busy Mac: it waited for calm up to the cap and did not find it
+(scripts/mac-turn.sh). It changes no verdict. When every test passed and the only failures are tests over their
+limit, the report's last line says the run may be repeated once (Ben, 2026-11-30): nothing repeats it by itself.
 Run with `python3 -I`. Standard library only.
 """
 
@@ -27,6 +31,7 @@ import sys
 SLOWEST_SHOWN = 5
 JOURNEY_LIMIT = 20  # seconds
 PICTURE_LIMIT = 2  # seconds for each state drawn
+REPEAT_ONCE = "BUSY and only over time limits: this run may be repeated once (Ben, 2026-11-30). A repeat is never repeated."
 
 Test = collections.namedtuple("Test", "identifier seconds result is_journey")
 
@@ -59,10 +64,11 @@ def counts(tests, over):
 
 
 def main(arguments):
-    if len(arguments) != 2:
-        print("usage: test-times.py TESTS_JSON SNAPSHOTS_DIR", file=sys.stderr)
+    if len(arguments) not in (2, 3) or arguments[2:] not in ([], ["--busy"]):
+        print("usage: test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]", file=sys.stderr)
         return 64
-    results, snapshots = (pathlib.Path(argument) for argument in arguments)
+    results, snapshots = (pathlib.Path(argument) for argument in arguments[:2])
+    mac_was_busy = len(arguments) == 3
     tests = [test for node in json.loads(results.read_text()).get("testNodes", []) for test in tests_under(node)]
     if not tests:
         print("error: no test ran, so this run proves nothing")
@@ -83,6 +89,8 @@ def main(arguments):
         print(f"error: {test.identifier} took {test.seconds:.1f} s; {what} may take {limit:g} s")
     if over:
         print('Speed it up or move the behaviour to a Mac test (AGENTS.md, "Keeping it fast"). Changing a limit needs Ben.')
+    if mac_was_busy and over and not not_passed:
+        print(REPEAT_ONCE)
     return 1 if not_passed or over else 0
 
 

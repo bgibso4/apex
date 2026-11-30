@@ -202,7 +202,7 @@ Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measure
 | Fixing one test | `make retest ONLY=…` | 5 to 7 s for a picture class, 14 to 15 s for the journey |
 | End of a task | `make affected` | 36 to 40 s when the changes touch everything, as they did when this was measured |
 | A new journey | `make steady ONLY=…` | 3 min for ten runs of the 12 s journey |
-| Before a merge, after the push | `make gate` | 34 to 35 s then: build 3 s, tests 30 s, of which 23 s is test time. With 14 tests (2026-11-30): 65 to 67 s, build 3 to 5 s, tests 62 s, of which 55 s is test time. It posts `mac-gate` on the pushed commit |
+| Before a merge, after the push | `make gate` | 34 to 35 s then: build 3 s, tests 30 s, of which 23 s is test time. With 14 tests (2026-11-30): 65 to 67 s, build 3 to 5 s, tests 62 s, of which 55 s is test time. With 15 tests (segment 2c, the same day): 84 to 86 s, build 3 to 5 s, tests 81 s, of which 72 s is test time. It posts `mac-gate` on the pushed commit |
 | On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (five runs with 8 tests, before the store's Mac tests arrived, and with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
 
 The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
@@ -260,7 +260,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the four journeys take about 10 s, 13 s, 10 s and 12 s; the Home and Programs picture classes 1 s for one state each, and the preview's and the overview's 3.7 s each for four.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the five journeys take about 10 s, 13 s, 10 s, 12 s and 15 s; the Home and Programs picture classes 1 s for one state each, the preview's 3.7 s for four, and the overview's 4.7 s for five.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.

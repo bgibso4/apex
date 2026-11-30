@@ -108,6 +108,23 @@ struct ProgramOverviewPauseTests {
         #expect(resumed.tag == "Week 3 of 11")
     }
 
+    /// Paused past its last week a run has no week to name: the card's tag says Paused alone.
+    @Test func pausedPastItsLastWeekTheCardSaysPausedAlone() throws {
+        clock.iso = "2026-10-20"
+        let (home, overview) = try opened()
+
+        overview.askToPause()
+        overview.confirmPause()
+
+        guard case .loaded(.active(let card)) = home.program else {
+            Issue.record("Home does not show an active program: \(home.program)")
+            return
+        }
+        #expect(card.tag == "Paused")
+        #expect(overview.card.headline == "Finished")
+        #expect(overview.pausedCard?.line == nil)
+    }
+
     /// Resume program, on the card or in the menu: no question. The card goes, and the rest of the run has its
     /// days again, whole weeks on.
     @Test func resumingBringsTheDatesBackWholeWeeksOn() throws {

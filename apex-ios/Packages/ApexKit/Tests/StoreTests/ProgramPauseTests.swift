@@ -194,6 +194,29 @@ struct ProgramPauseTests {
         #expect(try store.currentRun()?.pauses == [pause("2026-08-28")])
     }
 
+    /// A pause is of the run the app is on, and of no other: a run that ended without ever being paused gets none
+    /// when the next one is paused, and with no run to pause after it nothing is written.
+    @Test func pausingNeverReachesARunThatHasEnded() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.endRun(on: try day("2026-08-20"))
+
+        try store.pauseRun(on: try day("2026-08-21"))
+        #expect(try pauses(in: folder).isEmpty)
+
+        try store.startRun(of: "summit", on: try day("2026-08-24"))
+        try store.pauseRun(on: try day("2026-08-25"))
+
+        let summit = try #require(try runs(in: folder).last)
+        #expect(try pauses(in: folder).map { $0["run_id"] as String } == [summit["id"] as String])
+        #expect(
+            try store.currentRun()
+                == ProgramRun(
+                    programID: "summit", startedOn: try day("2026-08-24"), pauses: [pause("2026-08-25")]))
+    }
+
     /// The same when it is the next program starting that ends it.
     @Test func startingAnotherProgramLeavesThePausedOnesPauseNotResumed() throws {
         let folder = TemporaryFolder()

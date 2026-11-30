@@ -43,7 +43,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         let weeks = program.weeks(ofBlock: index)
         guard
             let first = run.firstDay(ofWeek: weeks.lowerBound, of: program),
-            let last = run.lastDay(ofWeek: weeks.upperBound, of: program), first <= last
+            let last = run.lastDay(ofWeek: weeks.upperBound, of: program)
         else { return nil }
         return first...last
     }

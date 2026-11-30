@@ -12,8 +12,8 @@ struct PausedCardView: View {
         static let eyebrowToTitle: CGFloat = 6
         static let titleToLine: CGFloat = 4
         static let textToButton: CGFloat = 16
-        /// The demo pads this card 16 at its foot, where a card's own padding is 14.
-        static let belowButton: CGFloat = 2
+        /// The demo pads this card 16 at its foot, more than a card's own padding.
+        static let belowButton: CGFloat = 16 - Tokens.Spacing.cardPaddingVertical
     }
 
     var body: some View {

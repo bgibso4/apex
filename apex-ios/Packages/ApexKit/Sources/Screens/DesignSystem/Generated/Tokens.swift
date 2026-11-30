@@ -104,8 +104,10 @@ enum Tokens {
     }
 
     enum Motion {
+        static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let quick = Animation.easeOut(duration: 0.18)
+        static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
@@ -119,9 +121,10 @@ enum Tokens {
         #endif
 
         enum Duration {
+            static let barsAfterRise: TimeInterval = 0.2
             static let chartBarStagger: TimeInterval = 0.04
-            static let chartBars: TimeInterval = 0.5
             static let numberRoll: TimeInterval = 0.45
+            static let riseStagger: TimeInterval = 0.055
             static let tickPopRise: TimeInterval = 0.176
             static let tickPopSettle: TimeInterval = 0.144
             static let tintFade: TimeInterval = 0.6
@@ -129,11 +132,13 @@ enum Tokens {
         }
 
         enum Distance {
+            static let rise: CGFloat = 12
             static let sideSlide: CGFloat = 28
             static let toastRise: CGFloat = 10
         }
 
         enum Scale {
+            static let cardPress: CGFloat = 0.98
             static let tickPopPeak: CGFloat = 1.14
             static let tickPopStart: CGFloat = 0.84
         }

@@ -88,7 +88,7 @@ struct ApexApp: App {
             // Autoupdating: the day follows the phone into another time zone while the app is open.
             Day(.now, in: .autoupdatingCurrent)
         }
-        return AppModel(home: HomeModel(programs: programs, lastEnded: nil, calendar: .current))
+        return AppModel(home: HomeModel(programs: programs))
     }
 
     private static func stop(_ message: String) -> Never {

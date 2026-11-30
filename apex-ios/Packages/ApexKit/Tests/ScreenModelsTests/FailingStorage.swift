@@ -9,6 +9,8 @@ final class FailingStorage: ProgramsStorage {
 
     var failsReads: Bool
     var failsWrites: Bool
+    /// Fails the read of the run that ended last, alone: the read before it, of the run the app is on, works.
+    var failsEndedRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -28,6 +30,16 @@ final class FailingStorage: ProgramsStorage {
         if failsWrites { throw Failed() }
         try store.startRun(of: programID, on: day)
         starts += 1
+    }
+
+    func endRun(on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.endRun(on: day)
+    }
+
+    func lastEndedRun() throws -> EndedRun? {
+        if failsReads || failsEndedRead { throw Failed() }
+        return try store.lastEndedRun()
     }
 
     func estimatedMaxes() throws -> [Lift.ID: Double] {

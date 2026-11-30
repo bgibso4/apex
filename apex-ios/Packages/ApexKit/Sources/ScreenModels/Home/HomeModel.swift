@@ -1,4 +1,3 @@
-import Foundation
 import Observation
 import Training
 
@@ -10,15 +9,8 @@ import Training
     /// that read: the two screens can never disagree.
     public let programs: ProgramsModel
 
-    private let lastEnded: EndedProgram?
-    private let calendar: Calendar
-
-    public init(
-        programs: ProgramsModel, lastEnded: EndedProgram?, calendar: Calendar, path: [HomeDestination] = []
-    ) {
+    public init(programs: ProgramsModel, path: [HomeDestination] = []) {
         self.programs = programs
-        self.lastEnded = lastEnded
-        self.calendar = calendar
         self.path = path
     }
 
@@ -26,6 +18,15 @@ import Training
     /// "no program" without a read that found none.
     public var program: Loaded<HomeProgram> {
         programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
+    }
+
+    /// Which card is at the top of Home: the screen fades it in when this changes.
+    public var topCard: HomeTopCard {
+        switch program {
+        case .loaded(.active(let card)): .program(card.id)
+        case .loaded(.none): .noProgram
+        case .failed: .failed
+        }
     }
 
     /// Reads again, and shows an open overview on the day it is now. The screen calls it each time it appears, and
@@ -57,7 +58,10 @@ import Training
             path = Array(path[...open])
             return
         }
-        let overview = programs.overview { [weak self] in self?.path.append(.programs) }
+        // Ended, the run is no longer the app's: the read that follows takes its overview off the path, and Home
+        // says what it found. The Program summary End should land on is a later segment (roadmap, 15).
+        let overview = programs.overview(
+            browse: { [weak self] in self?.path.append(.programs) }, ended: { [weak self] in self?.refresh() })
         guard let overview else { return }
         path.append(.overview(overview))
     }
@@ -78,12 +82,9 @@ import Training
         refresh()
     }
 
-    /// The line above the "No Active Program" card: the program that last ended and its day, in the calendar's time
-    /// zone. Nil when no program has ever ended.
+    /// The line above the "No Active Program" card: the program whose run ended last, and that run's last day
+    /// (home-decisions 13d: "Pillars ended Aug 20"). Nil when no program has ever ended.
     private var noProgramEyebrow: String? {
-        guard let lastEnded else { return nil }
-        let day = Date.FormatStyle(locale: Locale(identifier: "en_US"), calendar: calendar, timeZone: calendar.timeZone)
-            .month(.abbreviated).day()
-        return "\(lastEnded.name) ended \(lastEnded.endedOn.formatted(day))"
+        programs.lastEnded.map { "\($0.name) ended \($0.endedOn.monthAndDay)" }
     }
 }

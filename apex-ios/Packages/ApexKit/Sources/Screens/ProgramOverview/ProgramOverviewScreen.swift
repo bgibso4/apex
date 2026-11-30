@@ -3,11 +3,11 @@ import SwiftUI
 import TestSupport
 
 /// The overview of the program the app is on: where its run stands, its weeks or its progression, and ••• at the
-/// top right. Design: APEX README, "Lists, search, filters" › Program overview; overview-decisions, turns 1 to 11.
-/// The menu holds Browse programs alone until the program's actions are built (Change schedule, Pause program, End
-/// program: turns 14 to 22).
+/// top right. Design: APEX README, "Lists, search, filters" › Program overview and Program actions;
+/// overview-decisions, turns 1 to 15. The menu holds End program, and Browse programs in a group of its own;
+/// Change schedule and Pause program join End program when they are built (turns 16 to 22).
 struct ProgramOverviewScreen: View {
-    let model: ProgramOverviewModel
+    @Bindable var model: ProgramOverviewModel
 
     var body: some View {
         ProgramPage(title: model.title, content: model.content) {
@@ -19,11 +19,30 @@ struct ProgramOverviewScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 // Apple's own menu, never a drawn one (APEX README, Forms and editing).
                 Menu("More", systemImage: "ellipsis") {
-                    Button("Browse programs", action: model.browsePrograms)
+                    Section {
+                        Button("End program", action: model.askToEnd)
+                    }
+                    Section {
+                        Button("Browse programs", action: model.browsePrograms)
+                    }
                 }
                 .tint(Tokens.Color.text)
+                // Apple's confirmation dialog, with the title shown and a red button (overview-decisions 17a, 17c).
+                // On the menu's button, because iOS 27 draws the dialog as a bubble pointing at what it is
+                // attached to. Cancel is the system's own: a tap outside the bubble, with no button drawn.
+                .confirmationDialog(
+                    model.endQuestion?.title ?? "",
+                    isPresented: Binding(holding: $model.endQuestion),
+                    titleVisibility: .visible,
+                    presenting: model.endQuestion
+                ) { question in
+                    Button(question.confirm, role: .destructive, action: model.confirmEnd)
+                } message: { question in
+                    Text(question.message)
+                }
             }
         }
+        .failureAlert(model.failureTitle, failure: $model.failure)
     }
 }
 

@@ -15,6 +15,7 @@ struct HomeScreen: View {
                             .opensLab()
                         #endif
                     program
+                        .fadesIn(on: model.topCard)
                 }
                 .padding(.horizontal, Tokens.Spacing.screenPadding)
             }

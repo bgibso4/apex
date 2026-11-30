@@ -44,6 +44,8 @@ enum Tokens {
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
         static let segmentLit = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
+        static let sheet = SwiftUI.Color(
+            .sRGB, red: 0x18 / 255, green: 0x1A / 255, blue: 0x1F / 255, opacity: 1)
         static let text = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 1)
         static let textDim = SwiftUI.Color(
@@ -129,9 +131,9 @@ enum Tokens {
         #endif
 
         enum Duration {
-            static let barsAfterRise: TimeInterval = 0.2
             static let chartBarStagger: TimeInterval = 0.04
             static let numberRoll: TimeInterval = 0.45
+            static let pressHold: TimeInterval = 0.15
             static let revealFadeDelay: TimeInterval = 0.12
             static let riseStagger: TimeInterval = 0.055
             static let tickPopRise: TimeInterval = 0.176

@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A stand-in demo for controls that show no text: three dots that answer no tap, and drawings that are not three dots</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  div { height: 100%; background: #808080; }
+  section { cursor: pointer; }
+</style>
+<!--
+  Three dots as a plain drawing, which answers no tap. Then two rows that do answer one and draw something else:
+  four dots, and three dots with a line. A tap on "•••" has nothing to land on.
+  With ?twice the page also has two rows of three dots: a tap on "•••" cannot tell which.
+-->
+<div data-screen-label="x">
+  <svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>
+  <section onclick="screen.style.background = '#800080'"><svg width="26" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="22" cy="10" r="2"/></svg></section>
+  <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><path d="M2 16h16"/></svg></section>
+</div>
+<script>
+  const screen = document.querySelector("div");
+  if (new URLSearchParams(location.search).has("twice")) {
+    for (let count = 0; count < 2; count += 1) {
+      const row = document.createElement("section");
+      row.innerHTML = '<svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>';
+      screen.append(row);
+    }
+  }
+</script>

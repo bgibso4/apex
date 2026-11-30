@@ -4,8 +4,10 @@
 <!--
   The page headless Chrome loads for one designed state (scripts/render-mocks.py).
   It shows ?page= in a frame the size of the window (render-mocks.py sets that), stops the demo's motion, clicks
-  each ?click= switch in order, then taps each ?tap= name inside the screen in order, and reports through its
-  title: "done", "missing:<text>", "missing-tap:<text>", "ambiguous-tap:<text>" or "no-render". Chrome takes
+  each ?click= switch in order, then taps each ?tap= name inside the screen in order (a name is the text a
+  control shows or, for one that shows none, what it draws: DRAWN), and reports through its title: "done",
+  "missing:<text>", "missing-tap:<text>", "ambiguous-tap:<text>" or "no-render". While it does, it answers the
+  one thing a phone-only page asks of the app around it that a picture needs: the program's state. Chrome takes
   the picture when its virtual time budget runs out, so every wait below must fit inside that budget with room
   to spare.
 -->
@@ -42,8 +44,20 @@
     );
   }
 
-  // Every element with no children whose text is exactly `text`.
+  // A control that shows no text is named by what it draws, written as the design's own notes write it ("••• for
+  // the menu"). Each name says what an svg must be to be that drawing: three dots are three circles and nothing
+  // else. A name that is here is never looked for as text.
+  const DRAWN = {
+    "•••": (svg) => svg.childElementCount === 3 && [...svg.children].every((child) => child.tagName === "circle"),
+  };
+
+  // Every element with no children whose text is exactly `text`. For a name that is a drawing, the element around
+  // each such drawing: that is what answers the tap, and unlike an svg it can be clicked.
   function named(text) {
+    const isDrawing = DRAWN[text];
+    if (isDrawing) {
+      return [...frame.contentDocument.querySelectorAll("svg")].filter(isDrawing).map((svg) => svg.parentElement);
+    }
     return [...frame.contentDocument.querySelectorAll("*")].filter(
       (element) => element.childElementCount === 0 && element.textContent.trim() === text
     );
@@ -111,6 +125,18 @@
     }
     return "done";
   }
+
+  // A phone-only page (design/export/app/) does not answer every tap itself. A tap on what changes the program's
+  // state for the whole app (the pause dialog's button, Resume program) is stopped and sent to the page around it
+  // as { apexNav: "state:paused" }, and the screen changes only when that page sends the state back, as the APEX
+  // App Demo does. Here this page is the one around it, so it sends the state back. The other things a page asks
+  // for that way open another screen, which a picture of one page does not have: they are left unanswered.
+  const STATE = "state:";
+  window.addEventListener("message", (event) => {
+    const asked = event.data?.apexNav;
+    if (event.source !== frame.contentWindow || typeof asked !== "string" || !asked.startsWith(STATE)) return;
+    frame.contentWindow.postMessage({ apexCmd: "programState", ps: asked.slice(STATE.length) }, "*");
+  });
 
   frame.src = query.get("page");
   reach().then((result) => { document.title = result; });

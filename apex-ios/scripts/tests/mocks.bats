@@ -91,6 +91,37 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ ! -e out/fixture.twice.png ]
 }
 
+@test "a tap on a control that shows no text lands on it by what it draws, and the next tap goes on from there" {
+  render_mocks fixture.grey fixture.dots fixture.green fixture.dotsThenGreen
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.dots.png
+  [ "$status" -eq 1 ]
+  cmp out/fixture.green.png out/fixture.dotsThenGreen.png
+}
+
+@test "a drawing that answers no tap, and one that is not the drawing named, are not tapped" {
+  mkdir out
+  printf old >out/fixture.noDots.png
+  render_mocks fixture.noDots
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.noDots: the demo's screen has nothing to tap named •••" ]
+  [ "$(cat out/fixture.noDots.png)" = old ]
+}
+
+@test "a tap on a drawing that two controls have fails and names it" {
+  render_mocks fixture.twoDots
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.twoDots: the demo's screen has more than one thing to tap named •••" ]
+  [ ! -e out/fixture.twoDots.png ]
+}
+
+@test "a tap the page hands to the app around it is answered: the state it asks for is sent back" {
+  render_mocks fixture.grey fixture.handedOver
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.handedOver.png
+  [ "$status" -eq 1 ]
+}
+
 @test "a page that never renders fails" {
   render_mocks fixture.empty
   [ "$status" -eq 1 ]

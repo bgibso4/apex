@@ -14,6 +14,11 @@
     },
     { "name": "fixture.slow", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Open", "Slowly"] },
     { "name": "fixture.label", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Green"] },
-    { "name": "fixture.twice", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice"] }
+    { "name": "fixture.twice", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice"] },
+    { "name": "fixture.dots", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["•••"] },
+    { "name": "fixture.dotsThenGreen", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["•••", "Open", "Green"] },
+    { "name": "fixture.handedOver", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Hand over"] },
+    { "name": "fixture.noDots", "page": "scripts/tests/fixtures/mock/dots.html", "taps": ["•••"] },
+    { "name": "fixture.twoDots", "page": "scripts/tests/fixtures/mock/dots.html?twice", "taps": ["•••"] }
   ]
 }

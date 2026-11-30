@@ -4,9 +4,10 @@
 Usage: render-mocks.py STATES OUT_DIR [NAME...]    (no names: every state in STATES)
 
 Each state names a demo page under apex-ios/, the switches to click beside the phone ("clicks") and then what to
-tap inside it ("taps"), each by the text it shows or, showing none, by what it draws (design/states.json). The page is served from this machine,
-because a frame loaded from file:// cannot be reached by the page around it, and headless Chrome loads
-scripts/mock-frame.html, which frames the demo, clicks the switches, makes the taps and reports in its title.
+tap inside it ("taps"), each by the text it shows or, showing none, by what it draws (design/states.json). The
+page is served from this machine, because a frame loaded from file:// cannot be reached by the page around it,
+and headless Chrome loads scripts/mock-frame.html, which frames the demo, clicks the switches, makes the taps and
+reports in its title.
 An image replaces the old one only when the state was reached.
 """
 

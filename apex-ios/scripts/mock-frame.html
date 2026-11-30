@@ -54,9 +54,8 @@
   // Every element with no children whose text is exactly `text`. For a name that is a drawing, the element around
   // each such drawing: that is what answers the tap, and unlike an svg it can be clicked.
   function named(text) {
-    const isDrawing = DRAWN[text];
-    if (isDrawing) {
-      return [...frame.contentDocument.querySelectorAll("svg")].filter(isDrawing).map((svg) => svg.parentElement);
+    if (Object.hasOwn(DRAWN, text)) {
+      return [...frame.contentDocument.querySelectorAll("svg")].filter(DRAWN[text]).map((svg) => svg.parentElement);
     }
     return [...frame.contentDocument.querySelectorAll("*")].filter(
       (element) => element.childElementCount === 0 && element.textContent.trim() === text
@@ -134,7 +133,7 @@
   const STATE = "state:";
   window.addEventListener("message", (event) => {
     const asked = event.data?.apexNav;
-    if (event.source !== frame.contentWindow || typeof asked !== "string" || !asked.startsWith(STATE)) return;
+    if (typeof asked !== "string" || !asked.startsWith(STATE)) return;
     frame.contentWindow.postMessage({ apexCmd: "programState", ps: asked.slice(STATE.length) }, "*");
   });
 

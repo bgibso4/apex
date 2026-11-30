@@ -7,14 +7,15 @@
   section { cursor: pointer; }
 </style>
 <!--
-  Three dots as a plain drawing, which answers no tap. Then two rows that do answer one and draw something else:
-  four dots, and three dots with a line. A tap on "•••" has nothing to land on.
+  Three dots as a plain drawing, which answers no tap. Then three rows that do answer one and draw something else:
+  four dots, three dots with a line, and three lines. A tap on "•••" has nothing to land on.
   With ?twice the page also has two rows of three dots: a tap on "•••" cannot tell which.
 -->
 <div data-screen-label="x">
   <svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>
   <section onclick="screen.style.background = '#800080'"><svg width="26" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="22" cy="10" r="2"/></svg></section>
   <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><path d="M2 16h16"/></svg></section>
+  <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><path d="M2 5h16"/><path d="M2 10h16"/><path d="M2 15h16"/></svg></section>
 </div>
 <script>
   const screen = document.querySelector("div");

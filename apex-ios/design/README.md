@@ -60,6 +60,7 @@ The picture is of the screen at rest: the renderer gives the demo's CSS animatio
 What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times: `git add` the first image, then `make mocks STATE=<name>` and `git status`, where a render that differs shows as modified.
 
 - A drawing has to be taught. `•••` is the only one the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
+- A tap the page hands to the app around it and the frame does not answer changes nothing: back, a tab of the tab bar, Browse programs, the red End Program (every `data-nav` that is not `state:…`, and every `data-navtab`). The picture is of the state before the tap.
 - A tap is a click. A control that answers a press and not a click (`onPointerDown`: seven of the phone-only pages have one) does not move, and the picture is of the state before it.
 - An animation a demo's script makes (`element.animate`: Home and Calendar have them) keeps its length. A state reached through one is drawn wherever Chrome has got to.
 

@@ -17,7 +17,9 @@
   It has a row that shows no text, only three dots, and the same three dots as a drawing that answers no tap: a
   tap on "•••" must land on the row.
   Hand over is a row the page does not answer itself, as on the phone-only pages: its tap is stopped and sent to
-  the page around this one, and the screen turns orange only when that page says the state is "paused".
+  the page around this one, and the screen turns orange only when that page says the state is "paused". Elsewhere
+  is handed over the same way and asks for another screen, which nothing answers: any state sent back for it
+  would turn the screen black.
 -->
 <div data-screen-label="x">
   <p>Blue</p>
@@ -28,6 +30,7 @@
   <section><p>Twice</p></section>
   <svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>
   <section data-nav="state:paused" onclick="screen.style.background = '#ff0000'"><p>Hand over</p></section>
+  <section data-nav="library"><p>Elsewhere</p></section>
   <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></section>
 </div>
 <script>
@@ -50,7 +53,8 @@
     parent.postMessage({ apexNav: row.dataset.nav }, "*");
   }, true);
   window.addEventListener("message", (event) => {
-    if (event.data?.apexCmd === "programState" && event.data.ps === "paused") screen.style.background = "#ff8000";
+    if (event.data?.apexCmd !== "programState") return;
+    screen.style.background = event.data.ps === "paused" ? "#ff8000" : "#000000";
   });
 
   // And what a tap opens arrives after the tap.

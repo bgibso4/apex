@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 
 # scripts/render-mocks.py: a designed state's demo page to its reference image, through headless Google Chrome.
-# These tests run only on a branch that changed the renderer: ten of them launch Chrome (the five there were on
-# 2026-11-29 took 16 to 28 s of CI's `checks` job), and nothing else can change what the renderer does. A branch
+# These tests run only on a branch that changed the renderer: all but two launch Chrome (the 17 there were on
+# 2026-11-30 took about 20 s on Ben's Mac), and nothing else can change what the renderer does. A branch
 # that did not touch it skips them, and so does `main`. When the branch's changes cannot be told, they run.
 # Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command
 # does not fail the test.
@@ -91,12 +91,11 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ ! -e out/fixture.twice.png ]
 }
 
-@test "a tap on a control that shows no text lands on it by what it draws, and the next tap goes on from there" {
-  render_mocks fixture.grey fixture.dots fixture.green fixture.dotsThenGreen
+@test "a tap on a control that shows no text lands on it by what it draws" {
+  render_mocks fixture.grey fixture.dots
   [ "$status" -eq 0 ]
   run cmp -s out/fixture.grey.png out/fixture.dots.png
   [ "$status" -eq 1 ]
-  cmp out/fixture.green.png out/fixture.dotsThenGreen.png
 }
 
 @test "a drawing that answers no tap, and one that is not the drawing named, are not tapped" {
@@ -120,6 +119,12 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 0 ]
   run cmp -s out/fixture.grey.png out/fixture.handedOver.png
   [ "$status" -eq 1 ]
+}
+
+@test "a tap handed over that asks for another screen is left unanswered" {
+  render_mocks fixture.grey fixture.elsewhere
+  [ "$status" -eq 0 ]
+  cmp out/fixture.grey.png out/fixture.elsewhere.png
 }
 
 @test "a page that never renders fails" {

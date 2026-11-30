@@ -90,12 +90,11 @@ Last updated: 2026-11-29, by the session that built segment 1d (worker `title-mo
 
 ## Numbers when segment 1d merged
 
-Ben's Mac, 2026-11-29. The suite: 11 simulator tests (as before; no new picture, no new journey), Mac tests that print 196 passing lines (194 on main: 188 from 1c and what #115 added), 144 script tests in `make test-scripts`.
+Ben's Mac, 2026-11-29. The suite: 11 simulator tests (as before; no new picture, no new journey), Mac tests that print 196 passing lines (188 on main: this branch added six for `TitleReveal` and two for the Programs model).
 
 | Command | Result | Wall time | Main (63ec6e0), same worktree, same hour |
 |---|---|---|---|
-| `make -C apex-ios fast` | 196 passing lines | 8 s warm; 21 s the first time in this worktree | 194 lines |
-| `make -C apex-ios build` | Build Succeeded | 6 s | the same |
+| `make -C apex-ios fast`, three runs, load 3 to 4 | 196 passing lines | 5.1, 5.2, 5.2 s warm; 21 s the first time in this worktree | 188 lines; time not measured |
 | `make -C apex-ios gate-tests`, three runs, load 3 to 5 | 11 tests; 27.9, 28.0, 28.0 s of test time | 35 to 37 s: build 3 to 6 s, boot 0 to 1 s, tests 34 to 37 s | 28.0, 28.0, 28.0 s |
 | `make -C apex-ios steady ONLY=ApexUITests/AppJourneyTests` | ten in a row: 9.9, 9.9, 10.0, 9.9, 10.0, 9.9, 9.9, 10.0, 10.1, 9.9 s | 3 min | 9.7 s a run in the gate, before and after |
 | `make -C apex-ios steady ONLY=ApexUITests/StartProgramJourneyTests` | ten in a row: 12.0, 12.0, 12.0, 12.1, 12.1, 12.0, 12.0, 12.0, 12.0, 12.0 s | 3 min | 12.8 s a run in the gate, before and after |

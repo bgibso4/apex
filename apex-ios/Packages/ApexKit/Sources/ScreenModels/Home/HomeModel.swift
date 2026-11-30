@@ -49,7 +49,10 @@ import Training
             path = Array(path[...open])
             return
         }
-        let overview = programs.overview { [weak self] in self?.path.append(.programs) }
+        // Ended, the run is no longer the app's: the read that follows takes its overview off the path, and Home
+        // says what it found. The Program summary End should land on is a later segment (roadmap, 15).
+        let overview = programs.overview(
+            browse: { [weak self] in self?.path.append(.programs) }, ended: { [weak self] in self?.refresh() })
         guard let overview else { return }
         path.append(.overview(overview))
     }

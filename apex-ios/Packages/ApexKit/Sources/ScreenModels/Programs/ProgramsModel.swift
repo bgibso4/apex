@@ -15,11 +15,11 @@ import Training
     }
 
     /// The overview of the program the app is on, as the last read found it. Nil when none is active, and when
-    /// that read failed. `browse` opens Programs from it.
-    public func overview(browse: @escaping () -> Void) -> ProgramOverviewModel? {
+    /// that read failed. `browse` opens Programs from it; `ended` is called once its run has been ended.
+    public func overview(browse: @escaping () -> Void, ended: @escaping () -> Void) -> ProgramOverviewModel? {
         guard let active else { return nil }
         return ProgramOverviewModel(
-            program: active.program, run: active.run, storage: storage, today: today, browse: browse)
+            program: active.program, run: active.run, storage: storage, today: today, browse: browse, ended: ended)
     }
 
     /// The run the app is on, as the last read found it. Nil when none is active, and when that read failed.

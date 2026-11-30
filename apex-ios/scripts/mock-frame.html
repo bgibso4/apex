@@ -78,8 +78,9 @@
   // The same state then came out as one of two images, a few pixels apart, in up to one render in three.
   // It does not reach an animation a demo's script makes (element.animate), which keeps its length, nor a
   // transition already under way when the screen appears; and a transition with no length sends no
-  // transitionend, so a demo that waited for one would never hear it. No state in design/states.json meets any
-  // of the three (design/README.md, "Reaching a state").
+  // transitionend, so a demo that waited for one would never hear it. Home's states start script-made
+  // animations as they mount and were steady in 60 renders of 60; no state is reached through one after a tap,
+  // and no demo waits for a transitionend (design/README.md, "Reaching a state").
   function stopMotion() {
     const style = frame.contentDocument.createElement("style");
     style.textContent = `*, *::before, *::after {

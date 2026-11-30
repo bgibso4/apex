@@ -35,12 +35,15 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
             plan = nil
             return
         }
-        let laidOut = SessionPlan(of: sessions.map(\.session), inWeek: week, of: progress.program, maxes: maxes)
+        let trained = sessions.map(\.session)
         card = .session(
             SessionCard(
-                eyebrow: eyebrow, title: sessions.map(\.session.name).joined(separator: ", "), line: laidOut.count),
+                eyebrow: eyebrow,
+                title: trained.map(\.name).joined(separator: ", "),
+                line: SessionPlan.count(of: trained)
+            ),
             shown == today ? .start : .doToday
         )
-        plan = laidOut
+        plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes)
     }
 }

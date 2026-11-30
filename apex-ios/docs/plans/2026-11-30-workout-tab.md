@@ -95,8 +95,8 @@
 
 **Files:** every file under `Packages/ApexKit` that names the type `Lift` (18); `Training/Lift.swift` → `Exercise.swift`, `BuiltInLifts.swift` → `BuiltInExercises.swift`.
 
-- [ ] Rename the type whole-word (`\bLift\b`), never `MainLift`, `LiftPlan`, `LiftSheet` or a property named `lift`. Search string literals afterwards.
-- [ ] `make fast`, `make build`, `make lint` green. Commit.
+- [x] Rename the type whole-word (`\bLift\b`), never `MainLift`, `LiftPlan`, `LiftSheet` or a property named `lift`. Search string literals afterwards.
+- [x] `make fast`, `make build`, `make lint` green. Commit.
 
 ### Task A2: What a session is made of (`Training`)
 
@@ -112,16 +112,16 @@
 - `PlannedExercise(exercise:, sets: Int, amount: SetWork.Amount?, percent: Double?, rpeCap: Int?)`; `PlannedSlot` = `.single(PlannedExercise) | .superset([PlannedExercise])`.
 - `Program.planned(_ session: Session, inWeek number: Int) -> [PlannedSlot]` (empty for a number that is no week's); `var accessoryCount: Int` computed.
 
-- [ ] Tests first, on a small program written in the test: a main lift takes week 2's sets, reps and percent and the week's RPE; a test week has sets 1 and no amount; an accessory takes the block's cap, and none in a deload week; another exercise has none; a superset stays a superset; a week past the last gives nothing; `accessoryCount` counts `isAccessory` across sessions; a `.mainLift` the program does not list is left out and never traps.
-- [ ] Implement; `make fast`. Commit.
+- [x] Tests first, on a small program written in the test: a main lift takes week 2's sets, reps and percent and the week's RPE; a test week has sets 1 and no amount; an accessory takes the block's cap, and none in a deload week; another exercise has none; a superset stays a superset; a week past the last gives nothing; `accessoryCount` counts `isAccessory` across sessions; a `.mainLift` the program does not list is left out and never traps.
+- [x] Implement; `make fast`. Commit.
 
 ### Task A3: Ben's sessions, and the sample's (`Training`, `TestSupport`)
 
 **Files:** Create `Training/BuiltInSessions.swift` (the three programs' weeks), `BuiltInProtocols.swift`; extend `BuiltInExercises.swift`; modify `BuiltInPrograms.swift` (sessions from the new file, `mainLiftRPE` on the blocks, `accessoryCount:` gone), `TestSupport/SamplePrograms.swift` (Pillars' Monday, Thursday and Friday from the Workout demo; the demo's warm-up and post-workout; `mainLiftRPE` 8). Test: `Tests/TrainingTests/BuiltInSessionsTests.swift`, `TestSupportTests/SampleProgramsTests.swift`.
 
-- [ ] Tests first: each program's accessories count 15, 17, 18; every session of every program has a warm-up and at least three exercises; every exercise has work for every week of its program; ids are unique for a name and match `^[a-z0-9]+(-[a-z0-9]+)*$`; every `.mainLift` is one of the program's and every main lift is in exactly one session; Pillars week 1 Monday is the eight of his definition in order with "Tricep Pushdown" and "Overhead Tricep Extension" a superset; week 5 drops a set; Sunday's circuit is 3, 3, 4, 4, 2, 4, 4, 5, 5, 3, 6 rounds; Tuesday's run is 900 s in week 1 and 1500 s in week 11; the sample's Thursday is the demo's six.
-- [ ] Implement with helpers for his three shapes of a week list (the usual three sets and two in a deload; the circuit; one value throughout). Check the whole of it against the JSON with a scratch script fed by a temporary test's dump (neither committed).
-- [ ] `make fast`. Commit.
+- [x] Tests first: each program's accessories count 15, 17, 18; every session of every program has a warm-up and at least three exercises; every exercise has work for every week of its program; ids are unique for a name and match `^[a-z0-9]+(-[a-z0-9]+)*$`; every `.mainLift` is one of the program's and every main lift is in exactly one session; Pillars week 1 Monday is the eight of his definition in order with "Tricep Pushdown" and "Overhead Tricep Extension" a superset; week 5 drops a set; Sunday's circuit is 3, 3, 4, 4, 2, 4, 4, 5, 5, 3, 6 rounds; Tuesday's run is 900 s in week 1 and 1500 s in week 11; the sample's Thursday is the demo's six.
+- [x] Implement with helpers for his three shapes of a week list (the usual three sets and two in a deload; the circuit; one value throughout). Check the whole of it against the JSON with a scratch script fed by a temporary test's dump (neither committed).
+- [x] `make fast`. Commit.
 
 ### Task A4: The preview's rows, and the preview's model (`ScreenModels/Session/`)
 
@@ -134,21 +134,21 @@
 - `SessionPreviewModel` (`@Observable`, `Hashable` by identity as the other pushed models): `title`, `card: SessionCard`, `plan: SessionPlan`.
 - `SessionLine.ID(week: Int, index: Int)`; `ProgramContentModel.preview(of id: SessionLine.ID) -> SessionPreviewModel?`; `HomeModel.open(session:)` appending `.session(model)`; `ProgramPreviewModel`/`ProgramOverviewModel` hand the content's `openSession` to Home through a closure given when they are made.
 
-- [ ] Tests first, with the copy as written in Decisions 7 and 8 and Defaults 2, 4, 5 and 8, and Review Focus 2 and 5.
-- [ ] Implement; `make fast`. Commit.
+- [x] Tests first, with the copy as written in Decisions 7 and 8 and Defaults 2, 4, 5 and 8, and Review Focus 2 and 5.
+- [x] Implement; `make fast`. Commit.
 
 ### Task A5: The lists and the page (`Screens/Session/`), the state, the picture, the journey
 
 **Files:** Create `Screens/Session/SessionPlanView.swift`, `PlanRowView.swift`, `SessionCardView.swift`, `SessionPreviewScreen.swift`; modify `Program/SessionRow.swift` and `WeeksBlockCard.swift`/`WeeksView.swift` (a row is a button), `Home/HomeScreen.swift` (the destination), `design/states.json`, `TestSupport/DesignedState.swift` (`session.preview`), `scripts/test-map.txt`, `SnapshotTests/SessionPictureTests.swift`, `UITests/ProgramOverviewJourneyTests.swift`.
 
-- [ ] Measurements from `app/workout.dc.html`: a row 48 pt, 56 with a line under its amount, 44 in a superset; name 14/600; amount 13/600 `text-secondary`, and in `#C9CAD0` when a line is under it (a token from the demo, `text-soft`); the line 11/600; the superset's rail 2 pt `#4A4D56` (`rail`), 12 pt from the text; label over card 8, sections 24 apart.
-- [ ] `session.preview`: the calendar demo's pushed page, if `make mocks` can reach it by taps (three renders the same); otherwise no designed state, and scratch screenshots in the report.
-- [ ] The journey: in the overview, open week 2, tap its first session, find "Exercises", go back. No new launch.
-- [ ] `make build`, `make fast`, `make lint`, `make affected`, `make compare`. Commit.
+- [x] Measurements from `app/workout.dc.html`: a row 48 pt, 56 with a line under its amount, 44 in a superset; name 14/600; amount 13/600 `text-secondary`, and in `#C9CAD0` when a line is under it (a token from the demo, `text-soft`); the line 11/600; the superset's rail 2 pt `#4A4D56` (`rail`), 12 pt from the text; label over card 8, sections 24 apart.
+- [x] `session.preview`: the calendar demo's pushed page, if `make mocks` can reach it by taps (three renders the same); otherwise no designed state, and scratch screenshots in the report.
+- [x] The journey: in the overview, open week 2, tap its first session, find "Exercises", go back. No new launch.
+- [x] `make build`, `make fast`, `make lint`, `make affected`, `make compare`. Commit.
 
 ### Task A6: Verify, review, merge
 
-- [ ] `ios-verifier` (make targets only), a fresh reviewer (Review Focus 1 by script), push, `make gate`, CI `checks`, merge with a merge commit, delete the branch.
+- [x] `ios-verifier` (make targets only), a fresh reviewer (Review Focus 1 by script), push, `make gate`, CI `checks`, merge with a merge commit, delete the branch.
 
 ## Pull request B: the Workout tab at rest
 
@@ -183,4 +183,15 @@
 
 ## What did not go as planned
 
-(Written as the work goes.)
+**Pull request A.**
+
+- **A session's preview is a value, `SessionPreview`, not a model.** The page does nothing, so `HomeDestination.session` holds the value itself. It is not shown the day again: a preview left open across midnight still says "Today".
+- **`accessoryCount` is counted from the sessions unless it is stated** (Decision 5 said always counted). The mock's Summit and Pillars state 8 and the demos list no sessions to count them from; inventing sessions to keep two reference pictures was the worse choice. Ben's three programs state none, and count 15, 17 and 18.
+- **One generic `ExerciseSlot<Member>`** serves a session as written and a week as planned, where the plan had `PlannedSlot` beside it.
+- **`SessionLine.ID` is spelled `Place`** in its declaration (SwiftLint wants three letters in a type's name); `SessionLine.ID` still names it.
+- **A session's row became a button**, so the overview journey finds a session by a button's label where it counted static texts.
+- **`CardHeading`** (the eyebrow, the title, the line) was taken out of `ActionCardView` so the session's card draws the same three lines. No picture of a card with a button changed.
+- **The row's name is the design system's `card-name` (14/700)**, where the Workout demo draws 14/600: a size the type scale has under no name a row could use.
+- **The transcription was checked by script** (`reference.py` over the three JSON files against a dump from a temporary Mac test: 1,151 lines, none different). Neither is committed.
+- **TDD in one step for the data and the values**: each test file was written before its code, and the first run of each was the compiler refusing it; no test was first seen failing on an assertion.
+- **Numbers.** Main in this worktree, second run: 15 tests, 76.8 s of test time (`mac before the run: CPU 92% idle, load 25.54 · calm`). With A: 16 tests, 78.8 s (`CPU 87% idle, load 33.62 · calm`). The new picture class is about 0.9 s and the overview journey went from 11.7 to 12.8 s. No launch was added.

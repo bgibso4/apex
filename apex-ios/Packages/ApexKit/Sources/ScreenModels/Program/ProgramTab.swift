@@ -1,5 +1,5 @@
 /// The two halves of a program's preview, in the order the switch draws them.
-public nonisolated enum PreviewTab: CaseIterable, Comparable, Sendable {
+public nonisolated enum ProgramTab: CaseIterable, Comparable, Sendable {
     case weeks, progression
 
     public var title: String {

@@ -2,7 +2,7 @@ import Training
 
 /// The preview's Progression tab: every main lift's plan across the program, and the Accessories row. The Blocks
 /// rows under them are the model's `blocks`. Design: APEX README, Program preview (overview-decisions, 15a).
-public nonisolated struct PreviewProgression: Equatable, Sendable {
+public nonisolated struct ProgramProgression: Equatable, Sendable {
     public struct LiftRow: Equatable, Identifiable, Sendable {
         public let id: Lift.ID
         public let name: String
@@ -53,7 +53,7 @@ public nonisolated struct PreviewProgression: Equatable, Sendable {
     }
 }
 
-nonisolated extension PreviewProgression.AccessoriesRow {
+nonisolated extension ProgramProgression.AccessoriesRow {
     fileprivate init(of program: Program) {
         title = program.accessoryCount == 1 ? "1 accessory" : "\(program.accessoryCount) accessories"
         let rule = ProgressionText.stepUp

@@ -1,5 +1,5 @@
 /// The sheet open over a program's preview: a main lift's weeks, or a block's plan.
-public nonisolated enum PreviewSheet: Equatable, Identifiable, Sendable {
+public nonisolated enum ProgramSheet: Equatable, Identifiable, Sendable {
     case lift(LiftPlan)
     case block(BlockPlan)
 

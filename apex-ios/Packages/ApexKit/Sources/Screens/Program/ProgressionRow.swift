@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A row of the preview's Progression: a name over one line, and something at its right.
 /// The measurements are the preview demo's (design/export/app/preview.dc.html).
-struct PreviewRow<Trailing: View>: View {
+struct ProgressionRow<Trailing: View>: View {
     let title: String
     let line: String
     @ViewBuilder let trailing: Trailing

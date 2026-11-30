@@ -48,9 +48,9 @@ struct ProgramPreviewModelTests {
     @Test func everyWeekIsListedUnderItsBlock() throws {
         let model = try preview()
 
-        #expect(model.blocks.map(\.name) == ["Base", "Build", "Peak", "Test"])
-        #expect(model.blocks.map(\.note) == ["Weeks 1–4", "Weeks 5–8", "Weeks 9–11", "Week 12"])
-        let weeks = model.blocks.flatMap(\.weeks)
+        #expect(model.content.blocks.map(\.name) == ["Base", "Build", "Peak", "Test"])
+        #expect(model.content.blocks.map(\.note) == ["Weeks 1–4", "Weeks 5–8", "Weeks 9–11", "Week 12"])
+        let weeks = model.content.blocks.flatMap(\.weeks)
         #expect(weeks.map(\.number) == Array(1...12))
         #expect(weeks.map(\.title).prefix(2) == ["Week 1", "Week 2"])
         #expect(weeks[0].note == "4 sessions")
@@ -59,7 +59,7 @@ struct ProgramPreviewModelTests {
     }
 
     @Test func aWeekListsItsSessions() throws {
-        let week = try #require(try preview().blocks.first?.weeks.first)
+        let week = try #require(try preview().content.blocks.first?.weeks.first)
 
         #expect(week.sessions.map(\.day) == ["Mon", "Tue", "Thu", "Sat"])
         #expect(week.sessions.map(\.name) == ["Lower · Squat", "Upper · Bench", "Lower · Deadlift", "Upper · Press"])
@@ -70,7 +70,7 @@ struct ProgramPreviewModelTests {
         let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
         #expect(pillars.weekStart == .sunday)
 
-        let week = try #require(try preview(of: "pillars", catalog: Program.builtIn).blocks.first?.weeks.first)
+        let week = try #require(try preview(of: "pillars", catalog: Program.builtIn).content.blocks.first?.weeks.first)
 
         #expect(week.sessions.map(\.day) == ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"])
         #expect(week.sessions.first?.name == "Athletic Power & Conditioning")
@@ -94,7 +94,7 @@ struct ProgramPreviewModelTests {
 
         #expect(model.days.map(\.letter) == ["M", "T", "W", "T", "F", "S", "S"])
         #expect(model.days.map(\.isTrainingDay) == [true, false, false, false, false, false, true])
-        #expect(model.blocks.first?.weeks.first?.sessions.map(\.day) == ["Mon", "Sun"])
+        #expect(model.content.blocks.first?.weeks.first?.sessions.map(\.day) == ["Mon", "Sun"])
     }
 
     /// Two sessions on one day keep the order the program writes them in.
@@ -113,7 +113,7 @@ struct ProgramPreviewModelTests {
             ]
         )
 
-        let week = try #require(try preview(of: "two-a-day", catalog: [program]).blocks.first?.weeks.first)
+        let week = try #require(try preview(of: "two-a-day", catalog: [program]).content.blocks.first?.weeks.first)
 
         #expect(week.sessions.map(\.name) == ["Swim", "Lift", "Run"])
     }
@@ -132,22 +132,22 @@ struct ProgramPreviewModelTests {
 
         let model = try preview(of: "one", catalog: [program])
 
-        #expect(model.blocks.first?.weeks.first?.note == "1 session")
-        #expect(model.blocks.first?.note == "Week 1")
+        #expect(model.content.blocks.first?.weeks.first?.note == "1 session")
+        #expect(model.content.blocks.first?.note == "Week 1")
     }
 
     @Test func weekOneIsOpenAtFirst() throws {
-        #expect(try preview().openWeeks == [1])
+        #expect(try preview().content.openWeeks == [1])
     }
 
     @Test func aWeekOpensAndClosesAlone() throws {
         let model = try preview()
 
-        model.toggle(week: 3)
-        #expect(model.openWeeks == [1, 3])
+        model.content.toggle(week: 3)
+        #expect(model.content.openWeeks == [1, 3])
 
-        model.toggle(week: 1)
-        #expect(model.openWeeks == [3])
+        model.content.toggle(week: 1)
+        #expect(model.content.openWeeks == [3])
     }
 
     // MARK: Start

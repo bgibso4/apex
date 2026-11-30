@@ -4,8 +4,8 @@ import SwiftUI
 /// One block of the preview's Weeks list: its name and its weeks over a card with a row per week. A week opens in
 /// place to its sessions. Design: APEX README, Program preview. The measurements are the preview demo's
 /// (design/export/app/preview.dc.html).
-struct PreviewBlockCard: View {
-    let block: PreviewBlock
+struct WeeksBlockCard: View {
+    let block: WeeksBlock
     /// The numbers of the weeks that are open.
     let openWeeks: Set<Int>
     let toggle: (Int) -> Void
@@ -36,7 +36,7 @@ struct PreviewBlockCard: View {
     }
 
     /// The whole row opens and closes the week, the chevron turning with it (expand in place: smooth).
-    private func row(for week: PreviewBlock.Week) -> some View {
+    private func row(for week: WeeksBlock.Week) -> some View {
         Button {
             withAnimation(Tokens.Motion.smooth) { toggle(week.number) }
         } label: {
@@ -58,7 +58,7 @@ struct PreviewBlockCard: View {
         .buttonStyle(.plain)
     }
 
-    private func sessions(of week: PreviewBlock.Week) -> some View {
+    private func sessions(of week: WeeksBlock.Week) -> some View {
         ForEach(Array(week.sessions.enumerated()), id: \.offset) { _, session in
             Hairline()
             HStack(spacing: Metric.dayToName) {

@@ -3,7 +3,7 @@ import Training
 /// A block of a program as the preview's Weeks list shows it: its name, which weeks it holds, and each week with
 /// its sessions. Design: APEX README, Program preview ("each week shows its session count (and Deload) and opens in
 /// place to its days").
-public nonisolated struct PreviewBlock: Equatable, Identifiable, Sendable {
+public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
     public struct Week: Equatable, Identifiable, Sendable {
         /// The week's number in the program, from 1.
         public let number: Int

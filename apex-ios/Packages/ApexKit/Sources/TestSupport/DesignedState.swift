@@ -40,16 +40,16 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .previewWeeks:
             return summitPreview { _ in }
         case .previewProgression:
-            return summitPreview { $0.tab = .progression }
+            return summitPreview { $0.content.tab = .progression }
         case .previewLift:
             return summitPreview { preview in
-                preview.tab = .progression
-                preview.open(lift: "back-squat")
+                preview.content.tab = .progression
+                preview.content.open(lift: "back-squat")
             }
         case .previewBlock:
             return summitPreview { preview in
-                preview.tab = .progression
-                preview.open(block: 0)
+                preview.content.tab = .progression
+                preview.content.open(block: 0)
             }
         }
     }

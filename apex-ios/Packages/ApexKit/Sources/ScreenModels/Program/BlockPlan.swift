@@ -21,7 +21,7 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
         title = block.name
         line = "Block \(index + 1) of \(program.blocks.count)"
         rows = [
-            Stat(value: PreviewBlock.range(weeks), label: "Weeks"),
+            Stat(value: WeeksBlock.range(weeks), label: "Weeks"),
             Stat(value: Self.mainLifts(ofBlock: index, in: program), label: "Main lifts"),
             Stat(value: block.rpeCap.map(String.init) ?? ProgressionText.none, label: "RPE cap"),
             Stat(

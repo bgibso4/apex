@@ -66,8 +66,8 @@ struct DesignedStateTests {
             return
         }
         #expect(preview.title == "Summit")
-        #expect(preview.openWeeks == [1])
-        #expect(preview.blocks.flatMap(\.weeks).count == 12)
+        #expect(preview.content.openWeeks == [1])
+        #expect(preview.content.blocks.flatMap(\.weeks).count == 12)
         // The demo shows the preview with no program active.
         #expect(model.home.program == .loaded(.none(eyebrow: nil)))
     }
@@ -83,9 +83,9 @@ struct DesignedStateTests {
     @Test func previewProgressionIsTheMocksProgressionInPounds() throws {
         let preview = try #require(summitPreview(in: .previewProgression))
 
-        #expect(preview.tab == .progression)
-        #expect(preview.sheet == nil)
-        guard case .loaded(let progression) = preview.progression else {
+        #expect(preview.content.tab == .progression)
+        #expect(preview.content.sheet == nil)
+        guard case .loaded(let progression) = preview.content.progression else {
             Issue.record("The state's own store could not be read")
             return
         }
@@ -97,8 +97,8 @@ struct DesignedStateTests {
     @Test func previewLiftIsTheMocksBackSquatSheet() throws {
         let preview = try #require(summitPreview(in: .previewLift))
 
-        guard case .lift(let plan) = preview.sheet else {
-            Issue.record("No lift's sheet is open: \(String(describing: preview.sheet))")
+        guard case .lift(let plan) = preview.content.sheet else {
+            Issue.record("No lift's sheet is open: \(String(describing: preview.content.sheet))")
             return
         }
         #expect(plan.title == "Back Squat")
@@ -108,8 +108,8 @@ struct DesignedStateTests {
     @Test func previewBlockIsTheMocksBasePlan() throws {
         let preview = try #require(summitPreview(in: .previewBlock))
 
-        guard case .block(let plan) = preview.sheet else {
-            Issue.record("No block's plan is open: \(String(describing: preview.sheet))")
+        guard case .block(let plan) = preview.content.sheet else {
+            Issue.record("No block's plan is open: \(String(describing: preview.content.sheet))")
             return
         }
         #expect(plan.title == "Base")

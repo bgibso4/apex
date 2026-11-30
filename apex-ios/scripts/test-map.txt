@@ -56,5 +56,8 @@ Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests
 Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests StartProgramJourneyTests
 Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
 Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
+# What a program's two screens share: its weeks, its progression and their sheets.
+Packages/ApexKit/Sources/ScreenModels/Program/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
+Packages/ApexKit/Sources/Screens/Program/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests
 # The names a weekday is shown by.
 Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift PreviewPictureTests

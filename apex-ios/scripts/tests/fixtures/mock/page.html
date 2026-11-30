@@ -1,19 +1,46 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>A stand-in demo: one grey screen and a hidden switch that turns it blue</title>
+<title>A stand-in demo: one grey screen, a hidden switch that turns it blue, and rows inside it to tap</title>
 <style>
   html, body { margin: 0; height: 100%; }
   div { height: 100%; background: #808080; }
   span { display: none; }
+  /* As in the real demos, what answers a tap is marked by its cursor, and the mark is on the row around the word. */
+  section { cursor: pointer; }
+  @keyframes turnGreen { to { background: #008000; } }
 </style>
-<!-- The screen shows the switch's word too, as a real screen can: a click must land on the switch. -->
-<div data-screen-label="x"><p>Blue</p></div>
+<!--
+  The screen shows the switch's word too, as a real screen can: a click must land on the switch.
+  It shows "Green" as a label that answers no tap: a tap must land on the row of that name, which Open brings.
+  It has two rows named Twice: a tap on that name cannot tell which.
+  Slowly turns the screen green over a minute, longer than the renderer waits: the picture is of where it ends.
+-->
+<div data-screen-label="x">
+  <p>Blue</p>
+  <p>Green</p>
+  <section onclick="bringGreenRow()"><p>Open</p></section>
+  <section onclick="screen.style.animation = 'turnGreen 60s both'"><p>Slowly</p></section>
+  <section><p>Twice</p></section>
+  <section><p>Twice</p></section>
+</div>
 <script>
+  const screen = document.querySelector("div");
+
   // As in the real demos, the switch arrives after the screen does.
   setTimeout(() => {
     const blue = document.createElement("span");
     blue.textContent = "Blue";
-    blue.onclick = () => { document.querySelector("div").style.background = "#0000ff"; };
+    blue.onclick = () => { screen.style.background = "#0000ff"; };
     document.body.append(blue);
   }, 300);
+
+  // And what a tap opens arrives after the tap.
+  function bringGreenRow() {
+    setTimeout(() => {
+      const row = document.createElement("section");
+      row.innerHTML = "<p>Green</p>";
+      row.onclick = () => { screen.style.background = "#008000"; };
+      screen.append(row);
+    }, 300);
+  }
 </script>

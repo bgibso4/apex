@@ -3,9 +3,11 @@
 <title>loading</title>
 <!--
   The page headless Chrome loads for one designed state (scripts/render-mocks.py).
-  It shows ?page= in a frame the size of the window (render-mocks.py sets that), clicks each ?click= switch in
-  order, and reports through its title: "done", "missing:<text>" or "no-render". Chrome takes the picture when
-  its virtual time budget runs out, so every wait below must fit inside that budget with room to spare.
+  It shows ?page= in a frame the size of the window (render-mocks.py sets that), stops the demo's motion, clicks
+  each ?click= switch in order, then taps each ?tap= name inside the screen in order, and reports through its
+  title: "done", "missing:<text>", "missing-tap:<text>", "ambiguous-tap:<text>" or "no-render". Chrome takes
+  the picture when its virtual time budget runs out, so every wait below must fit inside that budget with room
+  to spare.
 -->
 <style>
   html, body { margin: 0; overflow: hidden; }
@@ -40,24 +42,71 @@
     );
   }
 
-  // A demo's switch: the element with no children whose text is exactly `text`, outside the screen (the screen
-  // can show the same word). The phone-only pages hide their switches with CSS and keep them in the document, so
-  // a click still works.
-  function switchNamed(text) {
-    return [...frame.contentDocument.querySelectorAll("*")].find(
-      (element) =>
-        element.childElementCount === 0 &&
-        element.textContent.trim() === text &&
-        !element.closest("[data-screen-label]")
+  // Every element with no children whose text is exactly `text`.
+  function named(text) {
+    return [...frame.contentDocument.querySelectorAll("*")].filter(
+      (element) => element.childElementCount === 0 && element.textContent.trim() === text
     );
+  }
+
+  // A demo's switch: the first element of that name outside the screen (the screen can show the same word). The
+  // phone-only pages hide their switches with CSS and keep them in the document, so a click still works.
+  function switchNamed(text) {
+    return named(text).find((element) => !element.closest("[data-screen-label]"));
+  }
+
+  // What a tap on a name can land on: the elements of that name inside the screen, laid out, that the demo marks
+  // as answering a tap. The demos mark those with a pointer cursor, on the element or on the row around it, and
+  // the click goes up to the row. The mark matters: a screen shows the same word as a plain label too (a block's
+  // name is on the preview's top card and is a row under Blocks), and a click on a label changes nothing, so the
+  // picture would be of the state before the tap.
+  function tappable(text) {
+    return named(text).filter(
+      (element) =>
+        element.closest("[data-screen-label]") &&
+        element.getClientRects().length > 0 &&
+        frame.contentWindow.getComputedStyle(element).cursor === "pointer"
+    );
+  }
+
+  // Gives the demo's CSS animations and transitions no length, so each is at its end the moment it starts and
+  // the picture is of the state at rest, as the app's own pictures are taken with its animations off.
+  // Without this the picture is not steady. While Chrome's virtual clock runs it draws next to no frames (a
+  // requestAnimationFrame loop counted 4 by the first tap and none in the 2.6 s of page time after it), and an
+  // animation starts on a frame: so what the demo animates (the top card's bars, a view sliding in, a sheet's
+  // scrim) is still waiting to start when the clock runs out, and Chrome plays it while it takes the picture.
+  // The same state then came out as one of two images, a few pixels apart, in up to one render in three.
+  // It does not reach an animation a demo's script makes (element.animate), which keeps its length, nor a
+  // transition already under way when the screen appears; and a transition with no length sends no
+  // transitionend, so a demo that waited for one would never hear it. Home's states start script-made
+  // animations as they mount and were steady in 60 renders of 60; no state is reached through one after a tap,
+  // and no demo waits for a transitionend (design/README.md, "Reaching a state").
+  function stopMotion() {
+    const style = frame.contentDocument.createElement("style");
+    style.textContent = `*, *::before, *::after {
+      animation-duration: 0s !important; animation-delay: 0s !important;
+      transition-duration: 0s !important; transition-delay: 0s !important;
+    }`;
+    frame.contentDocument.head.append(style);
   }
 
   async function reach() {
     if (!(await appeared(screen))) return "no-render";
+    stopMotion();
     for (const text of query.getAll("click")) {
       const element = await appeared(() => switchNamed(text));
       if (!element) return `missing:${text}`;
       element.click();
+      await pause(SETTLE_MS);
+    }
+    for (const text of query.getAll("tap")) {
+      const found = await appeared(() => {
+        const elements = tappable(text);
+        return elements.length > 0 ? elements : null;
+      });
+      if (!found) return `missing-tap:${text}`;
+      if (found.length > 1) return `ambiguous-tap:${text}`;
+      found[0].click();
       await pause(SETTLE_MS);
     }
     return "done";

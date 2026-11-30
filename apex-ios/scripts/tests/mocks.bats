@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
 
 # scripts/render-mocks.py: a designed state's demo page to its reference image, through headless Google Chrome.
-# These tests run only on a branch that changed the renderer: five of them launch Chrome, which took 16 to 28 s of
-# CI's `checks` job on 2026-11-29, and nothing else can change what the renderer does. A branch that did not touch
-# it skips them, and so does `main`. When the branch's changes cannot be told, they run.
+# These tests run only on a branch that changed the renderer: ten of them launch Chrome (the five there were on
+# 2026-11-29 took 16 to 28 s of CI's `checks` job), and nothing else can change what the renderer does. A branch
+# that did not touch it skips them, and so does `main`. When the branch's changes cannot be told, they run.
 # Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command
 # does not fail the test.
 SCRIPTS="$BATS_TEST_DIRNAME/.."
@@ -54,6 +54,41 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
   [[ "$output" == "error: fixture.broken:"*Nope* ]] || false
   [ "$(cat out/fixture.broken.png)" = old ]
+}
+
+@test "a tap inside the screen reaches a different state, and the next tap goes on from there" {
+  render_mocks fixture.opened fixture.green
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.opened.png out/fixture.green.png
+  [ "$status" -eq 1 ]
+}
+
+@test "the taps come after the clicks: the last colour set is the tap's" {
+  render_mocks fixture.green fixture.blueThenGreen
+  [ "$status" -eq 0 ]
+  cmp out/fixture.green.png out/fixture.blueThenGreen.png
+}
+
+@test "an animation a tap starts is at its end in the picture" {
+  render_mocks fixture.green fixture.slow
+  [ "$status" -eq 0 ]
+  cmp out/fixture.green.png out/fixture.slow.png
+}
+
+@test "a tap on a name that only a label has fails, names the state and the name, and keeps the old image" {
+  mkdir out
+  printf old >out/fixture.label.png
+  render_mocks fixture.label
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.label: the demo's screen has nothing to tap named Green" ]
+  [ "$(cat out/fixture.label.png)" = old ]
+}
+
+@test "a tap on a name that two rows have fails and names it" {
+  render_mocks fixture.twice
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.twice: the demo's screen has more than one thing to tap named Twice" ]
+  [ ! -e out/fixture.twice.png ]
 }
 
 @test "a page that never renders fails" {

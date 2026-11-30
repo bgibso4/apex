@@ -46,9 +46,9 @@ design/                        Ben's design export and what is made from it (des
   export/                      the export as imported; replaced whole by `make design-import`
   tokens.json                  the token source, written from export/APEX README.md (and, for a value the demos
                                use that the README does not name, from the demos: issue 95)
-  states.json                  the mock side of the state catalog: state name, demo page, switches to click
-  mocks/<state>.png            reference images, committed: generated, or captured by hand for a state reached by
-                               taps inside the phone (design/README.md)
+  states.json                  the mock side of the state catalog: state name, demo page, the switches to click
+                               and what to tap inside the phone (design/README.md, "Reaching a state")
+  mocks/<state>.png            reference images, committed: written by `make mocks`
 scripts/design-import.py       an export zip to design/export/
 scripts/generate-tokens.swift  design/tokens.json to Generated/Tokens.swift
 scripts/render-mocks.py        design/states.json to design/mocks/, through mock-frame.html in headless Chrome
@@ -199,7 +199,7 @@ Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launc
 
 ## Designed states
 
-A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and the switches that reach it, and `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched. A state that clicks cannot reach gets a hand-captured image in the same folder, named in the commit: the renderer clicks a demo's switches outside the phone, never a control inside it, so a tab or a sheet is captured by hand and is not in `design/states.json` (`design/README.md`, "Captured by hand").
+A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and what reaches it: `clicks`, the demo's switches outside the phone, then `taps`, what a finger would tap inside it (a tab, a row that opens a sheet), each by the text it shows (`design/README.md`, "Reaching a state"). `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×, with the demo's CSS animations at their end. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched.
 
 The Swift side is `DesignedState` in `TestSupport`: one case per state, with the same name, that builds the `AppModel` the mock shows. That one value drives `make run STATE=`, the state's picture and its preview. To add a state:
 

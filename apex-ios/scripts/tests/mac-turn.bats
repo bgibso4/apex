@@ -113,6 +113,23 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
   [ ! -e count ]
 }
 
+@test "a lock file that cannot be made fails at once, and the command does not run" {
+  mkdir "$BATS_TEST_TMPDIR/locks"
+  chmod 555 "$BATS_TEST_TMPDIR/locks"
+  turn hold "gate in a" sh -c 'echo ran >>count'
+  [ "$status" -ne 0 ]
+  [ "$status" -ne 75 ]
+  [ ! -e count ]
+  [[ "$stderr" != *"waiting"* ]] || false
+}
+
+@test "the Mac itself gives a reading: the real measuring command, once" {
+  unset APEX_MAC_READING
+  APEX_CALM_CAP=0 turn calm
+  [ "$status" -eq 0 ]
+  [[ "$output" =~ ^CPU\ [0-9]+%\ idle,\ load\ [0-9]+\.[0-9]+(,\ [0-9]+\ other\ xcodebuild\ running)?\ ·\ (calm|BUSY: ) ]] || false
+}
+
 @test "a calm Mac is not waited for" {
   readings "85 2.10 0"
   turn calm

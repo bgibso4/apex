@@ -91,14 +91,12 @@ calm() {
 	echo "$now · $verdict"
 }
 
-case "${1:-} $#" in
-"hold "[3-9]* | "hold "[1-9][0-9]*)
+if [ "${1:-}" = hold ] && [ $# -ge 3 ]; then
 	shift
 	hold "$@"
-	;;
-"calm 1") calm ;;
-*)
+elif [ "${1:-}" = calm ] && [ $# -eq 1 ]; then
+	calm
+else
 	echo "usage: mac-turn.sh hold <who> <command…> | mac-turn.sh calm" >&2
 	exit 64
-	;;
-esac
+fi

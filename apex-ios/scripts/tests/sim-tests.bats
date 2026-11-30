@@ -75,12 +75,15 @@ STUB
 sim() { run --separate-stderr scripts/sim-tests.sh "$@"; }
 called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
 readings() { printf '%s\n' "$@" >"$READINGS"; }
-# Another checkout's run takes the Mac's lock and keeps it until the test makes the file `release`; it logs its end
+# Another checkout's run takes the Mac's lock and keeps it until the test makes the file $RELEASE; it logs its end
 # beside the calls. Returns once it has the lock: nothing here waits a fixed time for another process. It is given
 # none of bats's own files (3 is the one bats waits on), or the test file would not end before it does.
+# $RELEASE, and what a test's own background run prints ($OUT, $WAITING), are outside the checkout: a new file in it
+# is a change to the sources, and retest would refuse for that.
 another_run() {
+  RELEASE="$BATS_TEST_TMPDIR/release" OUT="$BATS_TEST_TMPDIR/out" WAITING="$BATS_TEST_TMPDIR/waiting"
   scripts/mac-turn.sh hold "gate in another" sh -c \
-    "n=0; until [ -e release ] || [ \$n -ge 200 ]; do n=\$((n + 1)); sleep 0.1; done; echo 'the other run ended' >>'$CALLS'" \
+    "n=0; until [ -e '$RELEASE' ] || [ \$n -ge 200 ]; do n=\$((n + 1)); sleep 0.1; done; echo 'the other run ended' >>'$CALLS'" \
     >/dev/null 2>&1 3>&- &
   until_in "^gate in another, pid " "$APEX_TURN_LOCK"
 }
@@ -348,16 +351,16 @@ until_in() {
 
 @test "a run waits for another checkout's run to end before it builds, and says whom it waits for" {
   another_run
-  scripts/sim-tests.sh gate >out 2>waiting 3>&- &
-  until_in "waiting" waiting
+  scripts/sim-tests.sh gate >"$OUT" 2>"$WAITING" 3>&- &
+  until_in "waiting" "$WAITING"
   [ ! -e "$CALLS" ] # nothing is built while it waits
-  : >release
+  : >"$RELEASE"
   wait
   [ "$(sed -n 1p "$CALLS")" = "the other run ended" ]
   sed -n 2p "$CALLS" | grep -q build-for-testing
-  [[ "$(sed -n 1p waiting)" == "mac-turn: waiting for another simulator test run to end (gate in another, pid "*") · "* ]] || false
+  [[ "$(sed -n 1p "$WAITING")" == "mac-turn: waiting for another simulator test run to end (gate in another, pid "*") · "* ]] || false
   # the first waiting line comes a second after the wait began, so the turn took one at least
-  [[ "$(tail -1 out)" == "test-runs: gate · everything · turn "[1-9]*" s · build "*" · exit 0" ]] || false
+  [[ "$(tail -1 "$OUT")" == "test-runs: gate · everything · turn "[1-9]*" s · build "*" · exit 0" ]] || false
   [ "$(cut -f7 .build/test-runs.log)" -ge 1 ]
 }
 
@@ -383,7 +386,23 @@ until_in() {
   sim steady
   [ "$status" -eq 64 ]
   [ ! -e "$CALLS" ] # nothing was built, and the other run has not ended
-  : >release
+  : >"$RELEASE"
+}
+
+@test "retest refuses when the sources change while it waits for its turn" {
+  sim gate
+  rm "$CALLS"
+  another_run
+  ONLY="ApexUITests/A" scripts/sim-tests.sh retest >"$OUT" 2>"$WAITING" 3>&- &
+  retest=$!
+  until_in "waiting" "$WAITING" # it passed the check before its turn
+  printf 'let a = 2\n' >A.swift
+  : >"$RELEASE"
+  refused=0
+  wait "$retest" || refused=$?
+  [ "$refused" -eq 2 ]
+  grep -q "changed since the last build" "$WAITING"
+  run ! called test-without-building
 }
 
 @test "the Mac's reading before the run is in the report and in the run log" {

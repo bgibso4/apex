@@ -2,8 +2,8 @@ import Core
 import Training
 
 /// Where a run of a program stands on a day: what the screen of the active program knows beyond the program
-/// itself. Everything here follows from the run (the day it started and the times it was paused: `ProgramRun`) and
-/// the day it is.
+/// itself. Everything here follows from the run (the day it started, the times it was paused and the days chosen
+/// for its week to open on: `ProgramRun`) and the day it is.
 package nonisolated struct RunProgress: Equatable, Sendable {
     let run: ProgramRun
     let program: Program

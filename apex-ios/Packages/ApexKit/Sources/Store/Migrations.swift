@@ -95,12 +95,15 @@ enum Migrations {
             // the two (`ProgramRun`). The day he chose it is a date, as a pause's days are: "which week was he in"
             // has one answer. `program_week_start_day` gives a run one choice a day, changed in place when he
             // chooses again that day, and is the index a column that points at another record has.
+            // The days of the week are written out here, not taken from code that could change. Their second line
+            // starts where the text's own margin is, so the statement holds them on one line.
             try database.execute(
                 sql: """
                     CREATE TABLE program_week_start (
                         id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
                         run_id TEXT NOT NULL REFERENCES program_run (id),
-                        weekday TEXT NOT NULL CHECK (weekday IN (\(Stored.weekdayList))),
+                        weekday TEXT NOT NULL CHECK (weekday IN ('monday', 'tuesday', 'wednesday', \
+                    'thursday', 'friday', 'saturday', 'sunday')),
                         chosen_on TEXT NOT NULL CHECK (chosen_on GLOB '\(Stored.dayShape)'),
                         created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
                         updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),

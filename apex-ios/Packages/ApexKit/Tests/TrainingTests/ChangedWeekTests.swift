@@ -90,6 +90,28 @@ struct ChangedWeekTests {
         #expect(try run.week(on: day("2026-08-24"), of: Self.fiveDays) == 3)
     }
 
+    /// Review: the last choice counts however far the ones before it moved the week. Chosen a third time in the
+    /// days the first two added, the next week is still counted from Monday the 24th, where it would have opened.
+    @Test func aThirdChoiceInTheSameWeekStillReplacesTheOthers() throws {
+        let run = try run(choices: [(.wednesday, "2026-08-20"), (.monday, "2026-08-24"), (.thursday, "2026-08-25")])
+
+        #expect(run.firstDay(ofWeek: 4, of: Self.fiveDays)?.iso == "2026-08-27")
+        #expect(run.firstDay(ofWeek: 5, of: Self.fiveDays)?.iso == "2026-09-03")
+    }
+
+    /// Review: what a screen shows before Save adds the choice to the run's, where storage changes that day's row
+    /// in place. Both must give the same weeks, on a day that already has a choice too.
+    @Test func aChoiceAddedToADayThatHasOneGivesTheWeeksOfThatChoiceAlone() throws {
+        let stored = try run(choices: [(.wednesday, "2026-08-20"), (.monday, "2026-08-25")])
+        let replaced = try run(choices: [(.wednesday, "2026-08-20"), (.thursday, "2026-08-25")])
+
+        let shown = try stored.choosing(.thursday, on: day("2026-08-25"))
+
+        #expect(everyDay(of: shown) == everyDay(of: replaced))
+        #expect(shown.firstDay(ofWeek: 4, of: Self.fiveDays)?.iso == "2026-08-27")
+        #expect(shown.lastDay(of: Self.fiveDays) == replaced.lastDay(of: Self.fiveDays))
+    }
+
     /// The run's last week is Monday 2026-10-12 to Sunday the 18th.
     @Test(arguments: ["2026-10-14", "2026-10-18", "2026-10-25"])
     func withNoWeekAfterTheOneInProgressNothingMoves(chosen: String) throws {
@@ -158,6 +180,30 @@ struct ChangedWeekTests {
             days(run.sessions(inWeek: 4, of: Self.fiveDays)) == [
                 "2026-09-02", "2026-09-03", "2026-09-05", "2026-09-06", "2026-09-07",
             ])
+    }
+
+    /// Review: chosen on the day of the resume, the choice comes after it. Paused on Sunday the 23rd and back on
+    /// Monday the 31st, the run is in week 4 with a session that day, and that week stays.
+    @Test func aChoiceOnTheDayOfTheResumeLeavesTheWeekHeCameBackTo() throws {
+        let run = try run(choices: [(.wednesday, "2026-08-31")], pauses: [("2026-08-23", "2026-08-31")])
+
+        #expect(try run.week(on: day("2026-08-31"), of: Self.fiveDays) == 4)
+        #expect(
+            days(run.sessions(inWeek: 4, of: Self.fiveDays)) == [
+                "2026-08-31", "2026-09-01", "2026-09-03", "2026-09-04", "2026-09-05",
+            ])
+        #expect(run.firstDay(ofWeek: 5, of: Self.fiveDays)?.iso == "2026-09-09")
+    }
+
+    /// And on the day of the pause it counts from that day, whichever came first: nothing has progressed.
+    @Test func aChoiceOnTheDayOfThePauseCountsFromThatDay() throws {
+        let run = try run(choices: [(.wednesday, "2026-08-20")], pauses: [("2026-08-20", "2026-08-25")])
+
+        #expect(
+            days(run.sessions(inWeek: 3, of: Self.fiveDays)) == [
+                "2026-08-17", "2026-08-18", "2026-08-27", "2026-08-28", "2026-08-29",
+            ])
+        #expect(run.firstDay(ofWeek: 4, of: Self.fiveDays)?.iso == "2026-09-02")
     }
 
     @Test func chosenWhileStillPausedNothingPastThePauseHasADay() throws {

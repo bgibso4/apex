@@ -188,13 +188,50 @@ struct ProgramOverviewScheduleTests {
 
         sheet.choose(.tuesday)
         #expect(sheet.note == "Starts next week, Tue Aug 25. This week stays as it is.")
+        // The week the run is in opens on Monday, but Save has a choice to change: the line says what it does.
         sheet.choose(.monday)
-        #expect(sheet.note == "Your week starts on Monday now.")
+        #expect(sheet.note == "Starts next week, Mon Aug 24. This week stays as it is.")
         sheet.save()
 
         #expect(overview.card.stats.last == Stat(value: "Oct 18", label: "Ends"))
         #expect(overview.content.blocks.flatMap(\.weeks)[3].note == "Aug 24")
         #expect(overview.scheduleSaves == 2)
+    }
+
+    /// Review: what the sheet says is what Save does. Chosen again inside the days a first choice added: the old
+    /// day, on Monday the 24th, when the week would have opened that very day. It opens a week later.
+    @Test func chosenAgainInsideTheDaysAddedTheLineIsWhatSaveDoes() throws {
+        try store.chooseWeekStart(.wednesday, on: try day("2026-08-20"))
+        clock.iso = "2026-08-24"
+        let (_, overview) = try opened()
+        overview.changeSchedule()
+        let sheet = try #require(overview.schedule)
+
+        sheet.choose(.monday)
+        #expect(sheet.note == "Starts next week, Mon Aug 31. This week stays as it is.")
+        sheet.save()
+
+        #expect(overview.card.headline == "Week 3")
+        #expect(overview.content.blocks.flatMap(\.weeks)[3].note == "Aug 31")
+    }
+
+    /// Review: and chosen on the day of a resume, when the run is in the week it came back to (paused on Sunday
+    /// the 23rd with week 3 behind him, back on Monday the 31st): that week stays, and the next opens on the day.
+    @Test func chosenOnTheDayOfAResumeTheLineIsWhatSaveDoes() throws {
+        try store.pauseRun(on: try day("2026-08-23"))
+        try store.resumeRun(on: try day("2026-08-31"))
+        clock.iso = "2026-08-31"
+        let (_, overview) = try opened()
+        overview.changeSchedule()
+        let sheet = try #require(overview.schedule)
+
+        sheet.choose(.wednesday)
+        #expect(sheet.note == "Starts next week, Wed Sep 9. This week stays as it is.")
+        sheet.save()
+
+        #expect(overview.card.headline == "Week 4")
+        #expect(overview.content.thisWeek?.map(\.day).first == "Mon 31")
+        #expect(overview.content.blocks.flatMap(\.weeks)[4].note == "Sep 9")
     }
 
     /// While the run is paused the next week has no day, and the line gives none. Saved, the choice is there for
@@ -248,6 +285,20 @@ struct ProgramOverviewScheduleTests {
         #expect(overview.schedule === sheet)
         #expect(sheet.chosen == .wednesday)
         #expect(sheet.note == "Starts next week, Wed Sep 2. This week stays as it is.")
+    }
+
+    /// Review: a sheet left open until the run's last week has nothing to offer, and closes.
+    @Test func anOpenSheetClosesWhenNoWeekFollows() throws {
+        let (home, overview) = try opened()
+        overview.changeSchedule()
+        #expect(overview.schedule != nil)
+
+        clock.iso = "2026-10-12"
+        home.refresh()
+
+        #expect(overview.schedule == nil)
+        #expect(overview.scheduleSaves == 0)
+        #expect(try store.currentRun()?.weekStarts == [])
     }
 
     /// Home, with the overview of the active program open on its path. `storage` stands in for the store when a

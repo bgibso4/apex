@@ -52,12 +52,13 @@ import Training
         asChosen.week(of: progress.program).map(ScheduleRow.init)
     }
 
-    /// Under Your week: when the day picked starts, "Starts next week, Wed Aug 26. This week stays as it is.", or
-    /// that the week the run is in already opens on it, "Your week starts on Monday now." While the run is paused
-    /// the next week has no day until it is resumed, and the line gives none.
+    /// Under Your week: when the day picked starts, "Starts next week, Wed Aug 26. This week stays as it is.", or,
+    /// with nothing for Save to change and the week the run is in open on that day, "Your week starts on Monday
+    /// now." While the run is paused the next week has no day until it is resumed, and the line gives none.
     public var note: String {
         guard let week = progress.week else { return "" }
-        if progress.run.firstDay(ofWeek: week, of: progress.program)?.weekday == chosen {
+        let opened = progress.run.firstDay(ofWeek: week, of: progress.program)?.weekday
+        if chosen == progress.run.weekOpens, chosen == opened {
             return "Your week starts on \(chosen.name) now."
         }
         let opens = asChosen.firstDay(ofWeek: week + 1, of: progress.program)

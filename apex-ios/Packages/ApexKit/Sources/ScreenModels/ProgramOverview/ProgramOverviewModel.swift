@@ -77,10 +77,16 @@ import Training
     public func refresh() {
         progress = RunProgress(run: run, of: program, on: today())
         content.show(progress)
-        schedule?.show(progress)
+        // A choice starts next week: once no week follows the one the run is in, an open sheet has nothing to offer.
+        if progress.hasWeekAhead {
+            schedule?.show(progress)
+        } else {
+            schedule = nil
+        }
     }
 
-    /// Shows the run as a read just found it, on the day it is now: its pauses change while the overview is open.
+    /// Shows the run as a read just found it, on the day it is now: its pauses and the day its week opens on
+    /// change while the overview is open.
     func show(_ run: ProgramRun) {
         self.run = run
         refresh()

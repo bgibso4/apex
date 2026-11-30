@@ -12,6 +12,9 @@ extension ProgramRun {
         /// The day the week opens. Nil while a pause leaves it undated.
         var firstDay: Day?
         var sessions: [ScheduledSession]
+        /// How many days the choices made during the week before it have moved this week's opening. A choice made
+        /// again in that week is counted from the day the week would have opened without them.
+        var daysChosen = 0
     }
 
     private static let daysInAWeek = 7
@@ -40,11 +43,12 @@ extension ProgramRun {
         // Then what he did, in the order he did it, each on what the earlier ones left. A choice made while the
         // run was paused counts as made on the day of the pause, and comes before it: nothing progresses while
         // paused, so the week it leaves alone is the week he paused in, and a session he left off in a later week
-        // comes back on its new weekday.
+        // comes back on its new weekday. One made on the day of the resume comes after it: the days cannot say
+        // which came first, and that way the week the run is then in stays as the sheet said it would.
         var choices = weekStarts[...]
         for pause in pauses.sorted(by: { $0.pausedOn < $1.pausedOn }) {
             guard let resumedOn = pause.resumedOn else { continue }
-            while let choice = choices.first, choice.chosenOn <= resumedOn {
+            while let choice = choices.first, choice.chosenOn < resumedOn {
                 Self.open(&weeks, on: choice.weekday, chosenOn: min(choice.chosenOn, pause.pausedOn))
                 choices.removeFirst()
             }
@@ -72,17 +76,14 @@ extension ProgramRun {
         // The week in progress is the last that had opened by the day; before the run's first day, its first.
         let current = weeks.lastIndex { week in week.firstDay.map { $0 <= day } ?? false } ?? 0
         // The last entry is the week that would follow the run's last.
-        guard
-            current + 2 < weeks.count,
-            let opened = weeks[current].firstDay,
-            let next = weeks[current + 1].firstDay
-        else { return }
-        // The day it would have: counted from the weekday the week in progress opened on, which no choice made
-        // during that week has changed. So a choice made again in the same week replaces the one before it.
-        let planned = next.adding(days: -opened.weekday.days(until: next.weekday))
+        guard current + 2 < weeks.count, let next = weeks[current + 1].firstDay else { return }
+        // The day it would have: without the choices made earlier in the week in progress. So a choice made
+        // again in the same week replaces the one before it.
+        let planned = next.adding(days: -weeks[current + 1].daysChosen)
         // And never on or before the day of the choice: no week opens in the past.
         let earliest = max(planned, day.adding(days: 1))
         let moved = earliest.adding(days: earliest.weekday.days(until: weekday)).days(since: next)
+        weeks[current + 1].daysChosen += moved
         for index in weeks.indices where index > current {
             weeks[index].firstDay = weeks[index].firstDay?.adding(days: moved)
             weeks[index].sessions = weeks[index].sessions.map { scheduled in

@@ -113,7 +113,8 @@ struct ProgramWeekStartTests {
         defer { folder.remove() }
         let store = try Store(.file(folder.database))
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
-        try store.chooseWeekStart(.wednesday, on: try day("2026-08-20"))
+        // Dated after the next run's choice below: a choice is held to its own run's days, never another's.
+        try store.chooseWeekStart(.wednesday, on: try day("2026-09-20"))
         try store.endRun(on: try day("2026-08-25"))
 
         try store.chooseWeekStart(.friday, on: try day("2026-08-26"))
@@ -126,7 +127,9 @@ struct ProgramWeekStartTests {
         try store.chooseWeekStart(.friday, on: try day("2026-08-28"))
         let ids = try runs(in: folder).map { $0["id"] as String }
         #expect(try choices(in: folder).map { $0["run_id"] as String } == ids)
-        #expect(try store.currentRun()?.weekStarts.map(\.weekday) == [.friday])
+        #expect(
+            try store.currentRun()?.weekStarts
+                == [ProgramWeekStart(weekday: .friday, chosenOn: try day("2026-08-28"))])
     }
 
     /// A phone whose date went back since the run began: the choice is dated the run's first day.

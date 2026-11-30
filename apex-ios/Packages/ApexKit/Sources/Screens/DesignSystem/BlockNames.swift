@@ -19,7 +19,7 @@ struct BlockNames: View {
                 // draws nothing. That is how the layout leaves out the forms that are not drawn.
                 Eyebrow(text: name)
                     .fixedSize()
-                    .frame(minWidth: 0, alignment: .leading)
+                    .frame(minWidth: 0)
                     .clipped()
             }
         }

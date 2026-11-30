@@ -19,9 +19,10 @@ App/ApexApp.swift              @main: reads the launch options, opens the databa
 Packages/ApexKit/              all logic, one local package (Package.swift)
   Sources/Core/                shared vocabulary (Day, a calendar day, its weekday and the day so many days on;
                                Weekday, and the week that opens on one), the launch options, and arithmetic a view
-                               needs tested on the Mac (BarGroups, where the week bars go and which form of a block's name fits;
-                               TitleReveal, how much of a pushed screen's two titles shows; TabTitleReveal, how
-                               much of a tab's small one; PressHold, how long a press goes on showing).
+                               needs tested on the Mac (BarGroups, where the week bars go and which form of a
+                               block's name fits; TitleReveal, how much of a pushed screen's two titles shows;
+                               TabTitleReveal, how much of a tab's small one; PressHold, how long a press goes on
+                               showing).
                                Mac-buildable
   Sources/Training/            what a program is: a built-in definition with its blocks of weeks, the day its week
                                opens on, its week's sessions (each with its warm-up protocols and its exercises, an

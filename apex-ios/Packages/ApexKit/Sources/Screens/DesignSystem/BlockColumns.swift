@@ -12,7 +12,8 @@ import SwiftUI
 /// A column is its week's colour whole (`WeekBar.Fill.color`): behind the run, the week it is in, ahead. The
 /// design fills a column by the share of the week's sessions done, in moss; nothing records a session yet. The
 /// columns are in place from the start: bars grow only on a program's own screen (design/README.md, "Decided on
-/// the phone"). Five blocks or more put their names in a row below (turn 19b): not built, no program has five.
+/// the phone"). The design puts the names of five blocks or more in a row below (turn 19b): not built. No program
+/// has five, and a name that does not fit under its block is not drawn (issue 131).
 struct BlockColumns: View {
     let blocks: [ProgramCard.Block]
 

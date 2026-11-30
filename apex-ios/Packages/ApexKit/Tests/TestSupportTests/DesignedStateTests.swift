@@ -37,6 +37,33 @@ struct DesignedStateTests {
         #expect(model.home.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
     }
 
+    @Test func homeWorkoutDayIsTheMocksThursday() {
+        let model = DesignedState.homeWorkoutDay.appModel()
+
+        #expect(model.selectedTab == .home)
+        #expect(model.home.path.isEmpty)
+        guard case .loaded(.active(let home)) = model.home.program, case .workout(let today) = home.today else {
+            Issue.record("Home does not show a workout day: \(model.home.program)")
+            return
+        }
+        #expect(home.subheader == "Pillars · Week 3 of 11 · Hypertrophy")
+        #expect(today.eyebrow == "Today · Thursday, Aug 20")
+        #expect(today.title == "Upper Strength · Heavy Pull")
+    }
+
+    @Test func homePausedIsTheMocksPausedState() {
+        let model = DesignedState.homePaused.appModel()
+
+        guard case .loaded(.active(let home)) = model.home.program, case .paused(let today) = home.today else {
+            Issue.record("Home does not show the paused card: \(model.home.program)")
+            return
+        }
+        #expect(home.subheader == "Pillars · Week 3 of 11 · Paused")
+        #expect(today.title == "Since Thu, Aug 20")
+        #expect(today.line == "Next: Upper Strength · Heavy Pull")
+        #expect(home.card.tag == "Paused · Week 3 of 11")
+    }
+
     @Test func programsActiveIsTheMocksLibrary() throws {
         let model = DesignedState.programsActive.appModel()
 

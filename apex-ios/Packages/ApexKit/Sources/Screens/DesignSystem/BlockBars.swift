@@ -6,9 +6,8 @@ import SwiftUI
 /// one width, so a block is exactly as wide as its share of the weeks; a name never sets a width, and one wider than
 /// its block reaches under the bars before it (`Core.BarGroups`; Ben, 2026-11-30: design/README.md, "Decided by
 /// Ben"). Design: APEX README, Programs and Program overview ("a bar per week grouped by block (done grey, this week
-/// blue, deload weeks half height)"). The measurements and the three greys are the Library demo's
-/// (design/export/app/library.dc.html); the grey of the week a paused run stands in is the overview demo's
-/// (program.dc.html: the done grey at 55%).
+/// blue, deload weeks half height)"). The measurements are the Library demo's
+/// (design/export/app/library.dc.html); a week's colour is `WeekBar.Fill.color`.
 ///
 /// On a program's own screen the bars grow from the left when the screen arrives, one after another in week order;
 /// on a card in a list they are in place from the start (Ben, 2026-11-30: design/README.md, "Decided on the
@@ -34,7 +33,7 @@ struct BlockBars: View {
             BlockBarsLayout(weeks: blocks.map(\.bars.count)) {
                 ForEach(blocks.flatMap(\.bars), id: \.week) { bar in
                     RoundedRectangle(cornerRadius: Metric.barRadius)
-                        .fill(color(of: bar.fill))
+                        .fill(bar.fill.color)
                         .frame(height: bar.isDeload ? Metric.deloadHeight : Metric.barHeight)
                         .animation(Tokens.Motion.chartBars.delay(delay(of: bar))) { bar in
                             bar.scaleEffect(x: hasArrived || !growsIn ? 1 : 0, anchor: .leading)
@@ -51,16 +50,6 @@ struct BlockBars: View {
     /// When a bar starts to grow: each week one stagger after the week before.
     private func delay(of bar: WeekBar) -> TimeInterval {
         Double(bar.week - 1) * Tokens.Motion.Duration.chartBarStagger
-    }
-
-    private func color(of fill: WeekBar.Fill) -> Color {
-        switch fill {
-        case .done: Tokens.Color.barDone
-        case .current: Tokens.Color.accent
-        case .paused: Tokens.Color.barPaused
-        case .upcoming: Tokens.Color.barUpcoming
-        case .plain: Tokens.Color.barPlain
-        }
     }
 }
 

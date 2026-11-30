@@ -2,10 +2,13 @@ import ScreenModels
 import SwiftUI
 
 /// One session in a week's list: its day, its name, and "Today" at its right on the day itself. A session whose
-/// day is behind is drawn grey. Design: APEX README, Program overview ("a row per session: day and date, name,
-/// length or ✓ or Today"). The measurements are the overview demo's (design/export/app/program.dc.html).
+/// day is behind is drawn grey. The whole row opens the session's preview (overview-decisions turn 6: "a session
+/// previews"), with no chevron: a row that opens something has none. Design: APEX README, Program overview ("a
+/// row per session: day and date, name, length or ✓ or Today"). The measurements are the overview demo's
+/// (design/export/app/program.dc.html).
 struct SessionRow: View {
     let line: SessionLine
+    let open: (SessionLine.ID) -> Void
 
     private enum Metric {
         static let dayColumn: CGFloat = 58
@@ -13,6 +16,15 @@ struct SessionRow: View {
     }
 
     var body: some View {
+        Button {
+            open(line.id)
+        } label: {
+            label
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var label: some View {
         HStack(spacing: Metric.gap) {
             Text(line.day)
                 .font(Tokens.Typography.helper)
@@ -30,5 +42,6 @@ struct SessionRow: View {
             }
         }
         .frame(minHeight: Tokens.Size.tapTarget)
+        .contentShape(.rect)
     }
 }

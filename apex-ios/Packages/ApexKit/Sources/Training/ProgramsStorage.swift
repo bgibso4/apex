@@ -39,5 +39,5 @@ public protocol ProgramsStorage {
 
     /// The est. 1RM of every lift that has one, in pounds, by the lift's id. A lift that is not there has none.
     /// Each is above nothing and under 10,000 lb: a planned weight is worked out from it.
-    func estimatedMaxes() throws -> [Lift.ID: Double]
+    func estimatedMaxes() throws -> [Exercise.ID: Double]
 }

@@ -17,17 +17,17 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     public let card: ProgramCard
 
     init(card: ProgramCard, progress: RunProgress) {
-        // The names of the run's sessions by the day each is on. One with no day (past an open pause) is on none.
-        var planned: [Day: [String]] = [:]
+        // The run's sessions by the day each is on. One with no day (past an open pause) is on none.
+        var planned: [Day: [Program.Session]] = [:]
         for scheduled in progress.run.sessions(of: progress.program) {
             guard let day = scheduled.day else { continue }
-            planned[day, default: []].append(scheduled.session.name)
+            planned[day, default: []].append(scheduled.session)
         }
         programID = card.id
         self.card = card
         subheader = Self.subheader(progress)
         today = TodayCard(progress, planned: planned)
-        week = WeekStripDay.week(of: progress, planned: planned)
+        week = WeekStripDay.week(of: progress, planned: planned.mapValues { $0.map(\.name) })
     }
 
     /// The program, the week the run is in, then where that leaves it: paused, complete (home-decisions 13f), or
@@ -40,10 +40,8 @@ public nonisolated struct HomeRun: Equatable, Sendable {
                 "Paused"
             } else if progress.isFinished {
                 "Complete"
-            } else if program.blocks.count > 1 {
-                progress.block.map { program.blocks[$0].name }
             } else {
-                nil
+                progress.blockName
             }
         return [program.name, progress.weekOfProgram, state].compactMap(\.self).joined(separator: " · ")
     }

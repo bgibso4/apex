@@ -21,6 +21,11 @@
       "name": "overview.schedule",
       "page": "design/export/app/program.dc.html",
       "taps": ["•••", "Change schedule"]
+    },
+    {
+      "name": "session.preview",
+      "page": "design/export/app/calendar.dc.html",
+      "taps": ["Upper Strength · Heavy Pull"]
     }
   ]
 }

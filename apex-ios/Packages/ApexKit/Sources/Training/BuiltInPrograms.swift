@@ -14,10 +14,9 @@ extension Program {
             line: "Strength, power and conditioning, six days a week.",
             blocks: functionalAthleteBlocks,
             weekStart: .sunday,
-            sessions: week(tuesday: "Run + Movement"),
+            sessions: functionalAthleteWeek(.elevenWeeks),
             mainLifts: [.backSquat, .benchPress, .barbellRow, .overheadPress, .zercherSquat, .romanianDeadlift]
-                .map { MainLift($0, weeks: functionalAthleteWork) },
-            accessoryCount: 15
+                .map { MainLift($0, weeks: functionalAthleteWork) }
         ),
         Program(
             id: "pillars",
@@ -27,10 +26,9 @@ extension Program {
             line: "Functional Athlete with more for hips, core and back.",
             blocks: functionalAthleteBlocks,
             weekStart: .sunday,
-            sessions: week(tuesday: "Run + Hips"),
+            sessions: pillarsWeek(.elevenWeeks, hipFlexorCurl: false),
             mainLifts: [.backSquat, .inclineBenchPress, .barbellRow, .overheadPress, .zercherSquat, .romanianDeadlift]
-                .map { MainLift($0, weeks: functionalAthleteWork) },
-            accessoryCount: 17
+                .map { MainLift($0, weeks: functionalAthleteWork) }
         ),
         Program(
             id: "pillars-hypertrophy",
@@ -38,9 +36,16 @@ extension Program {
             goal: "Hypertrophy",
             level: "Intermediate",
             line: "Six weeks of Pillars' hypertrophy block, no deload.",
-            blocks: [Block("Hypertrophy", weeks: 6, rpeCap: accessoryRPECap, accessories: accessories)],
+            blocks: [
+                Block(
+                    "Hypertrophy",
+                    weeks: 6,
+                    rpeCap: accessoryRPECap,
+                    accessories: accessories,
+                    mainLiftRPE: [7, 7, 8, 8, 8, 8])
+            ],
             weekStart: .sunday,
-            sessions: week(tuesday: "Run + Hips"),
+            sessions: pillarsWeek(.sixWeeks, hipFlexorCurl: true),
             mainLifts: [
                 MainLift(.backSquat, weeks: hypertrophyWork(79, 81, 83, 84)),
                 MainLift(.inclineBenchPress, weeks: hypertrophyWork(77, 79, 81, 83)),
@@ -48,8 +53,7 @@ extension Program {
                 MainLift(.overheadPress, weeks: hypertrophyWork(75, 77, 79, 81)),
                 MainLift(.zercherSquat, weeks: hypertrophyWork(77, 79, 81, 83)),
                 MainLift(.romanianDeadlift, weeks: hypertrophyWork(75, 77, 79, 81)),
-            ],
-            accessoryCount: 18
+            ]
         ),
     ]
 
@@ -59,11 +63,24 @@ extension Program {
     private static let accessoryRPECap = 8
 
     /// Functional Athlete and Pillars share their weeks: Hypertrophy 1 to 4 and a deload, Strength 6 to 9 and a
-    /// deload, then one week of Realization.
+    /// deload, then one week of Realization. Each week states the RPE its main lifts aim at, as a range ("7-8"):
+    /// what is kept is its top, the hardest the lift should feel.
     private static let functionalAthleteBlocks = [
-        Block("Hypertrophy", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
-        Block("Strength", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
-        Block("Realization", weeks: 1, accessories: accessories),
+        Block(
+            "Hypertrophy",
+            weeks: 5,
+            deloadLast: true,
+            rpeCap: accessoryRPECap,
+            accessories: accessories,
+            mainLiftRPE: [7, 7, 8, 8, 5]),
+        Block(
+            "Strength",
+            weeks: 5,
+            deloadLast: true,
+            rpeCap: accessoryRPECap,
+            accessories: accessories,
+            mainLiftRPE: [7, 8, 8, 9, 5]),
+        Block("Realization", weeks: 1, accessories: accessories, mainLiftRPE: [9]),
     ]
 
     /// Functional Athlete and Pillars give every main lift the same work each week: 4×8 climbing and a deload, 4×5
@@ -79,18 +96,5 @@ extension Program {
         .Work]
     {
         [one, two, three, four, three, four].map { .sets(4, reps: 8, percent: $0) }
-    }
-
-    /// Ben's week, which the three programs share but for Tuesday's session: it opens on Sunday, and Saturday is
-    /// rest.
-    private static func week(tuesday: String) -> [Session] {
-        [
-            Session("Athletic Power & Conditioning", on: .sunday),
-            Session("Upper Strength · Heavy Pull", on: .monday),
-            Session(tuesday, on: .tuesday),
-            Session("Upper Power · Push/Explosive", on: .wednesday),
-            Session("Lower Strength & Development", on: .thursday),
-            Session("Athletic Lower & Agility", on: .friday),
-        ]
     }
 }

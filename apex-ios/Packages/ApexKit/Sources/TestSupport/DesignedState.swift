@@ -19,6 +19,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case overviewBlock = "overview.block"
     case overviewPaused = "overview.paused"
     case overviewSchedule = "overview.schedule"
+    case sessionPreview = "session.preview"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -51,7 +52,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             )
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewSchedule:
+        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewSchedule, .sessionPreview:
             return pillarsOverview(arrange)
         case .overviewPaused:
             // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.
@@ -90,6 +91,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .overviewSchedule:
             // The overview demo after ••• › Change schedule: the sheet, on the day the run's weeks open on.
             overview.changeSchedule()
+        case .sessionPreview:
+            // The Calendar demo's preview of today's session (calendar-decisions 8a), which a session's row in
+            // the overview opens too: Thursday's, the third session of week 3.
+            overview.content.open(session: SessionLine.ID(week: 3, index: 2))
         default:
             break
         }

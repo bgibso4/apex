@@ -57,7 +57,7 @@ final class FailingStorage: ProgramsStorage {
         return try store.lastEndedRun()
     }
 
-    func estimatedMaxes() throws -> [Lift.ID: Double] {
+    func estimatedMaxes() throws -> [Exercise.ID: Double] {
         if failsReads { throw Failed() }
         return try store.estimatedMaxes()
     }

@@ -14,18 +14,23 @@ struct WeeksView: View {
                 SectionLabel(text: "This week", note: content.thisWeekNote)
                 Card(form: .rows) {
                     VStack(spacing: 0) {
-                        ForEach(Array(thisWeek.enumerated()), id: \.offset) { index, line in
-                            if index > 0 {
+                        ForEach(thisWeek) { line in
+                            if line.id != thisWeek.first?.id {
                                 Hairline()
                             }
-                            SessionRow(line: line)
+                            SessionRow(line: line, open: content.open(session:))
                         }
                     }
                 }
             }
         }
         ForEach(content.blocks) { block in
-            WeeksBlockCard(block: block, openWeeks: content.openWeeks, toggle: content.toggle(week:))
+            WeeksBlockCard(
+                block: block,
+                openWeeks: content.openWeeks,
+                toggle: content.toggle(week:),
+                openSession: content.open(session:)
+            )
         }
     }
 }

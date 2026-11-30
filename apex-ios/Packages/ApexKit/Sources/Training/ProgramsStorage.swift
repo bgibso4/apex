@@ -3,8 +3,8 @@ import Core
 /// What Programs needs from storage. The contract is the domain's: the app's database (`Store`) implements it, and
 /// a screen's model uses it without knowing what is behind it.
 public protocol ProgramsStorage {
-    /// The run the app is on: the one that has not ended, with the times it was paused. Nil when no program is
-    /// active.
+    /// The run the app is on: the one that has not ended, with the times it was paused and the times the day its
+    /// week opens on was chosen. Nil when no program is active.
     func currentRun() throws -> ProgramRun?
 
     /// Starts a run of the program on `day`, which becomes the run the app is on. The run it was on until then
@@ -25,6 +25,12 @@ public protocol ProgramsStorage {
     /// Resumes the run the app is on, on `day`: the pause it is in ends that day, and never before the day it
     /// began. With no run, or with the run not paused, nothing changes.
     func resumeRun(on day: Day) throws
+
+    /// Chooses `weekday` as the day the weeks of the run the app is on open on, on `day`: from the week after the
+    /// one that day is in (`ProgramRun`). A day has one choice: chosen again that day, it is the later one. A
+    /// choice is never dated before its run's first day, nor before that run's last choice: asked for an earlier
+    /// day (a phone whose date went back), it is dated the later of those. With no run, nothing changes.
+    func chooseWeekStart(_ weekday: Weekday, on day: Day) throws
 
     /// The run that ended last, whether a tap ended it or the next program starting: by its last day, and of two
     /// that ended on one day the one made later. Nil when no run has ended. It names what ended and nothing rests

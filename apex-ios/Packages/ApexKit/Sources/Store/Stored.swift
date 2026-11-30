@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// How each kind of value is written in the database: one format per kind, everywhere, and the `GLOB` pattern a
@@ -18,6 +19,9 @@ enum Stored {
     /// A calendar day, `2026-08-03` (`Day.iso`): a day in a plan is not a moment and has no time zone.
     static let dayShape = "\(digit)\(digit)\(digit)\(digit)-\(digit)\(digit)-\(digit)\(digit)"
 
+    /// The seven days of the week as a table's `CHECK` lists them: `'monday', 'tuesday', …`.
+    static let weekdayList = Weekday.allCases.map { "'\(weekday($0))'" }.joined(separator: ", ")
+
     private static let instantStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
 
     static func id(_ uuid: UUID) -> String { uuid.uuidString.lowercased() }
@@ -27,4 +31,18 @@ enum Stored {
     static func instant(_ date: Date) -> String { date.addingTimeInterval(halfAMillisecond).formatted(instantStyle) }
 
     private static let halfAMillisecond: TimeInterval = 0.0005
+
+    /// A day of the week: its English name in lowercase, `wednesday`. A word, so the file reads the same in any
+    /// SQLite tool and in a backup, with no question of which day a number means.
+    static func weekday(_ weekday: Weekday) -> String {
+        switch weekday {
+        case .monday: "monday"
+        case .tuesday: "tuesday"
+        case .wednesday: "wednesday"
+        case .thursday: "thursday"
+        case .friday: "friday"
+        case .saturday: "saturday"
+        case .sunday: "sunday"
+        }
+    }
 }

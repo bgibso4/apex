@@ -185,6 +185,9 @@ struct StoreTests {
         #expect(
             String(describing: StoreError.notADay("2026-13-45"))
                 == "The database holds a day that no calendar has: 2026-13-45")
+        #expect(
+            String(describing: StoreError.notAWeekday("someday"))
+                == "The database holds a day of the week that no week has: someday")
     }
 
     /// The table's check is on the shape. A day with that shape that no calendar has gets past it.

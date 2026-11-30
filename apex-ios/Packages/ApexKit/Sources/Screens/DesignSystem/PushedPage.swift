@@ -2,7 +2,9 @@ import Core
 import SwiftUI
 
 /// A pushed screen's page: it opens on its small title in the bar, its content the content-top below, and pulling
-/// down brings in the large title above the content as the small one fades out (`TitleReveal`).
+/// down brings in the large title above the content as the small one fades out (`TitleReveal`). Scrolled to its
+/// end, the content stops a section's gap above what is pinned under the page: the tab bar, or a bar a screen
+/// insets (Ben, 2026-11-30: design/README.md, "Decided by Ben").
 /// Design: APEX README, "Pushed screens" (Header Audit Demo, H1), "Content top" and "Large titles" ("Content scrolls
 /// under a soft blurred edge, no hard bar line"). The measurements are the demos'
 /// (design/export/app/preview.dc.html, `data-h1big` and the script at its foot).
@@ -48,6 +50,7 @@ struct PushedPage<Content: View>: View {
                     Color.clear.containerRelativeFrame(.vertical)
                     content
                         .padding(.top, Tokens.Spacing.contentTop)
+                        .padding(.bottom, Tokens.Spacing.sectionGap)
                 }
             }
         }

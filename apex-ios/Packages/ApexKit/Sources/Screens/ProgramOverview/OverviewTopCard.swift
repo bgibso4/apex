@@ -27,7 +27,7 @@ struct OverviewTopCard: View {
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .lineLimit(1)
                 }
-                BlockBars(blocks: card.bars)
+                BlockBars(blocks: card.bars, growsIn: true)
                     .padding(.top, Gap.headlineToBars)
                 DayTiles(days: card.days)
                     .padding(.top, Gap.barsToDays)

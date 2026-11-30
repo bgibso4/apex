@@ -13,25 +13,21 @@ struct HomeScreen: View {
 
     var body: some View {
         NavigationStack(path: $model.path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
-                    header
+            TabPage {
+                Wordmark()
+                    #if DEBUG
+                        .opensLab()
+                    #endif
+                    .risesIn(order: 0)
+            } small: {
+                Wordmark(place: .bar)
+            } content: {
+                VStack(alignment: .leading, spacing: 0) {
+                    subheader
                         .risesIn(order: 0)
-                    topCard
-                        .fadesIn(on: model.topCard)
-                        .risesIn(order: 1)
-                    if case .loaded(.active(let home)) = model.program {
-                        ThisWeekCard(days: home.week)
-                            .risesIn(order: 2)
-                        Button(action: model.openOverview) {
-                            HomeProgramCard(card: home.card)
-                        }
-                        .buttonStyle(.cardPress)
-                        .accessibilityIdentifier("home.program")
-                        .risesIn(order: 3)
-                    }
+                    cards
+                        .padding(.top, Tokens.Spacing.cardGap)
                 }
-                .padding(.horizontal, Tokens.Spacing.screenPadding)
             }
             .background { ScreenField() }
             .onAppear { model.refresh() }
@@ -56,18 +52,34 @@ struct HomeScreen: View {
 }
 
 extension HomeScreen {
-    /// The wordmark and, with a program active, where its run is: "Pillars · Week 3 of 11 · Hypertrophy".
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Self.wordmarkToSubheader) {
-            Wordmark()
-                #if DEBUG
-                    .opensLab()
-                #endif
+    /// Under the wordmark, with a program active, where its run is: "Pillars · Week 3 of 11 · Hypertrophy". It sits
+    /// closer to the wordmark than a card does.
+    @ViewBuilder private var subheader: some View {
+        if case .loaded(.active(let home)) = model.program {
+            Text(home.subheader)
+                .font(Tokens.Typography.value)
+                .foregroundStyle(Tokens.Color.textSecondary)
+                .lineLimit(1)
+                .padding(.top, Self.wordmarkToSubheader)
+        }
+    }
+
+    /// Home's cards in their order (home-decisions turn 34): Today, This week, Program. With no program active,
+    /// the one card.
+    private var cards: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
+            topCard
+                .fadesIn(on: model.topCard)
+                .risesIn(order: 1)
             if case .loaded(.active(let home)) = model.program {
-                Text(home.subheader)
-                    .font(Tokens.Typography.value)
-                    .foregroundStyle(Tokens.Color.textSecondary)
-                    .lineLimit(1)
+                ThisWeekCard(days: home.week)
+                    .risesIn(order: 2)
+                Button(action: model.openOverview) {
+                    HomeProgramCard(card: home.card)
+                }
+                .buttonStyle(.cardPress)
+                .accessibilityIdentifier("home.program")
+                .risesIn(order: 3)
             }
         }
     }

@@ -71,7 +71,8 @@ final class AppJourneyTests: XCTestCase {
 
         // The device lab's way in by hand (Debug builds): press and hold the wordmark. Nothing else exercises it,
         // and it is the only way in on a phone that is away from the Mac.
-        app.staticTexts["PEX"].press(forDuration: 1)
+        // The large wordmark, in the page: the bar holds the small one, unseen until the page is scrolled.
+        app.scrollViews.staticTexts["PEX"].press(forDuration: 1)
         XCTAssertTrue(app.staticTexts["Motion"].appears(within: 5), "The lab did not open from the wordmark")
     }
 }

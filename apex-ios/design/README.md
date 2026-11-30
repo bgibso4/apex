@@ -6,8 +6,8 @@ Ben's design export and what is made from it. Run commands as `make -C apex-ios 
 |---|---|
 | `export/` | the export as imported: the demos, the phone-only pages in `app/`, the decision logs, the notes, the design system |
 | `tokens.json` | the app's design tokens, written from `export/APEX README.md`, and from the demos for a value they use that the README does not name (`card-title`, `accent-pressed`, `text-dim`, `segment-lit`); `make generate` turns them into Swift |
-| `states.json` | the designed states that have a reference image: state name, demo page, the switches that reach it |
-| `mocks/<state>.png` | the reference images, committed: written by `make mocks`, or captured by hand ("Captured by hand") |
+| `states.json` | the designed states that have a reference image: state name, demo page, the switches and taps that reach it ("Reaching a state") |
+| `mocks/<state>.png` | the reference images, committed: every one written by `make mocks` |
 
 ## Rules
 
@@ -32,17 +32,22 @@ Ben tries what only a phone can judge in the device lab (`AGENTS.md`, "Device la
 
 The lab's `SetTick` draws the tick this way, and its keyframes are what Ben approved: a jump to the start size, a cubic rise to the peak, a cubic settle to full size. The Workout segment builds the real tick from the same tokens and the same keyframes, in the design system, and the lab then uses that one.
 
-## Captured by hand
+## Reaching a state
 
-`make mocks` clicks a demo's own switches, which sit outside the phone. A state reached by a tap inside the phone (a tab, a row that opens a sheet) is captured by hand: its image is in `mocks/`, it is not in `states.json`, and neither `make mocks` nor `make design-import` refreshes it. After a new export, capture these again.
+A state in `states.json` names its demo page and what `make mocks` does there before the picture, each thing by the text it shows:
 
-| State | Demo | Taps inside the phone |
-|---|---|---|
-| `preview.progression` | `export/app/preview.dc.html` | Progression |
-| `preview.lift` | the same | Progression, then the Back Squat row |
-| `preview.block` | the same | Progression, then the Base row under Blocks |
+```json
+{ "name": "preview.block", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Base"] }
+```
 
-How: a copy of `scripts/mock-frame.html` whose `switchNamed` takes the last visible element with the text inside `[data-screen-label]` where the script takes the first outside it, served beside the demo and loaded by the same Chrome call as `scripts/render-mocks.py` makes (390 × 844 at 3×). Teaching the renderer a `taps` list would make these three ordinary states.
+- `clicks`: the demo's own switches, which sit outside the phone. Done first, in order.
+- `taps`: what a finger would tap inside the phone (a tab, a row that opens a sheet). Done after the clicks, in order, each on the screen the one before it left.
+
+A tap lands on the one thing of that name the demo marks as answering a tap (a pointer cursor, on it or on the row around it). A screen shows the same word as a plain label too: "Base" is on the preview's top card and is a row under Blocks, and only the row is tapped. A state fails, with a message that names it and the text, when the screen has nothing to tap of that name, or more than one.
+
+No state is captured by hand, so `make design-import` refreshes every image.
+
+The picture is of the screen at rest: the renderer gives the demo's animations and transitions no length (`scripts/mock-frame.html` says why). A state rendered twice gives the same bytes, so an image git shows as changed after `make mocks` is a change in the export or in Chrome, never chance.
 
 ## Commands
 
@@ -56,5 +61,5 @@ Ben gives the zip's path and never diffs anything himself. A session does the re
 1. `make design-import ZIP=<path>`. It lists the files added (`??`), removed (` D`) and changed (` M`). A file marked `!!` matches an ignore rule and would never reach git: narrow the rule, never the export.
 2. Read the text diffs to learn what changed. From the repo root: `git add -A apex-ios/design/export`, then `git diff --cached -- 'apex-ios/design/export/*.md'`. That covers the `*-decisions.md` logs, `inventory.md`, `APEX README.md` and the notes, new files included.
 3. If the design system's values changed, update `tokens.json` and run `make generate`.
-4. Open every image under `mocks/` that git shows as changed. A state that fails says why: a switch the demo no longer has (fix `states.json`), or a demo that never rendered (check the network).
+4. Open every image under `mocks/` that git shows as changed. A state that fails says why: a switch or a tap target the demo no longer has (fix `states.json`), or a demo that never rendered (check the network).
 5. Open the pull request. It lists the screens affected, as follow-up work.

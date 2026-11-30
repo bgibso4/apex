@@ -14,8 +14,8 @@ extension Program {
             level: "Intermediate",
             line: "Get stronger on the big four, with size along the way.",
             blocks: [
-                Block("Hypertrophy", weeks: 5, deloadLast: true, rpeCap: 8, accessories: "3×10–12"),
-                Block("Strength", weeks: 4, deloadLast: true, rpeCap: 9, accessories: "3×8"),
+                Block("Hypertrophy", short: "Hyp", weeks: 5, deloadLast: true, rpeCap: 8, accessories: "3×10–12"),
+                Block("Strength", short: "Str", weeks: 4, deloadLast: true, rpeCap: 9, accessories: "3×8"),
                 Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets"),
             ],
             weekStart: .sunday,
@@ -36,7 +36,7 @@ extension Program {
             goal: "Strength",
             level: "Intermediate",
             line: "A short strength block around squat, bench and deadlift.",
-            blocks: [Block("Volume", weeks: 3), Block("Strength", weeks: 2), Block("Test", weeks: 1)],
+            blocks: [Block("Volume", weeks: 3), Block("Strength", short: "Str", weeks: 2), Block("Test", weeks: 1)],
             weekStart: .sunday,
             sessions: numbered(on: [.monday, .tuesday, .thursday, .friday])
         ),

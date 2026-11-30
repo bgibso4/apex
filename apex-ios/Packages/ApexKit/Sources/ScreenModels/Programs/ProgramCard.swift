@@ -4,7 +4,9 @@ import Training
 /// A program as its card in Programs shows it. Design: APEX README, "Lists, search, filters" › Programs.
 public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     public struct Block: Equatable, Sendable {
-        public let name: String
+        /// The block's name in every form it can be drawn in under its weeks, in the order they are preferred: in
+        /// full, then the short form its program states, when it states one ("Hypertrophy", "Hyp").
+        public let names: [String]
         public let bars: [WeekBar]
     }
 
@@ -52,7 +54,7 @@ nonisolated extension ProgramCard.Block {
         }
         return program.blocks.map { block in
             Self(
-                name: block.name,
+                names: [block.name, block.shortName].compactMap(\.self),
                 bars: block.weeks.map { week in
                     number += 1
                     return WeekBar(week: number, isDeload: week.isDeload, fill: fill(number))

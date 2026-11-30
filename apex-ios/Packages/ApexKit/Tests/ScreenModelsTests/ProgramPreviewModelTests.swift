@@ -30,7 +30,7 @@ struct ProgramPreviewModelTests {
     @Test func theBarsShowNoProgress() throws {
         let model = try preview()
 
-        #expect(model.bars.map(\.name) == ["Base", "Build", "Peak", "Test"])
+        #expect(model.bars.map(\.names) == [["Base"], ["Build"], ["Peak"], ["Test"]])
         #expect(model.bars.map(\.bars.count) == [4, 4, 3, 1])
         let bars = model.bars.flatMap(\.bars)
         #expect(bars.allSatisfy { $0.fill == .plain })

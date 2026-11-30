@@ -38,7 +38,9 @@ extension Program {
             goal: "Hypertrophy",
             level: "Intermediate",
             line: "Six weeks of Pillars' hypertrophy block, no deload.",
-            blocks: [Block("Hypertrophy", weeks: 6, rpeCap: accessoryRPECap, accessories: accessories)],
+            blocks: [
+                Block("Hypertrophy", short: "Hyp", weeks: 6, rpeCap: accessoryRPECap, accessories: accessories)
+            ],
             weekStart: .sunday,
             sessions: week(tuesday: "Run + Hips"),
             mainLifts: [
@@ -59,11 +61,12 @@ extension Program {
     private static let accessoryRPECap = 8
 
     /// Functional Athlete and Pillars share their weeks: Hypertrophy 1 to 4 and a deload, Strength 6 to 9 and a
-    /// deload, then one week of Realization.
+    /// deload, then one week of Realization. The short forms are Ben's (2026-11-30).
     private static let functionalAthleteBlocks = [
-        Block("Hypertrophy", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
-        Block("Strength", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
-        Block("Realization", weeks: 1, accessories: accessories),
+        Block(
+            "Hypertrophy", short: "Hyp", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
+        Block("Strength", short: "Str", weeks: 5, deloadLast: true, rpeCap: accessoryRPECap, accessories: accessories),
+        Block("Realization", short: "Rlz", weeks: 1, accessories: accessories),
     ]
 
     /// Functional Athlete and Pillars give every main lift the same work each week: 4×8 climbing and a deload, 4×5

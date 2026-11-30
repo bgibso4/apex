@@ -4,9 +4,9 @@ import SwiftUI
 
 /// A program as a picture: a bar per week, grouped by block, each block's name under its bars. Every week's bar has
 /// one width, so a block is exactly as wide as its share of the weeks; a name never sets a width, and one wider than
-/// its block reaches under the bars before it (`Core.BarGroups`; Ben, 2026-11-30: design/README.md, "Decided by
-/// Ben"). Design: APEX README, Programs and Program overview ("a bar per week grouped by block (done grey, this week
-/// blue, deload weeks half height)"). The measurements are the Library demo's
+/// its block is drawn in its short form, or not at all (`Core.BarGroups`, `BlockNames`; Ben, 2026-11-30:
+/// design/README.md, "Decided by Ben"). Design: APEX README, Programs and Program overview ("a bar per week grouped
+/// by block (done grey, this week blue, deload weeks half height)"). The measurements are the Library demo's
 /// (design/export/app/library.dc.html); a week's colour is `WeekBar.Fill.color`.
 ///
 /// On a program's own screen the bars grow from the left when the screen arrives, one after another in week order;
@@ -30,7 +30,7 @@ struct BlockBars: View {
 
     var body: some View {
         Arrives { hasArrived in
-            BlockBarsLayout(weeks: blocks.map(\.bars.count)) {
+            BlockBarsLayout(weeks: blocks.map(\.bars.count), forms: blocks.map(\.names.count)) {
                 ForEach(blocks.flatMap(\.bars), id: \.week) { bar in
                     RoundedRectangle(cornerRadius: Metric.barRadius)
                         .fill(bar.fill.color)
@@ -39,10 +39,7 @@ struct BlockBars: View {
                             bar.scaleEffect(x: hasArrived || !growsIn ? 1 : 0, anchor: .leading)
                         }
                 }
-                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                    Eyebrow(text: block.name)
-                        .lineLimit(1)
-                }
+                BlockNames(blocks: blocks)
             }
         }
     }
@@ -54,11 +51,13 @@ struct BlockBars: View {
 }
 
 /// Where `BlockBars` puts what it draws: every week's bar in one row, then each block's name under its bars. Its
-/// children are the bars, in week order, then the names, in block order. The arithmetic is `Core.BarGroups`.
-/// Nonisolated, as `Layout` asks: this module is main-actor by default.
+/// children are the bars, in week order, then the names in their forms, in block order (`BlockNames`). The
+/// arithmetic is `Core.BarGroups`. Nonisolated, as `Layout` asks: this module is main-actor by default.
 private nonisolated struct BlockBarsLayout: Layout {
     /// The weeks in each block.
     let weeks: [Int]
+    /// How many forms each block's name has.
+    let forms: [Int]
 
     private typealias Metric = BlockBars.Metric
 
@@ -81,16 +80,12 @@ private nonisolated struct BlockBarsLayout: Layout {
                 proposal: ProposedViewSize(width: span.width, height: nil)
             )
         }
-        let names = names(in: subviews)
-        let spans = groups.names(widths: names.map { Double($0.sizeThatFits(.unspecified).width) })
-        for (name, span) in zip(names, spans) {
-            name.place(
-                at: CGPoint(
-                    x: bounds.minX + span.leading, y: bounds.minY + Metric.barHeight + Metric.barsToName),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: span.width, height: nil)
-            )
-        }
+        BlockNames.place(
+            names(in: subviews),
+            forms: forms,
+            under: groups,
+            at: CGPoint(x: bounds.minX, y: bounds.minY + Metric.barHeight + Metric.barsToName)
+        )
     }
 
     private func names(in subviews: Subviews) -> Subviews.SubSequence {

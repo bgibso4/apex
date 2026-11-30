@@ -10,6 +10,10 @@ public struct Program: Identifiable, Equatable, Sendable {
 
     public struct Block: Equatable, Sendable {
         public let name: String
+        /// The name's short form, written by hand for this block ("Hyp" for "Hypertrophy"): what is drawn where
+        /// the name does not fit under the block's weeks. Never made from the name. Nil when the program states
+        /// none (Ben, 2026-11-30: design/README.md, "Decided by Ben").
+        public let shortName: String?
         public let weeks: [Week]
         /// The hardest an accessory may feel in this block and still step up. Nil when the block states none.
         public let rpeCap: Int?
@@ -18,9 +22,15 @@ public struct Program: Identifiable, Equatable, Sendable {
 
         /// A block of `weeks` weeks. With `deloadLast`, its last week is a deload.
         public init(
-            _ name: String, weeks: Int, deloadLast: Bool = false, rpeCap: Int? = nil, accessories: String? = nil
+            _ name: String,
+            short shortName: String? = nil,
+            weeks: Int,
+            deloadLast: Bool = false,
+            rpeCap: Int? = nil,
+            accessories: String? = nil
         ) {
             self.name = name
+            self.shortName = shortName
             self.weeks = (1...weeks).map { Week(isDeload: deloadLast && $0 == weeks) }
             self.rpeCap = rpeCap
             self.accessories = accessories

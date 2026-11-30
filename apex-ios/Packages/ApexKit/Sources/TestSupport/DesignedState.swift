@@ -5,7 +5,9 @@ import Training
 /// The Swift side of the state catalog: every state Ben designed, by the name `design/states.json` gives it.
 /// One case drives the state's picture test, its preview and `make run STATE=`.
 public enum DesignedState: String, CaseIterable, Sendable {
+    case homeWorkoutDay = "home.workoutDay"
     case homeNoProgram = "home.noProgram"
+    case homePaused = "home.paused"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
     case previewProgression = "preview.progression"
@@ -29,6 +31,13 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
+        case .homeWorkoutDay:
+            // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on.
+            return AppModel(home: HomeModel(programs: .samples(run: .pillars, today: .mockToday)))
+        case .homePaused:
+            // The Home demo's `Paused` state: that run, paused that day.
+            return AppModel(
+                home: HomeModel(programs: .samples(run: .pillars, pausedOn: .mockToday, today: .mockToday)))
         case .homeNoProgram:
             // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on.
             return AppModel(home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))

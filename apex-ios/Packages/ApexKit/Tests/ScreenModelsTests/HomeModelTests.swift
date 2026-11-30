@@ -64,12 +64,12 @@ struct HomeModelTests {
 
         let model = try home(today: "2026-08-20")
 
-        guard case .loaded(.active(let card)) = model.program else {
+        guard case .loaded(.active(let home)) = model.program else {
             Issue.record("Home does not show the active program: \(model.program)")
             return
         }
-        #expect(card.name == "Pillars")
-        #expect(card.tag == "Week 3 of 11")
+        #expect(home.card.name == "Pillars")
+        #expect(home.card.tag == "Week 3 of 11")
     }
 
     /// A read that fails must never look like "No Active Program": the phone has no console to say otherwise.
@@ -320,11 +320,11 @@ struct HomeModelTests {
     }
 
     private func activeTag(of model: HomeModel) throws -> String? {
-        guard case .loaded(.active(let card)) = model.program else {
+        guard case .loaded(.active(let home)) = model.program else {
             Issue.record("Home does not show an active program: \(model.program)")
             return nil
         }
-        return card.tag
+        return home.card.tag
     }
 
     private func day(_ iso: String) throws -> Day {

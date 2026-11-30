@@ -54,6 +54,38 @@ struct HomeTopCardTests {
         #expect(before == .program("pillars"))
     }
 
+    /// The paused card and Up next take Today's place: each is a card of its own, so it fades in.
+    @Test func pausedAndPastItsLastWeekAreCardsOfTheirOwn() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        var today = try day("2026-08-20")
+        let model = HomeModel(programs: ProgramsModel(programs: Program.samples, storage: store) { today })
+
+        try store.pauseRun(on: today)
+        model.refresh()
+        #expect(model.topCard == .paused("pillars"))
+
+        try store.resumeRun(on: today)
+        model.refresh()
+        #expect(model.topCard == .program("pillars"))
+
+        today = try day("2026-10-19")
+        model.refresh()
+        #expect(model.topCard == .upNext("pillars"))
+    }
+
+    /// A workout day and a rest day are the same card: the day alone never fades it.
+    @Test func aRestDayIsTheSameCardAsAWorkoutDay() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        var today = try day("2026-08-19")
+        let model = HomeModel(programs: ProgramsModel(programs: Program.samples, storage: store) { today })
+        let resting = model.topCard
+
+        today = try day("2026-08-20")
+        model.refresh()
+
+        #expect(model.topCard == resting)
+    }
+
     @Test func aReadThatFailsIsACardOfItsOwn() throws {
         let today = try day("2026-08-20")
         let storage = FailingStorage(store, failsReads: true)

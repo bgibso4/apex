@@ -101,14 +101,59 @@ struct ProgramRunTests {
         #expect(try run().sessions(inWeek: 12, of: program).isEmpty)
     }
 
-    private func program(sessions: [Program.Session]) -> Program {
+    /// Every session of the run in one list, in order, each on the day its week puts it: what a screen that shows
+    /// days and not weeks (Home) reads.
+    @Test func everySessionOfTheRunIsListedWithItsDay() throws {
+        let fiveDays = program(sessions: Self.fiveDays, weeks: 11)
+        let run = ProgramRun(programID: fiveDays.id, startedOn: try day("2026-08-03"))
+
+        let sessions = run.sessions(of: fiveDays)
+
+        #expect(sessions.count == 55)
+        #expect(sessions.first?.day?.iso == "2026-08-03")
+        #expect(sessions.last?.day?.iso == "2026-10-17")
+        #expect(sessions == (1...11).flatMap { run.sessions(inWeek: $0, of: fiveDays) })
+    }
+
+    /// Paused and not resumed: what the pause holds has no day in that list either, and what is behind it keeps its
+    /// own.
+    @Test func aPausedRunsSessionsPastThePauseHaveNoDay() throws {
+        let fiveDays = program(sessions: Self.fiveDays, weeks: 11)
+        let paused = ProgramPause(pausedOn: try day("2026-08-20"), resumedOn: nil)
+        let run = ProgramRun(programID: fiveDays.id, startedOn: try day("2026-08-03"), pauses: [paused])
+
+        let days = run.sessions(of: fiveDays).map(\.day?.iso)
+
+        #expect(days.prefix(12).last == "2026-08-18")
+        #expect(days.dropFirst(12).allSatisfy { $0 == nil })
+        #expect(days.count == 55)
+    }
+
+    /// A chosen week start moves the days in that list as it moves the weeks.
+    @Test func aChosenWeekStartMovesTheListedDays() throws {
+        let fiveDays = program(sessions: Self.fiveDays, weeks: 11)
+        let run = ProgramRun(programID: fiveDays.id, startedOn: try day("2026-08-03"))
+            .choosing(.wednesday, on: try day("2026-08-20"))
+
+        let fourth = run.sessions(of: fiveDays).dropFirst(15).first
+
+        #expect(fourth?.day?.iso == "2026-08-26")
+        #expect(fourth?.day == run.firstDay(ofWeek: 4, of: fiveDays))
+    }
+
+    private static let fiveDays: [Program.Session] = [
+        .init("One", on: .monday), .init("Two", on: .tuesday), .init("Three", on: .thursday),
+        .init("Four", on: .friday), .init("Five", on: .saturday),
+    ]
+
+    private func program(sessions: [Program.Session], weeks: Int = 4) -> Program {
         Program(
             id: "sessions",
             name: "Sessions",
             goal: "Strength",
             level: "Intermediate",
             line: "A week of sessions.",
-            blocks: [.init("Only", weeks: 4)],
+            blocks: [.init("Only", weeks: weeks)],
             weekStart: .sunday,
             sessions: sessions
         )

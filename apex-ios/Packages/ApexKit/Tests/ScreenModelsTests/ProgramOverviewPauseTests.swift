@@ -86,8 +86,8 @@ struct ProgramOverviewPauseTests {
         #expect(overview.pausedCard?.line == "Next: Lower Strength · Squat")
     }
 
-    /// Home shows the pause on the card it has: the tag says so and the week's bar is grey. It is the same card
-    /// on top, so nothing fades: Home's own paused card comes with Home's segment.
+    /// Home says the pause too: its Program card's tag, the grey bar of the week, and the paused card in Today's
+    /// place, which is another card on top, so it fades in.
     @Test func homesCardSaysTheProgramIsPaused() throws {
         let (home, overview) = try opened()
         let before = home.topCard
@@ -95,17 +95,19 @@ struct ProgramOverviewPauseTests {
         overview.askToPause()
         overview.confirmPause()
 
-        guard case .loaded(.active(let card)) = home.program else {
+        guard case .loaded(.active(let paused)) = home.program else {
             Issue.record("Home does not show an active program: \(home.program)")
             return
         }
-        #expect(card.tag == "Paused · Week 3 of 11")
-        #expect(card.blocks.flatMap(\.bars).map(\.fill).prefix(4) == [.done, .done, .paused, .upcoming])
-        #expect(home.topCard == before)
+        #expect(paused.card.tag == "Paused · Week 3 of 11")
+        #expect(paused.card.blocks.flatMap(\.bars).map(\.fill).prefix(4) == [.done, .done, .paused, .upcoming])
+        #expect(before == .program("pillars"))
+        #expect(home.topCard == .paused("pillars"))
 
         overview.resume()
         guard case .loaded(.active(let resumed)) = home.program else { return }
-        #expect(resumed.tag == "Week 3 of 11")
+        #expect(resumed.card.tag == "Week 3 of 11")
+        #expect(home.topCard == before)
     }
 
     /// Paused past its last week a run has no week to name: the card's tag says Paused alone.
@@ -116,11 +118,20 @@ struct ProgramOverviewPauseTests {
         overview.askToPause()
         overview.confirmPause()
 
-        guard case .loaded(.active(let card)) = home.program else {
+        guard case .loaded(.active(let paused)) = home.program else {
             Issue.record("Home does not show an active program: \(home.program)")
             return
         }
-        #expect(card.tag == "Paused")
+        #expect(paused.card.tag == "Paused")
+        #expect(paused.subheader == "Pillars · Paused")
+        // Paused comes before finished: Home keeps the way back, and never offers the next program over a pause.
+        #expect(home.topCard == .paused("pillars"))
+        guard case .paused(let today) = paused.today else {
+            Issue.record("Home does not show the paused card past the last week: \(paused.today)")
+            return
+        }
+        #expect(today.title == "Since Tue, Oct 20")
+        #expect(today.line == nil)
         #expect(overview.card.headline == "Finished")
         #expect(overview.pausedCard?.line == nil)
     }
@@ -293,19 +304,5 @@ struct ProgramOverviewPauseTests {
 
     private func day(_ iso: String) throws -> Day {
         try #require(Day(iso: iso))
-    }
-}
-
-/// The day it is, which a test moves.
-final class Today {
-    var iso: String
-
-    init(_ iso: String) {
-        self.iso = iso
-    }
-
-    var day: Day {
-        guard let day = Day(iso: iso) else { fatalError("\(iso) is not a day") }
-        return day
     }
 }

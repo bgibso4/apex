@@ -18,10 +18,32 @@ struct AppModelTests {
         try store.startRun(of: "summit", on: today)
         app.refresh()
 
-        guard case .loaded(.active(let card)) = app.home.program else {
+        guard case .loaded(.active(let home)) = app.home.program else {
             Issue.record("Home still shows what it read before: \(app.home.program)")
             return
         }
-        #expect(card.name == "Summit")
+        #expect(home.card.name == "Summit")
+    }
+
+    /// Home's Start Workout and Preview session open the Workout tab, as the Home demo wires them.
+    @Test(arguments: [true, false])
+    func aWorkoutDaysButtonsSelectTheWorkoutTab(primary: Bool) throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
+        let today = try #require(Day(iso: "2026-08-20"))
+        let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
+        let app = AppModel(home: HomeModel(programs: programs))
+        guard case .loaded(.active(let home)) = app.home.program, case .workout = home.today else {
+            Issue.record("Home does not show a workout day: \(app.home.program)")
+            return
+        }
+
+        if primary {
+            app.home.primary(of: home.today)
+        } else {
+            app.home.secondary(of: home.today)
+        }
+
+        #expect(app.selectedTab == .workout)
     }
 }

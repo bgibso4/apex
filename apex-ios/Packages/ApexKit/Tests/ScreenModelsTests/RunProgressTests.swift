@@ -36,6 +36,16 @@ struct RunProgressTests {
         #expect((0...2).map(progress.line(ofBlock:)) == ["Ended Sep 6", "Ended Oct 4", "Ended Oct 18"])
     }
 
+    /// Past its last week a run is finished, though it is still the run the app is on. Not before its first day,
+    /// and not while paused: a paused run stays in the week it was paused in, whatever the day.
+    @Test func aRunIsFinishedOnlyPastItsLastWeek() throws {
+        #expect(try RunProgress.pillars().isFinished == false)
+        #expect(try RunProgress.pillars(on: "2026-08-02").isFinished == false)
+        #expect(try RunProgress.pillars(on: "2026-10-18").isFinished == false)
+        #expect(try RunProgress.pillars(on: "2026-10-19").isFinished)
+        #expect(try RunProgress.pillars(on: "2026-12-01", pauses: [("2026-10-14", nil)]).isFinished == false)
+    }
+
     @Test func aBlockSaysWhereItStands() throws {
         let inWeekThree = try RunProgress.pillars()
         let asStrengthOpens = try RunProgress.pillars(on: "2026-09-07")

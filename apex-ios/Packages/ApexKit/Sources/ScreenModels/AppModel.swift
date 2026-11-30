@@ -12,6 +12,7 @@ import Observation
     public init(selectedTab: AppTab = .home, home: HomeModel) {
         self.selectedTab = selectedTab
         self.home = home
+        home.showWorkout = { [weak self] in self?.selectedTab = .workout }
     }
 
     /// Reads again what the screens show. Called when the app comes back from the background: it may have been

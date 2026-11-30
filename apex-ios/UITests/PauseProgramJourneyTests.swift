@@ -1,10 +1,12 @@
 import XCTest
 
 /// Pausing a program and coming back to it: from the overview's menu through the system's dialog to the paused
-/// card, and Resume program on the card; paused again and still paused after the app is killed; then Resume
-/// program in the menu. The real app on a real database
-/// file, which the first launch empties: the journey writes, and the simulator keeps the file from run to run. Where
-/// a pause moves a run's days, and what a write that fails does, are the models' to prove, on the Mac.
+/// card, and Resume program in the menu; paused again and still paused after the app is killed, where Home says
+/// so on its own paused card; then Resume program there. The real app on a real database file, which the first
+/// launch empties: the journey writes, and the simulator keeps the file from run to run. Where a pause moves a
+/// run's days, and what a write that fails does, are the models' to prove, on the Mac. So is the third way back,
+/// Resume program on the overview's card: all three end in one write (`ProgramOverviewPauseTests`,
+/// `HomeResumeTests`).
 @MainActor
 final class PauseProgramJourneyTests: XCTestCase {
     override func setUp() {
@@ -38,34 +40,38 @@ final class PauseProgramJourneyTests: XCTestCase {
         XCTAssertEqual(since(in: app).count, 1, "The card does not say since when")
         XCTAssertTrue(app.staticTexts["Dated when you resume"].exists, "The week's sessions still look dated")
 
-        // Resume program on the card: the card goes. Then paused again, for the kill to find.
-        app.buttons["overview.resume"].tap()
-        XCTAssertTrue(app.buttons["overview.resume"].disappears(within: 5), "The card's Resume program did nothing")
+        // The menu now offers the way back, and no second pause. Resume program there: the card goes and the week
+        // has its days again. Then paused again, for the kill to find.
+        app.buttons["More"].tap()
+        XCTAssertTrue(app.buttons["End program"].appears(within: 5), "The menu did not open")
+        XCTAssertEqual(menuItem("Resume program", in: app).count, 1, "The menu does not offer Resume program")
+        XCTAssertFalse(app.buttons["Pause program"].exists, "The menu offers to pause a paused program")
+        menuItem("Resume program", in: app).firstMatch.tap()
+        XCTAssertTrue(app.buttons["overview.resume"].disappears(within: 5), "The paused card is still up")
+        XCTAssertTrue(app.staticTexts["Dated when you resume"].disappears(within: 5), "The week is still undated")
         app.buttons["More"].tap()
         app.buttons["Pause program"].tap()
         app.buttons["Pause Program"].tap()
         XCTAssertTrue(app.buttons["overview.resume"].appears(within: 5), "The program could not be paused again")
 
-        // Killed and launched again, with no flag: the pause was written to the file, not kept in memory. The menu
-        // now offers the way back, and no second pause.
+        // Killed and launched again, with no flag: the pause was written to the file, not kept in memory. Home
+        // says so in Today's place: the paused card, since today, and the line under the wordmark.
         app.terminate()
         app = launchApp()
-        XCTAssertTrue(app.buttons["home.program"].appears(within: 10), failure(in: app, "Home lost the program"))
-        app.buttons["home.program"].tap()
+        let resume = app.buttons["Resume program"]
         XCTAssertTrue(
-            app.buttons["overview.resume"].appears(within: 5),
-            failure(in: app, "The program was no longer paused after the app was killed"))
-        XCTAssertEqual(since(in: app).count, 1, "The card no longer says since when")
-        app.buttons["More"].tap()
-        XCTAssertTrue(app.buttons["End program"].appears(within: 5), "The menu did not open")
-        XCTAssertEqual(menuItem("Resume program", in: app).count, 1, "The menu does not offer Resume program")
-        XCTAssertFalse(app.buttons["Pause program"].exists, "The menu offers to pause a paused program")
+            resume.appears(within: 10),
+            failure(in: app, "Home does not show the program paused after the app was killed"))
+        XCTAssertEqual(since(in: app).count, 1, "Home's card does not say since when")
+        XCTAssertTrue(app.staticTexts["Pillars · Week 1 of 11 · Paused"].exists, "Home's line does not say Paused")
 
-        // Resume program, from the menu: the card goes and the week has its days again.
-        menuItem("Resume program", in: app).firstMatch.tap()
-        XCTAssertTrue(app.buttons["overview.resume"].disappears(within: 5), "The paused card is still up")
-        XCTAssertTrue(app.staticTexts["Dated when you resume"].disappears(within: 5), "The week is still undated")
-        XCTAssertTrue(app.navigationBars["Pillars"].exists, "The overview was left")
+        // Resume program, on Home's card: Today is back in its place, and the line names the block again.
+        resume.tap()
+        XCTAssertTrue(resume.disappears(within: 5), failure(in: app, "Home's Resume program did nothing"))
+        XCTAssertTrue(
+            app.staticTexts["Pillars · Week 1 of 11 · Hypertrophy"].appears(within: 5),
+            failure(in: app, "Home does not show the program resumed"))
+        XCTAssertTrue(app.buttons["home.program"].exists, "Home lost the program")
     }
 
     /// "Since Mon, Nov 30": the day is the day the test runs.

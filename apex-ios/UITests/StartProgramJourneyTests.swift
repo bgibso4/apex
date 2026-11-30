@@ -23,6 +23,13 @@ final class StartProgramJourneyTests: XCTestCase {
             app.staticTexts["Week 1 of 6"].appears(within: 5),
             failure(in: app, "Home does not show the program started"))
         XCTAssertFalse(app.staticTexts["No Active Program"].exists, "Home still says no program is active")
+        // Home's own cards for the run, read from the file: the line under the wordmark, Today (a workout or a
+        // rest day, by the day the test runs) and This week.
+        XCTAssertTrue(
+            app.staticTexts["Pillars Hypertrophy · Week 1 of 6"].exists,
+            failure(in: app, "Home's line does not say where the run is"))
+        XCTAssertTrue(app.descendants(matching: .any)["home.today"].exists, "Home has no Today card")
+        XCTAssertTrue(app.staticTexts["This week"].exists, "Home has no This week card")
 
         // Killed and launched again, with no flag: the run was written to the file, not kept in memory.
         app.terminate()
@@ -30,6 +37,7 @@ final class StartProgramJourneyTests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts["Week 1 of 6"].appears(within: 10),
             failure(in: app, "The program was not active after the app was killed"))
+        XCTAssertTrue(app.descendants(matching: .any)["home.today"].exists, "Home lost its Today card")
 
         // A second program, reached as it is while one is active: Home's card opens the overview, and its menu
         // Programs. Its Start asks first, and going ahead ends the first.

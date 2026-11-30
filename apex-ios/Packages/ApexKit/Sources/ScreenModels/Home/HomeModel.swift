@@ -9,23 +9,71 @@ import Training
     /// that read: the two screens can never disagree.
     public let programs: ProgramsModel
 
+    /// A Resume that could not be written. It is said on the screen: a write that fails never looks done.
+    public var failure: StorageFailure?
+    /// What the write that failed was: "Could not resume Pillars".
+    public private(set) var failureTitle = ""
+    /// Shows the Workout tab. The app sets it: Home does not know the tabs.
+    var showWorkout: () -> Void = {}
+
     public init(programs: ProgramsModel, path: [HomeDestination] = []) {
         self.programs = programs
         self.path = path
     }
 
-    /// The program the app is on, or that none is active, or the failure of the read that would say which. Never
-    /// "no program" without a read that found none.
+    /// The program the app is on as Home's cards show its run, or that none is active, or the failure of the read
+    /// that would say which. Never "no program" without a read that found none.
     public var program: Loaded<HomeProgram> {
-        programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
+        programs.activeCard.map { card in
+            guard let card, let progress = programs.activeProgress else { return .none(eyebrow: noProgramEyebrow) }
+            return .active(HomeRun(card: card, progress: progress))
+        }
     }
 
     /// Which card is at the top of Home: the screen fades it in when this changes.
     public var topCard: HomeTopCard {
         switch program {
-        case .loaded(.active(let card)): .program(card.id)
+        case .loaded(.active(let home)):
+            switch home.today {
+            case .workout, .rest: .program(home.programID)
+            case .paused: .paused(home.programID)
+            case .upNext: .upNext(home.programID)
+            }
         case .loaded(.none): .noProgram
         case .failed: .failed
+        }
+    }
+
+    /// The button of the card in Today's place. Start Workout opens the Workout tab, as the Home demo wires it and
+    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. A rest day has
+    /// no button.
+    public func primary(of today: TodayCard) {
+        switch today {
+        case .workout: showWorkout()
+        case .paused: resume()
+        case .upNext: openPrograms()
+        case .rest: break
+        }
+    }
+
+    /// The text action under that button. Under Start Workout it is Preview session; under Resume program it is
+    /// "Log a workout without a program", which is not designed yet and opens nothing.
+    public func secondary(of today: TodayCard) {
+        switch today {
+        case .workout: showWorkout()
+        case .paused, .upNext, .rest: break
+        }
+    }
+
+    /// The paused card's "Resume program": the run is resumed on the day it is now, and Home reads again. It asks
+    /// nothing first, as the overview's does not. A write that fails is held for the screen to say, and nothing
+    /// else changes. With no program active nothing is written.
+    private func resume() {
+        if let failed = programs.resume() {
+            failureTitle = failed.title
+            failure = failed.failure
+        } else {
+            refresh()
         }
     }
 
@@ -46,7 +94,7 @@ import Training
         }
     }
 
-    /// "Choose a program": opens Programs.
+    /// "Choose a program", and Up next's "Choose next program": opens Programs.
     public func openPrograms() {
         path = [.programs]
     }

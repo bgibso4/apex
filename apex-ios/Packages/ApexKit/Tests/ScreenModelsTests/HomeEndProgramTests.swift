@@ -118,11 +118,11 @@ struct HomeEndProgramTests {
     }
 
     private func activeTag(of model: HomeModel) throws -> String? {
-        guard case .loaded(.active(let card)) = model.program else {
+        guard case .loaded(.active(let home)) = model.program else {
             Issue.record("Home does not show an active program: \(model.program)")
             return nil
         }
-        return card.tag
+        return home.card.tag
     }
 
     private func day(_ iso: String) throws -> Day {

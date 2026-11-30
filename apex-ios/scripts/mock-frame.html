@@ -69,13 +69,17 @@
     );
   }
 
-  // Gives every animation and transition in the demo no length, so each is at its end the moment it is made and
+  // Gives the demo's CSS animations and transitions no length, so each is at its end the moment it starts and
   // the picture is of the state at rest, as the app's own pictures are taken with its animations off.
   // Without this the picture is not steady. While Chrome's virtual clock runs it draws next to no frames (a
   // requestAnimationFrame loop counted 4 by the first tap and none in the 2.6 s of page time after it), and an
   // animation starts on a frame: so what the demo animates (the top card's bars, a view sliding in, a sheet's
   // scrim) is still waiting to start when the clock runs out, and Chrome plays it while it takes the picture.
   // The same state then came out as one of two images, a few pixels apart, in up to one render in three.
+  // It does not reach an animation a demo's script makes (element.animate), which keeps its length, nor a
+  // transition already under way when the screen appears; and a transition with no length sends no
+  // transitionend, so a demo that waited for one would never hear it. No state in design/states.json meets any
+  // of the three (design/README.md, "Reaching a state").
   function stopMotion() {
     const style = frame.contentDocument.createElement("style");
     style.textContent = `*, *::before, *::after {

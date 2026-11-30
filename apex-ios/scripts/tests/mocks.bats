@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
 
 # scripts/render-mocks.py: a designed state's demo page to its reference image, through headless Google Chrome.
-# These tests run only on a branch that changed the renderer: five of them launch Chrome, which took 16 to 28 s of
-# CI's `checks` job on 2026-11-29, and nothing else can change what the renderer does. A branch that did not touch
-# it skips them, and so does `main`. When the branch's changes cannot be told, they run.
+# These tests run only on a branch that changed the renderer: ten of them launch Chrome (the five there were on
+# 2026-11-29 took 16 to 28 s of CI's `checks` job), and nothing else can change what the renderer does. A branch
+# that did not touch it skips them, and so does `main`. When the branch's changes cannot be told, they run.
 # Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command
 # does not fail the test.
 SCRIPTS="$BATS_TEST_DIRNAME/.."
@@ -63,7 +63,13 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
 }
 
-@test "an animation a tap starts is taken to its end before the picture" {
+@test "the taps come after the clicks: the last colour set is the tap's" {
+  render_mocks fixture.green fixture.blueThenGreen
+  [ "$status" -eq 0 ]
+  cmp out/fixture.green.png out/fixture.blueThenGreen.png
+}
+
+@test "an animation a tap starts is at its end in the picture" {
   render_mocks fixture.green fixture.slow
   [ "$status" -eq 0 ]
   cmp out/fixture.green.png out/fixture.slow.png

@@ -45,9 +45,14 @@ A state in `states.json` names its demo page and what `make mocks` does there be
 
 A tap lands on the one thing of that name the demo marks as answering a tap (a pointer cursor, on it or on the row around it). A screen shows the same word as a plain label too: "Base" is on the preview's top card and is a row under Blocks, and only the row is tapped. A state fails, with a message that names it and the text, when the screen has nothing to tap of that name, or more than one.
 
-No state is captured by hand, so `make design-import` refreshes every image.
+No mock is captured by hand, so `make design-import` refreshes every image.
 
-The picture is of the screen at rest: the renderer gives the demo's animations and transitions no length (`scripts/mock-frame.html` says why). A state rendered twice gives the same bytes, so an image git shows as changed after `make mocks` is a change in the export or in Chrome, never chance.
+The picture is of the screen at rest: the renderer gives the demo's CSS animations and transitions no length (`scripts/mock-frame.html` says why). Each of today's seven states gave the same bytes in 60 renders out of 60 (2026-11-29), so for these an image git shows as changed after `make mocks` is a change in the export or in Chrome.
+
+What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times (`make mocks STATE=<name>`, then `git status`):
+
+- A tap is a click. A control that answers a press and not a click (`onPointerDown`: seven of the phone-only pages have one) does not move, and the picture is of the state before it.
+- An animation a demo's script makes (`element.animate`: Home and Calendar have them) keeps its length. A state reached through one is drawn wherever Chrome has got to.
 
 ## Commands
 

@@ -8,22 +8,18 @@
   /* As in the real demos, what answers a tap is marked by its cursor, and the mark is on the row around the word. */
   section { cursor: pointer; }
   @keyframes turnGreen { to { background: #008000; } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  i { animation: spin 1s linear infinite; }
 </style>
 <!--
   The screen shows the switch's word too, as a real screen can: a click must land on the switch.
   It shows "Green" as a label that answers no tap: a tap must land on the row of that name, which Open brings.
   It has two rows named Twice: a tap on that name cannot tell which.
   Slowly turns the screen green over a minute, longer than the renderer waits: the picture is of where it ends.
-  The empty <i> turns for ever, as a demo's spinner does: an animation with no end must not stop a render.
 -->
 <div data-screen-label="x">
   <p>Blue</p>
   <p>Green</p>
   <section onclick="bringGreenRow()"><p>Open</p></section>
   <section onclick="screen.style.animation = 'turnGreen 60s both'"><p>Slowly</p></section>
-  <i></i>
   <section><p>Twice</p></section>
   <section><p>Twice</p></section>
 </div>

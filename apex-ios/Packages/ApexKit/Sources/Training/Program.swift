@@ -6,6 +6,9 @@ public struct Program: Identifiable, Equatable, Sendable {
     public struct Week: Equatable, Sendable {
         /// A deload is a week inside a block, never a block of its own.
         public let isDeload: Bool
+        /// The hardest a main lift should feel this week: every main lift of a program aims at the same. Nil when
+        /// the program states none.
+        public let mainLiftRPE: Int?
     }
 
     public struct Block: Equatable, Sendable {
@@ -16,12 +19,22 @@ public struct Program: Identifiable, Equatable, Sendable {
         /// The block's accessory work in the program's own words ("3×10–12"). Nil when the block has none.
         public let accessories: String?
 
-        /// A block of `weeks` weeks. With `deloadLast`, its last week is a deload.
+        /// A block of `weeks` weeks. With `deloadLast`, its last week is a deload. `mainLiftRPE` is what the main
+        /// lifts aim at week by week, the block's first week first; a week it does not reach states none.
         public init(
-            _ name: String, weeks: Int, deloadLast: Bool = false, rpeCap: Int? = nil, accessories: String? = nil
+            _ name: String,
+            weeks: Int,
+            deloadLast: Bool = false,
+            rpeCap: Int? = nil,
+            accessories: String? = nil,
+            mainLiftRPE: [Int] = []
         ) {
             self.name = name
-            self.weeks = (1...weeks).map { Week(isDeload: deloadLast && $0 == weeks) }
+            self.weeks = (1...weeks).map { number in
+                Week(
+                    isDeload: deloadLast && number == weeks,
+                    mainLiftRPE: mainLiftRPE.indices.contains(number - 1) ? mainLiftRPE[number - 1] : nil)
+            }
             self.rpeCap = rpeCap
             self.accessories = accessories
         }
@@ -32,10 +45,28 @@ public struct Program: Identifiable, Equatable, Sendable {
     public struct Session: Equatable, Sendable {
         public let name: String
         public let weekday: Weekday
+        /// The protocols done before the exercises, in order.
+        public let warmUp: [TrainingProtocol]
+        /// The exercises in the order they are trained, a superset in one place.
+        public let slots: [ExerciseSlot<SessionExercise>]
+        /// The protocols done after the exercises, in order.
+        public let postWorkout: [TrainingProtocol]
 
-        public init(_ name: String, on weekday: Weekday) {
+        /// Every exercise of the session, each member of a superset one of them.
+        public var exercises: [SessionExercise] { slots.flatMap(\.members) }
+
+        public init(
+            _ name: String,
+            on weekday: Weekday,
+            warmUp: [TrainingProtocol] = [],
+            slots: [ExerciseSlot<SessionExercise>] = [],
+            postWorkout: [TrainingProtocol] = []
+        ) {
             self.name = name
             self.weekday = weekday
+            self.warmUp = warmUp
+            self.slots = slots
+            self.postWorkout = postWorkout
         }
     }
 
@@ -56,7 +87,8 @@ public struct Program: Identifiable, Equatable, Sendable {
     /// The lifts whose progression the program writes out, in the order it trains them. Each has work for every
     /// week of the program.
     public let mainLifts: [MainLift]
-    /// How many accessories the program trains.
+    /// How many accessories the program trains: counted from its sessions, the same one on two days once. A count
+    /// is stated only where there are no sessions to count from (the mock's sample programs).
     public let accessoryCount: Int
 
     public var weekCount: Int { blocks.reduce(0) { $0 + $1.weeks.count } }
@@ -91,7 +123,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         weekStart: Weekday,
         sessions: [Session],
         mainLifts: [MainLift] = [],
-        accessoryCount: Int = 0
+        accessoryCount: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -102,6 +134,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.weekStart = weekStart
         self.sessions = sessions
         self.mainLifts = mainLifts
-        self.accessoryCount = accessoryCount
+        self.accessoryCount =
+            accessoryCount ?? Set(sessions.flatMap(\.exercises).filter(\.isAccessory).map(\.exercise.id)).count
     }
 }

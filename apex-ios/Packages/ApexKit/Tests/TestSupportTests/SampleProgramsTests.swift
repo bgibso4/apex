@@ -79,4 +79,27 @@ struct SampleProgramsTests {
             }
         }
     }
+
+    /// Thursday, the day the mocks are drawn on, is the six the Workout demo lists (`workout.dc.html`), the
+    /// push-up and the plank a superset, with its warm-up of about 12 minutes and its two post-workout protocols.
+    @Test func pillarsThursdayIsTheWorkoutDemos() throws {
+        let pillars = try #require(Program.samples.first { $0.id == "pillars" })
+        let thursday = try #require(pillars.sessions(on: .thursday).first)
+
+        #expect(
+            thursday.exercises.map(\.exercise.name) == [
+                "Weighted Pull-up", "Barbell Row", "Overhead Press", "Plyo Push-up", "Copenhagen Plank", "Hammer Curl",
+            ])
+        guard case .superset(let members) = thursday.slots[3] else {
+            Issue.record("Thursday's fourth slot is not a superset: \(thursday.slots[3])")
+            return
+        }
+        #expect(members.count == 2)
+        #expect(thursday.warmUp.map(\.minutes).reduce(0, +) == 12)
+        #expect(thursday.postWorkout.map(\.name) == ["Hip Mobility", "Dead Hang"])
+        // Every exercise has work in each of the eleven weeks.
+        #expect(pillars.planned(thursday, inWeek: 11).flatMap(\.members).count == 6)
+        // The counts the demos state stand, where no demo lists the sessions to count from.
+        #expect(pillars.accessoryCount == 8)
+    }
 }

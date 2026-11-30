@@ -9,48 +9,61 @@ struct ProgramsScreen: View {
     /// A card that is not the active program's opens that program's preview.
     let open: (ProgramCard.ID) -> Void
 
+    private static let title = "Programs"
+
     var body: some View {
         Group {
             switch model.content {
             case .loaded(let sections): list(of: sections)
-            case .failed(let failure): StorageFailedView(failure: failure)
+            case .failed(let failure):
+                // Not a page that scrolls: the system's own small title, and no large one.
+                StorageFailedView(failure: failure)
+                    .navigationTitle(Self.title)
+                    .navigationBarTitleDisplayMode(.inline)
             }
         }
         .background { ScreenField() }
-        .navigationTitle("Programs")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.refresh() }
     }
 
     private func list(of sections: [ProgramsSection]) -> some View {
-        ScrollView {
+        PushedPage(title: Self.title) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
                 ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         if let label = section.label {
+                            // A label arrives with the card under it.
                             SectionLabel(text: label)
+                                .risesIn(order: section.cardsBefore)
                         }
                         VStack(spacing: Tokens.Spacing.cardGap) {
-                            ForEach(section.cards) { card in
-                                if card.isActive {
-                                    // Opens the program's overview, which is not built yet.
-                                    ProgramCardView(card: card)
-                                } else {
-                                    Button {
-                                        open(card.id)
-                                    } label: {
-                                        ProgramCardView(card: card)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("program.\(card.id)")
-                                }
+                            ForEach(Array(section.cards.enumerated()), id: \.element.id) { index, card in
+                                self.card(card)
+                                    .risesIn(order: section.cardsBefore + index)
                             }
                         }
                     }
                 }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
-            .padding(.top, Tokens.Spacing.contentTop)
+        }
+    }
+}
+
+extension ProgramsScreen {
+    /// A program's card. The active one opens the program's overview, which is not built yet; another opens its
+    /// preview.
+    @ViewBuilder private func card(_ card: ProgramCard) -> some View {
+        if card.isActive {
+            ProgramCardView(card: card)
+        } else {
+            Button {
+                open(card.id)
+            } label: {
+                ProgramCardView(card: card)
+            }
+            .buttonStyle(.cardPress)
+            .accessibilityIdentifier("program.\(card.id)")
         }
     }
 }

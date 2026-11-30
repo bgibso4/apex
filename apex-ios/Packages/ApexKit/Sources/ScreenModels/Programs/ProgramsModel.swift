@@ -53,7 +53,8 @@ import Training
     private func makeContent(run: ProgramRun?) -> Loaded<[ProgramsSection]> {
         let today = today()
         guard let run else {
-            return .loaded([ProgramsSection(label: nil, cards: programs.map { ProgramCard($0, today: today) })])
+            let cards = programs.map { ProgramCard($0, today: today) }
+            return .loaded([ProgramsSection(label: nil, cards: cards, cardsBefore: 0)])
         }
         guard let active = programs.first(where: { $0.id == run.programID }) else {
             // Not "no program": Ben is on one, and this build cannot say which.
@@ -61,8 +62,12 @@ import Training
                 StorageFailure(reason: "The current run is of a program this build does not have: \(run.programID)"))
         }
         let others = programs.filter { $0.id != active.id }.map { ProgramCard($0, today: today) }
-        let activeSection = ProgramsSection(label: "Active", cards: [ProgramCard(active, run: run, today: today)])
-        return .loaded(
-            others.isEmpty ? [activeSection] : [activeSection, ProgramsSection(label: "All programs", cards: others)])
+        let activeSection = ProgramsSection(
+            label: "Active", cards: [ProgramCard(active, run: run, today: today)], cardsBefore: 0)
+        guard !others.isEmpty else { return .loaded([activeSection]) }
+        return .loaded([
+            activeSection,
+            ProgramsSection(label: "All programs", cards: others, cardsBefore: activeSection.cards.count),
+        ])
     }
 }

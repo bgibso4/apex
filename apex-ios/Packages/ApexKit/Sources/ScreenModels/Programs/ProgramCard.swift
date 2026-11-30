@@ -50,7 +50,8 @@ nonisolated extension ProgramCard.Block {
                 name: block.name,
                 bars: block.weeks.map { week in
                     number += 1
-                    return WeekBar(isDeload: week.isDeload, fill: fill(ofWeek: number, done: done, current: current))
+                    return WeekBar(
+                        week: number, isDeload: week.isDeload, fill: fill(ofWeek: number, done: done, current: current))
                 }
             )
         }

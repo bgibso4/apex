@@ -2,7 +2,7 @@
 
 The one place a fresh session learns where the work stands. Overwrite it at every hand-off. Keep it short: anything durable belongs in the design doc, a plan, `apex-ios/docs/roadmap.md` or `apex-ios/AGENTS.md`.
 
-Last updated: 2026-11-29, by the session that built segment 1c (worker `progression`), as pull request #112 merged.
+Last updated: 2026-11-29, by the session that built segment 1d (worker `title-motion`), as pull request #116 merged.
 
 ## Read first, in this order
 
@@ -10,7 +10,7 @@ Last updated: 2026-11-29, by the session that built segment 1c (worker `progress
 2. `apex-ios/AGENTS.md` · the iOS rules. New: "Data", and under "Hard rules" the gateway rule. Then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
 3. `apex-ios/docs/specs/2026-11-29-tech-stack-decisions.md` · what Ben decided about the stack, in his words, and `apex-ios/docs/specs/2026-11-28-tech-stack.html`, the page he read.
 4. `apex-ios/docs/roadmap.md` · the ordered product segments, and the technology choices that go to Ben first.
-   Then the plan segment 1c was built from, `apex-ios/docs/plans/2026-11-29-preview-progression.md`: its "Scope" says what 1d is, and its "Defaults taken" what Ben has not answered.
+   Then the plan segment 1d was built from, `apex-ios/docs/plans/2026-11-29-large-title-motion.md`: its "Defaults taken" says what Ben has not answered, and its last section what did not go as planned.
 5. Ben's standing rules for this effort. A session in a worktree does not load them by itself: read `~/.claude/projects/-Users-ben-projects-apex/memory/MEMORY.md`, then the files it lists under Feedback (among them "Stack decisions need Ben") and the three it names "iOS data stack", "Lead/worker sessions in Herdr" and "Program start decisions".
 
 ## Where things stand
@@ -23,7 +23,7 @@ Last updated: 2026-11-29, by the session that built segment 1c (worker `progress
   - `Training` holds what a program is. The three built-in programs are Ben's own, as code (`Program.builtIn`), card data only: name, goal, level, one line, blocks of weeks, days a week.
   - Home's "Choose a program" pushes Programs. (In 1a a card opened nothing and nothing in the app wrote a run: 1b changed both.)
   - `make lint` now also runs `scripts/check-gateways.py`, which denies by default: every module the app imports is listed in `scripts/gateways.txt` as free, held to its places, or not yet importable, and an import of anything unlisted fails. Ben asked for the gating; the lead names the change to what lint checks to him.
-- **Segment 1 was split three times.** 1a is the store and the Library; 1b the flow from choosing a program to being on it; 1c what the preview adds for reading; 1d, not built, the large title and the motion (the roadmap has the four rows).
+- **Segment 1 was split three times, and all four parts are done.** 1a is the store and the Library; 1b the flow from choosing a program to being on it; 1c what the preview adds for reading; 1d the large title and the motion (the roadmap has the four rows).
 - **Segment 1b is done: the preview's top card and Weeks, and Start.** Pull request #110, merged on 2026-11-29. Plan: `apex-ios/docs/plans/2026-11-29-program-preview-start.md`. What it brought:
   - A program holds its week: `Program.sessions`, each a name on a `Weekday` (`Core`). Ben's three programs have their six sessions, read from his own definitions, Sunday to Friday with Saturday rest. Days a week is counted from them.
   - Migration `v2`: `program_run.ended_on`, a date, and the index `program_run_current`, which refuses a second run that has not ended. The run the app is on is the one not ended; `created_at` orders nothing any more. `Store.startRun` ends the run before it and starts the new one in one transaction, and is on `ProgramsStorage`.
@@ -40,26 +40,44 @@ Last updated: 2026-11-29, by the session that built segment 1c (worker `progress
   - `ProgramPreviewModel` holds the tab, `progression` as `Loaded<PreviewProgression>` (read once, when the preview opens), and the open sheet. `ProgressionText` is the one place Progression's wording lives; `LiftPlan` and `BlockPlan` are the two sheets' values.
   - In the design system: `SegmentSwitch`, `SectionLabel` (a label with a note at its right; it replaced three hand-made copies), `StepLine`, `SheetFrame` (the app's sheet: `.large`, or `.content` for one as tall as what it holds), and `slidesIn(from:on:)`, the 28 pt side slide.
   - `SnapshotHost` draws the whole window, so a sheet a state has open is in its picture. The four references that existed matched unchanged.
-  - Three designed states: `preview.progression`, `preview.lift`, `preview.block`. Their mocks are captured by hand (`apex-ios/design/README.md`, "Captured by hand").
+  - Three designed states: `preview.progression`, `preview.lift`, `preview.block`. Since pull request #115 they are ordinary states: `design/states.json` gives each a `taps` list and `make mocks` renders them (`apex-ios/design/README.md`, "Reaching a state").
   - `AppJourneyTests` now opens a preview, switches to Progression, reads a lift in percentages and opens and closes its sheet.
-- **Branches:** `main`. `feat/ios-program-progression` is deleted.
+- **Segment 1d is done: the pushed screen's large title, and the motion.** Pull request #116, merged on 2026-11-29. Plan: `apex-ios/docs/plans/2026-11-29-large-title-motion.md`. What it brought:
+  - `PushedPage` (`Screens/DesignSystem/`), the one page a pushed screen is built on: the scroll view, the small title in the bar (17/700, at most two lines), the large one (28/800) that a pull down brings in, the content-top, and the bar's soft edge. Programs and the preview use it. A screen gives it a title and content; it sets no navigation title and no content-top of its own.
+  - `Core.TitleReveal`: how much of each title shows, the demo's arithmetic (`d / 36`, `(18 - d) / 16`), tested on the Mac.
+  - The page is kept at rest, the large title just out of sight, until it is first moved, and until then its titles are drawn as at rest. Pulled down it stays where it is left.
+  - `Arrives` (`Screens/DesignSystem/`): what plays when a screen arrives plays once a visit, and is in place from the start when the app's animations are off. That is how pictures stay still. `risesIn(order:)` and the week bars are built on it.
+  - Programs' labels and cards rise in (12 pt, 420 ms, 55 ms apart); a card that opens something presses in to 98% and springs back (`CardPressStyle`, on Programs' cards and Home's card); the week bars grow from the left in week order (500 ms, 40 ms apart), 200 ms after their card starts to rise.
+  - Motion tokens: the animations `rise` and `chart-bars`, the durations `rise-stagger` and `bars-after-rise`, the distance `rise`, the scale `card-press`. The duration `chart-bars` is gone.
+  - `ProgramsSection.cardsBefore` and `WeekBar.week`: the two orders the stagger needs, set by the models and tested on the Mac.
+  - Four references changed, for one reason: the bar's title is the token's 17/700, drawn by the page, where it was the system's. `preview.lift` did not change.
+  - `AGENTS.md` has a new section, "Pushed screens and motion": read it before building a pushed screen or anything that moves on arrival.
+- **The mock tooling changed beside it** (pull request #115, worker `mock-taps`, issue 114): every mock is rendered by `make mocks`, each the demo at rest, and a state reached by taps inside the phone is an ordinary state.
+- **Branches:** `main`. `feat/ios-large-title-motion` is deleted.
 
 ## Do now
 
-**The next session is a fresh one, for segment 1d:** the pushed screen's large title, and the motion. The lead starts it.
+**The next session is a fresh one, for segment 2:** the program overview (the active program: the Weeks tab, the lifts tab, a session's preview, change schedule, pause, end). The lead starts it.
 
 - **You are in your own Herdr worktree** (Ben, 2026-11-27: one worktree per worker); the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. First command: `make -C apex-ios setup`. If you find changes in your working tree that you did not make, stop and say so.
-- **A new checkout's simulator is slow for its first two runs.** On this one `StartProgramJourneyTests` took 20.2 s on the first run (over its limit), 17.5 s on the second and 12.7 s from the third. Run `make -C apex-ios gate-tests` twice before you take a baseline, and do not read the first as a regression.
+- **A new checkout's simulator is slow for its first two runs,** and a busy Mac is slower still: this worktree's first two runs took 45.8 s and 49.4 s of test time with the start journey over its limit, against 28 s once warm and quiet. Run `make -C apex-ios gate-tests` twice before you take a baseline, note `uptime` beside every time you report, and do not read a slow run on a loaded Mac as a regression.
 - **A technology choice goes to Ben before it is built on** (Ben, 2026-11-28): a package, a framework that reaches outside the app, an architecture choice. Look the options up, put them in your report with a recommendation, and wait for that answer. "Never wait on Ben" covers building screens from his mocks.
-- **The pushed screen's large title.** The design says every pushed screen opens on its small title and pulling down brings in the large one (28/800, the `tab-title` token) above the content, the small one fading out as it does. Programs and the preview have the system's inline title. SwiftUI has no setting for it; it is one shared piece for every pushed screen. The demo's own arithmetic is the script at the foot of `design/export/app/preview.dc.html` (`_h1`): with `d` the distance pulled down from rest, the large title's opacity is `d / 36` and the small one's `(18 - d) / 16`, each held between 0 and 1. The page rests scrolled so the large title sits just out of sight, which needs content at least as tall as the screen plus the title. Put the arithmetic in `Core`, tested on the Mac.
-- **The motion** (`APEX README.md`, "Program screens motion"): Programs' labels and cards rise in on arrival (12 pt, 420 ms, 55 ms apart) and a card presses in when tapped (98%, springs back); week bars grow from the left once per visit (500 ms, 40 ms apart: `motion.duration.chart-bars` and `chart-bar-stagger` exist). New motion tokens, and a way to keep pictures still: a picture is taken with UIKit's animations off, and SwiftUI's own animations still run under that flag. Segment 1c's slide runs only on a tap, so no picture meets it; an animation that plays on arrival will be caught mid-way.
+- **Segment 2 is large.** Read the roadmap row, `Program Overview Demo` and `overview-decisions.md` (turns 1 to 22), and split it in its plan if it shows more than one pull request (pause and end write to the store; change schedule has its own rules). It brings the first writes after Start.
+- **Every pushed screen is built on `PushedPage`, and anything that moves on arrival goes through `Arrives`.** Read `apex-ios/AGENTS.md`, "Pushed screens and motion", before building either. The overview is a pushed screen: give `PushedPage` its title and content, and do not set a navigation title or a content-top yourself.
+- **Program screens motion still to build, with the screens it belongs to** (`APEX README.md`, "Program screens motion"): End Program pushes the summary in and takes the overview out from under it; the paused card grows open at the top (350 ms smooth) and Resume fades it then closes it; Home's top card fades in when the program's state changes (240 ms, the token `content-swap`); picking a start day in Change schedule changes Your week at once; Change schedule's Save is a success haptic (haptics go to Ben first: roadmap).
 - **Read `apex-ios/design/README.md`, "Decided by Ben" and "Decided on the phone", before building any of it.**
+- **Left from 1d:**
+  - Nobody has seen any of it on the phone. The pull request's VERIFY ON DEVICE list is the list: the pull under the bar's blur, the rise during the push, the card press, the bars, a status-bar tap on a page not yet touched.
+  - The card press was not seen even on the simulator, and the rise's 12 pt travel was not told apart from the app's launch zoom ("Not verified" below says what was seen).
+  - No committed test pulls a page down: a pulled page is not a designed state, so it has no picture. If Ben's next export gives it a mock, it becomes one.
+  - The delays' arithmetic (a card's order times 55 ms, a bar's week times 40 ms) is in the views with no Mac test. The orders it multiplies (`ProgramsSection.cardsBefore`, `WeekBar.week`) are tested.
+  - Home's scroll view is not a pushed page and was not touched: when its content scrolls under the bar, the bar's edge is whatever the system picks, which on Programs was a hard line until `.scrollEdgeEffectStyle(.soft, for: .top)` was set. Segment 3 should look.
+  - Home's card for the active program presses in and grows its bars when it first appears. Its own arrival ("Cards rise on load", `motion-decisions.md`) is segment 3.
 - **Left from 1c, for whichever segment reaches it:**
   - The Accessories row opens nothing (its sheet for a program not started is to design). A program's accessories are a count and a line of text per block; the exercises themselves arrive with a session's preview (segments 2 and 4), and the count should then be counted from them.
   - A main lift is not tied to a session, and the RPE a week aims at is not held: nothing shows either yet. Ben's definitions have both (`apex-rn/src/data/*.json`).
   - The preview reads the est. 1RMs once, when it opens. The first screen that writes one must make an open preview read again.
   - `SegmentSwitch`'s segments are 30 pt tall, as the demo draws them, under the 44 pt the design asks of a tap target.
-  - The three hand-captured mocks go stale silently on a new export. A `taps` list in `design/states.json` and `scripts/mock-frame.html` would make them ordinary states (`design/README.md` says how they were captured).
 - **Left from 1b, still:**
   - The active program's card in Programs opens nothing, and Home's card for the active program opens Programs: both wait for the program overview (segment 2). Home's own cards for a program are segment 3.
   - `HomeModel.lastEnded` is still handed in (nil in the real app). With `ended_on` in the table, "Pillars ended Aug 20" can be read from storage; nothing reaches "No Active Program" after a program has ended until End program exists (segment 2).
@@ -70,37 +88,57 @@ Last updated: 2026-11-29, by the session that built segment 1c (worker `progress
 - Before a merge: one `ios-verifier` agent for the evidence and one fresh reviewer agent; push, then `make -C apex-ios gate` on the Mac. A merge needs both results green on the head commit: `checks`, from CI, and `mac-gate`, which only that command posts (`AGENTS.md`, "Merging"). A new journey first passes `make -C apex-ios steady ONLY=ApexUITests/<Class>` ten times in a row, with the times in the pull request, and starts from a known database (`launchApp(["-FreshData"])`). Then tick the segment in the roadmap, rewrite this note, report to the lead.
 - **Check "Open with Ben" below before you start. Time is judged on Ben's Mac, one test at a time** (issue 101): a journey may take 20 s and a picture test 2 s for each state it draws. Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test; the limits are Ben's, and a re-run until it passes is not green (`AGENTS.md`, "Keeping it fast").
 
-## Numbers when segment 1c merged
+## Numbers when segment 1d merged
 
-Ben's Mac, 2026-11-29, with nothing else running. The suite: 11 simulator tests (as before; the preview's picture test now draws four states), Mac tests that print 188 passing lines (126 before), 194 hook and script tests (this branch added none).
+Ben's Mac, 2026-11-29. The suite: 11 simulator tests (as before; no new picture, no new journey), Mac tests that print 196 passing lines (188 on main: this branch added six for `TitleReveal` and two for the Programs model).
 
-| Command | Result | Wall time | Before 1c, same worktree |
+| Command | Result | Wall time | Main (63ec6e0), same worktree, same hour |
 |---|---|---|---|
-| `make -C apex-ios fast` | 188 passing lines | 8 s warm | 5 s warm (126 lines); 19 s the first time |
-| `make -C apex-ios build` | Build Succeeded | 6 s | 12 s |
-| `make -C apex-ios gate-tests` | 11 tests, 27.8 s of test time | 40 s: build 5 s, boot 0 s, tests 35 s | 23.2 s of test time on the third run; 33.4 s on the first (a simulator that had never run), 29.0 s on the second |
-| `make -C apex-ios steady ONLY=ApexUITests/AppJourneyTests` | ten in a row: 9.8, 9.7, 11.7, 9.8, 9.7, 10.0, 9.9, 9.8, 9.8, 9.8 s | 3 min | 7.7 to 8.7 s a run, before it read Progression |
+| `make -C apex-ios fast`, three runs, load 3 to 4 | 196 passing lines | 5.1, 5.2, 5.2 s warm; 21 s the first time in this worktree | 188 lines; time not measured |
+| `make -C apex-ios gate-tests`, three runs, load 3 to 5 | 11 tests; 27.9, 28.0, 28.0 s of test time | 35 to 37 s: build 3 to 6 s, boot 0 to 1 s, tests 34 to 37 s | 28.0, 28.0, 28.0 s |
+| `make -C apex-ios steady ONLY=ApexUITests/AppJourneyTests` | ten in a row: 9.9, 9.9, 10.0, 9.9, 10.0, 9.9, 9.9, 10.0, 10.1, 9.9 s | 3 min | 9.7 s a run in the gate, before and after |
+| `make -C apex-ios steady ONLY=ApexUITests/StartProgramJourneyTests` | ten in a row: 12.0, 12.0, 12.0, 12.1, 12.1, 12.0, 12.0, 12.0, 12.0, 12.0 s | 3 min | 12.8 s a run in the gate, before and after |
+| `make -C apex-ios ci-checks` | green | 1 min 9 s warm | not measured |
 | CI `checks` | in the report to the lead and on the pull request: this note rides in the commit it tests | the same | 3 min 51 s to 7 min 7 s in the 1a note |
 
-- **What 1c cost:** about 2 s on the first journey (9.6 to 11.7 s against its 20 s limit) and three pictures (the preview's class takes 3.6 s for four states against 8 s). The second journey is unchanged at 12.6 to 12.9 s.
-- **The five slowest:** `StartProgramJourneyTests` 12.7 s, `AppJourneyTests` 9.6 s, `PreviewPictureTests` 3.6 s, `ProgramsPictureTests` 0.9 s, `HomePictureTests` 0.9 s.
+- **What 1d cost: nothing that can be measured.** Arrivals are in place from the start under `-UITest`, so no test waits for one.
+- **The load decides the time, not the code.** The same tests took 31.8 to 34.8 s on main with the load at 10 to 25 (another worker testing), 45.8 and 49.4 s on a new simulator with the load over 100, and 28.0 s quiet. The other worker's first gate posted a failure with the load at 408, both journeys over 20 s and every test passing. A limit that fails: read `uptime` first, and say what it was.
+- **The five slowest:** `StartProgramJourneyTests` 12.8 s, `AppJourneyTests` 9.7 s, `PreviewPictureTests` 3.6 s (four states), `ProgramsPictureTests` 0.9 s, `HomePictureTests` 0.9 s.
 - **If the gate keeps growing:** the start journey's third part (a second program through the alert, about 3 s) is still the first to move to the Mac. Nothing needs cutting today.
 
 Not verified, plainly:
 
-- **Nothing on the phone.** The switch, Progression, both sheets and `v3` have run on the Mac and the simulator only.
-- **The slide** was seen in five screenshots taken with the simulator's slow animations on: the new content arrives from the side moved toward, fading in. Nobody has judged its timing at full speed, or on a phone.
-- **The state in pounds exists only in pictures and Mac tests.** The real app cannot store an est. 1RM, so its Progression was seen in percentages only (four screenshots through the journey, scratch files).
+- **Nothing on the phone.** Not the pull, not any of the motion, and nothing of 1c either (the switch, Progression, both sheets, `v3`).
+- **What of 1d was seen on the simulator:** with a real finger (a scratch UI test, never committed, animations on) a page at rest, pulled half and whole and staying there, scrolled under the soft edge, a preview at rest after a real push, a return to a page as it was left, and a page shorter than the screen resting and pulling, under Programs and under the preview's Start bar. The bars growing in week order, in `make frames STATE=programs.active` with slow animations on and in the first screenshot after a real push. The rise as cards fading in one after another in that launch recording, and the second card dimmer than the first in one frame caught mid-push.
+- **What was not:** the rise's 12 pt travel (the launch zoom hides it); the card press, at all; the cards during a swipe back (only the screen after it); a tap on the status bar before any touch (the test's tap changed nothing, and it is not known whether it reached the system).
+- **The slide** of 1c was seen in five screenshots taken with the simulator's slow animations on. Nobody has judged its timing at full speed, or on a phone.
+- **The state in pounds exists only in pictures and Mac tests.** The real app cannot store an est. 1RM, so its Progression was seen in percentages only.
 - **The block sheet's glass is the system's.** On the simulator the page shows through it, blurred, more than the mock's fill does. Its height is measured from its content after the first layout; with animations on, nobody has watched it open.
 - **A read of the est. 1RMs that fails** was never seen on a screen: a Mac test proves the model holds the failure, and nothing on the simulator makes the store fail.
-- **The three new mocks were captured by hand**, by a script that is not in the repository (`design/README.md` says how).
-- **From before, still:** the alert of a Start that fails; the app coming back from the background (proved in the model only); the store's two failure screens have no picture; Home with a program and Programs with no active program have no mock, so no picture; what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states; any motion token in a picture.
+- **From before, still:** the alert of a Start that fails; the app coming back from the background (proved in the model only); the store's two failure screens have no picture; Home with a program and Programs with no active program have no mock, so no picture; what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states.
 
 ## What earlier sessions learned that the docs don't say
 
+- **From segment 1d (the large title and the motion).**
+  - A SwiftUI scroll view cannot be told where to start on iOS 27.0: a `ScrollPosition(id:anchor:)` given as the starting value, and the older `scrollPosition(id:anchor:)` with a starting id, both leave it at its top. `position.scrollTo(y:)` works, when it lands.
+  - One `scrollTo` made when the title was measured put Programs at rest and left the preview at its top, under the picture test and under a journey's real push, though not when the same state was launched by hand. A scroll view arrives in steps (its size, then its insets) and one of them takes the page back to its top.
+  - `onScrollGeometryChange` does not deliver every change when several come in one frame. With a third request in the frame, the last report (the page reaching rest) never came, and the titles stayed as they were one step earlier. Nothing that must be right may wait for a confirming report: `PushedPage` draws its titles as at rest until the page is first moved.
+  - The page's own un-animated `scrollTo` has no scroll phase: `onScrollPhaseChange` reported only `idle` through all of it, so "any phase but idle" means a person moved the page.
+  - Left on automatic, the navigation bar draws a hard background with a hairline whenever a scroll view is not at its very top. `.scrollEdgeEffectStyle(.soft, for: .top)` is the README's "soft blurred edge, no hard bar line".
+  - `Color.clear.containerRelativeFrame(.vertical)` behind a scroll view's content is as tall as what shows between the bars, the bottom inset of a `safeAreaInset` included: a page shorter than the screen can then still scroll by what is above it.
+  - A toolbar item at `.principal` draws no glass of its own on iOS 27, and the bar is still found by `app.navigationBars["<title>"]` as long as `.navigationTitle` is set too.
+  - `.animation(_:body:)` animates only the modifiers inside its closure. `.animation(_:value:)` on a card animates everything inside the card that changes in that update, a card read again on appear included.
+  - SwiftUI's animations start from `onAppear` under a push, so a rise plays while its screen slides in.
+  - `UIView.areAnimationsEnabled` read when a view's state is made is what holds an arrival still. UIKit turns that switch off for a moment inside `performWithoutAnimation`: if a screen's state were ever made inside one, its arrival would not play. Not seen; the bars and the rise did play on a real push.
+  - Watching motion: the simulator's recorder wrote no frame between a UI test's tap and the end of the push, at full speed and in slow motion, and `simctl io screenshot` took about 5 s a picture while a test ran. A UI test's `tap()` returns when the push has ended. `make frames` (no test running) records an arrival, under the app's launch zoom.
+  - `python3` here has no PIL; `ffmpeg` has no `drawtext`. `ffmpeg -i a.png -i b.png -filter_complex "[0:v]crop=…,scale=…[a];…hstack"` tiles screenshots for reading.
+  - A scratch UI test runs with `make steady ONLY=ApexUITests/<Class> RUNS=1`; a designed state without `-UITest` (`app.launchArguments = ["-State", "home.noProgram"]`) gives the real app with animations on and no database.
+- **Left from segment 1d's review.** The reviewer found nothing Critical and two Important things, both taken (the plan's last section has them and the minors). Not taken:
+  - `position.isPositionedByUser` could replace the page's own `isMoved` and its phase modifier. What it says after a status-bar scroll is not known.
+  - The delays' arithmetic has no Mac test (above).
 - **From segment 1c (Progression and the sheets).**
   - A sheet is presented in the window, not in the root controller's view: a picture of that view shows the tab bar dimmed and no sheet. `SnapshotHost` draws the window.
-  - `make mocks` cannot reach a state behind a tap inside the phone: `mock-frame.html` clicks only elements outside `[data-screen-label]`. Such a state in `states.json` fails `make mocks` with "no switch named".
+  - `make mocks` could not reach a state behind a tap inside the phone then. Since pull request #115 it can: a state's `taps` list in `design/states.json` (`design/README.md`, "Reaching a state").
   - SwiftLint allows one level of type nesting: `MainLift.Work` is why `MainLift` is not `Program.MainLift`.
   - A removed view stays in the layout while a `Transition` runs, so two tabs' content stack for its length. The slide is a phase animator on the content that stays (`slidesIn`): out to the side with no animation, then in.
   - SwiftUI's phase animator runs under `-UITest`, as `withAnimation` does. With the simulator's slow animations on, screenshots straight after a tap catch it mid-way; the same setting made `HomePictureTests` fail once, so set it back to 0 before any picture runs.
@@ -206,6 +244,7 @@ Not verified, plainly:
 - **The gate was rebuilt under issue 107** (pull request #109, merged): the simulator tests run on Ben's Mac, `make gate` posts their result on the pushed commit as the status `mac-gate`, and CI's `gate` and `plan` jobs and the 40 s ceiling are gone. A merge needs `checks` and `mac-gate` green on the head commit (`AGENTS.md`, "Merging"). Nothing can make a hand-posted `mac-gate` impossible while it is posted with Ben's own token, and Ben decided on 2026-11-29 not to add a GitHub App for it: the Bash guard, the hard rule and review are what hold it. And the picture limit is on a screen's average state, counted from its reference images.
 - **Issue 111 holds segment 1b's defaults, and Ben's answers of 2026-11-29:** the week opens on Sunday (built in 1c); the start date is chosen at Start, and an est. 1RM is asked for at Start or in a small onboarding (both wait for his mocks: roadmap, "Waiting on design"). The other defaults there stand until he answers them.
 - **Issue 108 holds segment 1a's defaults.** Ben answers there.
+- **For Ben from segment 1d, each with the default taken:** the plan's "Defaults taken" has the fifteen (`apex-ios/docs/plans/2026-11-29-large-title-motion.md`), and pull request #116 lists the eight that matter under NEEDS BEN and what only the phone can judge under VERIFY ON DEVICE; the lead files the issue.
 - **For Ben from segment 1c, each with the default taken:** the plan's "Defaults taken" has the fourteen (`apex-ios/docs/plans/2026-11-29-preview-progression.md`), and pull request #112 points at them; the lead files the issue.
 - **Issue 101, decided by Ben on 2026-11-29:** pictures and journeys run on his Mac only and the Mac posts the result; CI keeps the cheap, steady checks; time is judged on the Mac, a picture at most 2 s and a journey at most 20 s; journeys are welcome, one for each real flow, and a new one passes ten times in a row before it merges; during work only the affected tests run. The 40 s ceiling that segment 1a nearly reached on a slow runner is gone.
 - **Issue 98, closed, yes to both** (Ben, 2026-11-27): `CPUImageMatch` stays and the tolerance stays 0.98; `swift-fingerprint.sh` was made faster in pull request #99 with tests that pin its output.

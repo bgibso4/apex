@@ -1,0 +1,107 @@
+import Core
+import SwiftUI
+
+/// A pushed screen's page: it opens on its small title in the bar, its content the content-top below, and pulling
+/// down brings in the large title above the content as the small one fades out (`TitleReveal`).
+/// Design: APEX README, "Pushed screens" (Header Audit Demo, H1), "Content top" and "Large titles" ("Content scrolls
+/// under a soft blurred edge, no hard bar line"). The measurements are the demos'
+/// (design/export/app/preview.dc.html, `data-h1big` and the script at its foot).
+struct PushedPage<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    @State private var position = ScrollPosition()
+    /// How far the page is scrolled where it rests: the large title's height in the layout.
+    @State private var rest = 0.0
+    @State private var reveal = TitleReveal(scrolled: 0, rest: 0)
+    /// Whether the page has been moved yet: by a finger, or by a tap on the status bar. Until it has, the page is
+    /// kept at rest.
+    @State private var isMoved = false
+
+    /// Instance constants: a generic type cannot hold static ones.
+    private let barToTitle: CGFloat = 11
+    /// The demo's 9 pt under the title and its page's 8 pt gap.
+    private let titleToContent: CGFloat = 17
+    /// The small title: "at most two lines, then …".
+    private let smallTitleLines = 2
+    /// A page this near its rest is at rest: a scroll view reports where it is to a fraction of a pixel.
+    private let restTolerance = 0.5
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(Tokens.Typography.tabTitle)
+                    .foregroundStyle(Tokens.Color.text)
+                    .opacity(reveal.large)
+                    .padding(.top, barToTitle)
+                    // The content keeps its content-top at rest, so the title ends that much inside it.
+                    .padding(.bottom, titleToContent - Tokens.Spacing.contentTop)
+                    .padding(.horizontal, Tokens.Spacing.screenPadding)
+                    .onGeometryChange(for: Double.self) { proxy in
+                        proxy.size.height
+                    } action: { height in
+                        rest = height
+                    }
+                ZStack(alignment: .top) {
+                    // The page can rest on its content only when the content fills the screen under the title.
+                    Color.clear.containerRelativeFrame(.vertical)
+                    content
+                        .padding(.top, Tokens.Spacing.contentTop)
+                }
+            }
+        }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: ScrollGeometry.self) { geometry in
+            geometry
+        } action: { _, geometry in
+            follow(geometry)
+        }
+        // A title that is measured after the scroll view last reported would otherwise wait for its next report.
+        .onChange(of: rest) {
+            if !isMoved { position.scrollTo(y: rest) }
+        }
+        // Any phase but idle: a finger down, before it has moved the page, and the scroll to the top that a tap
+        // on the status bar starts. Putting the page at rest is not animated and has no phase of its own.
+        .onScrollPhaseChange { _, phase in
+            if phase != .idle { isMoved = true }
+        }
+        // Left to itself the bar drew a hard line here; soft shows nothing at rest and blurs what scrolls under.
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(title)
+                    .font(Tokens.Typography.screenTitle)
+                    .foregroundStyle(Tokens.Color.text)
+                    .lineLimit(smallTitleLines)
+                    .multilineTextAlignment(.center)
+                    .opacity(reveal.small)
+            }
+        }
+    }
+
+    /// Shows the titles for where the page is. A page that has not been moved is put back at rest instead, and its
+    /// titles are drawn as at rest whatever the scroll view has reported so far.
+    ///
+    /// A page opens at rest, the large title just out of sight. A scroll view cannot be told where to start
+    /// (iOS 27.0: neither a starting `ScrollPosition` nor `scrollPosition(id:)` is honoured), and a request made
+    /// while it arrives may be lost: its size and its insets come in several steps, in an order that differs
+    /// between a launch, a push and a picture, and one of them takes the page back to its top. So every report is
+    /// answered. The reports cannot be counted on either: when several come in one frame the last may never be
+    /// delivered, which is why the titles do not wait for one that says the page has reached rest.
+    private func follow(_ geometry: ScrollGeometry) {
+        let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
+        guard isMoved else {
+            if abs(scrolled - rest) > restTolerance {
+                position.scrollTo(y: rest)
+            }
+            return
+        }
+        let shown = TitleReveal(scrolled: scrolled, rest: rest)
+        if shown != reveal {
+            reveal = shown
+        }
+    }
+}

@@ -44,10 +44,12 @@ import Training
         }
     }
 
-    /// The button of the card in Today's place. A rest day has none.
+    /// The button of the card in Today's place. Start Workout opens the Workout tab, as the Home demo wires it and
+    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. A rest day has
+    /// no button.
     public func primary(of today: TodayCard) {
         switch today {
-        case .workout: openWorkout()
+        case .workout: showWorkout()
         case .paused: resume()
         case .upNext: openPrograms()
         case .rest: break
@@ -58,7 +60,7 @@ import Training
     /// "Log a workout without a program", which is not designed yet and opens nothing.
     public func secondary(of today: TodayCard) {
         switch today {
-        case .workout: openWorkout()
+        case .workout: showWorkout()
         case .paused, .upNext, .rest: break
         }
     }
@@ -73,12 +75,6 @@ import Training
         } else {
             refresh()
         }
-    }
-
-    /// Today's "Start Workout" and "Preview session": both open the Workout tab, as the Home demo wires them
-    /// (home-decisions 4c for the preview). Starting a session there is the Workout segments'.
-    private func openWorkout() {
-        showWorkout()
     }
 
     /// Reads again, and shows an open overview the run as the read found it, on the day it is now. The screen

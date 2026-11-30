@@ -3,9 +3,10 @@
 
 Usage: render-mocks.py STATES OUT_DIR [NAME...]    (no names: every state in STATES)
 
-Each state names a demo page under apex-ios/ and the switches to click (design/states.json). The page is served
-from this machine, because a frame loaded from file:// cannot be reached by the page around it, and headless
-Chrome loads scripts/mock-frame.html, which frames the demo, clicks the switches and reports in its title.
+Each state names a demo page under apex-ios/, the switches to click beside the phone ("clicks") and then what to
+tap inside it ("taps"), each by the text it shows (design/states.json). The page is served from this machine,
+because a frame loaded from file:// cannot be reached by the page around it, and headless Chrome loads
+scripts/mock-frame.html, which frames the demo, clicks the switches, makes the taps and reports in its title.
 An image replaces the old one only when the state was reached.
 """
 
@@ -29,6 +30,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 # Chrome takes the picture when this much page time has passed; mock-frame.html's waits fit inside it.
 VIRTUAL_TIME_MS = 10000
+# What mock-frame.html reports, before a colon and the text it looked for, when a state was not reached.
+NOT_REACHED = {
+    "missing": "the demo has no switch named",
+    "missing-tap": "the demo's screen has nothing to tap named",
+    "ambiguous-tap": "the demo's screen has more than one thing to tap named",
+}
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -46,7 +53,11 @@ class Server(socketserver.ThreadingTCPServer):
 def render(state, port, out_dir):
     """Write OUT_DIR/<name>.png for one state, or exit naming the state and the reason."""
     name = state["name"]
-    query = urlencode([("page", "/" + state["page"])] + [("click", text) for text in state.get("clicks", [])])
+    query = urlencode(
+        [("page", "/" + state["page"])]
+        + [("click", text) for text in state.get("clicks", [])]
+        + [("tap", text) for text in state.get("taps", [])]
+    )
     with tempfile.TemporaryDirectory() as scratch:
         image = Path(scratch, "mock.png")
         command = [
@@ -69,8 +80,9 @@ def render(state, port, out_dir):
             sys.exit("error: Google Chrome not found (set CHROME=<path to the Chrome binary>)")
         title = re.search(r"<title>(.*?)</title>", dom)
         result = html.unescape(title.group(1)) if title else "no page"
-        if result.startswith("missing:"):
-            sys.exit(f"error: {name}: the demo has no switch named {result[len('missing:'):]}")
+        reason, _, text = result.partition(":")
+        if reason in NOT_REACHED:
+            sys.exit(f"error: {name}: {NOT_REACHED[reason]} {text}")
         if result == "no-render":
             sys.exit(f"error: {name}: {state['page']} never rendered a screen")
         if result != "done" or not image.is_file():

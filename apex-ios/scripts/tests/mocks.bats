@@ -56,6 +56,35 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$(cat out/fixture.broken.png)" = old ]
 }
 
+@test "a tap inside the screen reaches a different state, and the next tap goes on from there" {
+  render_mocks fixture.opened fixture.green
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.opened.png out/fixture.green.png
+  [ "$status" -eq 1 ]
+}
+
+@test "an animation a tap starts is taken to its end before the picture" {
+  render_mocks fixture.green fixture.slow
+  [ "$status" -eq 0 ]
+  cmp out/fixture.green.png out/fixture.slow.png
+}
+
+@test "a tap on a name that only a label has fails, names the state and the name, and keeps the old image" {
+  mkdir out
+  printf old >out/fixture.label.png
+  render_mocks fixture.label
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.label: the demo's screen has nothing to tap named Green" ]
+  [ "$(cat out/fixture.label.png)" = old ]
+}
+
+@test "a tap on a name that two rows have fails and names it" {
+  render_mocks fixture.twice
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.twice: the demo's screen has more than one thing to tap named Twice" ]
+  [ ! -e out/fixture.twice.png ]
+}
+
 @test "a page that never renders fails" {
   render_mocks fixture.empty
   [ "$status" -eq 1 ]

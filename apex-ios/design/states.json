@@ -3,6 +3,9 @@
     { "name": "home.workoutDay", "page": "design/export/app/home.dc.html" },
     { "name": "home.noProgram", "page": "design/export/app/home.dc.html", "clicks": ["Ended"] },
     { "name": "programs.active", "page": "design/export/app/library.dc.html" },
-    { "name": "preview.weeks", "page": "design/export/app/preview.dc.html" }
+    { "name": "preview.weeks", "page": "design/export/app/preview.dc.html" },
+    { "name": "preview.progression", "page": "design/export/app/preview.dc.html", "taps": ["Progression"] },
+    { "name": "preview.lift", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Back Squat"] },
+    { "name": "preview.block", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Base"] }
   ]
 }

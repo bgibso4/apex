@@ -18,8 +18,8 @@ App/ApexApp.swift              @main: reads the launch options, opens the databa
                                RootScreen, or the failure when the database cannot be opened
 Packages/ApexKit/              all logic, one local package (Package.swift)
   Sources/Core/                shared vocabulary (Day, a calendar day; Weekday, and the week that opens on one), the
-                               launch options, and arithmetic a view needs tested on the Mac (Proportion).
-                               Mac-buildable
+                               launch options, and arithmetic a view needs tested on the Mac (Proportion; TitleReveal,
+                               how much of a pushed screen's two titles shows). Mac-buildable
   Sources/Training/            what a program is: a built-in definition with its blocks of weeks, the day its week
                                opens on, its week's sessions and its main lifts (each lift's work in every week); a
                                run of it, the week a day falls in; a planned weight (PlannedWeight). Mac-buildable
@@ -32,7 +32,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Sources/ScreenModels/Lab/    the device lab's models: LabModel, LabExhibit, LabTrial. Debug builds only
   Sources/Screens/Lab/         the device lab's screens. Debug builds only (see "Device lab")
   Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
-                               sheet (SheetFrame), …)
+                               sheet (SheetFrame), the page a pushed screen is built on (PushedPage), what plays
+                               when a screen arrives (Arrives, risesIn), …)
   Sources/Screens/DesignSystem/Generated/   Tokens.swift, generated from design/tokens.json
   Sources/Screens/DesignSystem/Generated/Resources/   the wordmark's font and logo mark, copied from design/export
   Tests/<Module>Tests/         Mac tests, one target per Mac-buildable module
@@ -152,7 +153,7 @@ Debug builds only; a Release build ignores them. Parsed in `Core/Launch/LaunchOp
 
 | Flag | Does |
 |---|---|
-| `-UITest` | no animations, and the database is `uitest.sqlite`, the UI tests' own, beside the real `apex.sqlite`: a UI test never opens Ben's data |
+| `-UITest` | no animations (UIKit's are switched off, and what arrives with motion is in place from the start: "Pushed screens and motion"), and the database is `uitest.sqlite`, the UI tests' own, beside the real `apex.sqlite`: a UI test never opens Ben's data |
 | `-FreshData` | with `-UITest` only: that database is removed before it is opened, so the app starts from nothing. Alone it does nothing: no flag removes the real database |
 | `-State <name>` | opens the app in a designed state (`make run STATE=`), or with the device lab open at an exhibit (`lab.motion`). An unknown name stops the app with a message listing the known ones |
 
@@ -207,7 +208,15 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 3. A new screen adds `SnapshotTests/<Screen>PictureTests.swift`, one test that calls `SnapshotHost.assertStates(ofScreen:)`, and its rows in `scripts/test-map.txt`. A new state on an existing screen needs no test change.
 4. `make snapshots-record`, then `make retest ONLY=ApexSnapshotTests/<Screen>PictureTests`, then `make compare STATE=<name>` and open the image.
 
-A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off. The picture is of the whole window, so a sheet the state has open is in it.
+A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion ("Pushed screens and motion"). The picture is of the whole window, so a sheet the state has open is in it.
+
+## Pushed screens and motion
+
+- **A pushed screen is built on `PushedPage`** (`Screens/DesignSystem/`): the scroll view, the small title in the bar (17/700), the large one (28/800) that a pull down brings in, the content-top, and the bar's soft edge. A screen gives it a title and its content with the content's own side padding; it never sets a navigation title or a content-top itself. How much of each title shows is `Core.TitleReveal`, the demos' own arithmetic. The page is kept at rest, the large title just out of sight, until a finger first moves it: a scroll view cannot be told where to start, and one request made early is lost under a push (its file says what was tried).
+- **What plays when a screen arrives goes through `Arrives`.** It tells its content it has not arrived until it first appears, so the motion plays once a visit (a push, not a return), and with the app's animations off it has arrived from the start. SwiftUI's own animations run whatever UIKit's switch says, so an arrival built any other way is caught mid-way by a picture: when `Arrives` did not ask that switch, four pictures failed. `risesIn(order:)` and the week bars (`BlockBars`) are built on it. A chart inside something that rises in reads `arrivalDelay` from the environment and starts after it.
+- **Motion that answers a tap** (a switch's slide, a week opening, a card pressing in) runs under `-UITest` too: no picture meets it, and a journey waits it out.
+- **Every value is a token.** A timing, a distance or a scale is in `design/tokens.json` under `motion`; a delay is written from tokens (`Tokens.Motion.rise.delay(…)`).
+- **Watching a motion on the simulator.** `make frames STATE=<state>` with the simulator's slow animations on shows an arrival, under the app's own launch zoom. A recording made while a UI test drives the app dropped every frame of a push on a busy Mac, and a UI test's `tap()` returns only when the push has ended, so its own screenshots start too late. How a motion feels is judged on the phone ("Device lab").
 
 ## Device lab
 

@@ -4,9 +4,9 @@ import TestSupport
 
 /// The overview of the program the app is on: where its run stands, its weeks or its progression, and ••• at the
 /// top right. While the run is paused it opens with the paused card over the top card. Design: APEX README,
-/// "Lists, search, filters" › Program overview and Program actions; overview-decisions, turns 1 to 19. The menu
-/// holds Pause program (Resume program while paused) and End program, and Browse programs in a group of its own;
-/// Change schedule joins the first group when it is built (turns 20 to 22).
+/// "Lists, search, filters" › Program overview and Program actions; overview-decisions, turns 1 to 22. The menu
+/// holds Change schedule (while a week follows the one the run is in), Pause program (Resume program while paused)
+/// and End program, and Browse programs in a group of its own.
 struct ProgramOverviewScreen: View {
     @Bindable var model: ProgramOverviewModel
 
@@ -29,6 +29,9 @@ struct ProgramOverviewScreen: View {
                 // Apple's own menu, never a drawn one (APEX README, Forms and editing).
                 Menu("More", systemImage: "ellipsis") {
                     Section {
+                        if model.canChangeSchedule {
+                            Button("Change schedule", action: model.changeSchedule)
+                        }
                         if model.isPaused {
                             Button("Resume program", action: model.resume)
                         } else {
@@ -67,6 +70,11 @@ struct ProgramOverviewScreen: View {
             }
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        .sheet(item: $model.schedule) { schedule in
+            ChangeScheduleSheet(model: schedule)
+        }
+        // Save's haptic (APEX README, Program screens motion: "Change schedule’s Save is a success haptic").
+        .sensoryFeedback(.success, trigger: model.scheduleSaves)
     }
 }
 
@@ -88,4 +96,8 @@ struct ProgramOverviewScreen: View {
 
 #Preview("overview.paused") {
     RootScreen(model: DesignedState.overviewPaused.appModel())
+}
+
+#Preview("overview.schedule") {
+    RootScreen(model: DesignedState.overviewSchedule.appModel())
 }

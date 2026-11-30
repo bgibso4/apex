@@ -207,7 +207,7 @@ Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launc
 
 ## Designed states
 
-A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and what reaches it: `clicks`, the demo's switches outside the phone, then `taps`, what a finger would tap inside it (a tab, a row that opens a sheet), each by the text it shows (`design/README.md`, "Reaching a state"). `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×, with the demo's CSS animations at their end. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched.
+A state Ben designed has one name, such as `home.noProgram`. `design/states.json` maps the name to its demo page and what reaches it: `clicks`, the demo's switches outside the phone, then `taps`, what a finger would tap inside it (a tab, a row that opens a sheet, the ••• button), each by the text it shows or, for a control that shows none, by what it draws (`design/README.md`, "Reaching a state"). `make mocks` writes `design/mocks/<name>.png`: 390 × 844 points at 3×, with the demo's CSS animations at their end. The simulator is 402 × 874 points, so mock and app are compared side by side, never pixel-matched.
 
 The Swift side is `DesignedState` in `TestSupport`: one case per state, with the same name, that builds the `AppModel` the mock shows. That one value drives `make run STATE=`, the state's picture and its preview. To add a state:
 

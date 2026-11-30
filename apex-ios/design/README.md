@@ -34,7 +34,7 @@ The lab's `SetTick` draws the tick this way, and its keyframes are what Ben appr
 
 ## Reaching a state
 
-A state in `states.json` names its demo page and what `make mocks` does there before the picture, each thing by the text it shows:
+A state in `states.json` names its demo page and what `make mocks` does there before the picture, each thing by the text it shows, or by what it draws when it shows none:
 
 ```json
 { "name": "preview.block", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Base"] }
@@ -43,15 +43,24 @@ A state in `states.json` names its demo page and what `make mocks` does there be
 - `clicks`: the demo's own switches, which sit outside the phone. Done first, in order.
 - `taps`: what a finger would tap inside the phone (a tab, a row that opens a sheet). Done after the clicks, in order, each on the screen the one before it left.
 
+A control that shows no text is named by what it draws, written as the design's notes write it. One such name exists, `•••`: three dots, as on the overview's menu button (an `svg` of three circles and nothing else). So a state behind that menu is reached like any other:
+
+```json
+{ "name": "overview.paused", "page": "design/export/app/program.dc.html", "taps": ["•••", "Pause program", "Pause Program"] }
+```
+
+The phone-only pages hand some taps to the app around them: the pause dialog's button and Resume program change the program's state for Home too, so the page sends the tap up and changes when the state comes back. `scripts/mock-frame.html` plays the app's part for that one message. What a page asks for that opens another screen (Browse programs, the red End Program) is not answered: a picture is of one page.
+
 A tap lands on the one thing of that name the demo marks as answering a tap (a pointer cursor, on it or on the row around it). A screen shows the same word as a plain label too: "Base" is on the preview's top card and is a row under Blocks, and only the row is tapped. A state fails, with a message that names it and the text, when the screen has nothing to tap of that name, or more than one.
 
 No mock is captured by hand, so `make design-import` refreshes every image.
 
-The picture is of the screen at rest: the renderer gives the demo's CSS animations and transitions no length (`scripts/mock-frame.html` says why). Each of the first seven states gave the same bytes in 60 renders out of 60 (2026-11-29), and each of the overview's four in 3 out of 3, so for these an image git shows as changed after `make mocks` is a change in the export or in Chrome.
+The picture is of the screen at rest: the renderer gives the demo's CSS animations and transitions no length (`scripts/mock-frame.html` says why). Each of the first seven states gave the same bytes in 60 renders out of 60 (2026-11-29), each of the overview's first four in 3 out of 3, and `overview.paused` in 4 out of 4 (2026-11-30), so for these an image git shows as changed after `make mocks` is a change in the export or in Chrome.
 
 What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times: `git add` the first image, then `make mocks STATE=<name>` and `git status`, where a render that differs shows as modified.
 
-- A tap finds its target by the text it shows. A control that shows none cannot be tapped: the overview's ••• is three dots drawn in an SVG, so the states behind its menu (the Change schedule sheet, a paused program) have no mock yet. The frame needs another way to name a control before they can.
+- A drawing has to be taught. `•••` is the only one the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
+- A tap the page hands to the app around it and the frame does not answer changes nothing: back, a tab of the tab bar, Browse programs, the red End Program (every `data-nav` that is not `state:…`, and every `data-navtab`). The picture is of the state before the tap.
 - A tap is a click. A control that answers a press and not a click (`onPointerDown`: seven of the phone-only pages have one) does not move, and the picture is of the state before it.
 - An animation a demo's script makes (`element.animate`: Home and Calendar have them) keeps its length. A state reached through one is drawn wherever Chrome has got to.
 

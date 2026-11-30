@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 
 # scripts/render-mocks.py: a designed state's demo page to its reference image, through headless Google Chrome.
-# These tests run only on a branch that changed the renderer: ten of them launch Chrome (the five there were on
-# 2026-11-29 took 16 to 28 s of CI's `checks` job), and nothing else can change what the renderer does. A branch
+# These tests run only on a branch that changed the renderer: all but two launch Chrome (the 17 there were on
+# 2026-11-30 took about 20 s on Ben's Mac), and nothing else can change what the renderer does. A branch
 # that did not touch it skips them, and so does `main`. When the branch's changes cannot be told, they run.
 # Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command
 # does not fail the test.
@@ -89,6 +89,42 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
   [ "$output" = "error: fixture.twice: the demo's screen has more than one thing to tap named Twice" ]
   [ ! -e out/fixture.twice.png ]
+}
+
+@test "a tap on a control that shows no text lands on it by what it draws" {
+  render_mocks fixture.grey fixture.dots
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.dots.png
+  [ "$status" -eq 1 ]
+}
+
+@test "a drawing that answers no tap, and one that is not the drawing named, are not tapped" {
+  mkdir out
+  printf old >out/fixture.noDots.png
+  render_mocks fixture.noDots
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.noDots: the demo's screen has nothing to tap named •••" ]
+  [ "$(cat out/fixture.noDots.png)" = old ]
+}
+
+@test "a tap on a drawing that two controls have fails and names it" {
+  render_mocks fixture.twoDots
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.twoDots: the demo's screen has more than one thing to tap named •••" ]
+  [ ! -e out/fixture.twoDots.png ]
+}
+
+@test "a tap the page hands to the app around it is answered: the state it asks for is sent back" {
+  render_mocks fixture.grey fixture.handedOver
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.handedOver.png
+  [ "$status" -eq 1 ]
+}
+
+@test "a tap handed over that asks for another screen is left unanswered" {
+  render_mocks fixture.grey fixture.elsewhere
+  [ "$status" -eq 0 ]
+  cmp out/fixture.grey.png out/fixture.elsewhere.png
 }
 
 @test "a page that never renders fails" {

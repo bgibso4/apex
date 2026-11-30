@@ -3,15 +3,24 @@ import SwiftUI
 import TestSupport
 
 /// The overview of the program the app is on: where its run stands, its weeks or its progression, and ••• at the
-/// top right. Design: APEX README, "Lists, search, filters" › Program overview and Program actions;
-/// overview-decisions, turns 1 to 15. The menu holds End program, and Browse programs in a group of its own;
-/// Change schedule and Pause program join End program when they are built (turns 16 to 22).
+/// top right. While the run is paused it opens with the paused card over the top card. Design: APEX README,
+/// "Lists, search, filters" › Program overview and Program actions; overview-decisions, turns 1 to 19. The menu
+/// holds Pause program (Resume program while paused) and End program, and Browse programs in a group of its own;
+/// Change schedule joins the first group when it is built (turns 20 to 22).
 struct ProgramOverviewScreen: View {
     @Bindable var model: ProgramOverviewModel
 
     var body: some View {
         ProgramPage(title: model.title, content: model.content) {
-            OverviewTopCard(card: model.card)
+            VStack(spacing: 0) {
+                // The paused card grows open and closes, and the top card moves with it; what changes on the top
+                // card (the week's bar, Ends) changes at once (motion-decisions turn 5, p2).
+                GrowsOpen(item: model.pausedCard) { paused in
+                    PausedCardView(card: paused, resume: model.resume)
+                        .padding(.bottom, Tokens.Spacing.cardGap)
+                }
+                OverviewTopCard(card: model.card)
+            }
         }
         .background { ScreenField() }
         .onAppear { model.refresh() }
@@ -20,6 +29,11 @@ struct ProgramOverviewScreen: View {
                 // Apple's own menu, never a drawn one (APEX README, Forms and editing).
                 Menu("More", systemImage: "ellipsis") {
                     Section {
+                        if model.isPaused {
+                            Button("Resume program", action: model.resume)
+                        } else {
+                            Button("Pause program", action: model.askToPause)
+                        }
                         Button("End program", action: model.askToEnd)
                     }
                     Section {
@@ -39,6 +53,16 @@ struct ProgramOverviewScreen: View {
                     Button(question.confirm, role: .destructive, action: model.confirmEnd)
                 } message: { question in
                     Text(question.message)
+                }
+                // The same dialog for Pause program, with one plain button and no message (overview-decisions
+                // 20b; the README names a title and a button).
+                .confirmationDialog(
+                    model.pauseQuestion?.title ?? "",
+                    isPresented: Binding(holding: $model.pauseQuestion),
+                    titleVisibility: .visible,
+                    presenting: model.pauseQuestion
+                ) { question in
+                    Button(question.confirm, action: model.confirmPause)
                 }
             }
         }
@@ -60,4 +84,8 @@ struct ProgramOverviewScreen: View {
 
 #Preview("overview.block") {
     RootScreen(model: DesignedState.overviewBlock.appModel())
+}
+
+#Preview("overview.paused") {
+    RootScreen(model: DesignedState.overviewPaused.appModel())
 }

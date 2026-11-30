@@ -116,7 +116,7 @@ struct DesignedStateTests {
         #expect(plan.line == "Block 1 of 4")
     }
 
-    /// Pillars' overview, as the four overview states open it: pushed from Home's card, in week 3 of 11. Nil when
+    /// Pillars' overview, as the overview's states open it: pushed from Home's card, in week 3 of 11. Nil when
     /// it is not the one screen over Home.
     private func pillarsOverview(in state: DesignedState) -> ProgramOverviewModel? {
         let model = state.appModel()
@@ -172,6 +172,18 @@ struct DesignedStateTests {
         }
         #expect(plan.title == "Strength")
         #expect(plan.note == "Starts Sep 7")
+    }
+
+    @Test func overviewPausedIsTheMocksPausedPillars() throws {
+        let overview = try #require(pillarsOverview(in: .overviewPaused))
+
+        #expect(overview.pausedCard?.title == "Since Thu, Aug 20")
+        #expect(overview.pausedCard?.line == "Next: Upper Strength · Heavy Pull")
+        #expect(overview.card.headline == "Week 3")
+        #expect(overview.card.stats.last == Stat(value: "—", label: "Ends"))
+        #expect(overview.content.tab == .weeks)
+        #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "—", "—", "—"])
+        #expect(overview.content.thisWeekNote == "Dated when you resume")
     }
 
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {

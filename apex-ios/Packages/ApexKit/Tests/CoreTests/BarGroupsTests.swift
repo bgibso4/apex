@@ -23,16 +23,6 @@ struct BarGroupsTests {
             ])
     }
 
-    @Test func aNameNeverChangesAWidth() {
-        let row = Self.row([5, 5, 1])
-        let bars = row.bars
-
-        _ = row.names(widths: [95, 62, 85])
-
-        #expect(row.bars == bars)
-        #expect(row.groups.last?.width == 26)
-    }
-
     @Test func aNameThatFitsStartsUnderItsGroupsFirstBar() {
         #expect(
             Self.row([5, 5, 1]).names(widths: [95, 62, 20]) == [

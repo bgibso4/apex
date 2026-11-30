@@ -1,7 +1,7 @@
 /// A row of bars in groups, with a name under each group: where each bar and each name goes. Every bar has one
 /// width, so a group is exactly as wide as its share of the bars, and a name never sets a width.
 /// Decided by Ben on 2026-11-30 (design/README.md): a one-week block is one bar wide, whatever it is called.
-public struct BarGroups: Equatable, Sendable {
+public struct BarGroups {
     /// A stretch of the row, measured from its leading edge.
     public struct Span: Equatable, Sendable {
         public let leading: Double
@@ -59,8 +59,10 @@ public struct BarGroups: Equatable, Sendable {
         var names: [Span] = []
         var room = width
         for (group, nameWidth) in zip(groups, widths).reversed() {
-            let leading = max(min(group.leading, room - nameWidth), 0)
-            names.append(Span(leading: leading, width: max(min(nameWidth, room - leading), 0)))
+            // The width first, so a name that moves is offered exactly its own width, not a sum that is a hair off.
+            let shown = max(min(nameWidth, room), 0)
+            let leading = max(min(group.leading, room - shown), 0)
+            names.append(Span(leading: leading, width: shown))
             room = leading - groupGap
         }
         return names.reversed()

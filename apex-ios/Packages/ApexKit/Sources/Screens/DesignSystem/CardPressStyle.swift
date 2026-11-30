@@ -41,13 +41,10 @@ private struct PressedCard: View {
 
     private func letGo(after remaining: Duration) {
         lettingGo = Task {
-            do {
-                try await Task.sleep(for: remaining)
-            } catch {
-                // Pressed again before the wait was up: that press decides what shows.
-                return
-            }
-            shownSince = nil
+            // try?: the wait only fails when it is cancelled, by a new press, and that press decides what shows.
+            // Asked again after the wait, for a press that came as the wait ended.
+            try? await Task.sleep(for: remaining)
+            if !Task.isCancelled { shownSince = nil }
         }
     }
 }

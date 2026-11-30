@@ -47,8 +47,8 @@ Last updated: 2026-11-30, by the session that built segment 2c (worker `pause`),
   - `Core.TitleReveal`: how much of each title shows, the demo's arithmetic (`d / 36`, `(18 - d) / 16`), tested on the Mac.
   - The page is kept at rest, the large title just out of sight, until it is first moved, and until then its titles are drawn as at rest. Pulled down it stays where it is left.
   - `Arrives` (`Screens/DesignSystem/`): what plays when a screen arrives plays once a visit, and is in place from the start when the app's animations are off. That is how pictures stay still. `risesIn(order:)` and the week bars are built on it.
-  - Programs' labels and cards rise in (12 pt, 420 ms, 55 ms apart); a card that opens something presses in to 98% and springs back (`CardPressStyle`, on Programs' cards and Home's card); the week bars grow from the left in week order (500 ms, 40 ms apart), 200 ms after their card starts to rise.
-  - Motion tokens: the animations `rise` and `chart-bars`, the durations `rise-stagger` and `bars-after-rise`, the distance `rise`, the scale `card-press`. The duration `chart-bars` is gone.
+  - Programs' labels and cards rise in (12 pt, 420 ms, 55 ms apart); a card that opens something presses in to 98% and springs back (`CardPressStyle`, on Programs' cards and Home's card); the week bars grow from the left in week order (500 ms, 40 ms apart), 200 ms after their card starts to rise (since Ben's first review, below: only on a program's own screen, with no wait).
+  - Motion tokens: the animations `rise` and `chart-bars`, the durations `rise-stagger` and `bars-after-rise` (gone since Ben's first review), the distance `rise`, the scale `card-press`. The duration `chart-bars` is gone.
   - `ProgramsSection.cardsBefore` and `WeekBar.week`: the two orders the stagger needs, set by the models and tested on the Mac.
   - Four references changed, for one reason: the bar's title is the token's 17/700, drawn by the page, where it was the system's. `preview.lift` did not change.
   - `AGENTS.md` has a new section, "Pushed screens and motion": read it before building a pushed screen or anything that moves on arrival.

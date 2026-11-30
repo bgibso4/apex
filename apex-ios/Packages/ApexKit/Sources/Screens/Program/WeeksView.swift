@@ -18,14 +18,19 @@ struct WeeksView: View {
                             if index > 0 {
                                 Hairline()
                             }
-                            SessionRow(line: line)
+                            SessionRow(line: line, open: content.open(session:))
                         }
                     }
                 }
             }
         }
         ForEach(content.blocks) { block in
-            WeeksBlockCard(block: block, openWeeks: content.openWeeks, toggle: content.toggle(week:))
+            WeeksBlockCard(
+                block: block,
+                openWeeks: content.openWeeks,
+                toggle: content.toggle(week:),
+                openSession: content.open(session:)
+            )
         }
     }
 }

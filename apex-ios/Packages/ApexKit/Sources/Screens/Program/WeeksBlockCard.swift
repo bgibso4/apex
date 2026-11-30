@@ -10,6 +10,7 @@ struct WeeksBlockCard: View {
     /// The numbers of the weeks that are open.
     let openWeeks: Set<Int>
     let toggle: (Int) -> Void
+    let openSession: (SessionLine.ID) -> Void
 
     private enum Metric {
         static let titleToNote: CGFloat = 8
@@ -61,7 +62,7 @@ struct WeeksBlockCard: View {
     private func sessions(of week: WeeksBlock.Week) -> some View {
         ForEach(Array(week.sessions.enumerated()), id: \.offset) { _, session in
             Hairline()
-            SessionRow(line: session)
+            SessionRow(line: session, open: openSession)
         }
     }
 }

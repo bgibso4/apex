@@ -26,6 +26,7 @@ struct HomeScreen: View {
                 case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
+                case .session(let preview): SessionPreviewScreen(preview: preview)
                 }
             }
             .toolbar {

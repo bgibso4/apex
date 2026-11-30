@@ -38,13 +38,18 @@
 8. **The token `motion.duration.chart-bars` becomes the animation `motion.animation.chart-bars`** (500 ms with the curve above). Nothing used the duration.
 9. **Programs' failure view has no large title:** it is not a page that scrolls.
 10. **The preview does not rise in.** The README gives the rise to Programs; the preview's bars grow.
+11. **The rise starts as the push starts,** so the first cards rise while their screen is still sliding in. The demo has no push to wait for.
+12. **Every card rises, those below the fold too,** each at its own delay: the sixth is in place 0.7 s after arrival, seen or not.
+13. **A tap on the status bar** scrolls the page to its top, the large title showing, as on any scroll view.
+14. **The large title wraps onto as many lines as it needs** (Exercise turn 49a); the small one stops at two.
+15. **Programs' failure view keeps the system's inline title** in the system's own weight: it is not a designed state.
 
 ## Review Focus
 
 1. **A page shorter than the screen.** Expected: it still rests on its small title and can be pulled. Seen in the spike; `PushedPage` holds the minimum height. No committed test: no designed state is short.
 2. **A title too long for the bar.** Expected: the small one stops at two lines with …, the large one wraps and the page rests below all of it. Seen in the spike; the rest is measured, never a constant.
 3. **A picture taken while something arrives.** Expected: nothing is caught mid-way, and the pictures are the same before and after the motion. Pinned in Task 3: the picture classes pass unchanged, and are seen to fail with the still rule removed.
-4. **Coming back to Programs from a preview.** Expected: nothing replays, the cards are whole during the swipe back. Held by `Arrives` keeping its state while the screen is in the stack; watched in a recording in Task 5.
+4. **Coming back to Programs from a preview.** Expected: nothing replays, the cards are whole during the swipe back. Held by `Arrives` keeping its state while the screen is in the stack. Seen in a screenshot after a swipe back (Task 5); the recording meant to show the swipe itself was not usable.
 5. **Scroll positions far from rest.** Expected: the titles do not change and the screen does not redraw on every scroll tick. Pinned in Task 1: `TitleReveal` is equal for every position under the bar.
 
 ---
@@ -59,7 +64,7 @@
 - Create: `Packages/ApexKit/Sources/Core/TitleReveal.swift`, `Packages/ApexKit/Tests/CoreTests/TitleRevealTests.swift`
 - Create: `Packages/ApexKit/Sources/Screens/DesignSystem/PushedPage.swift`
 - Modify: `Packages/ApexKit/Sources/Screens/Programs/ProgramsScreen.swift`, `Packages/ApexKit/Sources/Screens/ProgramPreview/ProgramPreviewScreen.swift`
-- Record: the five references under `SnapshotTests/__Snapshots__/` (the small title is now the token's 17/700)
+- Record: the references under `SnapshotTests/__Snapshots__/` that change (the small title is now the token's 17/700). Four did; `preview.lift` still matched, its sheet covering the bar
 
 **Interfaces:**
 - Produces: `TitleReveal(scrolled: Double, rest: Double)` with `large` and `small`, opacities from 0 to 1; `PushedPage(title: String) { content }`, which sets the navigation title itself and gives the content its content-top. The content brings its own side padding.
@@ -71,7 +76,7 @@
 - [x] **Step 5:** `PushedPage`. A scroll view over a column: the large title (`tab-title`, 11 pt under the bar, its foot 17 pt above the content), then the content with `content-top` above it, in front of `Color.clear.containerRelativeFrame(.vertical)`. The title's layout height is `rest`; `onChange(of: rest, initial: true)` scrolls to it. `onScrollGeometryChange(for: TitleReveal.self)` reads `contentOffset.y + contentInsets.top`. The small title is a `principal` toolbar item (`screen-title`, two lines). `.scrollEdgeEffectStyle(.soft, for: .top)`.
 - [x] **Step 6:** Programs and the preview use it. Programs' failure view keeps the system's inline title.
 - [x] **Step 7:** `make build`, `make fast`, `make lint`. Shut the simulator down, `make snapshots-record`, `make affected`. `make compare STATE=` for `programs.active` and `preview.weeks`; open both and one reference of each other state.
-- [x] **Step 8: Commit**, naming the five changed references and why.
+- [x] **Step 8: Commit**, naming the changed references and why.
 
 ### Task 2: Motion tokens
 
@@ -130,3 +135,5 @@
 - **Task 3, Step 5, the still rule taken out:** four pictures failed (`programs.active` and three of the preview's) and the run's test time went from 34.0 s to 40.6 s. With it in, all eleven pass with no reference changed.
 - **Task 5's recording was not usable.** With a UI test driving the app the simulator's recorder wrote no frame between the tap and the end of the push, at full speed and in slow motion. What was seen instead: nine screenshots through a real push, a finger pull, a scroll and a swipe back at full speed; the rise and the bars in `make frames STATE=programs.active` with slow animations on, under the app's launch zoom. The press was not seen at all.
 - **Step 6 of Task 1** left Programs' failure view with the system's inline title, set on that view alone.
+- **The review** found nothing Critical and two Important things. Taken: the page is put at rest again when its title is measured late; and the report says exactly what of the motion was seen on a real push. While taking the first, Programs' picture showed a page at rest under the titles of a page at its top: with one more request in the frame, the scroll view's last report was never delivered. So until the page is first moved its titles are drawn as at rest and wait for no report. Also taken: any scroll phase counts as moved (a finger down before it moves the page, the status bar's scroll to the top); the rise and the bars animate their own properties alone; `arrivalDelay` moved beside what sets it; a short page seen with the final code, under Programs and under the preview's Start bar; ten steady runs of each journey; defaults 11 to 15 above. `scrollPosition(id:anchor:)` with a starting id was tried as a way to need no request at all: not honoured either. Not taken: `position.isPositionedByUser` in place of the page's own flag (what it says of a status-bar scroll is not known); the delays' arithmetic stays in the views with no Mac test.
+- **`origin/main` was merged in** after pull request 115 (the mocks re-rendered, the three preview states ordinary). No picture reference changed for it.

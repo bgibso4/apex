@@ -40,6 +40,46 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// The block the run is in, by its place from 0. Nil outside the run's weeks.
     package var block: Int? { week.flatMap(program.blockIndex(ofWeek:)) }
 
+    /// The run's sessions by the day each is on, each with its week of the program. One with no day (past an open
+    /// pause) is on none. What a screen that shows days reads: Home's Today and This week, and the Workout tab.
+    var planned: [Day: [RunSession]] {
+        var planned: [Day: [RunSession]] = [:]
+        for number in 1...program.weekCount {
+            for scheduled in run.sessions(inWeek: number, of: program) {
+                guard let day = scheduled.day else { continue }
+                planned[day, default: []].append(RunSession(session: scheduled.session, week: number))
+            }
+        }
+        return planned
+    }
+
+    /// The seven days of the calendar that hold today, from the day the run's week is listed from (the day last
+    /// chosen, or the program's until one is: `ProgramRun.week(of:)`, as the overview's day tiles). The calendar's
+    /// week and not the run's, which a changed week start or a pause can make longer than seven days: Home's This
+    /// week is a snapshot of Calendar (APEX README, Week circles), and the Workout tab's strip shows the same days.
+    var calendarWeek: [Day] {
+        let opens = run.week(of: program).first?.weekday ?? today.weekday
+        let first = today.adding(days: -opens.days(until: today.weekday))
+        return (0..<Self.daysInAWeek).map { first.adding(days: $0) }
+    }
+
+    private static let daysInAWeek = 7
+
+    /// The line under a tab's title: the program, the week the run is in, then where that leaves it: paused,
+    /// complete (home-decisions 13f), or the block it is in. A program of one block names none, and a run outside
+    /// its weeks has no week to say. "Pillars · Week 3 of 11 · Hypertrophy".
+    var subheader: String {
+        let state: String? =
+            if pausedSince != nil {
+                "Paused"
+            } else if isFinished {
+                "Complete"
+            } else {
+                blockName
+            }
+        return [program.name, weekOfProgram, state].compactMap(\.self).joined(separator: " · ")
+    }
+
     /// The name of the block the run is in. Nil outside the run's weeks, and for a program of one block.
     package var blockName: String? { week.flatMap(program.blockName(ofWeek:)) }
 

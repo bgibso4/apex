@@ -4,7 +4,9 @@ import Training
 /// its post-workout protocols, as one week of the program asks them. The Workout tab and a session's preview both
 /// show it. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
 public nonisolated struct SessionPlan: Hashable, Sendable {
-    /// "6 exercises". Nil when the week asks none.
+    /// "6 exercises": how many the sessions list (`count(of:)`), which is how many rows the week lays out as long
+    /// as every exercise has work in every week, as every exercise of the built-in programs does. Nil for none,
+    /// and for a number that is no week's.
     public let count: String?
     /// The lists that have rows, in their order. A part a session does not have is not there.
     public let sections: [PlanSection]
@@ -14,12 +16,13 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     package init(
         of sessions: [Program.Session], inWeek number: Int, of program: Program, maxes: [Exercise.ID: Double]
     ) {
-        count = Self.count(of: sessions)
         // A number that is no week's asks nothing: no warm-up stands alone over no exercises.
         guard program.blockIndex(ofWeek: number) != nil else {
+            count = nil
             sections = []
             return
         }
+        count = Self.count(of: sessions)
         let slots = sessions.flatMap { program.planned($0, inWeek: number) }
         sections = [
             Self.protocols("Warm-up", sessions.flatMap(\.warmUp), saysHowLong: true),

@@ -32,14 +32,8 @@ import Training
         self.program = program
         self.progress = progress
         openWeeks = progress == nil ? [1] : []
-        do {
-            maxes = .loaded(try storage.estimatedMaxes())
-        } catch {
-            // Not "no est. 1RM": the screen shows the failure where Progression's lifts would be.
-            let failure = StorageFailure(reason: String(describing: error))
-            logger.error("The est. 1RMs could not be read: \(failure.reason, privacy: .public)")
-            maxes = .failed(failure)
-        }
+        // A failure is not "no est. 1RM": the screen shows it where Progression's lifts would be.
+        maxes = .reading("The est. 1RMs", logger: logger) { try storage.estimatedMaxes() }
     }
 
     /// Weeks: the sessions of the week the run is in, above every week. Nil with no run, and outside its weeks.

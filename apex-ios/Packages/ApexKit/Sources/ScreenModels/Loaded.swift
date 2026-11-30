@@ -1,3 +1,5 @@
+import OSLog
+
 /// What comes of reading the app's data: what was read, or that the read failed. A screen's model holds one for
 /// what it shows, and the app holds one for its launch. There is no third case, so a failure can never be shown as
 /// no data.
@@ -12,6 +14,20 @@ nonisolated extension Loaded {
         switch self {
         case .loaded(let value): .loaded(transform(value))
         case .failed(let failure): .failed(failure)
+        }
+    }
+}
+
+nonisolated extension Loaded {
+    /// What `read` gives, or its failure, logged as `what` could not be read: the phone has no console, so the
+    /// reason is public text.
+    static func reading(_ what: String, logger: Logger, _ read: () throws -> Value) -> Self {
+        do {
+            return .loaded(try read())
+        } catch {
+            let failure = StorageFailure(reason: String(describing: error))
+            logger.error("\(what, privacy: .public) could not be read: \(failure.reason, privacy: .public)")
+            return .failed(failure)
         }
     }
 }

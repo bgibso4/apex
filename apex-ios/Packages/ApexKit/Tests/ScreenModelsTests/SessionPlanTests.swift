@@ -85,6 +85,14 @@ struct SessionPlanTests {
         #expect(rows(of: withMax.groups[0])[5] == PlanRow(name: "Pallof Press", amount: "3 × 10"))
     }
 
+    /// One set of reps still says so: the sample's last week is one single at 95%.
+    @Test func oneSetOfRepsIsWrittenAsOneTimesOne() throws {
+        let last = try sample(.monday, week: 11, maxes: Program.overviewSampleMaxes).sections[1]
+
+        #expect(
+            rows(of: last.groups[0])[0] == PlanRow(name: "Back Squat", amount: "1 × 1 · 350 lb", note: "95% · RPE ≤ 8"))
+    }
+
     /// Review focus: in a deload a main lift follows its own week and an accessory loses its cap.
     @Test func aDeloadWeekHasNoCapOnItsAccessories() throws {
         let deload = try sample(.thursday, week: 5).sections[1]
@@ -246,5 +254,6 @@ struct SessionPlanTests {
         let plan = SessionPlan(of: pillars.sessions(on: .thursday), inWeek: number, of: pillars, maxes: [:])
 
         #expect(plan.sections.isEmpty)
+        #expect(plan.count == nil)
     }
 }

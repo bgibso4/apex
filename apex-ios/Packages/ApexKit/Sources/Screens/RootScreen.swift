@@ -11,6 +11,7 @@ public struct RootScreen: View {
     }
 
     public var body: some View {
+        @Bindable var home = model.home
         TabView(selection: $model.selectedTab) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab(tab.title, systemImage: tab.symbol, value: tab) {
@@ -19,6 +20,9 @@ public struct RootScreen: View {
             }
         }
         .tint(Tokens.Color.accent)
+        // A Resume that could not be written is said wherever he is: Home's paused card and the Workout tab's both
+        // resume through Home's model.
+        .failureAlert(home.failureTitle, failure: $home.failure)
         // An app left open shows what it read before: the week it is in may have changed overnight.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh() }
@@ -31,8 +35,9 @@ public struct RootScreen: View {
     @ViewBuilder private func screen(for tab: AppTab) -> some View {
         switch tab {
         case .home: HomeScreen(model: model.home)
+        case .workout: WorkoutScreen(model: model.workout)
         // Not built yet: the bare field.
-        case .workout, .progress, .run: ScreenField()
+        case .progress, .run: ScreenField()
         }
     }
 }

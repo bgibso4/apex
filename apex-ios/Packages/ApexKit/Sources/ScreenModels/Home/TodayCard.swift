@@ -15,15 +15,15 @@ public nonisolated enum TodayCard: Equatable, Sendable {
 
     /// Today in the run `progress` is of, which plans `planned`: its sessions by the day each is on. A paused run
     /// is paused before it is anything else: a day past an open pause is never worked out.
-    init(_ progress: RunProgress, planned: [Day: [Program.Session]]) {
+    init(_ progress: RunProgress, planned: [Day: [RunSession]]) {
         if let paused = PausedCard(progress) {
             self = .paused(.paused(paused))
         } else if progress.isFinished {
             self = .upNext(.upNext)
         } else if let sessions = planned[progress.today] {
-            self = .workout(.workout(sessions, on: progress.today))
+            self = .workout(.workout(sessions.map(\.session), on: progress.today))
         } else {
-            self = .rest(RestDayCard(on: progress.today, planned: planned.mapValues { $0.map(\.name) }))
+            self = .rest(RestDayCard(on: progress.today, planned: planned))
         }
     }
 }

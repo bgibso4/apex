@@ -20,7 +20,6 @@ struct HomeScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.refresh() }
-            .failureAlert(model.failureTitle, failure: $model.failure)
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
                 case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))

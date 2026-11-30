@@ -1,0 +1,46 @@
+import Core
+import Training
+
+/// The Workout tab with a program running: this week's strip, the card of the day picked on it, and that day's
+/// session laid out. Every day is the run's (`RunProgress.planned`), never the program's own weekday: a pause or a
+/// changed week moves them. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
+///
+/// Nothing records a session yet, so no session is done and none is missed: a session of this week reads as
+/// planned whether its day is behind or ahead, as on Home and the overview, and any that is not today's offers Do
+/// this today (workout-decisions, Locked 2026-11-21: "offered on every unfinished session of the current week").
+public nonisolated struct WorkoutWeek: Equatable, Sendable {
+    /// The seven days of the calendar's week, as Home's This week card has them. Other weeks belong to Calendar.
+    public let strip: [WeekStripDay]
+    /// The day shown: the one picked on the strip, or today.
+    public let picked: Day
+    public let card: WorkoutDayCard
+    /// The picked day's session laid out. Nil on a rest day, which has nothing under its card.
+    public let plan: SessionPlan?
+
+    /// `picked` is the day picked on the strip; a day that is not one of this week's seven is not shown, and the
+    /// tab is on today. `maxes` are the est. 1RMs in pounds by exercise.
+    init(_ progress: RunProgress, picked: Day?, maxes: [Exercise.ID: Double]) {
+        let planned = progress.planned
+        let today = progress.today
+        let strip = WeekStripDay.week(of: progress, planned: planned)
+        let shown = picked.flatMap { day in strip.contains { $0.day == day } ? day : nil } ?? today
+        self.strip = strip
+        self.picked = shown
+        // "Today · Thursday, Aug 20", and the day alone for another.
+        let eyebrow = (shown == today ? "Today · " : "") + shown.weekdayNameMonthAndDay
+        guard let sessions = planned[shown], let week = sessions.first?.week else {
+            // The footnote says what comes next from today only (the demo: `isToday`).
+            let next = shown == today ? RestDayCard.Next(after: today, planned: planned) : nil
+            card = .rest(RestDayCard(eyebrow: eyebrow, line: "Nothing planned", next: next))
+            plan = nil
+            return
+        }
+        let laidOut = SessionPlan(of: sessions.map(\.session), inWeek: week, of: progress.program, maxes: maxes)
+        card = .session(
+            SessionCard(
+                eyebrow: eyebrow, title: sessions.map(\.session.name).joined(separator: ", "), line: laidOut.count),
+            shown == today ? .start : .doToday
+        )
+        plan = laidOut
+    }
+}

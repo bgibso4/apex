@@ -47,6 +47,11 @@ final class FailingStorage: ProgramsStorage {
         try store.resumeRun(on: day)
     }
 
+    func chooseWeekStart(_ weekday: Weekday, on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.chooseWeekStart(weekday, on: day)
+    }
+
     func lastEndedRun() throws -> EndedRun? {
         if failsReads || failsEndedRead { throw Failed() }
         return try store.lastEndedRun()

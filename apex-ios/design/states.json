@@ -15,6 +15,11 @@
       "name": "overview.paused",
       "page": "design/export/app/program.dc.html",
       "taps": ["•••", "Pause program", "Pause Program"]
+    },
+    {
+      "name": "overview.schedule",
+      "page": "design/export/app/program.dc.html",
+      "taps": ["•••", "Change schedule"]
     }
   ]
 }

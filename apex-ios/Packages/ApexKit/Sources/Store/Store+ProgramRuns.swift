@@ -6,9 +6,10 @@ import Training
 /// The `program_run` table: every statement that reads or writes it.
 extension Store: ProgramsStorage {
     /// The run the app is on: the one that has not ended, of which the table holds one at most, with the times it
-    /// was paused (`Store+ProgramPauses.swift`). Nil when no program is active.
+    /// was paused (`Store+ProgramPauses.swift`) and the times the day its week opens on was chosen
+    /// (`Store+ProgramWeekStarts.swift`). Nil when no program is active.
     public func currentRun() throws -> ProgramRun? {
-        // One read: the run and its pauses are of one moment.
+        // One read: the run, its pauses and its choices are of one moment.
         try queue.read { database in
             let run = try Row.fetchOne(
                 database, sql: "SELECT id, program_id, started_on FROM program_run WHERE ended_on IS NULL")
@@ -16,7 +17,8 @@ extension Store: ProgramsStorage {
             return ProgramRun(
                 programID: run["program_id"],
                 startedOn: try Self.day(run["started_on"]),
-                pauses: try Self.pauses(ofRun: run["id"], in: database)
+                pauses: try Self.pauses(ofRun: run["id"], in: database),
+                weekStarts: try Self.weekStarts(ofRun: run["id"], in: database)
             )
         }
     }

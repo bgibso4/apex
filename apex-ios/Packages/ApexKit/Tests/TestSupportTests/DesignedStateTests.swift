@@ -186,6 +186,17 @@ struct DesignedStateTests {
         #expect(overview.content.thisWeekNote == "Dated when you resume")
     }
 
+    @Test func overviewScheduleIsTheMocksSheetOnTheDayTheWeekOpensOn() throws {
+        let overview = try #require(pillarsOverview(in: .overviewSchedule))
+        let sheet = try #require(overview.schedule)
+
+        #expect(sheet.pills.filter(\.isChosen).map(\.letter) == ["M"])
+        #expect(sheet.rows.map(\.day) == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        #expect(sheet.rows.filter(\.isRest).map(\.day) == ["Wed", "Sun"])
+        #expect(sheet.note == "Your week starts on Monday now.")
+        #expect(overview.content.tab == .weeks)
+    }
+
     @Test func anUnknownNameIsAnsweredWithEveryKnownOne() {
         let message = DesignedState.unknownMessage(for: "home.nope")
 

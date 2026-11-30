@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// How each kind of value is written in the database: one format per kind, everywhere, and the `GLOB` pattern a
@@ -27,4 +28,19 @@ enum Stored {
     static func instant(_ date: Date) -> String { date.addingTimeInterval(halfAMillisecond).formatted(instantStyle) }
 
     private static let halfAMillisecond: TimeInterval = 0.0005
+
+    /// A day of the week: its English name in lowercase, `wednesday`. A word, so the file reads the same in any
+    /// SQLite tool and in a backup, with no question of which day a number means. Migration `v5` lists the seven
+    /// in its `CHECK`: once it has merged these never change.
+    static func weekday(_ weekday: Weekday) -> String {
+        switch weekday {
+        case .monday: "monday"
+        case .tuesday: "tuesday"
+        case .wednesday: "wednesday"
+        case .thursday: "thursday"
+        case .friday: "friday"
+        case .saturday: "saturday"
+        case .sunday: "sunday"
+        }
+    }
 }

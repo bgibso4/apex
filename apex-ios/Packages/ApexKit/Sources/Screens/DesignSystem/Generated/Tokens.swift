@@ -38,6 +38,10 @@ enum Tokens {
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x1A / 255)
         static let onAccent = SwiftUI.Color(
             .sRGB, red: 0x0B / 255, green: 0x0C / 255, blue: 0x0E / 255, opacity: 1)
+        static let pillText = SwiftUI.Color(
+            .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
+        static let pillTextPicked = SwiftUI.Color(
+            .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
         static let segmentLit = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let sheet = SwiftUI.Color(

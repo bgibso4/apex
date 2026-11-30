@@ -9,4 +9,10 @@ public enum Weekday: CaseIterable, Sendable {
         guard let first = days.firstIndex(of: self) else { return days }
         return Array(days[first...] + days[..<first])
     }
+
+    /// How many days from this day of the week until `other` next comes round: none when it is the same day, six
+    /// at most.
+    public func days(until other: Self) -> Int {
+        week.firstIndex(of: other) ?? 0
+    }
 }

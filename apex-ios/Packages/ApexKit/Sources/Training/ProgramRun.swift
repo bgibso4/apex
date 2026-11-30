@@ -1,24 +1,58 @@
 import Core
 
-/// One go at a program: which program, the day its first week began, and the times it was paused. The one place a
-/// run's dates are worked out: when each week opens, the day each session falls on, and the run's last day.
+/// One go at a program: which program, the day its first week began, the times it was paused and the times the day
+/// its week opens on was chosen. The one place a run's dates are worked out: when each week opens, the day each
+/// session falls on, and the run's last day.
 public struct ProgramRun: Equatable, Sendable {
     public let programID: Program.ID
     public let startedOn: Day
     /// The times the run was paused, in the order they began. One at most has not been resumed.
     public let pauses: [ProgramPause]
+    /// The times the day the run's week opens on was chosen, in the order they were.
+    public let weekStarts: [ProgramWeekStart]
 
-    public init(programID: Program.ID, startedOn: Day, pauses: [ProgramPause] = []) {
+    public init(
+        programID: Program.ID, startedOn: Day, pauses: [ProgramPause] = [], weekStarts: [ProgramWeekStart] = []
+    ) {
         self.programID = programID
         self.startedOn = startedOn
         self.pauses = pauses
+        self.weekStarts = weekStarts
     }
 
     /// The pause the run is in. Nil when it is not paused.
     public var openPause: ProgramPause? { pauses.first { $0.resumedOn == nil } }
 
+    /// The day of the week the run's weeks open on from here on: the one chosen last and, until one is chosen, the
+    /// weekday of the run's first day.
+    public var weekOpens: Weekday { weekStarts.last?.weekday ?? startedOn.weekday }
+
+    /// The run as it would be with `weekday` chosen on `day` as the day its week opens on: what a screen shows
+    /// before the choice is saved. Dated as storage dates it (`ProgramsStorage.chooseWeekStart`): no earlier than
+    /// the run's first day, its last choice and its last resume.
+    public func choosing(_ weekday: Weekday, on day: Day) -> Self {
+        let earliest = [startedOn] + weekStarts.suffix(1).map(\.chosenOn) + pauses.compactMap(\.resumedOn)
+        let chosenOn = earliest.reduce(day, max)
+        return Self(
+            programID: programID,
+            startedOn: startedOn,
+            pauses: pauses,
+            weekStarts: weekStarts + [ProgramWeekStart(weekday: weekday, chosenOn: chosenOn)]
+        )
+    }
+
+    /// The seven days of the run's week as last chosen, each with its sessions, for a screen to list. They start
+    /// on the day chosen. Until one is chosen they start on the day the program's week opens on, wherever in that
+    /// week the run began: issue 113 asks where such a run's weeks begin, and is open.
+    public func week(of program: Program) -> [ScheduledWeekday] {
+        let opens = weekOpens
+        let places = sessionsByPlace(of: program)
+        let first = weekStarts.isEmpty ? program.weekStart : opens
+        return first.week.map { ScheduledWeekday(weekday: $0, sessions: places[opens.days(until: $0)]) }
+    }
+
     /// Whether `other` is this run as another read found it. A run is told by its program and its first day: its
-    /// pauses change while a screen shows it.
+    /// pauses and the day its week opens on change while a screen shows it.
     public func isSameRun(as other: Self) -> Bool {
         programID == other.programID && startedOn == other.startedOn
     }

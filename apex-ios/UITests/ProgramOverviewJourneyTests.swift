@@ -1,9 +1,10 @@
 import XCTest
 
-/// The active program's overview: from Home's card to its weeks, its Progression and a lift's sheet, and through
-/// its menu to Programs and back. The real app on a real database file, which the launch empties: the journey
-/// starts a program, and the simulator keeps the file from run to run. What each screen says on which day is the
-/// models' to prove, on the Mac: the run here starts on the day the test runs.
+/// The active program's overview: from Home's card to its weeks, its Progression and a lift's sheet, through its
+/// menu to Change schedule and a week that opens a day later, and to Programs and back. The real app on a real
+/// database file, which the launch empties: the journey starts a program, and the simulator keeps the file from
+/// run to run. What each screen says on which day is the models' to prove, on the Mac: the run here starts on the
+/// day the test runs.
 @MainActor
 final class ProgramOverviewJourneyTests: XCTestCase {
     override func setUp() {
@@ -49,6 +50,24 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         app.buttons["Close"].tap()
         XCTAssertTrue(sheetLine.disappears(within: 5), "The lift's sheet did not close")
 
+        // Change schedule, from the menu: its sheet opens on the day the run's weeks open on, which is today's.
+        // Tomorrow's pill changes the line at once, and Save writes the choice: the overview reads the run again,
+        // and week 2 opens a day later than seven days from today.
+        app.buttons["More"].tap()
+        app.buttons["Change schedule"].tap()
+        let startsNow = app.staticTexts["Your week starts on \(weekday(daysFromNow: 0)) now."]
+        XCTAssertTrue(startsNow.appears(within: 5), failure(in: app, "Change schedule did not open on today's day"))
+        app.buttons["schedule.\(weekday(daysFromNow: 1))"].tap()
+        let startsNextWeek = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Starts next week, '"))
+        XCTAssertTrue(startsNextWeek.firstMatch.appears(within: 5), "Picking a day did not change the sheet")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(startsNextWeek.firstMatch.disappears(within: 5), "Save did not close the sheet")
+        app.buttons["Weeks"].tap()
+        let weekTwo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Week 2'")).firstMatch
+        XCTAssertTrue(
+            weekTwo.satisfies("label CONTAINS '\(monthAndDay(daysFromNow: 8))'", within: 5),
+            failure(in: app, "Week 2 does not open a day later after Save: \(weekTwo.label)"))
+
         // The menu's way to Programs while a program is active, and the active program's card there: it goes
         // back to the overview under Programs.
         app.buttons["More"].tap()
@@ -58,5 +77,19 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         app.buttons["program.pillars"].tap()
         XCTAssertTrue(programs.disappears(within: 5), "The active program's card did not leave Programs")
         XCTAssertTrue(overview.exists, "The active program's card did not go back to the overview")
+    }
+
+    /// "Monday": the day of the week it is `days` from now, as the app names it.
+    private func weekday(daysFromNow days: Int) -> String {
+        day(days).formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).weekday(.wide))
+    }
+
+    /// "Aug 26": the day `days` from now, as the app writes a week's first day.
+    private func monthAndDay(daysFromNow days: Int) -> String {
+        day(days).formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).month(.abbreviated).day())
+    }
+
+    private func day(_ daysFromNow: Int) -> Date {
+        Date.now.addingTimeInterval(TimeInterval(daysFromNow) * 24 * 60 * 60)
     }
 }

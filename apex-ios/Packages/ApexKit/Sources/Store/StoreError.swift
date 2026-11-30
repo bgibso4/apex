@@ -5,6 +5,8 @@ package enum StoreError: Error, Equatable {
     case newerSchema
     /// A column that holds a day holds this instead.
     case notADay(String)
+    /// A column that holds a day of the week holds this instead.
+    case notAWeekday(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -13,6 +15,7 @@ extension StoreError: CustomStringConvertible {
         switch self {
         case .newerSchema: "A newer build of the app has changed this database, and this build cannot use it."
         case .notADay(let text): "The database holds a day that no calendar has: \(text)"
+        case .notAWeekday(let text): "The database holds a day of the week that no week has: \(text)"
         }
     }
 }

@@ -10,7 +10,8 @@ public nonisolated struct OverviewCard: Equatable, Sendable {
     public let note: String
     public let bars: [ProgramCard.Block]
     public let days: [DayTile]
-    /// Started and Ends.
+    /// Started and Ends. While the run is paused before its last session Ends is "—": the day is not known until
+    /// it is resumed.
     public let stats: [Stat]
 
     package init(_ progress: RunProgress) {
@@ -30,7 +31,7 @@ public nonisolated struct OverviewCard: Equatable, Sendable {
         days = DayTile.week(of: program)
         stats = [
             Stat(value: run.startedOn.monthAndDay, label: hasBegun ? "Started" : "Starts"),
-            Stat(value: run.lastDay(of: program).monthAndDay, label: "Ends"),
+            Stat(value: run.lastDay(of: program)?.monthAndDay ?? RunProgress.undated, label: "Ends"),
         ]
     }
 }

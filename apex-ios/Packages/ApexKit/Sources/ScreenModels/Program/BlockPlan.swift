@@ -8,26 +8,26 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
     public let title: String
     /// "Block 1 of 4".
     public let line: String
-    /// At the right of The plan, in a run: where the block stands, "Starts Sep 7". Nil with no run.
+    /// At the right of The plan, in a run: where the block stands, "Starts Sep 7". Nil with no run, and while a
+    /// pause leaves the block's days undated.
     public let note: String?
     /// The plan, a row per fact.
     public let rows: [Stat]
 
     /// Nil when the program has no block at `index`. `progress` is a run of the program: the block then says
-    /// where it stands, and its weeks their dates ("6–9 · Sep 7 – Oct 4").
+    /// where it stands, and its weeks their dates ("6–9 · Sep 7 – Oct 4"), unless a pause leaves them undated.
     package init?(ofBlock index: Int, in program: Program, progress: RunProgress? = nil) {
         guard program.blocks.indices.contains(index) else { return nil }
         let block = program.blocks[index]
         let weeks = program.weeks(ofBlock: index)
         let deload = zip(weeks, block.weeks).first { $0.1.isDeload }?.0
-        let dates = progress.map { progress -> String in
-            let days = progress.days(ofBlock: index)
-            return " · \(days.lowerBound.monthAndDay) – \(days.upperBound.monthAndDay)"
+        let dates = progress.flatMap { $0.days(ofBlock: index) }.map { days in
+            " · \(days.lowerBound.monthAndDay) – \(days.upperBound.monthAndDay)"
         }
         id = index
         title = block.name
         line = "Block \(index + 1) of \(program.blocks.count)"
-        note = progress?.line(ofBlock: index)
+        note = progress.flatMap { $0.line(ofBlock: index) }
         rows = [
             Stat(value: WeeksBlock.range(weeks) + (dates ?? ""), label: "Weeks"),
             Stat(value: Self.mainLifts(ofBlock: index, in: program), label: "Main lifts"),

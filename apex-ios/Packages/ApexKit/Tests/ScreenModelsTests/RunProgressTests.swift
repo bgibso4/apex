@@ -47,7 +47,7 @@ struct RunProgressTests {
     }
 
     @Test func aBlockRunsFromItsFirstWeeksFirstDayToItsLastWeeksLast() throws {
-        let days = try RunProgress.pillars().days(ofBlock: 1)
+        let days = try #require(try RunProgress.pillars().days(ofBlock: 1))
 
         #expect(days.lowerBound.iso == "2026-09-07")
         #expect(days.upperBound.iso == "2026-10-04")
@@ -55,10 +55,19 @@ struct RunProgressTests {
 }
 
 extension RunProgress {
-    /// The overview demo's run of the sample Pillars, seen on `iso`.
-    static func pillars(on iso: String = "2026-08-20") throws -> RunProgress {
+    /// The overview demo's run of the sample Pillars, seen on `iso`. `pauses` are the days it was paused and
+    /// resumed (nil: not yet).
+    static func pillars(on iso: String = "2026-08-20", pauses: [(String, String?)] = []) throws -> RunProgress {
         RunProgress(
-            run: ProgramRun(programID: "pillars", startedOn: try #require(Day(iso: "2026-08-03"))),
+            run: ProgramRun(
+                programID: "pillars",
+                startedOn: try #require(Day(iso: "2026-08-03")),
+                pauses: try pauses.map { paused, resumed in
+                    ProgramPause(
+                        pausedOn: try #require(Day(iso: paused)),
+                        resumedOn: try resumed.map { try #require(Day(iso: $0)) })
+                }
+            ),
             of: try .sample("pillars"),
             on: try #require(Day(iso: iso))
         )

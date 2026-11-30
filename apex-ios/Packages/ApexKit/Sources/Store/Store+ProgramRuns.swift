@@ -5,16 +5,20 @@ import Training
 
 /// The `program_run` table: every statement that reads or writes it.
 extension Store: ProgramsStorage {
-    /// The run the app is on: the one that has not ended, of which the table holds one at most. Nil when no
-    /// program is active.
+    /// The run the app is on: the one that has not ended, of which the table holds one at most, with the times it
+    /// was paused (`Store+ProgramPauses.swift`). Nil when no program is active.
     public func currentRun() throws -> ProgramRun? {
-        let row = try queue.read { database in
-            try Row.fetchOne(database, sql: "SELECT program_id, started_on FROM program_run WHERE ended_on IS NULL")
+        // One read: the run and its pauses are of one moment.
+        try queue.read { database in
+            let run = try Row.fetchOne(
+                database, sql: "SELECT id, program_id, started_on FROM program_run WHERE ended_on IS NULL")
+            guard let run else { return nil }
+            return ProgramRun(
+                programID: run["program_id"],
+                startedOn: try Self.day(run["started_on"]),
+                pauses: try Self.pauses(ofRun: run["id"], in: database)
+            )
         }
-        guard let row else { return nil }
-        let startedOn: String = row["started_on"]
-        guard let day = Day(iso: startedOn) else { throw StoreError.notADay(startedOn) }
-        return ProgramRun(programID: row["program_id"], startedOn: day)
     }
 
     /// Starts a run of the program on `day`, and ends the run the app was on, that day. One transaction: both
@@ -54,12 +58,18 @@ extension Store: ProgramsStorage {
             )
         }
         guard let row else { return nil }
-        let endedOn: String = row["ended_on"]
-        guard let day = Day(iso: endedOn) else { throw StoreError.notADay(endedOn) }
-        return EndedRun(programID: row["program_id"], endedOn: day)
+        return EndedRun(programID: row["program_id"], endedOn: try Self.day(row["ended_on"]))
     }
 
-    /// The one statement that ends a run, for a tap on End program and for the next program starting alike.
+    /// The day a column holds. What a table's check cannot see (a day no calendar has) is reported, never
+    /// replaced by a guess.
+    static func day(_ text: String) throws -> Day {
+        guard let day = Day(iso: text) else { throw StoreError.notADay(text) }
+        return day
+    }
+
+    /// The one statement that ends a run, for a tap on End program and for the next program starting alike. A run
+    /// that is paused ends as any other, and its pause is left as it is: he paused, then ended, and never resumed.
     /// `day` is the run's last day, and never before its first: a phone whose date went back since the run began
     /// (the date line, a clock set back) ends it on its first day. Days are written `2026-08-03`, so the greater
     /// text is the later day.

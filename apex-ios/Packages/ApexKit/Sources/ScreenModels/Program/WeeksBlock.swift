@@ -10,7 +10,7 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
         /// "Week 4".
         public let title: String
         /// With no run: "4 sessions", and "Deload · 4 sessions" for a deload week. In a run: "This week", or the
-        /// day the week opens, "Aug 24".
+        /// day the week opens, "Aug 24", or "—" while a pause leaves it undated.
         public let note: String
         /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
         /// accent. Plain with no run.
@@ -53,10 +53,11 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                         )
                     }
                     let fill = progress.fill(ofWeek: number)
+                    let opens = progress.run.firstDay(ofWeek: number, of: program)?.monthAndDay
                     return Week(
                         number: number,
                         title: "Week \(number)",
-                        note: fill == .current ? "This week" : progress.run.firstDay(ofWeek: number).monthAndDay,
+                        note: fill == .current ? "This week" : opens ?? RunProgress.undated,
                         fill: fill,
                         sessions: SessionLine.week(number, of: progress)
                     )

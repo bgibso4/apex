@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 bats_require_minimum_version 1.5.0
 
-# scripts/sim-tests.sh: what each mode runs, build once, the retest check, the run log and the time report.
-# xcodebuild, xcresulttool, the affected script and the simulator boot are stubs. Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is
+# scripts/sim-tests.sh: what each mode runs, build once, the retest check, its turn on the Mac, the run log and the
+# time report. xcodebuild, xcresulttool, the affected script, the simulator boot and the Mac's reading are stubs, and
+# the lock is a file of the test's own (scripts/tests/mac-turn.bats has the lock and the wait themselves). Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is
 # not a test's last command does not fail the test.
 SCRIPTS="$BATS_TEST_DIRNAME/.."
 
@@ -10,7 +11,7 @@ setup() {
   export TMPDIR="$BATS_TEST_TMPDIR"
   FIX="$BATS_TEST_TMPDIR/repo/apex-ios"
   mkdir -p "$FIX/scripts" "$FIX/SnapshotTests/__Snapshots__/HomePictureTests" "$FIX/docs" "$FIX/bin"
-  cp "$SCRIPTS/sim-tests.sh" "$SCRIPTS/build-fingerprint.sh" "$SCRIPTS/test-times.py" "$FIX/scripts/"
+  cp "$SCRIPTS/sim-tests.sh" "$SCRIPTS/mac-turn.sh" "$SCRIPTS/build-fingerprint.sh" "$SCRIPTS/test-times.py" "$FIX/scripts/"
   printf 'let a = 1\n' >"$FIX/A.swift"
   printf 'png\n' >"$FIX/SnapshotTests/__Snapshots__/HomePictureTests/home.noProgram.png"
   printf 'notes\n' >"$FIX/docs/notes.md"
@@ -19,8 +20,8 @@ setup() {
   cd "$FIX"
 
   # Stub xcodebuild: logs each call. build-for-testing makes the app and exits STUB_BUILD_STATUS;
-  # test-without-building logs the record mode it was given and exits STUB_TEST_STATUS, or 65 on its
-  # STUB_FAIL_ON_RUN-th call.
+  # test-without-building makes the result bundle it was told to, logs the record mode it was given and exits
+  # STUB_TEST_STATUS, or 65 on its STUB_FAIL_ON_RUN-th call.
   export CALLS="$BATS_TEST_TMPDIR/calls"
   cat >"$FIX/bin/xcodebuild" <<'STUB'
 #!/usr/bin/env bash
@@ -30,6 +31,7 @@ case " $* " in
   [ "${STUB_BUILD_STATUS:-0}" -eq 0 ] && mkdir -p "$DERIVED/Build/Products/Debug-iphonesimulator/Apex.app"
   exit "${STUB_BUILD_STATUS:-0}" ;;
 *" test-without-building "*)
+  mkdir -p "$(sed 's/.* -resultBundlePath \([^ ]*\).*/\1/' <<<"$*")"
   echo "record=${TEST_RUNNER_SNAPSHOT_TESTING_RECORD:-unset}" >>"$CALLS"
   [ "$(grep -c test-without-building "$CALLS")" -ne "${STUB_FAIL_ON_RUN:-0}" ] || exit 65
   exit "${STUB_TEST_STATUS:-0}" ;;
@@ -50,16 +52,50 @@ STUB
 echo boot >>"$CALLS"
 exit "${STUB_BOOT_STATUS:-0}"
 STUB
-  chmod +x "$FIX/bin/xcodebuild" "$FIX/bin/affected" "$FIX/bin/xcresulttool" "$FIX/bin/boot"
+  # Stub reading of the Mac: logs the call, and gives the lines of $READINGS one call after another, its last line
+  # for good. "<CPU idle, percent> <load average> <other xcodebuild running>"; a calm Mac unless a test says otherwise.
+  export READINGS="$BATS_TEST_TMPDIR/readings"
+  cat >"$FIX/bin/reading" <<'STUB'
+#!/usr/bin/env bash
+echo reading >>"$CALLS"
+sed -n 1p "$READINGS"
+[ "$(wc -l <"$READINGS")" -le 1 ] || sed -i '' 1d "$READINGS"
+STUB
+  readings "85 2.10 0"
+  chmod +x "$FIX/bin/xcodebuild" "$FIX/bin/affected" "$FIX/bin/xcresulttool" "$FIX/bin/boot" "$FIX/bin/reading"
   export TIMES="$SCRIPTS/tests/fixtures/times"
   export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_AFFECTED_CMD="$FIX/bin/affected" APEX_BEAUTIFY=cat
   export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot"
+  export APEX_MAC_READING="$FIX/bin/reading" APEX_TURN_LOCK="$BATS_TEST_TMPDIR/locks/sim-tests.lock" APEX_TURN_EVERY=1
+  unset APEX_TURN_SINCE APEX_CALM_CAP
   export DERIVED="$FIX/.build/DerivedData" PROJECT=P.xcodeproj SIM_DEST="platform=iOS Simulator,name=X"
   unset ONLY BASE RUNS
 }
 
 sim() { run --separate-stderr scripts/sim-tests.sh "$@"; }
 called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
+readings() { printf '%s\n' "$@" >"$READINGS"; }
+# Another checkout's run takes the Mac's lock and keeps it until the test makes the file $RELEASE; it logs its end
+# beside the calls. Returns once it has the lock: nothing here waits a fixed time for another process. It is given
+# none of bats's own files (3 is the one bats waits on), or the test file would not end before it does.
+# $RELEASE, and what a test's own background run prints ($OUT, $WAITING), are outside the checkout: a new file in it
+# is a change to the sources, and retest would refuse for that.
+another_run() {
+  RELEASE="$BATS_TEST_TMPDIR/release" OUT="$BATS_TEST_TMPDIR/out" WAITING="$BATS_TEST_TMPDIR/waiting"
+  scripts/mac-turn.sh hold "gate in another" sh -c \
+    "n=0; until [ -e '$RELEASE' ] || [ \$n -ge 200 ]; do n=\$((n + 1)); sleep 0.1; done; echo 'the other run ended' >>'$CALLS'" \
+    >/dev/null 2>&1 3>&- &
+  until_in "^gate in another, pid " "$APEX_TURN_LOCK"
+}
+# Waits until a file holds a text, for 20 s at most: a broken lock fails a test, it does not hang it.
+until_in() {
+  local tries=0
+  until grep -q "$1" "$2" 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 200 ] || return 1
+    sleep 0.1
+  done
+}
 
 @test "gate builds once, boots the simulator, then tests without building, everything" {
   sim gate
@@ -67,10 +103,11 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   [ "$(grep -c build-for-testing "$CALLS")" -eq 1 ]
   sed -n 1p "$CALLS" | grep -q build-for-testing
   [ "$(sed -n 2p "$CALLS")" = boot ]
-  sed -n 3p "$CALLS" | grep -q test-without-building
-  sed -n 3p "$CALLS" | grep -q -- "-resultBundlePath .build/results/gate.xcresult"
-  [ "$(wc -l <"$CALLS" | tr -d " ")" -eq 4 ] # and the record mode the tests were given
-  [[ "$output" == *"test-runs: gate · everything · build "*" s · boot "*" s · tests "*" s · exit 0" ]] || false
+  [ "$(sed -n 3p "$CALLS")" = reading ]
+  sed -n 4p "$CALLS" | grep -q test-without-building
+  sed -n 4p "$CALLS" | grep -q -- "-resultBundlePath .build/results/gate.xcresult"
+  [ "$(wc -l <"$CALLS" | tr -d " ")" -eq 5 ] # and the record mode the tests were given
+  [[ "$output" == *"test-runs: gate · everything · turn "*" s · build "*" s · boot "*" s · calm "*" s · tests "*" s · exit 0" ]] || false
   called "record=unset"
   run ! called -only-testing
 }
@@ -113,7 +150,8 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   ONLY="ApexUITests/A" sim retest
   [ "$status" -eq 0 ]
   [ "$(sed -n 1p "$CALLS")" = boot ]
-  sed -n 2p "$CALLS" | grep -q test-without-building
+  [ "$(sed -n 2p "$CALLS")" = reading ]
+  sed -n 3p "$CALLS" | grep -q test-without-building
 }
 
 @test "a simulator that does not boot fails the run and runs no test" {
@@ -201,7 +239,7 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   sim gate
   ONLY="ApexUITests/A" sim retest
   [ "$(wc -l <.build/test-runs.log | tr -d ' ')" -eq 2 ]
-  [ "$(awk -F'\t' '{ print NF }' .build/test-runs.log | sort -u)" = 6 ]
+  [ "$(awk -F'\t' '{ print NF }' .build/test-runs.log | sort -u)" = 9 ]
   [ "$(sed -n 1p .build/test-runs.log | cut -f2,3)" = "$(printf 'gate\tALL')" ]
   [ "$(sed -n 2p .build/test-runs.log | cut -f2,3,4,6)" = "$(printf 'retest\tApexUITests/A\t0\t0')" ]
   [[ "$output" == *"test-runs: retest"* ]] || false
@@ -248,6 +286,7 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   [ "$status" -eq 0 ]
   [ "$(grep -c build-for-testing "$CALLS")" -eq 1 ]
   [ "$(grep -c boot "$CALLS")" -eq 1 ]
+  [ "$(grep -c reading "$CALLS")" -eq 10 ] # the Mac is read before every run
   [ "$(grep -c -- "test-without-building.*-only-testing:ApexUITests/A" "$CALLS")" -eq 10 ]
   [[ "$output" == *"steady: run 1 of 10 · 28.0 s · passed"* ]] || false
   [[ "$output" == *"steady: run 10 of 10 · 28.0 s · passed"* ]] || false
@@ -278,6 +317,20 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   [[ "$output" == *"steady: run 1 of 5 · 28.7 s · failed"* ]] || false
 }
 
+@test "steady keeps every run's result bundle, and the next steady clears them" {
+  ONLY="ApexUITests/A" RUNS=3 sim steady
+  [ "$status" -eq 0 ]
+  for run in 1 2 3; do
+    [ -d ".build/results/steady-$run.xcresult" ]
+    called "-resultBundlePath .build/results/steady-$run.xcresult"
+  done
+  sim gate # any other run leaves them
+  [ -d .build/results/steady-3.xcresult ]
+  ONLY="ApexUITests/A" RUNS=1 sim steady
+  [ "$(echo .build/results/steady-*.xcresult)" = ".build/results/steady-1.xcresult" ]
+  [ "$(echo .build/results/steady-*.json)" = ".build/results/steady-1.xcresult.json" ]
+}
+
 @test "steady with no ONLY, or a RUNS that is not a whole number above zero, is a usage error" {
   sim steady
   [ "$status" -eq 64 ]
@@ -294,4 +347,102 @@ called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
   [ "$status" -eq 64 ]
   [[ "$stderr" == *"usage"* ]] || false
   [ ! -e "$CALLS" ]
+}
+
+@test "a run waits for another checkout's run to end before it builds, and says whom it waits for" {
+  another_run
+  scripts/sim-tests.sh gate >"$OUT" 2>"$WAITING" 3>&- &
+  until_in "waiting" "$WAITING"
+  [ ! -e "$CALLS" ] # nothing is built while it waits
+  : >"$RELEASE"
+  wait
+  [ "$(sed -n 1p "$CALLS")" = "the other run ended" ]
+  sed -n 2p "$CALLS" | grep -q build-for-testing
+  [[ "$(sed -n 1p "$WAITING")" == "mac-turn: waiting for another simulator test run to end (gate in another, pid "*") · "* ]] || false
+  # the first waiting line comes a second after the wait began, so the turn took one at least
+  [[ "$(tail -1 "$OUT")" == "test-runs: gate · everything · turn "[1-9]*" s · build "*" · exit 0" ]] || false
+  [ "$(cut -f7 .build/test-runs.log)" -ge 1 ]
+}
+
+@test "a run started from another folder still takes its turn and runs" {
+  cd ..
+  run --separate-stderr apex-ios/scripts/sim-tests.sh gate
+  [ "$status" -eq 0 ]
+  called test-without-building
+}
+
+@test "the lock names the run that holds it: what it runs and the checkout" {
+  ONLY="ApexUITests/A" RUNS=1 sim steady
+  [[ "$(cat "$APEX_TURN_LOCK")" == "steady in repo, pid "*" since "* ]] || false
+}
+
+@test "a run with nothing to do, or that is refused, does not wait for its turn" {
+  another_run
+  STUB_AFFECTED="" sim affected
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"nothing to run"* ]] || false
+  ONLY="ApexUITests/A" sim retest
+  [ "$status" -eq 2 ]
+  sim steady
+  [ "$status" -eq 64 ]
+  [ ! -e "$CALLS" ] # nothing was built, and the other run has not ended
+  : >"$RELEASE"
+}
+
+@test "retest refuses when the sources change while it waits for its turn" {
+  sim gate
+  rm "$CALLS"
+  another_run
+  ONLY="ApexUITests/A" scripts/sim-tests.sh retest >"$OUT" 2>"$WAITING" 3>&- &
+  retest=$!
+  until_in "waiting" "$WAITING" # it passed the check before its turn
+  printf 'let a = 2\n' >A.swift
+  : >"$RELEASE"
+  refused=0
+  wait "$retest" || refused=$?
+  [ "$refused" -eq 2 ]
+  grep -q "changed since the last build" "$WAITING"
+  run ! called test-without-building
+}
+
+@test "the Mac's reading before the run is in the report and in the run log" {
+  sim gate
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"test time: 28.0 s · 7 passed"*"mac before the run: CPU 85% idle, load 2.10 · calm"*"test-runs: gate"* ]] || false
+  [ "$(cut -f9 .build/test-runs.log)" = "CPU 85% idle, load 2.10 · calm" ]
+  [[ "$(cut -f7,8 .build/test-runs.log)" =~ ^[0-9]+$'\t'[0-9]+$ ]] || false
+}
+
+@test "a busy Mac is waited for after the build and the boot, each check saying what for, then the tests run" {
+  readings "5 40.00 0" "30 38.00 1" "85 30.00 0"
+  sim gate
+  [ "$status" -eq 0 ]
+  [ "$(sed -n '2,5p' "$CALLS" | tr '\n' ' ')" = "boot reading reading reading " ]
+  sed -n 6p "$CALLS" | grep -q test-without-building
+  [ "$(grep -c "mac-turn: waiting for a calm Mac" <<<"$stderr")" -eq 2 ]
+  [[ "$output" == *"mac before the run: CPU 85% idle, load 30.00 · calm after a wait of "* ]] || false
+}
+
+@test "past the cap the run goes ahead, and its report and the run log say the Mac was busy" {
+  readings "5 40.00 1"
+  APEX_CALM_CAP=0 sim gate
+  [ "$status" -eq 0 ]
+  called test-without-building
+  [[ "$output" == *"mac before the run: CPU 5% idle, load 40.00, 1 other xcodebuild running · BUSY: not calm after a wait of "[01]" s"* ]] || false
+  [[ "$(cut -f9 .build/test-runs.log)" == "CPU 5% idle, load 40.00, 1 other xcodebuild running · BUSY: "* ]] || false
+}
+
+@test "a busy Mac makes no test over its limit green" {
+  readings "5 40.00 0"
+  APEX_CALM_CAP=0 STUB_RESULTS=over-limits sim gate
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"a journey may take 20 s"* ]] || false
+  [[ "$output" == *"· BUSY: not calm"* ]] || false
+  [ "$(cut -f6 .build/test-runs.log)" = 1 ]
+}
+
+@test "a run that never reached its tests logs that the Mac was not read" {
+  STUB_BUILD_STATUS=65 sim gate
+  run ! called reading
+  [ "$(cut -f8,9 .build/test-runs.log)" = "$(printf '0\t-')" ] # no wait for calm, no reading
 }

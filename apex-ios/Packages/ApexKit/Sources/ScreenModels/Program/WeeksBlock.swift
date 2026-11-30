@@ -33,8 +33,7 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
     /// Every block of `program`, its weeks numbered through the whole program. With `progress`, a run of it, each
     /// week says where it stands and its sessions carry their dates.
     package static func all(of program: Program, progress: RunProgress? = nil) -> [Self] {
-        let undated = SessionLine.week(of: program)
-        let count = undated.count == 1 ? "1 session" : "\(undated.count) sessions"
+        let count = program.sessions.count == 1 ? "1 session" : "\(program.sessions.count) sessions"
 
         return program.blocks.enumerated().map { index, block in
             let numbers = program.weeks(ofBlock: index)
@@ -49,7 +48,7 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                             title: "Week \(number)",
                             note: week.isDeload ? "Deload · \(count)" : count,
                             fill: .plain,
-                            sessions: undated
+                            sessions: SessionLine.week(number, of: program)
                         )
                     }
                     let fill = progress.fill(ofWeek: number)

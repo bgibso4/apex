@@ -1,4 +1,5 @@
 import Core
+import Training
 
 /// A card with one thing to do now: what it is about, one line, the button that does it, and a quieter way under
 /// that. Home's Today card on a workout day, its paused card, Up next and No Active Program are all this card.
@@ -39,12 +40,13 @@ nonisolated extension ActionCard {
 
     /// Today on a day the run plans `sessions` on (home-decisions turns 2 and 20b: the workout's name is always
     /// the card's title). Two sessions on one day share the card, as they share a row of Change schedule's week.
-    /// No line under the name: no program holds a session's exercises or its length yet.
-    static func workout(_ sessions: [String], on today: Day) -> Self {
+    /// The line is how many exercises they list ("6 exercises"), and nothing for none; the demo's "about 55 min"
+    /// is left out, since a session's length is never shown (Ben, 2026-11-30).
+    static func workout(_ sessions: [Program.Session], on today: Day) -> Self {
         Self(
             eyebrow: "Today · \(today.weekdayNameMonthAndDay)",
-            title: sessions.joined(separator: ", "),
-            line: nil,
+            title: sessions.map(\.name).joined(separator: ", "),
+            line: SessionPlan.count(sessions.flatMap(\.exercises).count),
             primary: "Start Workout",
             secondary: "Preview session"
         )

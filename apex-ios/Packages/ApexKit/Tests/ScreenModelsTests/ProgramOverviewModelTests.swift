@@ -151,8 +151,8 @@ struct ProgramOverviewModelTests {
 }
 
 extension SessionLine {
-    /// The sample Pillars' Monday session, as a week's list shows it.
+    /// The sample Pillars' Monday session in week 4, as a week's list shows it.
     fileprivate static func fixture(day: String, note: String?) -> SessionLine {
-        SessionLine(day: day, name: "Lower Strength · Squat", note: note, isPast: false)
+        SessionLine(id: .init(week: 4, index: 0), day: day, name: "Lower Strength · Squat", note: note, isPast: false)
     }
 }

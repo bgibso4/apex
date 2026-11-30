@@ -124,9 +124,9 @@
 
 - [x] A scratch UI test, never committed, on the real app with animations on: push Programs, pull down, let go, scroll up, press a card, swipe back; screenshots and a recording through it. Open them.
 - [x] `make unused`. `AGENTS.md` (the map's design-system line, "Designed states" on pictures and arrivals), `apex-ios/CLAUDE.md` "Where we are", the roadmap tick.
-- [ ] Merge `origin/main` in. One `ios-verifier` agent for the evidence, one fresh reviewer agent. Take what the review finds.
-- [ ] Push, open the pull request, `make -C apex-ios gate` (three timed runs of `gate-tests` first, with the load), CI `checks` green on the head commit.
-- [ ] Rewrite `docs/superpowers/handoff.md`, merge, delete the branch, report to the lead with NEEDS BEN and VERIFY ON DEVICE.
+- [x] Merge `origin/main` in. One `ios-verifier` agent for the evidence, one fresh reviewer agent. Take what the review finds.
+- [x] Push, open the pull request, `make -C apex-ios gate` (three timed runs of `gate-tests` first, with the load), CI `checks` green on the head commit.
+- [x] Rewrite `docs/superpowers/handoff.md`, merge, delete the branch, report to the lead with NEEDS BEN and VERIFY ON DEVICE.
 
 ## What changed against this plan while it was built
 

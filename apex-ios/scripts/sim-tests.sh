@@ -17,7 +17,8 @@
 # A run waits its turn (scripts/mac-turn.sh). One run at a time on this Mac, whatever the checkout: once it knows it
 # has something to run, the script starts again as the holder of the Mac's lock, and builds, boots and tests there.
 # Then, before each timed run, it waits for a calm Mac, up to a cap; past the cap it goes ahead and says the Mac was
-# busy. A busy Mac changes no verdict: the limits are Ben's.
+# busy. A busy Mac changes no verdict: the limits are Ben's. The time report is told, and says when such a run
+# may be repeated once (scripts/test-times.py). Nothing here repeats a run.
 # A run that ran tests ends with the time report (scripts/test-times.py) and the Mac's reading from just before it,
 # and is not green when the report is not: no test ran, a test did not pass, or a test took longer than its limit
 # (a picture 2 s a state, a journey 20 s).
@@ -132,8 +133,12 @@ while [ "$status" -eq 0 ] && [ "$run" -lt "$runs" ]; do
 	status=$?
 	test_seconds=$((test_seconds + SECONDS - start))
 	mkdir -p .build/results
+	# The report is told the run went ahead marked BUSY, by the reading's own word, so the two cannot disagree. Not
+	# when xcodebuild itself failed: that run has more wrong with it than its times.
+	busy=""
+	case "$status $mac" in "0 "*" · BUSY: "*) busy=--busy ;; esac
 	report="$($xcresulttool get test-results tests --path "$results" --compact >"$results.json" &&
-		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__)"
+		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__ $busy)"
 	report_status=$?
 	[ -z "$report" ] || echo "$report"
 	echo "mac before the run: $mac"

@@ -1,6 +1,6 @@
 # Change schedule · Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** The overview's ••• gains Change schedule: a sheet as tall as its content with seven day pills, Your week, one line saying when the change starts, and Save. Saving records the day Ben chose for his week to open on, and from the next week every week opens on it with each session in its place.
 
@@ -86,34 +86,34 @@ A choice is a step on top of whatever the first step of `weeks(of:)` gives it, a
 
 ### Task 2: A run's weeks with a chosen week start (`Core`, `Training`)
 
-- [ ] `Weekday.days(until:)` (Core) with its test: how many days from one weekday to the next time another comes round, 0 to 6.
-- [ ] `ProgramWeekStart` (`weekday`, `chosenOn`); `ProgramRun.weekStarts`, `weekOpens`, `choosing(_:on:)`, `week(of:)` with `ScheduledWeekday`; `sessionsByPlace(of:)`.
-- [ ] The step in `weeks(of:)` (decisions 6 and 7). Tests in `Tests/TrainingTests/ChangedWeekTests.swift`: the demo's seven days (Aug 24 to 30), the week in progress unmoved, the long week, the run's last day, the same weekday, two weeks' choices adding up, a choice replaced the same day and a later day, the old weekday put back, a choice inside the added days, the last week, past the run, before its first day; with pauses: before one, after a resumed one, during one then resumed (left off in the paused week, and in the next), during one still open.
-- [ ] `make fast`: every earlier test of a run's dates passes unchanged.
+- [x] `Weekday.days(until:)` (Core) with its test: how many days from one weekday to the next time another comes round, 0 to 6.
+- [x] `ProgramWeekStart` (`weekday`, `chosenOn`); `ProgramRun.weekStarts`, `weekOpens`, `choosing(_:on:)`, `week(of:)` with `ScheduledWeekday`; `sessionsByPlace(of:)`.
+- [x] The step in `weeks(of:)` (decisions 6 and 7). Tests in `Tests/TrainingTests/ChangedWeekTests.swift`: the demo's seven days (Aug 24 to 30), the week in progress unmoved, the long week, the run's last day, the same weekday, two weeks' choices adding up, a choice replaced the same day and a later day, the old weekday put back, a choice inside the added days, the last week, past the run, before its first day; with pauses: before one, after a resumed one, during one then resumed (left off in the paused week, and in the next), during one still open.
+- [x] `make fast`: every earlier test of a run's dates passes unchanged.
 
 ### Task 3: The table (`Store`)
 
-- [ ] Register `v5`; `Stored.weekday`; `StoreError.notAWeekday`; `Store+ProgramWeekStarts.swift` (`chooseWeekStart(_:on:)`, the read); `currentRun()` reads the choices; `ProgramsStorage.chooseWeekStart(_:on:)`; `FailingStorage`.
-- [ ] `schema.sql` from `sqlite_master` after the migrations; `MigrationTests`: `v4` with rows, migrated, rows as they were.
-- [ ] `ProgramWeekStartTableTests`: each shape the table refuses (id, run, weekday, day, instants, a second row for one run and day). `ProgramWeekStartTests`: decisions 2 to 5, all seven weekdays, a file closed and opened again.
+- [x] Register `v5`; `Stored.weekday`; `StoreError.notAWeekday`; `Store+ProgramWeekStarts.swift` (`chooseWeekStart(_:on:)`, the read); `currentRun()` reads the choices; `ProgramsStorage.chooseWeekStart(_:on:)`; `FailingStorage`.
+- [x] `schema.sql` from `sqlite_master` after the migrations; `MigrationTests`: `v4` with rows, migrated, rows as they were.
+- [x] `ProgramWeekStartTableTests`: each shape the table refuses (id, run, weekday, day, instants, a second row for one run and day). `ProgramWeekStartTests`: decisions 2 to 5, all seven weekdays, a file closed and opened again.
 
 ### Task 4: The sheet's model (`ScreenModels`)
 
-- [ ] `Weekday.name`; `DayTile.week(of:run:)`; `RunProgress.hasWeekAhead`.
-- [ ] `ChangeScheduleModel` (`pills`, `rows`, `note`, `choose(_:)`, `save()`, `failure`), `DayPill`, `ScheduleRow`.
-- [ ] `ProgramOverviewModel`: `schedule`, `canChangeSchedule`, `changeSchedule()`, `scheduleSaves`; `refresh()` reaches an open sheet.
-- [ ] Tests: `ChangeScheduleModelTests`, `ProgramOverviewScheduleTests`, `OverviewCardTests` (tiles after a choice).
+- [x] `Weekday.name`; `DayTile.week(of:run:)`; `RunProgress.hasWeekAhead`.
+- [x] `ChangeScheduleModel` (`pills`, `rows`, `note`, `choose(_:)`, `save()`, `failure`), `DayPill`, `ScheduleRow`.
+- [x] `ProgramOverviewModel`: `schedule`, `canChangeSchedule`, `changeSchedule()`, `scheduleSaves`; `refresh()` reaches an open sheet.
+- [x] Tests: `ChangeScheduleModelTests`, `ProgramOverviewScheduleTests`, `OverviewCardTests` (tiles after a choice).
 
 ### Task 5: The sheet (`Screens`), the state and its picture
 
-- [ ] Tokens `pill-text`, `pill-text-picked`; `make generate`; `design/README.md`'s list.
-- [ ] `PickPill` (`DesignSystem/`), `ChangeScheduleSheet` (`ProgramOverview/`), the menu's item, `.sheet(item:)`, the haptic.
-- [ ] `DesignedState.overviewSchedule`; `make snapshots-record` on a fresh boot; `make compare STATE=overview.schedule`; open the image.
+- [x] Tokens `pill-text`, `pill-text-picked`; `make generate`; `design/README.md`'s list.
+- [x] `PickPill` (`DesignSystem/`), `ChangeScheduleSheet` (`ProgramOverview/`), the menu's item, `.sheet(item:)`, the haptic.
+- [x] `DesignedState.overviewSchedule`; `make snapshots-record` on a fresh boot; `make compare STATE=overview.schedule`; open the image.
 
 ### Task 6: The journey
 
-- [ ] Extend `ProgramOverviewJourneyTests`: ••• › Change schedule, a pill, Your week changed, Save, the next week's day on the overview. No new launch.
-- [ ] `make steady ONLY=ApexUITests/ProgramOverviewJourneyTests`, ten in a row, the times in the pull request.
+- [x] Extend `ProgramOverviewJourneyTests`: ••• › Change schedule, a pill, Your week changed, Save, the next week's day on the overview. No new launch.
+- [x] `make steady ONLY=ApexUITests/ProgramOverviewJourneyTests`, ten in a row, the times in the pull request.
 
 ### Task 7: Docs, review, merge
 

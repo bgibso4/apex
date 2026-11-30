@@ -18,8 +18,3 @@ struct Arrives<Content: View>: View {
             .onAppear { hasArrived = true }
     }
 }
-
-extension EnvironmentValues {
-    /// How long after its screen arrives a chart in this view starts to grow: what holds it may arrive first.
-    @Entry var arrivalDelay: TimeInterval = 0
-}

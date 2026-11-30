@@ -33,8 +33,9 @@ struct BlockBars: View {
                                 RoundedRectangle(cornerRadius: Metric.barRadius)
                                     .fill(color(of: bar.fill))
                                     .frame(height: bar.isDeload ? Metric.deloadHeight : Metric.barHeight)
-                                    .scaleEffect(x: hasArrived ? 1 : 0, anchor: .leading)
-                                    .animation(Tokens.Motion.chartBars.delay(delay(of: bar)), value: hasArrived)
+                                    .animation(Tokens.Motion.chartBars.delay(delay(of: bar))) { bar in
+                                        bar.scaleEffect(x: hasArrived ? 1 : 0, anchor: .leading)
+                                    }
                             }
                         }
                         // No width of their own: the block's name alone says how narrow the block may get.

@@ -8,11 +8,19 @@ extension View {
     func risesIn(order: Int) -> some View {
         let delay = Double(order) * Tokens.Motion.Duration.riseStagger
         return Arrives { hasArrived in
-            self
-                .opacity(hasArrived ? 1 : 0)
-                .offset(y: hasArrived ? 0 : Tokens.Motion.Distance.rise)
-                .animation(Tokens.Motion.rise.delay(delay), value: hasArrived)
+            // The animation is for these two alone: whatever else changes inside as the screen arrives (a card
+            // read again) is not drawn out over the rise.
+            self.animation(Tokens.Motion.rise.delay(delay)) { content in
+                content
+                    .opacity(hasArrived ? 1 : 0)
+                    .offset(y: hasArrived ? 0 : Tokens.Motion.Distance.rise)
+            }
         }
         .environment(\.arrivalDelay, delay + Tokens.Motion.Duration.barsAfterRise)
     }
+}
+
+extension EnvironmentValues {
+    /// How long after its screen arrives a chart in this view starts to grow: what holds it may rise in first.
+    @Entry var arrivalDelay: TimeInterval = 0
 }

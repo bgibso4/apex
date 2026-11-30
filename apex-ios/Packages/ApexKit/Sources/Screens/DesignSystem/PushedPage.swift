@@ -14,8 +14,9 @@ struct PushedPage<Content: View>: View {
     /// How far the page is scrolled where it rests: the large title's height in the layout.
     @State private var rest = 0.0
     @State private var reveal = TitleReveal(scrolled: 0, rest: 0)
-    /// Whether a finger has moved the page yet. Until one has, the page is kept at rest.
-    @State private var isTouched = false
+    /// Whether the page has been moved yet: by a finger, or by a tap on the status bar. Until it has, the page is
+    /// kept at rest.
+    @State private var isMoved = false
 
     /// Instance constants: a generic type cannot hold static ones.
     private let barToTitle: CGFloat = 11
@@ -56,8 +57,14 @@ struct PushedPage<Content: View>: View {
         } action: { _, geometry in
             follow(geometry)
         }
+        // A title that is measured after the scroll view last reported would otherwise wait for its next report.
+        .onChange(of: rest) {
+            if !isMoved { position.scrollTo(y: rest) }
+        }
+        // Any phase but idle: a finger down, before it has moved the page, and the scroll to the top that a tap
+        // on the status bar starts. Putting the page at rest is not animated and has no phase of its own.
         .onScrollPhaseChange { _, phase in
-            if phase == .interacting { isTouched = true }
+            if phase != .idle { isMoved = true }
         }
         // Left to itself the bar drew a hard line here; soft shows nothing at rest and blurs what scrolls under.
         .scrollEdgeEffectStyle(.soft, for: .top)
@@ -75,20 +82,26 @@ struct PushedPage<Content: View>: View {
         }
     }
 
-    /// Shows the titles for where the page is, and puts a page no finger has moved back at rest.
+    /// Shows the titles for where the page is. A page that has not been moved is put back at rest instead, and its
+    /// titles are drawn as at rest whatever the scroll view has reported so far.
     ///
     /// A page opens at rest, the large title just out of sight. A scroll view cannot be told where to start
-    /// (iOS 27.0: a starting `ScrollPosition` is not honoured), and one request made when the title is measured
-    /// is lost whenever the scroll view has not finished arriving: its size and its insets come in several
-    /// steps, in an order that differs between a launch, a push and a picture. So every step is answered.
+    /// (iOS 27.0: neither a starting `ScrollPosition` nor `scrollPosition(id:)` is honoured), and a request made
+    /// while it arrives may be lost: its size and its insets come in several steps, in an order that differs
+    /// between a launch, a push and a picture, and one of them takes the page back to its top. So every report is
+    /// answered. The reports cannot be counted on either: when several come in one frame the last may never be
+    /// delivered, which is why the titles do not wait for one that says the page has reached rest.
     private func follow(_ geometry: ScrollGeometry) {
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
+        guard isMoved else {
+            if abs(scrolled - rest) > restTolerance {
+                position.scrollTo(y: rest)
+            }
+            return
+        }
         let shown = TitleReveal(scrolled: scrolled, rest: rest)
         if shown != reveal {
             reveal = shown
-        }
-        if !isTouched, abs(scrolled - rest) > restTolerance {
-            position.scrollTo(y: rest)
         }
     }
 }

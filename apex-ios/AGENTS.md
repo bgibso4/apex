@@ -17,18 +17,24 @@ Signing.xcconfig               team and bundle ID
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened
 Packages/ApexKit/              all logic, one local package (Package.swift)
-  Sources/Core/                shared vocabulary (Day, a calendar day; Weekday, and the week that opens on one), the
-                               launch options, and arithmetic a view needs tested on the Mac (Proportion; TitleReveal,
-                               how much of a pushed screen's two titles shows). Mac-buildable
+  Sources/Core/                shared vocabulary (Day, a calendar day, its weekday and the day so many days on;
+                               Weekday, and the week that opens on one), the launch options, and arithmetic a view
+                               needs tested on the Mac (Proportion; TitleReveal, how much of a pushed screen's two
+                               titles shows). Mac-buildable
   Sources/Training/            what a program is: a built-in definition with its blocks of weeks, the day its week
                                opens on, its week's sessions and its main lifts (each lift's work in every week); a
-                               run of it, the week a day falls in; a planned weight (PlannedWeight). Mac-buildable
+                               run of it, the week a day falls in, the day each week opens and each session
+                               falls on, and its last day (ProgramRun: the one place a run's dates are worked
+                               out); a planned weight (PlannedWeight). Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
                                SQL or GRDB (see "Data"). Mac-buildable
-  Sources/ScreenModels/        AppModel and one observable model per screen: all behaviour. Mac-buildable
+  Sources/ScreenModels/        AppModel and one observable model per screen: all behaviour. Program/ is what a
+                               program's two screens share (ProgramContentModel: Weeks, Progression and their
+                               sheets, with or without a run; RunProgress, a run on a day). Mac-buildable
   Sources/TestSupport/         DesignedState, the Swift side of the state catalog, and fixtures (the mocks' sample
                                programs). Mac-buildable
-  Sources/Screens/             SwiftUI views, one folder per screen. iOS-only
+  Sources/Screens/             SwiftUI views, one folder per screen. Program/ is the page a program's preview
+                               and its overview are both built on (ProgramPage). iOS-only
   Sources/ScreenModels/Lab/    the device lab's models: LabModel, LabExhibit, LabTrial. Debug builds only
   Sources/Screens/Lab/         the device lab's screens. Debug builds only (see "Device lab")
   Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
@@ -40,8 +46,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Tests/StoreTests/schema.sql  the schema every migration adds up to: a test compares
 SnapshotTests/                 the pictures (ApexSnapshotTests, hosted in the app): SnapshotHost, CPUImageMatch,
                                one <Screen>PictureTests per screen, __Snapshots__/ (the references, committed)
-UITests/                       the journeys (ApexUITests): AppJourneyTests, StartProgramJourneyTests, Support/
-                               (launchApp, the waits)
+UITests/                       the journeys (ApexUITests): AppJourneyTests, StartProgramJourneyTests,
+                               ProgramOverviewJourneyTests, Support/ (launchApp, the waits)
 design/                        Ben's design export and what is made from it (design/README.md)
   export/                      the export as imported; replaced whole by `make design-import`
   tokens.json                  the token source, written from export/APEX README.md (and, for a value the demos
@@ -170,7 +176,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are two: `AppJourneyTests` (the tabs, Programs, a preview's Progression and a lift's sheet, the device lab; about 10 s, of which the lab's way in is 1.4 s) and `StartProgramJourneyTests` (start a program, kill the app, find it active, start another through the alert; about 12 s, two launches).
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are three: `AppJourneyTests` (the tabs, Programs, a preview's Progression and a lift's sheet, the device lab; about 10 s, of which the lab's way in is 1.4 s), `StartProgramJourneyTests` (start a program, kill the app, find it active, reach Programs through the overview's menu and start another through the alert; about 14 s, two launches) and `ProgramOverviewJourneyTests` (start a program, open its overview from Home's card, open a week, read Progression and a lift's sheet, Browse programs and back; about 10 s).
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -210,6 +216,16 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 
 A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion ("Pushed screens and motion"). The picture is of the whole window, so a sheet the state has open is in it.
 
+## A program's two screens
+
+A program that is not the active one opens its preview; the active one opens its overview. The design calls the preview "the overview in a preview state" (overview-decisions, turn 11), and the code holds that: one piece shows a program's Weeks, its Progression and the sheets they open, and each screen adds only what is its own.
+
+- **`ProgramContentModel`** (`ScreenModels/Program/`) is that piece, and `ProgramPage` (`Screens/Program/`) draws it under the top card a screen gives it. `ProgramPreviewModel` adds its top card and Start; `ProgramOverviewModel` adds the run's top card and the menu. Something both screens show is built once, there.
+- **With a run, or with none.** Every value the content shows is made from the program and an optional `RunProgress`: a run on a day. With none it reads as a preview (plain bars, "4 sessions", a lift's whole plan). With one, a week says "This week" or the day it opens, a session carries its date, a lift says this week's work, a block where it stands. A new fact about a run (a pause, a changed week) belongs in `RunProgress` and `ProgramRun`, never in a view.
+- **A run's dates have one home:** `ProgramRun.firstDay(ofWeek:)`, `lastDay(of:)` and `sessions(inWeek:of:)` in `Training`. Today they follow from the day the run started alone: week 1 is that day and the six after it, and each session sits on its weekday inside those seven days.
+- **What is behind a run is grey by the calendar.** No table records a session as done until the Workout segments, so nothing in the overview says done: no ✓, no "2 of 5 done", no session counts, no So far. A week, a session or a lift's row whose day has passed is drawn in the mock's grey.
+- **The day changes under an open overview.** `HomeModel.refresh()`, which the app calls when it comes back from the background, reaches an overview on the path.
+
 ## Pushed screens and motion
 
 - **A pushed screen is built on `PushedPage`** (`Screens/DesignSystem/`): the scroll view, the small title in the bar (17/700), the large one (28/800) that a pull down brings in, the content-top, and the bar's soft edge. A screen gives it a title and its content with the content's own side padding; it never sets a navigation title or a content-top itself. The one exception is a view shown in the page's place that does not scroll (Programs' failure view), which sets the system's inline title on itself. How much of each title shows is `Core.TitleReveal`, the demos' own arithmetic. The page is kept at rest, the large title just out of sight, until it is first moved (a finger, or a tap on the status bar), and until then its titles are drawn as at rest. A scroll view cannot be told where to start, a request made while it arrives can be lost, and its reports cannot be counted: read `follow` in its file before changing any of it.
@@ -234,7 +250,7 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the two journeys take about 10 s and 13 s; the Home and Programs picture classes 1 s for one state each, and the preview's 3.6 s for four.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Today the three journeys take about 10 s, 14 s and 10 s; the Home and Programs picture classes 1 s for one state each, and the preview's and the overview's 3.7 s each for four.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.

@@ -96,8 +96,8 @@ The overview's weeks come from one fact, `program_run.started_on`: week 1 is tha
 - `ProgramRun.firstDay(ofWeek number: Int) -> Day`, `ProgramRun.lastDay(of program: Program) -> Day`, `ProgramRun.sessions(inWeek number: Int, of program: Program) -> [ScheduledSession]`, in date order, two sessions on one day in the order written.
 - `ScheduledSession { session: Program.Session, day: Day }`.
 
-- [ ] Tests first: 2026-08-03 is a Monday; `adding(days: 77)` of it is 2026-10-19; a negative count; `formatted(.dateTime.month(.abbreviated).day())` reads "Aug 3" whatever the machine's zone. A run from 2026-08-03 of an 11-week program: week 3 opens 08-17, the last day is 10-18. Review Focus 4: a program with sessions Sunday to Friday started on a Wednesday lists week 1 as Wed, Thu, Fri, Sun, Mon, Tue with their dates, all within the seven days. `blockIndex(ofWeek:)` for 1, 5, 6, 11, and nil for 0 and 12.
-- [ ] Implement; `make fast`; commit.
+- [x] Tests first: 2026-08-03 is a Monday; `adding(days: 77)` of it is 2026-10-19; a negative count; `formatted(.dateTime.month(.abbreviated).day())` reads "Aug 3" whatever the machine's zone. A run from 2026-08-03 of an 11-week program: week 3 opens 08-17, the last day is 10-18. Review Focus 4: a program with sessions Sunday to Friday started on a Wednesday lists week 1 as Wed, Thu, Fri, Sun, Mon, Tue with their dates, all within the seven days. `blockIndex(ofWeek:)` for 1, 5, 6, 11, and nil for 0 and 12.
+- [x] Implement; `make fast`; commit.
 
 ### Task 2: What the two screens share gets its own names
 
@@ -113,8 +113,8 @@ A move with no change in behaviour. `git mv`, then the new names.
 - `ProgramContentModel` (`@Observable public final class`): `tab`, `blocks: [WeeksBlock]`, `openWeeks`, `toggle(week:)`, `progression: Loaded<ProgramProgression>`, `sheet: ProgramSheet?`, `open(lift:)`, `open(block:)`. `init(program:storage:)` reads the est. 1RMs once and logs a failure. `ProgramPreviewModel` holds one as `content` and loses those members.
 - `ProgramPage<TopCard: View>(title:content:topCard:)`: `PushedPage` holding the top card, the switch, the chosen half sliding in, and the sheets.
 
-- [ ] Move and rename; the preview's tests read `model.content.…`; `DesignedState` likewise.
-- [ ] `make fast`, `make build`, `make lint`; `make affected`: the four preview pictures match unchanged, both journeys pass. Commit.
+- [x] Move and rename; the preview's tests read `model.content.…`; `DesignedState` likewise.
+- [x] `make fast`, `make build`, `make lint`; `make affected`: the four preview pictures match unchanged, both journeys pass. Commit.
 
 ### Task 3: A program's content with a run
 
@@ -129,8 +129,8 @@ A move with no change in behaviour. `git mv`, then the new names.
 - `LiftPlan.init(of:in:max:progress:)`: `Row.fill`; "Planned in Pillars · …"; block notes as sets and reps; no percentage beside pounds.
 - `BlockPlan.init?(ofBlock:in:progress:)`: `note: String?`; the Weeks row with dates.
 
-- [ ] Tests first, on the demo's sample (Pillars from 2026-08-03, today 2026-08-20): This week is Mon 17, Tue 18, Thu 20 "Today", Fri 21, Sat 22, the first two past; week 3's note "This week", week 4's "Aug 24", week 1's "Aug 3" and grey; Back Squat "This week 4×7 · 260 lb" with `currentStep` 2; a lift with no est. 1RM in percentages; a test week; the Accessories line; block rows "Week 3 of 5", "Starts Sep 7", "Starts Oct 5", and "Ended Sep 6" on a later day; the lift sheet's week 3 current and weeks 1 and 2 done; the block sheet "6–9 · Sep 7 – Oct 4" and "Starts Sep 7". Review Focus 2: the day before the run and the day after it. Review Focus 3: with `FailingStorage`, `progression` is `.failed` and `blocks`, `thisWeek`, `blockRows` are still there. `show(_:)` on the next day moves "Today" and keeps the tab and the open weeks.
-- [ ] Implement; `make fast`; the preview's tests still pass untouched; commit.
+- [x] Tests first, on the demo's sample (Pillars from 2026-08-03, today 2026-08-20): This week is Mon 17, Tue 18, Thu 20 "Today", Fri 21, Sat 22, the first two past; week 3's note "This week", week 4's "Aug 24", week 1's "Aug 3" and grey; Back Squat "This week 4×7 · 260 lb" with `currentStep` 2; a lift with no est. 1RM in percentages; a test week; the Accessories line; block rows "Week 3 of 5", "Starts Sep 7", "Starts Oct 5", and "Ended Sep 6" on a later day; the lift sheet's week 3 current and weeks 1 and 2 done; the block sheet "6–9 · Sep 7 – Oct 4" and "Starts Sep 7". Review Focus 2: the day before the run and the day after it. Review Focus 3: with `FailingStorage`, `progression` is `.failed` and `blocks`, `thisWeek`, `blockRows` are still there. `show(_:)` on the next day moves "Today" and keeps the tab and the open weeks.
+- [x] Implement; `make fast`; the preview's tests still pass untouched; commit.
 
 ### Task 4: The overview's model, and the way in
 
@@ -142,32 +142,43 @@ A move with no change in behaviour. `git mv`, then the new names.
 - `ProgramsModel.overview(browse:) -> ProgramOverviewModel?`: of the program its last read found active; nil with none.
 - `HomeDestination.overview(ProgramOverviewModel)`. `HomeModel.openOverview()` (Home's card), `HomeModel.open(program:)` (a card in Programs: the active one its overview, another its preview; replaces `openPreview(of:)`), and `refresh()` also refreshes an overview on the path.
 
-- [ ] Tests first: the card on the sample day, the day before the run, the day after it. Review Focus 1: `refresh()` after the day moves to 08-24 gives "Week 4" and a new This week. `overview` is nil with no run. Home: the card opens the overview; Browse programs puts Programs over it; Review Focus 5: the active card in Programs then leaves one overview on the path, and `openOverview()` twice leaves one; another card still opens its preview; Start from there clears the path.
-- [ ] Implement; `make fast`; commit.
+- [x] Tests first: the card on the sample day, the day before the run, the day after it. Review Focus 1: `refresh()` after the day moves to 08-24 gives "Week 4" and a new This week. `overview` is nil with no run. Home: the card opens the overview; Browse programs puts Programs over it; Review Focus 5: the active card in Programs then leaves one overview on the path, and `openOverview()` twice leaves one; another card still opens its preview; Start from there clears the path.
+- [x] Implement; `make fast`; commit.
 
 ### Task 5: The screen
 
 **Files:** create `Screens/ProgramOverview/ProgramOverviewScreen.swift`, `OverviewTopCard.swift`, `Screens/Program/WeeksView.swift`, `SessionRow.swift`; modify `WeeksBlockCard`, `ProgressionView`, `LiftSheet`, `BlockSheet`, `DesignSystem/StepLine.swift`, `Home/HomeScreen.swift`, `Programs/ProgramsScreen.swift`; `TestSupport/SamplePrograms.swift`, `DesignedState.swift`; `design/states.json`, `design/mocks/overview.*.png`; `SnapshotTests/OverviewPictureTests.swift`; `scripts/test-map.txt`.
 
-- [ ] The sample Pillars gains the demo's main lifts and block facts: every week's sets, reps and percentage chosen so each weight is the demo's (a Mac test compares all 33 with the demo's numbers).
-- [ ] Four designed states: `overview.weeks`, `overview.progression`, `overview.lift` (Back Squat), `overview.block` (Strength: the block the run is in would show So far, which is not built). `make mocks` for each, three renders each the same.
-- [ ] The views. ••• is the system's menu on a toolbar button titled "More"; a session's row and a week's row share `SessionRow`.
-- [ ] `make build`, `make lint`; record the four pictures on a fresh simulator; `make compare` each and open the image; `make affected`. Commit.
+- [x] The sample Pillars gains the demo's main lifts and block facts: every week's sets, reps and percentage chosen so each weight is the demo's (a Mac test compares all 33 with the demo's numbers).
+- [x] Four designed states: `overview.weeks`, `overview.progression`, `overview.lift` (Back Squat), `overview.block` (Strength: the block the run is in would show So far, which is not built). `make mocks` for each, three renders each the same.
+- [x] The views. ••• is the system's menu on a toolbar button titled "More"; a session's row and a week's row share `SessionRow`.
+- [x] `make build`, `make lint`; record the four pictures on a fresh simulator; `make compare` each and open the image; `make affected`. Commit.
 
 ### Task 6: The journeys
 
 **Files:** create `UITests/ProgramOverviewJourneyTests.swift`; modify `UITests/StartProgramJourneyTests.swift`; `scripts/test-map.txt`.
 
-- [ ] `ProgramOverviewJourneyTests`: fresh data; start Pillars; Home's card opens the overview ("Week 1", This week); a week opens to its sessions; Progression reads Back Squat "This week 4×8 · 75%" and its sheet "Planned in Pillars · no est. 1RM yet"; ••• › Browse programs opens Programs; the active card goes back to the overview.
-- [ ] `StartProgramJourneyTests` reaches Programs for its second program through the overview's menu.
-- [ ] `make steady ONLY=ApexUITests/ProgramOverviewJourneyTests` and the same for the start journey: ten in a row each, times in the pull request. Commit.
+- [x] `ProgramOverviewJourneyTests`: fresh data; start Pillars; Home's card opens the overview ("Week 1", This week); a week opens to its sessions; Progression reads Back Squat "This week 4×8 · 75%" and its sheet "Planned in Pillars · no est. 1RM yet"; ••• › Browse programs opens Programs; the active card goes back to the overview.
+- [x] `StartProgramJourneyTests` reaches Programs for its second program through the overview's menu.
+- [x] `make steady ONLY=ApexUITests/ProgramOverviewJourneyTests` and the same for the start journey: ten in a row each, times in the pull request. Commit.
 
 ### Task 7: Docs, evidence, review, merge
 
-- [ ] `AGENTS.md` (the map, the journeys, the picture classes), `CLAUDE.md` "Where we are", `design/README.md` where it counts states, the roadmap's rows 2a to 2e, this plan's last section.
+- [x] `AGENTS.md` (the map, the journeys, the picture classes), `CLAUDE.md` "Where we are", `design/README.md` where it counts states, the roadmap's rows 2a to 2e, this plan's last section.
 - [ ] One `ios-verifier` for the evidence, one fresh reviewer; take what holds.
 - [ ] Push, `make gate`, CI `checks`; merge on both green; delete the branch; rewrite the hand-off note; report to the lead.
 
 ## What changed against this plan while it was built
 
-(Filled in as the work goes.)
+**The numbers before** (Task 0), Ben's Mac, 2026-11-29, main at fd2e6aa in this worktree: `make fast` 196 passing lines; `make gate-tests` three times, 11 tests each, 36.4 s, 32.3 s and 28.6 s of test time (the first three runs of a new simulator; `uptime` read 3 before the first and 70 to 200 after each, the runs' own load).
+
+- **The content model computes what it shows.** The plan gave `ProgramContentModel` stored lists and a `show(_:)` that re-made them. It keeps the run's progress and the est. 1RMs and makes `thisWeek`, `blocks`, `blockRows` and `progression` from them when asked: a new day is one assignment, and nothing can be stale.
+- **`BlockRow` is made from the Weeks list** (`BlockRow.all(of:progress:)` takes the blocks), not from the program again: a preview's line is that list's own "Weeks 1–4".
+- **The lift sheet's tint rounds its own corners.** Clipping the card to its shape, the first way, changed the preview's lift sheet by enough to fail its picture. The tinted row is an `UnevenRoundedRectangle` that takes the card's radius where it is the card's first or last row; `preview.lift` matches its reference unchanged.
+- **The sample program came before the screen.** Task 5's first step (the sample Pillars with the demo's lifts) moved to Task 3, whose tests are written on it; the designed states, their picture class and the test-map rows moved to Task 4, because `TestSupport` is in the Mac build.
+- **`SessionLine` and `OverviewCard` have `package` inits** and `RunProgress` is `package`: the Mac tests build them directly.
+- **A block's sheet keeps the preview's wording for its main lifts** ("5×5 · 75% → 5×3 · 82%"), where the overview demo's sample reads "5×5 → 5×3". One wording for the row; default 16 below.
+- **A sixteenth default:** on a block's sheet the Main lifts row reads as the preview's does, with the percentages, in both states.
+- **Tests were written before the code of each task, and first run with it:** a new function's test cannot fail before the function exists except by not compiling, and that was the red seen. Afterwards five rules were broken on purpose, one at a time, and the Mac tests failed each time: weeks read as done before the run begins; today counts as a day behind; the active card stacks a second overview; a week's sessions leave date order; Home's refresh does not reach an open overview.
+- **Both journeys passed on their first run, and ten in a row.** `ProgramOverviewJourneyTests`: 9.1, 10.8, 8.9, 9.0, 9.0, 11.0, 9.0, 8.9, 11.0, 8.9 s. `StartProgramJourneyTests`: 12.9, 13.2, 12.7, 12.8, 14.7, 12.9, 14.8, 12.7, 14.7, 14.9 s.
+- **Some runs are 2 s longer, and the 2 s is the app's launch.** In the slowest start run the step "Open com.cadre.apex" took 6.1 s and its second launch 3.7 s; every tap after it took about 0.35 s, the new ones through the menu included. A control, `AppJourneyTests`, which this branch does not touch, ran ten times straight after: 10.1, 10.0, 10.0, 9.9, 10.1, 9.9, 11.8, 9.9, 9.9, 10.0 s, one launch stalled the same way. In pull request 116 the same two journeys held within 0.2 s. So a launch on this Mac stalled about 2 s in roughly one launch in five this evening, on old code and new. Not found: why. `uptime` read 6 to 8 before each set.

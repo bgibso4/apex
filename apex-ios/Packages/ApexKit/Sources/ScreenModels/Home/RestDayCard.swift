@@ -30,12 +30,12 @@ public nonisolated struct RestDayCard: Equatable, Sendable {
 
     /// The rest day `today` is, in a run that plans `planned`: its sessions' names by the day each is on.
     init(on today: Day, planned: [Day: [String]]) {
-        eyebrow = today.weekdayNameMonthAndDay
-        next = planned.keys.filter { $0 > today }.min().map { day in
+        let next = planned.keys.filter { $0 > today }.min().map { day in
             Next(
                 label: day == today.adding(days: 1) ? "Tomorrow" : day.weekdayMonthAndDay,
                 name: (planned[day] ?? []).joined(separator: ", ")
             )
         }
+        self.init(eyebrow: today.weekdayNameMonthAndDay, next: next)
     }
 }

@@ -1,6 +1,6 @@
 # Home with a program · Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** With a program active, Home shows its own cards: the line under the wordmark that says where the run is, the Today card (a workout day, a rest day, the paused card, or Up next once the run is past its last week), This week, and the Program card. Every day on it comes from the run, never from the program's own weekdays.
 
@@ -87,8 +87,8 @@ Home's cards share one model value and one read, and none is of use alone. Branc
 
 **Files:** Modify `design/states.json`; create `design/mocks/home.paused.png`.
 
-- [ ] Add `{ "name": "home.paused", "page": "design/export/app/home.dc.html", "clicks": ["Paused"] }` after `home.noProgram`. `make mocks STATE=home.paused`, open the image, `git add` it, render three more times and check `git status` shows it unchanged each time.
-- [ ] Commit.
+- [x] Add `{ "name": "home.paused", "page": "design/export/app/home.dc.html", "clicks": ["Paused"] }` after `home.noProgram`. `make mocks STATE=home.paused`, open the image, `git add` it, render three more times and check `git status` shows it unchanged each time.
+- [x] Commit.
 
 ### Task 2: A run's sessions with their days (`Training`, `ScreenModels/Program`)
 
@@ -98,8 +98,8 @@ Home's cards share one model value and one read, and none is of use alone. Branc
 - `public func sessions(of program: Program) -> [ScheduledSession]` on `ProgramRun`: every week's sessions in order. `leftOff(of:)` reads it.
 - `package var isFinished: Bool` on `RunProgress`: past the run's last week (`week == nil` on or after the first day). `fill(ofWeek:)` reads it.
 
-- [ ] Tests first: a run of sample-like Pillars from Monday 2026-08-03 lists 55 sessions, the first on 2026-08-03 and the last on 2026-10-17; paused on 2026-08-20 and not resumed, every session from that day on has no day and the ones before keep theirs; with Wednesday chosen on 2026-08-20, week 4's first session is dated 2026-08-27 (the run's own arithmetic, read through the new function). `isFinished` is false in week 3, false before the first day, true on the day after the run's last, false for a run paused in its last week on any later day.
-- [ ] Implement, `make fast`, commit.
+- [x] Tests first: a run of sample-like Pillars from Monday 2026-08-03 lists 55 sessions, the first on 2026-08-03 and the last on 2026-10-17; paused on 2026-08-20 and not resumed, every session from that day on has no day and the ones before keep theirs; with Wednesday chosen on 2026-08-20, week 4's first session is dated 2026-08-26, the day week 4 opens (the run's own arithmetic, read through the new function). `isFinished` is false in week 3, false before the first day, true on the day after the run's last, false for a run paused in its last week on any later day.
+- [x] Implement, `make fast`, commit.
 
 ### Task 3: Home's cards as values (`ScreenModels`)
 
@@ -147,7 +147,7 @@ enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNe
 
 **Wording:** the subheader joins with " · ": the program's name; "Week N of M" while the run is in a week; then "Paused" while paused, else "Complete" past the last week, else the block's name unless the program has one block. The workout card: eyebrow "Today · " + `weekdayNameMonthAndDay`, title the sessions' names joined by ", ", no line, "Start Workout", "Preview session". The paused card is `PausedCard(progress)`'s eyebrow, title, line and button, with "Log a workout without a program" under it. Up next: the copy above, no secondary. The rest day's `next` is the first session dated after today: "Tomorrow" when that is the next day, else `weekdayMonthAndDay`.
 
-- [ ] **Tests first** (`HomeRunTests`, on `ProgramsModel.samples`-like stores built in the test with `Store(.inMemory)` and `Program.samples`, today Thursday 2026-08-20, Pillars from Monday 2026-08-03 unless said):
+- [x] **Tests first** (`HomeRunTests`, on `ProgramsModel.samples`-like stores built in the test with `Store(.inMemory)` and `Program.samples`, today Thursday 2026-08-20, Pillars from Monday 2026-08-03 unless said):
   - `aWorkoutDayNamesTodaysSession`: `today == .workout(ActionCard(eyebrow: "Today · Thursday, Aug 20", title: "Upper Strength · Heavy Pull", line: nil, primary: "Start Workout", secondary: "Preview session"))`; subheader "Pillars · Week 3 of 11 · Hypertrophy".
   - `theWeekIsTheCalendarsFromTheProgramsDay`: letters `S M T W T F S`, numbers 16…22, marks `none, planned, planned, none, today, planned, planned`.
   - `aRestDaySaysWhatComesTomorrow`: on Wednesday 2026-08-19, `.rest` with eyebrow "Wednesday, Aug 19" and `next == Next(label: "Tomorrow", name: "Upper Strength · Heavy Pull")`; the strip's 19 is `today`. On Sunday 2026-08-16 the label is "Tomorrow" for Monday's; with a program whose next session is two days on, "Fri, Aug 21".
@@ -157,14 +157,14 @@ enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNe
   - `theLastRestDayHasNoFootnote`: on the run's last day when it holds no session (2026-10-18), `.rest` with `next == nil`. `pastItsLastWeekHomeShowsUpNext`: on 2026-10-19, `.upNext(ActionCard(eyebrow: "Up next", title: "Pick your next program", line: "Your history and PRs carry over.", primary: "Choose next program", secondary: nil))`, subheader "Pillars · Complete".
   - `beforeItsFirstDayHomeRestsUntilTheFirstSession`: read on 2026-08-01: `.rest`, `next == Next(label: "Mon, Aug 3", …)`, subheader "Pillars".
   - `aOneBlockProgramNamesNoBlock`: Rebuild's subheader is "Rebuild · Week 1 of 4".
-- [ ] **Tests first** (`HomeTopCardTests`, `HomeResumeTests`, `AppModelTests`): the top card is `.paused("pillars")` while paused, `.upNext("pillars")` past the last week, `.program("pillars")` on a workout day and on a rest day alike. `resume()` on a paused Home leaves `program`'s today card `.workout` or `.rest` and `topCard == .program`; `aResumeThatFailsIsHeldAndNothingChanges` (`FailingStorage`): `failure != nil`, `failureTitle == "Could not resume Pillars"`, the card still `.paused`. `openWorkout()` on `AppModel(home:)`'s home sets `selectedTab == .workout`. The Up next card's button is Home's `openPrograms()` (asserted by path).
-- [ ] Implement; fix the existing tests that build `.active(card)`. `make fast`, commit.
+- [x] **Tests first** (`HomeTopCardTests`, `HomeResumeTests`, `AppModelTests`): the top card is `.paused("pillars")` while paused, `.upNext("pillars")` past the last week, `.program("pillars")` on a workout day and on a rest day alike. `resume()` on a paused Home leaves `program`'s today card `.workout` or `.rest` and `topCard == .program`; `aResumeThatFailsIsHeldAndNothingChanges` (`FailingStorage`): `failure != nil`, `failureTitle == "Could not resume Pillars"`, the card still `.paused`. `openWorkout()` on `AppModel(home:)`'s home sets `selectedTab == .workout`. The Up next card's button is Home's `openPrograms()` (asserted by path).
+- [x] Implement; fix the existing tests that build `.active(card)`. `make fast`, commit.
 
 ### Task 4: Tokens
 
 **Files:** Modify `design/tokens.json`, `design/README.md` (the list of values taken from the demos); `make generate`.
 
-- [ ] `color.border-quiet` `#1A1C21` (Home Explorations 32b, the rest day's border), `color.ring-planned` `#3A3D45` (home.dc.html, `futBd`), `size.wordmark-small` 17 (README, Large titles: "then 17px centered on the gear's row"). `make generate`; the generated file is committed with them.
+- [x] `color.border-quiet` `#1A1C21` (Home Explorations 32b, the rest day's border), `color.ring-planned` `#3A3D45` (home.dc.html, `futBd`), `size.wordmark-small` 17 (README, Large titles: "then 17px centered on the gear's row"). `make generate`; the generated file is committed with them.
 
 ### Task 5: Home's cards as views (`Screens`)
 
@@ -173,15 +173,15 @@ enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNe
 - Modify `Screens/DesignSystem/BlockBars.swift` (reads `fill.color`; nothing else), `Screens/Home/HomeScreen.swift`.
 
 **Interfaces:**
-- `ActionCardView(card: ActionCard, primary: () -> Void, secondary: () -> Void = {}, primaryID: String? = nil)`: the gaps are `NoProgramCard`'s (6, 4, 16, 6, and the secondary 8 into the foot); with no secondary the card ends at its own padding.
+- `ActionCardView(card: ActionCard, primary: () -> Void, secondary: () -> Void = {})`: the gaps are `NoProgramCard`'s (6, 4, 16, 6, and the secondary 8 into the foot); with no secondary the card ends at its own padding.
 - `extension WeekBar.Fill { var color: Color }` (the five cases `BlockBars` has today).
 - `BlockColumns(blocks: [ProgramCard.Block])`: a column per week, 44 pt tall (a deload 22), 4 apart, blocks 8 apart, radius 3, on the bottom line; a hairline 8 under each block's columns as wide as the block, its name 6 under that (home.dc.html, option 24a). Widths and the names' places from `Core.BarGroups`. A program of one block shows no name; five or more blocks' names in a row below is not built (no program has five: say so in the file).
 - `RestDayCardView(card: RestDayCard)`: flat `card-base`, a 1 pt `border-quiet` edge, padding 22 by 16, centred; eyebrow, title (`readout`) 8 under, line (`value`, `text-secondary`) 6 under, a hairline in `border-quiet` 16 under and 12 above the footnote (`helper`; the label `text-muted`, the name `text-secondary`).
 - `ThisWeekCard(days: [WeekStripDay])`: eyebrow "This week"; 12 under it seven columns 4 apart: the letter (11/700, `text-muted`; today's `text`), 6 under it a 32 pt circle with the number (`value`): today a 2 pt `accent` ring over `accent-tint`, number `text`; planned a 1.5 pt `ring-planned` ring, number `text-secondary`; none bare, number `text-muted`. The card's foot is 16 (2 more than a card's padding).
-- `HomeProgramCard(card: ProgramCard)`: "Program" eyebrow, the tag at its right as plain text (`metric-label` 11/600, `text-muted`), 14 under it `BlockColumns`. Padding 16 all round as the demo draws this card (2 more than a card's vertical padding, top and foot).
-- `HomeScreen`: header (wordmark, and 2 under it the subheader in `value`, `text-secondary`), then Today (`fadesIn(on: model.topCard)`), This week, Program (a `cardPress` button with the identifier `home.program`, opening the overview), each `risesIn(order:)` 0 to 3; `.failureAlert(model.failureTitle, failure: $model.failure)`. Identifiers: `home.today` on the Today card, `home.resume` on the paused card's primary.
+- `HomeProgramCard(card: ProgramCard)`: "Program" eyebrow, the tag at its right as plain text (`metric-label` 11/600, `text-muted`), 14 under it `BlockColumns`. A card's own padding (14 by 16, where the demo draws 16 all round: issue 95's default).
+- `HomeScreen`: header (wordmark, and 2 under it the subheader in `value`, `text-secondary`), then Today (`fadesIn(on: model.topCard)`), This week, Program (a `cardPress` button with the identifier `home.program`, opening the overview), each `risesIn(order:)` 0 to 3; `.failureAlert(model.failureTitle, failure: $model.failure)`. One identifier, `home.today`, on the Today card: Home's Resume program is found by its words, which nothing else on Home has.
 
-- [ ] Build each view, `make build`, `make lint`. Run `make run STATE=home.noProgram` is unchanged by eye; pictures come in Task 7. Commit.
+- [x] Build each view, `make build`, `make lint`. Run `make run STATE=home.noProgram` is unchanged by eye; pictures come in Task 7. Commit.
 
 ### Task 6: A tab's page, and the small wordmark (`Core`, `Screens/DesignSystem`)
 
@@ -191,17 +191,17 @@ enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNe
 - `public struct TabTitleReveal { public let small: Double; public init(scrolled: Double, titleHeight: Double) }`: `small` is `(scrolled - titleHeight + 8) / 16` held between 0 and 1 (home.dc.html, `stdOp`, where `full` is the wordmark row's 52).
 - `TabPage<Large: View, Small: View, Content: View>(large:small:content:)`: a scroll view holding `large` then `content` with the card gap between and the screen's side padding; `small` at the bar's `.principal` with that opacity; `.scrollEdgeEffectStyle(.soft, for: .top)`; the large title's height measured with `onGeometryChange`.
 
-- [ ] Tests first: at rest `small == 0`; scrolled 44 of a 52 row, 0; 52, 0.5; 60 and beyond, 1; pulled down (negative), 0.
-- [ ] Implement; Home uses it. `home.noProgram`'s picture must still match (`make affected`). If the bar's glass or the soft edge changes that picture at rest, stop and report rather than record it again.
-- [ ] Commit.
+- [x] Tests first: at rest `small == 0`; scrolled 44 of a 52 row, 0; 52, 0.5; 60 and beyond, 1; pulled down (negative), 0.
+- [x] Implement; Home uses it. `home.noProgram`'s picture must still match (`make affected`). If the bar's glass or the soft edge changes that picture at rest, stop and report rather than record it again.
+- [x] Commit.
 
 ### Task 7: The designed states and their pictures
 
 **Files:** Modify `Sources/TestSupport/DesignedState.swift`, `Tests/TestSupportTests/DesignedStateTests.swift`; new references under `SnapshotTests/__Snapshots__/HomePictureTests/`.
 
-- [ ] `homeWorkoutDay = "home.workoutDay"` (Pillars from 2026-08-03, read on the mock's Thursday) and `homePaused = "home.paused"` (paused that day). Tests: each state's `home.program` is `.active` with the today card of Task 3's first and fourth tests.
-- [ ] `xcrun simctl shutdown` this checkout's simulator, `make snapshots-record ONLY=ApexSnapshotTests/HomePictureTests`, `make retest` the class, `make compare STATE=home.workoutDay` and `STATE=home.paused` and `STATE=home.noProgram`, and open all three. Commit, naming the two new references.
-- [ ] The two states with no mock: a scratch `DesignedState` case each (never committed), `make run STATE=`, a screenshot, opened; the images go in the report.
+- [x] `homeWorkoutDay = "home.workoutDay"` (Pillars from 2026-08-03, read on the mock's Thursday) and `homePaused = "home.paused"` (paused that day). Tests: each state's `home.program` is `.active` with the today card of Task 3's first and fourth tests.
+- [x] `xcrun simctl shutdown` this checkout's simulator, `make snapshots-record ONLY=ApexSnapshotTests/HomePictureTests`, `make retest` the class, `make compare STATE=home.workoutDay` and `STATE=home.paused` and `STATE=home.noProgram`, and open all three. Commit, naming the two new references.
+- [x] The two states with no mock: a scratch `DesignedState` case each (never committed), `make run STATE=`, a screenshot, opened; the images go in the report.
 
 ### Task 8: The journeys
 

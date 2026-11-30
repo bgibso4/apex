@@ -117,6 +117,14 @@ extension HomeScreen {
     }
 }
 
+#Preview("home.workoutDay") {
+    RootScreen(model: DesignedState.homeWorkoutDay.appModel())
+}
+
 #Preview("home.noProgram") {
     RootScreen(model: DesignedState.homeNoProgram.appModel())
+}
+
+#Preview("home.paused") {
+    RootScreen(model: DesignedState.homePaused.appModel())
 }

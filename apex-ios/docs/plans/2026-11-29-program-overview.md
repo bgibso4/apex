@@ -165,8 +165,8 @@ A move with no change in behaviour. `git mv`, then the new names.
 ### Task 7: Docs, evidence, review, merge
 
 - [x] `AGENTS.md` (the map, the journeys, the picture classes), `CLAUDE.md` "Where we are", `design/README.md` where it counts states, the roadmap's rows 2a to 2e, this plan's last section.
-- [ ] One `ios-verifier` for the evidence, one fresh reviewer; take what holds.
-- [ ] Push, `make gate`, CI `checks`; merge on both green; delete the branch; rewrite the hand-off note; report to the lead.
+- [x] One `ios-verifier` for the evidence, one fresh reviewer; take what holds.
+- [x] Push, `make gate`, CI `checks`; merge on both green; delete the branch; rewrite the hand-off note; report to the lead. (Pull request 118. This box is ticked in the commit the gate and CI test: their results are on the pull request and in the report to the lead.)
 
 ## What changed against this plan while it was built
 

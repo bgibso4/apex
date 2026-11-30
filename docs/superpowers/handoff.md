@@ -2,15 +2,15 @@
 
 The one place a fresh session learns where the work stands. Overwrite it at every hand-off. Keep it short: anything durable belongs in the design doc, a plan, `apex-ios/docs/roadmap.md` or `apex-ios/AGENTS.md`.
 
-Last updated: 2026-11-29, by the session that built segment 1d (worker `title-motion`), as pull request #116 merged.
+Last updated: 2026-11-29, by the session that built segment 2a (worker `overview`), as pull request #118 merged.
 
 ## Read first, in this order
 
 1. `docs/superpowers/specs/2026-11-27-ios-agentic-foundations-design.html` · the approved design. Ben approved it on 2026-11-27.
-2. `apex-ios/AGENTS.md` · the iOS rules. New: "Data", and under "Hard rules" the gateway rule. Then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
+2. `apex-ios/AGENTS.md` · the iOS rules. Read "Data", "A program's two screens" (new with 2a), "Pushed screens and motion", and under "Hard rules" the gateway rule. Then `apex-ios/CLAUDE.md` and `apex-ios/design/README.md`.
 3. `apex-ios/docs/specs/2026-11-29-tech-stack-decisions.md` · what Ben decided about the stack, in his words, and `apex-ios/docs/specs/2026-11-28-tech-stack.html`, the page he read.
 4. `apex-ios/docs/roadmap.md` · the ordered product segments, and the technology choices that go to Ben first.
-   Then the plan segment 1d was built from, `apex-ios/docs/plans/2026-11-29-large-title-motion.md`: its "Defaults taken" says what Ben has not answered, and its last section what did not go as planned.
+   Then the plan segment 2a was built from, `apex-ios/docs/plans/2026-11-29-program-overview.md`: its "Scope" splits segment 2 in five and says what each later part should store, its "Defaults taken" what Ben has not answered, and its last section what did not go as planned.
 5. Ben's standing rules for this effort. A session in a worktree does not load them by itself: read `~/.claude/projects/-Users-ben-projects-apex/memory/MEMORY.md`, then the files it lists under Feedback (among them "Stack decisions need Ben") and the three it names "iOS data stack", "Lead/worker sessions in Herdr" and "Program start decisions".
 
 ## Where things stand
@@ -52,72 +52,109 @@ Last updated: 2026-11-29, by the session that built segment 1d (worker `title-mo
   - `ProgramsSection.cardsBefore` and `WeekBar.week`: the two orders the stagger needs, set by the models and tested on the Mac.
   - Four references changed, for one reason: the bar's title is the token's 17/700, drawn by the page, where it was the system's. `preview.lift` did not change.
   - `AGENTS.md` has a new section, "Pushed screens and motion": read it before building a pushed screen or anything that moves on arrival.
+- **Segment 2 is split in five** (the roadmap has the rows; the plan's "Scope" has the reasons): 2a the overview, read only; 2b End program; 2c Pause and resume; 2d Change schedule; 2e a session's preview, recommended with segment 4.
+- **Segment 2a is done: the program overview, read only.** Pull request #118, merged on 2026-11-29. Plan: `apex-ios/docs/plans/2026-11-29-program-overview.md`. What it brought:
+  - `AGENTS.md` has a new section, "A program's two screens": read it before touching the preview or the overview.
+  - A run's dates: `ProgramRun.firstDay(ofWeek:)`, `lastDay(of:)` and `sessions(inWeek:of:)` (`ScheduledSession`), from the day the run started alone. `Day` gained `adding(days:)`, `weekday` and `formatted(_:)`; `Program` gained `blockIndex(ofWeek:)`.
+  - `ProgramContentModel` (`ScreenModels/Program/`): the tab, Weeks, Progression and the open sheet of a program, with or without a run. `ProgramPreviewModel` holds one as `content` and kept only its top card and Start. `ProgramPage` (`Screens/Program/`) draws it under a screen's own top card. The shared types lost "Preview" from their names: `ProgramTab`, `WeeksBlock`, `ProgramProgression`, `ProgramSheet`, `WeeksBlockCard`, `ProgressionView`, `ProgressionRow`.
+  - `RunProgress`: a run of a program on a day. From it: a week's fill (`ProgramCard`'s bars use it too), the block the run is in, a block's line ("Week 3 of 5", "Starts Sep 7", "Ended Sep 6") and its days.
+  - `ProgramOverviewModel` and its screen: the top card (`OverviewCard`: "Week 3" / "of 11 · Hypertrophy", bars, day tiles, Started and Ends), the shared page, and ••• as the system's menu with Browse programs alone. `ProgramsModel.overview(browse:)` makes it from the run its last read found.
+  - Weeks with a run: This week (`thisWeek`, a `SessionLine` per session with its date, "Today" on the day), then every week with "This week" or the day it opens. Progression with a run: "This week 4×7 · 260 lb", the dot on the step line, "This block 3×10–12 · …", the blocks' lines. The lift sheet tints this week and greys the weeks behind; the block sheet says where the block stands and its dates.
+  - Home's card for the active program opens the overview (`HomeModel.openOverview()`); a card in Programs opens its program (`open(program:)`: the active one its overview, another its preview). With an overview already on the path the active card goes back to it. `HomeModel.refresh()` reaches an open overview.
+  - The sample Pillars has the overview demo's four main lifts; `Program.overviewSampleMaxes` are the demo's three est. 1RMs. A Mac test holds all 33 planned weights to the demo's.
+  - Four designed states with mocks and pictures: `overview.weeks`, `overview.progression`, `overview.lift`, `overview.block`. No reference of an earlier screen changed.
+  - A third journey, `ProgramOverviewJourneyTests`; `StartProgramJourneyTests` reaches its second program through the overview's menu.
 - **The mock tooling changed beside it** (pull request #115, worker `mock-taps`, issue 114): every mock is rendered by `make mocks`, each the demo at rest, and a state reached by taps inside the phone is an ordinary state.
-- **Branches:** `main`. `feat/ios-large-title-motion` is deleted.
+- **Branches:** `main`. `feat/ios-program-overview` is deleted.
 
 ## Do now
 
-**The next session is a fresh one, for segment 2:** the program overview (the active program: the Weeks tab, the lifts tab, a session's preview, change schedule, pause, end). The lead starts it.
+**The next session is a fresh one, for segment 2b: End program.** The lead starts it.
 
 - **You are in your own Herdr worktree** (Ben, 2026-11-27: one worktree per worker); the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. First command: `make -C apex-ios setup`. If you find changes in your working tree that you did not make, stop and say so.
-- **A new checkout's simulator is slow for its first two runs,** and a busy Mac is slower still: this worktree's first two runs took 45.8 s and 49.4 s of test time with the start journey over its limit, against 28 s once warm and quiet. Run `make -C apex-ios gate-tests` twice before you take a baseline, note `uptime` beside every time you report, and do not read a slow run on a loaded Mac as a regression.
+- **A new checkout's simulator is slow for its first two runs,** and the runs themselves load the Mac: this worktree's first three runs took 36.4 s, 32.3 s and 28.6 s of test time on the same code. Run `make -C apex-ios gate-tests` twice before you take a baseline, note `uptime` beside every time you report, and do not read a slow run on a loaded Mac as a regression.
 - **A technology choice goes to Ben before it is built on** (Ben, 2026-11-28): a package, a framework that reaches outside the app, an architecture choice. Look the options up, put them in your report with a recommendation, and wait for that answer. "Never wait on Ben" covers building screens from his mocks.
-- **Segment 2 is large.** Read the roadmap row, `Program Overview Demo` and `overview-decisions.md` (turns 1 to 22), and split it in its plan if it shows more than one pull request (pause and end write to the store; change schedule has its own rules). It brings the first writes after Start.
-- **Every pushed screen is built on `PushedPage`, and anything that moves on arrival goes through `Arrives`.** Read `apex-ios/AGENTS.md`, "Pushed screens and motion", before building either. The overview is a pushed screen: give `PushedPage` its title and content, and do not set a navigation title or a content-top yourself.
-- **Program screens motion still to build, with the screens it belongs to** (`APEX README.md`, "Program screens motion"): End Program pushes the summary in and takes the overview out from under it; the paused card grows open at the top (350 ms smooth) and Resume fades it then closes it; Home's top card fades in when the program's state changes (240 ms, the token `content-swap`); picking a start day in Change schedule changes Your week at once; Change schedule's Save is a success haptic (haptics go to Ben first: roadmap).
+- **Ben reviews a screen only when it is handed to him finished against its mock** (2026-11-29). In your report list plainly, for each screen and state you built: what is finished, what is deliberately not there and why (his mock, a later segment), and what only a phone can judge.
+- **2b, End program** (`APEX README.md`, Program actions; `overview-decisions.md`, turns 14 and 15). ••• gains End program; Apple's confirmation dialog, "End program?", the message "You’re in week 3 of 11. Your workouts stay in History.", a red "End Program", Cancel. Ending is final.
+  - **It is a data decision, yours, by `AGENTS.md`, "Data".** What the 2a plan proposes ("Scope"): no migration, `ended_on` is there; `ProgramsStorage.endRun(on:)`; a second read for the run that ended last, so Home's "Pillars ended Aug 20" comes from storage (`HomeModel.lastEnded` is handed in, nil in the real app).
+  - **It lands on the Program summary, which is segment 15.** Until then: Home, with "No Active Program". Say so under NEEDS BEN. The ended program's card at Home's foot is the summary's too.
+  - A run can end before it started (hand-off, "Left from segment 1b's review"): decide it here, with the first reader of `ended_on`.
+  - Motion (`APEX README.md`, "Program screens motion"): End Program pushes the summary in and takes the overview out from under it; with no summary yet, the overview is simply left for Home. Home's top card fades in when the program's state changes (240 ms, `content-swap`): that one can be built here.
+  - The dialog is the system's, so it has no picture; "No Active Program" after an end is `home.noProgram`'s mock. A journey for the flow: start, open the overview, end, find Home with what ended, kill the app, find it still ended.
+- **2c and 2d after it** (the plan's "Scope" has a proposal for each table and its rule). Their designed states sit behind •••, which `make mocks` cannot tap: it shows no text (`design/README.md`, "Reaching a state"). Whoever builds 2c gives `scripts/mock-frame.html` a way to name such a control first.
+- **Every pushed screen is built on `PushedPage`, and anything that moves on arrival goes through `Arrives`.** Read `apex-ios/AGENTS.md`, "Pushed screens and motion", before building either.
+- **Program screens motion still to build, with the screens it belongs to** (`APEX README.md`, "Program screens motion"): the paused card grows open at the top (350 ms smooth) and Resume fades it then closes it (2c); Home's top card fades in when the program's state changes (2b); picking a start day in Change schedule changes Your week at once, and its Save is a success haptic (2d; haptics go to Ben first: roadmap).
 - **Read `apex-ios/design/README.md`, "Decided by Ben" and "Decided on the phone", before building any of it.**
+- **Left from 2a:**
+  - Nobody has seen the overview on the phone. The pull request's VERIFY ON DEVICE list is the list.
+  - Nothing says a session is done, anywhere on the overview, until segment 5 records one: no ✓, no "2 of 5 done", no "5 of 5" on a past week, no session count or bar on the current block's row, no So far on its sheet. `AGENTS.md`, "A program's two screens", says where each belongs.
+  - A session's row opens nothing (2e), and the Accessories row opens nothing (its sheet needs each accessory, which no program holds).
+  - A session shows no length (Ben's programs state none: issue 111, item 7).
+  - The overview of a run before its first day ("Starts Aug 3 · 11 weeks") and past its last week ("Finished · 11 weeks") are defaults with Mac tests and no picture. The first waits for Ben's mock of a program scheduled but not begun; the second is Program complete's (segment 7).
+  - `ProgramContentModel` reads the est. 1RMs once, when it is made. The first screen that writes one must make an open preview or overview read again (`show(_:)` re-makes everything else).
+  - An overview leaves Home's path when a refresh no longer finds its run (`HomeModel.refresh()`), and an open sheet is made again when the day changes (`ProgramContentModel.show(_:)`): both from the review, both proved in the models only. End program takes a run away: it should leave the path the same way.
+  - The delays of 1d and the step line's dot are view arithmetic with no Mac test; the dot's place is drawn in two pictures.
 - **Left from 1d:**
-  - Nobody has seen any of it on the phone. The pull request's VERIFY ON DEVICE list is the list: the pull under the bar's blur, the rise during the push, the card press, the bars, a status-bar tap on a page not yet touched.
-  - The card press was not seen even on the simulator, and the rise's 12 pt travel was not told apart from the app's launch zoom ("Not verified" below says what was seen).
-  - No committed test pulls a page down: a pulled page is not a designed state, so it has no picture. If Ben's next export gives it a mock, it becomes one.
-  - The delays' arithmetic (a card's order times 55 ms, a bar's week times 40 ms) is in the views with no Mac test. The orders it multiplies (`ProgramsSection.cardsBefore`, `WeekBar.week`) are tested.
-  - Home's scroll view is not a pushed page and was not touched: when its content scrolls under the bar, the bar's edge is whatever the system picks, which on Programs was a hard line until `.scrollEdgeEffectStyle(.soft, for: .top)` was set. Segment 3 should look.
+  - Nobody has seen any of it on the phone. Pull request #116's VERIFY ON DEVICE list is the list: the pull under the bar's blur, the rise during the push, the card press, the bars, a status-bar tap on a page not yet touched. Issue 117 hands it to Ben.
+  - No committed test pulls a page down: a pulled page is not a designed state, so it has no picture.
+  - Home's scroll view is not a pushed page and was not touched: when its content scrolls under the bar, the bar's edge is whatever the system picks. Segment 3 should look.
   - Home's card for the active program presses in and grows its bars when it first appears. Its own arrival ("Cards rise on load", `motion-decisions.md`) is segment 3.
 - **Left from 1c, for whichever segment reaches it:**
-  - The Accessories row opens nothing (its sheet for a program not started is to design). A program's accessories are a count and a line of text per block; the exercises themselves arrive with a session's preview (segments 2 and 4), and the count should then be counted from them.
+  - A program's accessories are a count and a line of text per block; the exercises themselves arrive with a session's preview (2e, segment 4), and the count should then be counted from them.
   - A main lift is not tied to a session, and the RPE a week aims at is not held: nothing shows either yet. Ben's definitions have both (`apex-rn/src/data/*.json`).
-  - The preview reads the est. 1RMs once, when it opens. The first screen that writes one must make an open preview read again.
   - `SegmentSwitch`'s segments are 30 pt tall, as the demo draws them, under the 44 pt the design asks of a tap target.
 - **Left from 1b, still:**
-  - The active program's card in Programs opens nothing, and Home's card for the active program opens Programs: both wait for the program overview (segment 2). Home's own cards for a program are segment 3.
-  - `HomeModel.lastEnded` is still handed in (nil in the real app). With `ended_on` in the table, "Pillars ended Aug 20" can be read from storage; nothing reaches "No Active Program" after a program has ended until End program exists (segment 2).
-  - A week's sessions carry no length (the mock draws "70 min"). A session's rows open nothing (the session preview, segments 2 and 4).
+  - `HomeModel.lastEnded` is still handed in (nil in the real app): 2b reads it from storage. Home's own cards for a program are segment 3.
   - A run that has passed its last week is still the current run. Program complete is segment 7.
-- **A run that starts in the future** (Ben wants to choose the start date; it waits for his mocks). No table needs to change: `started_on` and `ended_on` are dates and take a day that has not come. What must change is the reading. Today the run the app is on is the one row with no `ended_on`, and `Store.startRun` ends the run before it on the new run's first day. With a start date in the future that row is the scheduled run, and the program Ben is still training has an `ended_on` ahead of today: `currentRun()` then needs today's date (the run whose days hold today), a second read gives the scheduled run, and `ProgramsModel` and `HomeModel` gain that state. The index `program_run_current` (one row not ended) still holds. `ProgramRun.week(on:of:)` already answers nil for a day before the run begins.
+- **A run that starts in the future** (Ben wants to choose the start date; it waits for his mocks). No table needs to change: `started_on` and `ended_on` are dates and take a day that has not come. What must change is the reading. Today the run the app is on is the one row with no `ended_on`, and `Store.startRun` ends the run before it on the new run's first day. With a start date in the future that row is the scheduled run, and the program Ben is still training has an `ended_on` ahead of today: `currentRun()` then needs today's date (the run whose days hold today), a second read gives the scheduled run, and `ProgramsModel` and `HomeModel` gain that state. The index `program_run_current` (one row not ended) still holds. `ProgramRun.week(on:of:)` already answers nil for a day before the run begins, and the overview already has a default for that day.
+- **Where a program's weeks begin when it starts mid-week** (issue 113, open). The 2a plan has the table: what each of the three answers changes, all of it in `ProgramRun`'s three date functions.
 - Write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, execute it yourself with `superpowers:executing-plans`. The design export is the approved brief for a screen: do not wait for a design approval. A gap in a mock goes in your report under NEEDS BEN with the default taken; the lead files the issue.
 - Before a merge: one `ios-verifier` agent for the evidence and one fresh reviewer agent; push, then `make -C apex-ios gate` on the Mac. A merge needs both results green on the head commit: `checks`, from CI, and `mac-gate`, which only that command posts (`AGENTS.md`, "Merging"). A new journey first passes `make -C apex-ios steady ONLY=ApexUITests/<Class>` ten times in a row, with the times in the pull request, and starts from a known database (`launchApp(["-FreshData"])`). Then tick the segment in the roadmap, rewrite this note, report to the lead.
 - **Check "Open with Ben" below before you start. Time is judged on Ben's Mac, one test at a time** (issue 101): a journey may take 20 s and a picture test 2 s for each state it draws. Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test; the limits are Ben's, and a re-run until it passes is not green (`AGENTS.md`, "Keeping it fast").
 
-## Numbers when segment 1d merged
+## Numbers when segment 2a merged
 
-Ben's Mac, 2026-11-29. The suite: 11 simulator tests (as before; no new picture, no new journey), Mac tests that print 196 passing lines (188 on main: this branch added six for `TitleReveal` and two for the Programs model).
+Ben's Mac, 2026-11-29. The suite: 13 simulator tests (11 before: one new picture class of four states, one new journey), Mac tests that print 263 passing lines (196 on main).
 
-| Command | Result | Wall time | Main (63ec6e0), same worktree, same hour |
+| Command | Result | Wall time | Main (fd2e6aa), same worktree, same evening |
 |---|---|---|---|
-| `make -C apex-ios fast`, three runs, load 3 to 4 | 196 passing lines | 5.1, 5.2, 5.2 s warm; 21 s the first time in this worktree | 188 lines; time not measured |
-| `make -C apex-ios gate-tests`, three runs, load 3 to 5 | 11 tests; 27.9, 28.0, 28.0 s of test time | 35 to 37 s: build 3 to 6 s, boot 0 to 1 s, tests 34 to 37 s | 28.0, 28.0, 28.0 s |
-| `make -C apex-ios steady ONLY=ApexUITests/AppJourneyTests` | ten in a row: 9.9, 9.9, 10.0, 9.9, 10.0, 9.9, 9.9, 10.0, 10.1, 9.9 s | 3 min | 9.7 s a run in the gate, before and after |
-| `make -C apex-ios steady ONLY=ApexUITests/StartProgramJourneyTests` | ten in a row: 12.0, 12.0, 12.0, 12.1, 12.1, 12.0, 12.0, 12.0, 12.0, 12.0 s | 3 min | 12.8 s a run in the gate, before and after |
-| `make -C apex-ios ci-checks` | green | 1 min 9 s warm | not measured |
+| `make -C apex-ios fast` | 263 passing lines | 5.1 to 5.2 s warm, three runs | 196 lines |
+| `make -C apex-ios gate-tests` | 13 tests; 42.0, 41.8, 42.1 s (the verifier, before the review's changes), 41.9 s after them of test time | 51 to 56 s: build 3 to 6 s, boot 0 to 1 s, tests 48 to 51 s | 11 tests; 36.4 s, 32.3 s and 28.6 s, the first three runs of a new simulator |
+| `make -C apex-ios steady ONLY=ApexUITests/ProgramOverviewJourneyTests` | ten in a row: 9.1, 10.8, 8.9, 9.0, 9.0, 11.0, 9.0, 8.9, 11.0, 8.9 s | 3 min | new |
+| `make -C apex-ios steady ONLY=ApexUITests/StartProgramJourneyTests` | ten in a row: 12.9, 13.2, 12.7, 12.8, 14.7, 12.9, 14.8, 12.7, 14.7, 14.9 s | 3 min | 12.9 s a run in the gate |
+| `make -C apex-ios ci-checks` | green | 64 s warm | not measured |
 | CI `checks` | in the report to the lead and on the pull request: this note rides in the commit it tests | the same | 3 min 51 s to 7 min 7 s in the 1a note |
 
-- **What 1d cost: nothing that can be measured.** Arrivals are in place from the start under `-UITest`, so no test waits for one.
-- **The load decides the time, not the code.** The same tests took 31.8 to 34.8 s on main with the load at 10 to 25 (another worker testing), 45.8 and 49.4 s on a new simulator with the load over 100, and 28.0 s quiet. The other worker's first gate posted a failure with the load at 408, both journeys over 20 s and every test passing. A limit that fails: read `uptime` first, and say what it was.
-- **The five slowest:** `StartProgramJourneyTests` 12.8 s, `AppJourneyTests` 9.7 s, `PreviewPictureTests` 3.6 s (four states), `ProgramsPictureTests` 0.9 s, `HomePictureTests` 0.9 s.
-- **If the gate keeps growing:** the start journey's third part (a second program through the alert, about 3 s) is still the first to move to the Mac. Nothing needs cutting today.
+- **What 2a cost: about 14 s of test time** (28.6 s to 42 s). The new journey is about 9.7 s, the four pictures 3.6 s, and the start journey's detour through the overview's menu about 0.7 s.
+- **A launch stalled about 2 s in roughly one launch in five this evening, on old code and new.** Seven of the twenty steady runs above are 2 s longer, and the 2 s is the step "Open com.cadre.apex" (6.1 s in the slowest start run; every tap after it about 0.35 s). `AppJourneyTests`, untouched by 2a, ran ten times straight after as a control: nine at 9.9 to 10.1 s and one at 11.8 s. In pull request 116 the same journeys held within 0.2 s, and the verifier's three whole runs a few minutes later showed no stall. Why was not found; `uptime` read 6 to 8 before each set. If it comes back, the result bundle says where: `xcrun xcresulttool get test-results activities --path .build/results/steady.xcresult --test-id "<Class>/<test>()"` lists every step with its start time.
+- **The load decides the time, not the code.** Every run here loads the Mac by itself: `uptime` read 2 to 8 before a run and 30 to 200 just after one. A limit that fails: read `uptime` first, and say what it was.
+- **The five slowest:** `StartProgramJourneyTests` 13.4 s, `AppJourneyTests` 9.7 s, `ProgramOverviewJourneyTests` 9.7 s, `PreviewPictureTests` 3.7 s (four states), `OverviewPictureTests` 3.6 s (four states).
+- **If the gate keeps growing:** the three journeys each start from a fresh launch and two of them start a program first (about 3 s each). The start journey's third part (a second program through the menu and the alert, about 4 s) is still the first to move to the Mac: `HomeModelTests` already proves the path. Nothing needs cutting today.
 
 Not verified, plainly:
 
-- **Nothing on the phone.** Not the pull, not any of the motion, and nothing of 1c either (the switch, Progression, both sheets, `v3`).
-- **What of 1d was seen on the simulator:** with a real finger (a scratch UI test, never committed, animations on) a page at rest, pulled half and whole and staying there, scrolled under the soft edge, a preview at rest after a real push, a return to a page as it was left, and a page shorter than the screen resting and pulling, under Programs and under the preview's Start bar. The bars growing in week order, in `make frames STATE=programs.active` with slow animations on and in the first screenshot after a real push. The rise as cards fading in one after another in that launch recording, and the second card dimmer than the first in one frame caught mid-push.
-- **What was not:** the rise's 12 pt travel (the launch zoom hides it); the card press, at all; the cards during a swipe back (only the screen after it); a tap on the status bar before any touch (the test's tap changed nothing, and it is not known whether it reached the system).
-- **The slide** of 1c was seen in five screenshots taken with the simulator's slow animations on. Nobody has judged its timing at full speed, or on a phone.
+- **Nothing of 2a on the phone.** Not the overview, not its menu, not the lift sheet's tint.
+- **What of 2a was seen on the simulator:** the four designed states beside their mocks (`make compare`), and seven screenshots of the real app taken along the journey on the day it ran (a Sunday, so week 1 opened "Sun 29 · Today"): the overview at rest, week 2 opened in place, Progression in percentages, the lift sheet with week 1 tinted, the menu open with Browse programs, Programs over the overview, and the overview again after the active card.
+- **What was not:** any of it with animations on. The week opening, the switch's slide and the bars growing are 1b's, 1c's and 1d's and were seen then; nobody has watched them on the overview. The menu's own motion is the system's.
+- **A run before its first day or past its last week** exists only in Mac tests. Nothing in the real app reaches the first.
+- **A read of the est. 1RMs that fails** on the overview was never seen on a screen: a Mac test proves the content model holds the failure and keeps Weeks and the Blocks rows.
+- **The day changing under an open overview** is proved in the models only.
 - **The state in pounds exists only in pictures and Mac tests.** The real app cannot store an est. 1RM, so its Progression was seen in percentages only.
-- **The block sheet's glass is the system's.** On the simulator the page shows through it, blurred, more than the mock's fill does. Its height is measured from its content after the first layout; with animations on, nobody has watched it open.
-- **A read of the est. 1RMs that fails** was never seen on a screen: a Mac test proves the model holds the failure, and nothing on the simulator makes the store fail.
-- **From before, still:** the alert of a Start that fails; the app coming back from the background (proved in the model only); the store's two failure screens have no picture; Home with a program and Programs with no active program have no mock, so no picture; what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states.
+- **From before, still:** nothing of 1c or 1d on the phone (issue 117 hands both to Ben); the alert of a Start that fails; the app coming back from the background (proved in the model only); the store's two failure screens have no picture; Home with a program and Programs with no active program have no mock, so no picture; what the device lab looks like on the phone; the stop gate's block message live; the two buttons' pressed states; the block sheet's glass shows more of the page than the mock's fill.
 
 ## What earlier sessions learned that the docs don't say
+
+- **From segment 2a (the program overview).**
+  - A card's content is not clipped to the card's corners, and clipping it there changes how the card draws: `.clipShape` on the lift sheet's cards made `preview.lift` fail its picture, on a sheet that draws no tint at all. What must stop at a card's corners is given the corners itself (`UnevenRoundedRectangle` on the tinted row).
+  - A SwiftUI `Menu` in a toolbar is found by a journey as `app.buttons["<its title>"]`, and its items as `app.buttons["<item>"]` once it is open. The system draws the open menu over the bar: a screenshot shows it, a picture of the window would not, so the menu has no picture.
+  - XCUITest scrolls a row into reach before it taps it: the journey taps "Week 2", which starts under the tab bar, with no swipe of its own.
+  - A week's row is a plain `Button`, and a journey finds it as one button whose label begins with its first text (`label BEGINSWITH 'Week 2'`). A session's row is not a button and keeps its texts as static texts, which is how the journey counts a session's name once, then twice.
+  - `make fast` does not fail on a state in `design/states.json` that has no `DesignedState` case, only the other way round: a baseline can be taken with the new states already in the file.
+  - Everything a model shows that follows from one stored value is better computed from it than stored beside it: `ProgramContentModel` keeps the run's progress and makes its lists from it, so a new day is one assignment and no list can be stale. The lists are small (eleven weeks).
+  - A percentage that gives a demo's weight for three est. 1RMs at once exists for every week of the overview demo, but not always as a whole number: 70.5, 72.5, 77.5, 88.5. `SampleProgramsTests` holds all 33 weights.
+  - A script that renames identifiers by regular expression also renames them inside string literals: `"preview.progression"` became `"preview.content.progression"` and only the build said so. Search the strings after such a rename.
+  - Editing a source file while `make steady` runs is safe only between its runs: it builds once at the start. A second `steady` started after the edit builds again.
+- **Left from segment 2a's review.** The reviewer found nothing Critical and two Important things, both taken (an open sheet went stale when the day changed; a read that failed left the overview up). The plan's last section has them, the minors taken, and the seven not taken: two copies of the run's progress, a program passed beside a progress that holds it, `WeekBar.Fill.done` meaning "behind by the calendar", no picture of the tint's rounded corners, the step line's width following its dot, no proof of the screen's `onAppear` refresh, and `openOverview()` going back to any overview on the path.
 
 - **From segment 1d (the large title and the motion).**
   - A SwiftUI scroll view cannot be told where to start on iOS 27.0: a `ScrollPosition(id:anchor:)` given as the starting value, and the older `scrollPosition(id:anchor:)` with a starting id, both leave it at its top. `position.scrollTo(y:)` works, when it lands.
@@ -244,6 +281,7 @@ Not verified, plainly:
 - **The gate was rebuilt under issue 107** (pull request #109, merged): the simulator tests run on Ben's Mac, `make gate` posts their result on the pushed commit as the status `mac-gate`, and CI's `gate` and `plan` jobs and the 40 s ceiling are gone. A merge needs `checks` and `mac-gate` green on the head commit (`AGENTS.md`, "Merging"). Nothing can make a hand-posted `mac-gate` impossible while it is posted with Ben's own token, and Ben decided on 2026-11-29 not to add a GitHub App for it: the Bash guard, the hard rule and review are what hold it. And the picture limit is on a screen's average state, counted from its reference images.
 - **Issue 111 holds segment 1b's defaults, and Ben's answers of 2026-11-29:** the week opens on Sunday (built in 1c); the start date is chosen at Start, and an est. 1RM is asked for at Start or in a small onboarding (both wait for his mocks: roadmap, "Waiting on design"). The other defaults there stand until he answers them.
 - **Issue 108 holds segment 1a's defaults.** Ben answers there.
+- **For Ben from segment 2a, each with the default taken:** the plan's "Defaults taken" has them (`apex-ios/docs/plans/2026-11-29-program-overview.md`), and pull request #118 lists the ones that matter under NEEDS BEN and what only the phone can judge under VERIFY ON DEVICE; the lead files the issue. The plan also has what each of his four open answers would change (start date, scheduled but not begun, est. 1RM, weeks after a mid-week start).
 - **For Ben from segment 1d, each with the default taken:** the plan's "Defaults taken" has the fifteen (`apex-ios/docs/plans/2026-11-29-large-title-motion.md`), and pull request #116 lists the eight that matter under NEEDS BEN and what only the phone can judge under VERIFY ON DEVICE; the lead files the issue.
 - **For Ben from segment 1c, each with the default taken:** the plan's "Defaults taken" has the fourteen (`apex-ios/docs/plans/2026-11-29-preview-progression.md`), and pull request #112 points at them; the lead files the issue.
 - **Issue 101, decided by Ben on 2026-11-29:** pictures and journeys run on his Mac only and the Mac posts the result; CI keeps the cheap, steady checks; time is judged on the Mac, a picture at most 2 s and a journey at most 20 s; journeys are welcome, one for each real flow, and a new one passes ten times in a row before it merges; during work only the affected tests run. The 40 s ceiling that segment 1a nearly reached on a slow runner is gone.

@@ -1,6 +1,6 @@
 # Pause and resume · Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** The overview's ••• gains Pause program: Apple's confirmation dialog, a pause written to a new table, the overview open on the paused card with nothing dated past the pause, and Resume program (on the card and in the menu) moving the rest of the run by whole weeks.
 
@@ -87,7 +87,7 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 
 ### Task 0: The numbers before
 
-- [ ] `make setup`; `make fast` once and `make gate-tests` three times on main's code (f1f4521), `uptime` beside each. Record under "What changed against this plan while it was built".
+- [x] `make setup`; `make fast` once and `make gate-tests` three times on main's code (f1f4521), `uptime` beside each. Record under "What changed against this plan while it was built".
 
 ### Task 1 (pull request A): `make mocks` taps a control that shows no text
 
@@ -97,11 +97,11 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 - A tap name that is a drawing: `"•••"` lands on the one control in the screen that shows no text and draws three dots (an `svg` whose children are exactly three `circle`s), marked as answering a tap like any other. `mock-frame.html` holds the table (`DRAWN`: name → what the `svg` must be); the click goes to the element around the drawing. Missing and ambiguous report as for a text.
 - The state `{ "name": "overview.paused", "page": "design/export/app/program.dc.html", "taps": ["•••", "Pause program", "Pause Program"] }`.
 
-- [ ] Tests first (`mocks.bats`, fixture states): a tap on `•••` reaches a state a text tap cannot; three dots that are not marked as answering a tap fail as `missing-tap`; two such controls fail as `ambiguous-tap`; a text tap still does not land on a drawing. Run `make test-scripts`: red.
-- [ ] Implement. `make test-scripts` green.
-- [ ] `make mocks STATE=overview.paused`; open the image (the paused card, the grey bar, Ends "—", "Dated when you resume"); render it three more times, `git status` clean after each. `make mocks` for every state: no other image changes.
-- [ ] `make fast` (still green with a state that has no Swift case yet), `make ci-checks`.
-- [ ] Commit, push, pull request A, `make gate`, a fresh reviewer, merge on both green.
+- [x] Tests first (`mocks.bats`, fixture states): a tap on `•••` reaches a state a text tap cannot; three dots that are not marked as answering a tap fail as `missing-tap`; two such controls fail as `ambiguous-tap`; a text tap still does not land on a drawing. Run `make test-scripts`: red.
+- [x] Implement. `make test-scripts` green.
+- [x] `make mocks STATE=overview.paused`; open the image (the paused card, the grey bar, Ends "—", "Dated when you resume"); render it three more times, `git status` clean after each. `make mocks` for every state: no other image changes.
+- [x] `make fast` (still green with a state that has no Swift case yet), `make ci-checks`.
+- [x] Commit, push, pull request A, `make gate`, a fresh reviewer, merge on both green.
 
 ### Task 2: The table and the store
 
@@ -113,10 +113,10 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 - `ProgramsStorage.pauseRun(on day: Day) throws`, `ProgramsStorage.resumeRun(on day: Day) throws`; `Store` implements both in `Store+ProgramPauses.swift`, and `currentRun()` reads the pauses in the same read.
 - `FailingStorage` forwards both, failing with `failsWrites`.
 
-- [ ] Tests first. `ProgramPauseTableTests` (raw SQL through the migrator, as `MigrationTests`): the table takes a row in every shape it asks for, open and resumed; refuses a bad id, a run that does not exist, a bad `paused_on`, a bad `resumed_on`, `resumed_on` before `paused_on`, each bad instant, `updated_at` before `created_at`, two rows sharing an id, a second open pause on one run; takes two resumed pauses on one run, and an open pause on each of two runs; `v4LeavesWhatWasThere` (schema at `v3`, a run and an est. 1RM added, migrate, both rows unchanged and `program_pause` empty). `theSchemaIsTheCommittedOne` holds `schema.sql`, written from `sqlite_master` as plain `sqlite3` gives it.
-- [ ] `ProgramPauseTests` (the store): pausing writes the pause and `currentRun()` carries it; resuming closes it with `updated_at` from the clock; the pauses come back in order of `paused_on`; decision 3's three no-ops; decision 2's three clamps (Review Focus 4); ending a paused run leaves no current run and the pause open, and the next run has no pauses (decision 4); a `paused_on` that is no day is `StoreError.notADay`.
-- [ ] `make fast`: red (does not compile). Implement. Green. Break each clamp and the open-pause guard once and see its test fail.
-- [ ] Commit.
+- [x] Tests first. `ProgramPauseTableTests` (raw SQL through the migrator, as `MigrationTests`): the table takes a row in every shape it asks for, open and resumed; refuses a bad id, a run that does not exist, a bad `paused_on`, a bad `resumed_on`, `resumed_on` before `paused_on`, each bad instant, `updated_at` before `created_at`, two rows sharing an id, a second open pause on one run; takes two resumed pauses on one run, and an open pause on each of two runs; `v4LeavesWhatWasThere` (schema at `v3`, a run and an est. 1RM added, migrate, both rows unchanged and `program_pause` empty). `theSchemaIsTheCommittedOne` holds `schema.sql`, written from `sqlite_master` as plain `sqlite3` gives it.
+- [x] `ProgramPauseTests` (the store): pausing writes the pause and `currentRun()` carries it; resuming closes it with `updated_at` from the clock; the pauses come back in order of `paused_on`; decision 3's three no-ops; decision 2's three clamps (Review Focus 4); ending a paused run leaves no current run and the pause open, and the next run has no pauses (decision 4); a `paused_on` that is no day is `StoreError.notADay`.
+- [x] `make fast`: red (does not compile). Implement. Green. Break each clamp and the open-pause guard once and see its test fail.
+- [x] Commit.
 
 ### Task 3: The dates of a paused run
 
@@ -129,10 +129,10 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 - `ProgramRun.sessions(inWeek number: Int, of program: Program) -> [ScheduledSession]`.
 - `ProgramRun.leftOff(of program: Program) -> Program.Session?`: the session a paused run picks up at; nil when not paused, and when none is left.
 
-- [ ] Tests first, `PausedRunTests`. Turn 19's diagram (sessions Sunday to Friday, a run from a Sunday, paused Wednesday of week 4, back the next Monday: sessions 4 to 6 on that week's Wednesday to Friday, week 5 the Sunday after, the last day 7 later). The sample's run (Review Focus 1). Review Focus 2, both forms. Resumed exactly a week on. Paused 23 days: 4 weeks. Paused after the week's last session; paused on the day a week opens (default 7). Two pauses (Review Focus 3), and for every case: the same sessions in the same order, none earlier than before, each on its weekday. An open pause: sessions before it dated, the rest nil, later weeks' first days nil, the last day nil, `week(on:)` the same on the pause day and 40 days later, `leftOff` the Thursday session. Past the last session, and a program with no sessions: nothing moves, `leftOff` nil. Pauses out of order or overlapping (as a restore could write): no trap, no day earlier.
-- [ ] `ProgramRunTests`: the existing cases with the new signatures; a run with no pauses gives every date it gave.
-- [ ] Red, implement, green. Break "on or after" to "after" and whole weeks to exact days once each and see tests fail.
-- [ ] Commit (with Task 4 if the callers do not compile apart).
+- [x] Tests first, `PausedRunTests`. Turn 19's diagram (sessions Sunday to Friday, a run from a Sunday, paused Wednesday of week 4, back the next Monday: sessions 4 to 6 on that week's Wednesday to Friday, week 5 the Sunday after, the last day 7 later). The sample's run (Review Focus 1). Review Focus 2, both forms. Resumed exactly a week on. Paused 23 days: 4 weeks. Paused after the week's last session; paused on the day a week opens (default 7). Two pauses (Review Focus 3), and for every case: the same sessions in the same order, none earlier than before, each on its weekday. An open pause: sessions before it dated, the rest nil, later weeks' first days nil, the last day nil, `week(on:)` the same on the pause day and 40 days later, `leftOff` the Thursday session. Past the last session, and a program with no sessions: nothing moves, `leftOff` nil. Pauses out of order or overlapping (as a restore could write): no trap, no day earlier.
+- [x] `ProgramRunTests`: the existing cases with the new signatures; a run with no pauses gives every date it gave.
+- [x] Red, implement, green. Break "on or after" to "after" and whole weeks to exact days once each and see tests fail.
+- [x] Commit (with Task 4 if the callers do not compile apart).
 
 ### Task 4: A program's content while paused
 
@@ -148,8 +148,8 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 - `OverviewCard`: Ends "—" while paused.
 - `Day.weekdayMonthAndDay`: "Thu, Aug 20".
 
-- [ ] Tests first, on the sample paused on its mock's day (Pillars from 2026-08-03, paused 2026-08-20): This week is Mon 17 and Tue 18 past, then three "—" rows with no "Today"; the note; week 3 "This week", week 4 "—", week 1 "Aug 3"; bars done, done, paused, upcoming; Ends "—"; block rows "Week 3 of 5", "Weeks 6–9", "Weeks 10–11"; the Strength sheet "6–9" with no note; the tag. The same forty days later (Review Focus 5). After a resume on 2026-08-25: Thu 27, week 4 "Aug 31", Ends "Oct 25", "Starts Sep 14".
-- [ ] Red, implement, green. Commit.
+- [x] Tests first, on the sample paused on its mock's day (Pillars from 2026-08-03, paused 2026-08-20): This week is Mon 17 and Tue 18 past, then three "—" rows with no "Today"; the note; week 3 "This week", week 4 "—", week 1 "Aug 3"; bars done, done, paused, upcoming; Ends "—"; block rows "Week 3 of 5", "Weeks 6–9", "Weeks 10–11"; the Strength sheet "6–9" with no note; the tag. The same forty days later (Review Focus 5). After a resume on 2026-08-25: Thu 27, week 4 "Aug 31", Ends "Oct 25", "Starts Sep 14".
+- [x] Red, implement, green. Commit.
 
 ### Task 5: The overview pauses and resumes
 
@@ -162,37 +162,48 @@ Nothing in the shift itself: it moves days by whole weeks on top of whatever bas
 - `StorageFailure.writing(_ title: String, logger: Logger, _ write: () throws -> Void) -> StorageFailure?`: the one catch for a write a person asked for, used by Start, End, Pause and Resume (2b's review asked for it at the third write).
 - `HomeModel.refresh()` hands an open overview the run the read found (`show(_:)`), and takes it off the path when `isSameRun` no longer holds.
 
-- [ ] Tests first. Asking writes nothing. Confirming pauses on the day of the tap when the day has moved since the overview opened, the card appears, the menu reads Resume, `changed` is called once. Resume on a later day: the card goes, the dates move. The overview stays on Home's path through both (it does not leave as it does on End). A pause, then a refresh on a later day, then a new Home over the same store (a kill): still paused (Review Focus 5). Each write failing: the failure and its title are held, nothing else changes. End on a paused run ends it and Home says so (default 14).
-- [ ] Red, implement, green. Break "the day of the tap" and "the overview stays" once each. Commit.
+- [x] Tests first. Asking writes nothing. Confirming pauses on the day of the tap when the day has moved since the overview opened, the card appears, the menu reads Resume, `changed` is called once. Resume on a later day: the card goes, the dates move. The overview stays on Home's path through both (it does not leave as it does on End). A pause, then a refresh on a later day, then a new Home over the same store (a kill): still paused (Review Focus 5). Each write failing: the failure and its title are held, nothing else changes. End on a paused run ends it and Home says so (default 14).
+- [x] Red, implement, green. Break "the day of the tap" and "the overview stays" once each. Commit.
 
 ### Task 6: The screen, the state and its picture
 
 **Files:** create `Screens/ProgramOverview/PausedCardView.swift`, `Screens/DesignSystem/GrowsOpen.swift`; modify `ProgramOverviewScreen.swift`, `Screens/Program/WeeksView.swift`, `DesignSystem/BlockBars.swift`, `design/tokens.json` (then `make generate`), `TestSupport/Fixtures.swift`, `TestSupport/DesignedState.swift`, `Tests/TestSupportTests/DesignedStateTests.swift` if it lists states.
 
-- [ ] Tokens: colour `bar-paused` (`#A4A5AC8C`, the done grey at 55%); motion `reveal-fade-in` (ease, 0.3 s), `reveal-fade-out` (ease, 0.2 s), duration `reveal-fade-delay` (0.12 s). `make generate`.
-- [ ] `PausedCardView`: the eyebrow, the title, the line, Resume program as the primary button. Gaps from the demo: 6, 4, 16; the card's bottom padding 16.
-- [ ] `GrowsOpen`, a `Transition`: the height opens from nothing, clipped, and the content fades as default 13 says. The screen puts the paused card over the top card inside a stack of its own, animated with `smooth` on whether there is a card.
-- [ ] The menu: a first group of Pause program or Resume program, then End program; Browse programs in its own. A second `confirmationDialog` on the menu's button for the pause.
-- [ ] `DesignedState.overviewPaused` (`overview.paused`): the sample run paused on the mock's day. `make fast`; `make build`; `make lint`.
-- [ ] `make snapshots-record` on a fresh simulator; `make compare STATE=overview.paused` and open it; `make affected`: every other picture unchanged.
-- [ ] Look at the motion: a scratch UI test, never committed, with the simulator's slow animations on, screenshots as the card opens and closes. Open them. Set slow animations back to 0.
-- [ ] Commit.
+- [x] Tokens: colour `bar-paused` (`#A4A5AC8C`, the done grey at 55%); motion `reveal-fade-in` (ease, 0.3 s), `reveal-fade-out` (ease, 0.2 s), duration `reveal-fade-delay` (0.12 s). `make generate`.
+- [x] `PausedCardView`: the eyebrow, the title, the line, Resume program as the primary button. Gaps from the demo: 6, 4, 16; the card's bottom padding 16.
+- [x] `GrowsOpen`, a `Transition`: the height opens from nothing, clipped, and the content fades as default 13 says. The screen puts the paused card over the top card inside a stack of its own, animated with `smooth` on whether there is a card.
+- [x] The menu: a first group of Pause program or Resume program, then End program; Browse programs in its own. A second `confirmationDialog` on the menu's button for the pause.
+- [x] `DesignedState.overviewPaused` (`overview.paused`): the sample run paused on the mock's day. `make fast`; `make build`; `make lint`.
+- [x] `make snapshots-record` on a fresh simulator; `make compare STATE=overview.paused` and open it; `make affected`: every other picture unchanged.
+- [x] Look at the motion: a scratch UI test, never committed, with the simulator's slow animations on, screenshots as the card opens and closes. Open them. Set slow animations back to 0.
+- [x] Commit.
 
 ### Task 7: The journey
 
 **Files:** create `UITests/PauseProgramJourneyTests.swift`; modify `scripts/test-map.txt`.
 
-- [ ] `testAProgramIsPausedStaysPausedAfterAKillAndResumes`: `launchApp(["-FreshData"])`; start Pillars; the overview; More, "Pause program"; the dialog's "Pause Program"; "Paused", a text beginning "Since ", "Dated when you resume"; More shows no "Pause program"; `terminate()`, `launchApp()`; Home's card, the overview: "Paused" still there; the card's "Resume program"; "Paused" gone, and More shows "Pause program" again.
-- [ ] `test-map.txt`: the class on every row that names `EndProgramJourneyTests`.
-- [ ] `make steady ONLY=ApexUITests/PauseProgramJourneyTests`: ten in a row, the times below and in the pull request.
-- [ ] Commit.
+- [x] `testAProgramIsPausedStaysPausedAfterAKillAndResumes`: `launchApp(["-FreshData"])`; start Pillars; the overview; More, "Pause program"; the dialog's "Pause Program"; "Paused", a text beginning "Since ", "Dated when you resume"; More shows no "Pause program"; `terminate()`, `launchApp()`; Home's card, the overview: "Paused" still there; the card's "Resume program"; "Paused" gone, and More shows "Pause program" again.
+- [x] `test-map.txt`: the class on every row that names `EndProgramJourneyTests`.
+- [x] `make steady ONLY=ApexUITests/PauseProgramJourneyTests`: ten in a row, the times below and in the pull request.
+- [x] Commit.
 
 ### Task 8: Docs, evidence, review, merge
 
-- [ ] `AGENTS.md`: the map, "Data" (the table, the clamps, an ended run's open pause), "A program's two screens" (a run's dates with pauses, nil for not dated), "Where tests go" (five journeys), "Keeping it fast" (the numbers). `CLAUDE.md` "Where we are". `design/README.md` where it counts states. The roadmap's row 2c ticked. This plan's last section.
-- [ ] One `ios-verifier` for the evidence (`make build`, `make fast`, `make lint`, `make gate-tests` three times, `make ci-checks`), one fresh reviewer who reads `v4`'s SQL first; take what holds.
-- [ ] Push, pull request B, `make gate`, CI `checks`; merge on both green on the head commit; delete both branches; rewrite the hand-off note; report to the lead.
+- [x] `AGENTS.md`: the map, "Data" (the table, the clamps, an ended run's open pause), "A program's two screens" (a run's dates with pauses, nil for not dated), "Where tests go" (five journeys), "Keeping it fast" (the numbers). `CLAUDE.md` "Where we are". `design/README.md` where it counts states. The roadmap's row 2c ticked. This plan's last section.
+- [x] One `ios-verifier` for the evidence (`make build`, `make fast`, `make lint`, `make gate-tests` three times, `make ci-checks`), one fresh reviewer who reads `v4`'s SQL first; take what holds.
+- [x] Push, pull request B, `make gate`, CI `checks`; merge on both green on the head commit; delete both branches; rewrite the hand-off note; report to the lead.
 
 ## What changed against this plan while it was built
 
-(Filled in as it is built.)
+**The numbers before** (Task 0), Ben's Mac, the night of 2026-11-29 to 30, main's code at f1f4521 in this worktree, nothing else running. `make fast`: 293 passing lines, 21.1 s wall, the first in this checkout so it built everything (`uptime` 2.8 before). `make gate-tests` three times, 14 passed each: 67.9 s of test time (the first run of a new simulator: build 16 s, boot 28 s; `uptime` 4.0 before), then 56.0 s and 55.4 s (`uptime` 165 and 65 before, the runs' own load). In the third: the start journey 13.8 s, the end journey 12.9 s, the first journey 10.2 s, the overview's 9.7 s, the preview's pictures 3.8 s.
+
+- **The mock frame needed a second change (Task 1).** The first render of `overview.paused` was a picture of the pause dialog still open. The phone-only pages stop a tap on anything marked `data-nav` and send it to the page around them; the dialog's button is `data-nav="state:paused"`, and the screen changes only when the state is sent back, as the APEX App Demo does. `scripts/mock-frame.html` now sends it back. What a page asks for that opens another screen is left unanswered, and `design/README.md` lists that among what gives a picture of the wrong moment.
+- **A paused run's week is not held by a clamp.** The plan had `week(on:)` take the earlier of the day and the day of the pause. No test failed without it: while a run is paused no later week has a day to open on, so every later day already falls in the week of the pause. The clamp went. The one case it changed, a run paused with no session left, now reads "Finished" past its last day like any run.
+- **An open pause with no session left undates nothing.** As a pause he came back from then moves nothing: Ends keeps its day and the card has no "Next:" line.
+- **The paused card's motion is a layout, not a transition (Task 6).** The first build was a `Transition` over a layout whose height is animated. It grew open as designed and went in no time when the card was removed, with the app's animations on and with them off (timed on the simulator in slow motion: the switch under the card was at rest 0.4 s after the tap). `GrowsOpen` is now a view that keeps the last card it showed, unseen, and animates its own height both ways: the same run then read 521, 514, 508, 495, 492 pt on the way to 355.
+- **`DesignedState.appModel()` was split.** An eleventh state took its `switch` over SwiftLint's complexity limit of 10. Each screen's states now share a case, and two small functions put a preview or an overview where its mock has it.
+- **`ProgramOverviewPauseTests` goes through Home.** An overview reaches its Home through a weak reference, as in the app, so the tests keep each Home they open; the first run of them failed for that reason alone.
+- **The journey resumes twice.** On the card, then, after a second pause and the kill, from the menu: the card's button and the menu's item are two pieces of wiring. It takes 15 s where the plan's would have taken about 13.
+- **The run-ending and pause tests of the store are in files of their own,** as the plan said; `MigrationTests` gained only `v4` in its list of applied migrations.
+- **Tests were written before the code of each task, and first run with it:** a new function's test cannot fail before the function exists except by not compiling. Afterwards 31 rules were broken on purpose, one at a time, and the Mac tests failed each time but twice, and both times the code changed: the clamp above (removed), and the order pauses count in (a test added, `pausesCountInTheOrderTheyBegan`). The 31: in the store, each of the three clamps, the guard against a second pause, a resume reaching an ended run's pause, `updated_at` held to `created_at`, the order the pauses are read in and each of its tie-breaks; in the arithmetic, "on or after" for the session left off and for what moves, "after" for a week's opening, whole weeks (exact days, and rounded down), the order pauses count in, the open pause with nothing left, a run's identity; in the models, an undated session being past, a week ahead keeping a day, the paused bar, the tag, the note's condition, a block row with no day, the day of the pause and of the resume, a failed write passed on as done, the overview not shown the run that was read, an overview leaving when its pauses change, asking pausing, a paused card with no pause.
+

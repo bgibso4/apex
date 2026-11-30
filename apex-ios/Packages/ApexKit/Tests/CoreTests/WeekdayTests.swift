@@ -18,4 +18,11 @@ struct WeekdayTests {
         #expect(first.week.count == 7)
         #expect(Set(first.week).count == 7)
     }
+
+    @Test func theDaysUntilAWeekdayAreCountedForward() {
+        #expect(Weekday.monday.days(until: .monday) == 0)
+        #expect(Weekday.monday.days(until: .wednesday) == 2)
+        #expect(Weekday.wednesday.days(until: .monday) == 5)
+        #expect(Weekday.sunday.days(until: .saturday) == 6)
+    }
 }

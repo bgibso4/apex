@@ -26,13 +26,23 @@ struct AppModelTests {
     }
 
     /// Home's Start Workout and Preview session open the Workout tab, as the Home demo wires them.
-    @Test func homesWayToTheWorkoutTabSelectsIt() throws {
+    @Test(arguments: [true, false])
+    func aWorkoutDaysButtonsSelectTheWorkoutTab(primary: Bool) throws {
         let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
         let today = try #require(Day(iso: "2026-08-20"))
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
         let app = AppModel(home: HomeModel(programs: programs))
+        guard case .loaded(.active(let home)) = app.home.program, case .workout = home.today else {
+            Issue.record("Home does not show a workout day: \(app.home.program)")
+            return
+        }
 
-        app.home.openWorkout()
+        if primary {
+            app.home.primary(of: home.today)
+        } else {
+            app.home.secondary(of: home.today)
+        }
 
         #expect(app.selectedTab == .workout)
     }

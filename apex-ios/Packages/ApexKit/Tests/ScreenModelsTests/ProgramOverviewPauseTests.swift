@@ -124,6 +124,14 @@ struct ProgramOverviewPauseTests {
         }
         #expect(paused.card.tag == "Paused")
         #expect(paused.subheader == "Pillars · Paused")
+        // Paused comes before finished: Home keeps the way back, and never offers the next program over a pause.
+        #expect(home.topCard == .paused("pillars"))
+        guard case .paused(let today) = paused.today else {
+            Issue.record("Home does not show the paused card past the last week: \(paused.today)")
+            return
+        }
+        #expect(today.title == "Since Tue, Oct 20")
+        #expect(today.line == nil)
         #expect(overview.card.headline == "Finished")
         #expect(overview.pausedCard?.line == nil)
     }

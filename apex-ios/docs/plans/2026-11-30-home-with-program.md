@@ -143,7 +143,7 @@ enum HomeProgram { case active(HomeRun); case none(eyebrow: String?) }
 enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNext(Program.ID), failed }
 ```
 
-`HomeModel` gains `public func resume()`, `public func openWorkout()`, `public var failure: StorageFailure?`, `public private(set) var failureTitle: String`, and `var showWorkout: () -> Void` (package, set by `AppModel.init` to select the Workout tab). `ProgramsModel` gains `var activeProgress: RunProgress?` (set by the read, replacing the private `active` pair) and `func resume() -> (title: String, failure: StorageFailure)?`. `Day` gains `weekdayNameMonthAndDay` ("Thursday, Aug 20") and `dayOfMonth` ("20").
+`HomeModel` gains `public func primary(of: TodayCard)` and `secondary(of: TodayCard)` (after the review: the plan first gave it `resume()` and `openWorkout()`, wired in the view), `public var failure: StorageFailure?`, `public private(set) var failureTitle: String`, and `var showWorkout: () -> Void` (package, set by `AppModel.init` to select the Workout tab). `ProgramsModel` gains `var activeProgress: RunProgress?` (set by the read, replacing the private `active` pair) and `func resume() -> (title: String, failure: StorageFailure)?`. `Day` gains `weekdayNameMonthAndDay` ("Thursday, Aug 20") and `dayOfMonth` ("20").
 
 **Wording:** the subheader joins with " · ": the program's name; "Week N of M" while the run is in a week; then "Paused" while paused, else "Complete" past the last week, else the block's name unless the program has one block. The workout card: eyebrow "Today · " + `weekdayNameMonthAndDay`, title the sessions' names joined by ", ", no line, "Start Workout", "Preview session". The paused card is `PausedCard(progress)`'s eyebrow, title, line and button, with "Log a workout without a program" under it. Up next: the copy above, no secondary. The rest day's `next` is the first session dated after today: "Tomorrow" when that is the next day, else `weekdayMonthAndDay`.
 
@@ -209,18 +209,27 @@ enum HomeTopCard { case noProgram, program(Program.ID), paused(Program.ID), upNe
 
 No new journey and no new launch. What a journey can hold on any day of the week (a Saturday is a rest day in Ben's programs, so nothing here asserts a session's name or Start Workout):
 
-- [ ] `StartProgramJourneyTests`, after Start and again after the kill: Home shows `home.today`, "This week" and a subheader that begins "Pillars · Week 1 of 11".
-- [ ] `PauseProgramJourneyTests`: after the kill, Home shows the paused card ("Since …" and `home.resume`); the journey's last resume is Home's button, and Home then shows `home.today` without `home.resume`. The menu's Resume program, which that step walked, is proved by `ProgramOverviewPauseTests` (both ways of resuming end in one function); say so in the journey's comment.
-- [ ] `make steady ONLY=ApexUITests/PauseProgramJourneyTests` and the same for the start journey: ten in a row each, the times in the pull request. Neither may be slower than before by more than a second; if the pause journey is, its first resume and second pause move to the Mac (the hand-off note's order).
-- [ ] Commit.
+- [x] `StartProgramJourneyTests`, after Start and again after the kill: Home shows `home.today`, "This week" and a subheader that begins "Pillars · Week 1 of 11".
+- [x] `PauseProgramJourneyTests`: after the kill, Home shows the paused card ("Since …" and `home.resume`); the journey's last resume is Home's button, and Home then shows `home.today` without `home.resume`. The menu's Resume program, which that step walked, is proved by `ProgramOverviewPauseTests` (both ways of resuming end in one function); say so in the journey's comment.
+- [x] `make steady ONLY=ApexUITests/PauseProgramJourneyTests` and the same for the start journey: ten in a row each, the times in the pull request. Neither may be slower than before by more than a second; if the pause journey is, its first resume and second pause move to the Mac (the hand-off note's order).
+- [x] Commit.
 
 ### Task 9: The docs
 
-- [ ] `AGENTS.md`: the map (Home's files, `TabPage`, `BlockColumns`, `ActionCardView`), "A program's two screens" (Home lists a run's days from `ProgramRun.sessions(of:)`), "Pushed screens and motion" (`HomeTopCard`'s cases; Home's arrival), "Where tests go" (the journeys' new steps and times). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: tick 3. `design/README.md`: the tokens.
-- [ ] `docs/superpowers/handoff.md`, rewritten: where things stand, what segment 4 should know, the numbers, what was not verified.
+- [x] `AGENTS.md`: the map (Home's files, `TabPage`, `BlockColumns`, `ActionCardView`), "A program's two screens" (Home lists a run's days from `ProgramRun.sessions(of:)`), "Pushed screens and motion" (`HomeTopCard`'s cases; Home's arrival), "Where tests go" (the journeys' new steps and times). `CLAUDE.md`, "Where we are". `docs/roadmap.md`: tick 3. `design/README.md`: the tokens.
+- [x] `docs/superpowers/handoff.md`, rewritten: where things stand, what segment 4 should know, the numbers, what was not verified.
 
 ### Task 10: Verify, review, merge
 
 - [ ] `make lint`, `make fast`, `make build`, `make affected`, `make unused`; one `ios-verifier` agent for the evidence; one fresh reviewer agent with the Review Focus above.
 - [ ] Push, open the pull request (NEEDS BEN, VERIFY ON DEVICE, the images opened, what was not verified), `make gate`, CI `checks`. Merge when both are green on the head commit and the review has passed; delete the branch.
 - [ ] On the merged code: `make compare` for every Home state, the images copied to a folder that outlives the worktree. Report to the lead.
+
+## What did not go as planned
+
+- **The bar kept a row for the system's large title** once `TabPage` put the small wordmark at its centre: every Home picture started 52 pt lower. The plan said to stop and report if the picture at rest changed; the cause was the title's display mode, not the glass or the soft edge, and setting the bar inline put the three pictures back byte for byte, so it was fixed and not reported as a blocker.
+- **The journeys carry no identifier for Home's Resume.** The plan gave the paused card's button `home.resume`; "Resume program" is the only such text on Home, so the journey finds it by its words.
+- **The Program card keeps a card's own padding** (14 by 16), not the demo's 16 all round: issue 95's default for every card.
+- **The pause journey lost a step it had.** After the kill it resumes on Home and no longer opens the overview, so the overview's card button is not walked; its first resume became the menu's so that the menu stays walked.
+- **From the review** (the hand-off note has the list): Home arrives as one `Arrives`; `TabPage` reads the page again at rest and keeps room under its last card; the Today card's buttons are the model's; four rows of the test map.
+- **Not taken from the review:** the two places a run's write is worded and caught; the strip re-windowing on the day of a Change schedule (default 5, with Ben).

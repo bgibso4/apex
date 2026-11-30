@@ -44,10 +44,29 @@ import Training
         }
     }
 
+    /// The button of the card in Today's place. A rest day has none.
+    public func primary(of today: TodayCard) {
+        switch today {
+        case .workout: openWorkout()
+        case .paused: resume()
+        case .upNext: openPrograms()
+        case .rest: break
+        }
+    }
+
+    /// The text action under that button. Under Start Workout it is Preview session; under Resume program it is
+    /// "Log a workout without a program", which is not designed yet and opens nothing.
+    public func secondary(of today: TodayCard) {
+        switch today {
+        case .workout: openWorkout()
+        case .paused, .upNext, .rest: break
+        }
+    }
+
     /// The paused card's "Resume program": the run is resumed on the day it is now, and Home reads again. It asks
     /// nothing first, as the overview's does not. A write that fails is held for the screen to say, and nothing
-    /// else changes. With no program active it does nothing.
-    public func resume() {
+    /// else changes. With no program active nothing is written.
+    private func resume() {
         if let failed = programs.resume() {
             failureTitle = failed.title
             failure = failed.failure
@@ -58,7 +77,7 @@ import Training
 
     /// Today's "Start Workout" and "Preview session": both open the Workout tab, as the Home demo wires them
     /// (home-decisions 4c for the preview). Starting a session there is the Workout segments'.
-    public func openWorkout() {
+    private func openWorkout() {
         showWorkout()
     }
 

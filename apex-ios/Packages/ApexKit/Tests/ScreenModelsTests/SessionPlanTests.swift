@@ -29,7 +29,7 @@ struct SessionPlanTests {
     @Test func thursdayIsTheDemosThreeLists() throws {
         let plan = try sample(.thursday)
 
-        #expect(plan.count == "6 exercises")
+        #expect(SessionPlan.count(of: try Program.sample("pillars").sessions(on: .thursday)) == "6 exercises")
         #expect(plan.sections.map(\.title) == ["Warm-up", "Exercises", "Post-workout"])
         #expect(plan.sections.map(\.note) == ["about 12 min", nil, nil])
         #expect(
@@ -109,7 +109,8 @@ struct SessionPlanTests {
     @Test func bensSundayHasItsCircuitAndNoPostWorkout() throws {
         let sunday = try pillars(.sunday)
 
-        #expect(sunday.count == "8 exercises")
+        let sessions = try #require(Program.builtIn.first { $0.id == "pillars" }).sessions(on: .sunday)
+        #expect(SessionPlan.count(of: sessions) == "8 exercises")
         #expect(sunday.sections.map(\.title) == ["Warm-up", "Exercises"])
         #expect(sunday.sections[0].note == "about 18 min")
         #expect(
@@ -170,7 +171,7 @@ struct SessionPlanTests {
 
         let plan = SessionPlan(of: [session], inWeek: 1, of: program, maxes: [squat.id: 400])
 
-        #expect(plan.count == "1 exercise")
+        #expect(SessionPlan.count(of: [session]) == "1 exercise")
         #expect(plan.sections.map(\.groups) == [[.rows([PlanRow(name: "Squat", amount: "Heavy single")])]])
     }
 
@@ -180,7 +181,7 @@ struct SessionPlanTests {
 
         let plan = SessionPlan(of: anchor.sessions(on: .monday), inWeek: 1, of: anchor, maxes: [:])
 
-        #expect(plan.count == nil)
+        #expect(SessionPlan.count(of: anchor.sessions(on: .monday)) == nil)
         #expect(plan.sections.isEmpty)
     }
 
@@ -191,7 +192,7 @@ struct SessionPlanTests {
 
         let plan = SessionPlan(of: both, inWeek: 3, of: pillars, maxes: [:])
 
-        #expect(plan.count == "11 exercises")
+        #expect(SessionPlan.count(of: both) == "11 exercises")
         #expect(plan.sections[0].note == "about 24 min")
         #expect(plan.sections[1].groups.count == 1)
         #expect(rows(of: plan.sections[1].groups[0]).count == 11)

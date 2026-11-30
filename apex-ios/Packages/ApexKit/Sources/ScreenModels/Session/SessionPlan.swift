@@ -1,11 +1,9 @@
 import Training
 
-/// A session laid out for reading before it is trained: how many exercises, then its warm-up, its exercises and
-/// its post-workout protocols, as one week of the program asks them. The Workout tab and a session's preview both
+/// A session laid out for reading before it is trained: its warm-up, its exercises and its post-workout
+/// protocols, as one week of the program asks them. The Workout tab and a session's preview both
 /// show it. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
 public nonisolated struct SessionPlan: Hashable, Sendable {
-    /// "6 exercises". Nil when the week asks none.
-    public let count: String?
     /// The lists that have rows, in their order. A part a session does not have is not there.
     public let sections: [PlanSection]
 
@@ -14,7 +12,6 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     package init(
         of sessions: [Program.Session], inWeek number: Int, of program: Program, maxes: [Exercise.ID: Double]
     ) {
-        count = Self.count(of: sessions)
         // A number that is no week's asks nothing: no warm-up stands alone over no exercises.
         guard program.blockIndex(ofWeek: number) != nil else {
             sections = []
@@ -30,8 +27,9 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
 
     /// "6 exercises", "1 exercise": how many exercises `sessions` list, each member of a superset one. Nil for
     /// none: a session that lists no exercises says nothing of them. The one count a card of a session shows, on
-    /// Home, on the Workout tab and on a preview.
-    static func count(of sessions: [Program.Session]) -> String? {
+    /// Home, on the Workout tab and on a preview. It counts what the sessions list, which is how many rows a week
+    /// lays out as long as every exercise has work in every week, as every exercise of the built-in programs does.
+    package static func count(of sessions: [Program.Session]) -> String? {
         let exercises = sessions.reduce(0) { $0 + $1.exercises.count }
         switch exercises {
         case 0: return nil

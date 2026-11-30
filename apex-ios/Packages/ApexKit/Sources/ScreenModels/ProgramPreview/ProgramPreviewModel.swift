@@ -86,11 +86,7 @@ import Training
     /// Once this program has been started nothing starts it again: a second tap is not a second run.
     private func attempt(_ work: () throws -> Void) {
         guard !hasStarted else { return }
-        do {
-            try work()
-        } catch {
-            let failure = StorageFailure(reason: String(describing: error))
-            logger.error("\(self.failureTitle, privacy: .public): \(failure.reason, privacy: .public)")
+        if let failure = StorageFailure.writing(failureTitle, logger: logger, work) {
             self.failure = failure
         }
     }

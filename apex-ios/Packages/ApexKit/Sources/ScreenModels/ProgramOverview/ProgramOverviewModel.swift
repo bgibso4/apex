@@ -4,8 +4,8 @@ import Observation
 import Training
 
 /// The overview of the program the app is on: where its run stands, its weeks and its progression, and the
-/// menu: End program, and the way to Programs. Design: APEX README, "Lists, search, filters" › Program overview
-/// and Program actions; overview-decisions, turns 1 to 15.
+/// menu: Pause program or Resume program, End program, and the way to Programs. Design: APEX README, "Lists,
+/// search, filters" › Program overview and Program actions; overview-decisions, turns 1 to 19.
 @Observable public final class ProgramOverviewModel {
     /// The program's name.
     public let title: String
@@ -14,41 +14,51 @@ import Training
 
     /// The top card.
     public var card: OverviewCard { OverviewCard(progress) }
+    /// The card above it while the run is paused. Nil when it is not.
+    public var pausedCard: PausedCard? { PausedCard(progress) }
+    /// Whether the run is paused: the menu then reads Resume program where it read Pause program.
+    public var isPaused: Bool { progress.pausedSince != nil }
 
+    /// What Pause program asks first. Nil when there is nothing to ask.
+    public var pauseQuestion: PauseQuestion?
     /// What End program asks first. Nil when there is nothing to ask.
     public var endQuestion: EndQuestion?
-    /// An end that could not be written. It is said on the screen: an end that fails never looks done.
+    /// A pause, a resume or an end that could not be written. It is said on the screen: a write that fails never
+    /// looks done.
     public var failure: StorageFailure?
-    public let failureTitle: String
+    /// What the write that failed was: "Could not pause Pillars".
+    public private(set) var failureTitle = ""
 
-    /// The run this overview is of. Home takes the overview off its path when the app is no longer on it.
-    let run: ProgramRun
+    /// The run this overview is of, as the last read found it. Home takes the overview off its path when the app
+    /// is no longer on that run.
+    private(set) var run: ProgramRun
     private let program: Program
     private let storage: any ProgramsStorage
     private let today: () -> Day
     private let browse: () -> Void
-    private let ended: () -> Void
+    private let changed: () -> Void
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
     /// The run on the day it was last shown for.
     private var progress: RunProgress
 
-    /// `today` is the day it is now; `browse` opens Programs; `ended` is called once this run has been ended.
+    /// `today` is the day it is now; `browse` opens Programs; `changed` is called once a write to this run has
+    /// gone through (it was paused, resumed or ended): whoever holds the overview reads the run again, and shows
+    /// it here (`show(_:)`) or takes the overview away.
     init(
         program: Program,
         run: ProgramRun,
         storage: any ProgramsStorage,
         today: @escaping () -> Day,
         browse: @escaping () -> Void,
-        ended: @escaping () -> Void
+        changed: @escaping () -> Void
     ) {
         self.program = program
         self.run = run
         self.storage = storage
         self.today = today
         self.browse = browse
-        self.ended = ended
+        self.changed = changed
         title = program.name
-        failureTitle = "Could not end \(program.name)"
         let progress = RunProgress(run: run, of: program, on: today())
         self.progress = progress
         content = ProgramContentModel(program: program, storage: storage, progress: progress)
@@ -59,6 +69,12 @@ import Training
     public func refresh() {
         progress = RunProgress(run: run, of: program, on: today())
         content.show(progress)
+    }
+
+    /// Shows the run as a read just found it, on the day it is now: its pauses change while the overview is open.
+    func show(_ run: ProgramRun) {
+        self.run = run
+        refresh()
     }
 
     /// The menu's "Browse programs": the way to Programs while a program is active.
@@ -73,18 +89,40 @@ import Training
     }
 
     /// The dialog's "End Program": the run ends on the day it is now, which may not be the day the overview was
-    /// opened. Ending is final (overview-decisions, turn 14).
+    /// opened. Ending is final (overview-decisions, turn 14). A paused run ends as any other.
     public func confirmEnd() {
         endQuestion = nil
-        do {
-            try storage.endRun(on: today())
-        } catch {
-            let failure = StorageFailure(reason: String(describing: error))
-            logger.error("\(self.failureTitle, privacy: .public): \(failure.reason, privacy: .public)")
+        write("end") { try storage.endRun(on: today()) }
+    }
+
+    /// The menu's "Pause program": asks first, and writes nothing until `confirmPause()`.
+    public func askToPause() {
+        pauseQuestion = PauseQuestion()
+    }
+
+    /// The dialog's "Pause Program": the run is paused from the day it is now, until it is resumed (overview-
+    /// decisions, turn 16: no set length).
+    public func confirmPause() {
+        pauseQuestion = nil
+        write("pause") { try storage.pauseRun(on: today()) }
+    }
+
+    /// "Resume program", on the paused card and in the menu: the run is resumed on the day it is now, and what
+    /// was left of it has its days again. It asks nothing first.
+    public func resume() {
+        write("resume") { try storage.resumeRun(on: today()) }
+    }
+
+    /// Makes a write to the run that a tap asked for, named by its verb. Gone through, whoever holds the overview
+    /// is told. Failed, the failure is held for the screen to say, and nothing else changes.
+    private func write(_ verb: String, _ work: () throws -> Void) {
+        let title = "Could not \(verb) \(program.name)"
+        if let failure = StorageFailure.writing(title, logger: logger, work) {
+            failureTitle = title
             self.failure = failure
-            return
+        } else {
+            changed()
         }
-        ended()
     }
 }
 

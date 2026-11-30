@@ -28,7 +28,7 @@ public nonisolated struct OverviewCard: Equatable, Sendable {
             note = "· \(program.weekCount == 1 ? "1 week" : "\(program.weekCount) weeks")"
         }
         bars = ProgramCard.Block.all(of: program, progress: progress)
-        days = DayTile.week(of: program)
+        days = DayTile.week(of: program, run: run)
         stats = [
             Stat(value: run.startedOn.monthAndDay, label: hasBegun ? "Started" : "Starts"),
             Stat(value: run.lastDay(of: program)?.monthAndDay ?? RunProgress.undated, label: "Ends"),

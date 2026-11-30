@@ -23,6 +23,9 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// week it was paused in.
     package var week: Int? { run.week(on: today, of: program) }
 
+    /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.
+    package var hasWeekAhead: Bool { week.map { $0 < program.weekCount } ?? false }
+
     /// The day the run was paused, while it is. Nil when it is not paused.
     package var pausedSince: Day? { run.openPause?.pausedOn }
 

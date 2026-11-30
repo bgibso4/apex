@@ -63,6 +63,8 @@ scripts/design-import.py       an export zip to design/export/
 scripts/generate-tokens.swift  design/tokens.json to Generated/Tokens.swift
 scripts/render-mocks.py        design/states.json to design/mocks/, through mock-frame.html in headless Chrome
 scripts/sim-tests.sh           every simulator test run: affected, retest, gate, steady, record
+scripts/mac-turn.sh            a simulator test run's turn on this Mac: one at a time across checkouts, and a calm
+                               Mac before the tests are timed ("Keeping it fast")
 scripts/mac-gate.sh            `make gate`: runs every simulator test, then posts the result on the pushed commit
 scripts/affected-tests.sh      which test classes a branch's changes can affect, from scripts/test-map.txt
 scripts/build-fingerprint.sh   whether the last simulator build still matches the sources (for retest)
@@ -97,7 +99,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
 | `make affected` | builds once, then runs the simulator test classes the branch's changes touch (`scripts/test-map.txt`; `BASE=<ref>`, default `origin/main`) |
 | `make gate` | builds once, runs every simulator test, then posts the result on GitHub as the commit status `mac-gate`: success for a green run, a failure otherwise. It posts only when the working tree is clean and HEAD is the head of its branch on the remote, so push first; otherwise it posts nothing and its last line says why (`scripts/mac-gate.sh`). It takes no variables: what is given on its command line does not reach the test run, which is always every test on the pinned simulator. On Ben's Mac only |
 | `make gate-tests` | the gate's run alone: builds once and runs every simulator test, posting nothing |
-| `make steady ONLY="<Target/Class[/test]>"` | builds once, then runs the named tests `RUNS` times in a row (default 10), stopping at the first run that is not green, with each run's test time. What a new journey passes before it merges |
+| `make steady ONLY="<Target/Class[/test]>"` | builds once, then runs the named tests `RUNS` times in a row (default 10), stopping at the first run that is not green, with each run's test time. What a new journey passes before it merges. Every run's result bundle is kept, `.build/results/steady-1.xcresult` to `steady-<RUNS>.xcresult`, until the next `steady` starts: when one run in ten is slow, its bundle says which step stalled (`xcrun xcresulttool get log --path <bundle> --type action --compact`) |
 | `make boot` | boots this checkout's simulator and returns when it has finished booting. Every simulator test run calls it itself, after its build |
 | `make snapshots-record` | rewrites each picture's reference that fails or is missing (`ONLY=` narrows it). It exits non-zero, as the library reports recording as a failure: run `retest` after it |
 | `make compare STATE=<name>` | writes `build/compare/<name>.png`: the state's recorded picture on the left, its mock on the right |
@@ -114,7 +116,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
 | `make run` | build, install and launch on this checkout's simulator. `STATE=<name>` opens it in a designed state |
 | `make device` | build, install and launch on the iPhone paired with this Mac (`DEVICE=<name, UDID or serial>` picks one of several). `STATE=<name>` opens it in that state, as `make run` does |
 
-Every simulator test run ends with a time report and appends a line to `.build/test-runs.log`. CI runs none of them and boots no simulator: they run on Ben's Mac, and `make gate` puts the result on the pull request ("Merging").
+Every simulator test run waits its turn on the Mac ("Keeping it fast"), ends with a time report and what the Mac read just before the tests, and appends a line to `.build/test-runs.log`: when, the target, what ran, build seconds, test seconds, exit status, seconds waited for its turn, seconds waited for a calm Mac, and the reading. CI runs none of them and boots no simulator: they run on Ben's Mac, and `make gate` puts the result on the pull request ("Merging").
 
 A package's version changes where it is declared: `project.yml` for what the app or its tests take (swift-snapshot-testing), `Packages/ApexKit/Package.swift` for what a module takes (GRDB). Then `make generate`, resolve once without the Makefile's `XCB_FLAGS` (`xcodebuild -resolvePackageDependencies -project Apex.xcodeproj -scheme Fast -derivedDataPath .build/DerivedData`), copy `Apex.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` over `Package.resolved` and commit it.
 
@@ -205,7 +207,7 @@ Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measure
 | Before a merge, after the push | `make gate` | 34 to 35 s then: build 3 s, tests 30 s, of which 23 s is test time. With 14 tests (2026-11-30): 65 to 67 s, build 3 to 5 s, tests 62 s, of which 55 s is test time. With 15 tests (segment 2c, the same day): 84 to 86 s, build 3 to 5 s, tests 81 s, of which 72 s is test time. It posts `mac-gate` on the pushed commit |
 | On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (five runs with 8 tests, before the store's Mac tests arrived, and with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
 
-The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once.
+The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once. Every simulator run also pays 2 s for the Mac's reading, more when it waits for its turn or for a calm Mac ("Keeping it fast"); the times above were measured before that.
 
 Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launches with `launchApp()` (`-UITest`) and waits for a condition with `appears(within:)`, `disappears(within:)` or `satisfies(_:within:)`, never for a fixed time.
 
@@ -265,6 +267,19 @@ A screen in Debug builds where Ben tries a few values of one token on his phone 
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
 - Keep the simulator booted: a test run boots it after its build and leaves it running, because a run that finds it shut down takes longer (about 10 s on Ben's Mac).
+- **A simulator test run waits its turn** (Ben, 2026-11-30; `scripts/mac-turn.sh`). Several checkouts work on this Mac at once, and a build or a test run beside a timed run makes its tests slower through no fault of the code. So build, run `make fast` and start a simulator run whenever you like, in any checkout, and never arrange turns by hand:
+  - **One simulator test run at a time on the Mac**, across every checkout, for every target that runs simulator tests (`affected`, `retest`, `gate`, `gate-tests`, `steady`, `snapshots-record`). A second one waits before it builds and says whom it waits for every 15 s: `mac-turn: waiting for make gate in <checkout>, pid …`. It waits for as long as that run lives. A run that is killed leaves no lock behind.
+  - **Then it waits for a calm Mac**, after its own build and boot and just before its tests (before each run of a `steady`): the CPU 60% idle or more, and no other `xcodebuild` running. It reads over 2 s, so a run on a calm Mac pays 2 s; while it waits it reads every 5 s and says what it read.
+  - **After 120 s it goes ahead** and says the Mac was busy. Nothing else changes: a test over its limit is still not green, because the limits are Ben's. A red run whose reading says BUSY is run again when the Mac is free, and both readings go in the report; a red run on a calm Mac is the code's.
+  - **The reading is printed under the time report and logged**, so no one notes `uptime` by hand: `mac before the run: CPU 85% idle, load 2.10 · calm`, or `… · calm after a wait of 35 s`, or `… · BUSY: not calm after a wait of 120 s`. Quote that line beside any time you report. The load average is in it for comparison with older notes and is not judged.
+  - **What it cannot see:** a build or a `make fast` that starts in another checkout after the tests have begun. `make build` and `make fast` wait for nothing, on purpose. A slow test in a run that began calm may still be the Mac's: read `.build/test-runs.log` in the other checkouts before calling it a regression.
+  - **The numbers are Ben's to change** (`CALM_IDLE`, `CALM_CAP` and the two reading lengths, at the top of the script). Measured on his Mac on 2026-11-30, an M4 with ten cores, reading every 2 s for forty minutes while three checkouts worked:
+    - On a quiet Mac (no `xcodebuild`, load under 5; Ben at it, dictating) the CPU was 64% idle or more in 95% of 217 readings, 86% at the middle.
+    - A simulator's first boot and run in a new checkout left it 0% idle for two and a half minutes, twice. Every reading was under 60%.
+    - The CPU alone misses about half of the rest. While another checkout only built, 66% of readings were under 60%; during its `make fast`, 52%; during its warm test run, 43%, with 70% idle at the middle: a warm run leaves the CPU as idle as a quiet Mac does. A `make fast` sat at 71 to 87% idle for its first ten seconds, then at 0%. The slowest journey, started at 69% idle beside two other checkouts' `xcodebuild`, took 24.4 s. So a running `xcodebuild` is read too.
+    - The load average answers too slowly to judge by: 2 s after a warm run ended the CPU was 80% idle and the load 41; after a cold run the CPU was back over 60% in 46 s and the load under 5 in four minutes.
+    - What the wait buys, on the same code that morning, with two other checkouts building and testing: the slowest journey (15.1 s on a quiet Mac) took 24.4, 21.8, 19.7 and 17.7 s in four runs that did not wait, two of them over the limit; in two whole gates that waited 58 s and 35 s for another checkout's `xcodebuild` it took 16.1 and 15.9 s, and the gates 72.6 and 73.1 s of test time against 72.0 s on a quiet Mac.
+    - The cap is 120 s because one command in another checkout is over by then (a warm `make ci-checks` is 69 to 98 s); a longer wait holds up every run queued behind it.
 
 ## Definition of done
 

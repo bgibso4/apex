@@ -31,7 +31,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// The days the block at `index` runs: its first week's first day to its last week's last.
     package func days(ofBlock index: Int) -> ClosedRange<Day> {
         let weeks = program.weeks(ofBlock: index)
-        return run.firstDay(ofWeek: weeks.lowerBound)...run.firstDay(ofWeek: weeks.upperBound + 1).adding(days: -1)
+        return run.firstDay(ofWeek: weeks.lowerBound)...run.lastDay(ofWeek: weeks.upperBound)
     }
 
     /// Where the block at `index` stands, in words: "Week 3 of 5" for the block the run is in, "Starts Sep 7" for

@@ -72,6 +72,11 @@ public struct Program: Identifiable, Equatable, Sendable {
         blocks.indices.first { weeks(ofBlock: $0).contains(number) }
     }
 
+    /// The sessions on `weekday`, in the order the program is written in: two on one day keep that order.
+    public func sessions(on weekday: Weekday) -> [Session] {
+        sessions.filter { $0.weekday == weekday }
+    }
+
     public var trainingDays: Set<Weekday> { Set(sessions.map(\.weekday)) }
     /// Two sessions on one day are one training day.
     public var daysAWeek: Int { trainingDays.count }

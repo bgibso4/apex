@@ -114,6 +114,33 @@ struct ProgramContentModelTests {
         #expect(content.openWeeks == [5])
     }
 
+    /// Review focus: the day changes under an open sheet too. It is made again for the new day, or it would keep
+    /// last week tinted over a page that has moved on.
+    @Test func anOpenSheetIsShownOnTheLaterDayToo() throws {
+        try store.setEstimatedMax(368, for: "back-squat")
+        let pillars = try Program.sample("pillars")
+        let later = try RunProgress.pillars(on: "2026-08-24")
+        let content = try content()
+
+        content.open(lift: "back-squat")
+        content.show(later)
+        #expect(content.sheet == .lift(LiftPlan(of: pillars.mainLifts[0], in: pillars, max: 368, progress: later)))
+
+        content.open(block: 0)
+        #expect(content.sheet == .block(try #require(BlockPlan(ofBlock: 0, in: pillars, progress: later))))
+        let stillLater = try RunProgress.pillars(on: "2026-09-07")
+        content.show(stillLater)
+        #expect(content.sheet == .block(try #require(BlockPlan(ofBlock: 0, in: pillars, progress: stillLater))))
+    }
+
+    @Test func withNoSheetOpenALaterDayOpensNone() throws {
+        let content = try content()
+
+        content.show(try .pillars(on: "2026-08-24"))
+
+        #expect(content.sheet == nil)
+    }
+
     private func content(on iso: String = "2026-08-20") throws -> ProgramContentModel {
         ProgramContentModel(program: try .sample("pillars"), storage: store, progress: try .pillars(on: iso))
     }

@@ -37,8 +37,14 @@ struct ProgramRunTests {
         #expect(try run().firstDay(ofWeek: 11) == day("2026-10-12"))
     }
 
+    @Test func aWeekEndsTheDayBeforeTheNextOpens() throws {
+        #expect(try run().lastDay(ofWeek: 1) == day("2026-08-09"))
+        #expect(try run().lastDay(ofWeek: 5) == day("2026-09-06"))
+    }
+
     @Test func theRunEndsOnTheLastDayOfItsLastWeek() throws {
         #expect(try run().lastDay(of: program) == day("2026-10-18"))
+        #expect(try run().lastDay(of: program) == run().lastDay(ofWeek: 11))
     }
 
     /// Review focus: a run started in the middle of its program's week. The week is the seven days from the day

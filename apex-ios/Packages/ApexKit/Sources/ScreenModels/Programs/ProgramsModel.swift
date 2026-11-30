@@ -22,6 +22,9 @@ import Training
             program: active.program, run: active.run, storage: storage, today: today, browse: browse)
     }
 
+    /// The run the app is on, as the last read found it. Nil when none is active, and when that read failed.
+    var activeRun: ProgramRun? { active?.run }
+
     /// The preview of a program, for its card to open. Nil for the active program, which opens its overview, and
     /// for an id that is no program's. `started` is called once, when that program has been started.
     public func preview(of id: Program.ID, started: @escaping () -> Void) -> ProgramPreviewModel? {

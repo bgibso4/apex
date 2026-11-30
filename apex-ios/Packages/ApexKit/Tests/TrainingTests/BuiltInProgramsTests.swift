@@ -156,6 +156,13 @@ struct BuiltInProgramsTests {
         #expect(pillars.blocks.indices.map(pillars.weeks(ofBlock:)) == [1...5, 6...10, 11...11])
     }
 
+    @Test func aWeekdayHasItsSessionsInTheOrderWritten() throws {
+        let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
+
+        #expect(pillars.sessions(on: .tuesday).map(\.name) == ["Run + Hips"])
+        #expect(pillars.sessions(on: .saturday).isEmpty)
+    }
+
     @Test func aWeekIsInOneBlock() throws {
         let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
 

@@ -14,8 +14,9 @@ import Training
     /// The top card.
     public var card: OverviewCard { OverviewCard(progress) }
 
+    /// The run this overview is of. Home takes the overview off its path when the app is no longer on it.
+    let run: ProgramRun
     private let program: Program
-    private let run: ProgramRun
     private let today: () -> Day
     private let browse: () -> Void
     /// The run on the day it was last shown for.

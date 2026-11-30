@@ -28,11 +28,18 @@ import Training
         programs.activeCard.map { card in card.map(HomeProgram.active) ?? .none(eyebrow: noProgramEyebrow) }
     }
 
-    /// Reads again. The screen calls it each time it appears, and the app when it comes back from the background:
-    /// the day changes under an app left open.
+    /// Reads again, and shows an open overview on the day it is now. The screen calls it each time it appears, and
+    /// the app when it comes back from the background: the day changes under an app left open.
     public func refresh() {
         programs.refresh()
         for case .overview(let overview) in path {
+            guard overview.run == programs.activeRun else {
+                // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
+                // the app is on another) the overview goes, and Home says what the read found: left on top it
+                // would go on showing what could no longer be read.
+                path = []
+                return
+            }
             overview.refresh()
         }
     }

@@ -26,9 +26,14 @@ public struct ProgramRun: Equatable, Sendable {
         startedOn.adding(days: (number - 1) * Self.daysInAWeek)
     }
 
+    /// The last day of week `number`: the day before the next week opens.
+    public func lastDay(ofWeek number: Int) -> Day {
+        firstDay(ofWeek: number + 1).adding(days: -1)
+    }
+
     /// The last day of the run's last week.
     public func lastDay(of program: Program) -> Day {
-        firstDay(ofWeek: program.weekCount + 1).adding(days: -1)
+        lastDay(ofWeek: program.weekCount)
     }
 
     /// The sessions of week `number`, each on its own weekday inside that week's seven days, in date order. Two on
@@ -36,7 +41,7 @@ public struct ProgramRun: Equatable, Sendable {
     public func sessions(inWeek number: Int, of program: Program) -> [ScheduledSession] {
         let days = (0..<Self.daysInAWeek).map(firstDay(ofWeek: number).adding(days:))
         return days.flatMap { day in
-            program.sessions.filter { $0.weekday == day.weekday }.map { ScheduledSession(session: $0, day: day) }
+            program.sessions(on: day.weekday).map { ScheduledSession(session: $0, day: day) }
         }
     }
 }

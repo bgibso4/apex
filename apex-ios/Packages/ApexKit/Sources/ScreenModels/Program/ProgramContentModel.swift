@@ -12,7 +12,8 @@ import Training
     /// The weeks that are open to their sessions, by number. A preview opens with its first week open; with a run
     /// none is, the week it is in being listed above them (`thisWeek`).
     public private(set) var openWeeks: Set<Int>
-    /// The sheet open over the screen. Nil when none is.
+    /// The sheet open over the screen. Nil when none is. The one value here that is stored though it follows from
+    /// the run and the day: the screen binds to it. `show(_:)` keeps it in step.
     public var sheet: ProgramSheet?
 
     private let program: Program
@@ -55,9 +56,15 @@ import Training
     /// Progression: the blocks. They do not come from the read of the est. 1RMs, so they stay when it fails.
     public var blockRows: [BlockRow] { BlockRow.all(of: blocks, progress: progress) }
 
-    /// Shows the run on another day: the day changes under a screen left open.
+    /// Shows the run on another day: the day changes under a screen left open. A sheet that is open was made for
+    /// the day before, so it is made again, in place.
     package func show(_ progress: RunProgress) {
         self.progress = progress
+        switch sheet {
+        case .lift(let plan): open(lift: plan.id)
+        case .block(let plan): open(block: plan.id)
+        case nil: break
+        }
     }
 
     /// A main lift's row: opens its sheet. An id that is no main lift's of this program opens nothing, and nothing

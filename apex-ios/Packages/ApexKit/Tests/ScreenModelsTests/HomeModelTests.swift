@@ -232,6 +232,38 @@ struct HomeModelTests {
         #expect(try activeTag(of: model) == "Week 4 of 11")
     }
 
+    /// A read that fails takes what was shown off the screen: an overview left on top would go on showing a run
+    /// the app could no longer read, over a Home that says so.
+    @Test func aReadThatFailsUnderAnOpenOverviewLeavesHomeWithTheFailure() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let today = try day("2026-08-20")
+        let storage = FailingStorage(store)
+        let programs = ProgramsModel(programs: Program.samples, storage: storage) { today }
+        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        model.openOverview()
+        try overview(on: model).browsePrograms()
+        #expect(model.path.count == 2)
+
+        storage.failsReads = true
+        model.refresh()
+
+        #expect(model.path.isEmpty)
+        #expect(model.program == .failed(StorageFailure(reason: "Failed()")))
+    }
+
+    /// An overview is of the run the app is on. When a read finds another run, the overview of the old one goes.
+    @Test func whenTheRunIsNoLongerTheOverviewsTheOverviewGoes() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+
+        try store.startRun(of: "summit", on: try day("2026-08-20"))
+        model.refresh()
+
+        #expect(model.path.isEmpty)
+        #expect(try activeTag(of: model) == "Week 1 of 12")
+    }
+
     @Test func startingFromThePreviewGoesHomeToTheProgram() throws {
         let model = try home(today: "2026-08-20")
         model.openPrograms()

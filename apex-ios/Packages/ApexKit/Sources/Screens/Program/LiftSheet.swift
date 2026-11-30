@@ -41,7 +41,7 @@ struct LiftSheet: View {
         HStack(spacing: Metric.gap) {
             Text(row.week)
                 .font(Tokens.Typography.value)
-                .foregroundStyle(row.fill == .current ? Tokens.Color.accent : weight(of: row))
+                .foregroundStyle(row.fill == .current ? Tokens.Color.accent : color(of: row))
                 .frame(width: Metric.weekColumn, alignment: .leading)
             HStack(spacing: Metric.schemeToDeload) {
                 Text(row.scheme)
@@ -60,7 +60,7 @@ struct LiftSheet: View {
             }
             Text(row.value)
                 .font(Tokens.Typography.value)
-                .foregroundStyle(weight(of: row))
+                .foregroundStyle(color(of: row))
                 .frame(minWidth: Metric.weightColumn, alignment: .trailing)
         }
         .monospacedDigit()
@@ -82,7 +82,7 @@ struct LiftSheet: View {
     }
 
     /// A week behind the run is grey; every other week has the text's own colour.
-    private func weight(of row: LiftPlan.Row) -> Color {
+    private func color(of row: LiftPlan.Row) -> Color {
         row.fill == .done ? Tokens.Color.textSecondary : Tokens.Color.text
     }
 }

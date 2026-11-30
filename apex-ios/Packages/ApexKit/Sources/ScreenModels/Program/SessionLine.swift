@@ -34,12 +34,10 @@ nonisolated extension SessionLine {
     }
 
     /// The sessions of any week of a program with no run, from the day its week opens on, as the day tiles are
-    /// drawn. Two sessions on one day keep the order they are written in.
+    /// drawn.
     static func week(of program: Program) -> [Self] {
         program.weekStart.week.flatMap { day in
-            program.sessions.filter { $0.weekday == day }.map {
-                Self(day: day.short, name: $0.name, note: nil, isPast: false)
-            }
+            program.sessions(on: day).map { Self(day: day.short, name: $0.name, note: nil, isPast: false) }
         }
     }
 }

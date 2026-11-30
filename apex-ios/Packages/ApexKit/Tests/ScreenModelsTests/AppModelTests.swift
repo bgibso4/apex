@@ -12,7 +12,7 @@ struct AppModelTests {
         let store = try Store(.inMemory)
         let today = try #require(Day(iso: "2026-08-20"))
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
-        let app = AppModel(home: HomeModel(programs: programs, lastEnded: nil, calendar: .current))
+        let app = AppModel(home: HomeModel(programs: programs))
         #expect(app.home.program == .loaded(.none(eyebrow: nil)))
 
         try store.startRun(of: "summit", on: today)

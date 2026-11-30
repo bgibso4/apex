@@ -9,19 +9,17 @@ import Training
 /// Home against the real store in memory, through the Programs model it owns.
 struct HomeModelTests {
     private let store: Store
-    private let gmt: Calendar
 
     init() throws {
         store = try Store(.inMemory)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        gmt = calendar
     }
 
+    /// What ended is read from the store: the program by its name, and the day the run got as its last.
     @Test func withNoRunHomeSaysNoProgramAndWhichEnded() throws {
-        let ended = EndedProgram(name: "Pillars", endedOn: try date(2026, 8, 20, hour: 12, in: gmt))
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.endRun(on: try day("2026-08-20"))
 
-        let model = try home(today: "2026-08-20", lastEnded: ended)
+        let model = try home(today: "2026-08-20")
 
         #expect(model.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
     }
@@ -30,14 +28,30 @@ struct HomeModelTests {
         #expect(try home(today: "2026-08-20").program == .loaded(.none(eyebrow: nil)))
     }
 
-    @Test func theDayAProgramEndedIsTheCalendarsNotGMTs() throws {
-        let ended = EndedProgram(name: "Pillars", endedOn: try date(2026, 8, 21, hour: 2, in: gmt))
-        var toronto = gmt
-        toronto.timeZone = try #require(TimeZone(identifier: "America/Toronto"))
+    /// The line stays what it was on a later day: it is the day the run ended, not how long ago.
+    @Test func whatEndedIsStillNamedOnALaterDay() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.endRun(on: try day("2026-08-20"))
 
-        let model = try home(today: "2026-08-20", lastEnded: ended, calendar: toronto)
+        #expect(try home(today: "2026-09-14").program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+    }
 
-        #expect(model.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+    /// The line is context, and Ben is no longer on that program: Home stays, without it.
+    @Test func aLastEndedRunOfAProgramThisBuildLacksLeavesTheLineOut() throws {
+        try store.startRun(of: "retired", on: try day("2026-08-03"))
+        try store.endRun(on: try day("2026-08-20"))
+
+        #expect(try home(today: "2026-08-20").program == .loaded(.none(eyebrow: nil)))
+    }
+
+    /// Not "no program has ever ended": the read that would say which did not work.
+    @Test func aReadOfWhatEndedThatFailsIsAFailure() throws {
+        let today = try day("2026-08-20")
+        let storage = FailingStorage(store)
+        storage.failsEndedRead = true
+        let programs = ProgramsModel(programs: Program.samples, storage: storage) { today }
+
+        #expect(HomeModel(programs: programs).program == .failed(StorageFailure(reason: "Failed()")))
     }
 
     @Test func homeShowsTheActiveProgram() throws {
@@ -59,7 +73,7 @@ struct HomeModelTests {
         let storage = FailingStorage(store, failsReads: true)
         let programs = ProgramsModel(programs: Program.samples, storage: storage) { today }
 
-        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        let model = HomeModel(programs: programs)
 
         #expect(model.program == .failed(StorageFailure(reason: "Failed()")))
     }
@@ -87,7 +101,7 @@ struct HomeModelTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         var today = try day("2026-08-09")
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
-        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        let model = HomeModel(programs: programs)
         #expect(try activeTag(of: model) == "Week 1 of 11")
 
         today = try day("2026-08-10")
@@ -221,7 +235,7 @@ struct HomeModelTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         var today = try day("2026-08-20")
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
-        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        let model = HomeModel(programs: programs)
         model.openOverview()
         #expect(try overview(on: model).card.headline == "Week 3")
 
@@ -239,7 +253,7 @@ struct HomeModelTests {
         let today = try day("2026-08-20")
         let storage = FailingStorage(store)
         let programs = ProgramsModel(programs: Program.samples, storage: storage) { today }
-        let model = HomeModel(programs: programs, lastEnded: nil, calendar: gmt)
+        let model = HomeModel(programs: programs)
         model.openOverview()
         try overview(on: model).browsePrograms()
         #expect(model.path.count == 2)
@@ -295,10 +309,9 @@ struct HomeModelTests {
 
     private struct NoOverview: Error {}
 
-    private func home(today: String, lastEnded: EndedProgram? = nil, calendar: Calendar? = nil) throws -> HomeModel {
+    private func home(today: String) throws -> HomeModel {
         let today = try day(today)
-        let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
-        return HomeModel(programs: programs, lastEnded: lastEnded, calendar: calendar ?? gmt)
+        return HomeModel(programs: ProgramsModel(programs: Program.samples, storage: store) { today })
     }
 
     private func activeTag(of model: HomeModel) throws -> String? {
@@ -311,9 +324,5 @@ struct HomeModelTests {
 
     private func day(_ iso: String) throws -> Day {
         try #require(Day(iso: iso))
-    }
-
-    private func date(_ year: Int, _ month: Int, _ day: Int, hour: Int, in calendar: Calendar) throws -> Date {
-        try #require(calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)))
     }
 }

@@ -1,5 +1,4 @@
 import Core
-import Foundation
 import ScreenModels
 import Training
 
@@ -29,14 +28,13 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeNoProgram:
-            return AppModel(home: HomeModel(programs: .samples(today: .mockToday), lastEnded: .pillars, calendar: .gmt))
+            // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on.
+            return AppModel(home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             return AppModel(
                 home: HomeModel(
                     programs: .samples(run: .pillars, today: .mockToday),
-                    lastEnded: nil,
-                    calendar: .gmt,
                     path: [.programs]
                 )
             )
@@ -76,10 +74,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// `arrange` puts the overview where the state's mock has it.
     @MainActor private func pillarsOverview(_ arrange: (ProgramOverviewModel) -> Void) -> AppModel {
         let home = HomeModel(
-            programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: .mockToday),
-            lastEnded: nil,
-            calendar: .gmt
-        )
+            programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: .mockToday))
         home.openOverview()
         guard case .overview(let overview) = home.path.last else {
             fatalError("The fixture overview of Pillars did not open: \(home.path)")
@@ -93,8 +88,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
         let home = HomeModel(
             programs: .samples(maxes: Program.sampleMaxes, today: .mockToday),
-            lastEnded: nil,
-            calendar: .gmt,
             path: [.programs]
         )
         home.open(program: "summit")
@@ -106,11 +99,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
     }
 }
 
-extension EndedProgram {
-    /// The demo's `Ended` state: "Pillars ended Aug 20". Noon on 2026-08-20 GMT.
-    fileprivate static let pillars = EndedProgram(name: "Pillars", endedOn: Date(timeIntervalSince1970: 1_787_227_200))
-}
-
 extension ProgramRun {
     /// The demos' run: Pillars from Monday 2026-08-03.
     fileprivate static let pillars = ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03"))
@@ -119,13 +107,4 @@ extension ProgramRun {
 extension Day {
     /// The day the mocks are drawn on: Thursday 2026-08-20.
     fileprivate static let mockToday = Day.fixture("2026-08-20")
-}
-
-extension Calendar {
-    /// Fixed, so a state's dates read the same on every machine.
-    fileprivate static let gmt: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        return calendar
-    }()
 }

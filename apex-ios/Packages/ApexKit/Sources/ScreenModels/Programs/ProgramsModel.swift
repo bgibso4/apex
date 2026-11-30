@@ -34,6 +34,10 @@ import Training
             program: program, catalog: programs, storage: storage, today: today, started: started)
     }
 
+    /// The program whose run ended last, from the same read, for Home to name while no program is active. Nil
+    /// while one is, when no run has ever ended, when the read failed, and for a program this build does not have.
+    private(set) var lastEnded: EndedProgram?
+
     /// The run the last read found, with its program. Nil when none is active, and when the read failed.
     private var active: (program: Program, run: ProgramRun)?
     private let programs: [Program]
@@ -54,14 +58,31 @@ import Training
     /// screen and puts the failure there: it must never look like no program.
     public func refresh() {
         active = nil
+        lastEnded = nil
         do {
-            content = makeContent(run: try storage.currentRun())
+            let run = try storage.currentRun()
+            // What ended is said only while no program is active, so it is read only then.
+            let ended = run == nil ? try storage.lastEndedRun() : nil
+            content = makeContent(run: run)
+            lastEnded = ended.flatMap(named)
         } catch {
             content = .failed(StorageFailure(reason: String(describing: error)))
         }
         if case .failed(let failure) = content {
             logger.error("Programs could not be read: \(failure.reason, privacy: .public)")
         }
+    }
+
+    /// The run that ended, by its program's name. Nil for a program this build does not have: Home then names
+    /// nothing. Not a failure, as it is for the run the app is on: Ben is no longer on that program, and the line
+    /// is all that is lost.
+    private func named(_ ended: EndedRun) -> EndedProgram? {
+        guard let program = programs.first(where: { $0.id == ended.programID }) else {
+            logger.error(
+                "The run that ended last is of a program this build lacks: \(ended.programID, privacy: .public)")
+            return nil
+        }
+        return EndedProgram(name: program.name, endedOn: ended.endedOn)
     }
 
     private func makeContent(run: ProgramRun?) -> Loaded<[ProgramsSection]> {

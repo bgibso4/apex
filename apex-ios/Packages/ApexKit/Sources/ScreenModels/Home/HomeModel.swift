@@ -1,4 +1,3 @@
-import Foundation
 import Observation
 import Training
 
@@ -10,15 +9,8 @@ import Training
     /// that read: the two screens can never disagree.
     public let programs: ProgramsModel
 
-    private let lastEnded: EndedProgram?
-    private let calendar: Calendar
-
-    public init(
-        programs: ProgramsModel, lastEnded: EndedProgram?, calendar: Calendar, path: [HomeDestination] = []
-    ) {
+    public init(programs: ProgramsModel, path: [HomeDestination] = []) {
         self.programs = programs
-        self.lastEnded = lastEnded
-        self.calendar = calendar
         self.path = path
     }
 
@@ -78,12 +70,9 @@ import Training
         refresh()
     }
 
-    /// The line above the "No Active Program" card: the program that last ended and its day, in the calendar's time
-    /// zone. Nil when no program has ever ended.
+    /// The line above the "No Active Program" card: the program whose run ended last, and that run's last day
+    /// (home-decisions 13d: "Pillars ended Aug 20"). Nil when no program has ever ended.
     private var noProgramEyebrow: String? {
-        guard let lastEnded else { return nil }
-        let day = Date.FormatStyle(locale: Locale(identifier: "en_US"), calendar: calendar, timeZone: calendar.timeZone)
-            .month(.abbreviated).day()
-        return "\(lastEnded.name) ended \(lastEnded.endedOn.formatted(day))"
+        programs.lastEnded.map { "\($0.name) ended \($0.endedOn.monthAndDay)" }
     }
 }

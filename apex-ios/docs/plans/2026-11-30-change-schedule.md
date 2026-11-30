@@ -117,10 +117,16 @@ A choice is a step on top of whatever the first step of `weeks(of:)` gives it, a
 
 ### Task 7: Docs, review, merge
 
-- [ ] `AGENTS.md` (Map, "Data", "A program's two screens", "Where tests go", "Keeping it fast"), `CLAUDE.md` ("Where we are"), the roadmap's tick.
-- [ ] `ios-verifier` for the evidence, a fresh reviewer (who reads `v5`), fixes, push, `make gate`, `checks`, merge.
-- [ ] `make compare` for every overview state on the merged code; the hand-off note; the report to the lead.
+- [x] `AGENTS.md` (Map, "Data", "A program's two screens", "Where tests go", "Keeping it fast"), `CLAUDE.md` ("Where we are"), the roadmap's tick.
+- [x] `ios-verifier` for the evidence, a fresh reviewer (who reads `v5`), fixes, push, `make gate`, `checks`, merge.
+- [x] `make compare` for every overview state on the merged code; the hand-off note; the report to the lead.
 
 ## What did not go as planned
 
-(Written when the segment is done.)
+- **The review found two cases where the sheet said one thing and Save did another,** both in the arithmetic and neither in a test. (1) A choice on the day of a resume was treated as made during the pause, applied before it as of the day of the pause: it rewound the week he had come back to, and the sheet's "Starts next week" named a day a week later than what Save made. Now a choice on the day of the resume comes after it. (2) "The day the next week would have opened" was read back from the weekdays of the two weeks, which holds only while earlier choices in that week moved it by less than seven days; a choice inside the days added can move it seven or more, and a third choice then stacked on the second. On a day that already had a choice, storage replaced the row where the sheet had appended, so the two disagreed. Now a week keeps how many days such choices have moved it (`PlacedWeek.daysChosen`). The reviewer found both by porting the arithmetic to a script and fuzzing it.
+- **Taken from the review, minor:** the line reads "Your week starts on Monday now." only when Save has nothing to change, and is the dated one otherwise (default 5 was rewritten); an open sheet closes when the day moves into the run's last week; the test of an ended run now fails without the write's join condition; `v5` lists its seven weekdays itself, where it took them from `Weekday`'s cases in code (the SQL is byte for byte the same); two stale comments; "by up to six days" now says when it can be more.
+- **Not taken:** `choosing(_:on:)` still appends where storage replaces a day's row. With `daysChosen` both give the same weeks (`aChoiceAddedToADayThatHasOneGivesTheWeeksOfThatChoiceAlone`), so dropping the day's earlier choice there would be a second copy of storage's rule for no difference in what is shown.
+- **The journey was planned to prove the write with the overview's own read, and does,** but its time could not be judged in the gate: two other workers shared the Mac all morning, and every journey ran 1.5 to 4 s slower there than in the 2c note. Alone, on a Mac calm for three minutes, it took 11.0 to 11.3 s ten times (9.7 before).
+- **`main` moved under the branch** (pull request 126: the sheet's solid fill): merged in, and the sheet's picture recorded again for that one reason.
+- **The haptic needed nothing beyond SwiftUI,** so it is built, as the lead's brief allowed; the hand-off note's own instruction ("build the sheet without it") was the earlier one.
+- **No `ChangeScheduleModelTests` file:** the sheet's model is only ever made by the overview's, so its tests go through the overview on Home's path (`ProgramOverviewScheduleTests`), as the pause's do.

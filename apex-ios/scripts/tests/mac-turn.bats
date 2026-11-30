@@ -4,6 +4,8 @@ bats_require_minimum_version 1.5.0
 # scripts/mac-turn.sh: one simulator test run at a time on this Mac (`hold`), and a calm Mac before the timed part
 # (`calm`). The lock is a file of the test's own, so nothing here waits for a real run. The Mac is never measured:
 # APEX_MAC_READING is a stand-in that gives the lines of $READINGS one call after another, and its last line for good.
+# Nothing here waits a fixed time for another process: a holder keeps the lock until the test makes the file
+# `release`, and the test goes on when the lock file names the holder, or when a waiter has said it waits.
 # A background job is started with `3>&-`: bats waits for whatever still holds its file 3. Every `[[ ]]` below ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's last command
 # does not fail the test.
 TURN="$BATS_TEST_DIRNAME/../mac-turn.sh"
@@ -28,7 +30,25 @@ readings() { printf '%s\n' "$@" >"$READINGS"; }
 turn() { run --separate-stderr "$TURN" "$@"; }
 # The share of idle CPU the script calls calm, read from it: the number is Ben's to change.
 calm_idle() { sed -n 's/^CALM_IDLE=\([0-9]*\).*/\1/p' "$TURN"; }
+calm_cap() { sed -n 's/^CALM_CAP=\([0-9]*\).*/\1/p' "$TURN"; }
 lock_is_free() { lockf -k -s -t 0 "$APEX_TURN_LOCK" true; }
+# Waits until a file holds a text, for 20 s at most: a broken lock fails a test, it does not hang it.
+until_in() {
+  local tries=0
+  until grep -q "$1" "$2" 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 200 ] || return 1
+    sleep 0.1
+  done
+}
+# A run named $1 takes the lock and keeps it until the file `release` exists, or for 20 s. Returns once it has it.
+holder() {
+  "$TURN" hold "$1" sh -c 'n=0; until [ -e release ] || [ $n -ge 200 ]; do n=$((n + 1)); sleep 0.1; done; echo first >>order' \
+    >/dev/null 2>&1 3>&- &
+  until_in "^$1, pid " "$APEX_TURN_LOCK"
+}
+# The pid the lock file names: the one a waiter prints.
+named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
 
 @test "hold runs the command and gives back its exit status" {
   turn hold "gate in a" sh -c 'echo ran; exit 3'
@@ -38,35 +58,50 @@ lock_is_free() { lockf -k -s -t 0 "$APEX_TURN_LOCK" true; }
 }
 
 @test "a lock already held makes a second run wait, saying whom it waits for, then go" {
-  "$TURN" hold "steady in first" sh -c 'sleep 2; echo first >>order' 3>&- &
-  sleep 0.5
-  turn hold "gate in second" sh -c 'echo second >>order'
-  [ "$status" -eq 0 ]
+  holder "steady in first"
+  "$TURN" hold "gate in second" sh -c 'echo second >>order' 2>waiting 3>&- &
+  until_in "waiting" waiting
+  [ ! -e order ] # the second has not run
+  first="$(named_pid)"
+  : >release
+  wait
   [ "$(tr '\n' ' ' <order)" = "first second " ]
-  [[ "$stderr" == "mac-turn: waiting for steady in first, pid "*" since "*" to finish its simulator tests · "*" s so far"* ]] || false
+  [[ "$(sed -n 1p waiting)" == "mac-turn: waiting for another simulator test run to end (steady in first, pid $first since "*") · "*" s so far" ]] || false
 }
 
-@test "a holder that is killed leaves no lock behind" {
-  "$TURN" hold "gate in a" sh -c 'echo $$ >held; exec sleep 30' 3>&- &
-  sleep 0.5
+@test "killing the pid a waiter is shown frees the lock" {
+  holder "gate in a"
   run ! lock_is_free
+  kill -9 "$(named_pid)"
+  turn hold "gate in b" echo went
+  [ "$status" -eq 0 ]
+  [ "$output" = went ]
+  [ ! -e order ] # the first run never finished
+}
+
+@test "a holder whose lockf is killed leaves no lock behind" {
+  holder "gate in a"
   pkill -9 -f "lockf .*$APEX_TURN_LOCK"
-  kill -9 "$(cat held)"
-  sleep 0.2
   turn hold "gate in b" echo went
   [ "$output" = went ]
-  [ -z "$stderr" ]
+  : >release
 }
 
 @test "a process the command leaves behind does not hold the lock" {
-  turn hold "gate in a" sh -c '(sleep 5 >/dev/null 2>&1 3>&- &)'
+  turn hold "gate in a" sh -c '(sleep 5 >/dev/null 2>&1 3>&- & echo $! >left)'
   [ "$status" -eq 0 ]
-  pgrep -f "sleep 5" >/dev/null # it is still alive
+  kill -0 "$(cat left)" # it is still alive
   lock_is_free
 }
 
 @test "a command whose own exit status is the one for a lock not got is run once" {
   turn hold "gate in a" sh -c 'echo ran >>count; exit 75'
+  [ "$status" -eq 75 ]
+  [ "$(wc -l <count | tr -d ' ')" -eq 1 ]
+}
+
+@test "it is run once even when the next in line has put its name in the lock file" {
+  turn hold "gate in a" sh -c 'echo ran >>count; echo "gate in b, pid 1 since 00:00:00" >"$APEX_TURN_LOCK"; exit 75'
   [ "$status" -eq 75 ]
   [ "$(wc -l <count | tr -d ' ')" -eq 1 ]
 }
@@ -92,7 +127,7 @@ lock_is_free() { lockf -k -s -t 0 "$APEX_TURN_LOCK" true; }
   [ "$status" -eq 0 ]
   [[ "$output" == "CPU 85% idle, load 20.10 · calm after a wait of "*" s" ]] || false
   [ "$(grep -c "^mac-turn: waiting for a calm Mac" <<<"$stderr")" -eq 2 ]
-  [[ "$stderr" == *"waiting for a calm Mac: CPU 12% idle, load 30.50 · "*" s of 120 (calm is $(calm_idle)% idle or more and no other xcodebuild)"* ]] || false
+  [[ "$stderr" == *"waiting for a calm Mac: CPU 12% idle, load 30.50 · "*" s of $(calm_cap) (calm is $(calm_idle)% idle or more and no other xcodebuild)"* ]] || false
   [[ "$stderr" == *"CPU 40% idle, load 28.00 "* ]] || false
 }
 

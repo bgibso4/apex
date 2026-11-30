@@ -3,7 +3,8 @@
 #   mac-turn.sh hold <who> <command…>  runs the command as the Mac's one simulator test run, and gives back its
 #                                      exit status. While another run holds the lock it waits, saying on stderr
 #                                      whom it waits for every 15 s. It never gives up: the lock is held only by
-#                                      a run that is alive, and the line names its pid.
+#                                      a run that is alive, and the line names its pid. Killing that pid frees
+#                                      the lock.
 #   mac-turn.sh calm                   waits until the Mac is calm, saying on stderr what it read at each check,
 #                                      and prints the last reading: "CPU 85% idle, load 2.10 · calm". After
 #                                      CALM_CAP seconds it stops waiting and the reading says BUSY. Always exit 0:
@@ -13,7 +14,8 @@
 #
 # The lock is one file for the whole Mac, outside every checkout, so worktrees share it. /usr/bin/lockf holds it for
 # the life of the command and no longer: a run that is killed leaves the file and no lock, and a process the command
-# leaves behind does not inherit it. The file holds who has it, for the next in line to say.
+# leaves behind does not inherit it. The file holds who has it, for the next in line to say: the pid in it is the
+# command's own, the child of lockf, so the lock goes when that process does.
 #
 # Calm is two things read together, both of which answer within seconds of a run ending:
 #   - the share of CPU that sat idle over the reading is CALM_IDLE or more, and
@@ -44,25 +46,27 @@ reading() {
 }
 
 hold() {
-	local who="$1, pid $$" start=$SECONDS status holder
+	local who="$1" start=$SECONDS status not_yet
 	shift
-	mkdir -p "$(dirname "$lock")" || return
+	mkdir -p "$(dirname "$lock")" && not_yet="$(mktemp)" || return
 	while :; do
-		# The shell under the lock writes who holds it, then becomes the command.
-		lockf -k -s -t "$every" "$lock" /bin/sh -c 'echo "$1 since $(date +%H:%M:%S)" >"$0" && shift && exec "$@"' \
-			"$lock" "$who" "$@"
+		# The shell under the lock removes our own file, writes who holds the lock, then becomes the command.
+		/usr/bin/lockf -k -s -t "$every" "$lock" /bin/sh -c \
+			'rm "$1" && echo "$2, pid $$ since $(date +%H:%M:%S)" >"$0" && shift 2 && exec "$@"' "$lock" "$not_yet" "$who" "$@"
 		status=$?
-		holder="$(cat "$lock" 2>/dev/null)"
-		# Our own name in the file means the command ran, whatever it exited with. Anything but lockf's "not got"
-		# (75) is lockf failing.
-		case "$holder" in "$who since "*) return "$status" ;; esac
-		[ "$status" -eq 75 ] || return "$status"
-		echo "mac-turn: waiting for ${holder:-another run} to finish its simulator tests · $((SECONDS - start)) s so far" >&2
+		# Our file gone means the command ran, and this is its status, 75 included. Still there, 75 is lockf's
+		# "not got" and anything else is lockf failing.
+		[ -e "$not_yet" ] || return "$status"
+		if [ "$status" -ne 75 ]; then
+			rm -f "$not_yet"
+			return "$status"
+		fi
+		echo "mac-turn: waiting for another simulator test run to end ($(cat "$lock" 2>/dev/null)) · $((SECONDS - start)) s so far" >&2
 	done
 }
 
 calm() {
-	local start=$SECONDS sample=$CALM_SAMPLE line idle load builds now waited verdict
+	local start=$SECONDS sample=$CALM_SAMPLE waited_before="" line idle load builds now waited verdict
 	while :; do
 		line="$(${APEX_MAC_READING:-reading} "$sample")"
 		read -r idle load builds <<<"$line"
@@ -74,13 +78,14 @@ calm() {
 		[ "$builds" -eq 0 ] || now+=", $builds other xcodebuild running"
 		waited=$((SECONDS - start))
 		if [ "$idle" -ge "$CALM_IDLE" ] && [ "$builds" -eq 0 ]; then
-			[ "$sample" = "$CALM_SAMPLE" ] && verdict=calm || verdict="calm after a wait of $waited s"
+			verdict="calm${waited_before:+ after a wait of $waited s}"
 			break
 		elif [ "$waited" -ge "$cap" ]; then
 			verdict="BUSY: not calm after a wait of $waited s"
 			break
 		fi
 		sample=$CALM_RECHECK
+		waited_before=yes
 		echo "mac-turn: waiting for a calm Mac: $now · $waited s of $cap (calm is $CALM_IDLE% idle or more and no other xcodebuild)" >&2
 	done
 	echo "$now · $verdict"

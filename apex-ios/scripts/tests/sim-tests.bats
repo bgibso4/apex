@@ -75,12 +75,23 @@ STUB
 sim() { run --separate-stderr scripts/sim-tests.sh "$@"; }
 called() { grep -q -- "$1" "$CALLS" 2>/dev/null; }
 readings() { printf '%s\n' "$@" >"$READINGS"; }
-# Another checkout's run holds the Mac's lock for so many seconds, and logs its end beside the calls. It is given
+# Another checkout's run takes the Mac's lock and keeps it until the test makes the file `release`; it logs its end
+# beside the calls. Returns once it has the lock: nothing here waits a fixed time for another process. It is given
 # none of bats's own files (3 is the one bats waits on), or the test file would not end before it does.
-another_run_for() {
-  scripts/mac-turn.sh hold "gate in another checkout" sh -c "sleep $1; echo 'the other run ended' >>'$CALLS'" \
+another_run() {
+  scripts/mac-turn.sh hold "gate in another" sh -c \
+    "n=0; until [ -e release ] || [ \$n -ge 200 ]; do n=\$((n + 1)); sleep 0.1; done; echo 'the other run ended' >>'$CALLS'" \
     >/dev/null 2>&1 3>&- &
-  sleep 0.5
+  until_in "^gate in another, pid " "$APEX_TURN_LOCK"
+}
+# Waits until a file holds a text, for 20 s at most: a broken lock fails a test, it does not hang it.
+until_in() {
+  local tries=0
+  until grep -q "$1" "$2" 2>/dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 200 ] || return 1
+    sleep 0.1
+  done
 }
 
 @test "gate builds once, boots the simulator, then tests without building, everything" {
@@ -336,23 +347,34 @@ another_run_for() {
 }
 
 @test "a run waits for another checkout's run to end before it builds, and says whom it waits for" {
-  another_run_for 2
-  sim gate
-  [ "$status" -eq 0 ]
+  another_run
+  scripts/sim-tests.sh gate >out 2>waiting 3>&- &
+  until_in "waiting" waiting
+  [ ! -e "$CALLS" ] # nothing is built while it waits
+  : >release
+  wait
   [ "$(sed -n 1p "$CALLS")" = "the other run ended" ]
   sed -n 2p "$CALLS" | grep -q build-for-testing
-  [[ "$stderr" == *"mac-turn: waiting for gate in another checkout, pid "*" to finish its simulator tests"* ]] || false
-  [[ "$output" == *"test-runs: gate · everything · turn "[1-9]*" s · build "* ]] || false
+  [[ "$(sed -n 1p waiting)" == "mac-turn: waiting for another simulator test run to end (gate in another, pid "*") · "* ]] || false
+  # the first waiting line comes a second after the wait began, so the turn took one at least
+  [[ "$(tail -1 out)" == "test-runs: gate · everything · turn "[1-9]*" s · build "*" · exit 0" ]] || false
   [ "$(cut -f7 .build/test-runs.log)" -ge 1 ]
 }
 
-@test "the lock names the run that holds it: the target and the checkout" {
+@test "a run started from another folder still takes its turn and runs" {
+  cd ..
+  run --separate-stderr apex-ios/scripts/sim-tests.sh gate
+  [ "$status" -eq 0 ]
+  called test-without-building
+}
+
+@test "the lock names the run that holds it: what it runs and the checkout" {
   ONLY="ApexUITests/A" RUNS=1 sim steady
-  [[ "$(cat "$APEX_TURN_LOCK")" == "make steady in repo, pid "*" since "* ]] || false
+  [[ "$(cat "$APEX_TURN_LOCK")" == "steady in repo, pid "*" since "* ]] || false
 }
 
 @test "a run with nothing to do, or that is refused, does not wait for its turn" {
-  another_run_for 4
+  another_run
   STUB_AFFECTED="" sim affected
   [ "$status" -eq 0 ]
   [[ "$output" == *"nothing to run"* ]] || false
@@ -361,6 +383,7 @@ another_run_for() {
   sim steady
   [ "$status" -eq 64 ]
   [ ! -e "$CALLS" ] # nothing was built, and the other run has not ended
+  : >release
 }
 
 @test "the Mac's reading before the run is in the report and in the run log" {

@@ -91,7 +91,7 @@ fi
 # From here the run needs the Mac to itself. Everything above is worked out again under the lock, beside the build it
 # belongs to: the wait for a turn can be minutes, and the sources may change in them.
 if [ -z "${APEX_TURN_SINCE:-}" ]; then
-	APEX_TURN_SINCE="$(date +%s)" exec "$turn" hold "make $mode in $(basename "$(dirname "$PWD")")" "$0" "$@"
+	APEX_TURN_SINCE="$(date +%s)" exec "$turn" hold "$mode in $(basename "$(dirname "$PWD")")" scripts/sim-tests.sh "$@"
 fi
 turn_seconds=$(($(date +%s) - APEX_TURN_SINCE))
 

@@ -11,6 +11,13 @@ public nonisolated struct SessionLine: Equatable, Sendable {
     public let note: String?
     /// Its day is behind: the name is drawn grey.
     public let isPast: Bool
+
+    package init(day: String, name: String, note: String?, isPast: Bool) {
+        self.day = day
+        self.name = name
+        self.note = note
+        self.isPast = isPast
+    }
 }
 
 nonisolated extension SessionLine {

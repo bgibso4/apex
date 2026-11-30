@@ -12,6 +12,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case previewProgression = "preview.progression"
     case previewLift = "preview.lift"
     case previewBlock = "preview.block"
+    case overviewWeeks = "overview.weeks"
+    case overviewProgression = "overview.progression"
+    case overviewLift = "overview.lift"
+    case overviewBlock = "overview.block"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -30,8 +34,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             return AppModel(
                 home: HomeModel(
-                    programs: .samples(
-                        run: ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03")), today: .mockToday),
+                    programs: .samples(run: .pillars, today: .mockToday),
                     lastEnded: nil,
                     calendar: .gmt,
                     path: [.programs]
@@ -51,7 +54,38 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 preview.content.tab = .progression
                 preview.content.open(block: 0)
             }
+        case .overviewWeeks:
+            return pillarsOverview { _ in }
+        case .overviewProgression:
+            return pillarsOverview { $0.content.tab = .progression }
+        case .overviewLift:
+            return pillarsOverview { overview in
+                overview.content.tab = .progression
+                overview.content.open(lift: "back-squat")
+            }
+        case .overviewBlock:
+            // Strength, a block ahead: the block the run is in would show So far, which waits for logged sessions.
+            return pillarsOverview { overview in
+                overview.content.tab = .progression
+                overview.content.open(block: 1)
+            }
         }
+    }
+
+    /// The overview demo: Pillars in week 3 of 11, opened from Home's card, and the demo's est. 1RMs stored.
+    /// `arrange` puts the overview where the state's mock has it.
+    @MainActor private func pillarsOverview(_ arrange: (ProgramOverviewModel) -> Void) -> AppModel {
+        let home = HomeModel(
+            programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: .mockToday),
+            lastEnded: nil,
+            calendar: .gmt
+        )
+        home.openOverview()
+        guard case .overview(let overview) = home.path.last else {
+            fatalError("The fixture overview of Pillars did not open: \(home.path)")
+        }
+        arrange(overview)
+        return AppModel(home: home)
     }
 
     /// The preview demo: Summit, opened from Programs with no program active, and the demo's est. 1RMs stored.
@@ -63,7 +97,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             calendar: .gmt,
             path: [.programs]
         )
-        home.openPreview(of: "summit")
+        home.open(program: "summit")
         guard case .preview(let preview) = home.path.last else {
             fatalError("The fixture preview of Summit did not open: \(home.path)")
         }
@@ -75,6 +109,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
 extension EndedProgram {
     /// The demo's `Ended` state: "Pillars ended Aug 20". Noon on 2026-08-20 GMT.
     fileprivate static let pillars = EndedProgram(name: "Pillars", endedOn: Date(timeIntervalSince1970: 1_787_227_200))
+}
+
+extension ProgramRun {
+    /// The demos' run: Pillars from Monday 2026-08-03.
+    fileprivate static let pillars = ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03"))
 }
 
 extension Day {

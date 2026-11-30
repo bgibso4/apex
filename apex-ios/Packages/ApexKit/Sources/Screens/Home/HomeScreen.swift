@@ -22,8 +22,9 @@ struct HomeScreen: View {
             .onAppear { model.refresh() }
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
-                case .programs: ProgramsScreen(model: model.programs, open: model.openPreview(of:))
+                case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
+                case .overview(let overview): ProgramOverviewScreen(model: overview)
                 }
             }
             .toolbar {
@@ -40,13 +41,14 @@ struct HomeScreen: View {
 
 extension HomeScreen {
     /// The program the app is on, in the place Home's own program cards will take. Until they exist it is the
-    /// program's Programs card, and it opens Programs: the overview, where it will lead, is not built.
+    /// program's Programs card. It opens the program's overview (APEX README, Program overview: "a pushed screen
+    /// from Home's program card").
     @ViewBuilder private var program: some View {
         switch model.program {
         case .loaded(.none(let eyebrow)):
             NoProgramCard(eyebrow: eyebrow, chooseProgram: model.openPrograms)
         case .loaded(.active(let card)):
-            Button(action: model.openPrograms) {
+            Button(action: model.openOverview) {
                 ProgramCardView(card: card)
             }
             .buttonStyle(.cardPress)

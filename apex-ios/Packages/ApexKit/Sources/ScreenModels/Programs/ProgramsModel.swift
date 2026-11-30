@@ -14,8 +14,16 @@ import Training
         content.map { sections in sections.flatMap(\.cards).first(where: \.isActive) }
     }
 
-    /// The preview of a program, for its card to open. Nil for the active program, which opens its overview (not
-    /// built yet), and for an id that is no program's. `started` is called once, when that program has been started.
+    /// The overview of the program the app is on, as the last read found it. Nil when none is active, and when
+    /// that read failed. `browse` opens Programs from it.
+    public func overview(browse: @escaping () -> Void) -> ProgramOverviewModel? {
+        guard let active else { return nil }
+        return ProgramOverviewModel(
+            program: active.program, run: active.run, storage: storage, today: today, browse: browse)
+    }
+
+    /// The preview of a program, for its card to open. Nil for the active program, which opens its overview, and
+    /// for an id that is no program's. `started` is called once, when that program has been started.
     public func preview(of id: Program.ID, started: @escaping () -> Void) -> ProgramPreviewModel? {
         if case .loaded(let active?) = activeCard, active.id == id { return nil }
         guard let program = programs.first(where: { $0.id == id }) else { return nil }
@@ -23,6 +31,8 @@ import Training
             program: program, catalog: programs, storage: storage, today: today, started: started)
     }
 
+    /// The run the last read found, with its program. Nil when none is active, and when the read failed.
+    private var active: (program: Program, run: ProgramRun)?
     private let programs: [Program]
     private let storage: any ProgramsStorage
     private let today: () -> Day
@@ -40,6 +50,7 @@ import Training
     /// left open, and the run changes when a program is started. A read that fails takes the programs off the
     /// screen and puts the failure there: it must never look like no program.
     public func refresh() {
+        active = nil
         do {
             content = makeContent(run: try storage.currentRun())
         } catch {
@@ -61,6 +72,7 @@ import Training
             return .failed(
                 StorageFailure(reason: "The current run is of a program this build does not have: \(run.programID)"))
         }
+        self.active = (active, run)
         let others = programs.filter { $0.id != active.id }.map { ProgramCard($0, today: today) }
         let activeSection = ProgramsSection(
             label: "Active", cards: [ProgramCard(active, run: run, today: today)], cardsBefore: 0)

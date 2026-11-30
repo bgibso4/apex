@@ -6,7 +6,7 @@ import TestSupport
 /// Design: APEX README, "Lists, search, filters" › Programs; overview-decisions, Library turns 1 to 4.
 struct ProgramsScreen: View {
     let model: ProgramsModel
-    /// A card that is not the active program's opens that program's preview.
+    /// A card opens its program: the active one its overview, another its preview.
     let open: (ProgramCard.ID) -> Void
 
     private static let title = "Programs"
@@ -51,20 +51,14 @@ struct ProgramsScreen: View {
 }
 
 extension ProgramsScreen {
-    /// A program's card. The active one opens the program's overview, which is not built yet; another opens its
-    /// preview.
-    @ViewBuilder private func card(_ card: ProgramCard) -> some View {
-        if card.isActive {
+    private func card(_ card: ProgramCard) -> some View {
+        Button {
+            open(card.id)
+        } label: {
             ProgramCardView(card: card)
-        } else {
-            Button {
-                open(card.id)
-            } label: {
-                ProgramCardView(card: card)
-            }
-            .buttonStyle(.cardPress)
-            .accessibilityIdentifier("program.\(card.id)")
         }
+        .buttonStyle(.cardPress)
+        .accessibilityIdentifier("program.\(card.id)")
     }
 }
 

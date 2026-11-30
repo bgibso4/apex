@@ -2,9 +2,9 @@ import ScreenModels
 import SwiftUI
 
 /// A main lift's sheet: its weeks by block, a card per block with the block's scheme at its label's right; each
-/// week's sets and reps, its percentage in dim grey, its weight. Design: APEX README, Program overview ("a lift
-/// opens its sheet") and Program preview (15c). The row's measurements are the preview demo's
-/// (design/export/app/preview.dc.html).
+/// week's sets and reps, its percentage in dim grey, its weight. In a run this week's row is tinted and the weeks
+/// behind it grey. Design: APEX README, Program overview ("a lift opens its sheet …, this week tinted") and Program
+/// preview (15c). The row's measurements are the preview demo's (design/export/app/preview.dc.html).
 struct LiftSheet: View {
     let plan: LiftPlan
 
@@ -27,7 +27,7 @@ struct LiftSheet: View {
                                     if row.id != block.rows.first?.id {
                                         Hairline()
                                     }
-                                    week(row)
+                                    week(row, in: block)
                                 }
                             }
                         }
@@ -37,11 +37,11 @@ struct LiftSheet: View {
         }
     }
 
-    private func week(_ row: LiftPlan.Row) -> some View {
+    private func week(_ row: LiftPlan.Row, in block: LiftPlan.Block) -> some View {
         HStack(spacing: Metric.gap) {
             Text(row.week)
                 .font(Tokens.Typography.value)
-                .foregroundStyle(Tokens.Color.text)
+                .foregroundStyle(row.fill == .current ? Tokens.Color.accent : weight(of: row))
                 .frame(width: Metric.weekColumn, alignment: .leading)
             HStack(spacing: Metric.schemeToDeload) {
                 Text(row.scheme)
@@ -60,10 +60,29 @@ struct LiftSheet: View {
             }
             Text(row.value)
                 .font(Tokens.Typography.value)
-                .foregroundStyle(Tokens.Color.text)
+                .foregroundStyle(weight(of: row))
                 .frame(minWidth: Metric.weightColumn, alignment: .trailing)
         }
         .monospacedDigit()
         .frame(minHeight: Tokens.Size.tapTarget)
+        .background {
+            if row.fill == .current {
+                // The tint runs to the card's edges, and takes the card's corners where its row is the card's
+                // first or last.
+                UnevenRoundedRectangle(
+                    topLeadingRadius: row.id == block.rows.first?.id ? Tokens.Radius.card : 0,
+                    bottomLeadingRadius: row.id == block.rows.last?.id ? Tokens.Radius.card : 0,
+                    bottomTrailingRadius: row.id == block.rows.last?.id ? Tokens.Radius.card : 0,
+                    topTrailingRadius: row.id == block.rows.first?.id ? Tokens.Radius.card : 0
+                )
+                .fill(Tokens.Color.accentTint)
+                .padding(.horizontal, -Tokens.Spacing.cardPaddingHorizontal)
+            }
+        }
+    }
+
+    /// A week behind the run is grey; every other week has the text's own colour.
+    private func weight(of row: LiftPlan.Row) -> Color {
+        row.fill == .done ? Tokens.Color.textSecondary : Tokens.Color.text
     }
 }

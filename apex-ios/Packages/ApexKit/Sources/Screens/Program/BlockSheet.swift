@@ -1,16 +1,17 @@
 import ScreenModels
 import SwiftUI
 
-/// A block's sheet in the preview: The plan, a row per fact. As tall as what it holds, as the preview demo draws
-/// it (design/export/app/preview.dc.html). Design: APEX README, Program preview ("a block opens The plan, no So
-/// far").
+/// A block's sheet: The plan, a row per fact, and in a run where the block stands at the label's right. As tall
+/// as what it holds, as the demos draw it (design/export/app/preview.dc.html, program.dc.html). Design: APEX
+/// README, Program preview ("a block opens The plan, no So far") and Program overview. So far, for the block a run
+/// is in, comes with the sessions it counts.
 struct BlockSheet: View {
     let plan: BlockPlan
 
     var body: some View {
         SheetFrame(title: plan.title, line: plan.line, height: .content) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-                SectionLabel(text: "The plan")
+                SectionLabel(text: "The plan", note: plan.note)
                 Card(form: .rows) {
                     VStack(spacing: 0) {
                         ForEach(plan.rows, id: \.label) { row in

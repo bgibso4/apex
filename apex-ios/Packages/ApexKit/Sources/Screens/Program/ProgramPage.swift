@@ -22,9 +22,7 @@ struct ProgramPage<TopCard: View>: View {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
                     switch content.tab {
                     case .weeks:
-                        ForEach(content.blocks) { block in
-                            WeeksBlockCard(block: block, openWeeks: content.openWeeks, toggle: content.toggle(week:))
-                        }
+                        WeeksView(content: content)
                     case .progression:
                         ProgressionView(content: content)
                     }

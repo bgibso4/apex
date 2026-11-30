@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// A row of the preview's Progression: a name over one line, and something at its right.
-/// The measurements are the preview demo's (design/export/app/preview.dc.html).
+/// A row of a program's Progression: a name over one line, and something at its right. The line is in the accent
+/// where it says the run is there now (the block it is in). The measurements are the preview demo's
+/// (design/export/app/preview.dc.html).
 struct ProgressionRow<Trailing: View>: View {
     let title: String
     let line: String
+    var isLineAccented = false
     @ViewBuilder let trailing: Trailing
 
     /// Instance constants: a generic type cannot hold static ones.
@@ -20,7 +22,7 @@ struct ProgressionRow<Trailing: View>: View {
                     .foregroundStyle(Tokens.Color.text)
                 Text(line)
                     .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textMuted)
+                    .foregroundStyle(isLineAccented ? Tokens.Color.accent : Tokens.Color.textMuted)
                     .monospacedDigit()
                     .lineLimit(1)
             }

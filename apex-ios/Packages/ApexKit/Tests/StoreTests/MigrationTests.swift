@@ -190,7 +190,7 @@ struct MigrationTests {
         let applied = try DatabaseQueue(path: folder.database.path).read { database in
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations ORDER BY identifier")
         }
-        #expect(applied == ["v1", "v2", "v3", "v4", "v999"])
+        #expect(applied == ["v1", "v2", "v3", "v4", "v5", "v999"])
     }
 
     /// A well-formed id that ends in `number`.

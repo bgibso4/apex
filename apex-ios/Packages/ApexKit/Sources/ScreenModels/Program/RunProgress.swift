@@ -2,8 +2,8 @@ import Core
 import Training
 
 /// Where a run of a program stands on a day: what the screen of the active program knows beyond the program
-/// itself. Everything here follows from the run (the day it started and the times it was paused: `ProgramRun`) and
-/// the day it is.
+/// itself. Everything here follows from the run (the day it started, the times it was paused and the days chosen
+/// for its week to open on: `ProgramRun`) and the day it is.
 package nonisolated struct RunProgress: Equatable, Sendable {
     let run: ProgramRun
     let program: Program
@@ -22,6 +22,9 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// The week the run is in, from 1. Nil before its first day and past its last week. A paused run stays in the
     /// week it was paused in.
     package var week: Int? { run.week(on: today, of: program) }
+
+    /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.
+    package var hasWeekAhead: Bool { week.map { $0 < program.weekCount } ?? false }
 
     /// The day the run was paused, while it is. Nil when it is not paused.
     package var pausedSince: Day? { run.openPause?.pausedOn }

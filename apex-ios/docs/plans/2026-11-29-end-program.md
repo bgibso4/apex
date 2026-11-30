@@ -54,7 +54,7 @@
 
 ### Task 0: The numbers before
 
-- [ ] `make setup`; `make fast` once and `make gate-tests` three times on main's code (f8c7ce8), `uptime` beside each. Record under "What changed against this plan while it was built".
+- [x] `make setup`; `make fast` once and `make gate-tests` three times on main's code (f8c7ce8), `uptime` beside each. Record under "What changed against this plan while it was built".
 
 ### Task 1: The store ends a run and reads the one that ended last
 
@@ -127,4 +127,6 @@
 - [ ] Push, open the pull request, `make gate`, CI `checks`; merge on both green on the head commit; delete the branch; rewrite the hand-off note; report to the lead.
 
 ## What changed against this plan while it was built
+
+**The numbers before** (Task 0), Ben's Mac, 2026-11-29, main's code at f8c7ce8 in this worktree, nothing else running. `make fast`: passed, 21.0 s wall, the first in this checkout so it built everything (`uptime` 2.3 before). `make gate-tests` three times, 13 passed each: 54.0 s of test time (the first run of a new simulator: build 16 s, boot 27 s; `uptime` 3.1 before), then 43.0 s and 42.3 s (`uptime` 230 and 93 before, the runs' own load). In the third: the start journey 13.4 s, the overview's and the first journey 9.7 s each, the two four-state picture classes 3.7 s each.
 

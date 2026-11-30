@@ -30,6 +30,16 @@ final class FailingStorage: ProgramsStorage {
         starts += 1
     }
 
+    func endRun(on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.endRun(on: day)
+    }
+
+    func lastEndedRun() throws -> EndedRun? {
+        if failsReads { throw Failed() }
+        return try store.lastEndedRun()
+    }
+
     func estimatedMaxes() throws -> [Lift.ID: Double] {
         if failsReads { throw Failed() }
         return try store.estimatedMaxes()

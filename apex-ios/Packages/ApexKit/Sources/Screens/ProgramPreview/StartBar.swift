@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// "Start program", pinned above the tab bar, the page fading out under it.
+/// "Start program", pinned above the tab bar, the page fading out under it. The fade starts a section's gap above
+/// the button, where the page's last card stops when it is scrolled to its end (`PushedPage`), so that card is
+/// clear of it (Ben, 2026-11-30: design/README.md, "Decided by Ben"; the demo starts it 36 px above).
 /// Design: overview-decisions turn 11 (14a): "Start program (blue, as Start Workout) is pinned above the tab bar, the
-/// page fading under it". The measurements are the preview demo's (design/export/app/preview.dc.html).
+/// page fading under it". The other measurements are the preview demo's (design/export/app/preview.dc.html).
 struct StartBar: View {
     let start: () -> Void
 
     private enum Metric {
         static let aboveTabBar: CGFloat = 16
-        /// How far above the button the page starts to fade.
-        static let fadeAbove: CGFloat = 36
         /// The fade is clear at its top, nearly the field two fifths down, and the field at its foot.
         static let nearlyField = 0.92
         static let nearlyFieldStop = 0.4
@@ -31,7 +31,7 @@ struct StartBar: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .padding(.top, -Metric.fadeAbove)
+                .padding(.top, -Tokens.Spacing.sectionGap)
                 .ignoresSafeArea(edges: .bottom)
                 // The page under the fade still takes its touches, as in the demo.
                 .allowsHitTesting(false)

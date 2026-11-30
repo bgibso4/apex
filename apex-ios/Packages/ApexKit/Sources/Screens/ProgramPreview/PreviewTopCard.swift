@@ -22,7 +22,7 @@ struct PreviewTopCard: View {
                     .font(Tokens.Typography.lead)
                     .foregroundStyle(Tokens.Color.text)
                     .padding(.top, Gap.goalToLine)
-                BlockBars(blocks: model.bars)
+                BlockBars(blocks: model.bars, growsIn: true)
                     .padding(.top, Gap.lineToBars)
                 DayTiles(days: model.days)
                     .padding(.top, Gap.barsToDays)

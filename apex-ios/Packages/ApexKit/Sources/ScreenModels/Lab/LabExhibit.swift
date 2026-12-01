@@ -5,12 +5,14 @@
         case motion
         case press
         case haptics
+        case history
 
         public var title: String {
             switch self {
             case .motion: "Motion"
             case .press: "Card press"
             case .haptics: "Haptics"
+            case .history: "Sample history"
             }
         }
 
@@ -20,6 +22,7 @@
             case .motion: "A row's snap back · a set's tick"
             case .press: "A tapped card · how deep, how long, how it comes in"
             case .haptics: "The live workout's nine moments · which tap, or none"
+            case .history: "Weeks of Pillars done, to fill APEX Dev · or empty it"
             }
         }
 

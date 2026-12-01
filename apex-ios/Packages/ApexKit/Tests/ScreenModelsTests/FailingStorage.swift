@@ -105,6 +105,11 @@ final class FailingStorage: AppStorage {
         try store.answer(exerciseID: exerciseID, answer)
     }
 
+    func skip(_ exerciseIDs: [Exercise.ID], because reason: SkipReason?) throws {
+        if failsWrites { throw Failed() }
+        try store.skip(exerciseIDs, because: reason)
+    }
+
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws {
         if failsWrites { throw Failed() }
         try store.unlogSet(exerciseID: exerciseID, number: number)

@@ -3,7 +3,8 @@ import GRDB
 import Training
 
 /// The `workout`, `workout_set`, `workout_protocol`, `workout_exercise` and `workout_timer` tables (and, for a
-/// change to an exercise's sets or rating, its answer in `workout_progression`: `Store+Progressions.swift`): every statement that reads or writes them. Each
+/// change to an exercise's sets or rating, its answer in `workout_progression`: `Store+Progressions.swift`; for a set
+/// logged, its reason in `workout_skip_reason`: `Store+SkipReasons.swift`): every statement that reads or writes them. Each
 /// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
 /// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
 extension Store: WorkoutStorage {
@@ -87,6 +88,7 @@ extension Store: WorkoutStorage {
                 arguments: [exerciseID, number]
             )
             try Self.forgetAnswer(of: exerciseID, in: database)
+            try Self.forgetSkipReason(of: exerciseID, in: database)
         }
     }
 
@@ -223,7 +225,10 @@ extension Store: WorkoutStorage {
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {
         let picked = "SELECT id FROM workout WHERE \(condition)"
-        for table in ["workout_set", "workout_protocol", "workout_exercise", "workout_timer", "workout_progression"] {
+        for table in [
+            "workout_set", "workout_protocol", "workout_exercise", "workout_timer", "workout_progression",
+            "workout_skip_reason",
+        ] {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }
         try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
@@ -293,7 +298,8 @@ extension Store: WorkoutStorage {
             ticked: withWhatItHolds ? try ticks(ofWorkout: id, in: database) : [],
             ratings: withWhatItHolds ? try ratings(ofWorkout: id, in: database) : [:],
             timer: withWhatItHolds ? try timer(ofWorkout: id, in: database) : nil,
-            answers: withWhatItHolds ? try answers(ofWorkout: id, in: database) : [:]
+            answers: withWhatItHolds ? try answers(ofWorkout: id, in: database) : [:],
+            skipReasons: withWhatItHolds ? try skipReasons(ofWorkout: id, in: database) : [:]
         )
     }
 

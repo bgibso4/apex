@@ -10,8 +10,6 @@ import Training
 @Observable public final class LiveWorkoutModel {
     /// What the system's dialog or alert asks.
     public enum Question: Equatable, Sendable {
-        /// Finish workout with exercises that have nothing logged: how many.
-        case finish(left: Int)
         /// Discard workout.
         case discard
         /// A workout started more than four hours ago, found on opening (decision 4, default B).
@@ -28,6 +26,11 @@ import Training
     /// The exercise whose card is open. One at a time.
     public internal(set) var openExercise: Exercise.ID?
     public var question: Question?
+    /// The skip sheet is open: Finish workout was tapped while an exercise had nothing logged.
+    public var isSkipping = false
+    /// The reason picked last on the skip sheet: its link gives it to the rows without one. Not stored: a kill
+    /// forgets it, and the link waits for the next pick.
+    var lastReason: SkipReason?
     /// The set editor, while its sheet is open: changed by the sheet, kept by ✓ (`saveEdit`).
     public var editor: SetEditor?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
@@ -266,16 +269,21 @@ import Training
         }
     }
 
-    /// Finish workout, on the last part or in the menu: asks first while an exercise has nothing logged.
+    /// Finish workout, on the last part or in the menu: opens the skip sheet first while an exercise has nothing
+    /// logged (issue 152, item 6: Ben, "follow the mock").
     public func askToFinish() {
-        if case .left(let count) = workout.finish {
-            question = .finish(left: count)
+        if case .left = workout.finish {
+            isSkipping = true
         } else {
             finish(at: now())
         }
     }
 
-    public func confirmFinish() { finish(at: now()) }
+    /// The skip sheet's Finish workout: the exercises with nothing logged are skipped, with the reasons given.
+    /// The sheet closes only once the workout is finished: a write that fails is said in it.
+    public func confirmFinish() {
+        if finish(at: now()) { isSkipping = false }
+    }
 
     public func askToDiscard() { question = .discard }
 
@@ -315,11 +323,13 @@ import Training
 
     /// Finishes the workout and hands on Workout complete. Its success haptic plays as that screen arrives: this
     /// model's screen leaves with the tap.
-    private func finish(at moment: Date) {
-        guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return }
+    @discardableResult
+    private func finish(at moment: Date) -> Bool {
+        guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return false }
         ended(
             WorkoutComplete(
                 program: program, session: session, record: record.finished(at: moment), histories: histories))
+        return true
     }
 
     /// Makes a write and reads the workout back. False when the write failed: the alert says so and nothing on

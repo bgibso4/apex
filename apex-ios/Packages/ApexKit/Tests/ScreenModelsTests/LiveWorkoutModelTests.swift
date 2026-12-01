@@ -148,12 +148,12 @@ struct LiveWorkoutModelTests {
         #expect(live.endButton(of: .postWorkout).title == "Finish workout · 6 left")
     }
 
-    /// Finish workout asks while an exercise has nothing logged; confirmed, the tab is at rest and the day done.
+    /// Finish workout opens the skip sheet while an exercise has nothing logged; its Finish workout ends it.
     @Test func finishingAsksThenEndsTheWorkout() throws {
         let (app, live) = try started()
 
         live.askToFinish()
-        #expect(live.question == .finish(left: 6))
+        #expect(live.isSkipping)
         live.confirmFinish()
 
         #expect(app.workout.live == nil)

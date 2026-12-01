@@ -1,8 +1,8 @@
 import Foundation
 import Training
 
-/// Workout complete, the screen Finish workout lands on in the Workout tab: what its earned card and its PRs say, in
-/// words, from the finished workout's numbers (`WorkoutSummary`). Held by `WorkoutModel` until Done, never stored.
+/// Workout complete, the screen Finish workout lands on in the Workout tab: what its earned card, its PRs and its
+/// Skipped say, in words, from the finished workout's numbers (`WorkoutSummary`). Held by `WorkoutModel` until Done, never stored.
 /// Design: APEX README, "Workout complete"; the live demo's Jump to · Workout complete
 /// (design/export/app/live.dc.html, `sumWhen`, `sumT1`, `sumPr`).
 public nonisolated struct WorkoutComplete: Equatable, Sendable {
@@ -19,6 +19,17 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         }
     }
 
+    /// An exercise skipped: its name, and the reason under it, if one was given.
+    public struct Skipped: Equatable, Sendable {
+        public let name: String
+        public let reason: String?
+
+        public init(name: String, reason: String?) {
+            self.name = name
+            self.reason = reason
+        }
+    }
+
     /// "Pillars · Week 3 · Hypertrophy".
     public let eyebrow: String
     /// The session's name.
@@ -29,6 +40,8 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     public let stats: [SummaryStat]
     /// One an exercise with a PR, in the session's order. The section shows only when it has rows.
     public let records: [Row]
+    /// Every exercise with nothing logged, in the session's order. The section shows only when it has rows.
+    public let skipped: [Skipped]
 
     /// Of `record`, finished. Nil for a workout in progress.
     init?(
@@ -64,6 +77,7 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
                 Row(name: record.exercise.name, kind: "\(count)-rep record", value: "\(ExerciseCard.pounds(pounds)) lb")
             }
         }
+        skipped = summary.skipped.map { Skipped(name: $0.exercise.name, reason: $0.reason?.title) }
     }
 
     /// "7:02 am", as the demo writes it (a plain space, where the system puts a narrow one), in the zone he was in.

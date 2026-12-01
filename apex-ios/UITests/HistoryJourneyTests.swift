@@ -1,10 +1,10 @@
 import XCTest
 
-/// History: a program started, today's session started and finished from the Workout tab, then Home's This week
-/// card opens History, which lists it under its run; a search that matches nothing says so, and clearing it brings
-/// the row back; the filter sheet narrows it to nothing and Reset brings it back. Nothing depends on the weekday:
-/// a program started today has a session today (its first), and the row is found by what it says of its sets,
-/// never by a session's name.
+/// History: a program started, today's session started and finished from the Workout tab through the skip sheet,
+/// then Home's This week card opens History, which lists it under its run; a search that matches nothing says so,
+/// and clearing it brings the row back; the filter sheet narrows it to nothing and Reset brings it back. Nothing
+/// depends on the weekday: a program started today has a session today (its first), and the row is found by what
+/// it says of its sets, never by a session's name.
 @MainActor
 final class HistoryJourneyTests: XCTestCase {
     override func setUp() {
@@ -59,15 +59,16 @@ final class HistoryJourneyTests: XCTestCase {
         XCTAssertTrue(show.disappears(within: 5), failure(in: app, "Show did not close the sheet"))
     }
 
-    /// Starts today's session on the Workout tab and finishes it through the menu and the dialog, onto Done.
+    /// Starts today's session on the Workout tab and finishes it through the menu and the skip sheet (nothing was
+    /// logged, so every exercise is listed there), onto Done.
     private func finishTodaysWorkout(in app: XCUIApplication) {
         app.tabBars.buttons["Workout"].tap()
         app.buttons["Start Workout"].tap()
         XCTAssertTrue(app.buttons["live.end"].appears(within: 5), failure(in: app, "The workout did not start"))
         app.buttons["More"].tap()
         app.buttons["Finish workout"].tap()
-        let finish = app.buttons["Finish Workout"]
-        XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not ask"))
+        let finish = app.buttons["skip.finish"]
+        XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not open the skip sheet"))
         finish.tap()
         let complete = app.buttons["Done"]
         XCTAssertTrue(complete.appears(within: 5), failure(in: app, "Finish did not land on Workout complete"))

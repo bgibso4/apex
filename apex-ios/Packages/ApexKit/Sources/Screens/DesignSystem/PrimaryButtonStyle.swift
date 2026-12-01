@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A card's primary action, filled blue: the thing to do now. One per card at most.
-/// Design: APEX README, Actions. The pressed fill is the demos' (`style-active` on every blue button). A sheet's
-/// pinned action is a capsule (History's Show N sessions: history-decisions, the iOS 27 pass).
+/// Design: APEX README, Actions. The pressed fill is the demos' (`style-active` on every blue button).
 struct PrimaryButtonStyle: ButtonStyle {
+    /// A sheet's action at its foot is a capsule (APEX README, "Workout session, skip sheet": "the blue capsule";
+    /// History's Show N sessions: history-decisions, the iOS 27 pass); a card's has the card's corners.
     var isCapsule = false
 
     func makeBody(configuration: Configuration) -> some View {
@@ -13,7 +14,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.buttonPrimary)
             .background(
                 configuration.isPressed ? Tokens.Color.accentPressed : Tokens.Color.accent,
-                in: isCapsule ? AnyShape(.capsule) : AnyShape(RoundedRectangle(cornerRadius: Tokens.Radius.card))
+                in: RoundedRectangle(cornerRadius: isCapsule ? Tokens.Radius.pill : Tokens.Radius.card)
             )
             .animation(Tokens.Motion.quick, value: configuration.isPressed)
     }

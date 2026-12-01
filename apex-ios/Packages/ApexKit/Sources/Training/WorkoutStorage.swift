@@ -31,6 +31,10 @@ public protocol WorkoutStorage {
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws
 
+    /// Keeps why each of `exerciseIDs` is skipped (the skip sheet), or takes it back with nil, in one write. Given
+    /// again, it changes. Logging a set of an exercise takes its reason away in the same write.
+    func skip(_ exerciseIDs: [Exercise.ID], because reason: SkipReason?) throws
+
     /// Takes set `number` of `exerciseID` back: not logged, its numbers kept. Its rest goes with it.
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws
 

@@ -25,6 +25,7 @@
                 .navigationDestination(for: LabExhibit.self) { exhibit in
                     switch exhibit {
                     case .motion: MotionExhibit()
+                    case .press: PressExhibit()
                     }
                 }
             }

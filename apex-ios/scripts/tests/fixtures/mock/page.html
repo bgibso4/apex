@@ -20,6 +20,8 @@
   the page around this one, and the screen turns orange only when that page says the state is "paused". Elsewhere
   is handed over the same way and asks for another screen, which nothing answers: any state sent back for it
   would turn the screen black.
+  One row shows how its text is smoothed, as the page sees it: "antialiased" once the renderer has turned the Mac's
+  font smoothing off, "auto" otherwise. A tap on "antialiased" finds it only in the first case.
 -->
 <div data-screen-label="x">
   <p>Blue</p>
@@ -31,10 +33,14 @@
   <svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>
   <section data-nav="state:paused" onclick="screen.style.background = '#ff0000'"><p>Hand over</p></section>
   <section data-nav="library"><p>Elsewhere</p></section>
+  <section id="smoothing" onclick="screen.style.background = '#00ffff'"><p>?</p></section>
   <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></section>
 </div>
 <script>
   const screen = document.querySelector("div");
+
+  const smoothing = document.querySelector("#smoothing p");
+  setInterval(() => { smoothing.textContent = getComputedStyle(smoothing).webkitFontSmoothing; }, 50);
 
   // As in the real demos, the switch arrives after the screen does.
   setTimeout(() => {

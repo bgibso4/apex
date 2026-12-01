@@ -1,7 +1,8 @@
 import Core
 
-/// The week of Pillars and of Pillars Hypertrophy: every session's warm-up and exercises in the order Ben's
-/// definitions write them. Sets, reps, seconds and meters are the program's; none of his weights is here.
+/// The week of Pillars and of Pillars Hypertrophy: every session's warm-up, exercises and conditioning finisher,
+/// in the order Ben's definitions write them. Sets, reps, seconds and meters are the program's; none of his
+/// weights is here.
 extension Program {
     /// `hipFlexorCurl`: Pillars Hypertrophy adds it to Thursday.
     static func pillarsWeek(_ shape: WeekShape, hipFlexorCurl: Bool) -> [Session] {
@@ -46,7 +47,8 @@ extension Program {
                     .accessory(.overheadTricepExtension, shape.weeks(.reps(8), sets: 3)),
                 ]),
                 .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherSwings])
     }
 
     private static func pillarsTuesday(_ shape: WeekShape) -> Session {
@@ -84,7 +86,8 @@ extension Program {
                     .accessory(.dbCurls, shape.weeks(.reps(12), sets: 3)),
                 ]),
                 .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherRope])
     }
 
     private static func pillarsThursday(_ shape: WeekShape, hipFlexorCurl: Bool) -> Session {
@@ -102,7 +105,8 @@ extension Program {
                 .single(.mainLift(.romanianDeadlift)),
                 .single(.accessory(.closeStanceSmithSquat, shape.weeks(.reps(8), sets: 3))),
                 .single(.accessory(.standingCalfRaises, shape.weeks(.reps(12), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherRow])
     }
 
     private static func pillarsFriday(_ shape: WeekShape) -> Session {

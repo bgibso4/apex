@@ -23,6 +23,9 @@ public struct WorkoutRecord: Equatable, Sendable {
     public let timer: WorkoutTimer?
     /// What Ben answered to each exercise's progression prompt.
     public let answers: [Exercise.ID: ProgressionAnswer]
+    /// Why Ben skipped each exercise he gave a reason for on the skip sheet. Only an exercise with nothing logged
+    /// has one: logging a set of it takes its reason away.
+    public let skipReasons: [Exercise.ID: SkipReason]
 
     public init(
         week: Int,
@@ -34,7 +37,8 @@ public struct WorkoutRecord: Equatable, Sendable {
         ticked: Set<ProtocolTick> = [],
         ratings: [Exercise.ID: Int] = [:],
         timer: WorkoutTimer? = nil,
-        answers: [Exercise.ID: ProgressionAnswer] = [:]
+        answers: [Exercise.ID: ProgressionAnswer] = [:],
+        skipReasons: [Exercise.ID: SkipReason] = [:]
     ) {
         self.week = week
         self.sessionID = sessionID
@@ -46,6 +50,7 @@ public struct WorkoutRecord: Equatable, Sendable {
         self.ratings = ratings
         self.timer = timer
         self.answers = answers
+        self.skipReasons = skipReasons
     }
 
     /// The day it counts for: the date it started, where he was (Ben, 2026-12-01, 9A). Home's This week and the
@@ -70,7 +75,8 @@ public struct WorkoutRecord: Equatable, Sendable {
             ticked: ticked,
             ratings: ratings,
             timer: timer,
-            answers: answers
+            answers: answers,
+            skipReasons: skipReasons
         )
     }
 }

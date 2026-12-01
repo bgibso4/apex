@@ -104,9 +104,9 @@ One thing in between: the card can be told a moment after which its content coun
 | **B. A buzz and a banner** | The phone buzzes once (and sounds, unless it is on silent) with "Rest over · Back Squat · Set 3 of 4". Cleared if he skips the rest or logs early. It follows his notification settings and his Focus | One permission prompt, once. A second framework (`UserNotifications`) behind its own gateway. In a Focus that silences APEX he gets nothing unless the notification is marked time-sensitive | Nothing |
 | C. A real timer alarm | It rings like the Clock app's timer, through silent mode and Focus, and shows the system's alert with a Stop button | Apple's `AlarmKit`, with its own permission. The alert is Apple's design, not ours. Twenty alarms a workout, each needing Stop, in a gym | Our own look at the moment it fires. The earlier round asked for "not an Apple timer" |
 
-*Recommended: B, with A one switch away.* The reason for a lock-screen timer is that he is not looking at the phone, so a silent zero does little. It is the same question as the in-app haptic at zero, which he parked for the phone (decision 2), so he should feel both on the same day and may well pick "nothing" for one of them.
+*Recommended: B, judged on the phone against A* (a device-lab trial, as the haptics are; there is no Settings screen to hold a switch). The reason for a lock-screen timer is that he is not looking at the phone, so a silent zero does little. It is the same question as the in-app haptic at zero, which he parked for the phone (decision 2), so he should feel both on the same day and may well pick "nothing" for one of them.
 
-**Not confirmed:** whether marking the notification time-sensitive needs a capability on the developer account (Apple's two pages do not say).
+**Not confirmed:** whether marking the notification time-sensitive needs a capability on the developer account. Apple's two pages read do not say; a Time Sensitive Notifications capability is believed to exist and likely applies.
 
 **Settled already.**
 
@@ -139,7 +139,7 @@ One thing in between: the card can be told a moment after which its content coun
 | 6 | A rest reaching zero, with the app open | Proposed: one firm tap, or nothing | No rest timer exists |
 | 7 | Each step of the RPE slider | Proposed: a selection tick, as the check-in slider has | |
 | 8 | A timed set: starting, stopping, running out | Proposed, no kind named | |
-| 9 | Reorder: picking a row up, dropping it | Proposed, no kind named | |
+| 9 | Reorder: picking a row up, dropping it | Proposed, no kind named | A heavy tap on entering reorder |
 
 **The technology, three ways.**
 
@@ -235,7 +235,14 @@ His old app's promise is in its own notes: "Never lose workout state — survive
 
 **Two smaller choices that come with B.**
 
-*Where the app opens when a workout is in progress.* The old app opens straight on the workout. The design gives Home a Resume card (that is segment 7). Recommended: open on the Workout tab, which is the workout, as he is used to; Home's Resume card arrives with segment 7.
+*Where the app opens when a workout is in progress.* The old app opens straight on the workout. The design gives Home a Resume card (that is segment 7).
+
+| Option | What he sees | Costs |
+|---|---|---|
+| **A. On the Workout tab** | The workout, where he left it | Nothing; Home's Resume card can still come with segment 7 |
+| B. On Home, as on any launch | Home, and a tap on the Workout tab | One tap every reopen; until segment 7 Home says nothing of the workout |
+
+Recommended: A, as he is used to.
 
 *An unfinished workout found much later* (the next morning). The design does not say. The old app asks after four hours: Resume, Complete As-Is, or Discard.
 
@@ -271,8 +278,8 @@ What exists: the design says his own last session's weight, and empty the first 
 
 | Option | What he types on day one | Costs | Rules out |
 |---|---|---|---|
-| **A. Empty the first time** (the design) | The first time he meets each weighted exercise: taps the empty weight, sets the wheel, ticks set 1; sets 2 and 3 take it. Sunday 4, Monday 5, Wednesday 6, Thursday 4, Friday 4: 23 numbers across week 1, then never again | Nothing: it is designed and has no new rule | Nothing |
-| B. He enters starting weights once, at Start program | Nothing in the gym. A list of his 23 exercises at his desk, before day one | A new step with a new screen: his mock, beside the est. 1RM step he already means to draw (decision 12) | Nothing |
+| **A. Empty the first time** (the design) | The first time he meets each weighted exercise: taps the empty weight, sets the wheel, ticks set 1; sets 2 and 3 take it. Sunday 4, Monday 5, Wednesday 6, Thursday 4, Friday 4 weighted rows, of which 22 are different exercises (Farmer's Carry is on Sunday and Wednesday): 22 numbers across week 1, then never again | Nothing: it is designed and has no new rule | Nothing |
+| B. He enters starting weights once, at Start program | Nothing in the gym. A list of his 22 exercises at his desk, before day one | A new step with a new screen: his mock, beside the est. 1RM step he already means to draw (decision 12) | Nothing |
 | C. Bring the old app's last weights over first | Nothing: every weight is what he last lifted, as today | Segment 11 pulled forward, against tables that would be one day old. Old ids differ from new ones (`lat_pulldown`, `lat-pulldown`), so it is real work, and the roadmap put it after Session detail so the tables would have stopped moving | A settled order of segments |
 | D. Starting weights written into the program in code | Nothing | It breaks a rule he set: "What Ben states about himself is data, never code" | That rule |
 
@@ -288,7 +295,7 @@ Under every option the first weight for a **main lift** is another matter: it is
 - "His definitions also state a starting weight for an exercise and a 1RM: those are his numbers and are not in code." (`AGENTS.md`, "Data")
 - "I do not want this design to be affected by the old database information. We will worry about backfilling all that old data later." (Ben, `2026-11-29-tech-stack-decisions.md`)
 
-**Sources.** `apex-rn/src/data/functional-athlete-pillars.json` (counted by script: 23 weighted exercises that are not main lifts, 21 with a starting weight), `apex-rn/src/utils/progression.ts` (the old order), `PillarsSessions.swift`.
+**Sources.** `apex-rn/src/data/functional-athlete-pillars.json` (counted by script: 23 weighted rows that are not main lifts in a week, 22 different exercises; 21 of the 37 rows that are not main lifts state a starting weight), `apex-rn/src/utils/progression.ts` (the old order), `PillarsSessions.swift`.
 
 ---
 
@@ -308,11 +315,11 @@ His definition: 4 sets, "3 trap bar squats + 1 box jump per set", from 225 lb.
 | **B. One row a set, reps 3** | "4 × 3 · 225 lb", with "then 1 box jump" in the target line | 4 | The program's code says 3 where his definition says 1: a change to how his program is written down, for his yes | A record of the jump (it is in the name) |
 | C. Two exercises joined, like a superset | Trap Bar Squat 4 × 3 at 225 lb, then Box Jump 4 × 1 | 8 | Twice the taps for one movement | "Trap Bar Squat to Box Jump" as one exercise in History |
 
-*Recommended: B.* The loaded part is three reps at 225 lb, so the row says what he lifted and its history means something. It stays one tick a set.
+*Recommended: B.* The loaded part is three reps at 225 lb, so the row says what he lifted and its history means something. It stays one tick a set. B makes the app's copy of his program differ from his definition file on purpose (reps 3 where the file says 1), so the script that compares the two every week gets one written exception.
 
 #### 6b. A circuit of his choosing: Core Circuit
 
-His definition: 3 rounds of "2-3 exercises", picked on the day. It is on four days.
+His definition: 3 rounds of "2-3 exercises", picked on the day. In Pillars it is on three days (Sunday, Monday, Wednesday).
 
 | Option | The card | Taps | Costs | Rules out |
 |---|---|---|---|---|
@@ -324,7 +331,7 @@ His definition: 3 rounds of "2-3 exercises", picked on the day. It is on four da
 
 #### 6c. Reps or seconds "per side"
 
-His definitions mark eight exercises per side: Bulgarian Split Squat (3 × 8 a side at 63 lb), Cossack Squat, Step-Out Squat, the Hip IR Lift-off, Landmine Rotation, the One-Foot Lateral Box Jump, and the Copenhagen Plank (30 seconds a side). Today nothing says so.
+His definitions mark eight exercises per side: Bulgarian Split Squat (3 × 8 a side at 63 lb), Hammer Row, Cossack Squat, Step-Out Squat, the Hip IR Lift-off, Landmine Rotation, the One-Foot Lateral Box Jump, and the Copenhagen Plank (30 seconds a side). (Lat Pulldown's "125 per side" is about the machine's weight, not the reps.) Today nothing says so.
 
 | Option | The card | Taps | Costs | Rules out |
 |---|---|---|---|---|
@@ -428,11 +435,11 @@ So every workout is stored with two days: the day it was planned for, and the mo
 
 *What is left to decide: the edge of a day.* He starts a workout at 11:40 pm and finishes at 12:30 am. Or he trains in Honolulu and looks at the app back home.
 
-| Option | Which date it is on Home and Calendar |
-|---|---|
-| **A. The day it started, where he was** | The evening's date, for good, wherever he later is |
-| B. The day it finished | The next morning's date |
-| C. The day it started, by the phone's time zone now | It can move a day when he travels |
+| Option | Which date it is on Home and Calendar | Costs | Rules out |
+|---|---|---|---|
+| **A. The day it started, where he was** | The evening's date, for good, wherever he later is | Nothing: both are stored | Nothing |
+| B. The day it finished | The next morning's date | A workout in progress has no date until Finish | Showing a running workout on today |
+| C. The day it started, by the phone's time zone now | It can move a day when he travels | Nothing | One fixed answer to "which day" |
 
 *Recommended: A.* It is the reason he asked for the time zone to be stored ("I would want it to record the correct time zone"), and a workout belongs to the evening he walked into the gym.
 
@@ -486,7 +493,7 @@ One default worth saying out loud: a weight is what he calls it. "125 per side" 
 
 *The question:* he ticks a set of Back Squat and the countdown starts. From what number?
 
-The design says: "the program's rest for that exercise, or the exercise's default." Neither exists. His three programs state no rest for anything. Edit exercise has no rest field (its fields are Name, Body part, Equipment, Lift type, Progression step, Note). His old app has no rest timer at all, so this is new to him. The demo counts 2:00 on a weighted exercise and 1:00 after a superset's round. Without a number the rest timer, and the card of decision 1, have nothing to count.
+The design says: "the program's rest for that exercise, or the exercise's default." Neither exists. His three programs state no rest length for anything; the one word on rest is Sunday's circuit, "minimal rest". Edit exercise has no rest field (its fields are Name, Body part, Equipment, Lift type, Progression step, Note). His old app has no rest timer at all, so this is new to him. The demo counts 2:00 on a weighted exercise and 1:00 after a superset's round. Without a number the rest timer, and the card of decision 1, have nothing to count.
 
 | Option | What he gets | Costs | Rules out |
 |---|---|---|---|

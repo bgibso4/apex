@@ -57,6 +57,10 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                (SessionPlanView) and its preview's page. Workout/ is the Workout tab. iOS-only
   Sources/ScreenModels/Lab/    the device lab's models: LabModel, LabExhibit, LabTrial. Debug builds only
   Sources/Screens/Lab/         the device lab's screens. Debug builds only (see "Device lab")
+  Sources/Screens/LockScreen/  the lock-screen card (issue 153): its views from a WorkoutGlance (WorkoutCardView,
+                               the island's IslandMark and IslandNumber, LockScreenPicture for its pictures), and
+                               the Live Activity's gateway, the only place that names ActivityKit (WorkoutActivity,
+                               LiveActivityPresence, the plug into ScreenModels' WorkoutPresence)
   Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
                                sheet (SheetFrame), the page a pushed screen is built on (PushedPage), what plays
                                when a screen arrives (Arrives, risesIn), the fade when a card is replaced

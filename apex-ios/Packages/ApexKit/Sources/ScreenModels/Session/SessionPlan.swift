@@ -100,8 +100,8 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     /// "4 × 8", "3 × 30 sec", "3 × 60 m", "3 × 8 per side", "3 rounds"; the one set's amount alone for a single
     /// run or hold ("30 min") and for one round of a superset ("8"); "Heavy single" in a week that tests.
     private static func amount(_ planned: PlannedExercise, isOneRound: Bool) -> String {
-        guard let amount = planned.amount else { return ProgressionText.scheme(of: .test) }
-        let written = amountWithoutSides(planned, amount, isOneRound: isOneRound)
+        if planned.isHeavySingle { return ProgressionText.scheme(of: .test) }
+        let written = amountWithoutSides(planned, planned.amount, isOneRound: isOneRound)
         return planned.perSide ? "\(written) per side" : written
     }
 

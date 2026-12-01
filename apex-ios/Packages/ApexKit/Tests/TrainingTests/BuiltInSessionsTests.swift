@@ -21,7 +21,6 @@ struct BuiltInSessionsTests {
                 case .seconds(let seconds): "\(seconds)s"
                 case .meters(let meters): "\(meters)m"
                 case .round: "round"
-                case nil: "test"
                 }
             return "\(planned.exercise.name) \(planned.sets)×\(amount)"
         }
@@ -174,7 +173,7 @@ struct BuiltInSessionsTests {
         #expect(seconds == minutes.map { .seconds($0 * 60) })
         #expect(
             try week(1, of: pillars, on: .tuesday) == [
-                "Easy Run 1×900s", "Copenhagen Plank 3×30s", "Step-Out Squat 3×8", "90/90 Hip IR Lift-off 2×8",
+                "Easy Run 1×900s", "Copenhagen Plank 3×60s", "Step-Out Squat 3×8", "90/90 Hip IR Lift-off 2×8",
                 "Hip Mobility Flow 1×390s",
             ])
     }

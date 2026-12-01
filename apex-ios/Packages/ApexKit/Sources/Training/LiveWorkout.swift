@@ -23,8 +23,7 @@ public struct LiveWorkout: Equatable, Sendable {
         public var isFinished: Bool { rows.allSatisfy(\.isLogged) }
         /// A set logged: enough for Continue and Finish workout (APEX README, "end buttons").
         public var isStarted: Bool { rows.contains(where: \.isLogged) }
-        /// Its sets are sets of reps, whose reps must be known to log one. A test week's heavy single plans none:
-        /// its weight alone logs it.
+        /// Its sets are sets of reps, whose reps must be known to log one.
         public var takesReps: Bool {
             if case .reps = planned.amount { true } else { false }
         }
@@ -121,15 +120,14 @@ public struct LiveWorkout: Equatable, Sendable {
 
     /// Whether set `number` of `exerciseID` can be ticked: its exercise takes a weight and it has one, and its
     /// reps are known when it is a set of reps. A first weight is entered before set 1 is ticked (Ben, 2026-12-01,
-    /// 5A). A test week's heavy single plans no reps: its weight alone logs it.
+    /// 5A).
     public func canLog(_ exerciseID: Exercise.ID, _ number: Int) -> Bool {
         guard
             let entry = exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return false }
         if entry.exercise.takesWeight, row.values.pounds == nil { return false }
-        if entry.takesReps, row.values.reps == nil { return false }
-        return entry.planned.amount != nil || row.values.pounds != nil
+        return !entry.takesReps || row.values.reps != nil
     }
 
     /// The member of the superset at `place` that is open: of those with a set left, the first with the fewest
@@ -209,7 +207,7 @@ public struct LiveWorkout: Equatable, Sendable {
             case .reps(let reps): values.reps = reps
             case .seconds(let seconds): values.seconds = seconds
             case .meters(let meters): values.meters = meters
-            case .round, nil: break
+            case .round: break
             }
             let lastWeight = last?.values(forSet: number)?.pounds
             values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil

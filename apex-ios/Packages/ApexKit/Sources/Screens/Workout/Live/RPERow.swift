@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The RPE row under an exercise's last set: the eyebrow RPE in the set column with the rating under it, at the
+/// The RPE row under an exercise's last set: the eyebrow RPE in the set column with the rating centred under it, at the
 /// size of the weights, and a slider from 6 to 10 with five stops from there to the card's edge (6 / 8 / 10 under
 /// it, an accent thumb, no default). Each stop is set as the finger reaches it; letting go with one closes the card
 /// after the demo's beat. Design: APEX README, "Workout session, RPE row"; the live demo's effort row B (`ef:'b'`:
@@ -38,7 +38,8 @@ struct RPERow: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: columnGap) {
-                VStack(alignment: .leading, spacing: Metric.labelToRating) {
+                // The rating centred under the label (Ben, 2026-12-01).
+                VStack(alignment: .center, spacing: Metric.labelToRating) {
                     Eyebrow(text: "RPE")
                     // A space while unrated, so the label does not move when the first stop is set.
                     Text(rating.map(String.init) ?? " ")

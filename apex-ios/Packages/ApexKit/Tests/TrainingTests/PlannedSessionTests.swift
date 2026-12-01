@@ -58,7 +58,9 @@ struct PlannedSessionTests {
     }
 
     @Test func aWeekThatTestsPlansOneSetAndNoAmount() {
-        #expect(planned(inWeek: 4).first == PlannedExercise(exercise: Self.squat, sets: 1, amount: nil))
+        #expect(
+            planned(inWeek: 4).first
+                == PlannedExercise(exercise: Self.squat, sets: 1, amount: .reps(1), isHeavySingle: true))
     }
 
     @Test func anAccessoryTakesItsBlocksCapAndNoneInADeload() {

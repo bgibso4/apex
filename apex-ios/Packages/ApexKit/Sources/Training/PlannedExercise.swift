@@ -2,8 +2,8 @@
 public struct PlannedExercise: Equatable, Sendable {
     public let exercise: Exercise
     public let sets: Int
-    /// What each set is. Nil in a week that tests a main lift: it is worked up to, and plans nothing.
-    public let amount: SetWork.Amount?
+    /// What each set is. A week that tests a main lift plans its heavy single as one rep (issue 152, 10).
+    public let amount: SetWork.Amount
     /// A main lift's share of its est. 1RM: `72.5` is 72.5%. Nil for anything else, and in a week that tests.
     public let percent: Double?
     /// The hardest it should feel: the week's for a main lift, the block's for an accessory. Nil when the program
@@ -13,15 +13,18 @@ public struct PlannedExercise: Equatable, Sendable {
     public let note: String?
     /// Each set is done once a side (`SessionExercise.perSide`).
     public let perSide: Bool
+    /// A week that tests a main lift: one set of one rep, worked up to. A session's plan says "Heavy single".
+    public let isHeavySingle: Bool
 
     public init(
         exercise: Exercise,
         sets: Int,
-        amount: SetWork.Amount?,
+        amount: SetWork.Amount,
         percent: Double? = nil,
         rpeCap: Int? = nil,
         note: String? = nil,
-        perSide: Bool = false
+        perSide: Bool = false,
+        isHeavySingle: Bool = false
     ) {
         self.exercise = exercise
         self.sets = sets
@@ -30,5 +33,6 @@ public struct PlannedExercise: Equatable, Sendable {
         self.rpeCap = rpeCap
         self.note = note
         self.perSide = perSide
+        self.isHeavySingle = isHeavySingle
     }
 }

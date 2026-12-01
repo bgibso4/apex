@@ -13,10 +13,16 @@ import Training
     #endif
 
     /// `bell` is what storage rings after a write: the app reads again at every ring (decision 3B), so a write on
-    /// one tab reaches the others without either knowing the other.
-    public init(selectedTab: AppTab = .home, home: HomeModel, bell: StorageBell? = nil) {
+    /// one tab reaches the others without either knowing the other. `presence` shows the workout in progress on
+    /// the lock screen (issue 153).
+    public init(
+        selectedTab: AppTab = .home,
+        home: HomeModel,
+        bell: StorageBell? = nil,
+        presence: any WorkoutPresence = NoPresence()
+    ) {
         self.home = home
-        workout = WorkoutModel(programs: home.programs)
+        workout = WorkoutModel(programs: home.programs, presence: presence)
         // A workout in progress opens the app on it (decision 4, default A).
         self.selectedTab = workout.live == nil ? selectedTab : .workout
         // The tabs do not know each other: what one asks of another goes through here. Home's Start Workout and

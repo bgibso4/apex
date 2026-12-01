@@ -110,7 +110,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     }
 
     /// "8", "0:30", "40".
-    fileprivate static func value(_ values: SetValues) -> String {
+    static func value(_ values: SetValues) -> String {
         if let reps = values.reps { return "\(reps)" }
         if let seconds = values.seconds { return "\(seconds / 60):" + String(format: "%02d", seconds % 60) }
         if let meters = values.meters { return "\(meters)" }

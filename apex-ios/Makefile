@@ -95,7 +95,7 @@ fast: check-fast-scheme
 		-destination 'platform=macOS' -derivedDataPath $(DERIVED) | $(BEAUTIFY) && \
 		scripts/hooks/swift-fingerprint.sh record "$$fp"
 
-SWIFT_DIRS := App Packages/ApexKit/Sources Packages/ApexKit/Tests SnapshotTests UITests
+SWIFT_DIRS := App Widgets Packages/ApexKit/Sources Packages/ApexKit/Tests SnapshotTests UITests
 
 # swift-format owns formatting; SwiftLint owns everything else. Both are strict. check-gateways.py holds every
 # imported module to what scripts/gateways.txt says of it: an outside dependency to its one place, and nothing

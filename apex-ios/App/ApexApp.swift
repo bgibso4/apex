@@ -92,9 +92,11 @@ struct ApexApp: App {
         }
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
+        // A workout in progress is shown on the lock screen (issue 153); a UI test's app shows none.
         return AppModel(
             home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
-            bell: bell)
+            bell: bell,
+            presence: options.isUITest ? NoPresence() : LiveActivityPresence())
     }
 
     private static func stop(_ message: String) -> Never {

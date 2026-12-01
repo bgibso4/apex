@@ -26,9 +26,12 @@ import Training
     var resume: () -> Void = {}
     /// Reads the app's data again. The app sets it: the read is one for every tab.
     var readAgain: () -> Void = {}
+    /// The lock-screen card and the rest-over banner: told after every read.
+    private let presence: any WorkoutPresence
 
-    public init(programs: ProgramsModel) {
+    public init(programs: ProgramsModel, presence: any WorkoutPresence = NoPresence()) {
         self.programs = programs
+        self.presence = presence
         maxes = programs.estimatedMaxes()
         follow()
     }
@@ -120,8 +123,12 @@ import Training
     }
 
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same
-    /// workout; a new one when another started; none when it finished or was discarded.
+    /// workout; a new one when another started; none when it finished or was discarded. Every write reaches here
+    /// through the bell, so the lock-screen card is told here, and only here.
     private func follow() {
+        defer {
+            if let live { presence.show(live.glance) } else { presence.end() }
+        }
         guard let record = programs.openWorkout, case .loaded(let maxes) = maxes else {
             live = nil
             return

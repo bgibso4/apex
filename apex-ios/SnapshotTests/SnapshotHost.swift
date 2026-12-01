@@ -38,6 +38,21 @@ enum SnapshotHost {
     /// iPhone 17, see the Makefile), so the size, the safe areas and the glass are the real ones. A screen with no
     /// designed state fails, and so does a host app with animations on.
     static func assertStates(ofScreen screen: String, file: StaticString = #filePath, line: UInt = #line) throws {
+        let states = DesignedState.allCases.filter { $0.screen == screen }
+        if states.isEmpty {
+            XCTFail("No designed state belongs to the screen \"\(screen)\"", file: file, line: line)
+        }
+        // Each state's app is built when its picture is drawn, not all of them first.
+        let pictures = states.map { state in (state.rawValue, { AnyView(RootScreen(model: state.appModel())) }) }
+        try assertPictures(pictures, file: file, line: line)
+    }
+
+    /// Draws each view on the screen and compares its picture with its reference, named as given: what the app
+    /// draws outside a screen, from a fixture (the lock-screen card's faces). Named like a state's, so the time
+    /// limit counts each.
+    static func assertPictures(
+        _ pictures: [(name: String, view: () -> AnyView)], file: StaticString = #filePath, line: UInt = #line
+    ) throws {
         // An animation still running when the picture is taken makes it depend on timing, and one that moves no
         // frame (a fade, a rolling number) gets past `settle`.
         guard !UIView.areAnimationsEnabled else {
@@ -45,33 +60,36 @@ enum SnapshotHost {
                 "Pictures need animations off: the Apex scheme's test action passes -UITest", file: file, line: line)
             return
         }
-        let states = DesignedState.allCases.filter { $0.screen == screen }
-        if states.isEmpty {
-            XCTFail("No designed state belongs to the screen \"\(screen)\"", file: file, line: line)
-        }
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw MissingWindowScene()
         }
-        for state in states {
-            let window = UIWindow(windowScene: scene)
-            defer {
-                // Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
-                window.rootViewController?.dismiss(animated: false)
-                window.rootViewController = nil
-                window.isHidden = true
-            }
-            window.rootViewController = UIHostingController(rootView: RootScreen(model: state.appModel()))
-            window.makeKeyAndVisible()
-            settle(window)
-            assertSnapshot(
-                of: picture(of: window, file: file, line: line),
-                as: strategy,
-                named: state.rawValue,
-                file: file,
-                testName: "state",
-                line: line
-            )
+        for picture in pictures {
+            assert(picture.view(), in: scene, named: picture.name, file: file, line: line)
         }
+    }
+
+    /// `view` in a new window in the host app's scene, its picture compared with the reference named `name`.
+    private static func assert(
+        _ view: some View, in scene: UIWindowScene, named name: String, file: StaticString, line: UInt
+    ) {
+        let window = UIWindow(windowScene: scene)
+        defer {
+            // Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
+            window.rootViewController?.dismiss(animated: false)
+            window.rootViewController = nil
+            window.isHidden = true
+        }
+        window.rootViewController = UIHostingController(rootView: view)
+        window.makeKeyAndVisible()
+        settle(window)
+        assertSnapshot(
+            of: picture(of: window, file: file, line: line),
+            as: strategy,
+            named: name,
+            file: file,
+            testName: "state",
+            line: line
+        )
     }
 }
 

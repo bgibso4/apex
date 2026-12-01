@@ -84,6 +84,9 @@ enum Tokens {
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5
         static let lead = Font.system(size: 15, weight: .semibold).monospacedDigit()
+        static let lockMeta = Font.system(size: 13, weight: .regular).monospacedDigit()
+        static let lockNumeral = Font.system(size: 44, weight: .heavy).monospacedDigit()
+        static let lockNumeralTracking: CGFloat = -1
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()
@@ -120,6 +123,7 @@ enum Tokens {
         static let buttonTonal: CGFloat = 44
         static let tapTarget: CGFloat = 44
         static let wordmark: CGFloat = 34
+        static let wordmarkCard: CGFloat = 12
         static let wordmarkSmall: CGFloat = 20
     }
 

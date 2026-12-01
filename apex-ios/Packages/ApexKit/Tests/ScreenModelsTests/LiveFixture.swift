@@ -70,8 +70,8 @@ final class LiveFixture {
         )
     }
 
-    /// Starts Pillars and today's session through the Workout tab.
-    func started(_ storage: (any AppStorage)? = nil) throws -> (AppModel, LiveWorkoutModel) {
+    /// Pillars started, and the app open on it with no workout yet. `presence` is the lock-screen card's plug.
+    func app(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = NoPresence()) throws -> AppModel {
         try store.startRun(of: "pillars", on: try #require(Day(iso: firstDay)))
         let today = today
         let clock = clock
@@ -82,19 +82,27 @@ final class LiveFixture {
             now: { clock.now },
             zone: { .gmt }
         )
-        let app = AppModel(home: HomeModel(programs: programs), bell: bell)
-        app.workout.start()
+        let app = AppModel(home: HomeModel(programs: programs), bell: bell, presence: presence)
         self.app = app
+        return app
+    }
+
+    /// Starts Pillars and today's session through the Workout tab.
+    func started(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = NoPresence()) throws -> (
+        AppModel, LiveWorkoutModel
+    ) {
+        let app = try app(storage, presence: presence)
+        app.workout.start()
         return (app, try #require(app.workout.live))
     }
 
     /// The app launched again on the same store, as after a kill: the workout in progress, as stored.
-    func reopened() throws -> LiveWorkoutModel {
+    func reopened(presence: any WorkoutPresence = NoPresence()) throws -> LiveWorkoutModel {
         let today = today
         let clock = clock
         let programs = ProgramsModel(
             programs: programs, storage: store, today: { today.day }, now: { clock.now }, zone: { .gmt })
-        let app = AppModel(home: HomeModel(programs: programs), bell: bell)
+        let app = AppModel(home: HomeModel(programs: programs), bell: bell, presence: presence)
         self.app = app
         return try #require(app.workout.live)
     }

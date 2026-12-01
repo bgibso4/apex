@@ -169,6 +169,20 @@ struct WorkoutModelTests {
         #expect(try week(of: workout).picked == today.day)
     }
 
+    /// Review: a pick is of the run it was made in. A program started the same day opens on today, not on the day
+    /// picked in the one before it.
+    @Test func aPickDoesNotOutliveItsRun() throws {
+        let app = try pillars()
+        app.workout.pick(try day("2026-08-21"))
+
+        try store.startRun(of: "summit", on: today.day)
+        app.refresh()
+
+        let week = try week(of: app.workout)
+        #expect(try content(of: app.workout).subheader == "Summit · Week 1 of 12 · Base")
+        #expect(week.picked == today.day)
+    }
+
     @Test func showTodayPutsTheTabBackOnToday() throws {
         let workout = try pillars().workout
         workout.pick(try day("2026-08-21"))

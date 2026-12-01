@@ -19,12 +19,12 @@ struct WorkoutScreen: View {
     private enum Metric {
         /// The title's row, as tall as Home's wordmark's (workout-decisions 22a: "at Home's heights").
         static let titleRow: CGFloat = 52
-        static let titleToSubheader: CGFloat = 2
         static let stripToHairline: CGFloat = 12
         static let hairlineToDay: CGFloat = 14
         /// The demo pads the day card 16 at its foot, more than a card's own padding.
         static let belowDay: CGFloat = 16 - Tokens.Spacing.cardPaddingVertical
         static let textToButton: CGFloat = 16
+        /// The demo's room above and under a rest day's three lines (`padding:8px 0 4px`).
         static let restTop: CGFloat = 8
         static let restBottom: CGFloat = 4
     }
@@ -56,11 +56,7 @@ struct WorkoutScreen: View {
     private func page(_ content: WorkoutContent) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let subheader = content.subheader {
-                Text(subheader)
-                    .font(Tokens.Typography.value)
-                    .foregroundStyle(Tokens.Color.textSecondary)
-                    .lineLimit(1)
-                    .padding(.top, Metric.titleToSubheader)
+                TabSubheader(text: subheader)
             }
             Group {
                 switch content.body {
@@ -77,7 +73,7 @@ struct WorkoutScreen: View {
     /// The day card, and under it the picked day's session laid out. What changes with the day comes in from the
     /// side it lies on (the demo's `dayIn`).
     private func week(_ week: WorkoutWeek) -> some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
+        VStack(alignment: .leading, spacing: 0) {
             Card {
                 VStack(alignment: .leading, spacing: 0) {
                     WeekStrip(days: week.strip, picked: week.picked) { day in
@@ -95,10 +91,15 @@ struct WorkoutScreen: View {
             // For the journey: the card is there whatever the day makes it.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("workout.day")
-            if let plan = week.plan {
-                SessionPlanView(plan: plan)
-                    .slidesIn(from: arrivalEdge, on: week.picked)
+            // One view that stays, whatever the day: lists put in after a rest day would have no change to answer
+            // and would not slide (as `fadesIn` on Home's top card).
+            VStack(spacing: 0) {
+                if let plan = week.plan {
+                    SessionPlanView(plan: plan)
+                        .padding(.top, Tokens.Spacing.sectionGap)
+                }
             }
+            .slidesIn(from: arrivalEdge, on: week.picked)
         }
     }
 
@@ -115,9 +116,8 @@ struct WorkoutScreen: View {
                 }
             }
         case .rest(let rest):
-            RestDayText(card: rest, hairline: Tokens.Color.border)
+            RestDayText(card: rest, hairline: Tokens.Color.border, belowLine: Metric.restBottom)
                 .padding(.top, Metric.restTop)
-                .padding(.bottom, Metric.restBottom)
         }
     }
 }

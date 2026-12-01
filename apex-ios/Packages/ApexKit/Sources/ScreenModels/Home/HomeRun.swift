@@ -2,7 +2,7 @@ import Core
 import Training
 
 /// Home with a program active: what its cards show of the run the app is on, on a day. Every day here is the
-/// run's (`ProgramRun.sessions(of:)`), never the program's own weekday: a pause or a changed week moves them.
+/// run's (`RunProgress.planned`), never the program's own weekday: a pause or a changed week moves them.
 /// Design: home-decisions, the Locked table; the Home demo (design/export/app/home.dc.html).
 public nonisolated struct HomeRun: Equatable, Sendable {
     public let programID: Program.ID

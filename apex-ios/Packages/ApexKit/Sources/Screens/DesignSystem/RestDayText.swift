@@ -9,6 +9,8 @@ struct RestDayText: View {
     let card: RestDayCard
     /// The colour of the line above what comes next: the border of the card it sits in.
     let hairline: Color
+    /// Room under the three lines, before the hairline or the card's foot: the Workout demo gives its rest day 4.
+    var belowLine: CGFloat = 0
 
     private enum Metric {
         static let eyebrowToTitle: CGFloat = 8
@@ -30,6 +32,7 @@ struct RestDayText: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(Tokens.Color.textSecondary)
                 .padding(.top, Metric.titleToLine)
+                .padding(.bottom, belowLine)
             if let next = card.next {
                 hairline
                     .frame(height: Metric.hairline)

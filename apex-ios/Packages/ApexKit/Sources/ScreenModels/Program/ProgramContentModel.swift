@@ -33,7 +33,7 @@ import Training
         self.progress = progress
         openWeeks = progress == nil ? [1] : []
         // A failure is not "no est. 1RM": the screen shows it where Progression's lifts would be.
-        maxes = .reading("The est. 1RMs", logger: logger) { try storage.estimatedMaxes() }
+        maxes = storage.readEstimatedMaxes(logger: logger)
     }
 
     /// Weeks: the sessions of the week the run is in, above every week. Nil with no run, and outside its weeks.

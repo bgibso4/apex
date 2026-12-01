@@ -145,7 +145,9 @@ Last updated: 2026-11-30, by the session that built segments 2e and 4 (worker `w
   - **His conditioning finisher** (a line of text on four days of two programs) is not held, and his programs state no post-workout protocol, so the real app has no Post-workout list.
   - **A protocol is a name, its minutes and a detail in words** ("8 exercises", "Pick 3 to 5"). Its steps (the live workout opens them in place) are not held: his definitions have them.
   - **A session's preview is a value**: left open across midnight it still says "Today". `HomeModel.refresh()` does not reach it (it does take it away with its overview when the run is no longer the app's).
-  - **A pick on the strip lasts the day it was made**, and is kept while he visits other tabs. Whether the tab should open on today at every visit is Ben's (NEEDS BEN).
+  - **A pick on the strip lasts the day it was made, in the run it was made in**, and is kept while he visits other tabs. Whether the tab should open on today at every visit is Ben's (NEEDS BEN). A pick does not scroll the page to its top, as the demo does: that needs `TabPage` to hold the scroll position (NEEDS BEN).
+  - **A tab's title row is 52 pt in two places**, `WorkoutScreen` and `Wordmark`: it belongs to `TabPage`, and Progress and Run would make four. Left alone while Home's review is open on `TabPage`.
+  - **Home's Start Workout with another day picked on the tab** changes the picked day as the tab is selected: whether the day's slide plays as the tab arrives was not seen (device list).
   - **Two sessions planned on one day** share the day card (names joined by a comma) and their lists follow each other, laid out as the first one's week asks. No program has such a day.
   - **The sample Pillars** has exercises on three of its five sessions (the Workout demo's) and states 8 accessories where those list 7: the overview demo's Progression says 8 and no demo lists the other two sessions.
   - **`RunProgress.planned` builds the run's list of weeks once a week of the program** (eleven calls to `sessions(inWeek:of:)`), each time it is read, and Home and the tab read it a few times a draw. Small today; the note under 2c about `weeks(of:)` stands, and this is where a profile would point first.
@@ -221,14 +223,15 @@ Last updated: 2026-11-30, by the session that built segments 2e and 4 (worker `w
 
 ## Numbers when segment 4 merged
 
-Ben's Mac, the evening of 2026-11-30, shared with one other worker (`blocknames`). The suite: 17 simulator tests (15 before: two picture classes more, no journey more), Mac tests that print 489 passing lines with 2e and more with 4 (448 on main before).
+Ben's Mac, the evening of 2026-11-30, shared with one other worker (`blocknames`). The suite: 17 simulator tests (15 before: two picture classes more, no journey more), Mac tests that print 518 passing lines (448 on main before the segment, 489 with 2e).
 
 | Command | Result | The run's own line |
 |---|---|---|
 | `make gate-tests` on main, in this worktree, second run | 15 tests, 76.8 s of test time | `mac before the run: CPU 92% idle, load 25.54 · calm` (the first, on a simulator that had never booted: tests 90 s wall, `calm after a wait of 104 s`) |
 | `make gate-tests` on 2e (the verifier) | 16 tests, 79.0 s | `mac before the run: CPU 88% idle, load 3.32 · calm` |
 | `make gate` on 2e's merged head | 16 tests, 82.2 s | `mac before the run: CPU 89% idle, load 12.24 · calm after a wait of 12 s` |
-| `make affected` on 4, every class | 17 tests, 83.4 s | `mac before the run: CPU 86% idle, load 4.81 · calm after a wait of 7 s` |
+| `make gate-tests` on 4 (the verifier) | 17 tests, 83.5 s | `mac before the run: CPU 90% idle, load 3.97 · calm` |
+| `make affected` on 4 after the review's fixes, every class | 17 tests, 83.4 s | `mac before the run: CPU 83% idle, load 25.92 · calm` |
 | CI `checks`, and `make gate` on 4's merged head | in the report to the lead and on the pull request | |
 
 - **What 2e and 4 cost: about 6.5 s on the gate** (76.8 s to about 83.4 s). Two picture classes: a session's preview about 1 s for one state, the Workout tab about 3.6 s for four. The overview journey went from 11.7 s to 12.8 s (the preview and back), the start journey from 13.8 s to 15.2 s (the strip), and the app journey from 10.1 s to 9.5 s (it reaches Programs through the Workout tab's card, one tab switch fewer). No launch was added.
@@ -298,6 +301,7 @@ Not verified, plainly:
   - **A bare `ls` hung a shell call for minutes on this Mac** (it is aliased); `/bin/ls` returns at once. A subagent told to use `/bin/ls` had no trouble.
   - **SwiftLint**: a type's name needs three letters (`SessionLine.ID` is declared `Place`, and `ID` still names it through `Identifiable`); a tuple may have two members, in a test helper too; a journey's function body may span 50 lines, so new steps go in a helper.
   - **The calendar demo draws the pushed session preview** (turn 8a), reached by a tap on the day's card, so it has a mock: `"taps": ["Upper Strength · Heavy Pull"]` on `app/calendar.dc.html`. A day of the Workout demo's strip is tapped by its letter when the letter is the week's only one (`"taps": ["F"]`).
+- **Left from 4's review.** The reviewer found nothing Critical and one Important thing, taken (nothing proved that a failed read of the est. 1RMs is a failure on the tab: it is now proved, and the cards that read none stay). It ported the run's arithmetic, Home before and after the refactor and the tab's rules to Python and ran 120,000 random histories with no property broken. The plan's last section has the minors taken and the four not taken.
 - **Left from 2e's review.** The first reviewer found nothing Critical and two Important things, both taken (a session's row was a dead tap when the est. 1RMs could not be read: the preview now opens and says the failure where the lists would be; nothing proved what Home's refresh does with a preview on the path). Its own script compared 1,133 exercise-weeks with the three JSON files and found none different, and nine mutations it made were each caught. A second pass over the fixes passed, with four minors taken. Not taken: the sample Pillars' stated 8 accessories over 7 listed (above). Noted, not a finding: `pillars-hypertrophy.json`'s `run_progression` says 12 minutes for week 5 where the exercise's own targets say 18; the app follows the targets, as the old app does.
 - **From segment 3 (Home with a program).**
   - **A bar with something at its centre keeps a row for the system's large title.** At a navigation stack's root the title's display mode is automatic, and with no title that costs nothing; a `.principal` toolbar item made the bar reserve the large title's row, and the page started 52 pt lower in every picture. `TabPage` sets the bar inline.

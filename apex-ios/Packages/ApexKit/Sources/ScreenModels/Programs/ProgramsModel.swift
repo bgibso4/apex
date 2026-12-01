@@ -50,7 +50,7 @@ import Training
     /// The est. 1RMs in pounds by exercise, or the failure of their read. The Workout tab plans a main lift's
     /// weight from one.
     func estimatedMaxes() -> Loaded<[Exercise.ID: Double]> {
-        .reading("The est. 1RMs", logger: logger) { try storage.estimatedMaxes() }
+        storage.readEstimatedMaxes(logger: logger)
     }
 
     /// The preview of a program, for its card to open. Nil for the active program, which opens its overview, and

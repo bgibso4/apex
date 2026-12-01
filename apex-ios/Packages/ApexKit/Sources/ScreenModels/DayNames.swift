@@ -13,8 +13,11 @@ nonisolated extension Day {
     /// "Thu, Aug 20": a day said in full, as the day a run was paused.
     var weekdayMonthAndDay: String { "\(weekday.short), \(monthAndDay)" }
 
-    /// "Thursday, Aug 20": today, on Home's Today card.
+    /// "Thursday, Aug 20": a day said in full on a day's card.
     var weekdayNameMonthAndDay: String { "\(weekday.name), \(monthAndDay)" }
+
+    /// "Today · Thursday, Aug 20": the eyebrow of today's card, on Home and on the Workout tab.
+    var todayLine: String { "Today · \(weekdayNameMonthAndDay)" }
 
     /// "Mon 17": the day beside a session in a week's list.
     var weekdayAndDay: String { "\(weekday.short) \(dayOfMonth)" }

@@ -44,7 +44,8 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// pause) is on none. What a screen that shows days reads: Home's Today and This week, and the Workout tab.
     var planned: [Day: [RunSession]] {
         var planned: [Day: [RunSession]] = [:]
-        for number in 1...program.weekCount {
+        // A stride, since a closed range from 1 traps for a program with no weeks.
+        for number in stride(from: 1, through: program.weekCount, by: 1) {
             for scheduled in run.sessions(inWeek: number, of: program) {
                 guard let day = scheduled.day else { continue }
                 planned[day, default: []].append(RunSession(session: scheduled.session, week: number))

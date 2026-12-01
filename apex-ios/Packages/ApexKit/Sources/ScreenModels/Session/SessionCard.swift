@@ -1,3 +1,5 @@
+import Training
+
 /// What stands above a session laid out: when it is, its name, and how many exercises it has. The top of the
 /// Workout tab's day card and the card of a session's preview. Design: workout-decisions turn 3 (3c) and
 /// calendar-decisions turn 8a ("the day's card"). A session's length is never shown (Ben, 2026-11-30).
@@ -8,6 +10,12 @@ public nonisolated struct SessionCard: Hashable, Sendable {
     public let title: String
     /// "6 exercises". Nil for a session that lists none.
     public let line: String?
+
+    /// The title of a day's card: its session's name, or the names of the sessions that share the day, joined by
+    /// a comma as Change schedule's week joins them.
+    static func title(of sessions: [Program.Session]) -> String {
+        sessions.map(\.name).joined(separator: ", ")
+    }
 
     package init(eyebrow: String, title: String, line: String?) {
         self.eyebrow = eyebrow

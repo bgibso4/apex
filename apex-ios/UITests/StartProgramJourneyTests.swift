@@ -57,7 +57,6 @@ final class StartProgramJourneyTests: XCTestCase {
             failure(in: app, "Home does not show the second program"))
     }
 
-    /// Taps a program's card in Programs and waits for its preview.
     /// The Workout tab reads the same run from the database: its day card is there on today, another day of the
     /// strip shows that day, and today's brings today back. Nothing here depends on the weekday: the card is found
     /// by its identifier and a day by its place in the week, which opens on Sunday as the program's does.
@@ -81,6 +80,7 @@ final class StartProgramJourneyTests: XCTestCase {
     /// The strip's seventh day, counted from 0.
     private let lastDayOfTheStrip = 6
 
+    /// Taps a program's card in Programs and waits for its preview.
     private func open(_ card: String, titled title: String, in app: XCUIApplication) {
         XCTAssertTrue(app.navigationBars["Programs"].appears(within: 5), failure(in: app, "Programs did not open"))
         app.buttons[card].tap()

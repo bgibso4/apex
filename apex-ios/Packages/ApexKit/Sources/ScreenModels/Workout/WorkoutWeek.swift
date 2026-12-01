@@ -17,17 +17,17 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
     /// The picked day's session laid out. Nil on a rest day, which has nothing under its card.
     public let plan: SessionPlan?
 
-    /// `picked` is the day picked on the strip; a day that is not one of this week's seven is not shown, and the
-    /// tab is on today. `maxes` are the est. 1RMs in pounds by exercise.
-    init(_ progress: RunProgress, picked: Day?, maxes: [Exercise.ID: Double]) {
-        let planned = progress.planned
+    /// `planned` is the run's sessions by the day each is on. `picked` is the day picked on the strip; a day that
+    /// is not one of this week's seven is not shown, and the tab is on today. `maxes` are the est. 1RMs in pounds
+    /// by exercise.
+    init(_ progress: RunProgress, planned: [Day: [RunSession]], picked: Day?, maxes: [Exercise.ID: Double]) {
         let today = progress.today
         let strip = WeekStripDay.week(of: progress, planned: planned)
         let shown = picked.flatMap { day in strip.contains { $0.day == day } ? day : nil } ?? today
         self.strip = strip
         self.picked = shown
         // "Today · Thursday, Aug 20", and the day alone for another.
-        let eyebrow = (shown == today ? "Today · " : "") + shown.weekdayNameMonthAndDay
+        let eyebrow = shown == today ? shown.todayLine : shown.weekdayNameMonthAndDay
         guard let sessions = planned[shown], let week = sessions.first?.week else {
             // The footnote says what comes next from today only (the demo: `isToday`).
             let next = shown == today ? RestDayCard.Next(after: today, planned: planned) : nil
@@ -39,7 +39,7 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
         card = .session(
             SessionCard(
                 eyebrow: eyebrow,
-                title: trained.map(\.name).joined(separator: ", "),
+                title: SessionCard.title(of: trained),
                 line: SessionPlan.count(of: trained)
             ),
             shown == today ? .start : .doToday

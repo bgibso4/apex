@@ -90,6 +90,31 @@ struct WorkoutCardTests {
         #expect(workout.content == .failed(StorageFailure(reason: "Failed()")))
     }
 
+    /// Review: the est. 1RMs are the one read the tab makes itself. When it fails while the run's read works, the
+    /// week is the failure, never rows whose main lifts have lost their weights.
+    @Test func aFailedReadOfTheMaxesIsTheFailureWhereTheWeekWouldBe() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let storage = FailingStorage(store)
+        storage.failsMaxesRead = true
+
+        let workout = app(storage: storage).workout
+
+        #expect(workout.content == .failed(StorageFailure(reason: "Failed()")))
+    }
+
+    /// The cards that show no day read no est. 1RM, so a failed read of those takes neither away: Resume stays
+    /// within reach on the tab as it does on Home, and no program is still no program.
+    @Test func aFailedReadOfTheMaxesLeavesTheCardsThatNeedNone() throws {
+        let storage = FailingStorage(store)
+        storage.failsMaxesRead = true
+        #expect(try card(of: app(storage: storage).workout).action == .choosePrograms)
+
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.pauseRun(on: try day("2026-08-20"))
+
+        #expect(try card(of: app(storage: storage).workout).action == .resume)
+    }
+
     /// Review focus: after Change schedule the strip opens on the chosen weekday and rings the run's days, as
     /// Home's This week does: the two tabs are of one read.
     @Test func afterAChangedWeekTheStripFollowsTheRun() throws {
@@ -134,6 +159,9 @@ struct WorkoutCardTests {
     /// Programs is pushed over Home: the tab's Choose a program goes there.
     @Test func chooseAProgramOpensProgramsOnHome() throws {
         let app = app()
+        // A screen left open over Home is replaced, never stacked on.
+        app.home.open(program: "summit")
+        #expect(app.home.path.count == 1)
         app.selectedTab = .workout
 
         app.workout.act(try card(of: app.workout).action)

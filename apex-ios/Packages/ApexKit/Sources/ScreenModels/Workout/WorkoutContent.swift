@@ -13,9 +13,4 @@ public nonisolated struct WorkoutContent: Equatable, Sendable {
     /// "Pillars · Week 3 of 11 · Hypertrophy": where the run is, as under Home's wordmark. Nil with no program.
     public let subheader: String?
     public let body: Body
-
-    package init(subheader: String?, body: Body) {
-        self.subheader = subheader
-        self.body = body
-    }
 }

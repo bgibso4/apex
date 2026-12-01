@@ -6,9 +6,10 @@ import Training
 /// session laid out. It shows the run Programs' one read found, as Home does, so the two tabs never disagree.
 /// Design: workout-decisions, "Workout tab at rest: where it stands"; workout-notes, "The Workout tab at rest".
 @Observable public final class WorkoutModel {
-    /// The day picked on the strip, and the day it was picked on: a pick lasts the day it was made, and the tab
-    /// opens on today again the next (workout-notes: "The tab opens on today").
-    private var pick: (day: Day, madeOn: Day)?
+    /// The day picked on the strip, with the day it was picked on and the run it was picked in. A pick lasts the
+    /// day it was made, and the tab opens on today again the next (workout-notes: "The tab opens on today"); it
+    /// is of that run, and a program started the same day opens on today too.
+    private var pick: Pick?
     /// The est. 1RMs, or the failure of their read: a main lift's row plans its weight from one.
     private var maxes: Loaded<[Exercise.ID: Double]>
     private let programs: ProgramsModel
@@ -26,7 +27,8 @@ import Training
     }
 
     /// What the tab shows, or the failure of the read it comes from. Never "no program" without a read that found
-    /// none, and never a week whose main lifts have lost their weights to a read that failed.
+    /// none, and never a week whose main lifts have lost their weights to a read that failed. The cards that show
+    /// no day read no est. 1RM, so a failed read of those takes none of them away.
     public var content: Loaded<WorkoutContent> {
         switch programs.activeCard {
         case .failed(let failure):
@@ -37,14 +39,26 @@ import Training
                     WorkoutContent(
                         subheader: nil, body: .card(.noProgram(eyebrow: programs.lastEnded?.line), .choosePrograms)))
             }
-            return maxes.map { WorkoutContent(progress, picked: pickedDay(on: progress.today), maxes: $0) }
+            let planned = progress.planned
+            // Which card, and that paused comes before finished, is Today's own rule on Home.
+            switch TodayCard(progress, planned: planned) {
+            case .paused(let card):
+                return .loaded(WorkoutContent(subheader: progress.subheader, body: .card(card, .resume)))
+            case .upNext(let card):
+                return .loaded(WorkoutContent(subheader: progress.subheader, body: .card(card, .choosePrograms)))
+            case .workout, .rest:
+                return maxes.map { maxes in
+                    let week = WorkoutWeek(progress, planned: planned, picked: pickedDay(in: progress), maxes: maxes)
+                    return WorkoutContent(subheader: progress.subheader, body: .week(week))
+                }
+            }
         }
     }
 
     /// A day of the strip: shows it. Rest days included (workout-decisions turn 3: "every day tappable").
     public func pick(_ day: Day) {
-        guard let today = programs.activeProgress?.today else { return }
-        pick = (day, today)
+        guard let progress = programs.activeProgress else { return }
+        pick = Pick(day: day, madeOn: progress.today, run: progress.run)
     }
 
     /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c).
@@ -74,25 +88,15 @@ import Training
         maxes = programs.estimatedMaxes()
     }
 
-    private func pickedDay(on today: Day) -> Day? {
-        guard let pick, pick.madeOn == today else { return nil }
+    private func pickedDay(in progress: RunProgress) -> Day? {
+        guard let pick, pick.madeOn == progress.today, pick.run.isSameRun(as: progress.run) else { return nil }
         return pick.day
     }
-}
 
-nonisolated extension WorkoutContent {
-    /// The tab for the run `progress` is of. A paused run and one past its last week show Home's card for them and
-    /// no day: nothing is due while paused, and nothing is left to train once the run is done.
-    fileprivate init(_ progress: RunProgress, picked: Day?, maxes: [Exercise.ID: Double]) {
-        let subheader = progress.subheader
-        // Which of the two it is, and that paused comes first, is Today's own rule on Home.
-        switch TodayCard(progress, planned: progress.planned) {
-        case .paused(let card):
-            self.init(subheader: subheader, body: .card(card, .resume))
-        case .upNext(let card):
-            self.init(subheader: subheader, body: .card(card, .choosePrograms))
-        case .workout, .rest:
-            self.init(subheader: subheader, body: .week(WorkoutWeek(progress, picked: picked, maxes: maxes)))
-        }
+    /// A day picked on the strip.
+    private struct Pick {
+        let day: Day
+        let madeOn: Day
+        let run: ProgramRun
     }
 }

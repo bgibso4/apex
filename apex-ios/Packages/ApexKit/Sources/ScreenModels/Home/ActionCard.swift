@@ -44,8 +44,8 @@ nonisolated extension ActionCard {
     /// is left out, since a session's length is never shown (Ben, 2026-11-30).
     static func workout(_ sessions: [Program.Session], on today: Day) -> Self {
         Self(
-            eyebrow: "Today · \(today.weekdayNameMonthAndDay)",
-            title: sessions.map(\.name).joined(separator: ", "),
+            eyebrow: today.todayLine,
+            title: SessionCard.title(of: sessions),
             line: SessionPlan.count(of: sessions),
             primary: "Start Workout",
             secondary: "Preview session"

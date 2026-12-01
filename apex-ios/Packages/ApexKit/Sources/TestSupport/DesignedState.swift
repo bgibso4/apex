@@ -100,7 +100,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     in: .gmt
                 )
             }
-            try store.saveSet(exerciseID: "barbell-row", number: 1, values: SetValues(pounds: 165, reps: 8))
+            try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
         }
         let app = AppModel(home: HomeModel(programs: programs))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }

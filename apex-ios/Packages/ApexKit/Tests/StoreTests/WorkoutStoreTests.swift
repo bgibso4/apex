@@ -109,9 +109,9 @@ struct WorkoutStoreTests {
     @Test func aSavedSetKeepsItsNumbersAndWhetherItIsLogged() throws {
         let store = try started(Store(.inMemory))
         let logged = Self.moment(10)
-        try store.saveSet(exerciseID: "barbell-row", number: 2, values: SetValues(pounds: 63))
+        try store.saveSets(exerciseID: "barbell-row", [2: SetValues(pounds: 63)])
         try log(store, "barbell-row", 1, SetValues(pounds: 60, reps: 8), at: 10)
-        try store.saveSet(exerciseID: "barbell-row", number: 1, values: SetValues(pounds: 65, reps: 8))
+        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 65, reps: 8)])
 
         let sets = try #require(try store.openWorkout()?.sets)
         #expect(sets.map(\.number) == [1, 2])

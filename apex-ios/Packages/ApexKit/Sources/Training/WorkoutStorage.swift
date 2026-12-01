@@ -15,6 +15,13 @@ public protocol WorkoutStorage {
     /// Logs set `number` of `exerciseID` with `values`, at `moment`, in `zone`. Its rest starts then.
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
 
+    /// Keeps the numbers of each set of `exerciseID` given, by its number, and leaves whether it is logged as it
+    /// was: the set editor's This set (one) or All sets (every one), in one write.
+    func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws
+
+    /// Rates `exerciseID` (the RPE row: 6 to 10), or takes the rating back with nil. Rated again, it changes.
+    func rate(exerciseID: Exercise.ID, rpe: Int?) throws
+
     /// Takes set `number` of `exerciseID` back: not logged, its numbers kept. Its rest goes with it.
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws
 
@@ -34,4 +41,8 @@ public protocol WorkoutStorage {
     /// The finished workouts of the run the app is on, without their sets: which session of which week each was,
     /// and the day it counts for.
     func finishedWorkouts() throws -> [WorkoutRecord]
+
+    /// What was done in each of `exerciseIDs` the last time it was logged in a finished workout, of any run. An
+    /// exercise never logged is not in it.
+    func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime]
 }

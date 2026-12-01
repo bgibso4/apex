@@ -90,7 +90,7 @@ struct LiveWorkoutModelTests {
     @Test func aTickLogsASetAndTakesItBack() throws {
         let (app, live) = try started()
         // Another writer's change reaches the open workout through the bell, while the app lives.
-        try store.saveSet(exerciseID: "barbell-row", number: 1, values: SetValues(pounds: 165, reps: 8))
+        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
         #expect(app.workout.live === live)
 
         live.tick("barbell-row", set: 1)

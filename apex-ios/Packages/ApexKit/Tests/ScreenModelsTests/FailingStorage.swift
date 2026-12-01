@@ -80,6 +80,16 @@ final class FailingStorage: AppStorage {
         try store.logSet(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
     }
 
+    func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws {
+        if failsWrites { throw Failed() }
+        try store.saveSets(exerciseID: exerciseID, values)
+    }
+
+    func rate(exerciseID: Exercise.ID, rpe: Int?) throws {
+        if failsWrites { throw Failed() }
+        try store.rate(exerciseID: exerciseID, rpe: rpe)
+    }
+
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws {
         if failsWrites { throw Failed() }
         try store.unlogSet(exerciseID: exerciseID, number: number)
@@ -113,5 +123,10 @@ final class FailingStorage: AppStorage {
     func finishedWorkouts() throws -> [WorkoutRecord] {
         if failsReads { throw Failed() }
         return try store.finishedWorkouts()
+    }
+
+    func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime] {
+        if failsReads { throw Failed() }
+        return try store.lastTimes(of: exerciseIDs)
     }
 }

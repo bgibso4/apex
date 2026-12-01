@@ -34,6 +34,8 @@ enum Tokens {
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
         static let moss = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 1)
+        static let mossTag = SwiftUI.Color(
+            .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x24 / 255)
         static let mossTint = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x1A / 255)
         static let onAccent = SwiftUI.Color(
@@ -93,6 +95,7 @@ enum Tokens {
         static let readoutTracking: CGFloat = -0.3
         static let recordLarge = Font.system(size: 30, weight: .heavy).monospacedDigit()
         static let recordLargeTracking: CGFloat = -0.5
+        static let recordTag = Font.system(size: 10, weight: .bold).monospacedDigit()
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
@@ -121,6 +124,7 @@ enum Tokens {
     enum Size {
         static let buttonPrimary: CGFloat = 50
         static let buttonTonal: CGFloat = 44
+        static let recordTag: CGFloat = 16
         static let tapTarget: CGFloat = 44
         static let wordmark: CGFloat = 34
         static let wordmarkCard: CGFloat = 12
@@ -132,6 +136,7 @@ enum Tokens {
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
         static let quick = Animation.easeOut(duration: 0.18)
+        static let recordTagOut = Animation.easeOut(duration: 0.1)
         static let revealFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)
         static let revealFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2)
         static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
@@ -151,6 +156,7 @@ enum Tokens {
             static let chartBarStagger: TimeInterval = 0.04
             static let numberRoll: TimeInterval = 0.45
             static let pressHold: TimeInterval = 0.35
+            static let recordTagDelay: TimeInterval = 0.15
             static let revealFadeDelay: TimeInterval = 0.12
             static let riseStagger: TimeInterval = 0.055
             static let tickPopRise: TimeInterval = 0.176

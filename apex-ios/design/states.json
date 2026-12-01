@@ -40,6 +40,7 @@
       "clicks": ["Suitcase Carry, 0:45", "Time editor"]
     },
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
+    { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

@@ -240,6 +240,28 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v10") { database in
+            // Why Ben skipped an exercise of a workout (issue 152, item 6: the skip sheet): one of the standard
+            // menu's reasons, as he picks it, before he finishes. What he gave, never what follows from it: that an
+            // exercise was skipped is that nothing of it was logged, and a reason is optional. One an exercise a
+            // workout (`workout_skip_reason_one`, the index on `workout_id` too); logging a set of the exercise
+            // removes it, and Discard and Delete remove it with the workout. The reasons are written out here, not
+            // read from `SkipReason`: a merged migration never changes, and a new reason is a new migration.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_skip_reason (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),
+                        reason TEXT NOT NULL CHECK (reason IN ('ran-out-of-time', 'no-equipment', 'machine-busy', 'it-hurt')),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_skip_reason_one ON workout_skip_reason (workout_id, exercise_id);
+                    """
+            )
+        }
         return migrator
     }()
 }

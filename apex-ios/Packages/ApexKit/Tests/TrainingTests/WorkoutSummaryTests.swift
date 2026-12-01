@@ -46,10 +46,18 @@ struct WorkoutSummaryTests {
         _ sets: [LoggedSet] = [],
         ratings: [Exercise.ID: Int] = [:],
         after seconds: TimeInterval = 3600,
-        histories: [Exercise.ID: LiftHistory] = [:]
+        histories: [Exercise.ID: LiftHistory] = [:],
+        skipReasons: [Exercise.ID: SkipReason] = [:]
     ) -> WorkoutSummary? {
         let record = WorkoutRecord(
-            week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, sets: sets, ratings: ratings)
+            week: 1,
+            sessionID: "day",
+            startedAt: Self.start,
+            zone: .gmt,
+            sets: sets,
+            ratings: ratings,
+            skipReasons: skipReasons
+        )
         return WorkoutSummary(
             program: Self.program,
             session: Self.session,
@@ -115,5 +123,23 @@ struct WorkoutSummaryTests {
 
     @Test func aFirstTimeHasNoRecords() {
         #expect(summary([logged("row", 1, 165, 8)])?.records == [])
+    }
+
+    /// APEX README, "Workout complete": Skipped, "the reason, if one was given". An exercise with nothing logged is
+    /// skipped, in the session's order; one with a set logged is not, whatever it had.
+    @Test func everyExerciseWithNothingLoggedIsSkippedWithItsReason() throws {
+        let summary = try #require(
+            summary([logged("row", 1, 165, 8)], skipReasons: ["jump": .itHurt, "row": .machineBusy]))
+        #expect(
+            summary.skipped == [
+                WorkoutSummary.Skip(exercise: Self.squat, reason: nil),
+                WorkoutSummary.Skip(exercise: Self.jump, reason: .itHurt),
+            ])
+    }
+
+    @Test func aWorkoutWithEveryExerciseStartedSkipsNothing() throws {
+        let summary = try #require(
+            summary([logged("squat", 1, 225, 5), logged("row", 1, 165, 8), logged("jump", 1, nil, 5)]))
+        #expect(summary.skipped.isEmpty)
     }
 }

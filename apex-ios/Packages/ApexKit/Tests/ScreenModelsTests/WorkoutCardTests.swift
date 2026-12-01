@@ -115,6 +115,41 @@ struct WorkoutCardTests {
         #expect(try card(of: app(storage: storage).workout).action == .resume)
     }
 
+    /// Second review: Up next reads no est. 1RM either, so a failed read of those leaves a finished run its way to
+    /// Programs.
+    @Test func aFailedReadOfTheMaxesLeavesUpNext() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        today.iso = "2026-10-19"
+        let storage = FailingStorage(store)
+        storage.failsMaxesRead = true
+
+        let finished = try card(of: app(storage: storage).workout)
+
+        #expect(finished.card.title == "Pick your next program")
+        #expect(finished.action == .choosePrograms)
+    }
+
+    /// Second review: a program with no weeks plans nothing, and counting its weeks must never trap. Its run is
+    /// past its last week from its first day.
+    @Test func aProgramWithNoWeeksPlansNothingAndDoesNotTrap() throws {
+        let empty = Program(
+            id: "empty",
+            name: "Empty",
+            goal: "General",
+            level: "Beginner",
+            line: "Nothing yet.",
+            blocks: [],
+            weekStart: .sunday,
+            sessions: []
+        )
+        try store.startRun(of: "empty", on: try day("2026-08-20"))
+        let today = today
+
+        let app = AppModel(home: HomeModel(programs: ProgramsModel(programs: [empty], storage: store) { today.day }))
+
+        #expect(try card(of: app.workout).action == .choosePrograms)
+    }
+
     /// Review focus: after Change schedule the strip opens on the chosen weekday and rings the run's days, as
     /// Home's This week does: the two tabs are of one read.
     @Test func afterAChangedWeekTheStripFollowsTheRun() throws {

@@ -11,8 +11,9 @@ public nonisolated struct SessionCard: Hashable, Sendable {
     /// "6 exercises". Nil for a session that lists none.
     public let line: String?
 
-    /// The title of a day's card: its session's name, or the names of the sessions that share the day, joined by
-    /// a comma as Change schedule's week joins them.
+    /// How a day's sessions are named in one line: the session's name, or the names of the sessions that share
+    /// the day, joined by a comma. A day's card, a rest day's footnote and a row of Change schedule's week all
+    /// say it this way.
     static func title(of sessions: [Program.Session]) -> String {
         sessions.map(\.name).joined(separator: ", ")
     }

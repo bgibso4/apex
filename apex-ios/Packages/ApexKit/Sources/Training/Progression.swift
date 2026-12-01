@@ -39,6 +39,11 @@ public struct Progression: Equatable, Sendable {
         return Self(direction: .stepDown, pounds: heaviest - step)
     }
 
+    /// The weight it steps from: today's heaviest set, which ✕ keeps ("Next session · 165 lb").
+    public func steppedFrom(by step: Double) -> Double {
+        direction == .stepUp ? pounds - step : pounds + step
+    }
+
     /// A session of an exercise was hard: a set under its target reps (a planned set not done counts as missed),
     /// or a rating of 10. Both count, whichever way it was hard (workout-notes).
     static func isHard(_ sets: [SetValues], planned: PlannedExercise, rpe: Int?) -> Bool {

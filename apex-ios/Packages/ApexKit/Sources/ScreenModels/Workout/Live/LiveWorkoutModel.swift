@@ -231,11 +231,12 @@ import Training
         handOn(from: exerciseID)
     }
 
-    /// After a set of `exerciseID` is logged: its last set holds the card open for its RPE row; a superset's
-    /// member otherwise hands on to the next.
+    /// After a set of `exerciseID` is logged: its last set holds the card open for its RPE row, or for its
+    /// progression prompt; a superset's member otherwise hands on to the next.
     func handOn(from exerciseID: Exercise.ID) {
         guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }) else { return }
-        guard !isWaitingForRating(exerciseID) else {
+        // Held open for its RPE row, or for its progression prompt (a last set ticked again after an answer).
+        guard !isWaitingForRating(exerciseID), !entry.isAsking else {
             openExercise = exerciseID
             return
         }

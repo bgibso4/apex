@@ -20,7 +20,7 @@ public nonisolated enum ProgressionLine: Equatable, Sendable {
         }
         guard answer.taken else {
             // ✕ keeps today's weight: the heaviest set, which the offer stepped from.
-            let kept = offer.pounds + (isUp ? -1 : 1) * entry.exercise.progressionStep
+            let kept = offer.steppedFrom(by: entry.exercise.progressionStep)
             self = .answered(words: "Next session · \(ExerciseCard.pounds(kept)) lb", isMoss: false)
             return
         }

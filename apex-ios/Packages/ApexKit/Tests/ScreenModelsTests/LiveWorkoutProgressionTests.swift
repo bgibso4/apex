@@ -154,4 +154,24 @@ struct LiveWorkoutProgressionTests {
         #expect(live.workout.exercises[1].rows.map(\.values.pounds) == [170, 170, 170, 170])
         #expect(card(live)?.lastLine == "Last 165 lb × 8 · 8 · 8 · 8")
     }
+
+    /// A last set ticked again after an answer: the answer is worked out again, and the card stays open asking
+    /// (the review of 169).
+    @Test func aLastSetTickedAgainAsksAgainWithTheCardOpen() throws {
+        let live = try rated(7)
+        live.answer(Self.row, taken: true)
+        live.open(Self.row)
+        live.tick(Self.row, set: 4)
+        live.tick(Self.row, set: 4)
+        #expect(live.openExercise == Self.row)
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+    }
+
+    @Test func ratedAgainAfterAnAnswerItAsksAgain() throws {
+        let live = try rated(7)
+        live.answer(Self.row, taken: true)
+        live.open(Self.row)
+        live.rate(Self.row, rpe: 6)
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+    }
 }

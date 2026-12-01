@@ -123,6 +123,7 @@ enum Tokens {
     enum Motion {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
         static let contentSwap = Animation.easeOut(duration: 0.24)
+        static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
         static let quick = Animation.easeOut(duration: 0.18)
         static let revealFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)
         static let revealFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2)

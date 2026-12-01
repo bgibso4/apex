@@ -17,6 +17,8 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
     public let card: WorkoutDayCard
     /// The picked day's session laid out. Nil on a rest day, which has nothing under its card.
     public let plan: SessionPlan?
+    /// The session the done card shows, of its week: what its Delete workout removes. Nil on any other card.
+    let done: RunSession?
 
     /// `planned` is the run's sessions by the day each is on. `picked` is the day picked on the strip; a day that
     /// is not one of this week's seven is not shown, and the tab is on today. `maxes` are the est. 1RMs in pounds
@@ -34,13 +36,15 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
             let next = shown == today ? RestDayCard.Next(after: today, planned: planned) : nil
             card = .rest(RestDayCard(eyebrow: eyebrow, line: "Nothing planned", next: next))
             plan = nil
+            done = nil
             return
         }
         let trained = sessions.map(\.session)
         plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes)
-        if let done = sessions.first.flatMap({ progress.workout(doing: $0.session, inWeek: $0.week) }),
+        if let first = sessions.first, let done = progress.workout(doing: first.session, inWeek: first.week),
             progress.isDone(plannedOn: shown, planned: planned)
         {
+            self.done = first
             let doneOn = done.day == shown ? "\(eyebrow) · Done" : "\(eyebrow) · Done \(done.day.weekdayMonthAndDay)"
             card = .done(
                 SessionCard(
@@ -51,6 +55,7 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
                 ))
             return
         }
+        done = nil
         card = .session(
             SessionCard(
                 // The demo: "Monday, Aug 17 · Not logged" on a session whose day has passed.

@@ -159,14 +159,14 @@ extension Store: WorkoutStorage {
     /// One transaction: the workout and every row of its own go, or none does.
     public func discardWorkout() throws {
         try write { database in
-            try Self.remove(where: "finished_at IS NULL", in: database)
+            try Self.removeWorkouts(where: "finished_at IS NULL", in: database)
         }
     }
 
     /// The finished one of the run the app is on: a session of a week is done once (`workout_session`).
     public func deleteWorkout(week: Int, sessionID: String) throws {
         try write { database in
-            try Self.remove(
+            try Self.removeWorkouts(
                 where: """
                     finished_at IS NOT NULL AND week = ? AND session_id = ?
                     AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)
@@ -177,8 +177,8 @@ extension Store: WorkoutStorage {
         }
     }
 
-    /// Removes the workout `condition` picks out, and every row of its own, in the caller's transaction.
-    private static func remove(
+    /// Removes the workouts `condition` picks out, and every row of their own, in the caller's transaction.
+    private static func removeWorkouts(
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {
         let picked = "SELECT id FROM workout WHERE \(condition)"

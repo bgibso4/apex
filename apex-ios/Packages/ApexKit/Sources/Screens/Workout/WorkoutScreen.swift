@@ -75,7 +75,6 @@ struct WorkoutScreen: View {
         }
     }
 
-    /// The line under the title, where the run is. Nil with no program, and when the read failed.
     /// The done card's •••, holding Delete workout. A stopgap (Ben, 2026-12-01: "we only need this temporarily
     /// until we have session detail"): it moves to Session detail's ••• (segment 9) and leaves the done card then.
     /// No mock draws it here.
@@ -84,11 +83,10 @@ struct WorkoutScreen: View {
             Button("Delete Workout", role: .destructive) { isAskingToDelete = true }
         } label: {
             Image(systemName: "ellipsis")
-                .font(Tokens.Typography.buttonSecondary)
-                .foregroundStyle(Tokens.Color.text)
-                .frame(width: Tokens.Size.buttonTonal, height: Tokens.Size.buttonTonal)
-                .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
         }
+        .menuStyle(.button)
+        .buttonStyle(.tonal)
+        .frame(width: Tokens.Size.buttonTonal)
         .accessibilityIdentifier("workout.done.more")
         .confirmationDialog("Delete workout?", isPresented: $isAskingToDelete, titleVisibility: .visible) {
             Button("Delete Workout", role: .destructive, action: model.deleteShownWorkout)
@@ -97,6 +95,7 @@ struct WorkoutScreen: View {
         }
     }
 
+    /// The line under the title, where the run is. Nil with no program, and when the read failed.
     private var subheader: String? {
         if case .loaded(let content) = model.content { content.subheader } else { nil }
     }

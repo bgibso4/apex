@@ -101,11 +101,7 @@ import Training
     /// is kept. A stopgap on the done card (Ben, 2026-12-01: "we only need this temporarily until we have session
     /// detail"): it moves to Session detail's ••• (segment 9) and leaves the done card then.
     public func deleteShownWorkout() {
-        guard let progress = programs.activeProgress else { return }
-        let day = pickedDay(in: progress) ?? progress.today
-        // The workout the done card shows: of the day's first session, as `WorkoutWeek` reads it.
-        guard let planned = progress.planned[day]?.first,
-            progress.workout(doing: planned.session, inWeek: planned.week) != nil
+        guard case .loaded(let content) = self.content, case .week(let week) = content.body, let planned = week.done
         else { return }
         failureTitle = "Could not delete the workout"
         failure = programs.deleteWorkout(planned.session, inWeek: planned.week)

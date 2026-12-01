@@ -47,6 +47,27 @@ public struct WorkoutRecord: Equatable, Sendable {
     /// The day it counts for: the date it started, where he was (Ben, 2026-12-01, 9A). Home's This week and the
     /// Calendar mark this day; the Workout tab marks the session's own.
     public var day: Day { Day(startedAt, in: zone) }
+
+    /// How long it took, in minutes: rounded, and at least 1 (the live demo's `Math.max(1, Math.round(clock / 60))`).
+    /// Nil while it is in progress. Workout complete's Time and the done card's length.
+    public var minutes: Int? {
+        finishedAt.map { max(1, Int(($0.timeIntervalSince(startedAt) / 60).rounded())) }
+    }
+
+    /// The workout as Finish leaves it at `moment`: finished then, never before it started (as the store writes it).
+    public func finished(at moment: Date) -> Self {
+        Self(
+            week: week,
+            sessionID: sessionID,
+            startedAt: startedAt,
+            zone: zone,
+            finishedAt: max(moment, startedAt),
+            sets: sets,
+            ticked: ticked,
+            ratings: ratings,
+            timer: timer
+        )
+    }
 }
 
 /// A protocol ticked in a workout: its list and its name.

@@ -1,0 +1,76 @@
+import Foundation
+import Training
+
+/// Workout complete, the screen Finish workout lands on in the Workout tab: what its earned card and its PRs say, in
+/// words, from the finished workout's numbers (`WorkoutSummary`). Held by `WorkoutModel` until Done, never stored.
+/// Design: APEX README, "Workout complete"; the live demo's Jump to · Workout complete
+/// (design/export/app/live.dc.html, `sumWhen`, `sumT1`, `sumPr`).
+public nonisolated struct WorkoutComplete: Equatable, Sendable {
+    /// A PR: the exercise, the kind of PR (in moss), the number.
+    public struct Row: Equatable, Sendable {
+        public let name: String
+        public let kind: String
+        public let value: String
+
+        public init(name: String, kind: String, value: String) {
+            self.name = name
+            self.kind = kind
+            self.value = value
+        }
+    }
+
+    /// "Pillars · Week 3 · Hypertrophy".
+    public let eyebrow: String
+    /// The session's name.
+    public let title: String
+    /// "7:02 am – 8:25 am": when it started and finished, where he was.
+    public let when: String
+    /// Time · PRs · Sets · Avg RPE.
+    public let stats: [SummaryStat]
+    /// One an exercise with a PR, in the session's order. The section shows only when it has rows.
+    public let records: [Row]
+
+    /// Of `record`, finished. Nil for a workout in progress.
+    init?(
+        program: Program, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
+    ) {
+        guard
+            let finishedAt = record.finishedAt,
+            let summary = WorkoutSummary(program: program, session: session, record: record, histories: histories)
+        else { return nil }
+        eyebrow = [program.name, "Week \(record.week)", program.blockName(ofWeek: record.week)]
+            .compactMap(\.self).joined(separator: " · ")
+        title = session.name
+        when = "\(Self.time(record.startedAt, in: record.zone)) – \(Self.time(finishedAt, in: record.zone))"
+        let (hours, minutes) = summary.minutes.quotientAndRemainder(dividingBy: 60)
+        let time: [SummaryStat.Part] =
+            hours > 0
+            ? [.number("\(hours)"), .unit(" h "), .number("\(minutes)"), .unit(" m")]
+            : [.number("\(minutes)"), .unit(" min")]
+        let rpe = summary.averageRPE.map {
+            $0.formatted(.number.precision(.fractionLength(1)).locale(.english))
+        }
+        stats = [
+            SummaryStat(time, label: "Time"),
+            SummaryStat([.number("\(summary.records.count)")], label: "PRs"),
+            SummaryStat([.number("\(summary.setsLogged)"), .unit(" / \(summary.setsPlanned)")], label: "Sets"),
+            SummaryStat([.number(rpe ?? RunProgress.undated)], label: "Avg RPE"),
+        ]
+        records = summary.records.map { record in
+            switch record.kind {
+            case .estimatedMax(let pounds):
+                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: "\(Int(pounds.rounded())) lb")
+            case .reps(let count, let pounds):
+                Row(name: record.exercise.name, kind: "\(count)-rep record", value: "\(ExerciseCard.pounds(pounds)) lb")
+            }
+        }
+    }
+
+    /// "7:02 am", as the demo writes it, in the zone he was in.
+    private static func time(_ moment: Date, in zone: TimeZone) -> String {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = zone
+        style.locale = .english
+        return moment.formatted(style).lowercased()
+    }
+}

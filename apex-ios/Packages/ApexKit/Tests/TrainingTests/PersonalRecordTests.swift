@@ -22,7 +22,8 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, 160, 5)], history: LiftHistory(heaviest: [2: 175])) == nil)
         #expect(PersonalRecord.of([set(1, 255, 29)], history: LiftHistory(heaviest: [21: 295])) == nil)
         #expect(
-            PersonalRecord.of([set(1, 162.5, 5)], history: LiftHistory(heaviest: [2: 175])) == PersonalRecord(set: 1))
+            PersonalRecord.of([set(1, 162.5, 5)], history: LiftHistory(heaviest: [2: 175]))?.kind
+                == .estimatedMax(pounds: 162.5 * 35 / 30))
     }
 
     @Test func aFirstTimeSetsNoRecord() {
@@ -33,7 +34,8 @@ struct PersonalRecordTests {
     @Test func aHeavierEstimatedMaxIsARecord() {
         let history = LiftHistory(heaviest: [8: 160])
         let record = PersonalRecord.of([set(1, 165, 8)], history: history)
-        #expect(record == PersonalRecord(set: 1))
+        // The demo's Barbell Row: 165 × 8 is an est. 1RM of 209 lb, "Est. 1RM PR · 209 lb".
+        #expect(record == PersonalRecord(set: 1, kind: .estimatedMax(pounds: 165 * 38 / 30)))
     }
 
     @Test func equalIsNotARecord() {
@@ -44,7 +46,7 @@ struct PersonalRecordTests {
         // 225 × 6 (e1RM 270) against 300 × 1 (e1RM 310) and 215 × 5: the 5-rep record, not the est. 1RM.
         let history = LiftHistory(heaviest: [1: 300, 5: 215])
         let record = PersonalRecord.of([set(1, 225, 6)], history: history)
-        #expect(record == PersonalRecord(set: 1))
+        #expect(record == PersonalRecord(set: 1, kind: .reps(5, pounds: 225)))
     }
 
     @Test func aSetCountsForTrackedCountsAtOrBelowItsReps() {
@@ -56,7 +58,7 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, 205, 5)], history: fromSeven) == nil)
         #expect(
             PersonalRecord.of([set(1, 215, 5)], history: fromSeven)
-                == PersonalRecord(set: 1))
+                == PersonalRecord(set: 1, kind: .reps(5, pounds: 215)))
     }
 
     @Test func aCountNeverDoneBeforeIsNoRecord() {
@@ -77,5 +79,19 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, nil, 8)], history: history) == nil)
         #expect(PersonalRecord.of([set(1, 200, nil)], history: history) == nil)
         #expect(PersonalRecord.of([set(1, 0, 8)], history: history) == nil)
+    }
+
+    /// Rule 6: a rep record is named by the largest tracked count it beat.
+    @Test func aRepRecordIsNamedByTheLargestCountItBeat() {
+        // 160 × 12 beats the 12-, 8- and 5-rep records (100 lb for 12) and not the 3-rep one (150 for 3) or the
+        // est. 1RM (400 × 1).
+        let history = LiftHistory(heaviest: [1: 400, 3: 150, 12: 100])
+        #expect(PersonalRecord.of([set(1, 160, 12)], history: history)?.kind == .reps(12, pounds: 160))
+    }
+
+    /// Rule 6: a set that beats both is named for its est. 1RM.
+    @Test func anEstimatedMaxRecordIsNamedSoWhenItAlsoBeatsReps() {
+        let history = LiftHistory(heaviest: [5: 200])
+        #expect(PersonalRecord.of([set(1, 210, 5)], history: history)?.kind == .estimatedMax(pounds: 210 * 35 / 30))
     }
 }

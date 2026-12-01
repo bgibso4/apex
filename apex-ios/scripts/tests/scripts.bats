@@ -230,6 +230,18 @@ compare() { run swift "$SCRIPTS/compare-snapshot.swift" "$@"; }
   [ "$status" -eq 0 ]
   # 1206, the gap and 1170, as tall as the taller: the mock is not stretched to the picture's height.
   [ "$(sips -g pixelWidth -g pixelHeight build/compare/home.noProgram.png | awk '/pixel/ { print $2 }' | tr '\n' ' ')" = "2400 2622 " ]
+  # Tops level: under the shorter mock is the comparison's grey, and its first row is the mock's own.
+  run swift - <<'SWIFT'
+import AppKit
+let rep = NSBitmapImageRep(data: try! Data(contentsOf: URL(fileURLWithPath: "build/compare/home.noProgram.png")))!
+// The comparison's grey is a neutral mid grey (0.5 in a grey colour space, 0.64 in sRGB); the mock's field is near black.
+func grey(_ y: Int) -> Bool {
+  let c = rep.colorAt(x: 1800, y: y)!.usingColorSpace(.sRGB)!
+  return c.redComponent > 0.4 && abs(c.redComponent - c.greenComponent) < 0.01 && abs(c.greenComponent - c.blueComponent) < 0.01
+}
+print(grey(5) ? "top grey" : "top mock", grey(2600) ? "foot grey" : "foot mock")
+SWIFT
+  [ "$output" = "top mock foot grey" ]
 }
 
 @test "compare fails naming a state with no picture, or with no mock" {

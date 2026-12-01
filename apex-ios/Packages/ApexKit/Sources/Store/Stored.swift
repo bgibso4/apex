@@ -16,6 +16,11 @@ enum Stored {
     /// A moment: UTC, to the millisecond, `2026-08-20T14:03:27.123Z`. One width, so text order is time order.
     static let instantShape = "\(dayShape)T\(digit)\(digit):\(digit)\(digit):\(digit)\(digit).\(digit)\(digit)\(digit)Z"
 
+    /// What a slug may not hold: anything but a lowercase letter, a digit or a hyphen (`barbell-row`: an exercise's
+    /// id, its name in lowercase with hyphens). A column of one checks `<> ''` and `NOT GLOB` this. Migration `v6`
+    /// wrote it out by hand before it was here; `v7` is the first built from it.
+    static let notSlugShape = "*[^a-z0-9-]*"
+
     /// A calendar day, `2026-08-03` (`Day.iso`): a day in a plan is not a moment and has no time zone.
     static let dayShape = "\(digit)\(digit)\(digit)\(digit)-\(digit)\(digit)-\(digit)\(digit)"
 

@@ -26,14 +26,20 @@ import Training
     /// The part on show.
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
-    public private(set) var openExercise: Exercise.ID?
+    public internal(set) var openExercise: Exercise.ID?
     public var question: Question?
+    /// The set editor, while its sheet is open: changed by the sheet, kept by ✓ (`saveEdit`).
+    public var editor: SetEditor?
+    /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
+    public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.
     public var failure: StorageFailure?
     public private(set) var failureTitle = ""
 
-    private let storage: any WorkoutStorage
+    let storage: any WorkoutStorage
     private let maxes: [Exercise.ID: Double]
+    /// What was done in each exercise the last time: read once, as the workout opens.
+    private let last: [Exercise.ID: LastTime]
     private let now: () -> Date
     private let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished or discarded.
@@ -63,7 +69,19 @@ import Training
         self.now = now
         self.zone = zone
         self.ended = ended
-        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
+        var failed: StorageFailure?
+        do {
+            last = try storage.lastTimes(of: session.exercises.map(\.exercise.id))
+        } catch {
+            logger.error("Could not read the last sets: \(String(describing: error), privacy: .public)")
+            failed = StorageFailure(reason: String(describing: error))
+            last = [:]
+        }
+        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes, last: last)
+        if let failed {
+            failureTitle = "Could not read your last sets"
+            failure = failed
+        }
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
         askIfOld()
@@ -116,6 +134,16 @@ import Training
     /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
     public var cards: [(card: ExerciseCard, superset: Int?)] {
         workout.exercises.map { (ExerciseCard($0), $0.superset) }
+    }
+
+    /// The heading's note of the superset at `place`: the round it is on (the fewest rounds a member has logged,
+    /// plus one), or that every round is done.
+    public func roundNote(ofSuperset place: Int) -> RoundNote {
+        let members = workout.exercises.filter { $0.superset == place }
+        let rounds = members.map(\.rows.count).max() ?? 0
+        guard !members.allSatisfy(\.isFinished) else { return RoundNote(text: "✓ \(rounds) rounds", isDone: true) }
+        let round = (members.map { $0.rows.filter(\.isLogged).count }.min() ?? 0) + 1
+        return RoundNote(text: "Round \(min(round, rounds)) of \(rounds)", isDone: false)
     }
 
     /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
@@ -175,11 +203,15 @@ import Training
         }
         guard done else { return }
         felt(.setLogged)
-        // A superset hands on to its next member; an exercise whose last set this was hands on to the next one
-        // not finished (the RPE row that holds it open comes with its slider).
+        // Its last set holds the card open for its RPE row; a superset's member otherwise hands on to the next.
+        guard !isWaitingForRating(exerciseID) else {
+            openExercise = exerciseID
+            return
+        }
         if let place = entry.superset, let next = workout.openMember(ofSuperset: place) {
             openExercise = next
         } else if workout.exercises.first(where: { $0.exercise.id == exerciseID })?.isFinished == true {
+            // Finished again after a rating: it hands on as a rating would.
             openExercise = workout.firstUnfinished ?? exerciseID
         }
     }
@@ -235,7 +267,7 @@ import Training
     /// Reads the workout again after another screen changed the data (the bell).
     func show(_ record: WorkoutRecord) {
         self.record = record
-        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
+        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes, last: last)
         askIfOld()
     }
 
@@ -257,7 +289,7 @@ import Training
     /// Makes a write and reads the workout back. False when the write failed: the alert says so and nothing on
     /// the screen changes. A workout no longer in progress is left to `ended`.
     @discardableResult
-    private func write(_ title: String, _ change: () throws -> Void) -> Bool {
+    func write(_ title: String, _ change: () throws -> Void) -> Bool {
         if let failed = StorageFailure.writing(title, logger: logger, change) {
             failureTitle = title
             failure = failed
@@ -272,9 +304,10 @@ import Training
         return true
     }
 
-    /// Where a haptic for `moment` goes once Ben has picked it in the device lab (decision 2A): this body becomes
-    /// a count the screen's `sensoryFeedback` keys on. Nothing plays until then.
-    private func felt(_ moment: WorkoutMoment) {
-        _ = moment
+    /// Plays `moment`'s tap, Ben's pick (decision 2A; `WorkoutMoment.tap`): the screen's `sensoryFeedback` keys on
+    /// `felt`.
+    func felt(_ moment: WorkoutMoment) {
+        guard let tap = moment.tap else { return }
+        felt = Felt(tap: tap, count: (felt?.count ?? 0) + 1)
     }
 }

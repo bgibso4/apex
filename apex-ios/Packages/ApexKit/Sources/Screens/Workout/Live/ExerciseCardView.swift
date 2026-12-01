@@ -7,11 +7,22 @@ import SwiftUI
 struct ExerciseCardView: View {
     let card: ExerciseCard
     let isOpen: Bool
+    /// A member of a superset: drawn inside the superset's card, its closed row with "✓ · RPE 7" and no tally.
+    var isMember = false
     /// "1:42" while a rest this exercise started runs. Tapping it skips the rest.
     let rest: String?
-    let open: () -> Void
-    let tick: (Int) -> Void
-    let skipRest: () -> Void
+    let actions: Actions
+
+    /// What the card's taps do.
+    struct Actions {
+        let open: () -> Void
+        let tick: (Int) -> Void
+        /// A tap on a set's weight or reps.
+        let edit: (Int) -> Void
+        let skipRest: () -> Void
+        let rate: (Int) -> Void
+        let letGo: () -> Void
+    }
 
     private enum Metric {
         /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
@@ -36,13 +47,13 @@ struct ExerciseCardView: View {
     }
 
     private var closed: some View {
-        Button(action: open) {
+        Button(action: actions.open) {
             HStack(spacing: Metric.tallyGap) {
                 Text(card.name)
                     .font(Tokens.Typography.lead)
                     .foregroundStyle(Tokens.Color.textSecondary)
                 Spacer(minLength: 0)
-                Text(card.isFinished ? "\(card.tally) ✓" : card.tally)
+                Text(isMember ? card.memberTally : card.tally)
                     .font(Tokens.Typography.value)
                     .foregroundStyle(card.isFinished ? Tokens.Color.moss : Tokens.Color.textSecondary)
             }
@@ -60,7 +71,7 @@ struct ExerciseCardView: View {
                     .foregroundStyle(Tokens.Color.text)
                 Spacer(minLength: 0)
                 if let rest {
-                    Button(action: skipRest) {
+                    Button(action: actions.skipRest) {
                         Text(rest)
                             .font(Tokens.Typography.cardTitle)
                             .tracking(Tokens.Typography.cardTitleTracking)
@@ -70,11 +81,8 @@ struct ExerciseCardView: View {
                     .transition(.opacity.animation(Tokens.Motion.quick))
                 }
             }
-            if let target = card.target {
-                Text(target)
-                    .font(Tokens.Typography.footnote)
-                    .foregroundStyle(Tokens.Color.textSecondary)
-                    .padding(.top, Metric.nameToTarget)
+            if let line = targetLine {
+                line.padding(.top, Metric.nameToTarget)
             }
             headings
                 .padding(.top, Metric.targetToHeadings)
@@ -84,6 +92,34 @@ struct ExerciseCardView: View {
                 setRow(row)
                 Hairline()
             }
+            if card.showsRating {
+                RPERow(
+                    rating: card.rating,
+                    setColumn: Metric.setColumn,
+                    columnGap: Metric.columnGap,
+                    rate: actions.rate,
+                    letGo: actions.letGo
+                )
+                .transition(.opacity.animation(Tokens.Motion.quick))
+            }
+        }
+    }
+
+    /// "RPE ≤ 8 · Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": the target, then what was done the last time, lighter.
+    private var targetLine: Text? {
+        let target = card.target.map {
+            Text($0).font(Tokens.Typography.footnote).foregroundStyle(Tokens.Color.textSecondary)
+        }
+        let last = card.lastLine.map {
+            Text($0).font(Tokens.Typography.helper).foregroundStyle(Tokens.Color.textMuted)
+        }
+        switch (target, last) {
+        case (let target?, let last?):
+            let dot = Text("  ·  ").font(Tokens.Typography.helper).foregroundStyle(Tokens.Color.textMuted)
+            return Text("\(target)\(dot)\(last)")
+        case (let target?, nil): return target
+        case (nil, let last?): return last
+        case (nil, nil): return nil
         }
     }
 
@@ -108,19 +144,40 @@ struct ExerciseCardView: View {
                 .font(Tokens.Typography.setNumber)
                 .foregroundStyle(row.look == .next ? Tokens.Color.textSecondary : Tokens.Color.textMuted)
                 .frame(width: Metric.setColumn, alignment: .leading)
-            Text(row.load)
-                .font(Tokens.Typography.recordValue)
-                .foregroundStyle(numbers)
-                .frame(width: Metric.loadColumn, alignment: .leading)
-            Text(row.value)
-                .font(Tokens.Typography.recordValue)
-                .foregroundStyle(numbers)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            SetTick(look: look(row.look)) { tick(row.number) }
+            numbersOf(row, color: numbers)
+            SetTick(look: look(row.look)) { actions.tick(row.number) }
                 .accessibilityIdentifier("live.set.\(card.id).\(row.number)")
         }
         .frame(minHeight: Metric.rowHeight)
         .animation(Tokens.Motion.quick, value: row.look)
+    }
+
+    /// The load and value columns: one tap area that opens the set editor, where the card's sets have one.
+    @ViewBuilder
+    private func numbersOf(_ row: ExerciseCard.Row, color: Color) -> some View {
+        let numbers = HStack(spacing: Metric.columnGap) {
+            Text(row.load)
+                .font(Tokens.Typography.recordValue)
+                .foregroundStyle(color)
+                .frame(width: Metric.loadColumn, alignment: .leading)
+            Text(row.value)
+                .font(Tokens.Typography.recordValue)
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: .infinity)
+        .contentShape(.rect)
+        if card.editsSets {
+            Button {
+                actions.edit(row.number)
+            } label: {
+                numbers
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("live.numbers.\(card.id).\(row.number)")
+        } else {
+            numbers
+        }
     }
 
     private func look(_ look: SetLook) -> SetTick.Look {

@@ -4,7 +4,8 @@ import Training
 
 /// The Workout tab while a workout runs: the header (the program and week, the session's name, the progress bar,
 /// the count and the clock), the parts as tabs, the part on show, and its one button at the foot. ••• holds Finish
-/// workout and Discard workout (Add exercise and Reorder come with the later part of the segment).
+/// workout and Discard workout (Add exercise and Reorder come with the later part of the segment). A set's numbers
+/// open the set editor's sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
 /// menu", "end buttons".
 struct LiveWorkoutView: View {
@@ -25,6 +26,7 @@ struct LiveWorkoutView: View {
     var body: some View {
         // Once a second: the clock and the countdown. Both read the model's clock.
         TimelineView(.periodic(from: .now, by: 1)) { _ in
+            let restClock = model.workout.restClock(at: model.moment)
             ScrollView {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
                     header
@@ -41,6 +43,10 @@ struct LiveWorkoutView: View {
                 .padding(.horizontal, Tokens.Spacing.screenPadding)
                 .padding(.top, Metric.headerTop)
                 .padding(.bottom, Tokens.Spacing.sectionGap)
+            }
+            // A rest reaching zero with the app open: once, as it runs out (`RestClock.reachedZero`).
+            .sensoryFeedback(trigger: restClock) { old, new in
+                new.reachedZero(since: old) ? WorkoutMoment.restAtZero.tap?.feedback : nil
             }
         }
         .toolbar {
@@ -75,6 +81,21 @@ struct LiveWorkoutView: View {
             Text("\(model.session.name) started more than four hours ago.")
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        .sheet(isPresented: isEditing) {
+            if let editor = model.editor {
+                SetEditorSheet(
+                    editor: Binding(get: { model.editor ?? editor }, set: { model.editor = $0 }),
+                    save: model.saveEdit
+                )
+            }
+        }
+        // Ben's picks from the device lab (2026-12-01): `WorkoutMoment.tap`.
+        .sensoryFeedback(trigger: model.felt) { _, felt in felt?.tap.feedback }
+    }
+
+    /// The set editor's sheet: a swipe down or a tap outside closes it, keeping nothing.
+    private var isEditing: Binding<Bool> {
+        Binding(get: { model.editor != nil }, set: { if !$0 { model.cancelEdit() } })
     }
 
     private var title: String {
@@ -125,28 +146,56 @@ struct LiveWorkoutView: View {
         }
     }
 
-    /// The cards in the session's order; a superset's members under its label, which holds the rest after a round.
+    /// The cards in the session's order; a superset's members inside one card, whose heading holds the rest after
+    /// a round, or the round it is on (the live demo; issue 152, 8).
     private var exercises: some View {
         let rest = model.workout.rest(at: model.moment)
         let left = model.restLeft(at: model.moment)
-        let cards = model.cards
-        return ForEach(Array(cards.enumerated()), id: \.element.card.id) { index, item in
-            if let place = item.superset, index == 0 || cards[index - 1].superset != place {
-                SectionLabel(
-                    text: "Superset",
-                    note: rest.flatMap { rest in
-                        cards.contains { $0.superset == place && $0.card.id == rest.exerciseID } ? left : nil
-                    })
+        return ForEach(groups, id: \.first?.card.id) { group in
+            if let place = group.first?.superset {
+                let resting = rest.map { rest in group.contains { $0.card.id == rest.exerciseID } } ?? false
+                SupersetCardView(
+                    restLeft: resting ? left : nil,
+                    rounds: model.roundNote(ofSuperset: place),
+                    skipRest: model.skipRest
+                ) {
+                    ForEach(group, id: \.card.id) { item in
+                        cardView(item.card, isMember: true, rest: nil)
+                    }
+                }
+            } else if let item = group.first {
+                cardView(item.card, isMember: false, rest: rest?.exerciseID == item.card.id ? left : nil)
             }
-            ExerciseCardView(
-                card: item.card,
-                isOpen: model.openExercise == item.card.id,
-                rest: item.superset == nil && rest?.exerciseID == item.card.id ? left : nil,
-                open: { model.open(item.card.id) },
-                tick: { model.tick(item.card.id, set: $0) },
-                skipRest: model.skipRest
-            )
         }
+    }
+
+    /// The cards as they are drawn: each exercise on its own, and a superset's members together.
+    private var groups: [[(card: ExerciseCard, superset: Int?)]] {
+        model.cards.reduce(into: []) { groups, item in
+            if let place = item.superset, groups.last?.first?.superset == place {
+                groups[groups.count - 1].append(item)
+            } else {
+                groups.append([item])
+            }
+        }
+    }
+
+    private func cardView(_ card: ExerciseCard, isMember: Bool, rest: String?) -> some View {
+        let id = card.id
+        return ExerciseCardView(
+            card: card,
+            isOpen: model.openExercise == id,
+            isMember: isMember,
+            rest: rest,
+            actions: ExerciseCardView.Actions(
+                open: { model.open(id) },
+                tick: { model.tick(id, set: $0) },
+                edit: { model.edit(id, set: $0) },
+                skipRest: model.skipRest,
+                rate: { model.rate(id, rpe: $0) },
+                letGo: { withAnimation(Tokens.Motion.smooth) { model.ratingLetGo(id) } }
+            )
+        )
     }
 
     private var endButton: some View {

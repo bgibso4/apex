@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import ScreenModels
+import Store
 import Training
 
 /// The Swift side of the state catalog: every state Ben designed, by the name `design/states.json` gives it.
@@ -28,6 +29,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveWarmUp = "live.warmUp"
     case liveExercises = "live.exercises"
     case livePostWorkout = "live.postWorkout"
+    case liveSetEditor = "live.setEditor"
+    case liveRPE = "live.rpe"
+    case liveAllLogged = "live.allLogged"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -74,14 +78,15 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: .mockToday, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
-        case .liveWarmUp, .liveExercises, .livePostWorkout:
+        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged:
             return liveWorkout()
         }
     }
 
     /// The live workout demo as it opens (design/export/app/live.dc.html): today's Upper Strength · Heavy Pull,
     /// started 4:22 ago, Weighted Pull-up done and Barbell Row open with set 1 ready at 165 lb, on the part the
-    /// state's mock shows.
+    /// state's mock shows. The same session a week before is done, so the cards say what was done last time, as
+    /// the demo's do. The demo's jumps (Set editor, Effort slider, Every set logged) go on from there.
     @MainActor private func liveWorkout() -> AppModel {
         let started = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let programs = ProgramsModel.samples(
@@ -90,26 +95,68 @@ public enum DesignedState: String, CaseIterable, Sendable {
             today: .mockToday,
             now: started.addingTimeInterval(4 * 60 + 22)
         ) { store in
+            try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
-            for number in 1...4 {
-                try store.logSet(
-                    exerciseID: "weighted-pull-up",
-                    number: number,
-                    values: SetValues(pounds: 45, reps: 5),
-                    at: started.addingTimeInterval(Double(number) * 50),
-                    in: .gmt
-                )
+            var moment = started
+            func log(_ id: String, _ sets: ClosedRange<Int>, _ values: SetValues) throws {
+                for number in sets {
+                    moment.addTimeInterval(50)
+                    try store.logSet(exerciseID: id, number: number, values: values, at: moment, in: .gmt)
+                }
             }
-            try store.saveSet(exerciseID: "barbell-row", number: 1, values: SetValues(pounds: 165, reps: 8))
+            try log("weighted-pull-up", 1...4, SetValues(pounds: 45, reps: 5))
+            try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
+            guard self == .liveRPE || self == .liveAllLogged else { return }
+            try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
+            try store.rate(exerciseID: "barbell-row", rpe: 8)
+            // The demo's Effort slider and Every set logged are drawn with no rest running.
+            guard self == .liveAllLogged else { return try store.skipRest() }
+            try log("overhead-press", 1...3, SetValues(pounds: 95, reps: 6))
+            for round in 1...3 {
+                try log("plyo-push-up", round...round, SetValues(reps: 8))
+                try log("copenhagen-plank", round...round, SetValues(seconds: 30))
+            }
+            try store.rate(exerciseID: "plyo-push-up", rpe: 7)
+            try store.rate(exerciseID: "copenhagen-plank", rpe: 8)
+            try log("hammer-curl", 1...4, SetValues(pounds: 30, reps: 12))
+            try store.skipRest()
         }
         let app = AppModel(home: HomeModel(programs: programs))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
         switch self {
-        case .liveExercises: live.show(.exercises)
+        case .liveExercises, .liveAllLogged: live.show(.exercises)
         case .livePostWorkout: live.show(.postWorkout)
+        case .liveSetEditor:
+            live.show(.exercises)
+            live.edit("barbell-row", set: 1)
+        case .liveRPE:
+            // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go.
+            live.show(.exercises)
+            live.open("barbell-row")
         default: break
         }
         return app
+    }
+
+    /// The same session the week before, done: what the demo's cards say under their targets ("Last 160 lb × 8 ·
+    /// 8 · 8 · 8 · RPE 8", "Last 8 · 8 · 7 · RPE 7", "Last 0:30 · 0:30 · 0:25").
+    private static func lastWeek(in store: Store, before start: Date) throws {
+        let then = start.addingTimeInterval(-7 * 86_400)
+        try store.startWorkout(week: 2, sessionID: "upper-strength-heavy-pull", at: then, in: .gmt)
+        let sets: [(String, [SetValues])] = [
+            ("barbell-row", Array(repeating: SetValues(pounds: 160, reps: 8), count: 4)),
+            ("plyo-push-up", [SetValues(reps: 8), SetValues(reps: 8), SetValues(reps: 7)]),
+            ("copenhagen-plank", [SetValues(seconds: 30), SetValues(seconds: 30), SetValues(seconds: 25)]),
+        ]
+        for (id, values) in sets {
+            for (index, set) in values.enumerated() {
+                try store.logSet(
+                    exerciseID: id, number: index + 1, values: set, at: then.addingTimeInterval(60), in: .gmt)
+            }
+        }
+        try store.rate(exerciseID: "barbell-row", rpe: 8)
+        try store.rate(exerciseID: "plyo-push-up", rpe: 7)
+        try store.finishWorkout(at: then.addingTimeInterval(3600))
     }
 
     /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,

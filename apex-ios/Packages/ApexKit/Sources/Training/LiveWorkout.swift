@@ -13,12 +13,21 @@ public struct LiveWorkout: Equatable, Sendable {
         /// The place in the session of the superset it belongs to. Nil on its own.
         public let superset: Int?
         public let rows: [Row]
+        /// What was done in it the last time (the card's "Last …" line). Nil the first time.
+        public let last: LastTime?
+        /// Its RPE today, once rated.
+        public let rpe: Int?
 
         public var exercise: Exercise { planned.exercise }
         /// Every set logged.
         public var isFinished: Bool { rows.allSatisfy(\.isLogged) }
         /// A set logged: enough for Continue and Finish workout (APEX README, "end buttons").
         public var isStarted: Bool { rows.contains(where: \.isLogged) }
+        /// Its sets are sets of reps, whose reps must be known to log one. A test week's heavy single plans none:
+        /// its weight alone logs it.
+        public var takesReps: Bool {
+            if case .reps = planned.amount { true } else { false }
+        }
         /// The earliest set not logged: always the next to log (workout-notes). Nil once every set is.
         public var nextSet: Int? { rows.first { !$0.isLogged }?.number }
     }
@@ -55,8 +64,15 @@ public struct LiveWorkout: Equatable, Sendable {
     private let rests: RestLengths
     private let sets: [LoggedSet]
 
-    /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight.
-    public init(program: Program, session: Program.Session, record: WorkoutRecord, maxes: [Exercise.ID: Double]) {
+    /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
+    /// done in each exercise the last time, which any other weight starts from (5A).
+    public init(
+        program: Program,
+        session: Program.Session,
+        record: WorkoutRecord,
+        maxes: [Exercise.ID: Double],
+        last: [Exercise.ID: LastTime] = [:]
+    ) {
         rests = program.rests
         sets = record.sets
         let written = Dictionary(
@@ -66,11 +82,16 @@ public struct LiveWorkout: Equatable, Sendable {
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
             return slot.members.map { planned in
-                Entry(
+                let id = planned.exercise.id
+                let kind = Self.kind(of: written[id])
+                return Entry(
                     planned: planned,
-                    kind: Self.kind(of: written[planned.exercise.id]),
+                    kind: kind,
                     superset: superset,
-                    rows: Self.rows(planned, stored: stored[planned.exercise.id] ?? [], maxes: maxes)
+                    rows: Self.rows(
+                        planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id]),
+                    last: last[id],
+                    rpe: record.ratings[id]
                 )
             }
         }
@@ -103,7 +124,7 @@ public struct LiveWorkout: Equatable, Sendable {
             let row = entry.rows.first(where: { $0.number == number })
         else { return false }
         if entry.exercise.takesWeight, row.values.pounds == nil { return false }
-        if case .reps = entry.planned.amount, row.values.reps == nil { return false }
+        if entry.takesReps, row.values.reps == nil { return false }
         return entry.planned.amount != nil || row.values.pounds != nil
     }
 
@@ -118,6 +139,28 @@ public struct LiveWorkout: Equatable, Sendable {
     /// The rest running at `moment`: from the set logged last, for its kind's length, unless it was skipped or a
     /// superset's member that is not its round's last (the next member opens instead). Nil once it has run out.
     public func rest(at moment: Date) -> Rest? {
+        latestRest.flatMap { $0.endsAt > moment ? $0 : nil }
+    }
+
+    /// The latest rest at `moment`, and whether it has run out: what the haptic at zero keys on.
+    public func restClock(at moment: Date) -> RestClock {
+        RestClock(rest: latestRest, ranOut: latestRest.map { $0.endsAt <= moment } ?? false)
+    }
+
+    /// The rest the set logged last starts, at a moment: what it is, and whether it is over.
+    public struct RestClock: Equatable, Sendable {
+        public let rest: Rest?
+        public let ranOut: Bool
+
+        /// It reached zero since `before`: the same rest, running then and over now. Never when the rest changed
+        /// (a set logged, un-logged or its rest skipped), whatever the rest it became had done.
+        public func reachedZero(since before: Self) -> Bool {
+            rest != nil && rest == before.rest && !before.ranOut && ranOut
+        }
+    }
+
+    /// The rest the set logged last starts, whether it still runs or not.
+    private var latestRest: Rest? {
         let last = sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
         guard
             let last, let loggedAt = last.loggedAt, !last.restSkipped,
@@ -125,7 +168,7 @@ public struct LiveWorkout: Equatable, Sendable {
             let kind = restKind(after: entry, number: last.number)
         else { return nil }
         let endsAt = loggedAt.addingTimeInterval(TimeInterval(rests.seconds(after: kind)))
-        return endsAt > moment ? Rest(exerciseID: entry.exercise.id, endsAt: endsAt) : nil
+        return Rest(exerciseID: entry.exercise.id, endsAt: endsAt)
     }
 
     private func restKind(after entry: Entry, number: Int) -> RestLengths.Kind? {
@@ -143,9 +186,11 @@ public struct LiveWorkout: Equatable, Sendable {
     }
 
     /// Each set's numbers: as stored when a row holds them, else as planned. A main lift's weight is planned from
-    /// its est. 1RM; any other weight is the one of the set before it, so later sets take the weight of set 1
-    /// once it is entered (workout-notes), and the first is empty (5A).
-    private static func rows(_ planned: PlannedExercise, stored: [LoggedSet], maxes: [Exercise.ID: Double]) -> [Row] {
+    /// its est. 1RM. A weight entered today is carried to the sets after it (workout-notes); before one is, any
+    /// other weight is the same set's the last time (`LastTime.values(forSet:)`), and empty the first time (5A).
+    private static func rows(
+        _ planned: PlannedExercise, stored: [LoggedSet], maxes: [Exercise.ID: Double], last: LastTime?
+    ) -> [Row] {
         let plannedWeight = planned.percent.flatMap { percent in
             maxes[planned.exercise.id].map { Double(PlannedWeight.pounds(percent: percent, of: $0)) }
         }
@@ -162,7 +207,8 @@ public struct LiveWorkout: Equatable, Sendable {
             case .meters(let meters): values.meters = meters
             case .round, nil: break
             }
-            values.pounds = planned.exercise.takesWeight ? carried : nil
+            let lastWeight = last?.values(forSet: number)?.pounds
+            values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil
             return Row(number: number, values: values, isLogged: false)
         }
     }

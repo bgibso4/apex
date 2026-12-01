@@ -17,6 +17,8 @@ public struct WorkoutRecord: Equatable, Sendable {
     public let sets: [LoggedSet]
     /// The protocols ticked.
     public let ticked: Set<ProtocolTick>
+    /// Each exercise rated, with its RPE.
+    public let ratings: [Exercise.ID: Int]
 
     public init(
         week: Int,
@@ -25,7 +27,8 @@ public struct WorkoutRecord: Equatable, Sendable {
         zone: TimeZone,
         finishedAt: Date? = nil,
         sets: [LoggedSet] = [],
-        ticked: Set<ProtocolTick> = []
+        ticked: Set<ProtocolTick> = [],
+        ratings: [Exercise.ID: Int] = [:]
     ) {
         self.week = week
         self.sessionID = sessionID
@@ -34,6 +37,7 @@ public struct WorkoutRecord: Equatable, Sendable {
         self.finishedAt = finishedAt
         self.sets = sets
         self.ticked = ticked
+        self.ratings = ratings
     }
 
     /// The day it counts for: the date it started, where he was (Ben, 2026-12-01, 9A). Home's This week and the

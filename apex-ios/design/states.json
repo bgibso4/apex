@@ -29,6 +29,9 @@
     { "name": "live.warmUp", "page": "design/export/app/live.dc.html" },
     { "name": "live.exercises", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
+    { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
+    { "name": "live.rpe", "page": "design/export/app/live.dc.html", "clicks": ["Effort slider"] },
+    { "name": "live.allLogged", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

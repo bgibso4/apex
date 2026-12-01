@@ -1,0 +1,49 @@
+import Training
+
+/// Opening and closing an exercise's card, and the progression prompt under its RPE row (APEX README, "Workout
+/// session, progression prompt", "when the progression prompt shows"; plan 2026-12-01-workout-finishing, 6c).
+extension LiveWorkoutModel {
+    /// A closed exercise's row opens its card, and the card that was open closes. A finished one opens too: it is
+    /// not locked (workout-notes).
+    public func open(_ exerciseID: Exercise.ID) {
+        guard openExercise != exerciseID else { return }
+        leaveOpenCard()
+        openExercise = exerciseID
+    }
+
+    /// The open card's name row closes it, leaving none open (Ben in the gym, 2026-12-01). Another's does nothing.
+    public func close(_ exerciseID: Exercise.ID) {
+        guard openExercise == exerciseID else { return }
+        leaveOpenCard()
+        openExercise = nil
+    }
+
+    /// The open card is left by a tap: a progression prompt it shows unanswered is answered ✕, so it is not asked
+    /// again that session (APEX README: "Leaving the prompt unanswered counts as ✕").
+    private func leaveOpenCard() {
+        guard let id = openExercise, let offer = workout.exercises.first(where: { $0.exercise.id == id })?.asked
+        else { return }
+        write("Could not keep your answer") {
+            try storage.answer(exerciseID: id, ProgressionAnswer(offer, taken: false))
+        }
+    }
+
+    // MARK: The progression prompt
+
+    /// ✓ or ✕ on the prompt: his answer is kept, and the card closes as the demo's does (`closeIncline`). ✓ sets
+    /// next session's weight and changes nothing today.
+    public func answer(_ exerciseID: Exercise.ID, taken: Bool) {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), let offer = entry.asked
+        else { return }
+        let kept = write("Could not keep your answer") {
+            try storage.answer(exerciseID: exerciseID, ProgressionAnswer(offer, taken: taken))
+        }
+        guard kept, openExercise == exerciseID else { return }
+        handOnAfterRating(entry)
+    }
+
+    /// Undo on the line that replaced the prompt: the answer goes, and the prompt is back (the live demo).
+    public func undoAnswer(_ exerciseID: Exercise.ID) {
+        write("Could not undo your answer") { try storage.answer(exerciseID: exerciseID, nil) }
+    }
+}

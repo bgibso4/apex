@@ -60,6 +60,27 @@ Defaults where the design is silent (NEEDS BEN): Avg RPE with nothing rated read
 - [x] **7. The journey.** `LiveWorkoutJourneyTests` finishes into Workout complete, taps Done, and finds the day done.
 - [x] **8. Docs:** AGENTS.md ("The Workout tab"), this plan's notes as built.
 
+## 6c · The progression prompt · tasks (worker `seg6c`, branch `feat/ios-progression-prompt`)
+
+The mock is `live.prompt` (the live demo's Jump to · "Go to 170 lb?" prompt): Barbell Row, every set 165 × 8, rated 6, "Felt easy. Go to **170 lb**?" under the RPE row, ✓ and ✕ as 40 pt round tonal buttons. The drop prompt is not drawn (the demo's notes: "isn't drawn yet"): it takes the same row, white where Up is moss.
+
+Rules taken (NEEDS BEN where marked):
+
+1. **Who is asked:** an accessory of the program (`SessionExercise.Plan.weeks(_, isAccessory: true)`: the program's lift type, as Automatic reads it while Edit exercise is not built) that takes a weight, of sets of reps, with an RPE cap this week (a deload states none, so a deload never asks). A timed set's prompt ("Go to 1:00?") is open (workout-notes "Still open") and not built. A distance is not asked (the design has no rule for one). NEEDS BEN for both.
+2. **Up**, "Felt easy. Go to 170 lb?": every set logged at its target reps or more, rated under the cap. **Down**, "Felt hard twice. Drop to 160 lb?": today hard and the exercise's last time hard, where hard is a set under its target reps (a planned set not logged counts as missed) or a rating of 10, each against the targets of its own week (the last time's program, week and session are read with it). Never both: Up needs no miss and a rating under the cap.
+3. **The weight** is the heaviest logged today, plus or minus the exercise's step (`Exercise.progressionStep`, 5 lb: Edit exercise is not built). Down to 0 lb or less is never offered. "The heaviest" is NEEDS BEN (the demo's sets share one weight).
+4. **His answer is stored, never what follows from it** (`v9`, `workout_progression`): the workout, the exercise, up or down, the weight offered, taken or not. ✓ writes taken, ✕ writes not; Undo removes the row and the prompt is back (the demo). After ✓ the line reads "↑ Next session · 170 lb" in moss (down: "↓ Next session · 160 lb", grey); after ✕ "Next session · 165 lb", grey, the weight kept (the demo's keep line). Either closes the card, as the demo's `closeIncline`.
+5. **Unanswered is ✕:** while the prompt shows the card stays open (the RPE row's let-go does not close it); a card left with the prompt showing (its name row, another card opened) writes ✕, so it is not asked again that session.
+6. **A change works the answer out again:** a set of the exercise saved, un-logged, or its rating changed removes its answer in the same write (workout-notes: "If a set is edited or un-logged after the prompt was answered, work the answer out again").
+7. **Next session:** an accessory's sets start from the taken weight, every set, when its last time has one; else from its last time's sets (5A). The Last line still says what was done.
+
+- [x] **1. The rule, Mac tests first** (`Training/Progression.swift`): `Progression` (direction, pounds), `Progression.offer(for: Entry, lastTime:)`; `Exercise.progressionStep`; `LastTime` gains where it was done and the weight taken.
+- [x] **2. The table** (`v9`, `schema.sql`, `Store+Progressions.swift`, `WorkoutStorage.answer(exerciseID:_:)`), the answers read with the workout (`WorkoutRecord.answers`), cleared by the writes of rule 6, removed with the workout (Discard, Delete). `lastTimes` reads the run's program, the week and session, and the weight taken. Migration and refusal tests.
+- [x] **3. The model:** `LiveWorkout.Entry.offer`/`answer`, `ExerciseCard.prompt`, `LiveWorkoutModel.answer(_:taken:)`, `undoAnswer`, the hold and the ✕ on leaving; next session's weights.
+- [x] **4. The view** under the RPE row (tokens: `color.prompt-button`, `size.prompt-button`, `type.prompt-strong`), growing open with the quick fade.
+- [x] **5. The state** `live.prompt`, its mock and picture; `make compare STATE=live.prompt`, open it.
+- [x] **6. Docs:** AGENTS.md ("Data", "The Workout tab"), this plan's notes as built.
+
 ## What did not go as planned
 
 ### 6a, as built (worker `seg6`, 2026-12-01)
@@ -79,3 +100,10 @@ Defaults where the design is silent (NEEDS BEN): Avg RPE with nothing rated read
 - The time line is written with a plain space ("7:02 am"), as the mock writes it, where the system puts a narrow one.
 - `live.complete` matches its mock (`build/compare/live.complete.png`). Not seen: the story's motion, the lap of light and w20's tick (no picture meets motion; the phone judges them), the success haptic on the phone.
 
+
+### 6c, as built (worker `seg6c`, 2026-12-01)
+
+- Built as planned, rules 1 to 7 above. Tokens added: `color.prompt-button` (the README's `rgba(237,238,240,0.08)`), `size.prompt-button` (40), `type.prompt-strong` (13/700: the offered weight and the line after an answer). ✓ and ✕ are the button type (15/700) as the demo's 15 px glyphs.
+- The rule reads the last time's targets by finding its program among the one running and the built-in ones; a last time of a program this build does not have is never hard.
+- An answer is shown only while it answers the offer the sets make now: the store removes it at any change to the exercise's sets or rating, and the model checks it against the offer as well.
+- `live.prompt` matches its mock (`build/compare/live.prompt.png`). The drop prompt has no mock and no picture: Mac tests hold its words. Not seen: the prompt growing open and the card closing after ✓ (no picture meets motion).

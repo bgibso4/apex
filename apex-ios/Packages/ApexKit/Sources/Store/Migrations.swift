@@ -217,6 +217,29 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v9") { database in
+            // What Ben answered to an exercise's progression prompt in a workout (plan 2026-12-01-workout-finishing,
+            // 6c): up or down, the weight offered, and whether he took it (✓) or not (✕, or the card left with the
+            // prompt showing). His answer, never what follows from it: next session's weight is read from it. One
+            // an exercise a workout (`workout_progression_one`, the index on `workout_id` too); a change to the
+            // exercise's sets or rating removes it, and Discard and Delete remove it with the workout.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_progression (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),
+                        direction TEXT NOT NULL CHECK (direction IN ('up', 'down')),
+                        pounds REAL NOT NULL CHECK (pounds > 0 AND pounds < 10000),
+                        taken INTEGER NOT NULL CHECK (taken IN (0, 1)),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_progression_one ON workout_progression (workout_id, exercise_id);
+                    """
+            )
+        }
         return migrator
     }()
 }

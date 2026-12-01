@@ -27,6 +27,10 @@ public protocol WorkoutStorage {
     /// Rates `exerciseID` (the RPE row: 6 to 10), or takes the rating back with nil. Rated again, it changes.
     func rate(exerciseID: Exercise.ID, rpe: Int?) throws
 
+    /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
+    /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
+    func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws
+
     /// Takes set `number` of `exerciseID` back: not logged, its numbers kept. Its rest goes with it.
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws
 
@@ -51,8 +55,9 @@ public protocol WorkoutStorage {
     /// and the day it counts for.
     func finishedWorkouts() throws -> [WorkoutRecord]
 
-    /// What was done in each of `exerciseIDs` the last time it was logged in a finished workout, of any run. An
-    /// exercise never logged is not in it.
+    /// What was done in each of `exerciseIDs` the last time it was logged in a finished workout, of any run: its
+    /// sets, its rating, where it was done and the weight taken at its progression prompt. An exercise never
+    /// logged is not in it.
     func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime]
 
     /// The history each of `exerciseIDs`' PRs are judged against: the heaviest weight for each count of reps over

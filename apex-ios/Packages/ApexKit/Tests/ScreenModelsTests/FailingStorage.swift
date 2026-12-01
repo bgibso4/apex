@@ -98,6 +98,11 @@ final class FailingStorage: AppStorage {
         try store.rate(exerciseID: exerciseID, rpe: rpe)
     }
 
+    func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
+        if failsWrites { throw Failed() }
+        try store.answer(exerciseID: exerciseID, answer)
+    }
+
     func unlogSet(exerciseID: Exercise.ID, number: Int) throws {
         if failsWrites { throw Failed() }
         try store.unlogSet(exerciseID: exerciseID, number: number)

@@ -50,6 +50,8 @@ enum Tokens {
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let pillTextPicked = SwiftUI.Color(
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
+        static let promptButton = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let ringPlanned = SwiftUI.Color(
             .sRGB, red: 0x3A / 255, green: 0x3D / 255, blue: 0x45 / 255, opacity: 1)
         static let segmentLit = SwiftUI.Color(
@@ -98,6 +100,7 @@ enum Tokens {
         static let meta = Font.system(size: 13, weight: .medium).monospacedDigit()
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
+        static let promptStrong = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()
         static let readoutTracking: CGFloat = -0.3
         static let recordLarge = Font.system(size: 30, weight: .heavy).monospacedDigit()
@@ -132,6 +135,7 @@ enum Tokens {
     enum Size {
         static let buttonPrimary: CGFloat = 50
         static let buttonTonal: CGFloat = 44
+        static let promptButton: CGFloat = 40
         static let recordTag: CGFloat = 16
         static let tapTarget: CGFloat = 44
         static let wordmark: CGFloat = 34

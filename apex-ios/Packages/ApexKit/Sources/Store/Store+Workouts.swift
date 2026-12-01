@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 import Training
 
-/// The `workout`, `workout_set`, `workout_protocol`, `workout_exercise` and `workout_timer` tables: every statement that reads or writes them. Each
+/// The `workout`, `workout_set`, `workout_protocol`, `workout_exercise` and `workout_timer` tables (and, for a
+/// change to an exercise's sets or rating, its answer in `workout_progression`: `Store+Progressions.swift`): every statement that reads or writes them. Each
 /// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
 /// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
 extension Store: WorkoutStorage {
@@ -48,6 +49,7 @@ extension Store: WorkoutStorage {
                 try put(exerciseID, number, set, logged: nil, in: database)
                 guard database.changesCount == 1 else { throw StoreError.noWorkout }
             }
+            try Self.forgetAnswer(of: exerciseID, in: database)
         }
     }
 
@@ -65,6 +67,7 @@ extension Store: WorkoutStorage {
                 arguments: [Stored.id(UUID()), exerciseID, rpe, made, made]
             )
             guard database.changesCount == 1 else { throw StoreError.noWorkout }
+            try Self.forgetAnswer(of: exerciseID, in: database)
         }
     }
 
@@ -83,6 +86,7 @@ extension Store: WorkoutStorage {
                     """,
                 arguments: [exerciseID, number]
             )
+            try Self.forgetAnswer(of: exerciseID, in: database)
         }
     }
 
@@ -122,6 +126,7 @@ extension Store: WorkoutStorage {
                     """,
                 arguments: [changed, exerciseID, number]
             )
+            try Self.forgetAnswer(of: exerciseID, in: database)
         }
     }
 
@@ -218,7 +223,7 @@ extension Store: WorkoutStorage {
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {
         let picked = "SELECT id FROM workout WHERE \(condition)"
-        for table in ["workout_set", "workout_protocol", "workout_exercise", "workout_timer"] {
+        for table in ["workout_set", "workout_protocol", "workout_exercise", "workout_timer", "workout_progression"] {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }
         try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
@@ -274,59 +279,6 @@ extension Store: WorkoutStorage {
         )
     }
 
-    /// For each exercise, the finished workout that logged it latest (by its start, then its id: never by the
-    /// order rows went in), its logged sets in order and its rating there.
-    public func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime] {
-        try queue.read { database in
-            var found: [Exercise.ID: LastTime] = [:]
-            for exerciseID in exerciseIDs {
-                let workoutID = try String.fetchOne(
-                    database,
-                    sql: """
-                        SELECT workout.id FROM workout
-                        WHERE finished_at IS NOT NULL AND EXISTS (
-                            SELECT 1 FROM workout_set
-                            WHERE workout_id = workout.id AND exercise_id = ? AND logged_at IS NOT NULL)
-                        ORDER BY started_at DESC, workout.id DESC LIMIT 1
-                        """,
-                    arguments: [exerciseID])
-                guard let workoutID else { continue }
-                let sets = try Self.sets(ofWorkout: workoutID, in: database)
-                    .filter { $0.exerciseID == exerciseID && $0.isLogged }
-                let rpe = try Int.fetchOne(
-                    database,
-                    sql: "SELECT rpe FROM workout_exercise WHERE workout_id = ? AND exercise_id = ?",
-                    arguments: [workoutID, exerciseID])
-                found[exerciseID] = LastTime(
-                    sets: Dictionary(uniqueKeysWithValues: sets.map { ($0.number, $0.values) }), rpe: rpe)
-            }
-            return found
-        }
-    }
-
-    public func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
-        guard !exerciseIDs.isEmpty else { return [:] }
-        let marks = Array(repeating: "?", count: exerciseIDs.count).joined(separator: ", ")
-        return try queue.read { database in
-            let rows = try Row.fetchAll(
-                database,
-                sql: """
-                    SELECT workout_set.exercise_id, workout_set.reps, MAX(workout_set.pounds) AS pounds
-                    FROM workout_set JOIN workout ON workout.id = workout_set.workout_id
-                    WHERE workout.finished_at IS NOT NULL AND workout_set.logged_at IS NOT NULL
-                        AND workout_set.pounds > 0 AND workout_set.reps > 0
-                        AND workout_set.exercise_id IN (\(marks))
-                    GROUP BY workout_set.exercise_id, workout_set.reps
-                    """,
-                arguments: StatementArguments(exerciseIDs))
-            var heaviest: [Exercise.ID: [Int: Double]] = [:]
-            for row in rows {
-                heaviest[row["exercise_id"], default: [:]][row["reps"]] = row["pounds"]
-            }
-            return heaviest.mapValues(LiftHistory.init(heaviest:))
-        }
-    }
-
     private static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }
@@ -340,7 +292,8 @@ extension Store: WorkoutStorage {
             sets: withWhatItHolds ? try sets(ofWorkout: id, in: database) : [],
             ticked: withWhatItHolds ? try ticks(ofWorkout: id, in: database) : [],
             ratings: withWhatItHolds ? try ratings(ofWorkout: id, in: database) : [:],
-            timer: withWhatItHolds ? try timer(ofWorkout: id, in: database) : nil
+            timer: withWhatItHolds ? try timer(ofWorkout: id, in: database) : nil,
+            answers: withWhatItHolds ? try answers(ofWorkout: id, in: database) : [:]
         )
     }
 
@@ -358,7 +311,7 @@ extension Store: WorkoutStorage {
         }
     }
 
-    private static func sets(ofWorkout id: String, in database: Database) throws -> [LoggedSet] {
+    static func sets(ofWorkout id: String, in database: Database) throws -> [LoggedSet] {
         let rows = try Row.fetchAll(
             database,
             sql: """

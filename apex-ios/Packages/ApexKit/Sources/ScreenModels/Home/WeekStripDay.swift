@@ -6,12 +6,16 @@ import Core
 /// done (moss): a day the run plans a session on is ringed when it is ahead, and dashed when it is behind today.
 public nonisolated struct WeekStripDay: Equatable, Sendable {
     public enum Mark: Sendable {
+        /// Done: the moss circle with its tick. On Home a workout was done that date; on the Workout tab the day's
+        /// own session is done, whatever day (APEX README, Week circles: the two meanings, by purpose).
+        case done
         /// Today, planned or not: the blue ring.
         case today
         /// A day ahead that the run dates a session on: the hollow ring.
         case planned
-        /// A day behind today that the run dated a session on, with nothing logged on it: the dashed ring
-        /// (`RunProgress.isNotLogged`).
+        /// A day behind today that the run dated a session on, with nothing logged: the dashed ring. On Home,
+        /// nothing that date (`RunProgress.isNotLogged`); on the Workout tab, its session not done
+        /// (`RunProgress.isMissed`).
         case notLogged
         /// A rest day, and any day the run gives nothing: the bare date.
         case none
@@ -23,20 +27,48 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// The day of the month: "20".
     public let number: String
     public let mark: Mark
+    /// Today keeps its blue ring once done, round the moss (the Workout demo's "Today done").
+    public let isToday: Bool
+
+    /// Which of the two meanings a strip's circles have.
+    enum Meaning {
+        /// Home's This week, the record: a day is done when a workout was done that date.
+        case date
+        /// The Workout tab, where he chooses what to do: a day is its planned session, done whatever day it was.
+        case session
+    }
 
     /// The seven days of the calendar's week that holds today (`RunProgress.calendarWeek`). `planned` is the run's
     /// sessions by the day each is on.
-    static func week(of progress: RunProgress, planned: [Day: [RunSession]]) -> [Self] {
+    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning) -> [Self] {
         progress.calendarWeek.map { day in
+            let isDone =
+                switch meaning {
+                case .date: progress.hasWorkout(on: day)
+                case .session: progress.isDone(plannedOn: day, planned: planned)
+                }
+            let isBehind =
+                switch meaning {
+                case .date: progress.isNotLogged(plannedOn: day)
+                case .session: progress.isMissed(plannedOn: day, planned: planned)
+                }
             let mark: Mark =
-                if day == progress.today {
+                if isDone {
+                    .done
+                } else if day == progress.today {
                     .today
                 } else if planned[day] == nil {
                     .none
                 } else {
-                    progress.isNotLogged(plannedOn: day) ? .notLogged : .planned
+                    isBehind ? .notLogged : .planned
                 }
-            return Self(day: day, letter: day.weekday.letter, number: day.dayOfMonth, mark: mark)
+            return Self(
+                day: day,
+                letter: day.weekday.letter,
+                number: day.dayOfMonth,
+                mark: mark,
+                isToday: day == progress.today
+            )
         }
     }
 }

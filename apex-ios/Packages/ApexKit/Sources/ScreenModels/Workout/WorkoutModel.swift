@@ -13,6 +13,11 @@ import Training
     /// The est. 1RMs, or the failure of their read: a main lift's row plans its weight from one.
     private var maxes: Loaded<[Exercise.ID: Double]>
     private let programs: ProgramsModel
+    /// The workout in progress: while it runs the tab is the workout (workout-notes, "The live workout"). Kept
+    /// across reads, so the part and the card open stay where he left them.
+    public private(set) var live: LiveWorkoutModel?
+    /// A start that failed: the alert says it.
+    public var failure: StorageFailure?
 
     /// Opens Programs. The app sets it: Programs is pushed over Home, and this tab does not know the others.
     var choosePrograms: () -> Void = {}
@@ -24,6 +29,7 @@ import Training
     public init(programs: ProgramsModel) {
         self.programs = programs
         maxes = programs.estimatedMaxes()
+        follow()
     }
 
     /// What the tab shows, or the failure of the read it comes from. Never "no program" without a read that found
@@ -74,18 +80,44 @@ import Training
         }
     }
 
-    /// Start Workout and Do this today. They start nothing yet: the live workout is the next segment's
-    /// (roadmap, 5), and until then the button is drawn and a tap does nothing.
-    public func start() {}
+    /// Start Workout and Do this today: the session of the day shown starts now, today, and moves nothing
+    /// (workout-decisions, Locked 2026-11-21). The tab is then the workout.
+    public func start() {
+        guard let progress = programs.activeProgress else { return }
+        let day = pickedDay(in: progress) ?? progress.today
+        // The day's first session not done: a day may plan two (workout-notes: "Nothing ... may assume one").
+        guard
+            let planned = progress.planned[day]?.first(where: {
+                progress.workout(doing: $0.session, inWeek: $0.week) == nil
+            })
+        else { return }
+        failure = programs.startWorkout(planned.session, inWeek: planned.week)
+        readAgain()
+    }
 
     /// The tab appeared: the app reads again, the day and the run with it.
     public func appeared() {
         readAgain()
     }
 
-    /// Reads the est. 1RMs again. The app calls it after the read of the run.
+    /// Reads the est. 1RMs again, and follows the workout in progress. The app calls it after the read of the run.
     func refresh() {
         maxes = programs.estimatedMaxes()
+        follow()
+    }
+
+    /// The live workout as the last read found it: the same model, shown what was read, while it is the same
+    /// workout; a new one when another started; none when it finished or was discarded.
+    private func follow() {
+        guard let record = programs.openWorkout, case .loaded(let maxes) = maxes else {
+            live = nil
+            return
+        }
+        if let live, live.record.startedAt == record.startedAt, live.record.sessionID == record.sessionID {
+            live.show(record)
+        } else {
+            live = programs.liveWorkout(maxes: maxes) { [weak self] in self?.readAgain() }
+        }
     }
 
     private func pickedDay(in progress: RunProgress) -> Day? {

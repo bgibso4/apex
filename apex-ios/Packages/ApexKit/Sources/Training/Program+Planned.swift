@@ -35,7 +35,14 @@ extension Program {
             let work = weeks[number - 1]
             // A deload states no RPE for its accessories: they drop a set and go lighter (Ben's definitions).
             let cap = isAccessory && !week.isDeload ? block.rpeCap : nil
-            return PlannedExercise(exercise: item.exercise, sets: work.sets, amount: work.amount, rpeCap: cap)
+            return PlannedExercise(
+                exercise: item.exercise,
+                sets: work.sets,
+                amount: work.amount,
+                rpeCap: cap,
+                note: item.note,
+                perSide: item.perSide
+            )
         }
     }
 }

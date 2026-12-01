@@ -20,6 +20,7 @@ struct BuiltInSessionsTests {
                 case .reps(let reps): "\(reps)"
                 case .seconds(let seconds): "\(seconds)s"
                 case .meters(let meters): "\(meters)m"
+                case .round: "round"
                 case nil: "test"
                 }
             return "\(planned.exercise.name) \(planned.sets)×\(amount)"
@@ -103,7 +104,7 @@ struct BuiltInSessionsTests {
         #expect(
             try week(1, of: pillars, on: .monday) == [
                 "Weighted Pull-up 3×8", "Incline Bench Press 4×8", "Barbell Row 4×8", "Dips 3×8", "Face Pulls 3×15",
-                "Tricep Pushdown 3×8", "Overhead Tricep Extension 3×8", "Core Circuit 3×1",
+                "Tricep Pushdown 3×8", "Overhead Tricep Extension 3×8", "Core Circuit 3×round",
             ])
         guard case .superset(let triceps) = monday.slots[5] else {
             Issue.record("Monday's sixth slot is not a superset: \(monday.slots[5])")
@@ -157,8 +158,8 @@ struct BuiltInSessionsTests {
         #expect(rounds == [3, 3, 4, 4, 2, 4, 4, 5, 5, 3, 6])
         #expect(
             try week(1, of: pillars, on: .sunday) == [
-                "Back Squat 4×8", "Trap Bar Squat to Box Jump 4×1", "SkiErg Intervals 3×250m", "Farmer's Carry 3×60m",
-                "KB Swings (Heavy) 3×10", "Sprints 3×80m", "Lying Leg Curl 3×15", "Core Circuit 3×1",
+                "Back Squat 4×8", "Trap Bar Squat to Box Jump 4×3", "SkiErg Intervals 3×250m", "Farmer's Carry 3×60m",
+                "KB Swings (Heavy) 3×10", "Sprints 3×80m", "Lying Leg Curl 3×15", "Core Circuit 3×round",
             ])
     }
 
@@ -197,7 +198,7 @@ struct BuiltInSessionsTests {
 
         #expect(
             try week(11, of: athlete, on: .sunday) == [
-                "Back Squat 3×3", "Trap Bar Squat to Box Jump 4×1", "SkiErg Intervals 6×250m", "Farmer's Carry 6×40m",
+                "Back Squat 3×3", "Trap Bar Squat to Box Jump 4×3", "SkiErg Intervals 6×250m", "Farmer's Carry 6×40m",
                 "KB Swings (Heavy) 6×10", "Lying Leg Curl 3×15",
             ])
         let pulls = try (1...11).map { try week($0, of: athlete, on: .wednesday).first }
@@ -209,7 +210,7 @@ struct BuiltInSessionsTests {
             try week(5, of: athlete, on: .wednesday) == [
                 "DB Hang High Pull 3×3", "Overhead Press 3×8", "Incline DB Press 2×8", "Lateral Raises 2×10",
                 "Tricep Pushdown 2×8", "Overhead Tricep Extension 2×8", "Plyo Push-up 2×3", "Lat Pulldown 2×8",
-                "Core Circuit 3×1",
+                "Core Circuit 3×round",
             ])
         let tuesday = try #require(athlete.sessions(on: .tuesday).first)
         #expect(tuesday.warmUp.map(\.name) == ["Jump Rope", "Full Ankle + Mobility"])

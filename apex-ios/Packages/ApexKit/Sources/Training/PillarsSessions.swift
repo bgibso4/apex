@@ -2,7 +2,10 @@ import Core
 
 /// The week of Pillars and of Pillars Hypertrophy: every session's warm-up, exercises and conditioning finisher,
 /// in the order Ben's definitions write them. Sets, reps, seconds and meters are the program's; none of his
-/// weights is here.
+/// weights is here. One written exception to his definitions, on purpose (Ben, 2026-12-01, 6a: "We can just
+/// correct the program"): Trap Bar Squat to Box Jump is three reps "then 1 box jump", where they say one rep. A
+/// script that compares these sessions with his definitions expects that one difference, here and in Functional
+/// Athlete. A round of the Core Circuit (`SetWork.Amount.round`) is his "1 rep" of it (6b).
 extension Program {
     /// `hipFlexorCurl`: Pillars Hypertrophy adds it to Thursday.
     static func pillarsWeek(_ shape: WeekShape, hipFlexorCurl: Bool) -> [Session] {
@@ -19,7 +22,7 @@ extension Program {
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp],
             slots: [
                 .single(.mainLift(.backSquat)),
-                .single(.work(.trapBarSquatToBoxJump, shape.weeks(.reps(1), sets: 4))),
+                .single(.work(.trapBarSquatToBoxJump, shape.weeks(.reps(3), sets: 4)).noted("then 1 box jump")),
                 .superset([
                     .work(.skiErgIntervals, shape.rounds(.meters(250))),
                     .work(.farmersCarry, shape.rounds(.meters(60))),
@@ -27,7 +30,7 @@ extension Program {
                     .work(.sprints, shape.rounds(.meters(80))),
                 ]),
                 .single(.accessory(.lyingLegCurl, shape.weeks(.reps(15), sets: 3))),
-                .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
+                .single(.work(.coreCircuit, shape.every(.round, sets: 3)).noted("2-3 exercises")),
             ])
     }
 
@@ -46,7 +49,7 @@ extension Program {
                     .accessory(.tricepPushdown, shape.weeks(.reps(8), sets: 3)),
                     .accessory(.overheadTricepExtension, shape.weeks(.reps(8), sets: 3)),
                 ]),
-                .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
+                .single(.work(.coreCircuit, shape.every(.round, sets: 3)).noted("2-3 exercises")),
             ],
             postWorkout: [.finisherSwings])
     }
@@ -59,10 +62,10 @@ extension Program {
             slots: [
                 .single(.work(.easyRun, shape.run)),
                 .superset([
-                    .work(.copenhagenPlank, shape.weeks(.seconds(30), sets: 3)),
-                    .work(.stepOutSquat, shape.weeks(.reps(8), sets: 3)),
+                    .work(.copenhagenPlank, shape.weeks(.seconds(30), sets: 3)).eachSide,
+                    .work(.stepOutSquat, shape.weeks(.reps(8), sets: 3)).eachSide,
                 ]),
-                .single(.work(.hipIRLiftOff, shape.every(.reps(8), sets: 2))),
+                .single(.work(.hipIRLiftOff, shape.every(.reps(8), sets: 2)).eachSide),
                 .single(.work(.hipMobilityFlow, shape.every(.seconds(390), sets: 1))),
             ])
     }
@@ -79,13 +82,13 @@ extension Program {
                     .work(.plyoPushUp, shape.weeks(.reps(5), sets: 4, deload: 2, realization: 3)),
                     .accessory(.latPulldown, shape.weeks(.reps(8), sets: 4, deload: 2, realization: 3)),
                 ]),
-                .single(.accessory(.hammerRow, shape.weeks(.reps(10), sets: 3))),
+                .single(.accessory(.hammerRow, shape.weeks(.reps(10), sets: 3)).eachSide),
                 .single(.accessory(.lateralRaises, shape.weeks(.reps(10), sets: 3))),
                 .superset([
                     .accessory(.farmersCarry, shape.weeks(.meters(60), sets: 3)),
                     .accessory(.dbCurls, shape.weeks(.reps(12), sets: 3)),
                 ]),
-                .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
+                .single(.work(.coreCircuit, shape.every(.round, sets: 3)).noted("2-3 exercises")),
             ],
             postWorkout: [.finisherRope])
     }
@@ -101,7 +104,7 @@ extension Program {
                 .single(.mainLift(.zercherSquat)),
                 .single(.accessory(.hipThrust, shape.weeks(.reps(12), sets: 3))),
             ] + curl + [
-                .single(.accessory(.bulgarianSplitSquat, shape.weeks(.reps(8), sets: 3))),
+                .single(.accessory(.bulgarianSplitSquat, shape.weeks(.reps(8), sets: 3)).eachSide),
                 .single(.mainLift(.romanianDeadlift)),
                 .single(.accessory(.closeStanceSmithSquat, shape.weeks(.reps(8), sets: 3))),
                 .single(.accessory(.standingCalfRaises, shape.weeks(.reps(12), sets: 3))),
@@ -115,12 +118,12 @@ extension Program {
             on: .friday,
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp, .agilityDrills],
             slots: [
-                .single(.work(.oneFootLateralBoxJump, shape.weeks(.reps(3), sets: 4, deloadAmount: .reps(2)))),
+                .single(.work(.oneFootLateralBoxJump, shape.weeks(.reps(3), sets: 4, deloadAmount: .reps(2))).eachSide),
                 .superset([
                     .work(.landmineExplosiveRow, shape.weeks(.reps(12), sets: 3)),
-                    .work(.landmineRotation, shape.every(.reps(8), sets: 2)),
+                    .work(.landmineRotation, shape.every(.reps(8), sets: 2)).eachSide,
                 ]),
-                .single(.work(.cossackSquat, shape.weeks(.reps(8), sets: 3))),
+                .single(.work(.cossackSquat, shape.weeks(.reps(8), sets: 3)).eachSide),
                 .single(.accessory(.hipAbduction, shape.weeks(.reps(12), sets: 3))),
                 .single(.accessory(.hipAdduction, shape.weeks(.reps(12), sets: 3))),
                 .single(.work(.pogoHops, shape.weeks(.reps(15), sets: 3))),

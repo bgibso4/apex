@@ -8,11 +8,14 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     let run: ProgramRun
     let program: Program
     let today: Day
+    /// The run's finished workouts: what is done (`isDone`), and on which day (`hasWorkout`).
+    let workouts: [WorkoutRecord]
 
-    package init(run: ProgramRun, of program: Program, on today: Day) {
+    package init(run: ProgramRun, of program: Program, on today: Day, workouts: [WorkoutRecord] = []) {
         self.run = run
         self.program = program
         self.today = today
+        self.workouts = workouts
     }
 
     /// How a day that is not known yet is written: while a run is paused nothing past the pause has one (APEX
@@ -65,13 +68,32 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         return planned
     }
 
-    /// Whether a session the run plans on `day` reads as not logged: the day is behind today. Nothing records a
-    /// session until the live workout (roadmap, segment 5), so every planned day behind today has nothing logged
-    /// on it. This is the one place that says so: Home's This week and the Workout tab's strip draw such a day
-    /// dashed, and the Workout tab's day card says "Not logged" (APEX README, Week circles; Ben, 2026-11-30: "the
-    /// days behind are ringed gray like days ahead. That shouldn't be true"). When a session can be recorded,
-    /// "and none was" is added here, and nothing that reads it changes.
-    package func isNotLogged(plannedOn day: Day) -> Bool { day < today }
+    /// Whether a day the run plans a session on reads as not logged on Home's This week, which is the record: the
+    /// day is behind today and no workout was done that date (APEX README, Week circles: on Home and Calendar "a
+    /// day is ticked when a workout was done on that date"; Ben, 2026-11-30, the dashed ring).
+    package func isNotLogged(plannedOn day: Day) -> Bool { day < today && !hasWorkout(on: day) }
+
+    /// Whether a workout of the run was done on `day`, the day each counts for being its start's date where he was
+    /// (Ben, 2026-12-01, 9A). Home's This week marks such a day done.
+    package func hasWorkout(on day: Day) -> Bool { workouts.contains { $0.day == day } }
+
+    /// The workout that did `session` of week `week`, whatever day it was done on: the Workout tab's meaning of a
+    /// circle, "that day's session, ticked once that session is done" (workout-notes). Nil while it is not done.
+    func workout(doing session: Program.Session, inWeek week: Int) -> WorkoutRecord? {
+        workouts.first { $0.week == week && $0.sessionID == session.id }
+    }
+
+    /// Whether a day of the Workout tab reads as missed: behind today, with a session planned that is not done on
+    /// any day. The strip's dashed ring and the day card's "Not logged" both read it.
+    func isMissed(plannedOn day: Day, planned: [Day: [RunSession]]) -> Bool {
+        day < today && planned[day] != nil && !isDone(plannedOn: day, planned: planned)
+    }
+
+    /// Whether every session the run plans on `day` is done, on whatever day: the Workout tab's tick.
+    func isDone(plannedOn day: Day, planned: [Day: [RunSession]]) -> Bool {
+        guard let sessions = planned[day], !sessions.isEmpty else { return false }
+        return sessions.allSatisfy { workout(doing: $0.session, inWeek: $0.week) != nil }
+    }
 
     /// The seven days of the calendar that hold today, from the day the run's week is listed from (the day last
     /// chosen, or the program's until one is: `ProgramRun.week(of:)`, as the overview's day tiles). The calendar's

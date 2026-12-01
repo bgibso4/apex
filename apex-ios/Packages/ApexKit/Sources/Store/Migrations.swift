@@ -113,6 +113,69 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v6") { database in
+            // A workout: a session of a run's week, started at a moment where Ben was (its zone), and finished
+            // once he taps Finish. The day it counts for is its start's date in its own zone (Ben, 2026-12-01).
+            // `workout_open` refuses a second unfinished workout; `workout_session` a session done twice (Discard
+            // removes the row, so a discarded session can be started again). It is the index on `run_id` too.
+            //
+            // A set's row holds its numbers whether it is logged or not, so a weight entered before the tick, and
+            // the numbers of a set un-logged, are kept; logging it writes the moment and the zone. Its rest is
+            // never stored: it runs from the moment the set was logged, for its kind's length, unless skipped.
+            //
+            // A ticked protocol is a row, with the moment and the zone, as a set is: something Ben did. Every
+            // exercise, session and protocol is known as the program knows it: an exercise and a session by their
+            // ids, a protocol by its name. An exercise's RPE comes with the screen that stores it.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        run_id TEXT NOT NULL REFERENCES program_run (id),
+                        week INTEGER NOT NULL CHECK (week >= 1),
+                        session_id TEXT NOT NULL CHECK (session_id <> '' AND session_id NOT GLOB '*[^a-z0-9-]*'),
+                        started_at TEXT NOT NULL CHECK (started_at GLOB '\(Stored.instantShape)'),
+                        started_zone TEXT NOT NULL CHECK (started_zone <> ''),
+                        finished_at TEXT CHECK (finished_at IS NULL OR finished_at GLOB '\(Stored.instantShape)'),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (finished_at IS NULL OR finished_at >= started_at),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_open ON workout ((finished_at IS NULL)) WHERE finished_at IS NULL;
+                    CREATE UNIQUE INDEX workout_session ON workout (run_id, week, session_id);
+                    CREATE TABLE workout_set (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+                        set_number INTEGER NOT NULL CHECK (set_number >= 1),
+                        pounds REAL CHECK (pounds IS NULL OR (pounds >= 0 AND pounds < 10000)),
+                        reps INTEGER CHECK (reps IS NULL OR reps >= 0),
+                        seconds INTEGER CHECK (seconds IS NULL OR seconds >= 0),
+                        meters INTEGER CHECK (meters IS NULL OR meters >= 0),
+                        logged_at TEXT CHECK (logged_at IS NULL OR logged_at GLOB '\(Stored.instantShape)'),
+                        logged_zone TEXT CHECK (logged_zone IS NULL OR logged_zone <> ''),
+                        rest_skipped INTEGER NOT NULL DEFAULT 0 CHECK (rest_skipped IN (0, 1)),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK ((logged_at IS NULL) = (logged_zone IS NULL)),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_set_place ON workout_set (workout_id, exercise_id, set_number);
+                    CREATE TABLE workout_protocol (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        part TEXT NOT NULL CHECK (part IN ('warm-up', 'post-workout')),
+                        name TEXT NOT NULL CHECK (name <> ''),
+                        ticked_at TEXT NOT NULL CHECK (ticked_at GLOB '\(Stored.instantShape)'),
+                        ticked_zone TEXT NOT NULL CHECK (ticked_zone <> ''),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_protocol_one ON workout_protocol (workout_id, part, name);
+                    """
+            )
+        }
         return migrator
     }()
 }

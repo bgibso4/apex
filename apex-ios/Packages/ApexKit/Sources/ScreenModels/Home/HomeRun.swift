@@ -29,6 +29,6 @@ public nonisolated struct HomeRun: Equatable, Sendable {
         programNote = card.tag ?? progress.ran
         subheader = progress.subheader
         today = TodayCard(progress, planned: planned)
-        week = WeekStripDay.week(of: progress, planned: planned)
+        week = WeekStripDay.week(of: progress, planned: planned, meaning: .date)
     }
 }

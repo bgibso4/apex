@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import ScreenModels
 import Training
 
@@ -24,6 +25,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case workoutOtherDay = "workout.otherDay"
     case workoutRestDay = "workout.restDay"
     case workoutNoProgram = "workout.noProgram"
+    case liveWarmUp = "live.warmUp"
+    case liveExercises = "live.exercises"
+    case livePostWorkout = "live.postWorkout"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -70,7 +74,42 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: .mockToday, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
+        case .liveWarmUp, .liveExercises, .livePostWorkout:
+            return liveWorkout()
         }
+    }
+
+    /// The live workout demo as it opens (design/export/app/live.dc.html): today's Upper Strength · Heavy Pull,
+    /// started 4:22 ago, Weighted Pull-up done and Barbell Row open with set 1 ready at 165 lb, on the part the
+    /// state's mock shows.
+    @MainActor private func liveWorkout() -> AppModel {
+        let started = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
+        let programs = ProgramsModel.samples(
+            run: .pillars,
+            maxes: Program.overviewSampleMaxes,
+            today: .mockToday,
+            now: started.addingTimeInterval(4 * 60 + 22)
+        ) { store in
+            try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
+            for number in 1...4 {
+                try store.logSet(
+                    exerciseID: "weighted-pull-up",
+                    number: number,
+                    values: SetValues(pounds: 45, reps: 5),
+                    at: started.addingTimeInterval(Double(number) * 50),
+                    in: .gmt
+                )
+            }
+            try store.saveSet(exerciseID: "barbell-row", number: 1, values: SetValues(pounds: 165, reps: 8))
+        }
+        let app = AppModel(home: HomeModel(programs: programs))
+        guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
+        switch self {
+        case .liveExercises: live.show(.exercises)
+        case .livePostWorkout: live.show(.postWorkout)
+        default: break
+        }
+        return app
     }
 
     /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,

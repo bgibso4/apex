@@ -1,0 +1,47 @@
+import XCTest
+
+/// The live workout: a program started, today's session started from the Workout tab, a warm-up protocol ticked,
+/// the app killed and found again on the workout with the tick kept, then Finish workout through the menu and
+/// the dialog, and the tab at rest with today done. Nothing depends on the weekday: a program started today has
+/// a session today (its first), and every control is found by its identifier.
+@MainActor
+final class LiveWorkoutJourneyTests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    func testAWorkoutIsStartedSurvivesAKillAndIsFinished() {
+        var app = launchApp(["-FreshData"])
+        XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
+        app.buttons["Choose a program"].tap()
+        XCTAssertTrue(app.navigationBars["Programs"].appears(within: 5), failure(in: app, "Programs did not open"))
+        app.buttons["program.pillars-hypertrophy"].tap()
+        app.buttons["Start program"].tap()
+        XCTAssertTrue(app.staticTexts["Week 1 of 6"].appears(within: 5), failure(in: app, "The program did not start"))
+
+        app.tabBars.buttons["Workout"].tap()
+        app.buttons["Start Workout"].tap()
+        let end = app.buttons["live.end"]
+        XCTAssertTrue(end.appears(within: 5), failure(in: app, "The workout did not start"))
+        let tick = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'live.protocol.'")).firstMatch
+        let name = tick.identifier
+        tick.tap()
+        XCTAssertTrue(
+            app.buttons[name].satisfies("value == 'ticked'", within: 5),
+            failure(in: app, "The protocol was not ticked"))
+
+        // Killed and launched again, with no flag: the app opens on the workout, as it was.
+        app.terminate()
+        app = launchApp()
+        XCTAssertTrue(app.buttons["live.end"].appears(within: 10), failure(in: app, "The workout was not found again"))
+        XCTAssertEqual(app.buttons[name].value as? String, "ticked", "The tick was lost")
+
+        app.buttons["More"].tap()
+        app.buttons["Finish workout"].tap()
+        let finish = app.buttons["Finish Workout"]
+        XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not ask"))
+        finish.tap()
+        let done = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '· Done'")).firstMatch
+        XCTAssertTrue(done.appears(within: 5), failure(in: app, "The tab does not say today is done"))
+    }
+}

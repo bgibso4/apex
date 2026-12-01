@@ -21,7 +21,7 @@ struct WorkoutCardTests {
         try #require(Day(iso: iso))
     }
 
-    private func app(storage: (any ProgramsStorage)? = nil) -> AppModel {
+    private func app(storage: (any AppStorage)? = nil) -> AppModel {
         let today = today
         let programs = ProgramsModel(programs: Program.samples, storage: storage ?? store) { today.day }
         return AppModel(home: HomeModel(programs: programs))

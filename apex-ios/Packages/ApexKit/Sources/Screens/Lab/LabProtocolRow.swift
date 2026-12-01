@@ -20,7 +20,7 @@
                         .foregroundStyle(Tokens.Color.textSecondary)
                 }
                 Spacer()
-                SetTick(isTicked: isTicked) {
+                SetTick(look: isTicked ? .logged : .available) {
                     isTicked.toggle()
                     toggled()
                 }

@@ -46,3 +46,55 @@ CREATE TABLE program_week_start (
 ) STRICT;
 
 CREATE UNIQUE INDEX program_week_start_day ON program_week_start (run_id, chosen_on);
+
+CREATE TABLE workout (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    run_id TEXT NOT NULL REFERENCES program_run (id),
+    week INTEGER NOT NULL CHECK (week >= 1),
+    session_id TEXT NOT NULL CHECK (session_id <> '' AND session_id NOT GLOB '*[^a-z0-9-]*'),
+    started_at TEXT NOT NULL CHECK (started_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    started_zone TEXT NOT NULL CHECK (started_zone <> ''),
+    finished_at TEXT CHECK (finished_at IS NULL OR finished_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (finished_at IS NULL OR finished_at >= started_at),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE UNIQUE INDEX workout_open ON workout ((finished_at IS NULL)) WHERE finished_at IS NULL;
+
+CREATE TABLE workout_protocol (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    workout_id TEXT NOT NULL REFERENCES workout (id),
+    part TEXT NOT NULL CHECK (part IN ('warm-up', 'post-workout')),
+    name TEXT NOT NULL CHECK (name <> ''),
+    ticked_at TEXT NOT NULL CHECK (ticked_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    ticked_zone TEXT NOT NULL CHECK (ticked_zone <> ''),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE UNIQUE INDEX workout_protocol_one ON workout_protocol (workout_id, part, name);
+
+CREATE UNIQUE INDEX workout_session ON workout (run_id, week, session_id);
+
+CREATE TABLE workout_set (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    workout_id TEXT NOT NULL REFERENCES workout (id),
+    exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+    set_number INTEGER NOT NULL CHECK (set_number >= 1),
+    pounds REAL CHECK (pounds IS NULL OR (pounds >= 0 AND pounds < 10000)),
+    reps INTEGER CHECK (reps IS NULL OR reps >= 0),
+    seconds INTEGER CHECK (seconds IS NULL OR seconds >= 0),
+    meters INTEGER CHECK (meters IS NULL OR meters >= 0),
+    logged_at TEXT CHECK (logged_at IS NULL OR logged_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    logged_zone TEXT CHECK (logged_zone IS NULL OR logged_zone <> ''),
+    rest_skipped INTEGER NOT NULL DEFAULT 0 CHECK (rest_skipped IN (0, 1)),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK ((logged_at IS NULL) = (logged_zone IS NULL)),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE UNIQUE INDEX workout_set_place ON workout_set (workout_id, exercise_id, set_number);

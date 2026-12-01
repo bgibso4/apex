@@ -1,0 +1,139 @@
+# Segment 5a: the live workout, logging
+
+> **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:executing-plans to carry this plan out task by task. Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** Ben can start a session from the Workout tab, log it set by set (weight and reps, a timed set, a superset's round), rate it, rest between sets, leave and come back to it as it was, and finish or discard it; the Workout tab and Home then show it as done.
+
+**Brief:** worker `seg5a`'s brief from the lead. **Decisions:** `docs/specs/2026-11-30-live-workout-decisions.md`, "Ben's answers (2026-12-01)", which win over that spec's recommendations. **Design:** `Workout Session Demo` (the phone-only page `design/export/app/live.dc.html`), `workout-notes.md`, `logging-decisions.md`, `workout-decisions.md`, `APEX README.md` ("Workout session", "Workout flow"). Where a demo and the README differ, the demo wins (memory "Align to the mock").
+
+**Architecture:** new tables (`v6`) behind a storage protocol in `Training` (`WorkoutStorage`), implemented in `Store`. The rules of a live workout (the next set, a finished exercise, the rest and its length, the count in the header) are a value in `Training` (`LiveWorkout`), built from what the program plans and what was logged, so they are Mac-tested without a screen. `LiveWorkoutModel` (`ScreenModels/Workout/Live/`) holds one and writes each change at once (4B). The store rings a bell after every write (3B, `StorageBell`); `AppModel` listens and reads again, replacing the hand-wiring between screens. `Screens/Workout/Live/` draws it.
+
+## Scope and the split
+
+Two pull requests, each merged on its own (`AGENTS.md`, "Merging"). Each is whole: the app works at every merge.
+
+| PR | Brings | Designed states (pictures) |
+|---|---|---|
+| **A** (`feat/ios-live-workout`) | Migration `v6` (workout, its sets, its exercises' ratings, its protocol ticks). `WorkoutStorage`; the bell. `LiveWorkout` rules. Start Workout and Do this today start the session; the live workout replaces the tab's day view (header, the Warm-up · Exercises · Post-workout tabs, the protocol card and its ticks, an exercise card open with its set rows and ticks, closed rows with their tally, a superset's members one at a time, the rest countdown, Continue and Finish workout with their three colours, ••• with Finish workout and Discard workout). Finish and Discard; resuming after a kill; the four-hour question. The tab's done states (the tick on the strip, the done card) and Home's This week moss day; `isNotLogged` gains "and none was logged". The program's corrections (6a, 6b, 6c: target lines). Rest lengths by kind (11). Distances as a planned number and a tick (7A). | `live.warmUp`, `live.exercises`, `live.postWorkout`, `workout.done` |
+| **B** (`feat/ios-live-workout-b`) | The set editor (two wheels, the weight wheel on 2.5 lb, 123 to type any weight, This set · All sets) and the time editor; timed sets (▶, ■, the clock); the RPE row and the card closing after a rating; an accessory's empty first weight (5A: set 1 cannot be ticked without one, later sets take it). Migration `v7` if a running timed set must survive a kill | `live.setEditor`, `live.timed`, `live.rpe`, `live.allLogged` |
+
+A first: PR A's weighted rows can be ticked only when their weight is known (a main lift with an est. 1RM; nothing else until PR B), so a real Pillars session is fully loggable only after B. Nothing runs on Ben's phone in between that he relies on (cutover is segment 17).
+
+Out of scope (brief): the lock-screen card and the rest-over buzz (a small seam only, below), haptics (one empty place per moment, below), the distance wheels, est. 1RM entry, Swap, Add exercise, Reorder, Note, Detail (segment 13), the skip sheet's reasons, Workout complete and PRs (segment 6), the progression prompt (segment 6: it needs last session's numbers and Edit exercise's step).
+
+## Decisions taken in this plan
+
+**The tables (`v6`).** Rules of `AGENTS.md`, "Data": UUID ids as lowercase text, moments in UTC to the millisecond with the IANA zone beside what Ben did, `STRICT`, `CHECK`s from `Stored.swift`, `created_at`/`updated_at` with their check, an index on every column that points at another record.
+
+```sql
+CREATE TABLE workout (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '<id>'),
+    run_id TEXT NOT NULL REFERENCES program_run (id),
+    week INTEGER NOT NULL CHECK (week >= 1),
+    session_id TEXT NOT NULL CHECK (session_id <> '' AND session_id NOT GLOB '*[^a-z0-9-]*'),
+    started_at TEXT NOT NULL CHECK (started_at GLOB '<instant>'),
+    started_zone TEXT NOT NULL CHECK (started_zone <> ''),
+    finished_at TEXT CHECK (finished_at IS NULL OR finished_at GLOB '<instant>'),
+    created_at …, updated_at …,
+    CHECK (finished_at IS NULL OR finished_at >= started_at),
+    CHECK (updated_at >= created_at)
+) STRICT;
+CREATE UNIQUE INDEX workout_open ON workout ((finished_at IS NULL)) WHERE finished_at IS NULL;   -- one in progress
+CREATE UNIQUE INDEX workout_session ON workout (run_id, week, session_id);                       -- done once
+CREATE TABLE workout_set (
+    id …, workout_id TEXT NOT NULL REFERENCES workout (id),
+    exercise_id TEXT NOT NULL CHECK (<slug>), set_number INTEGER NOT NULL CHECK (set_number >= 1),
+    pounds REAL CHECK (pounds IS NULL OR (pounds >= 0 AND pounds < 10000)),
+    reps INTEGER CHECK (reps IS NULL OR reps >= 0),
+    seconds INTEGER CHECK (seconds IS NULL OR seconds >= 0),
+    meters INTEGER CHECK (meters IS NULL OR meters >= 0),
+    logged_at TEXT CHECK (logged_at IS NULL OR logged_at GLOB '<instant>'),
+    logged_zone TEXT CHECK (logged_zone IS NULL OR logged_zone <> ''),
+    rest_skipped INTEGER NOT NULL DEFAULT 0 CHECK (rest_skipped IN (0, 1)),
+    created_at …, updated_at …,
+    CHECK ((logged_at IS NULL) = (logged_zone IS NULL)), CHECK (updated_at >= created_at)
+) STRICT;
+CREATE UNIQUE INDEX workout_set_place ON workout_set (workout_id, exercise_id, set_number);    -- also the FK index
+CREATE TABLE workout_exercise (id …, workout_id … REFERENCES workout (id), exercise_id …,
+    rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10), created_at …, updated_at …, …) STRICT;
+CREATE UNIQUE INDEX workout_exercise_one ON workout_exercise (workout_id, exercise_id);
+CREATE TABLE workout_protocol (id …, workout_id … REFERENCES workout (id),
+    part TEXT NOT NULL CHECK (part IN ('warm-up', 'post-workout')), name TEXT NOT NULL CHECK (name <> ''),
+    ticked_at <instant> NOT NULL, ticked_zone TEXT NOT NULL, created_at …, updated_at …, …) STRICT;
+CREATE UNIQUE INDEX workout_protocol_one ON workout_protocol (workout_id, part, name);
+```
+
+- **A session is known by its run, its week and its id** (`Program.Session.id`: its name in lowercase with hyphens, as an exercise's and a program's are; a Mac test holds every built-in program's ids unique). "A done session can't be done again" is the index `workout_session`; Discard removes the row, so the session can be started again.
+- **A set's row holds its numbers whether logged or not** (`logged_at` nil): a weight entered before the tick, and the numbers of an un-logged set ("the numbers stay in the row"), survive a kill. Ticking writes `logged_at` and the zone; un-ticking clears both and keeps the numbers.
+- **The rest is never stored**, only whether it was skipped: it is the latest logged set's (by `logged_at`, then id) rest length from its `logged_at`, so a kill and a relaunch find it still counting. The rest a set starts is its exercise's kind (11). Un-ticking that set ends it (its rest is then another set's, or none).
+- **The day a workout counts for** is its start's date in its own zone (9A): `Workout.day`, the one function both meanings read.
+- **What Discard removes**: the workout and every row of its own, in one transaction ("Nothing you logged in it will be saved").
+- **Finish as it is** (the four-hour question) finishes at the last logged set's moment, or at the start when nothing was logged.
+
+**The bell (3B).** `StorageBell` in `Training`: a `Sendable` final class over a `Mutex` (the `Synchronization` module is free in `scripts/gateways.txt`) that holds listeners and `ring()`s them. `Store` takes one (`Store(_:now:bell:)`, a fresh one by default) and rings it after every write transaction, in one private helper every write goes through, so no write can forget it. `AppModel` listens and calls `refresh()`. The overview's hand-made `changed` call to Home goes: the bell reaches Home. A write's own model still updates itself at once; the bell is for the others.
+
+**Rest lengths (11).** `Program.rests`, a `RestLengths` value (main lift, accessory, after a superset's round, anything else) that each program states; Ben's three state his numbers (3:00, 2:00, 1:00, 1:00), and the demos' sample program the demo's (2:00 weighted, 1:00 superset). A member of a superset that is not its round's last starts no rest: the next member opens.
+
+**Units and the wheel (10).** Pounds; stored as entered, never rounded. The 2.5 lb grid is PR B's wheel.
+
+**The program's corrections (6).** Trap Bar Squat to Box Jump: reps 3, with "then 1 box jump" in its target line (a `note` on `SessionExercise`), and the comparison script's one written exception. Core Circuit: one row a round, a tick and no number (a new `SetWork.Amount.rounds`, whose row has an empty load and value column), "2-3 exercises" in the target line. Per side: `SessionExercise.perSide`, written "per side" after the target ("3 × 8 per side"), one tick for both sides. The Copenhagen Plank: one timed set a side's length, ticked once (the spec's default; NEEDS BEN: his suggestion is one minute, switching at 30 s).
+
+**Distances (7A).** A meters set shows its planned meters in the value column under "Meters", and one tap logs it as planned. A carry (weight and meters) shows the weight under Weight and the meters under Meters. Correcting a distance waits for his mock.
+
+**Where the app opens (4, default A)** with a workout in progress: the Workout tab. **An unfinished workout started more than four hours ago (4, default B)** asks with the system's alert: Resume, Finish as it is, Discard.
+
+**The lock-screen seam.** `WorkoutPresence` (a protocol in `ScreenModels`): `show(WorkoutGlance)` (the session, the exercise on, the next set, when the rest ends) and `end()`. `LiveWorkoutModel` calls it after every change; the app plugs nothing in yet (`WorkoutPresence.none`), and a Mac test plugs a recorder. No `ActivityKit`, `WidgetKit` or `UserNotifications`.
+
+**Haptics.** `LiveWorkoutModel.felt(_ moment: WorkoutMoment)` is called at each of the moments the spec counts that this build has (finish, log, un-log, protocol tick, rest at zero, RPE step); it does nothing. The haptics pass replaces its body with a counter the screen's `sensoryFeedback` keys on.
+
+## Tasks, pull request A
+
+Each task: a failing Mac test first (`make fast`), then the code, then `make fast` green, then commit. Screens: `make build`, pictures, `make affected`.
+
+- [ ] **1. `Program.Session.id` and the program's corrections.** `Session.id` (name to lowercase with hyphens); a test that each built-in program's are unique. `SessionExercise` gains `note` and `perSide`; Pillars' Trap Bar Squat to Box Jump becomes reps 3 with "then 1 box jump"; Core Circuit becomes rounds with "2-3 exercises"; the eight per-side exercises are marked. `SessionPlan`'s rows say them. Exception noted in the comparison script's place (the 2e plan's `reference.py` is not committed; the exception is written in `PillarsSessions.swift` beside the line, and in `AGENTS.md`, "Data").
+- [ ] **2. `RestLengths` on `Program`.**
+- [ ] **3. Migration `v6`** with `schema.sql`, `MigrationTests` (built from `v5`, rows kept), and a test per refused shape.
+- [ ] **4. `WorkoutStorage` and `Store+Workouts.swift`:** `openWorkout()`, `startWorkout(week:session:at:zone:)`, `saveSet`, `logSet`, `unlogSet`, `skipRest`, `rate`, `tickProtocol`/`untick`, `finishWorkout(at:)`, `discardWorkout()`, `workouts(ofCurrentRun:)` (the done ones, for the strip and Home). Each through `Stored`. The bell rung after each.
+- [ ] **5. `StorageBell`**, and `AppModel` listening; the overview's `changed` to Home removed where the bell replaces it.
+- [ ] **6. `LiveWorkout` (Training):** made from the program, the run's week and session, and the stored workout: each exercise's rows (planned numbers, or the stored ones), the next set (earliest unlogged; a weighted row with no weight cannot be ticked), a finished exercise (every set logged: the header's count, the closed row's tick), a started one (a set logged: Continue's and Finish's colour, "· N left"), the header's count, the open exercise on arrival (first unfinished), a superset's open member and round, the rest running at a moment, Finish's state (`· N left`, blue, moss), Continue's.
+- [ ] **7. `LiveWorkoutModel`:** start from `WorkoutModel` (Start Workout, Do this today), open, tap a tick, open a closed row, switch tabs, skip the rest, tick a protocol, Finish, Discard (asks first), the four-hour question; every change written at once; a failed write said in `failureAlert` and the screen left as it was; a failed read shown. `WorkoutModel.content` gains `.live(LiveWorkoutModel)`; `AppModel` opens on the Workout tab with one in progress.
+- [ ] **8. Done states:** `RunProgress` takes the run's finished workouts; `WeekStripDay.Mark.done` on the tab (the session's, whatever day) and on Home's This week (the date's, moss); `isNotLogged` gains "and none was logged" for Home and becomes "and not done" for the tab; the done card ("· Done", "Done Tue, Aug 18" when the days differ); Do this today no longer offered on a done session.
+- [ ] **9. The screen** (`Screens/Workout/Live/`): header (program and week, the name, progress bar, count and clock), the part tabs (`SegmentSwitch`), the protocol card, exercise cards (open and closed), set rows on the four columns, `SetTick` from the lab moved into the design system, the rest countdown, the end button, ••• with Finish workout and Discard workout (`confirmationDialog`), the four-hour alert.
+- [ ] **10. Designed states and mocks:** `live.warmUp`, `live.exercises`, `live.postWorkout` from `app/live.dc.html`; `workout.done` from the landing demo if it has the switch. Sample: the demo's session on the sample Pillars.
+- [ ] **11. Journey `LiveWorkoutJourneyTests`:** start a program, start a session by Do this today on a day the journey finds a session on (never relying on today's weekday), tick a set, kill, find it as it was, finish, find the strip's tick. `make steady` ten times.
+- [ ] **12. Docs:** `AGENTS.md` ("Data", "The Workout tab", a new "The live workout"), the roadmap's row, the hand-off note, this plan's last section.
+
+## Defaults taken (NEEDS BEN)
+
+1. The weight wheel moves on a 2.5 lb grid; a typed weight is any; one off the grid is kept (the lead's reading of 10).
+2. The app opens on the Workout tab while a workout is in progress (4).
+3. An unfinished workout over four hours old asks Resume · Finish as it is · Discard (4); Finish as it is ends at the last logged set.
+4. The Copenhagen Plank: one timed set of a side's length, ticked once for both sides (6c).
+5. Distances: a planned number and a tick; no way to correct one until his mock (7).
+6. The done card has no View session until Session detail (segment 9) exists; Finish lands back on the tab's day view until Workout complete (segment 6).
+7. Main lifts with no est. 1RM show their percentage and an empty weight (12), loggable once PR B's editor exists.
+
+## What did not go as planned
+
+(Filled in as the work goes.)
+
+Pull request A, as built:
+
+- **The lock-screen seam was not built.** `LiveWorkoutModel` already holds all a card would show (`workout`, `workout.rest(at:)`, the session), and a protocol with no plug was dead code to the unused-code scan. The protocol comes with the card's first plug, in its own place (decision 1a is Ben's).
+- **`saveSet` is the store's alone for now:** nothing in the app enters a number until the set editor (pull request B), which adds it to `WorkoutStorage`. The designed states write a weight with it.
+- **Which exercises take a weight** was not in the code: `Exercise.takesWeight`, from his definitions (a percentage or a starting weight), and Hammer Row and Standing Calf Raises, machines that state none.
+- **`workout.done` has no picture:** its mock (the Workout demo's "Today done") draws What you did and View session, which wait for logged sets on a finished workout and for Session detail.
+- **Finish workout with exercises not logged asks in the system's dialog** ("5 exercises not logged", Finish Workout), standing in for the skip sheet until its reasons are built (NEEDS BEN).
+- **A superset's members are cards under a "Superset" label** that holds the rest after a round; the demo draws them inside one card. To align in B.
+- **The overview's `changed` call to Home stays:** it also takes the overview off the path. The bell makes it read twice.
+
+The review (a second agent, of pull request A): one Critical and six Important, all taken.
+
+- **Critical: an open workout outlived its run** and blocked every later start silently. Ending a run, or starting the next, now finishes its workout as it is in the same transaction; the open workout is read only of the run the app is on; a start that writes nothing throws, so the alert says it.
+- **A session's id is stored, so it is given**, made from the name only when none is: a renamed session keeps its id (`Program.Session(_:id:on:…)`).
+- **`workout_exercise` left `v6`**: nothing writes it before the RPE row, which brings its table with its screen.
+- **A protocol's tick stores its zone** (`ticked_zone`), as anything Ben did does.
+- **A test week's heavy single** is logged with its weight alone.
+- **The tab's strip and its day card read one rule** for a missed day (`RunProgress.isMissed`); Home keeps `isNotLogged`.
+- **The four-hour question is asked on every read**, so an app left open overnight asks when it comes back, until he answers Resume.
+- Minors taken: a skipped rest marks every set logged in the latest millisecond; the haptic places run only after a write that went through; Start takes the day's first session not done; the stale lines in `AGENTS.md`. Not taken: each write is read twice (the model's own read, then the bell's).

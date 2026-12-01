@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import OSLog
 import Observation
 import Training
@@ -66,18 +67,59 @@ import Training
     /// while one is, when no run has ever ended, when the read failed, and for a program this build does not have.
     private(set) var lastEnded: EndedProgram?
 
+    /// The workout in progress, from the same read. Nil when none is, and when the read failed.
+    private(set) var openWorkout: WorkoutRecord?
+
     private let programs: [Program]
-    private let storage: any ProgramsStorage
+    private let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day
+    /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with.
+    let now: () -> Date
+    let zone: () -> TimeZone
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    /// `today` is the day it is now.
-    public init(programs: [Program], storage: any ProgramsStorage, today: @escaping () -> Day) {
+    /// `today` is the day it is now; `now` the moment and `zone` where the phone is.
+    public init(
+        programs: [Program],
+        storage: any AppStorage,
+        today: @escaping () -> Day,
+        now: @escaping () -> Date = { .now },
+        zone: @escaping () -> TimeZone = { .autoupdatingCurrent }
+    ) {
         self.programs = programs
         self.storage = storage
         self.today = today
+        self.now = now
+        self.zone = zone
         refresh()
+    }
+
+    /// Start Workout and Do this today: starts `session` of week `week` of the run, now, where the phone is
+    /// (Ben, 2026-12-01, 9A). Nil when the write went through; when it failed, the failure. The caller reads again.
+    func startWorkout(_ session: Program.Session, inWeek week: Int) -> StorageFailure? {
+        StorageFailure.writing("Could not start \(session.name)", logger: logger) {
+            try storage.startWorkout(week: week, sessionID: session.id, at: now(), in: zone())
+        }
+    }
+
+    /// The workout in progress as a live workout's model, or nil when none is, or its session is not in the
+    /// program this build has. `ended` is called when it is finished or discarded.
+    func liveWorkout(maxes: [Exercise.ID: Double], ended: @escaping () -> Void) -> LiveWorkoutModel? {
+        guard
+            let record = openWorkout, let program = activeProgress?.program,
+            let session = program.sessions.first(where: { $0.id == record.sessionID })
+        else { return nil }
+        return LiveWorkoutModel(
+            program: program,
+            session: session,
+            record: record,
+            storage: storage,
+            maxes: maxes,
+            now: now,
+            zone: zone,
+            ended: ended
+        )
     }
 
     /// Reads the run and the day again. The screen calls it each time it appears: the day changes under an app
@@ -86,11 +128,14 @@ import Training
     public func refresh() {
         activeProgress = nil
         lastEnded = nil
+        openWorkout = nil
         do {
             let run = try storage.currentRun()
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
-            content = makeContent(run: run)
+            let workouts = run == nil ? [] : try storage.finishedWorkouts()
+            openWorkout = run == nil ? nil : try storage.openWorkout()
+            content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)
         } catch {
             content = .failed(StorageFailure(reason: String(describing: error)))
@@ -112,7 +157,7 @@ import Training
         return EndedProgram(name: program.name, endedOn: ended.endedOn)
     }
 
-    private func makeContent(run: ProgramRun?) -> Loaded<[ProgramsSection]> {
+    private func makeContent(run: ProgramRun?, workouts: [WorkoutRecord]) -> Loaded<[ProgramsSection]> {
         let today = today()
         guard let run else {
             let cards = programs.map { ProgramCard($0, today: today) }
@@ -123,7 +168,7 @@ import Training
             return .failed(
                 StorageFailure(reason: "The current run is of a program this build does not have: \(run.programID)"))
         }
-        activeProgress = RunProgress(run: run, of: active, on: today)
+        activeProgress = RunProgress(run: run, of: active, on: today, workouts: workouts)
         let others = programs.filter { $0.id != active.id }.map { ProgramCard($0, today: today) }
         let activeSection = ProgramsSection(
             label: "Active", cards: [ProgramCard(active, run: run, today: today)], cardsBefore: 0)

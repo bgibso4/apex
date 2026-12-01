@@ -303,7 +303,7 @@ struct ProgramOverviewScheduleTests {
 
     /// Home, with the overview of the active program open on its path. `storage` stands in for the store when a
     /// write must fail.
-    private func opened(_ storage: (any ProgramsStorage)? = nil) throws -> (HomeModel, ProgramOverviewModel) {
+    private func opened(_ storage: (any AppStorage)? = nil) throws -> (HomeModel, ProgramOverviewModel) {
         let clock = clock
         let home = HomeModel(
             programs: ProgramsModel(programs: Program.samples, storage: storage ?? store) { clock.day })

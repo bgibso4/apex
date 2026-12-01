@@ -14,7 +14,7 @@ extension Store {
     /// from. Days are written `2026-08-03`, so the greater text is the later day.
     public func chooseWeekStart(_ weekday: Weekday, on day: Day) throws {
         let made = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try database.execute(
                 sql: """
                     INSERT INTO program_week_start (id, run_id, weekday, chosen_on, created_at, updated_at)

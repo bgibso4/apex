@@ -11,11 +11,24 @@ public struct SessionExercise: Equatable, Sendable {
 
     public let exercise: Exercise
     public let plan: Plan
+    /// Words the target line adds, in the program's own: "then 1 box jump", "2-3 exercises". Nil for none.
+    public let note: String?
+    /// Each set is done once a side, and both sides are one set with one tick: the reps are a side's, never
+    /// doubled (Ben, 2026-12-01, 6c).
+    public let perSide: Bool
 
-    public init(_ exercise: Exercise, _ plan: Plan) {
+    public init(_ exercise: Exercise, _ plan: Plan, note: String? = nil, perSide: Bool = false) {
         self.exercise = exercise
         self.plan = plan
+        self.note = note
+        self.perSide = perSide
     }
+
+    /// The same exercise, done once a side.
+    package var eachSide: Self { Self(exercise, plan, note: note, perSide: true) }
+
+    /// The same exercise, with `note` in its target line.
+    package func noted(_ note: String) -> Self { Self(exercise, plan, note: note, perSide: perSide) }
 
     var isAccessory: Bool {
         if case .weeks(_, isAccessory: true) = plan { true } else { false }

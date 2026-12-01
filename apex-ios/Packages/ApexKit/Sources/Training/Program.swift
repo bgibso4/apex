@@ -58,17 +58,25 @@ public struct Program: Identifiable, Equatable, Sendable {
         /// The protocols done after the exercises, in order.
         public let postWorkout: [TrainingProtocol]
 
+        /// What a workout of it is stored with (`WorkoutStorage`): its first name in lowercase with hyphens, as an
+        /// exercise's id is. It never changes once a build has shipped it: a session renamed keeps its id, given
+        /// as `id:`, or every workout of it loses its session. A program's are all different
+        /// (`SessionShapesTests`).
+        public let id: String
+
         /// Every exercise of the session, each member of a superset one of them.
         public var exercises: [SessionExercise] { slots.flatMap(\.members) }
 
         public init(
             _ name: String,
+            id: String? = nil,
             on weekday: Weekday,
             warmUp: [TrainingProtocol] = [],
             slots: [ExerciseSlot<SessionExercise>] = [],
             postWorkout: [TrainingProtocol] = []
         ) {
             self.name = name
+            self.id = id ?? name.lowercased().split { !($0.isLetter || $0.isNumber) }.joined(separator: "-")
             self.weekday = weekday
             self.warmUp = warmUp
             self.slots = slots
@@ -96,6 +104,8 @@ public struct Program: Identifiable, Equatable, Sendable {
     /// How many accessories the program trains: counted from its sessions, the same one on two days once. A count
     /// is stated only where there are no sessions to count from (the mock's sample programs).
     public let accessoryCount: Int
+    /// How long a rest is after each kind of set.
+    public let rests: RestLengths
 
     public var weekCount: Int { blocks.reduce(0) { $0 + $1.weeks.count } }
 
@@ -135,7 +145,8 @@ public struct Program: Identifiable, Equatable, Sendable {
         weekStart: Weekday,
         sessions: [Session],
         mainLifts: [MainLift] = [],
-        accessoryCount: Int? = nil
+        accessoryCount: Int? = nil,
+        rests: RestLengths = .byKind
     ) {
         self.id = id
         self.name = name
@@ -146,6 +157,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.weekStart = weekStart
         self.sessions = sessions
         self.mainLifts = mainLifts
+        self.rests = rests
         self.accessoryCount =
             accessoryCount ?? Set(sessions.flatMap(\.exercises).filter(\.isAccessory).map(\.exercise.id)).count
     }

@@ -109,7 +109,7 @@ struct SessionPlanTests {
         #expect(friday.map(\.amount) == ["30 min", "2 × 8", "2 × 10", "3 × 20 sec", "2 × 60 sec"])
         let tuesday = try pillars(.tuesday).sections[1]
         #expect(rows(of: tuesday.groups[0]) == [PlanRow(name: "Easy Run", amount: "15 min")])
-        #expect(rows(of: tuesday.groups[2]).map(\.amount) == ["2 × 8", "6 min 30 sec"])
+        #expect(rows(of: tuesday.groups[2]).map(\.amount) == ["2 × 8 per side", "6 min 30 sec"])
     }
 
     /// His Sunday: a set of one where his definition says what a set is in a note, a circuit in meters and reps,
@@ -127,7 +127,7 @@ struct SessionPlanTests {
             sunday.sections[1].groups == [
                 .rows([
                     PlanRow(name: "Back Squat", amount: "4 × 8", note: "75% · RPE ≤ 7"),
-                    PlanRow(name: "Trap Bar Squat to Box Jump", amount: "4 × 1"),
+                    PlanRow(name: "Trap Bar Squat to Box Jump", amount: "4 × 3", note: "then 1 box jump"),
                 ]),
                 .superset(
                     rounds: "3 rounds",
@@ -140,7 +140,7 @@ struct SessionPlanTests {
                 ),
                 .rows([
                     PlanRow(name: "Lying Leg Curl", amount: "3 × 15", note: "RPE ≤ 8"),
-                    PlanRow(name: "Core Circuit", amount: "3 × 1"),
+                    PlanRow(name: "Core Circuit", amount: "3 rounds", note: "2-3 exercises"),
                 ]),
             ])
     }
@@ -156,7 +156,7 @@ struct SessionPlanTests {
                     rounds: nil,
                     rows: [
                         PlanRow(name: "Landmine Explosive Row", amount: "3 × 12"),
-                        PlanRow(name: "Landmine Rotation", amount: "2 × 8"),
+                        PlanRow(name: "Landmine Rotation", amount: "2 × 8 per side"),
                     ]
                 ))
     }
@@ -270,5 +270,19 @@ struct SessionPlanTests {
         let plan = SessionPlan(of: pillars.sessions(on: .thursday), inWeek: number, of: pillars, maxes: [:])
 
         #expect(plan.sections.isEmpty)
+    }
+
+    /// A per-side exercise says so after its amount, and both sides are one set (Ben, 2026-12-01, 6c).
+    @Test func aPerSideExerciseSaysSo() throws {
+        let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
+        let plan = SessionPlan(of: pillars.sessions(on: .thursday), inWeek: 1, of: pillars, maxes: [:])
+        let rows = plan.sections.flatMap(\.groups).flatMap { group -> [PlanRow] in
+            switch group {
+            case .rows(let rows): rows
+            case .superset(_, let rows): rows
+            }
+        }
+        let split = try #require(rows.first { $0.name == "Bulgarian Split Squat" })
+        #expect(split.amount == "3 × 8 per side")
     }
 }

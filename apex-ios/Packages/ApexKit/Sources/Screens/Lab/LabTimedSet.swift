@@ -75,7 +75,7 @@
                     stopped()
                 }
             case .done:
-                SetTick(isTicked: true) {
+                SetTick(look: .logged) {
                     phase = .ready
                     unlogged()
                 }

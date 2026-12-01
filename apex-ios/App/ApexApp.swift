@@ -83,7 +83,9 @@ struct ApexApp: App {
         if options.isUITest, options.startsFresh {
             try Store.remove(at: database)
         }
-        let store = try Store(.file(database))
+        // Storage rings the bell after every write, and the app reads again (decision 3B).
+        let bell = StorageBell()
+        let store = try Store(.file(database), bell: bell)
         let programs = ProgramsModel(programs: Program.builtIn, storage: store) {
             // Autoupdating: the day follows the phone into another time zone while the app is open.
             Day(.now, in: .autoupdatingCurrent)
@@ -91,7 +93,8 @@ struct ApexApp: App {
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
         return AppModel(
-            home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)))
+            home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
+            bell: bell)
     }
 
     private static func stop(_ message: String) -> Never {

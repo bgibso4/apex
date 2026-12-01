@@ -55,7 +55,7 @@
                         }
                         .frame(width: Self.valueColumn, alignment: .leading)
                         Spacer(minLength: 0)
-                        SetTick(isTicked: isTicked) {
+                        SetTick(look: isTicked ? .logged : .available) {
                             ticked.formSymmetricDifference([set.number])
                             toggled(!isTicked)
                         }

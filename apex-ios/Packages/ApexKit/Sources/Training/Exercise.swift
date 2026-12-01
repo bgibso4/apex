@@ -5,9 +5,13 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// name changes.
     public let id: String
     public let name: String
+    /// A set of it is done with a weight, which the live workout asks for before its first set is logged. A
+    /// bodyweight, timed or distance exercise takes none, and its load column is empty.
+    public let takesWeight: Bool
 
-    public init(id: String, name: String) {
+    public init(id: String, name: String, takesWeight: Bool = false) {
         self.id = id
         self.name = name
+        self.takesWeight = takesWeight
     }
 }

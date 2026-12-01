@@ -224,7 +224,7 @@ extension Exercise {
     fileprivate static let legCurl = Exercise(id: "leg-curl", name: "Leg Curl")
     fileprivate static let calfRaise = Exercise(id: "calf-raise", name: "Calf Raise")
     fileprivate static let pallofPress = Exercise(id: "pallof-press", name: "Pallof Press")
-    fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl")
+    fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl", takesWeight: true)
     fileprivate static let hipCARs = Exercise(id: "hip-cars", name: "Hip CARs")
     fileprivate static let hipSwitch = Exercise(id: "90-90-hip-switch", name: "90/90 Hip Switch")
     fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch")

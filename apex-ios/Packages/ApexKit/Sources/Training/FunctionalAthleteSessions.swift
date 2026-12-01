@@ -17,7 +17,7 @@ extension Program {
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp],
             slots: [
                 .single(.mainLift(.backSquat)),
-                .single(.work(.trapBarSquatToBoxJump, shape.weeks(.reps(1), sets: 4))),
+                .single(.work(.trapBarSquatToBoxJump, shape.weeks(.reps(3), sets: 4)).noted("then 1 box jump")),
                 .superset([
                     .work(.skiErgIntervals, shape.rounds(.meters(250))),
                     .work(.farmersCarry, shape.rounds(.meters(40))),
@@ -42,7 +42,7 @@ extension Program {
                     .accessory(.farmersCarry, shape.weeks(.meters(40), sets: 3)),
                     .accessory(.dbCurls, shape.every(.reps(12), sets: 2)),
                 ]),
-                .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
+                .single(.work(.coreCircuit, shape.every(.round, sets: 3)).noted("2-3 exercises")),
             ],
             postWorkout: [.finisherSwings])
     }
@@ -54,7 +54,7 @@ extension Program {
             warmUp: [.jumpRope, .ankleAndMobility],
             slots: [
                 .single(.work(.easyRun, shape.run)),
-                .single(.work(.bodyweightCossackSquat, shape.every(.reps(6), sets: 2))),
+                .single(.work(.bodyweightCossackSquat, shape.every(.reps(6), sets: 2)).eachSide),
                 .single(.work(.hipMobilityFlow, shape.every(.seconds(390), sets: 1))),
             ])
     }
@@ -79,7 +79,7 @@ extension Program {
                         shape.weeks(.reps(5), sets: 4, deload: 2, realization: 3, deloadAmount: .reps(3))),
                     .accessory(.latPulldown, shape.weeks(.reps(8), sets: 4, deload: 2)),
                 ]),
-                .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
+                .single(.work(.coreCircuit, shape.every(.round, sets: 3)).noted("2-3 exercises")),
             ],
             postWorkout: [.finisherRope])
     }
@@ -92,7 +92,7 @@ extension Program {
             slots: [
                 .single(.mainLift(.zercherSquat)),
                 .single(.accessory(.hipThrust, shape.weeks(.reps(12), sets: 3))),
-                .single(.accessory(.bulgarianSplitSquat, shape.weeks(.reps(8), sets: 3))),
+                .single(.accessory(.bulgarianSplitSquat, shape.weeks(.reps(8), sets: 3)).eachSide),
                 .single(.mainLift(.romanianDeadlift)),
                 .single(.accessory(.closeStanceSmithSquat, shape.weeks(.reps(8), sets: 3))),
             ],
@@ -107,7 +107,7 @@ extension Program {
             slots: [
                 .single(.work(.boxJump, shape.weeks(.reps(4), sets: 4, deloadAmount: .reps(3)))),
                 .single(.work(.landmineExplosiveRow, shape.weeks(.reps(12), sets: 3))),
-                .single(.work(.cossackSquat, shape.weeks(.reps(8), sets: 3))),
+                .single(.work(.cossackSquat, shape.weeks(.reps(8), sets: 3)).eachSide),
                 .single(.accessory(.hipAbduction, shape.weeks(.reps(12), sets: 3))),
                 .single(.accessory(.hipAdduction, shape.weeks(.reps(12), sets: 3))),
                 .single(.work(.pogoHops, shape.weeks(.reps(15), sets: 3))),

@@ -12,7 +12,7 @@ extension Store {
     /// later day.
     public func pauseRun(on day: Day) throws {
         let made = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try database.execute(
                 sql: """
                     INSERT INTO program_pause (id, run_id, paused_on, created_at, updated_at)
@@ -32,7 +32,7 @@ extension Store {
     /// the day it paused.
     public func resumeRun(on day: Day) throws {
         let changed = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try database.execute(
                 sql: """
                     UPDATE program_pause SET resumed_on = MAX(?, paused_on), updated_at = MAX(?, created_at)

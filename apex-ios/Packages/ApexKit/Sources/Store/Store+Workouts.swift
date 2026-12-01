@@ -36,6 +36,8 @@ extension Store: WorkoutStorage {
         }
     }
 
+    /// Keeps `values` in set `number` of `exerciseID`, logged or not, and leaves whether it is logged as it was.
+    /// The set editor (the next pull request) joins it to `WorkoutStorage`; the fixtures write with it today.
     public func saveSet(exerciseID: Exercise.ID, number: Int, values: SetValues) throws {
         try put(exerciseID, number, values, logged: nil)
     }

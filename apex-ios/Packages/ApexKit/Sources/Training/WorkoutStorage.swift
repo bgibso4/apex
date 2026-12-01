@@ -12,9 +12,6 @@ public protocol WorkoutStorage {
     /// finished, it throws.
     func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws
 
-    /// Keeps `values` in set `number` of `exerciseID`, logged or not, and leaves whether it is logged as it was.
-    func saveSet(exerciseID: Exercise.ID, number: Int, values: SetValues) throws
-
     /// Logs set `number` of `exerciseID` with `values`, at `moment`, in `zone`. Its rest starts then.
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
 

@@ -116,3 +116,13 @@ Each task: a failing Mac test first (`make fast`), then the code, then `make fas
 ## What did not go as planned
 
 (Filled in as the work goes.)
+
+Pull request A, as built:
+
+- **The lock-screen seam was not built.** `LiveWorkoutModel` already holds all a card would show (`workout`, `workout.rest(at:)`, the session), and a protocol with no plug was dead code to the unused-code scan. The protocol comes with the card's first plug, in its own place (decision 1a is Ben's).
+- **`saveSet` is the store's alone for now:** nothing in the app enters a number until the set editor (pull request B), which adds it to `WorkoutStorage`. The designed states write a weight with it.
+- **Which exercises take a weight** was not in the code: `Exercise.takesWeight`, from his definitions (a percentage or a starting weight), and Hammer Row and Standing Calf Raises, machines that state none.
+- **`workout.done` has no picture:** its mock (the Workout demo's "Today done") draws What you did and View session, which wait for logged sets on a finished workout and for Session detail.
+- **Finish workout with exercises not logged asks in the system's dialog** ("5 exercises not logged", Finish Workout), standing in for the skip sheet until its reasons are built (NEEDS BEN).
+- **A superset's members are cards under a "Superset" label** that holds the rest after a round; the demo draws them inside one card. To align in B.
+- **The overview's `changed` call to Home stays:** it also takes the overview off the path. The bell makes it read twice.

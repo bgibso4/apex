@@ -36,7 +36,6 @@ import Training
     private let maxes: [Exercise.ID: Double]
     private let now: () -> Date
     private let zone: () -> TimeZone
-    private let presence: any WorkoutPresence
     /// Called when the workout is no longer in progress: finished or discarded.
     private let ended: () -> Void
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
@@ -52,7 +51,6 @@ import Training
         maxes: [Exercise.ID: Double],
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone,
-        presence: any WorkoutPresence = NoPresence(),
         ended: @escaping () -> Void
     ) {
         self.program = program
@@ -62,13 +60,11 @@ import Training
         self.maxes = maxes
         self.now = now
         self.zone = zone
-        self.presence = presence
         self.ended = ended
         workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
         if now().timeIntervalSince(record.startedAt) > Self.staleAfter { question = .stale }
-        presence.show(glance)
     }
 
     /// "Pillars · Week 3": the program and the week, over the session's name.
@@ -120,15 +116,9 @@ import Training
         workout.exercises.map { (ExerciseCard($0), $0.superset) }
     }
 
-    /// The rest running at `moment`, for the countdown.
-    public func rest(at moment: Date) -> LiveWorkout.Rest? { workout.rest(at: moment) }
-
     /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
     /// of a designed state is of one moment.
     public var moment: Date { now() }
-
-    /// The workout's clock starts when it started, so the warm-up counts (workout-notes).
-    public var startedAt: Date { record.startedAt }
 
     /// "1 of 6 exercises · 4:22": the count and the clock under the header, at `moment`.
     public func headerLine(at moment: Date) -> String {
@@ -224,7 +214,6 @@ import Training
     /// Discard workout: nothing logged in it is kept.
     public func confirmDiscard() {
         guard write("Could not discard the workout", { try storage.discardWorkout() }) else { return }
-        presence.end()
         ended()
     }
 
@@ -240,7 +229,6 @@ import Training
     func show(_ record: WorkoutRecord) {
         self.record = record
         workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
-        presence.show(glance)
     }
 
     // MARK: Writing
@@ -248,7 +236,6 @@ import Training
     private func finish(at moment: Date) {
         guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return }
         felt(.finished)
-        presence.end()
         ended()
     }
 
@@ -274,14 +261,5 @@ import Training
     /// a count the screen's `sensoryFeedback` keys on. Nothing plays until then.
     private func felt(_ moment: WorkoutMoment) {
         _ = moment
-    }
-
-    private var glance: WorkoutGlance {
-        let next = workout.firstUnfinished.flatMap { id in
-            workout.exercises.first { $0.exercise.id == id }.flatMap { entry in
-                entry.nextSet.map { "\(entry.exercise.name) · Set \($0) of \(entry.rows.count)" }
-            }
-        }
-        return WorkoutGlance(session: session.name, next: next, restEndsAt: workout.rest(at: now())?.endsAt)
     }
 }

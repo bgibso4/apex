@@ -64,7 +64,7 @@ struct LiveWorkoutModelTests {
         #expect(live.part == .warmUp)
         #expect(live.openExercise == "weighted-pull-up")
         #expect(live.count == "0 of 6 exercises")
-        #expect(live.startedAt == clock.now)
+        #expect(live.record.startedAt == clock.now)
         #expect(try store.openWorkout()?.week == 3)
     }
 
@@ -95,7 +95,7 @@ struct LiveWorkoutModelTests {
 
         live.tick("barbell-row", set: 1)
         #expect(live.workout.exercises[1].rows[0].isLogged)
-        #expect(live.rest(at: clock.now)?.exerciseID == "barbell-row")
+        #expect(live.workout.rest(at: clock.now)?.exerciseID == "barbell-row")
 
         live.tick("barbell-row", set: 1)
         #expect(!live.workout.exercises[1].rows[0].isLogged)

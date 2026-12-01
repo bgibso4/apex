@@ -26,7 +26,8 @@ struct SetTick: View {
     private var isTicked: Bool { look == .logged }
 
     var body: some View {
-        Button(action: toggle) {
+        let isTicked = isTicked
+        return Button(action: toggle) {
             ZStack {
                 switch look {
                 case .available:

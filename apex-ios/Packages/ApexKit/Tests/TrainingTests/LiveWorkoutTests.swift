@@ -235,4 +235,21 @@ struct LiveWorkoutTests {
         #expect(live.exercises[1].rpe == 7)
         #expect(live.exercises[0].rpe == nil)
     }
+
+    /// A rest ran out: the haptic at zero keys on it. Never for a skipped rest, and not while it runs.
+    @Test func aRestRunsOutAtItsEnd() {
+        let live = workout([logged("row", 1, SetValues(pounds: 60, reps: 8), minutes: 4)])
+
+        #expect(!live.restRanOut(at: Self.start.addingTimeInterval(5 * 60)))
+        #expect(live.restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
+        #expect(!workout().restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
+        let skipped = LoggedSet(
+            exerciseID: "row",
+            number: 1,
+            values: SetValues(pounds: 60, reps: 8),
+            loggedAt: Self.start,
+            restSkipped: true
+        )
+        #expect(!workout([skipped]).restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
+    }
 }

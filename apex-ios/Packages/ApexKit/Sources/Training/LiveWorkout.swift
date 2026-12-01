@@ -134,6 +134,16 @@ public struct LiveWorkout: Equatable, Sendable {
     /// The rest running at `moment`: from the set logged last, for its kind's length, unless it was skipped or a
     /// superset's member that is not its round's last (the next member opens instead). Nil once it has run out.
     public func rest(at moment: Date) -> Rest? {
+        latestRest.flatMap { $0.endsAt > moment ? $0 : nil }
+    }
+
+    /// The latest rest has run out by `moment`: it was not skipped, and it is over.
+    public func restRanOut(at moment: Date) -> Bool {
+        latestRest.map { $0.endsAt <= moment } ?? false
+    }
+
+    /// The rest the set logged last starts, whether it still runs or not.
+    private var latestRest: Rest? {
         let last = sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
         guard
             let last, let loggedAt = last.loggedAt, !last.restSkipped,
@@ -141,7 +151,7 @@ public struct LiveWorkout: Equatable, Sendable {
             let kind = restKind(after: entry, number: last.number)
         else { return nil }
         let endsAt = loggedAt.addingTimeInterval(TimeInterval(rests.seconds(after: kind)))
-        return endsAt > moment ? Rest(exerciseID: entry.exercise.id, endsAt: endsAt) : nil
+        return Rest(exerciseID: entry.exercise.id, endsAt: endsAt)
     }
 
     private func restKind(after entry: Entry, number: Int) -> RestLengths.Kind? {

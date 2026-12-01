@@ -113,7 +113,7 @@ struct SessionPlanTests {
     }
 
     /// His Sunday: a set of one where his definition says what a set is in a note, a circuit in meters and reps,
-    /// a warm-up of 18 minutes, and no post-workout list: his programs state none.
+    /// a warm-up of 18 minutes, and no post-workout list: the circuit is the conditioning, and no finisher follows.
     @Test func bensSundayHasItsCircuitAndNoPostWorkout() throws {
         let sunday = try pillars(.sunday)
 
@@ -191,6 +191,21 @@ struct SessionPlanTests {
 
         #expect(SessionPlan.count(of: anchor.sessions(on: .monday)) == nil)
         #expect(plan.sections.isEmpty)
+    }
+
+    /// His conditioning finisher is the Post-workout list (Ben, 2026-11-30, issue 138): what to do as the row's
+    /// name, how long at its right. A finisher that states no time has nothing at its right; nothing is estimated.
+    @Test func bensFinisherIsThePostWorkoutList() throws {
+        let monday = try pillars(.monday)
+        let thursday = try pillars(.thursday)
+
+        #expect(monday.sections.map(\.title) == ["Warm-up", "Exercises", "Post-workout"])
+        #expect(monday.sections[2].note == nil)
+        let finisher = PlanRow(name: "KB Swings, Row, or Assault Bike", amount: "5-8 min")
+        #expect(monday.sections[2].groups == [.rows([finisher])])
+        #expect(thursday.sections[2].groups == [.rows([PlanRow(name: "Row", amount: "")])])
+        // The warm-up's minutes are the warm-up's alone.
+        #expect(monday.sections[0].note == "about 13 min")
     }
 
     /// Two sessions planned on one day follow each other in every list. No program has such a day.

@@ -41,7 +41,8 @@ nonisolated extension ActionCard {
     /// Today on a day the run plans `sessions` on (home-decisions turns 2 and 20b: the workout's name is always
     /// the card's title). Two sessions on one day share the card, as they share a row of Change schedule's week.
     /// The line is how many exercises they list ("6 exercises"), and nothing for none; the demo's "about 55 min"
-    /// is left out, since a session's length is never shown (Ben, 2026-11-30).
+    /// is left out: no program states a session's length, and none is made up. Ben may want it back here
+    /// (2026-11-30); it is open, on the roadmap.
     static func workout(_ sessions: [Program.Session], on today: Day) -> Self {
         Self(
             eyebrow: today.todayLine,

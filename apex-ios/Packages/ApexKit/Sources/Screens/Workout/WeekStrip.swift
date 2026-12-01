@@ -3,7 +3,8 @@ import ScreenModels
 import SwiftUI
 
 /// The Workout tab's week strip, across the top of its day card: this week's seven days, each one a tap that shows
-/// it, rest days included. A small bar marks the day shown and slides to the one picked.
+/// it, rest days included. A small bar marks the day shown and slides to the one picked, over
+/// `motion.animation.day-marker` (design/README.md, "Decided on the phone").
 /// Design: workout-decisions turn 3 (3c: "the week strip sits across the top of the day card above a hairline;
 /// tap a day to show that day's session below"). The measurements are the Workout demo's
 /// (design/export/app/workout.dc.html).
@@ -51,6 +52,8 @@ struct WeekStrip: View {
                 .accessibilityIdentifier("workout.strip.\(index)")
             }
         }
-        .animation(Tokens.Motion.sideSlide, value: picked)
+        // Quicker than the day's content sliding in (Ben, 2026-11-30: "it needs to be a little faster"). The
+        // marker and the picked day's lit letter change together, on this one timing.
+        .animation(Tokens.Motion.dayMarker, value: picked)
     }
 }

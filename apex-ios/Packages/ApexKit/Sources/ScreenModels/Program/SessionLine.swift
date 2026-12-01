@@ -19,8 +19,8 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     /// "Mon" for a program with no run; "Mon 17" in a run; "—" while a pause leaves the session undated.
     public let day: String
     public let name: String
-    /// "Today", on the day itself. A session's length and its ✓ come with the data they need: a program states
-    /// no length, and nothing records a session as done yet.
+    /// "Today", on the day itself. Its ✓ comes when a session is recorded as done. No length is shown on a row
+    /// of a week's list (Ben, 2026-11-30, issue 138), whatever a program states.
     public let note: String?
     /// Its day is behind: the name is drawn grey.
     public let isPast: Bool

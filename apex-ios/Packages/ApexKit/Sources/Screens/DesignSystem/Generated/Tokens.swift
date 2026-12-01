@@ -75,6 +75,7 @@ enum Tokens {
         static let cardTitleTracking: CGFloat = -0.3
         static let eyebrow = Font.system(size: 11, weight: .bold).monospacedDigit()
         static let eyebrowTracking: CGFloat = 0.6
+        static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .regular).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .regular).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
@@ -89,6 +90,7 @@ enum Tokens {
         static let recordLargeTracking: CGFloat = -0.5
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
+        static let statNote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
         static let tabTitle = Font.system(size: 28, weight: .heavy).monospacedDigit()
         static let tileDay = Font.system(size: 18, weight: .bold).monospacedDigit()
         static let value = Font.system(size: 13, weight: .semibold).monospacedDigit()

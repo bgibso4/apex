@@ -1,3 +1,4 @@
+import OSLog
 import Observation
 import Training
 
@@ -16,9 +17,19 @@ import Training
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
 
-    public init(programs: ProgramsModel, path: [HomeDestination] = []) {
+    /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
+    /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
+    /// design has no form without one, so the card is left out and no number is made up.
+    public private(set) var recovery: RecoveryCard?
+    private let recoverySource: (any RecoverySource)?
+    private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+
+    /// `recovery` is where the Recovery card reads from, through its gateway; nil for none.
+    public init(programs: ProgramsModel, path: [HomeDestination] = [], recovery: (any RecoverySource)? = nil) {
         self.programs = programs
         self.path = path
+        recoverySource = recovery
+        readRecovery()
     }
 
     /// The program the app is on as Home's cards show its run, or that none is active, or the failure of the read
@@ -86,6 +97,7 @@ import Training
     /// app left open), and an overview once it has paused, resumed or ended its run.
     public func refresh() {
         programs.refresh()
+        readRecovery()
         for case .overview(let overview) in path {
             guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
@@ -95,6 +107,25 @@ import Training
                 return
             }
             overview.show(run)
+        }
+    }
+
+    /// Reads the Recovery card for today. A source that cannot be read is logged and the card left out: Home's
+    /// other cards are not taken away for it, since Recovery is context from outside the app.
+    private func readRecovery() {
+        guard let recoverySource else {
+            recovery = nil
+            return
+        }
+        let today = programs.today()
+        do {
+            recovery = try recoverySource.recovery(on: today, days: RecoveryCard.days).flatMap { report in
+                RecoveryCard(report, source: recoverySource.name, today: today)
+            }
+        } catch {
+            let name = recoverySource.name
+            logger.error("Recovery could not be read from \(name, privacy: .public): \(error, privacy: .public)")
+            recovery = nil
         }
     }
 

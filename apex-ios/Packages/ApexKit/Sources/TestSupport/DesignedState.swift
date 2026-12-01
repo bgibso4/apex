@@ -37,15 +37,22 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay:
-            // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on.
-            return AppModel(home: HomeModel(programs: .samples(run: .pillars, today: .mockToday)))
+            // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on, with the
+            // demo's recovery.
+            return AppModel(
+                home: HomeModel(programs: .samples(run: .pillars, today: .mockToday), recovery: SampleRecovery()))
         case .homePaused:
             // The Home demo's `Paused` state: that run, paused that day.
             return AppModel(
-                home: HomeModel(programs: .samples(run: .pillars, pausedOn: .mockToday, today: .mockToday)))
+                home: HomeModel(
+                    programs: .samples(run: .pillars, pausedOn: .mockToday, today: .mockToday),
+                    recovery: SampleRecovery()))
         case .homeNoProgram:
             // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on.
-            return AppModel(home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))
+            return AppModel(
+                home: HomeModel(
+                    programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday),
+                    recovery: SampleRecovery()))
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             return AppModel(

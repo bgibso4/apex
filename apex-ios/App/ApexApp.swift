@@ -78,6 +78,7 @@ struct ApexApp: App {
     /// Under a UI test the database is `uitest.sqlite` beside it: the same code on a real file, and never Ben's
     /// data. That file is the only one ever removed, when the test asks to start from nothing.
     private static func realApp(_ options: LaunchOptions) throws -> AppModel {
+        let isDebugBuild = Self.isDebugBuild
         let database = URL.applicationSupportDirectory.appending(
             path: options.isUITest ? "uitest.sqlite" : "apex.sqlite")
         if options.isUITest, options.startsFresh {
@@ -88,7 +89,10 @@ struct ApexApp: App {
             // Autoupdating: the day follows the phone into another time zone while the app is open.
             Day(.now, in: .autoupdatingCurrent)
         }
-        return AppModel(home: HomeModel(programs: programs))
+        // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
+        // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
+        return AppModel(
+            home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: isDebugBuild)))
     }
 
     private static func stop(_ message: String) -> Never {

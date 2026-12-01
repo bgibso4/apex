@@ -3,7 +3,7 @@ import SwiftUI
 import TestSupport
 
 /// The Home tab. Design: home-decisions (the Locked table; turn 37c for the header, turn 34 for the cards' order:
-/// Today, This week, Program; Check-in and Recovery are later segments'). Its cards rise in when it arrives (turn
+/// Today, Recovery, This week, Program; Check-in is a later segment's). Its cards rise in when it arrives (turn
 /// 30).
 struct HomeScreen: View {
     @Bindable var model: HomeModel
@@ -39,7 +39,7 @@ struct HomeScreen: View {
 
 extension HomeScreen {
     /// The page: the wordmark, the line under it, then the cards in their order (home-decisions turn 34): Today,
-    /// This week, Program. With no program active, the one card.
+    /// Recovery, This week, Program. With no program active, its one card and Recovery.
     private func page(of program: Loaded<HomeProgram>, hasArrived: Bool) -> some View {
         TabPage(subheader: subheader(of: program), hasArrived: hasArrived) {
             Wordmark()
@@ -53,15 +53,21 @@ extension HomeScreen {
                 topCard(of: program)
                     .fadesIn(on: model.topCard)
                     .rises(order: 1, when: hasArrived)
+                // Under Today, in every state of Home (home-decisions turn 34; Locked: "Identical 6a in every Home
+                // state"). Left out when there is no number to show.
+                if let recovery = model.recovery {
+                    RecoveryCardView(card: recovery)
+                        .rises(order: 2, when: hasArrived)
+                }
                 if case .loaded(.active(let home)) = program {
                     ThisWeekCard(days: home.week)
-                        .rises(order: 2, when: hasArrived)
+                        .rises(order: 3, when: hasArrived)
                     Button(action: model.openOverview) {
                         HomeProgramCard(card: home.card, note: home.programNote)
                     }
                     .buttonStyle(.cardPress)
                     .accessibilityIdentifier("home.program")
-                    .rises(order: 3, when: hasArrived)
+                    .rises(order: 4, when: hasArrived)
                 }
             }
             .padding(.top, Tokens.Spacing.cardGap)

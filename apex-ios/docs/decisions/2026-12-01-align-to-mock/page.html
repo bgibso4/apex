@@ -1,0 +1,286 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>APEX Align to Mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&display=swap">
+<style>
+/* Layout: one reading column (max 760px) under a sticky chip nav. Cards only for the four decisions and their options.
+   Single dark look, taken from APEX's own design system, as the foundations doc. */
+:root {
+  color-scheme: dark;
+  --field: #090A0C;
+  --field-mid: #0C0E11;
+  --halo: #141A22;
+  --card-top: #14161B;
+  --card-base: #0E1013;
+  --border: #20232A;
+  --border-lt: #2C3039;
+  --text: #EDEEF0;
+  --text-2: #A3A5AD;
+  --text-muted: #7C7E86;
+  --accent: #659BC8;
+  --accent-tint: rgba(101, 155, 200, 0.10);
+  --moss: #6CA383;
+  --moss-tint: rgba(108, 163, 131, 0.10);
+  --tonal: rgba(237, 238, 240, 0.06);
+  --on-accent: #0B0C0E;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-wordmark: "Exo 2", -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-card: 10px;
+  --r-nested: 6px;
+}
+* { box-sizing: border-box; }
+body {
+  background: radial-gradient(ellipse 90% 520px at 50% -60px, var(--halo) 0%, var(--field-mid) 55%, var(--field) 100%) no-repeat, var(--field);
+  color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.wrap {
+  max-width: 760px; margin: 0 auto; padding-block: 28px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px;
+}
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 800; font-size: 34px; letter-spacing: -0.5px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--text-2); margin: 0; max-width: 62ch; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 700; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 64px; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--tonal); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+strong { font-weight: 700; }
+.muted { color: var(--text-2); }
+.small { font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+nav.chips {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin: -12px 0 -28px; padding-block: 10px;
+  background: linear-gradient(180deg, var(--field) 70%, transparent);
+}
+nav.chips .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.chips a { flex: none; text-decoration: none; color: var(--text-2); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--tonal); }
+nav.chips a:hover, nav.chips a:focus-visible { color: var(--text); }
+
+.card {
+  background: linear-gradient(180deg, var(--card-top), var(--card-base));
+  border: 1px solid var(--border); border-top-color: var(--border-lt);
+  border-radius: var(--r-card); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.rec { background: var(--accent-tint); color: var(--accent); }
+.tag.built { background: var(--tonal); color: var(--text-2); }
+.tag.july { background: var(--moss-tint); color: var(--moss); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.status .card b { font-size: 15px; }
+.status .card span { color: var(--text-2); font-size: 13px; }
+
+.decision { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; border-top: 1px solid var(--border); }
+.decision:first-of-type { border-top: 0; padding-top: 0; }
+.decision .q { display: flex; gap: 12px; align-items: baseline; }
+.decision .n { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+button.option {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; align-content: start;
+}
+button.option .name { font-weight: 700; font-size: 15px; }
+button.option .line { font-size: 13px; color: var(--text-2); }
+button.option .pick { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: auto; padding-top: 4px; }
+button.option:hover { border-color: var(--border-lt); }
+button.option[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-tint), transparent 70%), linear-gradient(180deg, var(--card-top), var(--card-base)); }
+button.option[aria-pressed="true"] .pick { color: var(--accent); }
+.note { border-left: 2px solid var(--border-lt); padding-left: 12px; color: var(--text-2); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.note b { color: var(--text); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); padding: 8px 12px 8px 0; white-space: nowrap; }
+td { padding: 9px 12px 9px 0; border-top: 1px solid var(--border); vertical-align: top; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td .muted { font-size: 13px; }
+
+.answers { gap: 12px; }
+.answers ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.answers li span { color: var(--text-2); }
+.answers li.set span { color: var(--text); font-weight: 600; }
+.copyrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button.primary { font: inherit; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-card); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+button.primary:disabled { opacity: 0.45; cursor: default; }
+#copied { font-size: 13px; color: var(--moss); }
+textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mono); font-size: 13px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: var(--r-nested); padding: 10px; resize: vertical; }
+
+.state { display: flex; flex-direction: column; gap: 12px; padding-top: 28px; border-top: 1px solid var(--border); }
+.state:first-of-type { border-top: 0; padding-top: 0; }
+.state .q { display: flex; gap: 12px; align-items: baseline; }
+.state .n { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.shot { border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; background: #000; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot a { display: block; }
+.changes { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; display: flex; flex-direction: column; gap: 4px; max-width: 72ch; }
+.verdict { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--tonal); border-radius: var(--r-card); padding: 4px; align-self: flex-start; }
+.verdict button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text-2); background: transparent; border: 0; padding: 7px 12px; border-radius: var(--r-nested); cursor: pointer; min-height: 34px; }
+.verdict button[aria-pressed="true"] { background: var(--border-lt); color: var(--text); }
+.verdict button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea.notes { width: 100%; min-height: 56px; font: inherit; font-size: 14px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: var(--r-nested); padding: 10px; resize: vertical; }
+.hint { font-size: 13px; color: var(--text-muted); }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Native iOS · crispness · 1 December 2026 · for Ben</p>
+    <h1 class="wordmark">Aligned to your mocks</h1>
+    <p class="sub">Each screen in three columns at the same scale: the app today, a test build aligned to your mock, and your mock. Under each, a 2x close-up of the first card's corner. Tap any picture to open it full size. Nothing here is in the app yet: say which way each should go.</p>
+  </header>
+  <section>
+    <p class="eyebrow">What the aligned build changes everywhere</p>
+    <ul class="changes">
+      <li>The card's border drawn outside its padding, as your mock does: every card's content 1 pt further in, and cards 2 pt taller.</li>
+      <li>Card padding, the gap under the bar, and the gaps between cards and sections taken from each mock where your design system's numbers differ.</li>
+      <li>Sheets gain your mock's rim.</li>
+      <li>The bar no longer softens the top card's edge at rest.</li>
+    </ul>
+    <p class="hint">Text in your mocks now renders without the Mac's font smoothing, which had made it look heavier than any iPhone draws it. One contradiction found: the No Active Program card is padded 16 all round on Home's mock and 20 / 16 / 16 on the Workout tab's. The test build used each screen's own value; say if they should match.</p>
+  </section>
+  <section><p class="eyebrow">Seven screens</p>
+  <div class="state" data-s="workout.noProgram" data-title="Workout · no program">
+    <div class="q"><span class="n">1</span><div><h3>Workout · no program</h3><p class="muted small">The card you said looked worse: more room above the eyebrow.</p></div></div>
+    <div class="shot"><a href="img/workout.noProgram.jpg" target="_blank" rel="noopener"><img src="img/workout.noProgram.jpg" alt="Workout · no program: today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/workout.noProgram-crop.jpg" target="_blank" rel="noopener"><img src="img/workout.noProgram-crop.jpg" alt="Workout · no program: close-up at 2x"></a></div>
+    <ul class="changes"><li>Card padding as the mock: 20 at the top, 16 at the sides and bottom.</li><li>The large title 12 pt higher, 5 pt more room under it.</li></ul>
+    <div class="verdict" role="group" aria-label="Workout · no program">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-1" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="home.workoutDay" data-title="Home · a workout day">
+    <div class="q"><span class="n">2</span><div><h3>Home · a workout day</h3></div></div>
+    <div class="shot"><a href="img/home.workoutDay.jpg" target="_blank" rel="noopener"><img src="img/home.workoutDay.jpg" alt="Home · a workout day: today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/home.workoutDay-crop.jpg" target="_blank" rel="noopener"><img src="img/home.workoutDay-crop.jpg" alt="Home · a workout day: close-up at 2x"></a></div>
+    <ul class="changes"><li>Today&#x27;s card 16 all round; This week 14 / 16 / 16.</li><li>The wordmark 12 pt higher.</li></ul>
+    <div class="verdict" role="group" aria-label="Home · a workout day">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-2" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="programs.active" data-title="Programs">
+    <div class="q"><span class="n">3</span><div><h3>Programs</h3></div></div>
+    <div class="shot"><a href="img/programs.active.jpg" target="_blank" rel="noopener"><img src="img/programs.active.jpg" alt="Programs: today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/programs.active-crop.jpg" target="_blank" rel="noopener"><img src="img/programs.active-crop.jpg" alt="Programs: close-up at 2x"></a></div>
+    <ul class="changes"><li>Cards 16 / 16 / 14, 8 apart; sections 20 apart.</li><li>Content 14 pt under the bar instead of 24.</li></ul>
+    <div class="verdict" role="group" aria-label="Programs">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-3" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="overview.weeks" data-title="Program overview">
+    <div class="q"><span class="n">4</span><div><h3>Program overview</h3></div></div>
+    <div class="shot"><a href="img/overview.weeks.jpg" target="_blank" rel="noopener"><img src="img/overview.weeks.jpg" alt="Program overview: today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/overview.weeks-crop.jpg" target="_blank" rel="noopener"><img src="img/overview.weeks-crop.jpg" alt="Program overview: close-up at 2x"></a></div>
+    <ul class="changes"><li>Content 14 pt under the bar: the first card 12 pt higher.</li><li>The top card&#x27;s top edge no longer softened by the bar.</li></ul>
+    <div class="verdict" role="group" aria-label="Program overview">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-4" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="overview.lift" data-title="A lift&#x27;s sheet (large)">
+    <div class="q"><span class="n">5</span><div><h3>A lift&#x27;s sheet (large)</h3></div></div>
+    <div class="shot"><a href="img/overview.lift.jpg" target="_blank" rel="noopener"><img src="img/overview.lift.jpg" alt="A lift&#x27;s sheet (large): today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/overview.lift-crop.jpg" target="_blank" rel="noopener"><img src="img/overview.lift-crop.jpg" alt="A lift&#x27;s sheet (large): close-up at 2x"></a></div>
+    <ul class="changes"><li>The sheet gains your mock&#x27;s rim: a faint light edge.</li><li>Its cards 14 at the sides, as the lift mock draws.</li></ul>
+    <div class="verdict" role="group" aria-label="A lift&#x27;s sheet (large)">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-5" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="preview.block" data-title="A block&#x27;s sheet (short)">
+    <div class="q"><span class="n">6</span><div><h3>A block&#x27;s sheet (short)</h3></div></div>
+    <div class="shot"><a href="img/preview.block.jpg" target="_blank" rel="noopener"><img src="img/preview.block.jpg" alt="A block&#x27;s sheet (short): today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/preview.block-crop.jpg" target="_blank" rel="noopener"><img src="img/preview.block-crop.jpg" alt="A block&#x27;s sheet (short): close-up at 2x"></a></div>
+    <ul class="changes"><li>The sheet&#x27;s rim.</li><li>The page behind moved up with the 14 pt content gap.</li><li>Still drawn by iOS at 96%: that softening is Apple&#x27;s, and options for it are still to come.</li></ul>
+    <div class="verdict" role="group" aria-label="A block&#x27;s sheet (short)">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-6" placeholder="Anything off on this one"></textarea>
+  </div>
+  <div class="state" data-s="workout.today" data-title="Workout · today">
+    <div class="q"><span class="n">7</span><div><h3>Workout · today</h3></div></div>
+    <div class="shot"><a href="img/workout.today.jpg" target="_blank" rel="noopener"><img src="img/workout.today.jpg" alt="Workout · today: today, aligned to the mock, and the mock"></a></div>
+    <div class="shot"><a href="img/workout.today-crop.jpg" target="_blank" rel="noopener"><img src="img/workout.today-crop.jpg" alt="Workout · today: close-up at 2x"></a></div>
+    <ul class="changes"><li>The large title 12 pt higher, 5 pt more under it.</li><li>The week card&#x27;s border outside its padding.</li></ul>
+    <div class="verdict" role="group" aria-label="Workout · today">
+      <button aria-pressed="false" data-v="Aligned is right">Aligned is right</button>
+      <button aria-pressed="false" data-v="Today was better">Today was better</button>
+      <button aria-pressed="false" data-v="Neither">Neither</button>
+    </div>
+    <textarea class="notes" id="n-7" placeholder="Anything off on this one"></textarea>
+  </div></section>
+  <section>
+    <p class="eyebrow">One more choice</p>
+    <div class="state" data-s="shortsheet" data-title="Short sheets (Apple draws them at 96%)">
+      <div class="q"><span class="n">8</span><div><h3>Short sheets</h3><p class="muted small">A sheet only as tall as its content (a block's sheet, Change schedule) is drawn by iOS at 96% size, which softens its text a little. Your mock draws the same inset shape, so only that slight scaling differs. The only way found to avoid it is the full-height sheet, which leaves most of the screen as empty sheet. My pick: keep the short sheet and judge it on your phone.</p></div></div>
+      <div class="shot"><a href="img/preview.block-short-sheet.jpg" target="_blank" rel="noopener"><img src="img/preview.block-short-sheet.jpg" alt="The block sheet today as a short sheet, as a full-height sheet, and your mock"></a></div>
+      <div class="verdict" role="group" aria-label="Short sheets">
+        <button aria-pressed="false" data-v="Keep the short sheet">Keep the short sheet</button>
+        <button aria-pressed="false" data-v="Use the full-height sheet">Use the full-height sheet</button>
+      </div>
+      <textarea class="notes" id="n-8" placeholder="Anything on the short sheets"></textarea>
+    </div>
+  </section>
+  <section id="notes">
+    <p class="eyebrow">When you are done</p>
+    <h2>Your answers</h2>
+    <div class="card answers">
+      <label class="small muted" for="answerText">This is what gets copied. You can also just tell me in the terminal.</label>
+      <textarea id="answerText" readonly></textarea>
+      <div class="copyrow"><button class="primary" id="copyBtn">Copy answers</button><span id="copied" role="status"></span></div>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "apex-align-v1", data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (err) { data = {}; }
+  var out = document.getElementById("answerText"), copied = document.getElementById("copied");
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) {} }
+  function render() {
+    var lines = ["Align to the mock"];
+    document.querySelectorAll(".state").forEach(function (s) {
+      var k = s.dataset.s, v = data["v:" + k] || "not marked", n = (data["n:" + k] || "").trim();
+      s.querySelectorAll(".verdict button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === data["v:" + k])); });
+      lines.push("- " + s.dataset.title + ": " + v + (n ? " · " + n : ""));
+    });
+    out.value = lines.join("\n");
+  }
+  document.querySelectorAll(".state").forEach(function (s) {
+    var k = s.dataset.s, ta = s.querySelector("textarea");
+    ta.value = data["n:" + k] || "";
+    ta.addEventListener("input", function () { data["n:" + k] = ta.value; save(); render(); });
+    s.querySelectorAll(".verdict button").forEach(function (b) {
+      b.addEventListener("click", function () { data["v:" + k] = data["v:" + k] === b.dataset.v ? undefined : b.dataset.v; save(); copied.textContent = ""; render(); });
+    });
+  });
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var done = function () { copied.textContent = "Copied. Paste it to me in the terminal."; };
+    var fallback = function () { out.focus(); out.select(); copied.textContent = "Selected. Copy it, then paste it to me."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, fallback); else fallback();
+  });
+  render();
+})();
+</script>

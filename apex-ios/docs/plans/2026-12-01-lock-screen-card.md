@@ -25,18 +25,19 @@ deferred: not built.
 - **Who tells the seam**: `WorkoutModel.follow()`, the one place that sees a workout appear (Start, or found on
   opening), change (every write reaches it through the bell) and go (Finish, Discard, the run ended): `show` while
   one runs, `end()` when none does. A plug ignores a glance it already shows. Designed states and Mac tests get no
-  plug (`WorkoutPresence.none` is the default); the app passes the real ones.
+  plug (`NoPresence()` is the default); the app passes the real ones.
 - **The card's gateway** (`Screens/LockScreen/`): the only folder that imports `ActivityKit` and `WidgetKit`.
   `WorkoutActivity` (the `ActivityAttributes`; its `ContentState` is the glance), `WorkoutActivityWidget` (the
   lock screen and the island's three forms), `LiveActivityPresence` (the plug: requests, updates, ends). The card's
   views (`WorkoutCardView`, the island's pieces) are plain SwiftUI from a glance and a `CardFace` and import
   neither framework, so they have pictures like any screen.
 - **The extension** (`Widgets/`, target `ApexWidgets`, bundle id `$(APP_BUNDLE_ID).widgets`): its `@main` bundle
-  and an `Info.plist` with the widget extension point, nothing else. It imports `WidgetKit` and `Screens`, never
-  SwiftUI, so the import line holds with no lint change. It opens no database (the card reads nothing: the app
+  `ActivityConfiguration` with the island's regions, and an `Info.plist` with the widget extension point. It
+  imports `WidgetKit`, `Screens` and SwiftUI (`Widget` is SwiftUI's), as the app's entry does: the lint rule covers
+  the package's modules and needs no change. It opens no database (the card reads nothing: the app
   hands it the glance). The app gets `NSSupportsLiveActivities`.
 - **`scripts/gateways.txt`**: `ActivityKit` and `WidgetKit` get their place (`Screens/LockScreen/`, and the
-  extension's entry for `WidgetKit`); B adds `UserNotifications` on its own line. The Makefile's `SWIFT_DIRS`
+  extension, `Widgets/`, alone for `WidgetKit`: the lead, 2026-12-01, one place each); B adds `UserNotifications` on its own line. The Makefile's `SWIFT_DIRS`
   gains `Widgets` so swift-format covers it (more coverage, nothing loosened).
 - **Tokens**: the card's colours are the app's (accent, moss, text, text-soft, text-secondary, text-muted,
   ring-planned, card-base, border). Two type tokens come from the page: `lock-numeral` 44/800 (the big number)

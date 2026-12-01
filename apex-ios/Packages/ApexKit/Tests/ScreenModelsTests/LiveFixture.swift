@@ -71,7 +71,7 @@ final class LiveFixture {
     }
 
     /// Pillars started, and the app open on it with no workout yet. `presence` is the lock-screen card's plug.
-    func app(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = .none) throws -> AppModel {
+    func app(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = NoPresence()) throws -> AppModel {
         try store.startRun(of: "pillars", on: try #require(Day(iso: firstDay)))
         let today = today
         let clock = clock
@@ -88,7 +88,7 @@ final class LiveFixture {
     }
 
     /// Starts Pillars and today's session through the Workout tab.
-    func started(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = .none) throws -> (
+    func started(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = NoPresence()) throws -> (
         AppModel, LiveWorkoutModel
     ) {
         let app = try app(storage, presence: presence)
@@ -97,7 +97,7 @@ final class LiveFixture {
     }
 
     /// The app launched again on the same store, as after a kill: the workout in progress, as stored.
-    func reopened(presence: any WorkoutPresence = .none) throws -> LiveWorkoutModel {
+    func reopened(presence: any WorkoutPresence = NoPresence()) throws -> LiveWorkoutModel {
         let today = today
         let clock = clock
         let programs = ProgramsModel(

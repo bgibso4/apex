@@ -15,8 +15,3 @@ public struct NoPresence: WorkoutPresence {
     public func show(_ glance: WorkoutGlance) {}
     public func end() {}
 }
-
-extension WorkoutPresence where Self == NoPresence {
-    /// No plug.
-    public static var none: NoPresence { NoPresence() }
-}

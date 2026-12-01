@@ -5,8 +5,8 @@ import Core
 /// weights is here. Two written exceptions to his definitions, on purpose (Ben, 2026-12-01, 6a: "We can just
 /// correct the program"): Trap Bar Squat to Box Jump is three reps "then 1 box jump", where they say one rep; and
 /// the Copenhagen Plank is one timed set of a minute, "switch sides at 0:30", where they say 30 s a side (issue
-/// 152, 6c). A script that compares these sessions with his definitions expects those two differences, here and in
-/// Functional Athlete. A round of the Core Circuit (`SetWork.Amount.round`) is his "1 rep" of it (6b).
+/// 152, 6c). A script that compares these sessions with his definitions expects those two differences, and the
+/// box jump's alone in Functional Athlete, which has no Copenhagen Plank. A round of the Core Circuit (`SetWork.Amount.round`) is his "1 rep" of it (6b).
 extension Program {
     /// `hipFlexorCurl`: Pillars Hypertrophy adds it to Thursday.
     static func pillarsWeek(_ shape: WeekShape, hipFlexorCurl: Bool) -> [Session] {

@@ -57,7 +57,7 @@ struct PlannedSessionTests {
         #expect(planned(inWeek: 1).first?.rpeCap == 7)
     }
 
-    @Test func aWeekThatTestsPlansOneSetAndNoAmount() {
+    @Test func aWeekThatTestsPlansAHeavySingleOfOneRep() {
         #expect(
             planned(inWeek: 4).first
                 == PlannedExercise(exercise: Self.squat, sets: 1, amount: .reps(1), isHeavySingle: true))

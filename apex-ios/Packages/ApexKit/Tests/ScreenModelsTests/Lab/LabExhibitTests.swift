@@ -5,6 +5,7 @@
     struct LabExhibitTests {
         @Test func anExhibitsStateNameIsLabThenItsName() {
             #expect(LabExhibit.motion.stateName == "lab.motion")
+            #expect(LabExhibit.press.stateName == "lab.press")
         }
 
         @Test func anExhibitIsFoundByItsStateName() {

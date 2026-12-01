@@ -14,12 +14,12 @@ struct ThisWeekCard: View {
     private enum Metric {
         static let labelToDays: CGFloat = 12
         static let dayGap: CGFloat = 4
-        /// The demo pads this card 16 at its foot, more than a card's own padding.
-        static let belowDays: CGFloat = 16 - Tokens.Spacing.cardPaddingVertical
+        /// The demo pads this card 16 at its foot, more than a card's own padding (`padding:14px 16px 16px`).
+        static let padding = EdgeInsets.card(bottom: 16)
     }
 
     var body: some View {
-        Card {
+        Card(padding: Metric.padding) {
             VStack(alignment: .leading, spacing: Metric.labelToDays) {
                 Eyebrow(text: Self.label)
                 HStack(spacing: Metric.dayGap) {
@@ -29,7 +29,6 @@ struct ThisWeekCard: View {
                     }
                 }
             }
-            .padding(.bottom, Metric.belowDays)
         }
     }
 }

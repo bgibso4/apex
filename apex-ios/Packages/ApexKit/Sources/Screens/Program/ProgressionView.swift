@@ -53,7 +53,7 @@ struct ProgressionView: View {
     private func section(_ label: String, note: String? = nil, @ViewBuilder rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
             SectionLabel(text: label, note: note)
-            Card(form: .rows) {
+            Card(padding: .cardRows) {
                 VStack(spacing: 0, content: rows)
             }
         }

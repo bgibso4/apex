@@ -19,8 +19,11 @@ struct HomeProgramCard: View {
         static let headerToColumns: CGFloat = 14
     }
 
+    /// The Home demo pads this card 16 all round (`padding:16px`), where the README's is 14 × 16.
+    private static let padding = EdgeInsets.card(top: 16, bottom: 16)
+
     var body: some View {
-        Card {
+        Card(padding: Self.padding) {
             VStack(alignment: .leading, spacing: Gap.headerToColumns) {
                 HStack(spacing: Gap.labelToNote) {
                     Eyebrow(text: card.name)

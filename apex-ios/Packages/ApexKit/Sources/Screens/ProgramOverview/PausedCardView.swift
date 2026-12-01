@@ -12,12 +12,12 @@ struct PausedCardView: View {
         static let eyebrowToTitle: CGFloat = 6
         static let titleToLine: CGFloat = 4
         static let textToButton: CGFloat = 16
-        /// The demo pads this card 16 at its foot, more than a card's own padding.
-        static let belowButton: CGFloat = 16 - Tokens.Spacing.cardPaddingVertical
+        /// The demo pads this card 16 at its foot, more than a card's own padding (`padding:14px 16px 16px`).
+        static let padding = EdgeInsets.card(bottom: 16)
     }
 
     var body: some View {
-        Card {
+        Card(padding: Gap.padding) {
             VStack(alignment: .leading, spacing: 0) {
                 Eyebrow(text: card.eyebrow)
                 Text(card.title)
@@ -36,7 +36,6 @@ struct PausedCardView: View {
                     // For the journey: the menu's item has the same words.
                     .accessibilityIdentifier("overview.resume")
                     .padding(.top, Gap.textToButton)
-                    .padding(.bottom, Gap.belowButton)
             }
         }
     }

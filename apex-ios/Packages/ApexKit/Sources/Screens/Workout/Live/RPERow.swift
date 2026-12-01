@@ -13,6 +13,8 @@ struct RPERow: View {
     let letGo: () -> Void
 
     @State private var released = 0
+    /// A finger on the slider: the card does not close under it.
+    @GestureState private var isDragging = false
 
     private static let scale = 6...10
 
@@ -24,6 +26,9 @@ struct RPERow: View {
         static let thumb: CGFloat = 16
         /// The demo waits 450 ms after the slider is let go before the card closes (`setTimeout(…, 450)`).
         static let beat = Duration.milliseconds(450)
+        /// How far a finger moves before it drags the thumb, so a scroll that starts on the row stays a scroll:
+        /// the system's own slop for a scroll view's drag, about 10 pt.
+        static let dragSlop: CGFloat = 10
     }
 
     var body: some View {
@@ -51,7 +56,7 @@ struct RPERow: View {
         }
         .task(id: released) {
             // A sleep that throws was cancelled by a newer let-go, which closes the card itself.
-            guard released > 0, (try? await Task.sleep(for: Metric.beat)) != nil else { return }
+            guard released > 0, (try? await Task.sleep(for: Metric.beat)) != nil, !isDragging else { return }
             letGo()
         }
     }
@@ -76,13 +81,28 @@ struct RPERow: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(.rect)
+            // A tap sets a stop; a drag that is more across than down moves the thumb. One mostly down is the
+            // page's scroll and rates nothing.
+            .onTapGesture { location in
+                rate(stop(at: location.x, in: width))
+                released += 1
+            }
             .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { drag in rate(stop(at: drag.location.x, in: width)) }
-                    .onEnded { _ in released += 1 }
+                DragGesture(minimumDistance: Metric.dragSlop)
+                    .updating($isDragging) { drag, dragging, _ in dragging = Self.isAcross(drag) }
+                    .onChanged { drag in
+                        if Self.isAcross(drag) { rate(stop(at: drag.location.x, in: width)) }
+                    }
+                    .onEnded { drag in
+                        if Self.isAcross(drag) { released += 1 }
+                    }
             )
         }
         .animation(Tokens.Motion.quick, value: rating)
+    }
+
+    private static func isAcross(_ drag: DragGesture.Value) -> Bool {
+        abs(drag.translation.width) >= abs(drag.translation.height)
     }
 
     private func stop(at offset: CGFloat, in width: CGFloat) -> Int {

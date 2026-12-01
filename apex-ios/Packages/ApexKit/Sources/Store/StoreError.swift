@@ -9,6 +9,8 @@ package enum StoreError: Error, Equatable {
     case notAWeekday(String)
     /// A workout could not start: no program is active, or one is already in progress.
     case notStarted
+    /// A change to the workout in progress, with none in progress.
+    case noWorkout
     /// A column that holds a moment holds this instead.
     case notAMoment(String)
     /// A column that holds a time zone holds one this phone does not know.
@@ -23,6 +25,7 @@ extension StoreError: CustomStringConvertible {
         case .notADay(let text): "The database holds a day that no calendar has: \(text)"
         case .notAWeekday(let text): "The database holds a day of the week that no week has: \(text)"
         case .notStarted: "No workout was started: no program is active, or a workout is already in progress."
+        case .noWorkout: "No workout is in progress: the change was not kept."
         case .notAMoment(let text): "The database holds a moment that no clock has: \(text)"
         case .notATimeZone(let text): "The database holds a time zone this phone does not know: \(text)"
         }

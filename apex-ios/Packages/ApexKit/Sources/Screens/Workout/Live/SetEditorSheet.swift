@@ -28,7 +28,7 @@ struct SetEditorSheet: View {
     }
 
     var body: some View {
-        SheetFrame(title: editor.title, line: nil, height: .content, done: save) {
+        SheetFrame(title: editor.title, line: nil, height: .content, done: save, canBeDone: editor.canKeep) {
             VStack(spacing: Metric.stripGap) {
                 switch editor.mode {
                 case .wheels: wheels
@@ -86,7 +86,7 @@ struct SetEditorSheet: View {
             }
             field(
                 "reps",
-                text: Binding(get: { editor.reps.map(String.init) ?? "" }, set: { editor.type(reps: $0) })
+                text: Binding(get: { editor.repsText }, set: { editor.type(reps: $0) })
             )
             .keyboardType(.numberPad)
             .focused($focus, equals: .reps)

@@ -26,7 +26,7 @@ struct LiveWorkoutView: View {
     var body: some View {
         // Once a second: the clock and the countdown. Both read the model's clock.
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            let ranOut = model.workout.restRanOut(at: model.moment)
+            let restClock = model.workout.restClock(at: model.moment)
             ScrollView {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
                     header
@@ -44,9 +44,9 @@ struct LiveWorkoutView: View {
                 .padding(.top, Metric.headerTop)
                 .padding(.bottom, Tokens.Spacing.sectionGap)
             }
-            // A rest reaching zero with the app open: once, as it runs out (never for one skipped).
-            .sensoryFeedback(trigger: ranOut) { old, new in
-                !old && new ? WorkoutMoment.restAtZero.tap?.feedback : nil
+            // A rest reaching zero with the app open: once, as it runs out (`RestClock.reachedZero`).
+            .sensoryFeedback(trigger: restClock) { old, new in
+                new.reachedZero(since: old) ? WorkoutMoment.restAtZero.tap?.feedback : nil
             }
         }
         .toolbar {

@@ -81,10 +81,33 @@ struct WorkoutRatingAndLastTimeTests {
         #expect(try store.openWorkout()?.ratings == [:])
     }
 
-    @Test func withNoWorkoutInProgressARatingWritesNothing() throws {
+    /// A change with nothing to change says so: it is never passed off as kept.
+    @Test func withNoWorkoutInProgressARatingOrASetThrows() throws {
         let store = try runStarted()
-        try store.rate(exerciseID: "barbell-row", rpe: 8)
-        #expect(try store.openWorkout() == nil)
+        #expect(throws: StoreError.noWorkout) { try store.rate(exerciseID: "barbell-row", rpe: 8) }
+        #expect(throws: StoreError.noWorkout) {
+            try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 60, reps: 8)])
+        }
+    }
+
+    /// A set skipped then keeps the others' numbers.
+    @Test func theLastTimeKeepsEachSetsNumber() throws {
+        let store = try runStarted()
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(0), in: Self.zone)
+        for number in [1, 3] {
+            try store.logSet(
+                exerciseID: "barbell-row",
+                number: number,
+                values: SetValues(pounds: Double(140 + number * 5), reps: 8),
+                at: Self.moment(Double(number)),
+                in: Self.zone
+            )
+        }
+        try store.finishWorkout(at: Self.moment(30))
+
+        #expect(
+            try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets
+                == [1: SetValues(pounds: 145, reps: 8), 3: SetValues(pounds: 155, reps: 8)])
     }
 
     @Test func theLastTimeIsTheLatestFinishedWorkoutThatLoggedTheExercise() throws {
@@ -101,8 +124,8 @@ struct WorkoutRatingAndLastTimeTests {
 
         #expect(
             last["barbell-row"]
-                == LastTime(sets: [SetValues(pounds: 160, reps: 8), SetValues(pounds: 160, reps: 7)], rpe: 8))
-        #expect(last["plank"] == LastTime(sets: [SetValues(seconds: 45)], rpe: nil))
+                == LastTime(sets: [1: SetValues(pounds: 160, reps: 8), 2: SetValues(pounds: 160, reps: 7)], rpe: 8))
+        #expect(last["plank"] == LastTime(sets: [1: SetValues(seconds: 45)], rpe: nil))
         #expect(last["hammer-curl"] == nil)
     }
 
@@ -112,7 +135,7 @@ struct WorkoutRatingAndLastTimeTests {
         try Done(sets: [SetValues(pounds: 155, reps: 8)]).write(to: store)
         try store.startRun(of: "functional-athlete", on: try #require(Day(iso: "2026-08-30")))
 
-        #expect(try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets == [SetValues(pounds: 155, reps: 8)])
+        #expect(try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets == [1: SetValues(pounds: 155, reps: 8)])
     }
 
     /// A set entered but never ticked was not done.
@@ -122,6 +145,6 @@ struct WorkoutRatingAndLastTimeTests {
         try store.saveSets(exerciseID: "barbell-row", [2: SetValues(pounds: 200, reps: 8)])
         try store.finishWorkout(at: Self.moment(30))
 
-        #expect(try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets == [SetValues(pounds: 155, reps: 8)])
+        #expect(try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets == [1: SetValues(pounds: 155, reps: 8)])
     }
 }

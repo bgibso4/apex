@@ -40,16 +40,18 @@ extension Store: WorkoutStorage {
         }
     }
 
-    /// One transaction: every set given is kept, or none is.
+    /// One transaction: every set given is kept, or none is. With no workout in progress nothing is kept, and it
+    /// throws: a change never passed off as kept.
     public func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws {
         try write { database in
             for (number, set) in values.sorted(by: { $0.key < $1.key }) {
                 try put(exerciseID, number, set, logged: nil, in: database)
+                guard database.changesCount == 1 else { throw StoreError.noWorkout }
             }
         }
     }
 
-    /// One row an exercise a workout: rated again, it is changed in place.
+    /// One row an exercise a workout: rated again, it is changed in place. With no workout in progress it throws.
     public func rate(exerciseID: Exercise.ID, rpe: Int?) throws {
         let made = Stored.instant(now())
         try write { database in
@@ -62,6 +64,7 @@ extension Store: WorkoutStorage {
                     """,
                 arguments: [Stored.id(UUID()), exerciseID, rpe, made, made]
             )
+            guard database.changesCount == 1 else { throw StoreError.noWorkout }
         }
     }
 
@@ -231,7 +234,8 @@ extension Store: WorkoutStorage {
                     database,
                     sql: "SELECT rpe FROM workout_exercise WHERE workout_id = ? AND exercise_id = ?",
                     arguments: [workoutID, exerciseID])
-                found[exerciseID] = LastTime(sets: sets.map(\.values), rpe: rpe)
+                found[exerciseID] = LastTime(
+                    sets: Dictionary(uniqueKeysWithValues: sets.map { ($0.number, $0.values) }), rpe: rpe)
             }
             return found
         }

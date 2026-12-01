@@ -137,9 +137,21 @@ public struct LiveWorkout: Equatable, Sendable {
         latestRest.flatMap { $0.endsAt > moment ? $0 : nil }
     }
 
-    /// The latest rest has run out by `moment`: it was not skipped, and it is over.
-    public func restRanOut(at moment: Date) -> Bool {
-        latestRest.map { $0.endsAt <= moment } ?? false
+    /// The latest rest at `moment`, and whether it has run out: what the haptic at zero keys on.
+    public func restClock(at moment: Date) -> RestClock {
+        RestClock(rest: latestRest, ranOut: latestRest.map { $0.endsAt <= moment } ?? false)
+    }
+
+    /// The rest the set logged last starts, at a moment: what it is, and whether it is over.
+    public struct RestClock: Equatable, Sendable {
+        public let rest: Rest?
+        public let ranOut: Bool
+
+        /// It reached zero since `before`: the same rest, running then and over now. Never when the rest changed
+        /// (a set logged, un-logged or its rest skipped), whatever the rest it became had done.
+        public func reachedZero(since before: Self) -> Bool {
+            rest != nil && rest == before.rest && !before.ranOut && ranOut
+        }
     }
 
     /// The rest the set logged last starts, whether it still runs or not.
@@ -170,7 +182,7 @@ public struct LiveWorkout: Equatable, Sendable {
 
     /// Each set's numbers: as stored when a row holds them, else as planned. A main lift's weight is planned from
     /// its est. 1RM. A weight entered today is carried to the sets after it (workout-notes); before one is, any
-    /// other weight is the same set's the last time (or that time's last set's), and empty the first time (5A).
+    /// other weight is the same set's the last time (`LastTime.values(forSet:)`), and empty the first time (5A).
     private static func rows(
         _ planned: PlannedExercise, stored: [LoggedSet], maxes: [Exercise.ID: Double], last: LastTime?
     ) -> [Row] {
@@ -190,8 +202,7 @@ public struct LiveWorkout: Equatable, Sendable {
             case .meters(let meters): values.meters = meters
             case .round, nil: break
             }
-            let lastWeight = last.flatMap { $0.sets.indices.contains(number - 1) ? $0.sets[number - 1] : $0.sets.last }?
-                .pounds
+            let lastWeight = last?.values(forSet: number)?.pounds
             values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil
             return Row(number: number, values: values, isLogged: false)
         }

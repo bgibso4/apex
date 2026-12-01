@@ -203,7 +203,7 @@ struct LiveWorkoutTests {
 
     /// 5A: once an accessory has been done, its weights start from the last time's, set by set.
     @Test func anAccessoryStartsFromItsLastTime() {
-        let last = LastTime(sets: [SetValues(pounds: 160, reps: 8), SetValues(pounds: 155, reps: 8)], rpe: 8)
+        let last = LastTime(sets: [1: SetValues(pounds: 160, reps: 8), 2: SetValues(pounds: 155, reps: 8)], rpe: 8)
 
         let live = workout(last: ["row": last])
 
@@ -214,7 +214,7 @@ struct LiveWorkoutTests {
 
     /// A weight entered today wins over the last time's, for its set and every later one.
     @Test func aWeightEnteredTodayCarriesOverTheLastTimes() {
-        let last = LastTime(sets: [SetValues(pounds: 160, reps: 8)], rpe: nil)
+        let last = LastTime(sets: [1: SetValues(pounds: 160, reps: 8)], rpe: nil)
 
         let live = workout([logged("row", 1, SetValues(pounds: 165, reps: 8), minutes: 5)], last: ["row": last])
 
@@ -223,7 +223,7 @@ struct LiveWorkoutTests {
 
     /// A main lift's weight is the program's, from the est. 1RM: never the last time's.
     @Test func aMainLiftIgnoresItsLastTime() {
-        let last = LastTime(sets: [SetValues(pounds: 200, reps: 5)], rpe: nil)
+        let last = LastTime(sets: [1: SetValues(pounds: 200, reps: 5)], rpe: nil)
 
         #expect(workout(last: ["squat": last]).exercises[0].rows[0].values.pounds == 240)
         #expect(workout(maxes: [:], last: ["squat": last]).exercises[0].rows[0].values.pounds == nil)
@@ -236,13 +236,21 @@ struct LiveWorkoutTests {
         #expect(live.exercises[0].rpe == nil)
     }
 
-    /// A rest ran out: the haptic at zero keys on it. Never for a skipped rest, and not while it runs.
-    @Test func aRestRunsOutAtItsEnd() {
-        let live = workout([logged("row", 1, SetValues(pounds: 60, reps: 8), minutes: 4)])
+    /// A rest reaches zero once, as it runs out: never for a skipped rest, and never when the latest rest becomes
+    /// another (a set un-logged makes an older rest, long over, the latest).
+    @Test func aRestReachesZeroOnlyAsItRunsOut() {
+        let first = logged("row", 1, SetValues(pounds: 60, reps: 8), minutes: 0)
+        let second = logged("row", 2, SetValues(pounds: 60, reps: 8), minutes: 4)
+        let live = workout([first, second])
+        let running = live.restClock(at: Self.start.addingTimeInterval(5 * 60))
+        let over = live.restClock(at: Self.start.addingTimeInterval(6 * 60))
+        #expect(over.reachedZero(since: running))
+        #expect(!over.reachedZero(since: over))
 
-        #expect(!live.restRanOut(at: Self.start.addingTimeInterval(5 * 60)))
-        #expect(live.restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
-        #expect(!workout().restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
+        let unlogged = workout([first]).restClock(at: Self.start.addingTimeInterval(5 * 60))
+        #expect(unlogged.ranOut)
+        #expect(!unlogged.reachedZero(since: running))
+
         let skipped = LoggedSet(
             exerciseID: "row",
             number: 1,
@@ -250,6 +258,13 @@ struct LiveWorkoutTests {
             loggedAt: Self.start,
             restSkipped: true
         )
-        #expect(!workout([skipped]).restRanOut(at: Self.start.addingTimeInterval(6 * 60)))
+        #expect(workout([skipped]).restClock(at: Self.start.addingTimeInterval(6 * 60)).rest == nil)
+    }
+
+    /// A set skipped last time: each set starts from its own number's, and one with none from the set before it.
+    @Test func aSetSkippedLastTimeLeavesTheOthersInTheirPlaces() {
+        let last = LastTime(sets: [1: SetValues(pounds: 150, reps: 8), 3: SetValues(pounds: 160, reps: 8)], rpe: nil)
+
+        #expect(workout(last: ["row": last]).exercises[1].rows.map(\.values.pounds) == [150, 150, 160])
     }
 }

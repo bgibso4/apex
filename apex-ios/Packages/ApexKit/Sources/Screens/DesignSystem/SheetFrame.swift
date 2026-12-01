@@ -23,6 +23,8 @@ struct SheetFrame<Content: View>: View {
     /// The blue ✓ at the top right, for a sheet that keeps a change (APEX README, "Workout session, set editor":
     /// as Add link). Without it the sheet has its close button alone.
     var done: (() -> Void)?
+    /// The ✓ is greyed and does nothing while what the sheet holds cannot be kept.
+    var canBeDone = true
     @ViewBuilder let content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -91,6 +93,7 @@ struct SheetFrame<Content: View>: View {
                         .foregroundStyle(Tokens.Color.onAccent)
                         .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                         .glassEffect(.regular.tint(Tokens.Color.accent).interactive(), in: .circle)
+                        .disabled(!canBeDone)
                 }
             }
             .padding(.horizontal, headerInset)

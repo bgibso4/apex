@@ -25,10 +25,12 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     public var reps: Int?
     public var scope = Scope.thisSet
     public var mode: Mode {
-        didSet { if mode == .typing { weightText = weight.map(ExerciseCard.pounds) ?? "" } }
+        didSet { if mode == .typing { fillFields() } }
     }
-    /// What the weight field holds while typing: kept as typed, so "62." can become "62.5".
+    /// What the fields hold while typing, kept as typed, so "62." can become "62.5". The numbers are what they
+    /// read: a field cleared or holding what is not a number holds none.
     public private(set) var weightText = ""
+    public private(set) var repsText = ""
 
     /// The wheel's step (Ben, 2026-12-01, 10: the lead's reading).
     static let step = 2.5
@@ -45,8 +47,11 @@ public nonisolated struct SetEditor: Equatable, Sendable {
         reps = values.reps
         // A weight not known yet has no place on the wheel to start from: it is typed (NEEDS BEN).
         mode = takesWeight && values.pounds == nil ? .typing : .wheels
-        weightText = weight.map(ExerciseCard.pounds) ?? ""
+        fillFields()
     }
+
+    /// ✓ keeps only numbers: a weight where the exercise takes one, and reps.
+    public var canKeep: Bool { (!takesWeight || weight != nil) && reps != nil }
 
     /// "Set 1".
     public var title: String { "Set \(number)" }
@@ -66,15 +71,21 @@ public nonisolated struct SetEditor: Equatable, Sendable {
         return (wheel + [reps]).sorted()
     }
 
-    /// The weight field: any weight. What is not one leaves the weight as it was.
+    /// The weight field: any weight under the table's 10,000 lb. What is not one is no weight.
     public mutating func type(weight text: String) {
         weightText = text
-        if let typed = Double(text), typed >= 0, typed < 10_000 { weight = typed }
+        weight = Double(text).flatMap { (0..<10_000).contains($0) ? $0 : nil }
     }
 
-    /// The reps field. What is not a number leaves the reps as they were.
+    /// The reps field. What is not a number is no reps.
     public mutating func type(reps text: String) {
-        if let typed = Int(text), typed >= 0 { reps = typed }
+        repsText = text
+        reps = Int(text).flatMap { $0 >= 0 ? $0 : nil }
+    }
+
+    private mutating func fillFields() {
+        weightText = weight.map(ExerciseCard.pounds) ?? ""
+        repsText = reps.map(String.init) ?? ""
     }
 
     /// The numbers it keeps in a set that held `values`: its weight and reps, the rest as they were.

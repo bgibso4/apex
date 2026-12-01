@@ -7,40 +7,18 @@ import Testing
 import Training
 
 /// The live workout's second part, against the real store in memory: the set editor, the RPE row and the card
-/// closing, the last time an exercise was done (5A), and Ben's haptic picks. The Workout demo's Pillars, started
-/// on 2026-08-03, on Thursday 2026-08-20 (Upper Strength · Heavy Pull).
+/// closing, and a superset as one card (`LiveFixture`: the Workout demo's Pillars, started
+/// on 2026-08-03, on Thursday 2026-08-20).
 struct LiveWorkoutEditingTests {
-    private let store: Store
-    private let bell = StorageBell()
-    private let today = Today("2026-08-20")
-    private let clock = Moment(1_787_234_400)  // 2026-08-20T14:00:00Z
-    /// The app of the test, kept: it listens to the bell, so a write made straight to the store reaches the
-    /// workout only while it lives.
-    private let kept = Kept()
-
-    private final class Kept {
-        var app: AppModel?
-    }
+    private let fixture: LiveFixture
+    private var store: Store { fixture.store }
 
     init() throws {
-        store = try Store(.inMemory, bell: bell)
+        fixture = try LiveFixture()
     }
 
     private func started(_ storage: (any AppStorage)? = nil) throws -> (AppModel, LiveWorkoutModel) {
-        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
-        let today = today
-        let clock = clock
-        let programs = ProgramsModel(
-            programs: Program.samples,
-            storage: storage ?? store,
-            today: { today.day },
-            now: { clock.now },
-            zone: { .gmt }
-        )
-        let app = AppModel(home: HomeModel(programs: programs), bell: bell)
-        app.workout.start()
-        kept.app = app
-        return (app, try #require(app.workout.live))
+        try fixture.started(storage)
     }
 
     // MARK: The set editor (APEX README, "Workout session, set editor")
@@ -130,7 +108,8 @@ struct LiveWorkoutEditingTests {
         #expect(live.workout.exercises[1].rows[0].values == SetValues(pounds: 63.25, reps: 9))
     }
 
-    @Test func typingWhatIsNotANumberLeavesTheNumberAsItWas() throws {
+    /// What the field shows is what ✓ would keep: a cleared field, or one that is not a number, keeps nothing.
+    @Test func aFieldThatIsNotANumberIsNotKept() throws {
         let (_, live) = try started()
         try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 160, reps: 8)])
         live.edit("barbell-row", set: 1)
@@ -140,10 +119,15 @@ struct LiveWorkoutEditingTests {
 
         editor.type(weight: "16o")
         editor.type(reps: "")
+        live.editor = editor
 
-        #expect(editor.weight == 160)
-        #expect(editor.reps == 8)
         #expect(editor.weightText == "16o")
+        #expect(editor.weight == nil)
+        #expect(editor.reps == nil)
+        #expect(!editor.canKeep)
+        live.saveEdit()
+        #expect(live.editor != nil)
+        #expect(live.workout.exercises[1].rows[0].values == SetValues(pounds: 160, reps: 8))
     }
 
     /// An exercise that takes no weight has the reps wheel alone.
@@ -188,72 +172,6 @@ struct LiveWorkoutEditingTests {
         #expect(live.cards[1].card.tally == "4/4 ✓ · RPE 8")
     }
 
-    // MARK: The last time (5A)
-
-    /// An accessory done before starts from the weights it was done at, and its card says what was done.
-    @Test func anAccessoryStartsFromTheLastTime() throws {
-        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
-        let before = clock.now.addingTimeInterval(-7 * 86_400)
-        try store.startWorkout(week: 2, sessionID: "upper-strength-heavy-pull", at: before, in: .gmt)
-        for number in 1...4 {
-            try store.logSet(
-                exerciseID: "barbell-row",
-                number: number,
-                values: SetValues(pounds: 160, reps: 8),
-                at: before.addingTimeInterval(Double(number) * 60),
-                in: .gmt
-            )
-        }
-        try store.rate(exerciseID: "barbell-row", rpe: 8)
-        try store.finishWorkout(at: before.addingTimeInterval(3600))
-
-        let (_, live) = try started()
-
-        #expect(live.workout.exercises[1].rows.map(\.values.pounds) == [160, 160, 160, 160])
-        #expect(live.cards[1].card.lastLine == "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8")
-        #expect(live.cards[2].card.lastLine == nil)
-    }
-
-    /// Weights that would have been there are never passed off as none.
-    @Test func aFailedReadOfTheLastTimeIsSaid() throws {
-        let failing = FailingStorage(store)
-        failing.failsLastTimesRead = true
-
-        let (_, live) = try started(failing)
-
-        #expect(live.failure != nil)
-        #expect(live.failureTitle == "Could not read your last sets")
-    }
-
-    // MARK: Haptics (Ben's picks in the device lab, 2026-12-01)
-
-    @Test func eachMomentPlaysBensPick() {
-        #expect(WorkoutMoment.finished.tap == .success)
-        #expect(WorkoutMoment.personalRecord.tap == .success)
-        #expect(WorkoutMoment.protocolTicked.tap == .selection)
-        #expect(WorkoutMoment.setLogged.tap == .selection)
-        #expect(WorkoutMoment.setUnlogged.tap == nil)
-        #expect(WorkoutMoment.restAtZero.tap == .firm)
-        #expect(WorkoutMoment.rpeStep.tap == .selection)
-        #expect(WorkoutMoment.timedSet.tap == .selection)
-        #expect(WorkoutMoment.reorder.tap == .light)
-    }
-
-    /// A write that went through plays its moment's tap; one with no tap plays nothing.
-    @Test func aLoggedSetPlaysAndAnUnloggedOneDoesNot() throws {
-        let (_, live) = try started()
-        live.tick("plyo-push-up", set: 1)
-        let logged = try #require(live.felt)
-        #expect(logged.tap == .selection)
-
-        live.tick("plyo-push-up", set: 1)
-        #expect(live.felt == logged)
-
-        live.tick("plyo-push-up", set: 1)
-        #expect(live.felt != logged)
-        #expect(live.felt?.tap == .selection)
-    }
-
     // MARK: A superset as one card (the live demo)
 
     /// Its heading says the round it is on, then that every round is done.
@@ -281,5 +199,37 @@ struct LiveWorkoutEditingTests {
         let (_, live) = try started()
         #expect(live.cards.first { $0.card.id == "barbell-row" }?.card.editsSets == true)
         #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.editsSets == false)
+    }
+
+    /// A rated exercise whose last set is taken back and logged again hands on, as its rating did.
+    @Test func aRatedExerciseFinishedAgainHandsOn() throws {
+        let (_, live) = try started()
+        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
+        live.open("barbell-row")
+        for number in 1...4 { live.tick("barbell-row", set: number) }
+        live.rate("barbell-row", rpe: 8)
+        live.open("barbell-row")
+
+        live.tick("barbell-row", set: 4)
+        live.tick("barbell-row", set: 4)
+
+        #expect(live.openExercise == "weighted-pull-up")
+    }
+
+    /// Let go with no rating, the card stays; a superset's member hands on to the next with a round left.
+    @Test func lettingGoWithNoRatingKeepsTheCardOpen() throws {
+        let (_, live) = try started()
+        for round in 1...3 {
+            live.tick("plyo-push-up", set: round)
+            if round < 3 { live.tick("copenhagen-plank", set: round) }
+        }
+        live.ratingLetGo("plyo-push-up")
+        #expect(live.openExercise == "plyo-push-up")
+
+        live.rate("plyo-push-up", rpe: 7)
+        live.ratingLetGo("plyo-push-up")
+        #expect(live.openExercise == "copenhagen-plank")
+        #expect(live.cards.first { $0.card.id == "plyo-push-up" }?.card.memberTally == "✓ · RPE 7")
+        #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.memberTally.isEmpty == true)
     }
 }

@@ -87,7 +87,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// weight written before the first set that has it and again wherever it changes.
     static func lastLine(_ last: LastTime, takesWeight: Bool) -> String? {
         var weight: Double?
-        let sets = last.sets.map { set in
+        let sets = last.inOrder.map { set in
             let shown = value(set)
             guard takesWeight, let pounds = set.pounds, pounds != weight else { return shown }
             weight = pounds

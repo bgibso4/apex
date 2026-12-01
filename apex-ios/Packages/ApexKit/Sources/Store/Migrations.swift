@@ -185,7 +185,7 @@ enum Migrations {
                     CREATE TABLE workout_exercise (
                         id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
                         workout_id TEXT NOT NULL REFERENCES workout (id),
-                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),
                         rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10),
                         created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
                         updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),

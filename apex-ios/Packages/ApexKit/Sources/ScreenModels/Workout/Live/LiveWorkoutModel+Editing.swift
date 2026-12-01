@@ -15,11 +15,11 @@ extension LiveWorkoutModel {
             exerciseID: exerciseID, number: number, takesWeight: entry.exercise.takesWeight, values: row.values)
     }
 
-    /// ✓: the numbers are kept for the set, or for every set of the exercise, each staying logged or not. A write
-    /// that fails is said, and the editor stays open with what was entered.
+    /// ✓: the numbers are kept for the set, or for every set of the exercise, each staying logged or not. A field
+    /// that holds no number keeps nothing; a write that fails is said; either way the editor stays open.
     public func saveEdit() {
         guard
-            let editor,
+            let editor, editor.canKeep,
             let entry = workout.exercises.first(where: { $0.exercise.id == editor.exerciseID })
         else { return }
         let rows = editor.scope == .allSets ? entry.rows : entry.rows.filter { $0.number == editor.number }

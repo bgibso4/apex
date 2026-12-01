@@ -210,6 +210,9 @@ import Training
         }
         if let place = entry.superset, let next = workout.openMember(ofSuperset: place) {
             openExercise = next
+        } else if workout.exercises.first(where: { $0.exercise.id == exerciseID })?.isFinished == true {
+            // Finished again after a rating: it hands on as a rating would.
+            openExercise = workout.firstUnfinished ?? exerciseID
         }
     }
 

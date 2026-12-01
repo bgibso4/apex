@@ -1,6 +1,7 @@
-/// A row of bars in groups, with a name under each group: where each bar and each name goes. Every bar has one
-/// width, so a group is exactly as wide as its share of the bars, and a name never sets a width.
-/// Decided by Ben on 2026-11-30 (design/README.md): a one-week block is one bar wide, whatever it is called.
+/// A row of bars in groups, with a name under each group: where each bar goes, and which form of each group's name
+/// is drawn. Every bar has one width, so a group is exactly as wide as its share of the bars, and a name never sets
+/// a width. Decided by Ben on 2026-11-30 (design/README.md): a one-week block is one bar wide, whatever it is
+/// called, and its name is under its own bars or not drawn.
 public struct BarGroups {
     /// A stretch of the row, measured from its leading edge.
     public struct Span: Equatable, Sendable {
@@ -18,14 +19,11 @@ public struct BarGroups {
     /// Every group, from its first bar's leading edge to its last bar's trailing edge.
     public let groups: [Span]
 
-    private let width: Double
-    private let groupGap: Double
-
     /// - Parameters:
     ///   - counts: the bars in each group.
     ///   - width: the row's width.
     ///   - barGap: the gap between two bars of a group.
-    ///   - groupGap: the gap between two groups, and the least gap between two names.
+    ///   - groupGap: the gap between two groups.
     public init(counts: [Int], width: Double, barGap: Double, groupGap: Double) {
         let barCount = counts.reduce(0, +)
         let gaps = barGap * Double(barCount - counts.count) + groupGap * Double(counts.count - 1)
@@ -45,26 +43,16 @@ public struct BarGroups {
         }
         self.bars = bars
         self.groups = groups
-        self.width = width
-        self.groupGap = groupGap
     }
 
-    /// Where each group's name goes, given how wide each would be on its own: one value per group.
+    /// Which form of each group's name is drawn under it, given how wide each form would be on its own, in the
+    /// order they are preferred (a block's full name, then its short form when it has one). One value per group:
+    /// the form's place among the widths given for its group, or nil for a group whose name is not drawn.
     ///
-    /// A name has room up to where the next name starts, less the gap between groups; the last has room up to the
-    /// row's end. It starts under its group's first bar when it fits in its room from there. Otherwise it ends where
-    /// its room ends and starts earlier, under the bars before it. One that does not fit even from the row's leading
-    /// edge is cut to its room. So names keep their order, never overlap, and it is the earlier of two that is cut.
-    public func names(widths: [Double]) -> [Span] {
-        var names: [Span] = []
-        var room = width
-        for (group, nameWidth) in zip(groups, widths).reversed() {
-            // The width first, so a name that moves is offered exactly its own width, not a sum that is a hair off.
-            let shown = max(min(nameWidth, room), 0)
-            let leading = max(min(group.leading, room - shown), 0)
-            names.append(Span(leading: leading, width: shown))
-            room = leading - groupGap
-        }
-        return names.reversed()
+    /// A name starts under its group's first bar and its room is the group's own width: the first form no wider
+    /// than that is drawn, whole. So a name never reaches past its group, never sits under another group's bars
+    /// and is never cut; one with no form that fits is left out.
+    public func names(widths: [[Double]]) -> [Int?] {
+        zip(groups, widths).map { group, forms in forms.firstIndex { $0 <= group.width } }
     }
 }

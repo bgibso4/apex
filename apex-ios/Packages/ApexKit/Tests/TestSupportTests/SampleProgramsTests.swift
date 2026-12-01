@@ -12,6 +12,15 @@ struct SampleProgramsTests {
         #expect(Set(Program.samples.map(\.id)).count == 6)
     }
 
+    /// A sample block has a short form only where one reads naturally: the two words Ben's own programs shorten.
+    /// Summit's one-week Test has none, so where its name does not fit under its bar it is not drawn.
+    @Test func onlyHypertrophyAndStrengthHaveAShortForm() {
+        let shortened = Program.samples.flatMap(\.blocks).filter { $0.shortName != nil }
+
+        #expect(shortened.map(\.name) == ["Hypertrophy", "Strength", "Strength"])
+        #expect(shortened.map(\.shortName) == ["Hyp", "Str", "Str"])
+    }
+
     /// Summit's week is the one `design/export/app/preview.dc.html` lists under every week.
     @Test func summitsWeekIsThePreviewDemos() throws {
         let summit = try #require(Program.samples.first { $0.id == "summit" })

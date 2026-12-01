@@ -17,7 +17,7 @@ struct OverviewCardTests {
     @Test func theBarsShowHowFarTheRunIs() throws {
         let card = OverviewCard(try .pillars())
 
-        #expect(card.bars.map(\.name) == ["Hypertrophy", "Strength", "Peak"])
+        #expect(card.bars.map(\.names) == [["Hypertrophy", "Hyp"], ["Strength", "Str"], ["Peak"]])
         #expect(
             card.bars.flatMap(\.bars).map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
         #expect(card.bars.flatMap(\.bars).filter(\.isDeload).map(\.week) == [5, 9])

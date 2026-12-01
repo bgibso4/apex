@@ -93,7 +93,7 @@ struct ProgramsModelTests {
         let card = try activeCard(today: "2026-08-20")
 
         #expect(card.tag == "Week 3 of 11")
-        #expect(card.blocks.map(\.name) == ["Hypertrophy", "Strength", "Peak"])
+        #expect(card.blocks.map(\.names) == [["Hypertrophy", "Hyp"], ["Strength", "Str"], ["Peak"]])
         #expect(card.blocks.map(\.bars.count) == [5, 4, 2])
         let bars = card.blocks.flatMap(\.bars)
         #expect(bars.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))

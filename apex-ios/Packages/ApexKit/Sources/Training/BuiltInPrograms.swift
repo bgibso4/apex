@@ -39,6 +39,7 @@ extension Program {
             blocks: [
                 Block(
                     "Hypertrophy",
+                    short: "Hyp",
                     weeks: 6,
                     rpeCap: accessoryRPECap,
                     accessories: accessories,
@@ -64,10 +65,11 @@ extension Program {
 
     /// Functional Athlete and Pillars share their weeks: Hypertrophy 1 to 4 and a deload, Strength 6 to 9 and a
     /// deload, then one week of Realization. Each week states the RPE its main lifts aim at, as a range ("7-8"):
-    /// what is kept is its top, the hardest the lift should feel.
+    /// what is kept is its top, the hardest the lift should feel. The short forms are Ben's (2026-11-30).
     private static let functionalAthleteBlocks = [
         Block(
             "Hypertrophy",
+            short: "Hyp",
             weeks: 5,
             deloadLast: true,
             rpeCap: accessoryRPECap,
@@ -75,12 +77,13 @@ extension Program {
             mainLiftRPE: [7, 7, 8, 8, 5]),
         Block(
             "Strength",
+            short: "Str",
             weeks: 5,
             deloadLast: true,
             rpeCap: accessoryRPECap,
             accessories: accessories,
             mainLiftRPE: [7, 8, 8, 9, 5]),
-        Block("Realization", weeks: 1, accessories: accessories, mainLiftRPE: [9]),
+        Block("Realization", short: "Rlz", weeks: 1, accessories: accessories, mainLiftRPE: [9]),
     ]
 
     /// Functional Athlete and Pillars give every main lift the same work each week: 4×8 climbing and a deload, 4×5

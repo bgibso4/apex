@@ -13,6 +13,10 @@ public struct Program: Identifiable, Equatable, Sendable {
 
     public struct Block: Equatable, Sendable {
         public let name: String
+        /// The name's short form, written by hand for this block ("Hyp" for "Hypertrophy"): what is drawn where
+        /// the name does not fit under the block's weeks. Never made from the name. Nil when the program states
+        /// none (Ben, 2026-11-30: design/README.md, "Decided by Ben").
+        public let shortName: String?
         public let weeks: [Week]
         /// The hardest an accessory may feel in this block and still step up. Nil when the block states none.
         public let rpeCap: Int?
@@ -23,6 +27,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         /// lifts aim at week by week, the block's first week first; a week it does not reach states none.
         public init(
             _ name: String,
+            short shortName: String? = nil,
             weeks: Int,
             deloadLast: Bool = false,
             rpeCap: Int? = nil,
@@ -30,6 +35,7 @@ public struct Program: Identifiable, Equatable, Sendable {
             mainLiftRPE: [Int] = []
         ) {
             self.name = name
+            self.shortName = shortName
             self.weeks = (1...weeks).map { number in
                 Week(
                     isDeload: deloadLast && number == weeks,

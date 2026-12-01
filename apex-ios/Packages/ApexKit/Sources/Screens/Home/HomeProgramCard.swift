@@ -27,7 +27,9 @@ struct HomeProgramCard: View {
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     if let note {
+                        // The name gives way first: the note is never cut (the demo's `white-space:nowrap`).
                         Text(note)
+                            .layoutPriority(1)
                             .font(Tokens.Typography.metricLabel)
                             .foregroundStyle(Tokens.Color.textMuted)
                             .lineLimit(1)

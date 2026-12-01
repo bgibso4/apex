@@ -31,11 +31,15 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// stays in the week it was paused in, whatever the day.
     package var isFinished: Bool { week == nil && today >= run.startedOn }
 
-    /// How long a finished run's program ran and when: "11 weeks · Aug 3 – Oct 18", the days the run's own, pauses
-    /// and chosen week starts included. Nil until the run is past its last week.
+    /// How long a finished run ran and when: "11 weeks · Aug 3 – Oct 18". The days are the run's own, pauses and
+    /// chosen week starts included, and so is the count: the whole weeks from its first day to its last, a part
+    /// week counted, so the number always says the time between the two dates. Eleven for an eleven-week program
+    /// that never stopped; twelve for one paused a week. Nil until the run is past its last week.
     package var ran: String? {
         guard isFinished, let last = run.lastDay(of: program) else { return nil }
-        return "\(program.weekCount) weeks · \(run.startedOn.monthAndDay) – \(last.monthAndDay)"
+        let days = last.days(since: run.startedOn) + 1
+        let weeks = (days + Self.daysInAWeek - 1) / Self.daysInAWeek
+        return "\(weeks) weeks · \(run.startedOn.monthAndDay) – \(last.monthAndDay)"
     }
 
     /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.

@@ -17,8 +17,9 @@ public struct TabTitleReveal: Equatable, Sendable {
 
     /// - Parameters:
     ///   - scrolled: how far the page is scrolled from its top; negative when it is pulled down.
-    ///   - titleHeight: the height of the large title's row.
-    ///   - headerHeight: the height of that row and the line under it. Nothing shows until it has been measured.
+    ///   - titleHeight: the height of the large title's row. Nothing shows while it is 0.
+    ///   - headerHeight: the height of that row and the line under it, as measured. Nothing shows until it has
+    ///     been.
     public init(scrolled: Double, titleHeight: Double, headerHeight: Double) {
         guard titleHeight > 0, headerHeight > 0 else {
             small = 0

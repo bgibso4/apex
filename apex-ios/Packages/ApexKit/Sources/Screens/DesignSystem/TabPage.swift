@@ -23,6 +23,9 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// The height of the large title's row and the line under it, once they have been laid out.
     @State private var headerHeight = 0.0
     @State private var reveal = TabTitleReveal(scrolled: 0, titleHeight: 0, headerHeight: 0)
+    /// Where the page was at its last report: the bar is shown again from it when the header's height changes (a
+    /// line put in or taken out under the title) without the page moving.
+    @State private var lastGeometry: ScrollGeometry?
 
     // Instance constants: a generic type cannot hold a static one.
 
@@ -31,13 +34,13 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private let titleRow: CGFloat = 52
     /// The demos' gap between the large title's row and the line under it.
     private let titleToLine: CGFloat = 2
-    /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30. The two
-    /// are 20 and 13 pt tall, and with this gap they sit inside the bar's 44 pt row.
+    /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30.
     private let smallToLine: CGFloat = 1
 
     /// Shows the bar's title and line for where the page is. Set only when what shows changes: at rest and far
     /// down the page every report gives the same answer.
     private func show(_ geometry: ScrollGeometry) {
+        lastGeometry = geometry
         let shown = TabTitleReveal(
             scrolled: geometry.contentOffset.y + geometry.contentInsets.top,
             titleHeight: titleRow,
@@ -66,6 +69,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
                     proxy.size.height
                 } action: { height in
                     headerHeight = height
+                    if let lastGeometry { show(lastGeometry) }
                 }
                 .rises(order: 0, when: hasArrived)
                 content
@@ -90,18 +94,27 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
+                // The small title stays centred on the buttons' row, whether a line is under it or not (APEX
+                // README: "centered on the gear's row"): an unseen copy of the line above it balances the one under
+                // it.
                 VStack(spacing: smallToLine) {
+                    if let subheader {
+                        barLine(subheader).hidden()
+                    }
                     small.opacity(reveal.small)
                     if let subheader {
-                        // The scale's small label, as the Program card's "Week 3 of 11".
-                        Text(subheader)
-                            .font(Tokens.Typography.metricLabel)
-                            .foregroundStyle(Tokens.Color.textSecondary)
-                            .lineLimit(1)
-                            .opacity(reveal.line)
+                        barLine(subheader).opacity(reveal.line)
                     }
                 }
             }
         }
+    }
+
+    /// The line in the bar: the scale's small label, as the Program card's "Week 3 of 11".
+    private func barLine(_ text: String) -> some View {
+        Text(text)
+            .font(Tokens.Typography.metricLabel)
+            .foregroundStyle(Tokens.Color.textSecondary)
+            .lineLimit(1)
     }
 }

@@ -9,12 +9,12 @@ public final class PlugQueue<Value: Equatable & Sendable> {
         case end
     }
 
-    private let apply: @Sendable (Asked) async -> Bool
+    private let apply: @concurrent @Sendable (Asked) async -> Bool
     private var last: Asked?
     private var chain: Task<Void, Never>?
 
-    /// `apply` makes a change and says whether it was made.
-    public init(apply: @escaping @Sendable (Asked) async -> Bool) {
+    /// `apply` makes a change and says whether it was made, off the main actor.
+    public init(apply: @escaping @concurrent @Sendable (Asked) async -> Bool) {
         self.apply = apply
     }
 

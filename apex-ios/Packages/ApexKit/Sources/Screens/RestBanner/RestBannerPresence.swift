@@ -57,11 +57,11 @@ public final class RestBannerPresence: NSObject, WorkoutPresence, UNUserNotifica
         }
     }
 
-    /// Never while the app is open (Ben, 2026-12-01): in front, the rest-over banner shows nothing. Any other is
-    /// shown as the system would.
+    /// Never while the app is open (Ben, 2026-12-01): in front, the banner shows nothing. It is the app's only
+    /// notification, so this holds for every one.
     public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        notification.request.identifier == Self.identifier ? [] : [.banner, .list, .sound]
+        []
     }
 }

@@ -24,9 +24,18 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// "Reps", "Time", "Meters"; nil for a round.
     public let valueHeading: String?
     public let rows: [Row]
-    /// "0/3", "4/4": logged of planned, on the closed row.
+    /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": what was done the last time, after the target (5A). Nil the first
+    /// time.
+    public let lastLine: String?
+    /// "0/3", "4/4 ✓", "4/4 ✓ · RPE 8": logged of planned, on the closed row.
     public let tally: String
+    /// A superset's member closed: "✓", "✓ · RPE 7" once finished, else nothing (the live demo's members).
+    public let memberTally: String
     public let isFinished: Bool
+    /// Its RPE today, once rated.
+    public let rating: Int?
+    /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
+    public var showsRating: Bool { isFinished }
 
     init(_ entry: LiveWorkout.Entry) {
         let planned = entry.planned
@@ -57,8 +66,27 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
                 look: row.isLogged ? .logged : row.number == next ? .next : .available
             )
         }
-        tally = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
         isFinished = entry.isFinished
+        rating = entry.rpe
+        let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
+        let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
+        tally = isFinished ? "\(count) ✓\(rated)" : count
+        memberTally = isFinished ? "✓\(rated)" : ""
+        lastLine = entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight) }
+    }
+
+    /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8", "Last 8 · 8 · 7", "Last 70 lb × 0:45 · 0:45": each set's value, the
+    /// weight written before the first set that has it and again wherever it changes.
+    static func lastLine(_ last: LastTime, takesWeight: Bool) -> String? {
+        var weight: Double?
+        let sets = last.sets.map { set in
+            let shown = value(set)
+            guard takesWeight, let pounds = set.pounds, pounds != weight else { return shown }
+            weight = pounds
+            return "\(Self.pounds(pounds)) lb × \(shown)"
+        }
+        let words = sets.filter { !$0.isEmpty } + (last.rpe.map { ["RPE \($0)"] } ?? [])
+        return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
     /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10).

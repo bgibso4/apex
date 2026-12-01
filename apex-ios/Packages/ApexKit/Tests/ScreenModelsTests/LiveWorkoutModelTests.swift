@@ -109,12 +109,24 @@ struct LiveWorkoutModelTests {
     /// hands on to the next member.
     @Test func aFinishedExerciseHandsOnAndASupersetTakesTurns() throws {
         let (_, live) = try started()
-        for number in 1...3 {
+        for number in 1...2 {
             live.tick("plyo-push-up", set: number)
             #expect(live.openExercise == "copenhagen-plank")
             live.tick("copenhagen-plank", set: number)
-            if number < 3 { #expect(live.openExercise == "plyo-push-up") }
+            #expect(live.openExercise == "plyo-push-up")
         }
+        // The last round: each member stays open to be rated, then hands on (the live demo's superset).
+        live.tick("plyo-push-up", set: 3)
+        #expect(live.openExercise == "plyo-push-up")
+        live.rate("plyo-push-up", rpe: 7)
+        live.ratingLetGo("plyo-push-up")
+        #expect(live.openExercise == "copenhagen-plank")
+        live.tick("copenhagen-plank", set: 3)
+        #expect(live.openExercise == "copenhagen-plank")
+        live.ratingLetGo("copenhagen-plank")
+        #expect(live.openExercise == "copenhagen-plank")
+        live.rate("copenhagen-plank", rpe: 8)
+        live.ratingLetGo("copenhagen-plank")
         #expect(live.openExercise == "weighted-pull-up")
     }
 

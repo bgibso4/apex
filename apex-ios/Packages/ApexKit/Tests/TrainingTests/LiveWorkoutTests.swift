@@ -36,12 +36,19 @@ struct LiveWorkoutTests {
 
     private static let start = Date(timeIntervalSince1970: 1_787_234_400)
 
-    private func workout(_ sets: [LoggedSet] = [], maxes: [Exercise.ID: Double] = ["squat": 300]) -> LiveWorkout {
+    private func workout(
+        _ sets: [LoggedSet] = [],
+        maxes: [Exercise.ID: Double] = ["squat": 300],
+        last: [Exercise.ID: LastTime] = [:],
+        ratings: [Exercise.ID: Int] = [:]
+    ) -> LiveWorkout {
         LiveWorkout(
             program: Self.program,
             session: Self.session,
-            record: WorkoutRecord(week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, sets: sets),
-            maxes: maxes
+            record: WorkoutRecord(
+                week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, sets: sets, ratings: ratings),
+            maxes: maxes,
+            last: last
         )
     }
 
@@ -192,5 +199,40 @@ struct LiveWorkoutTests {
         #expect(!live([]).canLog("squat", 1))
         let weighed = LoggedSet(exerciseID: "squat", number: 1, values: SetValues(pounds: 315), loggedAt: nil)
         #expect(live([weighed]).canLog("squat", 1))
+    }
+
+    /// 5A: once an accessory has been done, its weights start from the last time's, set by set.
+    @Test func anAccessoryStartsFromItsLastTime() {
+        let last = LastTime(sets: [SetValues(pounds: 160, reps: 8), SetValues(pounds: 155, reps: 8)], rpe: 8)
+
+        let live = workout(last: ["row": last])
+
+        #expect(live.exercises[1].rows.map(\.values.pounds) == [160, 155, 155])
+        #expect(live.exercises[1].last == last)
+        #expect(live.canLog("row", 1))
+    }
+
+    /// A weight entered today wins over the last time's, for its set and every later one.
+    @Test func aWeightEnteredTodayCarriesOverTheLastTimes() {
+        let last = LastTime(sets: [SetValues(pounds: 160, reps: 8)], rpe: nil)
+
+        let live = workout([logged("row", 1, SetValues(pounds: 165, reps: 8), minutes: 5)], last: ["row": last])
+
+        #expect(live.exercises[1].rows.map(\.values.pounds) == [165, 165, 165])
+    }
+
+    /// A main lift's weight is the program's, from the est. 1RM: never the last time's.
+    @Test func aMainLiftIgnoresItsLastTime() {
+        let last = LastTime(sets: [SetValues(pounds: 200, reps: 5)], rpe: nil)
+
+        #expect(workout(last: ["squat": last]).exercises[0].rows[0].values.pounds == 240)
+        #expect(workout(maxes: [:], last: ["squat": last]).exercises[0].rows[0].values.pounds == nil)
+    }
+
+    @Test func anExerciseCarriesItsRating() {
+        let live = workout(ratings: ["row": 7])
+
+        #expect(live.exercises[1].rpe == 7)
+        #expect(live.exercises[0].rpe == nil)
     }
 }

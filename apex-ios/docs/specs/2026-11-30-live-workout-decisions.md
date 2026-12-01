@@ -25,6 +25,28 @@ Twelve decisions. The first four are technology. The next six are the data model
 | 11 | How long a rest is | Lengths by kind of exercise, with Ben's numbers |
 | 12 | Main lifts with no est. 1RM | The est. 1RM entry comes before, or with, segment 5 |
 
+## Ben's answers (2026-12-01)
+
+Given on the decisions page, in his words where quoted. They win over the recommendations below.
+
+| # | Answer |
+|---|---|
+| 1a | **Not decided.** "I think we need to see some other options of what this live activity will look like. Like the state of when you're at rest, when you're in the middle of an exercise, when the rest is finished. I'm leaning towards A, but just a different combination and different stuff. Like a different way to show the content, maybe the exercises, the main header and stuff like that." The lead draws more options. |
+| 1b | **A. None.** A tap opens the workout. |
+| 1c | **Not decided; a variation of B.** "I don't want to be like rest over. Might want to say time for the next set or some other options. Rest over might be good. It might be the best still. But I'd like to see other options for this." The lead draws wordings. |
+| 2 | **A. One device-lab pass first.** |
+| 3 | **B. The store rings a bell.** Ben: "We're just going to send a notification. Anyone who cares is going to subscribe to the notification and will update itself." |
+| 4 | **B. Write each thing as it happens.** "This is pretty critical ... we should not lose the workout. Ideally, not anything. The time should be up to date and everything." The two smaller choices take their recommendations (opens on the Workout tab; asks after four hours). |
+| 5 | **A. Empty the first time**, and also: a way to enter a starting weight, perhaps on the exercise's page or once at first launch; and his weights brought over from the old app ("this is only gonna need to happen for me once, so I would also ideally like to port over my weights somehow"). |
+| 6a | **B. Reps 3, "then 1 box jump" in the target line**, and the program itself corrected to match: "We don't need to have this misalignment. We can just correct the program." |
+| 6b | **A. One row a round, a tick and no number.** |
+| 6c | **A. One tick for both sides.** The Copenhagen Plank becomes one timed set of a minute, switching sides at 30 seconds: "We can maybe just do a minute and then I know that at 30 seconds I switch." |
+| 7 | **Not decided.** Ben believes a distance mock exists. The export has none in today's style (distance appears only as "3 × 40 m" in a session's list; carries are timed); the earlier round's distance column and interval wheels are described in `logging-decisions.md` and `workout-notes.md` says they "have not been redrawn in today's style". Waiting on him to check Claude Design. |
+| 9 | **A. The day it started, where he was.** The two meanings stay as locked. |
+| 10 | **Pounds; the wheel moves in multiples of 2.5 lb; a weight can always be typed exactly** (the set editor's 123, as designed). A programmed or logged weight off that grid (63) is kept as it is, never rounded. |
+| 11 | **B, with the proposed numbers:** main lift 3:00 · accessory 2:00 · after a superset's round 1:00 · anything else 1:00. |
+| 12 | **B, or no screen at all for now.** "We either do this on startup ... or when you start a program and there's a main lift that is not filled in, or to be honest, we can just backfill. Again, this app right now is just for me." His est. 1RMs, like his weights (5), may be brought over once from the old app; how goes to him as options first. |
+
 ---
 
 ## Technology

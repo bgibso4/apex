@@ -93,8 +93,11 @@ extension Store: WorkoutStorage {
     }
 
     /// With no workout in progress, or a set already running, nothing starts, and it throws: a ▶ that started
-    /// nothing is never passed off as running.
-    public func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws {
+    /// nothing is never passed off as running. The set's numbers are kept in the same write, so a Finish before
+    /// it is logged knows its set time (`stopTimers`).
+    public func startTimer(
+        exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone
+    ) throws {
         let made = Stored.instant(now())
         try write { database in
             guard
@@ -113,6 +116,7 @@ extension Store: WorkoutStorage {
                 ]
             )
             guard database.changesCount == 1 else { throw StoreError.timerRunning }
+            try put(exerciseID, number, values, logged: nil, in: database)
         }
     }
 
@@ -184,11 +188,11 @@ extension Store: WorkoutStorage {
 
     /// Never before it started: a phone whose clock went back finishes it at its start. Moments are written in
     /// one width, so the greater text is the later moment.
-    /// A set still running stops with it, logging nothing.
+    /// A set still running is logged with it, with the seconds done by `moment` (`stopTimers`).
     public func finishWorkout(at moment: Date) throws {
         let changed = Stored.instant(now())
         try write { database in
-            try Self.stopTimers(in: database)
+            try Self.stopTimers(at: moment, in: database)
             try database.execute(
                 sql: """
                     UPDATE workout SET finished_at = MAX(?, started_at), updated_at = MAX(?, created_at)
@@ -234,10 +238,45 @@ extension Store: WorkoutStorage {
         try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
     }
 
-    /// Removes the timer of the workout in progress, in the caller's transaction: it is finished, as it is.
-    static func stopTimers(in database: Database) throws {
-        try database.execute(
-            sql: "DELETE FROM workout_timer WHERE workout_id IN (SELECT id FROM workout WHERE finished_at IS NULL)")
+    /// Stops the set running in the workout in progress, in the caller's transaction, as it is finished: logged
+    /// with the whole seconds done by `moment`, at that moment, in the zone ▶ was pressed in, by the rule ■ follows
+    /// (`LiveWorkout.Running.secondsDone`: at least 1, never more than its set time; one that had run out is logged
+    /// at the moment it ran out). A timer whose set holds no set time (one started before ▶ kept its numbers) goes,
+    /// logging nothing. Issue 152, item 17: Ben, "a half-done set should be saved".
+    static func stopTimers(at moment: Date, in database: Database) throws {
+        let open = "SELECT id FROM workout WHERE finished_at IS NULL"
+        let row = try Row.fetchOne(
+            database,
+            sql: """
+                SELECT timer.exercise_id, timer.set_number, timer.started_at, timer.started_zone, workout_set.seconds
+                FROM workout_timer AS timer
+                JOIN workout_set ON workout_set.workout_id = timer.workout_id
+                    AND workout_set.exercise_id = timer.exercise_id AND workout_set.set_number = timer.set_number
+                WHERE timer.workout_id IN (\(open)) AND workout_set.logged_at IS NULL
+                    AND workout_set.seconds > 0
+                """)
+        if let row {
+            let seconds: Int = row["seconds"]
+            let started = try Stored.date(row["started_at"])
+            let running = LiveWorkout.Running(
+                exerciseID: row["exercise_id"],
+                number: row["set_number"],
+                seconds: seconds,
+                endsAt: started.addingTimeInterval(TimeInterval(seconds)))
+            let stopped = running.stopped(at: moment)
+            try database.execute(
+                sql: """
+                    UPDATE workout_set SET seconds = ?, logged_at = ?, logged_zone = ?, rest_skipped = 0,
+                        updated_at = MAX(?, created_at)
+                    WHERE workout_id IN (\(open)) AND exercise_id = ? AND set_number = ?
+                    """,
+                arguments: [
+                    stopped.seconds, Stored.instant(stopped.moment), row["started_zone"] as String,
+                    Stored.instant(stopped.moment), running.exerciseID, running.number,
+                ]
+            )
+        }
+        try database.execute(sql: "DELETE FROM workout_timer WHERE workout_id IN (\(open))")
     }
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {

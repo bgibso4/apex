@@ -91,9 +91,18 @@ public struct LiveWorkout: Equatable, Sendable {
         /// What ■ logs at `moment`: the whole seconds done, at least 1 (the live demo's `Math.max(1, …)`), never
         /// more than its set time (workout-notes: "Stopped early, it logs the time actually done").
         public func secondsDone(at moment: Date) -> Int {
-            let started = endsAt.addingTimeInterval(-TimeInterval(seconds))
-            return min(seconds, max(1, Int(moment.timeIntervalSince(started))))
+            min(seconds, max(1, Int(moment.timeIntervalSince(startedAt))))
         }
+
+        /// The workout ended at `moment` while it ran (Finish, the run's end): it is logged then, never before ▶ and
+        /// never after it ran out, with the seconds done by that moment (issue 152, item 17: Ben, "a half-done set
+        /// should be saved"). The store writes it, and Workout complete reads it, from this.
+        public func stopped(at moment: Date) -> (moment: Date, seconds: Int) {
+            let logged = min(max(moment, startedAt), endsAt)
+            return (logged, secondsDone(at: logged))
+        }
+
+        private var startedAt: Date { endsAt.addingTimeInterval(-TimeInterval(seconds)) }
     }
 
     /// Finish workout's state (APEX README, "end buttons").

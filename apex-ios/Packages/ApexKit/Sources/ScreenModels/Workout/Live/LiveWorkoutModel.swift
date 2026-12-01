@@ -328,7 +328,10 @@ import Training
         guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return false }
         ended(
             WorkoutComplete(
-                program: program, session: session, record: record.finished(at: moment), histories: histories))
+                program: program,
+                session: session,
+                record: record.finished(at: moment, running: workout.running),
+                histories: histories))
         return true
     }
 

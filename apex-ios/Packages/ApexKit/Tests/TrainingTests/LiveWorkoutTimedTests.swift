@@ -101,6 +101,43 @@ struct LiveWorkoutTimedTests {
         #expect(try #require(live.running).secondsDone(at: moment(10 + after)) == done)
     }
 
+    /// A workout that ends while the set runs (issue 152, item 17): it is logged at the end, never before ▶ and
+    /// never after it ran out, with the seconds done then.
+    @Test(arguments: [(-30.0, 10.0, 1), (12.9, 22.9, 12), (300, 55, 45)])
+    func aSetStoppedByTheEndIsLoggedWithinItsTime(after: Double, loggedAfter: Double, done: Int) throws {
+        let running = try #require(
+            workout(timer: WorkoutTimer(exerciseID: "plank", number: 1, startedAt: moment(10))).running)
+
+        let stopped = running.stopped(at: moment(10 + after))
+        #expect(stopped.moment == moment(loggedAfter))
+        #expect(stopped.seconds == done)
+    }
+
+    /// Workout complete's record: finished with the set running logged as the store logs it, the timer gone.
+    @Test func aRecordFinishedWhileASetRunsHasItLogged() throws {
+        let kept = LoggedSet(exerciseID: "carry", number: 1, values: SetValues(pounds: 70, seconds: 45), loggedAt: nil)
+        let record = WorkoutRecord(
+            week: 1,
+            sessionID: "day",
+            startedAt: Self.start,
+            zone: .gmt,
+            sets: [kept],
+            timer: WorkoutTimer(exerciseID: "carry", number: 1, startedAt: moment(10))
+        )
+        let running = try #require(
+            LiveWorkout(program: Self.program, session: Self.session, record: record, maxes: [:]).running)
+
+        let finished = record.finished(at: moment(30), running: running)
+
+        #expect(
+            finished.sets == [
+                LoggedSet(
+                    exerciseID: "carry", number: 1, values: SetValues(pounds: 70, seconds: 20), loggedAt: moment(30))
+            ])
+        #expect(finished.timer == nil)
+        #expect(record.finished(at: moment(30)).sets == [kept])
+    }
+
     /// The rest of the set before is not shown while a set runs: ▶ ends it (the live demo clears it).
     @Test func noRestRunsWhileASetRuns() {
         let logged = LoggedSet(exerciseID: "row", number: 1, values: SetValues(reps: 8), loggedAt: moment(0))

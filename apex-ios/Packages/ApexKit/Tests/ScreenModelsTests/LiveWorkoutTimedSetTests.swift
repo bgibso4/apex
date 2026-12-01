@@ -288,4 +288,31 @@ struct LiveWorkoutTimedSetTests {
         #expect(live.failure != nil)
         #expect(try fixture.store.openWorkout()?.timer == nil)
     }
+
+    /// Issue 152, item 17 (Ben: "a half-done set should be saved"): Finish while a set runs logs the seconds done,
+    /// and Workout complete counts it.
+    @Test func finishingWhileASetRunsSavesTheTimeDone() throws {
+        let (app, live) = try weighed()
+        live.tick("suitcase-carry", set: 1)
+        after(20)
+
+        live.askToFinish()
+        live.confirmFinish()
+
+        let last = try #require(try fixture.store.lastTimes(of: ["suitcase-carry"])["suitcase-carry"])
+        #expect(last.sets == [1: SetValues(pounds: 70, seconds: 20)])
+        #expect(app.workout.complete?.stats.first { $0.label == "Sets" }?.parts.first == .number("1"))
+    }
+
+    /// Discard still keeps nothing, the set running included.
+    @Test func discardingWhileASetRunsKeepsNothing() throws {
+        let (_, live) = try weighed()
+        live.tick("suitcase-carry", set: 1)
+        after(20)
+
+        live.confirmDiscard()
+
+        #expect(try fixture.store.lastTimes(of: ["suitcase-carry"]).isEmpty)
+        #expect(try fixture.store.openWorkout() == nil)
+    }
 }

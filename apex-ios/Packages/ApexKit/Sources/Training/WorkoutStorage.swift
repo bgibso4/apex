@@ -16,9 +16,12 @@ public protocol WorkoutStorage {
     /// timer, when it runs, stops.
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
 
-    /// Starts the clock of set `number` of `exerciseID` at `moment`, in `zone` (▶). One set runs at a time: with
-    /// one running, or no workout in progress, nothing starts and it throws. Logging that set stops it.
-    func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws
+    /// Starts the clock of set `number` of `exerciseID` at `moment`, in `zone` (▶), keeping its numbers, `values`
+    /// (its set time among them), not logged. One set runs at a time: with one running, or no workout in progress,
+    /// nothing starts and it throws. Logging that set stops it; Finish and ending the run log it with the seconds
+    /// done (issue 152, item 17).
+    func startTimer(
+        exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
 
     /// Keeps the numbers of each set of `exerciseID` given, by its number, and leaves whether it is logged as it
     /// was: the set editor's This set (one) or Remaining sets (it and the later ones not logged), in one write.
@@ -45,7 +48,8 @@ public protocol WorkoutStorage {
     func tick(_ tick: ProtocolTick, at moment: Date, in zone: TimeZone) throws
     func untick(_ tick: ProtocolTick) throws
 
-    /// Finishes the workout in progress at `moment`, never before it started. A set running stops, logging nothing.
+    /// Finishes the workout in progress at `moment`, never before it started. A set running is logged with the
+    /// seconds done by then (Ben: "a half-done set should be saved").
     func finishWorkout(at moment: Date) throws
 
     /// Removes the workout in progress and everything logged in it.

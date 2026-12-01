@@ -126,3 +126,13 @@ Defaults where the mock is silent (NEEDS BEN):
 - The sheet has a little more room under Keep going than the demo, as every content-height sheet on `SheetFrame` does.
 
 **The review** (a second agent). Nothing Critical. Important, taken: a failed write was said by the screen's alert, which cannot show over the sheet; the sheet now has its own (as Change schedule's does). A failed Finish closed the sheet before the alert; it now closes only once the workout is finished, with a test that fails without it. The reasons' menu keeps the demo's order whichever way it opens (`.menuOrder(.fixed)`). Minors taken: tests that a cleared row keeps the reason picked last and that the link leaves a reason given alone; Skipped's rows keyed by name; the store's comment says it takes any exercise. Not taken: `PrimaryButtonStyle`'s `isCapsule` stays a flag (one use). `DesignedState.show(on:)` moved into an extension because lint's type-length limit was reached, and the sheet's actions into `LiveWorkoutModel+Skipping.swift` for the same reason.
+
+### A half-done timed set is saved, as built (worker `seg6d`, 2026-12-01, branch `feat/ios-half-done-set`)
+
+Issue 152, item 17 (Ben: "a half-done set should be saved"), in place of the default that Finish and ending the program log nothing of a set whose clock runs.
+
+- **▶ keeps the set's numbers** (its set time among them) in the write that starts its timer, unlogged: the store then knows the set time without a migration, since `workout_set` already holds a set's numbers whether logged or not.
+- **One rule, in `Training`:** `LiveWorkout.Running.stopped(at:)`, the moment the set is logged (the end, never before ▶, never after it ran out) and the whole seconds done then, at least 1 (`secondsDone`, ■'s rule). The store's one stop statement (`stopTimers(at:in:)`, for Finish and for ending or replacing the run) writes it, in the zone ▶ was pressed in; Workout complete's record reads it (`WorkoutRecord.finished(at:running:)`), so its Sets count the set.
+- Ending the run logs the set at the store's clock; the workout then ends at that set, as "finish as it is" ends at the last set logged.
+- Discard and Delete still remove everything. A timer whose set holds no set time (one started before this change) goes, logging nothing.
+- Tests that fail without the change: the store's (Finish, its bounds, the run's end) and the model's (Finish lands on Workout complete with the set counted); a Discard test that nothing is kept.

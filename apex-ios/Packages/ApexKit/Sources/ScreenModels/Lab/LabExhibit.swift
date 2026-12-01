@@ -4,11 +4,13 @@
     public nonisolated enum LabExhibit: String, CaseIterable, Sendable {
         case motion
         case press
+        case haptics
 
         public var title: String {
             switch self {
             case .motion: "Motion"
             case .press: "Card press"
+            case .haptics: "Haptics"
             }
         }
 
@@ -17,6 +19,7 @@
             switch self {
             case .motion: "A row's snap back · a set's tick"
             case .press: "A tapped card · how deep, how long, how it comes in"
+            case .haptics: "The live workout's nine moments · which tap, or none"
             }
         }
 

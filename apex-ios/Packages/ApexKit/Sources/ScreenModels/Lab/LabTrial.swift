@@ -40,4 +40,24 @@
             Self(token: token, candidates: [0.85, 0.7, 1])
         }
     }
+
+    nonisolated extension LabTrial where Value == HapticPick {
+        /// A workout moment's taps (live workout decision 2): starting on what the design names (locked on
+        /// 2026-11-09: success to finish and for a PR, selection for a protocol) or proposes (motion-decisions w5,
+        /// w6; workout-notes, Haptics), with none always offered. Where the design names no kind, light. Start and
+        /// stop are not offered: Apple's documentation gives them to watchOS.
+        public static func haptic(for moment: HapticMoment) -> Self {
+            switch moment {
+            case .finishWorkout: Self(token: .success, candidates: [.none])
+            case .personalRecord: Self(token: .successInstead, candidates: [.setTapThenSuccess, .none])
+            case .protocolTick: Self(token: .selection, candidates: [.light, .none])
+            case .logSet: Self(token: .light, candidates: [.selection, .medium, .none])
+            case .unlogSet: Self(token: .none, candidates: [.selection, .light])
+            case .restAtZero: Self(token: .firm, candidates: [.heavy, .none])
+            case .rpeStep: Self(token: .selection, candidates: [.light, .none])
+            case .timedSet: Self(token: .light, candidates: [.selection, .medium, .none])
+            case .reorder: Self(token: .light, candidates: [.medium, .heavy, .none])
+            }
+        }
+    }
 #endif

@@ -26,6 +26,7 @@
                     switch exhibit {
                     case .motion: MotionExhibit()
                     case .press: PressExhibit()
+                    case .haptics: HapticsExhibit()
                     }
                 }
             }

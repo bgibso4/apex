@@ -1,28 +1,48 @@
 import Core
 import SwiftUI
 
-/// A tab's page: it opens on its large title, which scrolls away with the content; once that has gone under the
-/// bar the small title shows at the bar's centre, over the bar's soft edge. Every tab has this layout, and only
-/// Home's title is the wordmark (APEX README, "Large titles": owner 2026-11-24, amended by Home turn 37c). The
-/// fade is `Core.TabTitleReveal`.
+/// A tab's page: it opens on its large title and the line under it, which scroll away with the content; once the
+/// title has gone under the bar the small one shows at the bar's centre, over the bar's soft edge, and once the
+/// line has gone it shows under the small title. Every tab has this layout, and only Home's title is the wordmark
+/// (APEX README, "Large titles": owner 2026-11-24, amended by Home turn 37c). The line in the bar is Ben's (2026-
+/// 11-30: "we might want to put the subheader there as well": design/README.md, "Decided by Ben"). The fades are
+/// `Core.TabTitleReveal`.
 ///
-/// The page's content brings its own gap under the large title: Home's line under the wordmark sits closer to it
-/// than a card does. Scrolled to its end, the content stops a section's gap above the tab bar, as a pushed page's
-/// does (Ben, 2026-11-30: design/README.md, "Decided by Ben").
+/// The page's content brings its own gap under the header. Scrolled to its end, the content stops a section's gap
+/// above the tab bar, as a pushed page's does (Ben, 2026-11-30: design/README.md, "Decided by Ben").
 struct TabPage<Large: View, Small: View, Content: View>: View {
+    /// The line under the large title: where the run is, "Pillars · Week 3 of 11 · Hypertrophy". Nil for a tab
+    /// that has nothing to say there.
+    var subheader: String?
+    /// Whether the title and its line are in place. Home's rise in as it arrives, with its cards (`rises`).
+    var hasArrived = true
     @ViewBuilder let large: Large
     @ViewBuilder let small: Small
     @ViewBuilder let content: Content
 
-    /// The height of the large title's row, once it has been laid out.
-    @State private var titleHeight = 0.0
-    @State private var reveal = TabTitleReveal(scrolled: 0, titleHeight: 0)
+    /// The height of the large title's row and the line under it, once they have been laid out.
+    @State private var headerHeight = 0.0
+    @State private var reveal = TabTitleReveal(scrolled: 0, titleHeight: 0, headerHeight: 0)
 
-    /// Shows the small title for where the page is. Set only when what shows changes: at rest and far down the
-    /// page every report gives the same answer.
+    // Instance constants: a generic type cannot hold a static one.
+
+    /// The large title's row: the Home demo's (`rowH` in design/export/app/home.dc.html), and the Workout tab's by
+    /// workout-decisions 22a ("at Home's heights").
+    private let titleRow: CGFloat = 52
+    /// The demos' gap between the large title's row and the line under it.
+    private let titleToLine: CGFloat = 2
+    /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30. The two
+    /// are 20 and 13 pt tall, and with this gap they sit inside the bar's 44 pt row.
+    private let smallToLine: CGFloat = 1
+
+    /// Shows the bar's title and line for where the page is. Set only when what shows changes: at rest and far
+    /// down the page every report gives the same answer.
     private func show(_ geometry: ScrollGeometry) {
         let shown = TabTitleReveal(
-            scrolled: geometry.contentOffset.y + geometry.contentInsets.top, titleHeight: titleHeight)
+            scrolled: geometry.contentOffset.y + geometry.contentInsets.top,
+            titleHeight: titleRow,
+            headerHeight: headerHeight
+        )
         if shown != reveal {
             reveal = shown
         }
@@ -31,12 +51,23 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                large
-                    .onGeometryChange(for: Double.self) { proxy in
-                        proxy.size.height
-                    } action: { height in
-                        titleHeight = height
+                VStack(alignment: .leading, spacing: titleToLine) {
+                    large
+                        .frame(height: titleRow)
+                    if let subheader {
+                        // Closer to the title than a card is.
+                        Text(subheader)
+                            .font(Tokens.Typography.value)
+                            .foregroundStyle(Tokens.Color.textSecondary)
+                            .lineLimit(1)
                     }
+                }
+                .onGeometryChange(for: Double.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    headerHeight = height
+                }
+                .rises(order: 0, when: hasArrived)
                 content
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
@@ -48,7 +79,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
             show(geometry)
         }
         // A scroll view does not deliver every report when several come in one frame (`PushedPage.follow`): where
-        // the page comes to rest is read again, so a small title is never left showing over a page back at its top.
+        // the page comes to rest is read again, so nothing is left showing in the bar over a page back at its top.
         .onScrollPhaseChange { _, phase, context in
             if phase == .idle { show(context.geometry) }
         }
@@ -59,7 +90,17 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                small.opacity(reveal.small)
+                VStack(spacing: smallToLine) {
+                    small.opacity(reveal.small)
+                    if let subheader {
+                        // The scale's small label, as the Program card's "Week 3 of 11".
+                        Text(subheader)
+                            .font(Tokens.Typography.metricLabel)
+                            .foregroundStyle(Tokens.Color.textSecondary)
+                            .lineLimit(1)
+                            .opacity(reveal.line)
+                    }
+                }
             }
         }
     }

@@ -62,8 +62,8 @@ struct WorkoutModelTests {
     }
 
     /// This week only, the calendar's seven days from the day the program's week opens on, as Home's This week:
-    /// today ringed in blue, a day the run plans a session on ringed, behind today or ahead. Nothing says done or
-    /// missed until a session is recorded.
+    /// today ringed in blue, a day the run plans a session on ringed when it is ahead and not logged when it is
+    /// behind. Nothing says done until a session is recorded.
     @Test func theStripIsThisWeekAsHomeShowsIt() throws {
         let app = try pillars()
 
@@ -71,7 +71,7 @@ struct WorkoutModelTests {
 
         #expect(strip.map(\.letter) == ["S", "M", "T", "W", "T", "F", "S"])
         #expect(strip.map(\.number) == ["16", "17", "18", "19", "20", "21", "22"])
-        #expect(strip.map(\.mark) == [.none, .planned, .planned, .none, .today, .planned, .planned])
+        #expect(strip.map(\.mark) == [.none, .notLogged, .notLogged, .none, .today, .planned, .planned])
         guard case .loaded(.active(let home)) = app.home.program else {
             Issue.record("Home does not show the run")
             return
@@ -80,9 +80,11 @@ struct WorkoutModelTests {
     }
 
     /// Any other session of this week, behind today or ahead, offers Do this today (workout-decisions, Locked
-    /// 2026-11-21). Its eyebrow is its day alone.
+    /// 2026-11-21). Its eyebrow is its day, and one behind today says that nothing was logged on it (the Workout
+    /// demo's "· Not logged"; Ben, 2026-11-30, on the days behind reading as the days ahead).
     @Test(arguments: [
-        ("2026-08-17", "Monday, Aug 17", "Lower Strength · Squat"), ("2026-08-21", "Friday, Aug 21", "Run + Hips"),
+        ("2026-08-17", "Monday, Aug 17 · Not logged", "Lower Strength · Squat"),
+        ("2026-08-21", "Friday, Aug 21", "Run + Hips"),
     ])
     func anotherSessionOfTheWeekOffersDoThisToday(iso: String, eyebrow: String, name: String) throws {
         let workout = try pillars().workout

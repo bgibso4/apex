@@ -1,27 +1,46 @@
 import Core
 import Testing
 
-/// How much of a tab's small title shows in the bar as its large one scrolls away under it. The distances are the
-/// Home demo's (`stdOp` in design/export/app/home.dc.html), where the wordmark's row is 52 pt tall.
+/// How much of a tab's small title, and of the line under it, shows in the bar as the large ones scroll away under
+/// it. The distances are the Home demo's (`stdOp` in design/export/app/home.dc.html), where the wordmark's row is
+/// 52 pt tall; the header here is that row and a 19 pt line under it.
 struct TabTitleRevealTests {
-    @Test func atRestTheSmallTitleIsHidden() {
-        #expect(TabTitleReveal(scrolled: 0, titleHeight: 52).small == 0)
+    private func reveal(scrolled: Double) -> TabTitleReveal {
+        TabTitleReveal(scrolled: scrolled, titleHeight: 52, headerHeight: 71)
+    }
+
+    @Test func atRestTheBarShowsNeither() {
+        #expect(reveal(scrolled: 0).small == 0)
+        #expect(reveal(scrolled: 0).line == 0)
     }
 
     /// It starts to show 8 pt before the large title has gone, and is whole 8 pt after.
     @Test(arguments: [(43.0, 0.0), (44, 0), (48, 0.25), (52, 0.5), (56, 0.75), (60, 1), (300, 1)])
-    func itFadesInAsTheLargeTitleGoesUnderTheBar(scrolled: Double, small: Double) {
-        #expect(TabTitleReveal(scrolled: scrolled, titleHeight: 52).small == small)
+    func theSmallTitleFadesInAsTheLargeOneGoesUnderTheBar(scrolled: Double, small: Double) {
+        #expect(reveal(scrolled: scrolled).small == small)
     }
 
-    /// Pulled down past its top, a page still shows its large title.
-    @Test func pulledDownItStaysHidden() {
-        #expect(TabTitleReveal(scrolled: -80, titleHeight: 52).small == 0)
+    /// The line comes in the same way once the page's own has scrolled away, so it is never read twice (Ben,
+    /// 2026-11-30: "we might want to put the subheader there as well").
+    @Test(arguments: [(52.0, 0.0), (63, 0), (67, 0.25), (71, 0.5), (75, 0.75), (79, 1), (300, 1)])
+    func theLineFadesInAsThePagesOwnGoesUnderTheBar(scrolled: Double, line: Double) {
+        #expect(reveal(scrolled: scrolled).line == line)
     }
 
-    /// Before the large title has been measured there is nothing to have scrolled away.
-    @Test func aTitleNotYetMeasuredShowsNoSmallOne() {
-        #expect(TabTitleReveal(scrolled: 0, titleHeight: 0).small == 0)
-        #expect(TabTitleReveal(scrolled: 40, titleHeight: 0).small == 0)
+    /// Pulled down past its top, a page still shows its large title and its line.
+    @Test func pulledDownTheBarShowsNeither() {
+        #expect(reveal(scrolled: -80).small == 0)
+        #expect(reveal(scrolled: -80).line == 0)
+    }
+
+    /// Before the header has been measured there is nothing to have scrolled away.
+    @Test func aHeaderNotYetMeasuredShowsNothingInTheBar() {
+        #expect(TabTitleReveal(scrolled: 0, titleHeight: 0, headerHeight: 0) == reveal(scrolled: 0))
+        #expect(TabTitleReveal(scrolled: 40, titleHeight: 0, headerHeight: 0) == reveal(scrolled: 0))
+    }
+
+    /// A tab with no line under its title: the header is the title's row, and the bar's line is never drawn.
+    @Test func withNoLineTheSmallTitleIsAsBefore() {
+        #expect(TabTitleReveal(scrolled: 56, titleHeight: 52, headerHeight: 52).small == 0.75)
     }
 }

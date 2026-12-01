@@ -20,8 +20,6 @@ enum Tokens {
             .sRGB, red: 0x2C / 255, green: 0x30 / 255, blue: 0x39 / 255, opacity: 1)
         static let border = SwiftUI.Color(
             .sRGB, red: 0x20 / 255, green: 0x23 / 255, blue: 0x2A / 255, opacity: 1)
-        static let borderQuiet = SwiftUI.Color(
-            .sRGB, red: 0x1A / 255, green: 0x1C / 255, blue: 0x21 / 255, opacity: 1)
         static let borderTop = SwiftUI.Color(
             .sRGB, red: 0x2C / 255, green: 0x30 / 255, blue: 0x39 / 255, opacity: 1)
         static let cardBase = SwiftUI.Color(
@@ -117,7 +115,7 @@ enum Tokens {
         static let buttonTonal: CGFloat = 44
         static let tapTarget: CGFloat = 44
         static let wordmark: CGFloat = 34
-        static let wordmarkSmall: CGFloat = 17
+        static let wordmarkSmall: CGFloat = 20
     }
 
     enum Motion {

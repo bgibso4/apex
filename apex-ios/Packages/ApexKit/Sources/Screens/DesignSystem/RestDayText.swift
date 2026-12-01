@@ -7,8 +7,6 @@ import SwiftUI
 /// gaps are 32b's and the Workout demo's, which agree (design/export/app/workout.dc.html).
 struct RestDayText: View {
     let card: RestDayCard
-    /// The colour of the line above what comes next: the border of the card it sits in.
-    let hairline: Color
     /// Room under the three lines, before the hairline or the card's foot: the Workout demo gives its rest day 4.
     var belowLine: CGFloat = 0
 
@@ -17,7 +15,6 @@ struct RestDayText: View {
         static let titleToLine: CGFloat = 6
         static let lineToHairline: CGFloat = 16
         static let hairlineToNext: CGFloat = 12
-        static let hairline: CGFloat = 1
     }
 
     var body: some View {
@@ -34,8 +31,7 @@ struct RestDayText: View {
                 .padding(.top, Metric.titleToLine)
                 .padding(.bottom, belowLine)
             if let next = card.next {
-                hairline
-                    .frame(height: Metric.hairline)
+                Hairline()
                     .padding(.top, Metric.lineToHairline)
                     .padding(.bottom, Metric.hairlineToNext)
                 HStack(spacing: 0) {

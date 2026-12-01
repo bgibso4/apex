@@ -1,11 +1,13 @@
 import ScreenModels
 import SwiftUI
 
-/// One day of a week's strip: its letter over its date in a circle. Today is ringed in blue, a day the run plans
-/// a session on has a hollow ring, any other is the bare date. Home's This week card and the Workout tab's strip
-/// draw a day alike. Design: home-decisions, the Locked table ("Week strip", "Day states"); the measurements are
-/// the Home demo's and the Workout demo's (design/export/app/home.dc.html, workout.dc.html); today's fill is the
-/// system's 10% tint, where the demos draw 14%.
+/// One day of a week's strip: its letter over its date in a circle. Today is ringed in blue, a day ahead that the
+/// run plans a session on has a hollow ring, one behind today with nothing logged a dashed ring, any other is the
+/// bare date. Home's This week card and the Workout tab's strip draw a day alike. Design: home-decisions, the
+/// Locked table ("Week strip", "Day states"); the measurements are the Home demo's and the Workout demo's
+/// (design/export/app/home.dc.html, workout.dc.html); today's fill is the system's 10% tint, where the demos draw
+/// 14%. The dashed ring is the Home demo's (the 17: one point, in the muted grey of its date); the Workout demo
+/// draws its own a little heavier and darker, and one cell draws both.
 struct WeekDayCell: View {
     let day: WeekStripDay
     /// Whether the letter is lit: today's on Home, the picked day's on the Workout tab.
@@ -16,6 +18,9 @@ struct WeekDayCell: View {
         static let circle: CGFloat = 32
         static let todayRing: CGFloat = 2
         static let plannedRing: CGFloat = 1.5
+        static let notLoggedRing: CGFloat = 1
+        /// A dash and the gap after it: what the demo's `1px dashed` comes to in its picture.
+        static let notLoggedDash: [CGFloat] = [2.5, 2.5]
     }
 
     var body: some View {
@@ -40,6 +45,11 @@ struct WeekDayCell: View {
         case .planned:
             Circle()
                 .strokeBorder(Tokens.Color.ringPlanned, lineWidth: Metric.plannedRing)
+        case .notLogged:
+            Circle()
+                .strokeBorder(
+                    Tokens.Color.textMuted,
+                    style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
         case .none:
             EmptyView()
         }
@@ -49,7 +59,7 @@ struct WeekDayCell: View {
         switch day.mark {
         case .today: Tokens.Color.text
         case .planned: Tokens.Color.textSecondary
-        case .none: Tokens.Color.textMuted
+        case .notLogged, .none: Tokens.Color.textMuted
         }
     }
 }

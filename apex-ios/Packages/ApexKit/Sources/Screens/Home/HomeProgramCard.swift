@@ -1,16 +1,18 @@
 import ScreenModels
 import SwiftUI
 
-/// Home's Program card: "Program", where the run is at its right, and the program as a column per week. The whole
-/// card opens the program's overview, so it has no button (home-decisions 20e).
-/// Design: home-decisions turns 24 and 26 (24a; the header amended in turn 27: a grey "Program" eyebrow, "Week N
-/// of M" at the right in 11/600; the program's name only in the subheader). The gap is the Home demo's
+/// Home's Program card: the program's name, where the run is at its right, and the program as a column per week.
+/// The whole card opens the program's overview, so it has no button (home-decisions 20e).
+/// Design: home-decisions turns 24 and 26 (24a; the header amended in turn 27: a grey eyebrow, "Week N of M" at
+/// the right in 11/600). The eyebrow is the program's name where the demo writes "Program" (Ben, 2026-11-30: "It
+/// doesn't say the program name. It just says program. This is weird": design/README.md, "Decided by Ben"); the
+/// demo itself names the program there once it has ended. The gap is the Home demo's
 /// (design/export/app/home.dc.html). The demo's row of stats under the columns (Adherence · PRs · Sessions) waits
 /// for sessions to be recorded.
 struct HomeProgramCard: View {
     let card: ProgramCard
-
-    private static let label = "Program"
+    /// At the header's right: where the run is, or how long it ran (`HomeRun.programNote`).
+    let note: String?
 
     private enum Gap {
         static let labelToNote: CGFloat = 8
@@ -21,10 +23,11 @@ struct HomeProgramCard: View {
         Card {
             VStack(alignment: .leading, spacing: Gap.headerToColumns) {
                 HStack(spacing: Gap.labelToNote) {
-                    Eyebrow(text: Self.label)
+                    Eyebrow(text: card.name)
+                        .lineLimit(1)
                     Spacer(minLength: 0)
-                    if let tag = card.tag {
-                        Text(tag)
+                    if let note {
+                        Text(note)
                             .font(Tokens.Typography.metricLabel)
                             .foregroundStyle(Tokens.Color.textMuted)
                             .lineLimit(1)

@@ -41,38 +41,36 @@ extension HomeScreen {
     /// The page: the wordmark, the line under it, then the cards in their order (home-decisions turn 34): Today,
     /// This week, Program. With no program active, the one card.
     private func page(of program: Loaded<HomeProgram>, hasArrived: Bool) -> some View {
-        TabPage {
+        TabPage(subheader: subheader(of: program), hasArrived: hasArrived) {
             Wordmark()
                 #if DEBUG
                     .opensLab()
                 #endif
-                .rises(order: 0, when: hasArrived)
         } small: {
             Wordmark(place: .bar)
         } content: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
+                topCard(of: program)
+                    .fadesIn(on: model.topCard)
+                    .rises(order: 1, when: hasArrived)
                 if case .loaded(.active(let home)) = program {
-                    TabSubheader(text: home.subheader)
-                        .rises(order: 0, when: hasArrived)
-                }
-                VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
-                    topCard(of: program)
-                        .fadesIn(on: model.topCard)
-                        .rises(order: 1, when: hasArrived)
-                    if case .loaded(.active(let home)) = program {
-                        ThisWeekCard(days: home.week)
-                            .rises(order: 2, when: hasArrived)
-                        Button(action: model.openOverview) {
-                            HomeProgramCard(card: home.card)
-                        }
-                        .buttonStyle(.cardPress)
-                        .accessibilityIdentifier("home.program")
-                        .rises(order: 3, when: hasArrived)
+                    ThisWeekCard(days: home.week)
+                        .rises(order: 2, when: hasArrived)
+                    Button(action: model.openOverview) {
+                        HomeProgramCard(card: home.card, note: home.programNote)
                     }
+                    .buttonStyle(.cardPress)
+                    .accessibilityIdentifier("home.program")
+                    .rises(order: 3, when: hasArrived)
                 }
-                .padding(.top, Tokens.Spacing.cardGap)
             }
+            .padding(.top, Tokens.Spacing.cardGap)
         }
+    }
+
+    /// The line under the wordmark, where the run is. Nil with no program active.
+    private func subheader(of program: Loaded<HomeProgram>) -> String? {
+        if case .loaded(.active(let home)) = program { home.subheader } else { nil }
     }
 
     /// The card on top: Today with a program active, No Active Program with none, or the failure of the read that

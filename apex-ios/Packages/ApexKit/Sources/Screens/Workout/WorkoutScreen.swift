@@ -17,8 +17,6 @@ struct WorkoutScreen: View {
     private static let title = "Workout"
 
     private enum Metric {
-        /// The title's row, as tall as Home's wordmark's (workout-decisions 22a: "at Home's heights").
-        static let titleRow: CGFloat = 52
         static let stripToHairline: CGFloat = 12
         static let hairlineToDay: CGFloat = 14
         /// The demo pads the day card 16 at its foot, more than a card's own padding.
@@ -31,11 +29,10 @@ struct WorkoutScreen: View {
 
     var body: some View {
         NavigationStack {
-            TabPage {
+            TabPage(subheader: subheader) {
                 Text(Self.title)
                     .font(Tokens.Typography.tabTitle)
                     .foregroundStyle(Tokens.Color.text)
-                    .frame(height: Metric.titleRow)
             } small: {
                 Text(Self.title)
                     .font(Tokens.Typography.screenTitle)
@@ -53,21 +50,22 @@ struct WorkoutScreen: View {
         }
     }
 
+    /// The line under the title, where the run is. Nil with no program, and when the read failed.
+    private var subheader: String? {
+        if case .loaded(let content) = model.content { content.subheader } else { nil }
+    }
+
+    @ViewBuilder
     private func page(_ content: WorkoutContent) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let subheader = content.subheader {
-                TabSubheader(text: subheader)
+        Group {
+            switch content.body {
+            case .card(let card, let action):
+                ActionCardView(card: card) { model.act(action) }
+            case .week(let week):
+                self.week(week)
             }
-            Group {
-                switch content.body {
-                case .card(let card, let action):
-                    ActionCardView(card: card) { model.act(action) }
-                case .week(let week):
-                    self.week(week)
-                }
-            }
-            .padding(.top, Tokens.Spacing.cardGap)
         }
+        .padding(.top, Tokens.Spacing.cardGap)
     }
 
     /// The day card, and under it the picked day's session laid out. What changes with the day comes in from the
@@ -116,7 +114,7 @@ struct WorkoutScreen: View {
                 }
             }
         case .rest(let rest):
-            RestDayText(card: rest, hairline: Tokens.Color.border, belowLine: Metric.restBottom)
+            RestDayText(card: rest, belowLine: Metric.restBottom)
                 .padding(.top, Metric.restTop)
         }
     }

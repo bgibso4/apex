@@ -205,22 +205,26 @@ struct LiveWorkoutEditingTests {
 
         live.tick("plyo-push-up", set: 1)
         #expect(live.roundNote(ofSuperset: place).text == "Round 1 of 3")
+        // ▶ then ■: the plank is a timed set.
+        live.tick("copenhagen-plank", set: 1)
         live.tick("copenhagen-plank", set: 1)
         #expect(live.roundNote(ofSuperset: place).text == "Round 2 of 3")
 
         for number in 2...3 {
             live.tick("plyo-push-up", set: number)
+            // ▶ then ■: the plank is a timed set.
+            live.tick("copenhagen-plank", set: number)
             live.tick("copenhagen-plank", set: number)
         }
         #expect(live.roundNote(ofSuperset: place).text == "✓ 3 rounds")
         #expect(live.roundNote(ofSuperset: place).isDone)
     }
 
-    /// Weights and reps open the editor; a time, a distance or a round's tick do not (their editors come later).
+    /// Weights and reps open the editor, and so does a timed card's time (the time editor).
     @Test func setsOfRepsAreEditable() throws {
         let (_, live) = try started()
         #expect(live.cards.first { $0.card.id == "barbell-row" }?.card.editsSets == true)
-        #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.editsSets == false)
+        #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.editsSets == true)
     }
 
     /// A rated exercise whose last set is taken back and logged again hands on, as its rating did.

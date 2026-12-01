@@ -9,8 +9,9 @@ struct ExerciseCardView: View {
     let isOpen: Bool
     /// A member of a superset: drawn inside the superset's card, its closed row with "✓ · RPE 7" and no tally.
     var isMember = false
-    /// "1:42" while a rest this exercise started runs. Tapping it skips the rest.
-    let rest: String?
+    /// The clock at the name's right: a timed set running, or the rest this exercise started ("Rest 1:42" on a
+    /// timed card). Tapping a rest skips it.
+    let clock: CardClock?
     let actions: Actions
 
     /// What the card's taps do.
@@ -38,6 +39,8 @@ struct ExerciseCardView: View {
         static let columnGap: CGFloat = 12
         static let setColumn: CGFloat = 30
         static let loadColumn: CGFloat = 76
+        /// The demo's timed card: "Rest" 7 before its time (`gap:7px`).
+        static let clockLabelGap: CGFloat = 7
     }
 
     var body: some View {
@@ -80,15 +83,20 @@ struct ExerciseCardView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("live.name.\(card.id)")
-                if let rest {
+                if let clock {
                     Button(action: actions.skipRest) {
-                        Text(rest)
-                            .font(Tokens.Typography.cardTitle)
-                            .tracking(Tokens.Typography.cardTitleTracking)
-                            .foregroundStyle(Tokens.Color.accent)
+                        HStack(alignment: .firstTextBaseline, spacing: Metric.clockLabelGap) {
+                            if let label = clock.label { Eyebrow(text: label) }
+                            Text(clock.time)
+                                .font(Tokens.Typography.cardTitle)
+                                .tracking(Tokens.Typography.cardTitleTracking)
+                                .foregroundStyle(Tokens.Color.accent)
+                        }
                     }
                     .buttonStyle(.plain)
+                    .disabled(!clock.isRest)
                     .transition(.opacity.animation(Tokens.Motion.quick))
+                    .accessibilityIdentifier("live.clock.\(card.id)")
                 }
             }
             if let line = targetLine {
@@ -145,17 +153,19 @@ struct ExerciseCardView: View {
     private func setRow(_ row: ExerciseCard.Row) -> some View {
         let numbers: Color =
             switch row.look {
-            case .next: Tokens.Color.text
+            case .next, .running: Tokens.Color.text
             case .logged: Tokens.Color.textSecondary
             case .available: Tokens.Color.textMuted
             }
         return HStack(spacing: Metric.columnGap) {
             Text("\(row.number)")
                 .font(Tokens.Typography.setNumber)
-                .foregroundStyle(row.look == .next ? Tokens.Color.textSecondary : Tokens.Color.textMuted)
+                .foregroundStyle(
+                    row.look == .next || row.look == .running ? Tokens.Color.textSecondary : Tokens.Color.textMuted
+                )
                 .frame(width: Metric.setColumn, alignment: .leading)
             numbersOf(row, color: numbers)
-            SetTick(look: look(row.look)) { actions.tick(row.number) }
+            SetTick(look: look(row.look), isTimed: card.isClocked) { actions.tick(row.number) }
                 .accessibilityIdentifier("live.set.\(card.id).\(row.number)")
         }
         .frame(minHeight: Metric.rowHeight)
@@ -194,6 +204,7 @@ struct ExerciseCardView: View {
         switch look {
         case .available: .available
         case .next: .next
+        case .running: .running
         case .logged: .logged
         }
     }

@@ -5,23 +5,25 @@ import Training
 extension LiveWorkoutModel {
     // MARK: The set editor
 
-    /// A tap on a set's weight, reps or distance: the editor opens on its numbers.
+    /// A tap on a set's weight, reps, distance or time: the editor opens on its numbers. The set running opens
+    /// nothing: its time is the clock's until it stops.
     public func edit(_ exerciseID: Exercise.ID, set number: Int) {
-        openEditor(exerciseID, set: number, logsOnKeep: false)
+        guard workout.running.map({ $0.exerciseID != exerciseID || $0.number != number }) ?? true else { return }
+        openEditor(exerciseID, set: number, ticksOnKeep: false)
     }
 
     /// The editor on a set, for a tap on its numbers, or for a tick on it while it cannot be logged yet
-    /// (`logsOnKeep`: ✓ then logs it).
-    func openEditor(_ exerciseID: Exercise.ID, set number: Int, logsOnKeep: Bool) {
+    /// (`ticksOnKeep`: ✓ then does what the tick meant).
+    func openEditor(_ exerciseID: Exercise.ID, set number: Int, ticksOnKeep: Bool) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return }
-        editor = SetEditor(entry, number: number, values: row.values, logsOnKeep: logsOnKeep)
+        editor = SetEditor(entry, number: number, values: row.values, ticksOnKeep: ticksOnKeep)
     }
 
     /// ✓: the numbers are kept for the set, or for it and every later set not logged (`SetEditor.Scope`), each
-    /// staying logged or not; an editor a tick opened then logs its set. A field that holds no number keeps
+    /// staying logged or not; an editor a tick opened then logs its set, or starts it on a timed card. A field that holds no number keeps
     /// nothing; a write that fails is said; either way the editor stays open.
     public func saveEdit() {
         guard
@@ -34,7 +36,12 @@ extension LiveWorkoutModel {
             return
         }
         self.editor = nil
-        if editor.logsOnKeep { log(editor.exerciseID, set: editor.number) }
+        guard editor.ticksOnKeep else { return }
+        if entry.isClocked {
+            start(editor.exerciseID, set: editor.number)
+        } else {
+            log(editor.exerciseID, set: editor.number)
+        }
     }
 
     /// The close button, a swipe down or a tap outside: nothing is kept.

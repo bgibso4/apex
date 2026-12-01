@@ -9,43 +9,7 @@ extension Program {
     /// demo lists for a session of that name (`workout.dc.html`); no demo lists the other two's, nor Summit's, so
     /// those have none and the two programs state their count of accessories.
     public static let samples: [Program] = [
-        Program(
-            id: "pillars",
-            name: "Pillars",
-            goal: "Strength",
-            level: "Intermediate",
-            line: "Get stronger on the big four, with size along the way.",
-            blocks: [
-                Block(
-                    "Hypertrophy",
-                    short: "Hyp",
-                    weeks: 5,
-                    deloadLast: true,
-                    rpeCap: 8,
-                    accessories: "3×10–12",
-                    mainLiftRPE: pillarsRPE(weeks: 5)),
-                Block(
-                    "Strength",
-                    short: "Str",
-                    weeks: 4,
-                    deloadLast: true,
-                    rpeCap: 9,
-                    accessories: "3×8",
-                    mainLiftRPE: pillarsRPE(weeks: 4)),
-                Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets", mainLiftRPE: pillarsRPE(weeks: 2)),
-            ],
-            weekStart: .sunday,
-            sessions: [
-                pillarsSquat,
-                Session("Upper Strength · Heavy Push", on: .tuesday),
-                pillarsHeavyPull,
-                pillarsRunAndHips,
-                Session("Full Body · Volume", on: .saturday),
-            ],
-            mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
-                .map { MainLift($0, weeks: pillarsWork) },
-            accessoryCount: 8
-        ),
+        pillars(heavyPull: pillarsHeavyPull),
         Program(
             id: "anchor",
             name: "Anchor",
@@ -150,6 +114,54 @@ extension Program {
         Array(repeating: SetWork(sets: sets, amount), count: 11)
     }
 
+    /// The sample Pillars, with `heavyPull` as its Thursday.
+    private static func pillars(heavyPull: Session) -> Program {
+        Program(
+            id: "pillars",
+            name: "Pillars",
+            goal: "Strength",
+            level: "Intermediate",
+            line: "Get stronger on the big four, with size along the way.",
+            blocks: [
+                Block(
+                    "Hypertrophy",
+                    short: "Hyp",
+                    weeks: 5,
+                    deloadLast: true,
+                    rpeCap: 8,
+                    accessories: "3×10–12",
+                    mainLiftRPE: pillarsRPE(weeks: 5)),
+                Block(
+                    "Strength",
+                    short: "Str",
+                    weeks: 4,
+                    deloadLast: true,
+                    rpeCap: 9,
+                    accessories: "3×8",
+                    mainLiftRPE: pillarsRPE(weeks: 4)),
+                Block("Peak", weeks: 2, rpeCap: 9, accessories: "2 sets", mainLiftRPE: pillarsRPE(weeks: 2)),
+            ],
+            weekStart: .sunday,
+            sessions: [
+                pillarsSquat,
+                Session("Upper Strength · Heavy Push", on: .tuesday),
+                heavyPull,
+                pillarsRunAndHips,
+                Session("Full Body · Volume", on: .saturday),
+            ],
+            mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
+                .map { MainLift($0, weeks: pillarsWork) },
+            accessoryCount: 8
+        )
+    }
+
+    /// The sample programs with the live demo's Timed sets switch on "Suitcase Carry, 0:45": Pillars' Upper
+    /// Strength · Heavy Pull ends with a carry, 3 × 0:45 with a weight (`design/export/app/live.dc.html`, its timed
+    /// card). Every other program is the same.
+    public static let samplesWithCarry: [Program] =
+        [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
+        + samples.dropFirst()
+
     /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
     private static let demoWarmUp = [
@@ -227,5 +239,15 @@ extension Exercise {
     fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl", takesWeight: true)
     fileprivate static let hipCARs = Exercise(id: "hip-cars", name: "Hip CARs")
     fileprivate static let hipSwitch = Exercise(id: "90-90-hip-switch", name: "90/90 Hip Switch")
-    fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch")
+    fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch", timing: .hold)
+    /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
+    fileprivate static let suitcaseCarry = Exercise(
+        id: "suitcase-carry", name: "Suitcase Carry", takesWeight: true, timing: .hold)
+}
+
+extension Program.Session {
+    /// The same session with `slot` after its exercises.
+    fileprivate func adding(_ slot: ExerciseSlot<SessionExercise>) -> Self {
+        Self(name, id: id, on: weekday, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
+    }
 }

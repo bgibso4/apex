@@ -37,6 +37,17 @@ final class LiveFixture {
         self.clock = Moment(clock)
     }
 
+    /// The Workout demo's Pillars with the live demo's Timed sets switch on "Suitcase Carry, 0:45": Upper
+    /// Strength · Heavy Pull ends with a weighted carry of 3 × 0:45.
+    static func withCarry() throws -> LiveFixture {
+        try LiveFixture(
+            programs: Program.samplesWithCarry,
+            firstDay: "2026-08-03",
+            today: "2026-08-20",
+            clock: 1_787_234_400  // 2026-08-20T14:00:00Z
+        )
+    }
+
     /// Ben's own Pillars, started on Sunday 2026-08-02, on that Sunday (Athletic Power & Conditioning: the
     /// SkiErg, the Farmer's Carry and the sprints in a superset).
     static func bensSunday() throws -> LiveFixture {
@@ -45,6 +56,17 @@ final class LiveFixture {
             firstDay: "2026-08-02",
             today: "2026-08-02",
             clock: 1_785_679_200  // 2026-08-02T14:00:00Z
+        )
+    }
+
+    /// Ben's own Pillars, on its first Tuesday, 2026-08-04 (Run + Hips: the Easy Run, the Copenhagen Plank and the
+    /// Hip Mobility Flow).
+    static func bensTuesday() throws -> LiveFixture {
+        try LiveFixture(
+            programs: Program.builtIn,
+            firstDay: "2026-08-02",
+            today: "2026-08-04",
+            clock: 1_785_852_000  // 2026-08-04T14:00:00Z
         )
     }
 
@@ -64,6 +86,17 @@ final class LiveFixture {
         app.workout.start()
         self.app = app
         return (app, try #require(app.workout.live))
+    }
+
+    /// The app launched again on the same store, as after a kill: the workout in progress, as stored.
+    func reopened() throws -> LiveWorkoutModel {
+        let today = today
+        let clock = clock
+        let programs = ProgramsModel(
+            programs: programs, storage: store, today: { today.day }, now: { clock.now }, zone: { .gmt })
+        let app = AppModel(home: HomeModel(programs: programs), bell: bell)
+        self.app = app
+        return try #require(app.workout.live)
     }
 
     /// The same session finished the week before, holding `sets` (an exercise's, by set number) and `ratings`.

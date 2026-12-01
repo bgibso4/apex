@@ -112,6 +112,8 @@ struct LiveWorkoutModelTests {
         for number in 1...2 {
             live.tick("plyo-push-up", set: number)
             #expect(live.openExercise == "copenhagen-plank")
+            // ▶ then ■: the plank is a timed set.
+            live.tick("copenhagen-plank", set: number)
             live.tick("copenhagen-plank", set: number)
             #expect(live.openExercise == "plyo-push-up")
         }
@@ -121,6 +123,8 @@ struct LiveWorkoutModelTests {
         live.rate("plyo-push-up", rpe: 7)
         live.ratingLetGo("plyo-push-up")
         #expect(live.openExercise == "copenhagen-plank")
+        // ▶ then ■: the plank is a timed set.
+        live.tick("copenhagen-plank", set: 3)
         live.tick("copenhagen-plank", set: 3)
         #expect(live.openExercise == "copenhagen-plank")
         live.ratingLetGo("copenhagen-plank")

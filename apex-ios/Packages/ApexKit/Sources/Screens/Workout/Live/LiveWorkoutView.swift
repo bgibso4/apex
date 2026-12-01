@@ -48,6 +48,10 @@ struct LiveWorkoutView: View {
             .sensoryFeedback(trigger: restClock) { old, new in
                 new.reachedZero(since: old) ? WorkoutMoment.restAtZero.tap?.feedback : nil
             }
+            // A set time reaching zero logs itself; one that ran out while the app was away, as it appears.
+            .onChange(of: model.timerRanOut(at: model.moment), initial: true) { _, ranOut in
+                if ranOut { model.settleTimer() }
+            }
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -160,11 +164,11 @@ struct LiveWorkoutView: View {
                     skipRest: model.skipRest
                 ) {
                     ForEach(group, id: \.card.id) { item in
-                        cardView(item.card, isMember: true, rest: nil)
+                        cardView(item.card, isMember: true)
                     }
                 }
             } else if let item = group.first {
-                cardView(item.card, isMember: false, rest: rest?.exerciseID == item.card.id ? left : nil)
+                cardView(item.card, isMember: false)
             }
         }
     }
@@ -180,13 +184,15 @@ struct LiveWorkoutView: View {
         }
     }
 
-    private func cardView(_ card: ExerciseCard, isMember: Bool, rest: String?) -> some View {
+    /// A card, with its clock (`LiveWorkoutModel.clock(of:at:)`): a member's is its set running alone, the rest
+    /// being the superset's heading's.
+    private func cardView(_ card: ExerciseCard, isMember: Bool) -> some View {
         let id = card.id
         return ExerciseCardView(
             card: card,
             isOpen: model.openExercise == id,
             isMember: isMember,
-            rest: rest,
+            clock: model.clock(of: id, at: model.moment),
             actions: ExerciseCardView.Actions(
                 open: { model.open(id) },
                 close: { model.close(id) },

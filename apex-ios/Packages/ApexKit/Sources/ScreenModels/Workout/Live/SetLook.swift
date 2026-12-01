@@ -4,6 +4,8 @@ public nonisolated enum SetLook: Equatable, Sendable {
     case available
     /// The earliest set not logged: the accent ring, white numbers.
     case next
+    /// A timed set running: the accent ring with ■, white numbers.
+    case running
     /// Logged: the moss tick, the numbers dimmed.
     case logged
 }

@@ -35,15 +35,19 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// A superset's member closed: "✓", "✓ · RPE 7" once finished, else nothing (the live demo's members).
     public let memberTally: String
     public let isFinished: Bool
-    /// A tap on a set's numbers opens the set editor: sets of reps, a weight alone, and a distance (Ben, 2026-12-01,
-    /// decision 7: 4A). A time's editor comes with timed sets; a round has no number.
+    /// A tap on a set's numbers opens the set editor: sets of reps, a weight alone, a distance (Ben, 2026-12-01,
+    /// decision 7: 4A), and a timed card's time (the time editor). A round has no number; a time that is not
+    /// clocked (the Easy Run) is a tick.
     public let editsSets: Bool
+    /// Its sets run on the card's clock: their control is ▶ and ■, not a tick (APEX README, "timed sets").
+    public let isClocked: Bool
     /// Its RPE today, once rated.
     public let rating: Int?
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
     public var showsRating: Bool { isFinished }
 
-    init(_ entry: LiveWorkout.Entry) {
+    /// `running` is the timed set running in the workout, if any: its row is drawn running.
+    init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil) {
         let planned = entry.planned
         id = planned.exercise.id
         name = planned.exercise.name
@@ -64,17 +68,26 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
                 number: row.number,
                 load: columns.load(row.values),
                 value: columns.value(row.values),
-                look: row.isLogged ? .logged : row.number == next ? .next : .available
+                look: Self.look(row, next: next, running: running?.exerciseID == entry.exercise.id ? running : nil)
             )
         }
         isFinished = entry.isFinished
         editsSets = columns.edits
+        isClocked = entry.isClocked
         rating = entry.rpe
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
         tally = isFinished ? "\(count) ✓\(rated)" : count
         memberTally = isFinished ? "✓\(rated)" : ""
         lastLine = entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight) }
+    }
+
+    /// A row's look: logged, running, the next to log (none while another of its sets runs, as the demo's), or
+    /// another.
+    private static func look(_ row: LiveWorkout.Row, next: Int?, running: LiveWorkout.Running?) -> SetLook {
+        if row.isLogged { return .logged }
+        if let running { return running.number == row.number ? .running : .available }
+        return row.number == next ? .next : .available
     }
 
     /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8", "Last 8 · 8 · 7", "Last 70 lb × 0:45 · 0:45": each set's value, the
@@ -124,7 +137,8 @@ private nonisolated struct Columns {
         edits =
             switch planned.amount {
             case .reps, .meters: true
-            case .seconds, .round: false
+            case .seconds: entry.isClocked
+            case .round: false
             }
         loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
         valueHeading =

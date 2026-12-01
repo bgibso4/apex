@@ -199,9 +199,20 @@ import Training
             return
         }
         guard workout.canLog(exerciseID, number) else {
-            open(exerciseID, set: number, logsOnKeep: true)
+            openEditor(exerciseID, set: number, logsOnKeep: true)
             return
         }
+        log(exerciseID, set: number)
+    }
+
+    /// Logs a set that can be logged and is not, with its numbers, then hands the card on. Anything else is left
+    /// as it is: it never takes a set back and never opens the editor, so the editor's ✓ can call it.
+    func log(_ exerciseID: Exercise.ID, set number: Int) {
+        guard
+            workout.canLog(exerciseID, number),
+            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
+            let row = entry.rows.first(where: { $0.number == number }), !row.isLogged
+        else { return }
         let done = write("Could not log the set") {
             try storage.logSet(exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
         }

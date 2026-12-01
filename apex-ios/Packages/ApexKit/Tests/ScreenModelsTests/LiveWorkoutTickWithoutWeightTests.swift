@@ -63,4 +63,30 @@ struct LiveWorkoutTickWithoutWeightTests {
         let squat = try #require(live.workout.exercises.first { $0.exercise.id == "back-squat" })
         #expect(!squat.rows[0].isLogged)
     }
+
+    /// Logged from the editor, the set plays the log's tap, as a tick does.
+    @Test func loggingFromTheEditorIsFelt() throws {
+        let (_, live) = try fixture.started()
+        live.tick("back-squat", set: 1)
+        live.editor?.type(weight: "225")
+
+        live.saveEdit()
+
+        #expect(live.felt?.tap == WorkoutMoment.setLogged.tap)
+    }
+
+    /// A write that fails is said, the editor stays, and nothing is logged.
+    @Test func aFailedKeepLogsNothing() throws {
+        let failing = FailingStorage(fixture.store)
+        let (_, live) = try fixture.started(failing)
+        live.tick("back-squat", set: 1)
+        live.editor?.type(weight: "225")
+        failing.failsWrites = true
+
+        live.saveEdit()
+
+        #expect(live.failureTitle == "Could not keep the set")
+        #expect(live.editor != nil)
+        #expect(try fixture.store.openWorkout()?.sets == [])
+    }
 }

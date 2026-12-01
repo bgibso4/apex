@@ -2,7 +2,7 @@
 
 Worker `crisp`, 2026-11-30, for the lead. Ben's review 2 (issue 130): "the text is just slightly brighter and slightly crisper. The cards seem to ... stand out a little bit more", and of the sheets, "95% of the way there".
 
-An investigation. The only change on this branch is to the comparison (`scripts/compare-snapshot.swift` and its test). No token, component or reference picture changed.
+An investigation. The changes it brought are to the comparison only: `make compare` draws both sides at their own pixels, and `make mocks` draws text with the Mac's font smoothing off, so every mock was rendered again (proposal 2, approved by the lead). No token, component or reference picture changed. Where this report says "the mock as committed", it means the mocks before that change, drawn with the smoothing on.
 
 ## The answer
 
@@ -255,7 +255,7 @@ The bar's buttons are 4 pt lower: the iPhone 17's status bar is taller than the 
 | 6 | The small ones: day tile letters to 12/600, this week's name to 13/700, the row's tint to 8%, proportional digits in running text | Little, each | 10, 1, 1, most | Ben, as one list |
 | 7 | The review page: link the full-size comparison, or show crops at their own pixels, instead of a 65% JPEG | Nothing in the app | 0 | Lead |
 
-Done on this branch: `make compare` draws both sides at their own pixels (a new bats test, which failed before the change).
+Done on this branch: `make compare` draws both sides at their own pixels, and the mocks are drawn with the smoothing off (2); each has a test that failed before its change.
 
 ## One state, three ways
 

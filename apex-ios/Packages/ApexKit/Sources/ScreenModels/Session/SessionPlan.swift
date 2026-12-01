@@ -38,12 +38,13 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         }
     }
 
-    /// A list of protocols: each its name and what it is made of, or its minutes. The warm-up says about how long
-    /// it takes at its label's right, as the demo does ("about 12 min"): the sum of what its protocols state.
+    /// A list of protocols: each its name and what it is made of, or its minutes, or nothing at its right when the
+    /// program states neither (a finisher of "Row"). The warm-up says about how long it takes at its label's
+    /// right, as the demo does ("about 12 min"): the sum of what its protocols state.
     private static func protocols(_ title: String, _ list: [TrainingProtocol], saysHowLong: Bool) -> PlanSection? {
         guard !list.isEmpty else { return nil }
-        let rows = list.map { PlanRow(name: $0.name, amount: $0.detail ?? minutes($0.minutes)) }
-        let total = list.reduce(0) { $0 + $1.minutes }
+        let rows = list.map { PlanRow(name: $0.name, amount: $0.detail ?? $0.minutes.map(minutes) ?? "") }
+        let total = list.reduce(0) { $0 + ($1.minutes ?? 0) }
         return PlanSection(title: title, note: saysHowLong ? "about \(minutes(total))" : nil, groups: [.rows(rows)])
     }
 

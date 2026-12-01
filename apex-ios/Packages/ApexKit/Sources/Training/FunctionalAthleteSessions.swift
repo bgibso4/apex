@@ -1,7 +1,7 @@
 import Core
 
-/// The week of Functional Athlete: every session's warm-up and exercises in the order Ben's definitions write
-/// them. Sets, reps, seconds and meters are the program's; none of his weights is here.
+/// The week of Functional Athlete: every session's warm-up, exercises and conditioning finisher, in the order Ben's
+/// definitions write them. Sets, reps, seconds and meters are the program's; none of his weights is here.
 extension Program {
     static func functionalAthleteWeek(_ shape: WeekShape) -> [Session] {
         [
@@ -24,7 +24,8 @@ extension Program {
                     .work(.heavyKBSwings, shape.rounds(.reps(10))),
                 ]),
                 .single(.accessory(.lyingLegCurl, shape.weeks(.reps(15), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherBike])
     }
 
     private static func athleteMonday(_ shape: WeekShape) -> Session {
@@ -42,7 +43,8 @@ extension Program {
                     .accessory(.dbCurls, shape.every(.reps(12), sets: 2)),
                 ]),
                 .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherSwings])
     }
 
     private static func athleteTuesday(_ shape: WeekShape) -> Session {
@@ -78,7 +80,8 @@ extension Program {
                     .accessory(.latPulldown, shape.weeks(.reps(8), sets: 4, deload: 2)),
                 ]),
                 .single(.work(.coreCircuit, shape.every(.reps(1), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherRope])
     }
 
     private static func athleteThursday(_ shape: WeekShape) -> Session {
@@ -92,7 +95,8 @@ extension Program {
                 .single(.accessory(.bulgarianSplitSquat, shape.weeks(.reps(8), sets: 3))),
                 .single(.mainLift(.romanianDeadlift)),
                 .single(.accessory(.closeStanceSmithSquat, shape.weeks(.reps(8), sets: 3))),
-            ])
+            ],
+            postWorkout: [.finisherRow])
     }
 
     private static func athleteFriday(_ shape: WeekShape) -> Session {

@@ -3,10 +3,12 @@
     /// case here and its screen in `Screens/Lab`.
     public nonisolated enum LabExhibit: String, CaseIterable, Sendable {
         case motion
+        case press
 
         public var title: String {
             switch self {
             case .motion: "Motion"
+            case .press: "Card press"
             }
         }
 
@@ -14,6 +16,7 @@
         public var summary: String {
             switch self {
             case .motion: "A row's snap back · a set's tick"
+            case .press: "A tapped card · how deep, how long, how it comes in"
             }
         }
 

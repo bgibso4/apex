@@ -31,14 +31,34 @@ struct BuiltInSessionsTests {
             for session in program.sessions {
                 #expect(session.warmUp.count >= 2, "\(program.id) \(session.name)")
                 #expect(session.exercises.count >= 3, "\(program.id) \(session.name)")
-                // His programs state no post-workout protocol.
-                #expect(session.postWorkout.isEmpty)
+                // The warm-up's "about N min" is the sum of its minutes: every warm-up protocol states some.
+                #expect(session.warmUp.allSatisfy { $0.minutes != nil }, "\(program.id) \(session.name)")
             }
         }
         #expect(
             programs.map { $0.sessions.map(\.exercises.count) } == [
                 [6, 7, 3, 9, 5, 6], [8, 8, 5, 9, 6, 7], [8, 8, 5, 9, 7, 7],
             ])
+    }
+
+    /// His conditioning finisher is a session's post-workout protocol (Ben, 2026-11-30, issue 138): what to do as
+    /// its name, how long at its right, in his definitions' words. A day whose notes say "no finisher" has none.
+    @Test func theConditioningFinisherIsThePostWorkoutProtocol() throws {
+        /// Sunday to Friday, each session's post-workout as name, detail and minutes.
+        func finishers(_ id: String) throws -> [[[String]]] {
+            try program(id).sessions.map { session in
+                session.postWorkout.map { [$0.name, $0.detail ?? "", $0.minutes.map(String.init) ?? ""] }
+            }
+        }
+        let swings = [["KB Swings, Row, or Assault Bike", "5-8 min", ""]]
+        let rope = [["Jump Rope, Assault Bike, or Row", "5-8 min", ""]]
+        let row = [["Row", "", ""]]
+        let bike = [["Assault Bike, Row, or Speed Rope", "5-8 min", ""]]
+
+        // Pillars' Sunday: "The circuit IS the conditioning, no finisher."
+        #expect(try finishers("pillars") == [[], swings, [], rope, row, []])
+        #expect(try finishers("pillars-hypertrophy") == [[], swings, [], rope, row, []])
+        #expect(try finishers("functional-athlete") == [bike, swings, [], rope, row, []])
     }
 
     /// Every exercise has work in every week of its program: no week of any session comes out short.

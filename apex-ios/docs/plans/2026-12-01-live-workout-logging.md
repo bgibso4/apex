@@ -209,3 +209,6 @@ Defaults taken in B2b (NEEDS BEN):
 3. Finishing, discarding or ending the run with a set running logs nothing of it.
 4. A set's time can be changed before it is run (a tap on a time not logged opens the editor), as a weight or reps can; the README speaks only of a logged time.
 5. The Hip Mobility Flow is clocked (6:30 counting down) where it was a tick.
+6. While a set runs, a set of reps logged in another exercise starts no rest (no rest shows while a set runs), and ✓ on an editor that ▶ opened elsewhere keeps the weight but starts nothing. Both follow the demo's rule of one clock.
+
+The review (a second agent, of B2b): nothing Critical; one Important, taken: Remaining sets opened on an earlier set also rewrote the time of the set running, which moved its end (a shorter time logged it at once, some seconds in the past). `saveEdit` now leaves the set running out; `remainingSetsLeavesTheRunningSetAlone` failed before the fix. Minors taken: a time of 0:00 cannot be kept; a typed time is under a hundred minutes, so it shows again as the digits it was typed as. Not taken: a stored timer whose set the session no longer has (a program changed between builds) is not shown, and every ▶ then says "Could not start the set" until the workout ends. No build writes one today.

@@ -237,6 +237,46 @@ struct LiveWorkoutTimedSetTests {
         #expect(try card("suitcase-carry", in: live).rows.map(\.value) == ["0:45", "0:50", "0:50"])
     }
 
+    /// Remaining sets from an earlier set never reaches the set running: its time is the clock's until it stops
+    /// (the review of B2b).
+    @Test func remainingSetsLeavesTheRunningSetAlone() throws {
+        let (_, live) = try weighed()
+        live.tick("suitcase-carry", set: 1)
+        after(20)
+        live.tick("suitcase-carry", set: 1)
+        live.tick("suitcase-carry", set: 2)
+        let endsAt = try #require(live.workout.running?.endsAt)
+
+        live.edit("suitcase-carry", set: 1)
+        live.editor?.seconds = 15
+        live.editor?.scope = .remainingSets
+        live.saveEdit()
+
+        #expect(live.workout.running?.endsAt == endsAt)
+        #expect(try card("suitcase-carry", in: live).rows.map(\.value) == ["0:15", "0:45", "0:15"])
+    }
+
+    /// A set time of 0:00 is no time: ✓ keeps nothing.
+    @Test func aTimeOfNothingIsNotKept() throws {
+        let (_, live) = try weighed()
+        live.edit("suitcase-carry", set: 2)
+        live.editor?.mode = .typing
+        live.editor?.type(amount: "0")
+
+        #expect(live.editor?.canKeep == false)
+    }
+
+    /// A typed time is shown again as the digits it was typed as: a hundred minutes and more is no time.
+    @Test func aTypedTimeFitsItsField() throws {
+        let (_, live) = try weighed()
+        live.edit("suitcase-carry", set: 2)
+        live.editor?.mode = .typing
+        live.editor?.type(amount: "9999")
+        #expect(live.editor?.amount == nil)
+        live.editor?.type(amount: "9959")
+        #expect(live.editor?.amount == 5999)
+    }
+
     /// A start that fails is said, and nothing runs.
     @Test func aStartThatFailsIsSaid() throws {
         let failing = FailingStorage(fixture.store)

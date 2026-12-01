@@ -73,8 +73,9 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// 10,000 lb is.
     static let mostReps = 1000
     static let mostMeters = 100_000
-    /// A time typed as digits, "130" for 1:30, takes four at most (99:59).
-    static let mostTimeDigits = 10_000
+    /// A time typed as digits, "130" for 1:30, is under a hundred minutes, so it shows again as the four digits
+    /// it fits in.
+    static let mostTime = 100 * 60
     /// Minutes on the wheel; more are typed.
     static let minutesOnWheel = 0...59
 
@@ -105,8 +106,11 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     }
 
     /// ✓ keeps only numbers: a weight where the exercise takes one, reps where its sets are of reps, meters where
-    /// they are distances, and a time where they are timed.
-    public var canKeep: Bool { (!takesWeight || weight != nil) && (!needsAmount || amount != nil) }
+    /// they are distances, and a time where they are timed: more than 0:00, which would run out as it started.
+    public var canKeep: Bool {
+        (!takesWeight || weight != nil) && (!needsAmount || amount != nil)
+            && (produces != .seconds || (amount ?? 0) > 0)
+    }
 
     /// The caption under its wheel and field: "reps", "meters"; "time", under the time's two wheels.
     public var amountCaption: String {
@@ -198,7 +202,7 @@ public nonisolated struct SetEditor: Equatable, Sendable {
             let most = produces == .meters ? Self.mostMeters : Self.mostReps
             amount = Int(text).flatMap { (0..<most).contains($0) ? $0 : nil }
         case .seconds:
-            amount = Int(text).flatMap { (0..<Self.mostTimeDigits).contains($0) ? $0 / 100 * 60 + $0 % 100 : nil }
+            amount = Int(text).map { $0 / 100 * 60 + $0 % 100 }.flatMap { (0..<Self.mostTime).contains($0) ? $0 : nil }
         }
     }
 

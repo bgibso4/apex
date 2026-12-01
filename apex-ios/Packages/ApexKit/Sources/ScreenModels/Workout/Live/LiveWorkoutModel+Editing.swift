@@ -30,8 +30,11 @@ extension LiveWorkoutModel {
             let editor, editor.canKeep,
             let entry = workout.exercises.first(where: { $0.exercise.id == editor.exerciseID })
         else { return }
+        // The set running is never changed: its time is the clock's until it stops (the review of B2b).
+        let running = workout.running.flatMap { $0.exerciseID == editor.exerciseID ? $0.number : nil }
         let values = Dictionary(
-            uniqueKeysWithValues: entry.rows.filter(editor.keeps).map { ($0.number, editor.applied(to: $0.values)) })
+            uniqueKeysWithValues: entry.rows.filter { editor.keeps($0) && $0.number != running }
+                .map { ($0.number, editor.applied(to: $0.values)) })
         guard write("Could not keep the set", { try storage.saveSets(exerciseID: editor.exerciseID, values) }) else {
             return
         }

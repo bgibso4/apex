@@ -82,6 +82,11 @@ final class FailingStorage: AppStorage {
         try store.logSet(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
     }
 
+    func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws {
+        if failsWrites { throw Failed() }
+        try store.startTimer(exerciseID: exerciseID, number: number, at: moment, in: zone)
+    }
+
     func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws {
         if failsWrites { throw Failed() }
         try store.saveSets(exerciseID: exerciseID, values)

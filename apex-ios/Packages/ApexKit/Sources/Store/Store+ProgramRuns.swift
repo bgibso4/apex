@@ -78,8 +78,10 @@ extension Store: ProgramsStorage {
     ///
     /// A workout of the run still in progress is finished in the same statement's transaction, as it is: at its
     /// last set logged, or at its start with none (the four-hour question's "Finish as it is"). It is of a run
-    /// that is over, so it can no longer be resumed, and it must not stand in the way of the next run's.
+    /// that is over, so it can no longer be resumed, and it must not stand in the way of the next run's. A timed
+    /// set still running stops with it, logging nothing.
     private static func endCurrentRun(on day: Day, at instant: String, in database: Database) throws {
+        try stopTimers(in: database)
         try database.execute(
             sql: """
                 UPDATE workout SET

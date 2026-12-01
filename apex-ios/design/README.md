@@ -34,6 +34,14 @@ What Ben has said since the export wins over it, Locked options included. The ex
 | 2026-12-01 | The set editor's All sets is Remaining sets (issue 152): a change goes into the set opened and every later set not logged yet, never into a logged one. "You're not going to want to go back and change one that you already did" | `SetEditor.Scope.remainingSets`, "Remaining sets" in the set editor (and in the time editor when it comes). A logged set opened to be corrected still takes the change: it is the set opened | "This set / All sets ... All sets applies the open set's weight and reps to every set of that exercise" (APEX README, "Workout session, set editor") |
 | 2026-12-01 | Distances (decision 7, his page of options: https://claude.ai/artifact/M8uPyZ86jooUgfQFgCJDMK). A distance alone, 1A: "I'm not on the app enough to log it like this" (of a time or a stopwatch beside it). A weight and a distance, 2A. Changing a distance, 4A, with the wheel's step following the distance's size, as the lead relayed (250 m by 50, 80 m by 10). A run inside a workout: open | `ExerciseCard`: a distance alone is its meters in the load column, headed Meters, and a tick, with no time column and no stopwatch; a carry is Lb, then Meters. `SetEditor`: one wheel of meters (a carry: lb, then meters), counted from the distance there and never rounded, under 100 m by 10, under 1000 m by 50, else by 100; 123 types any; Remaining sets applies. The Easy Run stays a planned time and a tick | No distance row in today's style: the export's only distance is "3 × 40 m" in a session's list (workout-notes, "Still open"), and the earlier round's wheels snapped to 250 · 400 · 500 · 750 · 1000 m |
 
+## The app icon
+
+The export draws no app icon. Both icons are in `App/Assets.xcassets`, one 1024 px image each, with no alpha (`AGENTS.md`, "Two apps"):
+
+- **`AppIcon`, APEX's:** the old app's icon as it is (`apex-rn/assets/icon.png`): the logo mark in white on its near-black.
+- **`AppIconDev`, APEX Dev's:** the same, with a pill in `accent` under the mark, "DEV" in Exo 2 ExtraBold (the wordmark's font) in `on-accent`. Option B of three drawn on 2026-12-01 (`docs/decisions/2026-12-01-dev-icon/`): it reads at the home screen's size, where the word alone (A) is too small, and takes less of the icon than a band (C). Not shown to Ben yet: his to change.
+- They were drawn with a script that is not kept (AppKit over the old icon); the decision folder has the three options. A new icon is a new image here, and its row in that folder.
+
 ## Decided on the phone
 
 Ben tries what only a phone can judge in the device lab (`AGENTS.md`, "Device lab"). What he picks there is in `tokens.json` and wins over the export, which may still say otherwise until its next version.

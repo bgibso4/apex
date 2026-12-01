@@ -26,7 +26,7 @@ import Training
     /// The part on show.
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
-    public private(set) var openExercise: Exercise.ID?
+    public internal(set) var openExercise: Exercise.ID?
     public var question: Question?
     /// The set editor, while its sheet is open: changed by the sheet, kept by ✓ (`saveEdit`).
     public var editor: SetEditor?
@@ -36,7 +36,7 @@ import Training
     public var failure: StorageFailure?
     public private(set) var failureTitle = ""
 
-    private let storage: any WorkoutStorage
+    let storage: any WorkoutStorage
     private let maxes: [Exercise.ID: Double]
     /// What was done in each exercise the last time: read once, as the workout opens.
     private let last: [Exercise.ID: LastTime]
@@ -136,6 +136,16 @@ import Training
         workout.exercises.map { (ExerciseCard($0), $0.superset) }
     }
 
+    /// The heading's note of the superset at `place`: the round it is on (the fewest rounds a member has logged,
+    /// plus one), or that every round is done.
+    public func roundNote(ofSuperset place: Int) -> RoundNote {
+        let members = workout.exercises.filter { $0.superset == place }
+        let rounds = members.map(\.rows.count).max() ?? 0
+        guard !members.allSatisfy(\.isFinished) else { return RoundNote(text: "✓ \(rounds) rounds", isDone: true) }
+        let round = (members.map { $0.rows.filter(\.isLogged).count }.min() ?? 0) + 1
+        return RoundNote(text: "Round \(min(round, rounds)) of \(rounds)", isDone: false)
+    }
+
     /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
     /// of a designed state is of one moment.
     public var moment: Date { now() }
@@ -201,61 +211,6 @@ import Training
         if let place = entry.superset, let next = workout.openMember(ofSuperset: place) {
             openExercise = next
         }
-    }
-
-    // MARK: The set editor
-
-    /// A tap on a set's weight or reps: the editor opens on its numbers.
-    public func edit(_ exerciseID: Exercise.ID, set number: Int) {
-        guard
-            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
-            let row = entry.rows.first(where: { $0.number == number })
-        else { return }
-        editor = SetEditor(
-            exerciseID: exerciseID, number: number, takesWeight: entry.exercise.takesWeight, values: row.values)
-    }
-
-    /// ✓: the numbers are kept for the set, or for every set of the exercise, each staying logged or not. A write
-    /// that fails is said, and the editor stays open with what was entered.
-    public func saveEdit() {
-        guard
-            let editor,
-            let entry = workout.exercises.first(where: { $0.exercise.id == editor.exerciseID })
-        else { return }
-        let rows = editor.scope == .allSets ? entry.rows : entry.rows.filter { $0.number == editor.number }
-        let values = Dictionary(uniqueKeysWithValues: rows.map { ($0.number, editor.applied(to: $0.values)) })
-        guard write("Could not keep the set", { try storage.saveSets(exerciseID: editor.exerciseID, values) }) else {
-            return
-        }
-        self.editor = nil
-    }
-
-    /// The close button, a swipe down or a tap outside: nothing is kept.
-    public func cancelEdit() { editor = nil }
-
-    // MARK: The RPE row
-
-    /// A step of the RPE row: written as it is set (6 to 10).
-    public func rate(_ exerciseID: Exercise.ID, rpe: Int) {
-        guard workout.exercises.first(where: { $0.exercise.id == exerciseID })?.rpe != rpe else { return }
-        if write("Could not rate the exercise", { try storage.rate(exerciseID: exerciseID, rpe: rpe) }) {
-            felt(.rpeStep)
-        }
-    }
-
-    /// The slider let go with a rating: the card closes, and the next opens: a superset's next member with a set
-    /// left, else the first exercise not finished, else none (the live demo). Let go with none, it stays.
-    public func ratingLetGo(_ exerciseID: Exercise.ID) {
-        guard
-            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), entry.rpe != nil,
-            openExercise == exerciseID
-        else { return }
-        openExercise = entry.superset.flatMap(workout.openMember(ofSuperset:)) ?? workout.firstUnfinished
-    }
-
-    /// Every set logged and no rating yet: its card stays open on the RPE row.
-    private func isWaitingForRating(_ exerciseID: Exercise.ID) -> Bool {
-        workout.exercises.first { $0.exercise.id == exerciseID }.map { $0.isFinished && $0.rpe == nil } ?? false
     }
 
     /// A tap on the countdown.
@@ -331,7 +286,7 @@ import Training
     /// Makes a write and reads the workout back. False when the write failed: the alert says so and nothing on
     /// the screen changes. A workout no longer in progress is left to `ended`.
     @discardableResult
-    private func write(_ title: String, _ change: () throws -> Void) -> Bool {
+    func write(_ title: String, _ change: () throws -> Void) -> Bool {
         if let failed = StorageFailure.writing(title, logger: logger, change) {
             failureTitle = title
             failure = failed
@@ -348,7 +303,7 @@ import Training
 
     /// Plays `moment`'s tap, Ben's pick (decision 2A; `WorkoutMoment.tap`): the screen's `sensoryFeedback` keys on
     /// `felt`.
-    private func felt(_ moment: WorkoutMoment) {
+    func felt(_ moment: WorkoutMoment) {
         guard let tap = moment.tap else { return }
         felt = Felt(tap: tap, count: (felt?.count ?? 0) + 1)
     }

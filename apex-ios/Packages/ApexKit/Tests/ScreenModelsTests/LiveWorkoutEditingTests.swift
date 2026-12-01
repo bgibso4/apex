@@ -253,4 +253,33 @@ struct LiveWorkoutEditingTests {
         #expect(live.felt != logged)
         #expect(live.felt?.tap == .selection)
     }
+
+    // MARK: A superset as one card (the live demo)
+
+    /// Its heading says the round it is on, then that every round is done.
+    @Test func aSupersetsHeadingCountsItsRounds() throws {
+        let (_, live) = try started()
+        let place = try #require(live.cards.first { $0.card.id == "plyo-push-up" }?.superset)
+        #expect(live.roundNote(ofSuperset: place).text == "Round 1 of 3")
+        #expect(!live.roundNote(ofSuperset: place).isDone)
+
+        live.tick("plyo-push-up", set: 1)
+        #expect(live.roundNote(ofSuperset: place).text == "Round 1 of 3")
+        live.tick("copenhagen-plank", set: 1)
+        #expect(live.roundNote(ofSuperset: place).text == "Round 2 of 3")
+
+        for number in 2...3 {
+            live.tick("plyo-push-up", set: number)
+            live.tick("copenhagen-plank", set: number)
+        }
+        #expect(live.roundNote(ofSuperset: place).text == "✓ 3 rounds")
+        #expect(live.roundNote(ofSuperset: place).isDone)
+    }
+
+    /// Weights and reps open the editor; a time, a distance or a round's tick do not (their editors come later).
+    @Test func setsOfRepsAreEditable() throws {
+        let (_, live) = try started()
+        #expect(live.cards.first { $0.card.id == "barbell-row" }?.card.editsSets == true)
+        #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.editsSets == false)
+    }
 }

@@ -137,3 +137,21 @@ The review (a second agent, of pull request A): one Critical and six Important, 
 - **The tab's strip and its day card read one rule** for a missed day (`RunProgress.isMissed`); Home keeps `isNotLogged`.
 - **The four-hour question is asked on every read**, so an app left open overnight asks when it comes back, until he answers Resume.
 - Minors taken: a skipped rest marks every set logged in the latest millisecond; the haptic places run only after a write that went through; Start takes the day's first session not done; the stale lines in `AGENTS.md`. Not taken: each write is read twice (the model's own read, then the bell's).
+
+Pull request B was split in two (worker `seg5b`): **B1** (`feat/ios-live-workout-b`) the set editor, the RPE row and the card closing, the last time (5A), a superset as one card and Ben's haptic picks; **B2** timed sets and the time editor (`live.timed`, `live.timeEditor`, whose mocks wait uncommitted), and Note if cheap. B1, as built:
+
+- **Migration `v7`, `workout_exercise`:** an exercise's RPE (6 to 10, or none), one row an exercise a workout. Discard removes it with the rest.
+- **`WorkoutStorage` gains `saveSets` (This set or All sets in one write), `rate` and `lastTimes(of:)`.** `saveSet`, the fixtures' own, is gone into `saveSets`.
+- **The last time is the exercise's, of any run:** an accessory starts from it set by set; a weight entered today carries to the sets after it; a main lift never takes it. A failed read is said in the alert, and the workout opens without it.
+- **The card stays open on its RPE row** after its last set (a superset's member too), and closes 450 ms after the slider is let go with a rating (the demo's `setTimeout(…, 450)`). Without the progression prompt (segment 6) every rating closes the card.
+- **A superset is one card** (issue 152, 8): the demo's members inside, its heading the round rest, "Round 2 of 3" or "✓ 3 rounds"; a closed member says "✓ · RPE 7".
+- **Haptics:** the lead's message of 2026-12-01 gave Ben's picks; `WorkoutMoment.tap` holds all nine, five play today (finish, log, protocol tick, RPE step, rest at zero), PR, timed set and Reorder are recorded for their moments. The lab's `HapticTap` left the Debug-only lab to be the app's vocabulary.
+- **Not drawn:** Detail · Swap · Note (no dead buttons; Note may come with B2), the PR tags (segment 6). The wheels are the system's, each drawing its own band where the demo draws one across both.
+
+Defaults taken in B1 (NEEDS BEN):
+
+1. A weight not known yet (an accessory's first time) opens the editor on 123, the weight field focused: the wheel has no number to start from. On the wheel it reads 0.
+2. The weight wheel runs 0 to 1,000 lb, the reps wheel 0 to 50; more is typed.
+3. All sets writes the weight and reps into logged sets too (the demo does), each staying logged.
+4. The "Last …" line writes the weight again wherever it changes ("Last 160 lb × 8 · 155 lb × 8"); the demo only draws one weight.
+5. Every rating closes the card, a main lift's included.

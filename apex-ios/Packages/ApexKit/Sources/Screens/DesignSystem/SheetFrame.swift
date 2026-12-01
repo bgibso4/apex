@@ -17,8 +17,12 @@ struct SheetFrame<Content: View>: View {
     }
 
     let title: String
-    let line: String
+    /// The line under the title; a sheet with none (the set editor) has none.
+    let line: String?
     var height = Height.large
+    /// The blue ✓ at the top right, for a sheet that keeps a change (APEX README, "Workout session, set editor":
+    /// as Add link). Without it the sheet has its close button alone.
+    var done: (() -> Void)?
     @ViewBuilder let content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -37,12 +41,14 @@ struct SheetFrame<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Text(line)
-                .font(Tokens.Typography.helper)
-                .foregroundStyle(Tokens.Color.textSecondary)
-                .monospacedDigit()
-                .padding(.top, titleToLine)
-                .padding(.horizontal, Tokens.Spacing.screenPadding)
+            if let line {
+                Text(line)
+                    .font(Tokens.Typography.helper)
+                    .foregroundStyle(Tokens.Color.textSecondary)
+                    .monospacedDigit()
+                    .padding(.top, titleToLine)
+                    .padding(.horizontal, Tokens.Spacing.screenPadding)
+            }
             switch height {
             case .large: ScrollView { padded }
             case .content: padded
@@ -76,6 +82,16 @@ struct SheetFrame<Content: View>: View {
                     .foregroundStyle(Tokens.Color.text)
                     .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                     .glassEffect(.regular.interactive(), in: .circle)
+            }
+            .overlay(alignment: .trailing) {
+                if let done {
+                    Button("Done", systemImage: "checkmark", action: done)
+                        .labelStyle(.iconOnly)
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.onAccent)
+                        .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+                        .glassEffect(.regular.tint(Tokens.Color.accent).interactive(), in: .circle)
+                }
             }
             .padding(.horizontal, headerInset)
     }

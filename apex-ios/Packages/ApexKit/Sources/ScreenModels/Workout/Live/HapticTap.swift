@@ -5,11 +5,9 @@ public nonisolated enum HapticTap: Sendable, Equatable {
     /// The faint click of a picker moving one step.
     case selection
     case light
-    // periphery:ignore - tried in the device lab (Debug builds), picked for no moment of the app yet
     case medium
     /// A rigid impact: one firm tap, the design's word for a rest at zero.
     case firm
-    // periphery:ignore - tried in the device lab (Debug builds), picked for no moment of the app yet
     case heavy
     case success
 }

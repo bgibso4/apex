@@ -1,0 +1,117 @@
+import ScreenModels
+import SwiftUI
+
+/// The set editor: the standard short sheet with the close button, "Set 1" and the blue ✓; the weight and reps on
+/// two wheels with their captions, or typed in two fields over the number pad (123); under them This set · All sets
+/// and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a tap outside keeps
+/// nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
+struct SetEditorSheet: View {
+    @Binding var editor: SetEditor
+    let save: () -> Void
+
+    private enum Field: Hashable {
+        case weight
+        case reps
+    }
+
+    @FocusState private var focus: Field?
+
+    private enum Metric {
+        /// The demo's wheels: five rows of 30, the chosen one in the middle.
+        static let wheelHeight: CGFloat = 150
+        static let captionGap: CGFloat = 6
+        static let stripGap: CGFloat = 16
+        static let fieldHeight: CGFloat = 52
+        /// The demo's ◎ · 123 switch: 98 of the strip's 334 (`width:{{ teCapW }}` beside a flexible This set ·
+        /// All sets).
+        static let modeWidth: CGFloat = 98
+    }
+
+    var body: some View {
+        SheetFrame(title: editor.title, line: nil, height: .content, done: save) {
+            VStack(spacing: Metric.stripGap) {
+                switch editor.mode {
+                case .wheels: wheels
+                case .typing: fields
+                }
+                HStack(spacing: Tokens.Spacing.cardGap) {
+                    SegmentSwitch(
+                        segments: [("This set", SetEditor.Scope.thisSet), ("All sets", .allSets)],
+                        selection: $editor.scope)
+                    SegmentSwitch(
+                        segments: [("◎", SetEditor.Mode.wheels), ("123", .typing)], selection: $editor.mode
+                    )
+                    .frame(width: Metric.modeWidth)
+                }
+            }
+        }
+        .onChange(of: editor.mode, initial: true) { _, mode in
+            focus = mode == .typing ? (editor.takesWeight ? .weight : .reps) : nil
+        }
+    }
+
+    private var wheels: some View {
+        HStack(spacing: 0) {
+            if editor.takesWeight {
+                wheel(
+                    "lb",
+                    Picker("Weight", selection: weight) {
+                        ForEach(editor.weights, id: \.self) { Text(ExerciseCard.pounds($0)).tag($0) }
+                    })
+            }
+            wheel(
+                "reps",
+                Picker("Reps", selection: reps) {
+                    ForEach(editor.repsChoices, id: \.self) { Text("\($0)").tag($0) }
+                })
+        }
+    }
+
+    private func wheel(_ caption: String, _ picker: some View) -> some View {
+        VStack(spacing: Metric.captionGap) {
+            picker
+                .pickerStyle(.wheel)
+                .frame(height: Metric.wheelHeight)
+            Eyebrow(text: caption)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var fields: some View {
+        HStack(spacing: Tokens.Spacing.cardGap) {
+            if editor.takesWeight {
+                field("lb", text: Binding(get: { editor.weightText }, set: { editor.type(weight: $0) }))
+                    .keyboardType(.decimalPad)
+                    .focused($focus, equals: .weight)
+            }
+            field(
+                "reps",
+                text: Binding(get: { editor.reps.map(String.init) ?? "" }, set: { editor.type(reps: $0) })
+            )
+            .keyboardType(.numberPad)
+            .focused($focus, equals: .reps)
+        }
+    }
+
+    private func field(_ caption: String, text: Binding<String>) -> some View {
+        VStack(spacing: Metric.captionGap) {
+            TextField(caption, text: text)
+                .font(Tokens.Typography.readout)
+                .foregroundStyle(Tokens.Color.text)
+                .multilineTextAlignment(.center)
+                .frame(height: Metric.fieldHeight)
+                .background(Tokens.Color.fieldBase, in: .rect(cornerRadius: Tokens.Radius.nested))
+            Eyebrow(text: caption)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The wheel's weight: none yet reads as 0 on it, where its first move starts.
+    private var weight: Binding<Double> {
+        Binding(get: { editor.weight ?? 0 }, set: { editor.weight = $0 })
+    }
+
+    private var reps: Binding<Int> {
+        Binding(get: { editor.reps ?? 0 }, set: { editor.reps = $0 })
+    }
+}

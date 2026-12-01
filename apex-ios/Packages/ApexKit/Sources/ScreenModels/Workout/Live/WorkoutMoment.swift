@@ -3,7 +3,6 @@
 /// picks live.
 public nonisolated enum WorkoutMoment: Sendable {
     case finished
-    // periphery:ignore - Ben's pick, recorded before its moment exists (PRs, segment 6)
     /// A logged set that is a PR: success in place of the set's own tap. PRs come with segment 6.
     case personalRecord
     case protocolTicked
@@ -13,10 +12,8 @@ public nonisolated enum WorkoutMoment: Sendable {
     case restAtZero
     /// Each step of the RPE slider.
     case rpeStep
-    // periphery:ignore - Ben's pick, recorded before its moment exists (timed sets, the next pull request)
     /// A timed set starting, stopping and running out.
     case timedSet
-    // periphery:ignore - Ben's pick, recorded before its moment exists (Reorder is not built)
     /// Reorder's pick-up and drop.
     case reorder
 

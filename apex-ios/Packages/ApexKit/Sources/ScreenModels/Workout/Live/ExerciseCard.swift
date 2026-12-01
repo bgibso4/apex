@@ -32,6 +32,9 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// A superset's member closed: "✓", "✓ · RPE 7" once finished, else nothing (the live demo's members).
     public let memberTally: String
     public let isFinished: Bool
+    /// A tap on a set's numbers opens the set editor: sets of reps, and a weight alone. A time's editor comes with
+    /// timed sets; a distance waits for its mock (7); a round has no number.
+    public let editsSets: Bool
     /// Its RPE today, once rated.
     public let rating: Int?
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
@@ -67,6 +70,11 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
             )
         }
         isFinished = entry.isFinished
+        editsSets =
+            switch planned.amount {
+            case .reps, nil: true
+            case .seconds, .meters, .round: false
+            }
         rating = entry.rpe
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
@@ -90,7 +98,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     }
 
     /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10).
-    static func pounds(_ pounds: Double) -> String {
+    public static func pounds(_ pounds: Double) -> String {
         pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
     }
 

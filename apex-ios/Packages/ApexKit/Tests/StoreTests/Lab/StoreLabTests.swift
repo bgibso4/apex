@@ -24,6 +24,9 @@
             try store.logSet(
                 exerciseID: "row", number: 1, values: SetValues(pounds: 60, reps: 8), at: Self.started, in: .gmt)
             try store.rate(exerciseID: "row", rpe: 8)
+            try store.skip(["hammer-curl"], because: .itHurt)
+            try store.answer(
+                exerciseID: "row", ProgressionAnswer(Progression(direction: .stepUp, pounds: 65), taken: true))
             try store.tick(ProtocolTick(.warmUp, "Dynamic Warm-Up"), at: Self.started, in: .gmt)
             try store.startTimer(exerciseID: "plank", number: 1, at: Self.started, in: .gmt)
             return store

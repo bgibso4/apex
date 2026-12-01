@@ -13,6 +13,8 @@ struct LiftSheet: View {
         static let weightColumn: CGFloat = 56
         static let gap: CGFloat = 10
         static let schemeToDeload: CGFloat = 6
+        /// The demo pads a block's card 14 at its sides, not 16 (`padding:0 14px`).
+        static let rowSides: CGFloat = 14
     }
 
     var body: some View {
@@ -21,7 +23,7 @@ struct LiftSheet: View {
                 ForEach(plan.blocks) { block in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         SectionLabel(text: block.name, note: block.note)
-                        Card(form: .rows) {
+                        Card(padding: .card(top: 0, bottom: 0, sides: Metric.rowSides)) {
                             VStack(spacing: 0) {
                                 ForEach(block.rows) { row in
                                     if row.id != block.rows.first?.id {

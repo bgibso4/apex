@@ -12,7 +12,7 @@ struct WeeksView: View {
         if let thisWeek = content.thisWeek, !thisWeek.isEmpty {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                 SectionLabel(text: "This week", note: content.thisWeekNote)
-                Card(form: .rows) {
+                Card(padding: .cardRows) {
                     VStack(spacing: 0) {
                         ForEach(thisWeek) { line in
                             if line.id != thisWeek.first?.id {

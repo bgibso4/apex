@@ -15,11 +15,14 @@ struct ProgramCardView: View {
         static let barsToStats: CGFloat = 14
     }
 
+    /// The demo's padding, 16 above where the README's is 14 (`padding:16px 16px 14px`).
+    private static let padding = EdgeInsets.card(top: 16)
+
     /// The line's leading: the demo sets 12 pt text on a line 1.45 times as tall, about 3 pt more than SF's own.
     private static let lineSpacing: CGFloat = 3
 
     var body: some View {
-        Card {
+        Card(padding: Self.padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Gap.eyebrowToTag) {
                     Eyebrow(text: card.eyebrow)

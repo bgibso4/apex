@@ -10,12 +10,11 @@ struct RestDayCardView: View {
     let card: RestDayCard
 
     /// 32b pads the card 22 above and below its text, more than a card's own padding.
-    private static let aboveAndBelowText: CGFloat = 22 - Tokens.Spacing.cardPaddingVertical
+    private static let padding = EdgeInsets.card(top: 22, bottom: 22)
 
     var body: some View {
-        Card {
+        Card(padding: Self.padding) {
             RestDayText(card: card)
-                .padding(.vertical, Self.aboveAndBelowText)
         }
     }
 }

@@ -26,8 +26,6 @@ struct PushedPage<Content: View>: View {
     private let titleToContent: CGFloat = 17
     /// The small title: "at most two lines, then …".
     private let smallTitleLines = 2
-    /// A page this near its rest is at rest: a scroll view reports where it is to a fraction of a pixel.
-    private let restTolerance = 0.5
 
     var body: some View {
         ScrollView {
@@ -69,8 +67,10 @@ struct PushedPage<Content: View>: View {
         .onScrollPhaseChange { _, phase in
             if phase != .idle { isMoved = true }
         }
-        // Left to itself the bar drew a hard line here; soft shows nothing at rest and blurs what scrolls under.
+        // Left to itself the bar drew a hard line here; soft blurs what scrolls under. The page rests scrolled, so
+        // the system would draw the edge at rest, over the top card's top edge: it is hidden until content is under.
         .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectHidden(!reveal.showsEdge, for: .top)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -97,7 +97,7 @@ struct PushedPage<Content: View>: View {
     private func follow(_ geometry: ScrollGeometry) {
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
         guard isMoved else {
-            if abs(scrolled - rest) > restTolerance {
+            if abs(scrolled - rest) > TitleReveal.restTolerance {
                 position.scrollTo(y: rest)
             }
             return

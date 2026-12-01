@@ -10,6 +10,8 @@ struct ActionCardView: View {
     let primary: () -> Void
     /// The text action under the button. A card with none never calls it.
     var secondary: () -> Void = {}
+    /// The card's padding: the Home demo's 16 all round (`padding:16px`) unless the screen's own demo draws another.
+    var padding = EdgeInsets.card(top: 16, bottom: 16)
 
     private enum Gap {
         static let textToPrimary: CGFloat = 16
@@ -19,7 +21,7 @@ struct ActionCardView: View {
     }
 
     var body: some View {
-        Card {
+        Card(padding: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 CardHeading(eyebrow: card.eyebrow, title: card.title, line: card.line)
                 Button(card.primary, action: primary)

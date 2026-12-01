@@ -150,7 +150,7 @@ extension Program {
         Array(repeating: SetWork(sets: sets, amount), count: 11)
     }
 
-    /// The warm-up and the post-workout protocols the Workout demo lists under every session, "about 12 min" of
+    /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
     private static let demoWarmUp = [
         TrainingProtocol("Jump Rope", minutes: 3),

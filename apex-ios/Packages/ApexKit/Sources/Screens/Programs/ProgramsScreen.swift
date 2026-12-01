@@ -11,6 +11,13 @@ struct ProgramsScreen: View {
 
     private static let title = "Programs"
 
+    /// The Library demo's gaps, where the README's are 12 and 24: its list is one column 8 apart, and a section's
+    /// label stands 12 more below the card before it (`gap:8px`; "All programs" at `margin:12px 2px 0`).
+    private enum Gap {
+        static let card: CGFloat = 8
+        static let section: CGFloat = 20
+    }
+
     var body: some View {
         Group {
             switch model.content {
@@ -28,7 +35,7 @@ struct ProgramsScreen: View {
 
     private func list(of sections: [ProgramsSection]) -> some View {
         PushedPage(title: Self.title) {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
+            VStack(alignment: .leading, spacing: Gap.section) {
                 ForEach(sections) { section in
                     VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                         if let label = section.label {
@@ -36,7 +43,7 @@ struct ProgramsScreen: View {
                             SectionLabel(text: label)
                                 .risesIn(order: section.cardsBefore)
                         }
-                        VStack(spacing: Tokens.Spacing.cardGap) {
+                        VStack(spacing: Gap.card) {
                             ForEach(Array(section.cards.enumerated()), id: \.element.id) { index, card in
                                 self.card(card)
                                     .risesIn(order: section.cardsBefore + index)

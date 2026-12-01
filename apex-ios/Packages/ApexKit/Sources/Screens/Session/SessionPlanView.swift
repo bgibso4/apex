@@ -23,7 +23,7 @@ struct SessionPlanView: View {
             ForEach(plan.sections) { section in
                 VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                     SectionLabel(text: section.title, note: section.note)
-                    Card(form: .rows) {
+                    Card(padding: .cardRows) {
                         VStack(spacing: 0) {
                             ForEach(Array(section.groups.enumerated()), id: \.offset) { index, group in
                                 if index > 0 {

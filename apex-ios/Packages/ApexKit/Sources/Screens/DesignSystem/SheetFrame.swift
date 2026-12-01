@@ -3,7 +3,8 @@ import SwiftUI
 /// The app's sheet: the system's, with its grabber and the dimmed screen behind, a glass close button at the top
 /// left, the title centred and one line under it. Swiping down or tapping outside closes it, as the system does.
 /// Its fill is the demos' own, solid, and never the system's glass: the page does not read through it (Ben,
-/// 2026-11-30: design/README.md, "Decided by Ben").
+/// 2026-11-30: design/README.md, "Decided by Ben"), and its edge is the demos' rim, 1 pt of white at 12%
+/// (`border:1px solid rgba(255,255,255,0.12)`), following the sheet's corners.
 /// Design: APEX README, Actions › Sheets. The header's measurements are the preview demo's
 /// (design/export/app/preview.dc.html); the line under the title is the type scale's 12/500, where the demo draws
 /// 13 (overview-decisions, turn 5).
@@ -31,6 +32,7 @@ struct SheetFrame<Content: View>: View {
     private let titleToLine: CGFloat = 2
     private let lineToContent: CGFloat = 12
     private let contentBottom: CGFloat = 24
+    private let rimWidth: CGFloat = 1
 
     var body: some View {
         VStack(spacing: 0) {
@@ -54,7 +56,10 @@ struct SheetFrame<Content: View>: View {
             if height == .content { contentHeight = measured }
         }
         .presentationDetents(detents)
-        .presentationBackground(Tokens.Color.sheet)
+        .presentationBackground {
+            Tokens.Color.sheet
+                .overlay { ContainerRelativeShape().strokeBorder(Tokens.Color.sheetRim, lineWidth: rimWidth) }
+        }
         .presentationDragIndicator(.visible)
     }
 

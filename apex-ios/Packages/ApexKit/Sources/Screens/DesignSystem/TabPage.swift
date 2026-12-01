@@ -16,6 +16,9 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     var subheader: String?
     /// Whether the title and its line are in place. Home's rise in as it arrives, with its cards (`rises`).
     var hasArrived = true
+    /// Each change puts the page back at its top at once, unanimated: the Workout tab's, at every pick on its strip,
+    /// as the demo's `scrollTop = 0` does (design/export/app/workout.dc.html).
+    var returnsToTop = 0
     @ViewBuilder let large: Large
     @ViewBuilder let small: Small
     @ViewBuilder let content: Content
@@ -34,6 +37,13 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private let titleRow: CGFloat = 52
     /// The demos' gap between the large title's row and the line under it.
     private let titleToLine: CGFloat = 2
+    /// How far into the bar the page starts: the demos draw a tab's title row 50 pt under the status bar (Workout:
+    /// `top:54px`, `padding:4px`, a 46 pt spacer; Home's wordmark row in the same place), where iOS ends its inline
+    /// bar 62 pt under it on an iPhone 17 (the status bar 8 pt taller than the demo's 54, and the bar's own room
+    /// under its buttons). Measured in the pictures as 11.7 and 12.0 pt on Home and the Workout tab
+    /// (docs/specs/2026-11-30-crispness-investigation.md, section 7). The bar's height is the system's, so the page
+    /// starts that much higher instead (Ben, 2026-12-01: the aligned title "is right").
+    private let intoBar: CGFloat = 12
     /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30.
     private let smallToLine: CGFloat = 1
 
@@ -52,6 +62,15 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            page.onChange(of: returnsToTop) { proxy.scrollTo(Self.top, anchor: .top) }
+        }
+    }
+
+    /// What `returnsToTop` scrolls to: the page's first row.
+    private static var top: String { "top" }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: titleToLine) {
@@ -72,11 +91,13 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
                     if let lastGeometry { show(lastGeometry) }
                 }
                 .rises(order: 0, when: hasArrived)
+                .id(Self.top)
                 content
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.bottom, Tokens.Spacing.sectionGap)
         }
+        .contentMargins(.top, -intoBar, for: .scrollContent)
         .onScrollGeometryChange(for: ScrollGeometry.self) { geometry in
             geometry
         } action: { _, geometry in

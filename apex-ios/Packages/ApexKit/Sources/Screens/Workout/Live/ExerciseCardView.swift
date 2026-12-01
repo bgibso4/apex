@@ -32,6 +32,8 @@ struct ExerciseCardView: View {
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
         static let closedHeight: CGFloat = 36
         static let tallyGap: CGFloat = 8
+        /// The demo's PR tag, 10 after the reps (`margin-left:10px`).
+        static let recordGap: CGFloat = 10
         static let nameToTarget: CGFloat = 5
         static let targetToHeadings: CGFloat = 10
         static let headingsBelow: CGFloat = 6
@@ -60,6 +62,8 @@ struct ExerciseCardView: View {
                     .font(Tokens.Typography.cardName)
                     .foregroundStyle(Tokens.Color.textSecondary)
                 Spacer(minLength: 0)
+                // Ahead of the tally, arriving with the row (APEX README, "Workout session, PRs").
+                if card.hasRecord { RecordTag(isShown: true) }
                 Text(isMember ? card.memberTally : card.tally)
                     .font(Tokens.Typography.value)
                     .foregroundStyle(card.isFinished ? Tokens.Color.moss : Tokens.Color.textSecondary)
@@ -180,10 +184,13 @@ struct ExerciseCardView: View {
                 .font(Tokens.Typography.recordValue)
                 .foregroundStyle(color)
                 .frame(width: Metric.loadColumn, alignment: .leading)
-            Text(row.value)
-                .font(Tokens.Typography.recordValue)
-                .foregroundStyle(color)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Metric.recordGap) {
+                Text(row.value)
+                    .font(Tokens.Typography.recordValue)
+                    .foregroundStyle(color)
+                RecordTag(isShown: row.isRecord)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxHeight: .infinity)
         .contentShape(.rect)

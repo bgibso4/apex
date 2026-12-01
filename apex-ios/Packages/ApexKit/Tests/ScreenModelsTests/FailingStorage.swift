@@ -16,6 +16,7 @@ final class FailingStorage: AppStorage {
     var failsMaxesRead = false
     /// Fails the read of what was done in each exercise the last time, alone.
     var failsLastTimesRead = false
+    var failsHistoriesRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -140,5 +141,10 @@ final class FailingStorage: AppStorage {
     func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime] {
         if failsReads || failsLastTimesRead { throw Failed() }
         return try store.lastTimes(of: exerciseIDs)
+    }
+
+    func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
+        if failsReads || failsHistoriesRead { throw Failed() }
+        return try store.liftHistories(of: exerciseIDs)
     }
 }

@@ -15,6 +15,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         /// distance alone, whose meters are its load.
         public let value: String
         public let look: SetLook
+        /// It is the exercise's PR: the tag beside its reps (APEX README, "Workout session, PRs").
+        public let isRecord: Bool
     }
 
     public let id: Exercise.ID
@@ -43,6 +45,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     public let isClocked: Bool
     /// Its RPE today, once rated.
     public let rating: Int?
+    /// A set of it is a PR: the closed row carries the tag ahead of its tally.
+    public var hasRecord: Bool { rows.contains(where: \.isRecord) }
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
     public var showsRating: Bool { isFinished }
 
@@ -68,7 +72,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
                 number: row.number,
                 load: columns.load(row.values),
                 value: columns.value(row.values),
-                look: Self.look(row, next: next, running: running?.exerciseID == entry.exercise.id ? running : nil)
+                look: Self.look(row, next: next, running: running?.exerciseID == entry.exercise.id ? running : nil),
+                isRecord: entry.record?.set == row.number
             )
         }
         isFinished = entry.isFinished

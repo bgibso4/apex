@@ -85,8 +85,10 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         let weight = planned.percent.flatMap { percent in
             maxes[planned.exercise.id].map { ProgressionText.pounds(PlannedWeight.pounds(percent: percent, of: $0)) }
         }
-        let note = [planned.percent.map(ProgressionText.percent), planned.rpeCap.map { "RPE ≤ \($0)" }]
-            .compactMap(\.self)
+        let note = [
+            planned.percent.map(ProgressionText.percent), planned.rpeCap.map { "RPE ≤ \($0)" }, planned.note,
+        ]
+        .compactMap(\.self)
         return PlanRow(
             name: planned.exercise.name,
             amount: [amount(planned, isOneRound: isOneRound), weight].compactMap(\.self).joined(separator: " · "),
@@ -94,10 +96,17 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         )
     }
 
-    /// "4 × 8", "3 × 30 sec", "3 × 60 m"; the one set's amount alone for a single run or hold ("30 min") and for
-    /// one round of a superset ("8"); "Heavy single" in a week that tests.
+    /// "4 × 8", "3 × 30 sec", "3 × 60 m", "3 × 8 per side", "3 rounds"; the one set's amount alone for a single
+    /// run or hold ("30 min") and for one round of a superset ("8"); "Heavy single" in a week that tests.
     private static func amount(_ planned: PlannedExercise, isOneRound: Bool) -> String {
         guard let amount = planned.amount else { return ProgressionText.scheme(of: .test) }
+        let written = amountWithoutSides(planned, amount, isOneRound: isOneRound)
+        return planned.perSide ? "\(written) per side" : written
+    }
+
+    private static func amountWithoutSides(
+        _ planned: PlannedExercise, _ amount: SetWork.Amount, isOneRound: Bool
+    ) -> String {
         let each: String
         switch amount {
         case .reps(let reps):
@@ -107,6 +116,8 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
             each = duration(seconds)
         case .meters(let meters):
             each = "\(meters) m"
+        case .round:
+            return isOneRound || planned.sets == 1 ? "1 round" : "\(planned.sets) rounds"
         }
         return isOneRound || planned.sets == 1 ? each : "\(planned.sets) × \(each)"
     }

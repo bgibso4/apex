@@ -9,12 +9,26 @@ public struct PlannedExercise: Equatable, Sendable {
     /// The hardest it should feel: the week's for a main lift, the block's for an accessory. Nil when the program
     /// states none (a deload's accessories, and work that follows no scheme).
     public let rpeCap: Int?
+    /// The program's words for the target line (`SessionExercise.note`).
+    public let note: String?
+    /// Each set is done once a side (`SessionExercise.perSide`).
+    public let perSide: Bool
 
-    public init(exercise: Exercise, sets: Int, amount: SetWork.Amount?, percent: Double? = nil, rpeCap: Int? = nil) {
+    public init(
+        exercise: Exercise,
+        sets: Int,
+        amount: SetWork.Amount?,
+        percent: Double? = nil,
+        rpeCap: Int? = nil,
+        note: String? = nil,
+        perSide: Bool = false
+    ) {
         self.exercise = exercise
         self.sets = sets
         self.amount = amount
         self.percent = percent
         self.rpeCap = rpeCap
+        self.note = note
+        self.perSide = perSide
     }
 }

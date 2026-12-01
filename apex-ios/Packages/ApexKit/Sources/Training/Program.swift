@@ -58,6 +58,13 @@ public struct Program: Identifiable, Equatable, Sendable {
         /// The protocols done after the exercises, in order.
         public let postWorkout: [TrainingProtocol]
 
+        /// The session's name in lowercase with hyphens, as an exercise's id is: what a workout of it is stored
+        /// with (`WorkoutStorage`), so it stays as it is when nothing but punctuation changes. A program's are
+        /// all different (`SessionShapesTests`).
+        public var id: String {
+            name.lowercased().split { !($0.isLetter || $0.isNumber) }.joined(separator: "-")
+        }
+
         /// Every exercise of the session, each member of a superset one of them.
         public var exercises: [SessionExercise] { slots.flatMap(\.members) }
 

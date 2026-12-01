@@ -8,6 +8,8 @@ public struct SetWork: Equatable, Sendable {
         case seconds(Int)
         /// A carry, a sprint, an erg: so many meters.
         case meters(Int)
+        /// A round of work he picks on the day (his Core Circuit): a tick, and no number (Ben, 2026-12-01, 6b).
+        case round
     }
 
     public let sets: Int

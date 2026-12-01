@@ -3,22 +3,25 @@ import GRDB
 import Training
 
 /// The `workout`, `workout_set` and `workout_protocol` tables: every statement that reads or writes them. Each
-/// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one.
+/// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
+/// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
 extension Store: WorkoutStorage {
     public func openWorkout() throws -> WorkoutRecord? {
         try queue.read { database in
             let row = try Row.fetchOne(
                 database,
                 sql: """
-                    SELECT id, week, session_id, started_at, started_zone, finished_at FROM workout
-                    WHERE finished_at IS NULL
+                    SELECT workout.id, week, session_id, started_at, started_zone, finished_at FROM workout
+                    JOIN program_run AS run ON run.id = workout.run_id
+                    WHERE finished_at IS NULL AND run.ended_on IS NULL
                     """)
             guard let row else { return nil }
             return try Self.workout(row, in: database, withWhatItHolds: true)
         }
     }
 
-    /// Of the run the app is on: with none, or a workout in progress, the `INSERT … SELECT` finds no row.
+    /// Of the run the app is on. With none, or a workout in progress, nothing is written, and it throws: a tap on
+    /// Start Workout that started nothing is never passed off as done.
     public func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws {
         let made = Stored.instant(now())
         try write { database in
@@ -33,6 +36,7 @@ extension Store: WorkoutStorage {
                     Stored.id(UUID()), week, sessionID, Stored.instant(moment), zone.identifier, made, made,
                 ]
             )
+            guard database.changesCount == 1 else { throw StoreError.notStarted }
         }
     }
 
@@ -63,19 +67,19 @@ extension Store: WorkoutStorage {
         }
     }
 
-    /// The set logged last, by its moment and then its id, as the live workout reads it (`LiveWorkout`).
+    /// The sets logged last: every one logged at the latest moment, so whichever of them the live workout counts
+    /// the rest from (`LiveWorkout`), its rest is skipped.
     public func skipRest() throws {
         let changed = Stored.instant(now())
         try write { database in
             try database.execute(
                 sql: """
                     UPDATE workout_set SET rest_skipped = 1, updated_at = MAX(?, created_at)
-                    WHERE id = (
-                        SELECT id FROM workout_set
-                        WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)
-                            AND logged_at IS NOT NULL
-                        ORDER BY logged_at DESC, id DESC LIMIT 1
-                    )
+                    WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)
+                        AND logged_at = (
+                            SELECT MAX(logged_at) FROM workout_set
+                            WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)
+                        )
                     """,
                 arguments: [changed]
             )
@@ -83,16 +87,20 @@ extension Store: WorkoutStorage {
     }
 
     /// Ticked again, it stays as it was.
-    public func tick(_ tick: ProtocolTick, at moment: Date) throws {
+    public func tick(_ tick: ProtocolTick, at moment: Date, in zone: TimeZone) throws {
         let made = Stored.instant(now())
         try write { database in
             try database.execute(
                 sql: """
-                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, created_at, updated_at)
-                    SELECT ?, id, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
+                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
+                        updated_at)
+                    SELECT ?, id, ?, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
                     ON CONFLICT (workout_id, part, name) DO NOTHING
                     """,
-                arguments: [Stored.id(UUID()), tick.part.rawValue, tick.name, Stored.instant(moment), made, made]
+                arguments: [
+                    Stored.id(UUID()), tick.part.rawValue, tick.name, Stored.instant(moment), zone.identifier, made,
+                    made,
+                ]
             )
         }
     }
@@ -127,7 +135,7 @@ extension Store: WorkoutStorage {
     /// One transaction: the workout and every row of its own go, or none does.
     public func discardWorkout() throws {
         try write { database in
-            for table in ["workout_set", "workout_exercise", "workout_protocol"] {
+            for table in ["workout_set", "workout_protocol"] {
                 try database.execute(
                     sql: "DELETE FROM \(table) WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)")
             }

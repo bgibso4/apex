@@ -13,8 +13,9 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
         case today
         /// A day ahead that the run dates a session on: the hollow ring.
         case planned
-        /// A day behind today that the run dated a session on, with nothing logged on it: the dashed ring
-        /// (`RunProgress.isNotLogged`).
+        /// A day behind today that the run dated a session on, with nothing logged: the dashed ring. On Home,
+        /// nothing that date (`RunProgress.isNotLogged`); on the Workout tab, its session not done
+        /// (`RunProgress.isMissed`).
         case notLogged
         /// A rest day, and any day the run gives nothing: the bare date.
         case none
@@ -46,6 +47,11 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 case .date: progress.hasWorkout(on: day)
                 case .session: progress.isDone(plannedOn: day, planned: planned)
                 }
+            let isBehind =
+                switch meaning {
+                case .date: progress.isNotLogged(plannedOn: day)
+                case .session: progress.isMissed(plannedOn: day, planned: planned)
+                }
             let mark: Mark =
                 if isDone {
                     .done
@@ -54,7 +60,7 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 } else if planned[day] == nil {
                     .none
                 } else {
-                    day < progress.today ? .notLogged : .planned
+                    isBehind ? .notLogged : .planned
                 }
             return Self(
                 day: day,

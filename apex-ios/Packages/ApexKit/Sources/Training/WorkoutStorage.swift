@@ -8,8 +8,8 @@ public protocol WorkoutStorage {
     func openWorkout() throws -> WorkoutRecord?
 
     /// Starts session `sessionID` of week `week` of the run the app is on, at `moment`, in `zone`. With no run, or
-    /// with a workout in progress, nothing changes. A session of a week is done once: started again after it was
-    /// finished, it throws.
+    /// with a workout in progress, nothing changes and it throws. A session of a week is done once: started again
+    /// after it was finished, it throws.
     func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws
 
     /// Logs set `number` of `exerciseID` with `values`, at `moment`, in `zone`. Its rest starts then.
@@ -21,8 +21,8 @@ public protocol WorkoutStorage {
     /// Skips the rest that is running: the rest of the set logged last.
     func skipRest() throws
 
-    /// Ticks a protocol at `moment`, or takes the tick back.
-    func tick(_ tick: ProtocolTick, at moment: Date) throws
+    /// Ticks a protocol at `moment`, in `zone`, or takes the tick back.
+    func tick(_ tick: ProtocolTick, at moment: Date, in zone: TimeZone) throws
     func untick(_ tick: ProtocolTick) throws
 
     /// Finishes the workout in progress at `moment`, never before it started.

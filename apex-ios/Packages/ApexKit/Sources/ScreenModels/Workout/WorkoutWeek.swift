@@ -6,9 +6,9 @@ import Training
 /// session laid out. Every day is the run's (`RunProgress.planned`), never the program's own weekday: a pause or a
 /// changed week moves them. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
 ///
-/// Nothing records a session yet, so no session is done: one whose day is behind today reads as not logged, on
-/// the strip and on its card (`RunProgress.isNotLogged`), and any that is not today's offers Do this today
-/// (workout-decisions, Locked 2026-11-21: "offered on every unfinished session of the current week").
+/// A session done, on whatever day, is ticked and its card says so; one not done whose day is behind today reads as
+/// not logged, on the strip and on its card (`RunProgress.isMissed`), and any not done that is not today's offers
+/// Do this today (workout-decisions, Locked 2026-11-21: "offered on every unfinished session of the current week").
 public nonisolated struct WorkoutWeek: Equatable, Sendable {
     /// The seven days of the calendar's week, as Home's This week card has them. Other weeks belong to Calendar.
     public let strip: [WeekStripDay]
@@ -54,7 +54,7 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
         card = .session(
             SessionCard(
                 // The demo: "Monday, Aug 17 · Not logged" on a session whose day has passed.
-                eyebrow: progress.isNotLogged(plannedOn: shown) ? "\(eyebrow) · Not logged" : eyebrow,
+                eyebrow: progress.isMissed(plannedOn: shown, planned: planned) ? "\(eyebrow) · Not logged" : eyebrow,
                 title: SessionCard.title(of: trained),
                 line: SessionPlan.count(of: trained)
             ),

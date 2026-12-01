@@ -90,9 +90,9 @@ final class FailingStorage: AppStorage {
         try store.skipRest()
     }
 
-    func tick(_ tick: ProtocolTick, at moment: Date) throws {
+    func tick(_ tick: ProtocolTick, at moment: Date, in zone: TimeZone) throws {
         if failsWrites { throw Failed() }
-        try store.tick(tick, at: moment)
+        try store.tick(tick, at: moment, in: zone)
     }
 
     func untick(_ tick: ProtocolTick) throws {

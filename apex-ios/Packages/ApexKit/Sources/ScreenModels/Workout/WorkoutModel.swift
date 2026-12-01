@@ -85,7 +85,12 @@ import Training
     public func start() {
         guard let progress = programs.activeProgress else { return }
         let day = pickedDay(in: progress) ?? progress.today
-        guard let planned = progress.planned[day]?.first else { return }
+        // The day's first session not done: a day may plan two (workout-notes: "Nothing ... may assume one").
+        guard
+            let planned = progress.planned[day]?.first(where: {
+                progress.workout(doing: $0.session, inWeek: $0.week) == nil
+            })
+        else { return }
         failure = programs.startWorkout(planned.session, inWeek: planned.week)
         readAgain()
     }

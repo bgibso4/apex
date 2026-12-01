@@ -38,6 +38,8 @@ import Training
     private let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished or discarded.
     private let ended: () -> Void
+    /// The four-hour question was answered Resume: it is not asked again for this workout.
+    private var resumedOld = false
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// How old an unfinished workout may be before opening it asks what to do (the old app's four hours).
@@ -64,7 +66,7 @@ import Training
         workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
-        if now().timeIntervalSince(record.startedAt) > Self.staleAfter { question = .stale }
+        askIfOld()
     }
 
     /// "Pillars · Week 3": the program and the week, over the session's name.
@@ -162,8 +164,9 @@ import Training
             let row = entry.rows.first(where: { $0.number == number })
         else { return }
         if row.isLogged {
-            write("Could not take the set back") { try storage.unlogSet(exerciseID: exerciseID, number: number) }
-            felt(.setUnlogged)
+            if write("Could not take the set back", { try storage.unlogSet(exerciseID: exerciseID, number: number) }) {
+                felt(.setUnlogged)
+            }
             return
         }
         guard workout.canLog(exerciseID, number) else { return }
@@ -193,8 +196,9 @@ import Training
         if record.ticked.contains(tick) {
             write("Could not take the tick back") { try storage.untick(tick) }
         } else {
-            write("Could not tick \(name)") { try storage.tick(tick, at: now()) }
-            felt(.protocolTicked)
+            if write("Could not tick \(name)", { try storage.tick(tick, at: now(), in: zone()) }) {
+                felt(.protocolTicked)
+            }
         }
     }
 
@@ -217,8 +221,11 @@ import Training
         ended()
     }
 
-    /// The four-hour question's answers. Resume asks nothing more this time.
-    public func resume() { question = nil }
+    /// The four-hour question's answers. Resume asks nothing more for this workout.
+    public func resume() {
+        resumedOld = true
+        question = nil
+    }
 
     /// Finish as it is: it ends at the last set logged, or when it started if none was.
     public func finishAsItIs() {
@@ -229,6 +236,14 @@ import Training
     func show(_ record: WorkoutRecord) {
         self.record = record
         workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes)
+        askIfOld()
+    }
+
+    /// Asks the four-hour question when the workout is that old and nothing else is being asked: on opening, and
+    /// on every read after, so an app left open overnight asks when it comes back (it reads again then).
+    private func askIfOld() {
+        guard !resumedOld, question == nil, now().timeIntervalSince(record.startedAt) > Self.staleAfter else { return }
+        question = .stale
     }
 
     // MARK: Writing

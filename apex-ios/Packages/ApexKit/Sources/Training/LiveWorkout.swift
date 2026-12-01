@@ -95,7 +95,8 @@ public struct LiveWorkout: Equatable, Sendable {
     }
 
     /// Whether set `number` of `exerciseID` can be ticked: its exercise takes a weight and it has one, and its
-    /// amount is known. A first weight is entered before set 1 is ticked (Ben, 2026-12-01, 5A).
+    /// reps are known when it is a set of reps. A first weight is entered before set 1 is ticked (Ben, 2026-12-01,
+    /// 5A). A test week's heavy single plans no reps: its weight alone logs it.
     public func canLog(_ exerciseID: Exercise.ID, _ number: Int) -> Bool {
         guard
             let entry = exercises.first(where: { $0.exercise.id == exerciseID }),
@@ -103,7 +104,7 @@ public struct LiveWorkout: Equatable, Sendable {
         else { return false }
         if entry.exercise.takesWeight, row.values.pounds == nil { return false }
         if case .reps = entry.planned.amount, row.values.reps == nil { return false }
-        return entry.planned.amount != nil
+        return entry.planned.amount != nil || row.values.pounds != nil
     }
 
     /// The member of the superset at `place` that is open: of those with a set left, the first with the fewest

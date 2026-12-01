@@ -126,3 +126,14 @@ Pull request A, as built:
 - **Finish workout with exercises not logged asks in the system's dialog** ("5 exercises not logged", Finish Workout), standing in for the skip sheet until its reasons are built (NEEDS BEN).
 - **A superset's members are cards under a "Superset" label** that holds the rest after a round; the demo draws them inside one card. To align in B.
 - **The overview's `changed` call to Home stays:** it also takes the overview off the path. The bell makes it read twice.
+
+The review (a second agent, of pull request A): one Critical and six Important, all taken.
+
+- **Critical: an open workout outlived its run** and blocked every later start silently. Ending a run, or starting the next, now finishes its workout as it is in the same transaction; the open workout is read only of the run the app is on; a start that writes nothing throws, so the alert says it.
+- **A session's id is stored, so it is given**, made from the name only when none is: a renamed session keeps its id (`Program.Session(_:id:on:…)`).
+- **`workout_exercise` left `v6`**: nothing writes it before the RPE row, which brings its table with its screen.
+- **A protocol's tick stores its zone** (`ticked_zone`), as anything Ben did does.
+- **A test week's heavy single** is logged with its weight alone.
+- **The tab's strip and its day card read one rule** for a missed day (`RunProgress.isMissed`); Home keeps `isNotLogged`.
+- **The four-hour question is asked on every read**, so an app left open overnight asks when it comes back, until he answers Resume.
+- Minors taken: a skipped rest marks every set logged in the latest millisecond; the haptic places run only after a write that went through; Start takes the day's first session not done; the stale lines in `AGENTS.md`. Not taken: each write is read twice (the model's own read, then the bell's).

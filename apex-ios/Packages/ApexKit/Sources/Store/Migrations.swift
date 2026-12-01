@@ -123,9 +123,9 @@ enum Migrations {
             // the numbers of a set un-logged, are kept; logging it writes the moment and the zone. Its rest is
             // never stored: it runs from the moment the set was logged, for its kind's length, unless skipped.
             //
-            // A workout's exercise holds its RPE, and a ticked protocol is a row. Every exercise, session and
-            // protocol is known as the program knows it: an exercise and a session by their ids, a protocol by
-            // its name.
+            // A ticked protocol is a row, with the moment and the zone, as a set is: something Ben did. Every
+            // exercise, session and protocol is known as the program knows it: an exercise and a session by their
+            // ids, a protocol by its name. An exercise's RPE comes with the screen that stores it.
             try database.execute(
                 sql: """
                     CREATE TABLE workout (
@@ -161,22 +161,13 @@ enum Migrations {
                         CHECK (updated_at >= created_at)
                     ) STRICT;
                     CREATE UNIQUE INDEX workout_set_place ON workout_set (workout_id, exercise_id, set_number);
-                    CREATE TABLE workout_exercise (
-                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
-                        workout_id TEXT NOT NULL REFERENCES workout (id),
-                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
-                        rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10),
-                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
-                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
-                        CHECK (updated_at >= created_at)
-                    ) STRICT;
-                    CREATE UNIQUE INDEX workout_exercise_one ON workout_exercise (workout_id, exercise_id);
                     CREATE TABLE workout_protocol (
                         id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
                         workout_id TEXT NOT NULL REFERENCES workout (id),
                         part TEXT NOT NULL CHECK (part IN ('warm-up', 'post-workout')),
                         name TEXT NOT NULL CHECK (name <> ''),
                         ticked_at TEXT NOT NULL CHECK (ticked_at GLOB '\(Stored.instantShape)'),
+                        ticked_zone TEXT NOT NULL CHECK (ticked_zone <> ''),
                         created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
                         updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
                         CHECK (updated_at >= created_at)

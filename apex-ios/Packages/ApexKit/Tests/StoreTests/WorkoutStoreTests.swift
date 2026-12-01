@@ -45,17 +45,46 @@ struct WorkoutStoreTests {
                 == WorkoutRecord(week: 1, sessionID: "upper", startedAt: Self.started, zone: Self.honolulu))
     }
 
-    @Test func withNoRunNothingStarts() throws {
+    /// A start that writes nothing says so: it is never passed off as done.
+    @Test func withNoRunNothingStartsAndItThrows() throws {
         let store = try Store(.inMemory)
-        try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.honolulu)
 
+        #expect(throws: (any Error).self) {
+            try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.honolulu)
+        }
         #expect(try store.openWorkout() == nil)
     }
 
-    @Test func aSecondStartWhileOneIsInProgressChangesNothing() throws {
+    @Test func aSecondStartWhileOneIsInProgressChangesNothingAndThrows() throws {
         let store = try started(Store(.inMemory))
-        try store.startWorkout(week: 1, sessionID: "lower", at: Self.started, in: Self.honolulu)
 
+        #expect(throws: (any Error).self) {
+            try store.startWorkout(week: 1, sessionID: "lower", at: Self.started, in: Self.honolulu)
+        }
+        #expect(try store.openWorkout()?.sessionID == "upper")
+    }
+
+    /// Ending the run finishes its workout in progress as it is, at its last set; the next run starts clean.
+    @Test func endingTheRunFinishesItsWorkoutAtItsLastSet() throws {
+        let store = try started(Store(.inMemory))
+        try log(store, "row", 1, SetValues(reps: 8), at: 10)
+
+        try store.endRun(on: try #require(Day(iso: "2026-08-21")))
+
+        #expect(try store.openWorkout() == nil)
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-23")))
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(60 * 72), in: Self.honolulu)
+        #expect(try store.openWorkout()?.startedAt == Self.moment(60 * 72))
+    }
+
+    /// Starting the next program ends the run and so finishes its workout, as End program does.
+    @Test func startingAnotherProgramFinishesTheWorkoutInProgress() throws {
+        let store = try started(Store(.inMemory))
+
+        try store.startRun(of: "pillars-hypertrophy", on: try #require(Day(iso: "2026-08-21")))
+
+        #expect(try store.openWorkout() == nil)
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(60 * 24), in: Self.honolulu)
         #expect(try store.openWorkout()?.sessionID == "upper")
     }
 
@@ -108,8 +137,8 @@ struct WorkoutStoreTests {
         let store = try started(Store(.inMemory))
         let rope = ProtocolTick(.warmUp, "Jump Rope")
 
-        try store.tick(rope, at: Self.started)
-        try store.tick(rope, at: Self.started)
+        try store.tick(rope, at: Self.started, in: Self.honolulu)
+        try store.tick(rope, at: Self.started, in: Self.honolulu)
         #expect(try store.openWorkout()?.ticked == [rope])
 
         try store.untick(rope)
@@ -152,7 +181,7 @@ struct WorkoutStoreTests {
     @Test func discardingRemovesItAndAllItHolds() throws {
         let store = try started(Store(.inMemory))
         try log(store, "row", 1, SetValues(reps: 8), at: 0)
-        try store.tick(ProtocolTick(.warmUp, "Jump Rope"), at: Self.started)
+        try store.tick(ProtocolTick(.warmUp, "Jump Rope"), at: Self.started, in: Self.honolulu)
 
         try store.discardWorkout()
 

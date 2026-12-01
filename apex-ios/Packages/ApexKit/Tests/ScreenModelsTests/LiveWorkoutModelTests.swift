@@ -168,14 +168,11 @@ struct LiveWorkoutModelTests {
         #expect(again.workout.live?.workout.exercises[3].rows[0].isLogged == true)
     }
 
-    /// Opened more than four hours after it started, it asks; Finish as it is ends at the last set logged. While
-    /// the app stays open it asks nothing.
+    /// Opened more than four hours after it started, it asks; Finish as it is ends at the last set logged.
     @Test func anOldWorkoutAsksAndFinishesAsItIs() throws {
-        let (app, live) = try started()
+        let (_, live) = try started()
         live.tick("plyo-push-up", set: 1)
         clock.now = clock.now.addingTimeInterval(5 * 60 * 60)
-        app.refresh()
-        #expect(app.workout.live?.question == nil)
 
         let reopened = try #require(reopen().workout.live)
         #expect(reopened.question == .stale)
@@ -250,6 +247,47 @@ struct LiveWorkoutModelTests {
             case .done(let done) = card.card
         else { throw NoWorkout() }
         #expect(done.eyebrow.hasSuffix("· Done Thu, Aug 20"))
+    }
+
+    /// An app left open overnight asks when it reads again on coming back; answered Resume, it asks no more
+    /// (the review, I6).
+    @Test func anOldWorkoutAsksWhenTheAppComesBackAndOnlyUntilResumed() throws {
+        let (app, live) = try started()
+        clock.now = clock.now.addingTimeInterval(5 * 60 * 60)
+
+        app.refresh()
+        #expect(live.question == .stale)
+        live.resume()
+        app.refresh()
+        #expect(live.question == nil)
+    }
+
+    /// The tab's strip and its day card read one rule: a session not done behind today is not logged, even when
+    /// another session was done that date (the review, I5).
+    @Test func aDayWhoseSessionIsNotDoneIsNotLoggedOnTheTabWhateverElseWasDoneThatDate() throws {
+        let app = try app()
+        guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body else {
+            throw NoWorkout()
+        }
+        let missed = try #require(week.strip.first { $0.mark == .notLogged })
+        let ahead = try #require(week.strip.first { $0.mark == .planned })
+        // On the missed day's date, the session of a day ahead is done (Do this today, back then).
+        let then = clock.now.addingTimeInterval(-Double(today.day.days(since: missed.day)) * 86_400)
+        let aheadID = try #require(sessionID(on: ahead.day, in: week))
+        try store.startWorkout(week: 3, sessionID: aheadID, at: then, in: .gmt)
+        try store.finishWorkout(at: clock.now)
+        app.refresh()
+
+        app.workout.pick(missed.day)
+        guard case .loaded(let after) = app.workout.content, case .week(let tab) = after.body,
+            case .session(let card, _) = tab.card
+        else { throw NoWorkout() }
+        #expect(tab.strip.first { $0.day == missed.day }?.mark == .notLogged)
+        #expect(card.eyebrow.hasSuffix("· Not logged"))
+    }
+
+    private func sessionID(on day: Day, in week: WorkoutWeek) -> String? {
+        Program.samples.first { $0.id == "pillars" }?.sessions.first { $0.weekday == day.weekday }?.id
     }
 }
 

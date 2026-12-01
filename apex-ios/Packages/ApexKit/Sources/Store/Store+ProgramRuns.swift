@@ -75,7 +75,22 @@ extension Store: ProgramsStorage {
     /// `day` is the run's last day, and never before its first: a phone whose date went back since the run began
     /// (the date line, a clock set back) ends it on its first day. Days are written `2026-08-03`, so the greater
     /// text is the later day.
+    ///
+    /// A workout of the run still in progress is finished in the same statement's transaction, as it is: at its
+    /// last set logged, or at its start with none (the four-hour question's "Finish as it is"). It is of a run
+    /// that is over, so it can no longer be resumed, and it must not stand in the way of the next run's.
     private static func endCurrentRun(on day: Day, at instant: String, in database: Database) throws {
+        try database.execute(
+            sql: """
+                UPDATE workout SET
+                    finished_at = MAX(
+                        started_at,
+                        COALESCE((SELECT MAX(logged_at) FROM workout_set WHERE workout_id = workout.id), started_at)),
+                    updated_at = MAX(?, created_at)
+                WHERE finished_at IS NULL AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)
+                """,
+            arguments: [instant]
+        )
         try database.execute(
             sql: """
                 UPDATE program_run SET ended_on = MAX(?, started_on), updated_at = MAX(?, created_at)

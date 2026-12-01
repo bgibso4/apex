@@ -4,7 +4,7 @@ import Testing
 
 @testable import Store
 
-/// The four tables migration `v6` makes (`workout`, `workout_set`, `workout_exercise`, `workout_protocol`): what
+/// The three tables migration `v6` makes (`workout`, `workout_set`, `workout_protocol`): what
 /// they take, and each shape they refuse. Rows go in as SQL, past the store's own statements, as a restore or a
 /// later writer could put them.
 struct WorkoutTableTests {
@@ -77,15 +77,11 @@ struct WorkoutTableTests {
         try queue.write { database in
             try database.execute(
                 sql: """
-                    INSERT INTO workout_exercise (id, workout_id, exercise_id, rpe, created_at, updated_at)
-                    VALUES (?, ?, 'barbell-row', 8, ?, ?);
-                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, created_at, updated_at)
-                    VALUES (?, ?, 'warm-up', 'Jump Rope', ?, ?, ?);
+                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
+                        updated_at)
+                    VALUES (?, ?, 'warm-up', 'Jump Rope', ?, 'Pacific/Honolulu', ?, ?);
                     """,
-                arguments: [
-                    Self.id(5), Self.workoutID, Self.moment, Self.moment, Self.id(6), Self.workoutID, Self.moment,
-                    Self.moment, Self.moment,
-                ]
+                arguments: [Self.id(6), Self.workoutID, Self.moment, Self.moment, Self.moment]
             )
         }
     }
@@ -160,24 +156,6 @@ struct WorkoutTableTests {
         }
     }
 
-    @Test func aRatingIsFromSixToTen() throws {
-        for rpe in [5, 11] {
-            let queue = try migrated()
-            try Workout().insert(into: queue)
-            #expect(throws: DatabaseError.self) {
-                try queue.write { database in
-                    try database.execute(
-                        sql: """
-                            INSERT INTO workout_exercise (id, workout_id, exercise_id, rpe, created_at, updated_at)
-                            VALUES (?, ?, 'barbell-row', ?, ?, ?)
-                            """,
-                        arguments: [Self.id(5), Self.workoutID, rpe, Self.moment, Self.moment]
-                    )
-                }
-            }
-        }
-    }
-
     @Test(arguments: ["", "warmup", "Warm-up", "exercises"])
     func aTickIsOfTheWarmUpOrThePostWorkout(part: String) throws {
         let queue = try migrated()
@@ -187,8 +165,9 @@ struct WorkoutTableTests {
             try queue.write { database in
                 try database.execute(
                     sql: """
-                        INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, created_at, updated_at)
-                        VALUES (?, ?, ?, 'Jump Rope', ?, ?, ?)
+                        INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
+                            updated_at)
+                        VALUES (?, ?, ?, 'Jump Rope', ?, 'Pacific/Honolulu', ?, ?)
                         """,
                     arguments: [Self.id(6), Self.workoutID, part, Self.moment, Self.moment, Self.moment]
                 )

@@ -59,7 +59,7 @@ CREATE TABLE workout_exercise (id …, workout_id … REFERENCES workout (id), e
 CREATE UNIQUE INDEX workout_exercise_one ON workout_exercise (workout_id, exercise_id);
 CREATE TABLE workout_protocol (id …, workout_id … REFERENCES workout (id),
     part TEXT NOT NULL CHECK (part IN ('warm-up', 'post-workout')), name TEXT NOT NULL CHECK (name <> ''),
-    ticked_at <instant> NOT NULL, created_at …, updated_at …, …) STRICT;
+    ticked_at <instant> NOT NULL, ticked_zone TEXT NOT NULL, created_at …, updated_at …, …) STRICT;
 CREATE UNIQUE INDEX workout_protocol_one ON workout_protocol (workout_id, part, name);
 ```
 

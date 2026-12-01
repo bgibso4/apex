@@ -1,24 +1,37 @@
-/// How much of a tab's small title shows in the bar. A tab opens on its large title, which scrolls away with the
-/// content; once it has gone under the bar the small one shows, centred on the buttons' row.
+/// How much of a tab's small title, and of the line under it, shows in the bar. A tab opens on its large title
+/// with a line under it ("Pillars · Week 3 of 11 · Hypertrophy"), which scroll away with the content; once the
+/// title has gone under the bar the small one shows, centred on the buttons' row, and once the line has gone too
+/// it shows under the small title (Ben, 2026-11-30: "we might want to put the subheader there as well").
 /// Design: APEX README, "Large titles" (owner 2026-11-24, amended by Home turn 37c). The distances are the Home
-/// demo's own arithmetic (`stdOp` in design/export/app/home.dc.html).
+/// demo's own arithmetic (`stdOp` in design/export/app/home.dc.html), used for the line as for the title.
 public struct TabTitleReveal: Equatable, Sendable {
-    /// The small title starts to show when this much of the large one is still below the bar.
+    /// Each starts to show when this much of what it stands for is still below the bar.
     private static let early = 8.0
     /// And is whole once the page has scrolled this much further.
     private static let fade = 16.0
 
     /// The small title's opacity, from 0 to 1.
     public let small: Double
+    /// The opacity of the line under it, from 0 to 1.
+    public let line: Double
 
     /// - Parameters:
     ///   - scrolled: how far the page is scrolled from its top; negative when it is pulled down.
-    ///   - titleHeight: the height of the large title's row. Nothing shows until it has been measured.
-    public init(scrolled: Double, titleHeight: Double) {
-        guard titleHeight > 0 else {
+    ///   - titleHeight: the height of the large title's row. Nothing shows while it is 0.
+    ///   - headerHeight: the height of that row and the line under it, as measured. Nothing shows until it has
+    ///     been.
+    public init(scrolled: Double, titleHeight: Double, headerHeight: Double) {
+        guard titleHeight > 0, headerHeight > 0 else {
             small = 0
+            line = 0
             return
         }
-        small = min(max((scrolled - titleHeight + Self.early) / Self.fade, 0), 1)
+        small = Self.shown(scrolled: scrolled, past: titleHeight)
+        line = Self.shown(scrolled: scrolled, past: headerHeight)
+    }
+
+    /// How much shows in the bar of something whose foot is `height` down the page.
+    private static func shown(scrolled: Double, past height: Double) -> Double {
+        min(max((scrolled - height + early) / fade, 0), 1)
     }
 }

@@ -62,6 +62,17 @@ struct RunProgressTests {
         #expect(days.lowerBound.iso == "2026-09-07")
         #expect(days.upperBound.iso == "2026-10-04")
     }
+
+    /// A session planned on a day behind today has nothing logged on it: nothing records a session yet. Today's
+    /// and one ahead are still to come.
+    @Test func aPlannedDayBehindTodayIsNotLogged() throws {
+        let progress = try RunProgress.pillars()
+        let today = try #require(Day(iso: "2026-08-20"))
+
+        #expect(progress.isNotLogged(plannedOn: today.adding(days: -2)))
+        #expect(!progress.isNotLogged(plannedOn: today))
+        #expect(!progress.isNotLogged(plannedOn: today.adding(days: 1)))
+    }
 }
 
 extension RunProgress {

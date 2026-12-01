@@ -13,13 +13,20 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     /// This week: seven days.
     public let week: [WeekStripDay]
     /// The Program card: the program as the bars of its weeks, and where the run is ("Week 3 of 11"). The same
-    /// value Programs draws its active card from, so the two never disagree.
+    /// value Programs draws its active card from, so their bars and their week never disagree. Past the run's last
+    /// week Home's card says more than Programs' (`programNote`): what Programs shows of a finished run is the
+    /// Program summary's segment (15).
     public let card: ProgramCard
+    /// At the right of the Program card's header, where the run is: "Week 3 of 11", "Paused · Week 3 of 11". Once
+    /// the run is past its last week, how long the program ran and when, as the design's card for a finished
+    /// program says it (Home Explorations 13f: "11 weeks · Aug 3 – Oct 18"). Nil before the run's first day.
+    public let programNote: String?
 
     init(card: ProgramCard, progress: RunProgress) {
         let planned = progress.planned
         programID = card.id
         self.card = card
+        programNote = card.tag ?? progress.ran
         subheader = progress.subheader
         today = TodayCard(progress, planned: planned)
         week = WeekStripDay.week(of: progress, planned: planned)

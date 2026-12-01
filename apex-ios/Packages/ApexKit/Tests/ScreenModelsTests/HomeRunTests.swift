@@ -33,14 +33,15 @@ struct HomeRunTests {
         #expect(home.card.tag == "Week 3 of 11")
     }
 
-    /// Seven days of the calendar from the day the program's week opens on, a day ringed when the run plans a
-    /// session on it, behind today or ahead.
+    /// Seven days of the calendar from the day the program's week opens on. A day the run plans a session on is
+    /// ringed when it is ahead, and reads as not logged when it is behind today (Ben, 2026-11-30: "the days behind
+    /// are ringed gray like days ahead. That shouldn't be true"): nothing records a session yet.
     @Test func theWeekIsTheCalendarsFromTheProgramsDay() throws {
         let week = try pillars(on: "2026-08-20").week
 
         #expect(week.map(\.letter) == ["S", "M", "T", "W", "T", "F", "S"])
         #expect(week.map(\.number) == ["16", "17", "18", "19", "20", "21", "22"])
-        #expect(week.map(\.mark) == [.none, .planned, .planned, .none, .today, .planned, .planned])
+        #expect(week.map(\.mark) == [.none, .notLogged, .notLogged, .none, .today, .planned, .planned])
     }
 
     @Test func aRestDaySaysWhatComesTomorrow() throws {
@@ -53,7 +54,7 @@ struct HomeRunTests {
                         eyebrow: "Wednesday, Aug 19",
                         next: RestDayCard.Next(label: "Tomorrow", name: "Upper Strength · Heavy Pull")
                     )))
-        #expect(home.week.map(\.mark) == [.none, .planned, .planned, .today, .planned, .planned, .planned])
+        #expect(home.week.map(\.mark) == [.none, .notLogged, .notLogged, .today, .planned, .planned, .planned])
         #expect(home.subheader == "Pillars · Week 3 of 11 · Hypertrophy")
     }
 
@@ -86,8 +87,8 @@ struct HomeRunTests {
         let thatDay = try home(on: "2026-08-20")
         #expect(thatDay.today == .paused(paused))
         #expect(thatDay.subheader == "Pillars · Week 3 of 11 · Paused")
-        // The mock: the days behind the pause keep their rings, the ones after it have none.
-        #expect(thatDay.week.map(\.mark) == [.none, .planned, .planned, .none, .today, .none, .none])
+        // The mock: the days behind the pause are not logged, the ones after it have no ring.
+        #expect(thatDay.week.map(\.mark) == [.none, .notLogged, .notLogged, .none, .today, .none, .none])
         #expect(thatDay.card.tag == "Paused · Week 3 of 11")
 
         let aWeekOn = try home(on: "2026-08-27")
@@ -108,7 +109,7 @@ struct HomeRunTests {
 
         #expect(home.week.map(\.letter) == ["W", "T", "F", "S", "S", "M", "T"])
         #expect(home.week.map(\.number) == ["26", "27", "28", "29", "30", "31", "1"])
-        #expect(home.week.map(\.mark) == [.planned, .today, .none, .planned, .planned, .planned, .none])
+        #expect(home.week.map(\.mark) == [.notLogged, .today, .none, .planned, .planned, .planned, .none])
         guard case .workout(let card) = home.today else {
             Issue.record("The Thursday after the change is not a workout day: \(home.today)")
             return

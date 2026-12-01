@@ -31,6 +31,17 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// stays in the week it was paused in, whatever the day.
     package var isFinished: Bool { week == nil && today >= run.startedOn }
 
+    /// How long a finished run ran and when: "11 weeks · Aug 3 – Oct 18". The days are the run's own, pauses and
+    /// chosen week starts included, and so is the count: the whole weeks from its first day to its last, a part
+    /// week counted, so the number always says the time between the two dates. Eleven for an eleven-week program
+    /// that never stopped; twelve for one paused a week. Nil until the run is past its last week.
+    package var ran: String? {
+        guard isFinished, let last = run.lastDay(of: program) else { return nil }
+        let days = last.days(since: run.startedOn) + 1
+        let weeks = (days + Self.daysInAWeek - 1) / Self.daysInAWeek
+        return "\(weeks) weeks · \(run.startedOn.monthAndDay) – \(last.monthAndDay)"
+    }
+
     /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.
     package var hasWeekAhead: Bool { week.map { $0 < program.weekCount } ?? false }
 
@@ -53,6 +64,14 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         }
         return planned
     }
+
+    /// Whether a session the run plans on `day` reads as not logged: the day is behind today. Nothing records a
+    /// session until the live workout (roadmap, segment 5), so every planned day behind today has nothing logged
+    /// on it. This is the one place that says so: Home's This week and the Workout tab's strip draw such a day
+    /// dashed, and the Workout tab's day card says "Not logged" (APEX README, Week circles; Ben, 2026-11-30: "the
+    /// days behind are ringed gray like days ahead. That shouldn't be true"). When a session can be recorded,
+    /// "and none was" is added here, and nothing that reads it changes.
+    package func isNotLogged(plannedOn day: Day) -> Bool { day < today }
 
     /// The seven days of the calendar that hold today, from the day the run's week is listed from (the day last
     /// chosen, or the program's until one is: `ProgramRun.week(of:)`, as the overview's day tiles). The calendar's

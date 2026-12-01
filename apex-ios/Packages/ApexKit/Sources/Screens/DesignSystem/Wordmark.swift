@@ -15,6 +15,8 @@ struct Wordmark: View {
         case title
         /// The small one, in the bar.
         case bar
+        /// The lock-screen card's top row (the page Ben chose layout 5 on).
+        case card
     }
 
     var place = Place.title
@@ -33,22 +35,17 @@ struct Wordmark: View {
         return "Exo2-Regular_ExtraBold"
     }()
 
-    /// SwiftUI's `Image(_:bundle:)` reads only asset catalogs. The mark is a loose file, so UIKit loads it.
-    private static let mark = UIImage(named: "logo-mark", in: .module, with: nil).map(Image.init(uiImage:))
-
     private var size: CGFloat {
         switch place {
         case .title: Tokens.Size.wordmark
         case .bar: Tokens.Size.wordmarkSmall
+        case .card: Tokens.Size.wordmarkCard
         }
     }
 
     var body: some View {
         HStack(spacing: (size * Self.gapShare).rounded()) {
-            Self.mark?
-                .resizable()
-                .scaledToFit()
-                .frame(height: size)
+            LogoMark(height: size)
             Text(verbatim: "PEX")
                 .font(Font.custom(Self.fontName, fixedSize: size))
                 .tracking(size * Self.trackingShare)

@@ -45,14 +45,15 @@ XCTest SnapshotTests/ UITests/
 CoreText Packages/ApexKit/Sources/Screens/DesignSystem/
 GRDB Packages/ApexKit/Sources/Store/ Packages/ApexKit/Tests/StoreTests/
 SnapshotTesting SnapshotTests/
+# The lock-screen card (issue 153): the Live Activity in Screens, drawn by the widget extension's one file.
+ActivityKit Packages/ApexKit/Sources/Screens/LockScreen/
+WidgetKit Widgets/
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).
-ActivityKit -
 AuthenticationServices -
 Charts -
 CloudKit -
 MetricKit -
 Security -
 SQLite3 -
-WidgetKit -

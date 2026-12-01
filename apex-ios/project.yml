@@ -49,6 +49,8 @@ targets:
         product: Screens
       - package: ApexKit
         product: TestSupport
+      # The lock-screen card's extension, embedded in the app.
+      - target: ApexWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -60,9 +62,36 @@ targets:
         # iPhone only, portrait only, dark only.
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        # The workout's lock-screen card (issue 153): a Live Activity the app starts and updates itself.
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+
+  # The widget extension: the phone runs it to draw the lock-screen card and the Dynamic Island (issue 153). It
+  # reads nothing: the app hands the Live Activity all it shows, and the extension never opens the database.
+  ApexWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+        excludes:
+          - "**/.DS_Store"
+          - Info.plist
+    dependencies:
+      - package: ApexKit
+        product: Screens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widgets
+        PRODUCT_NAME: ApexWidgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: APEX
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 
   # The pictures: one image per designed state, drawn inside the app.
   ApexSnapshotTests:

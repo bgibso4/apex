@@ -19,8 +19,6 @@ import Training
     /// Workout complete, from Finish until Done: the tab shows it in the workout's place (APEX README, "Workout
     /// complete"). Held here, never stored, so a kill leaves it.
     public private(set) var complete: WorkoutComplete?
-    /// How many times Done was tapped: each ticks today's circle as the tab comes back (motion-decisions w20, A).
-    public private(set) var dones = 0
     /// A start or a delete that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
     public private(set) var failureTitle = "Could not start the workout"
@@ -121,7 +119,6 @@ import Training
     public func done() {
         complete = nil
         pick = nil
-        dones += 1
     }
 
     /// The tab appeared: the app reads again, the day and the run with it.

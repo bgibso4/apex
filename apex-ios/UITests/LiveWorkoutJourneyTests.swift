@@ -2,8 +2,8 @@ import XCTest
 
 /// The live workout: a program started, today's session started from the Workout tab, a warm-up protocol ticked,
 /// the app killed and found again on the workout with the tick kept, then Finish workout through the menu and
-/// the dialog, and the tab at rest with today done. Nothing depends on the weekday: a program started today has
-/// a session today (its first), and every control is found by its identifier.
+/// the dialog onto Workout complete, Done, and the tab at rest with today done. Nothing depends on the weekday: a
+/// program started today has a session today (its first), and every control is found by its identifier.
 @MainActor
 final class LiveWorkoutJourneyTests: XCTestCase {
     override func setUp() {
@@ -41,6 +41,9 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let finish = app.buttons["Finish Workout"]
         XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not ask"))
         finish.tap()
+        let complete = app.buttons["Done"]
+        XCTAssertTrue(complete.appears(within: 5), failure(in: app, "Finish did not land on Workout complete"))
+        complete.tap()
         let done = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '· Done'")).firstMatch
         XCTAssertTrue(done.appears(within: 5), failure(in: app, "The tab does not say today is done"))
     }

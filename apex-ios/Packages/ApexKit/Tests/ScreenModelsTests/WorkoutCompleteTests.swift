@@ -47,7 +47,7 @@ struct WorkoutCompleteTests {
         let complete = try #require(app.workout.complete)
         #expect(complete.eyebrow == "Pillars · Week 3 · Hypertrophy")
         #expect(complete.title == "Upper Strength · Heavy Pull")
-        #expect(complete.when == "2:00\u{202F}pm – 3:23\u{202F}pm")
+        #expect(complete.when == "2:00 pm – 3:23 pm")
         #expect(
             complete.stats == [
                 SummaryStat(
@@ -101,7 +101,6 @@ struct WorkoutCompleteTests {
         app.workout.done()
 
         #expect(app.workout.complete == nil)
-        #expect(app.workout.dones == 1)
         guard case .loaded(let after) = app.workout.content, case .week(let tab) = after.body else {
             throw NoWorkout()
         }

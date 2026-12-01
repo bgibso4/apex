@@ -26,6 +26,8 @@ enum Tokens {
             .sRGB, red: 0x0E / 255, green: 0x10 / 255, blue: 0x13 / 255, opacity: 1)
         static let cardTop = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x16 / 255, blue: 0x1B / 255, opacity: 1)
+        static let edgeLight = SwiftUI.Color(
+            .sRGB, red: 0xBE / 255, green: 0xF0 / 255, blue: 0xD2 / 255, opacity: 1)
         static let fieldBase = SwiftUI.Color(
             .sRGB, red: 0x09 / 255, green: 0x0A / 255, blue: 0x0C / 255, opacity: 1)
         static let fieldMid = SwiftUI.Color(
@@ -34,10 +36,14 @@ enum Tokens {
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
         static let moss = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 1)
+        static let mossEdge = SwiftUI.Color(
+            .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x66 / 255)
         static let mossTag = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x24 / 255)
         static let mossTint = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x1A / 255)
+        static let mossWash = SwiftUI.Color(
+            .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x21 / 255)
         static let onAccent = SwiftUI.Color(
             .sRGB, red: 0x0B / 255, green: 0x0C / 255, blue: 0x0E / 255, opacity: 1)
         static let pillText = SwiftUI.Color(
@@ -89,6 +95,7 @@ enum Tokens {
         static let lockMeta = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let lockNumeral = Font.system(size: 44, weight: .heavy).monospacedDigit()
         static let lockNumeralTracking: CGFloat = -1
+        static let meta = Font.system(size: 13, weight: .medium).monospacedDigit()
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()
@@ -100,6 +107,7 @@ enum Tokens {
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let statNote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
+        static let statValue = Font.system(size: 18, weight: .heavy).monospacedDigit()
         static let tabTitle = Font.system(size: 28, weight: .heavy).monospacedDigit()
         static let tileDay = Font.system(size: 18, weight: .bold).monospacedDigit()
         static let value = Font.system(size: 13, weight: .semibold).monospacedDigit()
@@ -135,7 +143,9 @@ enum Tokens {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
+        static let edgeLight = Animation.timingCurve(0.45, 0.05, 0.3, 1, duration: 1.5)
         static let quick = Animation.easeOut(duration: 0.18)
+        static let recordRise = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.52)
         static let recordTagOut = Animation.easeOut(duration: 0.1)
         static let revealFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)
         static let revealFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2)
@@ -159,13 +169,21 @@ enum Tokens {
             static let recordTagDelay: TimeInterval = 0.15
             static let revealFadeDelay: TimeInterval = 0.12
             static let riseStagger: TimeInterval = 0.055
+            static let storyEdgeDelay: TimeInterval = 0.6
+            static let storyRecordRowsDelay: TimeInterval = 1.1
+            static let storyRecordStagger: TimeInterval = 0.24
+            static let storyRecordsDelay: TimeInterval = 1
+            static let storyRestDelay: TimeInterval = 1.9
+            static let storyTitleDelay: TimeInterval = 0.12
             static let tickPopRise: TimeInterval = 0.176
             static let tickPopSettle: TimeInterval = 0.144
             static let tintFade: TimeInterval = 0.6
             static let toastHold: TimeInterval = 3
+            static let todayTickDelay: TimeInterval = 0.75
         }
 
         enum Distance {
+            static let recordRise: CGFloat = 14
             static let rise: CGFloat = 12
             static let sideSlide: CGFloat = 28
             static let toastRise: CGFloat = 10

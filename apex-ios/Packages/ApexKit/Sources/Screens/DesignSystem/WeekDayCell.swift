@@ -12,6 +12,14 @@ struct WeekDayCell: View {
     let day: WeekStripDay
     /// Whether the letter is lit: today's on Home, the picked day's on the Workout tab.
     let isLit: Bool
+    /// A day just done is drawn as today a moment longer, then ticked as he watches: Done on Workout complete
+    /// (motion-decisions w20, A, Locked).
+    var isHeld = false
+
+    /// What the circle draws.
+    private var mark: WeekStripDay.Mark {
+        isHeld && day.mark == .done ? .today : day.mark
+    }
 
     private enum Metric {
         static let letterToCircle: CGFloat = 6
@@ -33,11 +41,21 @@ struct WeekDayCell: View {
                 .foregroundStyle(numberColor)
                 .frame(width: Metric.circle, height: Metric.circle)
                 .background { circle }
+                // A day turning done pops as a set's tick does (Ben's `tickPop`: design/README.md, "Decided on the
+                // phone"); a day drawn done from the start does not.
+                .keyframeAnimator(initialValue: 1, trigger: mark == .done) { cell, scale in
+                    cell.scaleEffect(mark == .done ? scale : 1)
+                } keyframes: { _ in
+                    MoveKeyframe(Tokens.Motion.Scale.tickPopStart)
+                    CubicKeyframe(Tokens.Motion.Scale.tickPopPeak, duration: Tokens.Motion.Duration.tickPopRise)
+                    CubicKeyframe(1, duration: Tokens.Motion.Duration.tickPopSettle)
+                }
+                .animation(Tokens.Motion.quick, value: mark)
         }
     }
 
     @ViewBuilder private var circle: some View {
-        switch day.mark {
+        switch mark {
         case .today:
             Circle()
                 .fill(Tokens.Color.accentTint)
@@ -66,7 +84,7 @@ struct WeekDayCell: View {
     }
 
     private var numberColor: Color {
-        switch day.mark {
+        switch mark {
         case .today: Tokens.Color.text
         // The check takes the date's place.
         case .done: .clear

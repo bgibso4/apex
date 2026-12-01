@@ -34,6 +34,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveAllLogged = "live.allLogged"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
+    case liveComplete = "live.complete"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -81,7 +82,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged, .liveTimed,
-            .liveTimeEditor:
+            .liveTimeEditor, .liveComplete:
             return liveWorkout()
         }
     }
@@ -91,16 +92,21 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// state's mock shows. The same session a week before is done, so the cards say what was done last time, as
     /// the demo's do. The demo's jumps (Set editor, Effort slider, Every set logged) go on from there. Its Timed sets
     /// switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl (`Program.samplesWithCarry`): open on its
-    /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor).
+    /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor). Its Workout
+    /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02.
     @MainActor private func liveWorkout() -> AppModel {
-        let started = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let isTimed = self == .liveTimed || self == .liveTimeEditor
+        let isComplete = self == .liveComplete
+        let started =
+            isComplete
+            ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
+            : Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let programs = ProgramsModel.samples(
             programs: isTimed ? Program.samplesWithCarry : Program.samples,
             run: .pillars,
             maxes: Program.overviewSampleMaxes,
             today: .mockToday,
-            now: started.addingTimeInterval(4 * 60 + 22)
+            now: started.addingTimeInterval(isComplete ? 83 * 60 : 4 * 60 + 22)
         ) { store in
             try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
@@ -119,11 +125,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
                 try store.skipRest()
             }
-            guard self == .liveRPE || self == .liveAllLogged else { return }
+            guard self == .liveRPE || self == .liveAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             try store.rate(exerciseID: "barbell-row", rpe: 8)
             // The demo's Effort slider and Every set logged are drawn with no rest running.
-            guard self == .liveAllLogged else { return try store.skipRest() }
+            guard self == .liveAllLogged || isComplete else { return try store.skipRest() }
             try log("overhead-press", 1...3, SetValues(pounds: 95, reps: 6))
             for round in 1...3 {
                 try log("plyo-push-up", round...round, SetValues(reps: 8))
@@ -133,6 +139,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try store.rate(exerciseID: "copenhagen-plank", rpe: 8)
             try log("hammer-curl", 1...4, SetValues(pounds: 30, reps: 12))
             try store.skipRest()
+            if isComplete { try Self.rateAsTheDemo(in: store) }
         }
         let app = AppModel(home: HomeModel(programs: programs))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
@@ -140,7 +147,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         return app
     }
 
-    /// What the state's mock shows of the live workout: its part, and the card or sheet it has open.
+    /// What the state's mock shows of the live workout: its part, and the card or sheet it has open; for Workout
+    /// complete, Finish.
     @MainActor private func show(on live: LiveWorkoutModel) {
         switch self {
         case .liveExercises, .liveAllLogged: live.show(.exercises)
@@ -159,7 +167,16 @@ public enum DesignedState: String, CaseIterable, Sendable {
             // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go.
             live.show(.exercises)
             live.open("barbell-row")
+        case .liveComplete: live.confirmFinish()
         default: break
+        }
+    }
+
+    /// The demo's Avg RPE on Workout complete, 8.0: Weighted Pull-up 9, Overhead Press 8 and Hammer Curl 8, beside
+    /// Barbell Row 8, Plyo Push-up 7 and Copenhagen Plank 8.
+    private static func rateAsTheDemo(in store: Store) throws {
+        for (id, rpe) in [("weighted-pull-up", 9), ("overhead-press", 8), ("hammer-curl", 8)] {
+            try store.rate(exerciseID: id, rpe: rpe)
         }
     }
 

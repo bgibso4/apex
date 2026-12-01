@@ -66,11 +66,11 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         }
     }
 
-    /// "7:02 am", as the demo writes it, in the zone he was in.
+    /// "7:02 am", as the demo writes it (a plain space, where the system puts a narrow one), in the zone he was in.
     private static func time(_ moment: Date, in zone: TimeZone) -> String {
         var style = Date.FormatStyle(date: .omitted, time: .shortened)
         style.timeZone = zone
         style.locale = .english
-        return moment.formatted(style).lowercased()
+        return moment.formatted(style).lowercased().replacing("\u{202F}", with: " ")
     }
 }

@@ -11,8 +11,7 @@ extension LiveWorkoutModel {
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return }
-        editor = SetEditor(
-            exerciseID: exerciseID, number: number, takesWeight: entry.exercise.takesWeight, values: row.values)
+        editor = SetEditor(entry, number: number, values: row.values)
     }
 
     /// ✓: the numbers are kept for the set, or for every set of the exercise, each staying logged or not. A field

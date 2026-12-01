@@ -23,6 +23,11 @@ public struct LiveWorkout: Equatable, Sendable {
         public var isFinished: Bool { rows.allSatisfy(\.isLogged) }
         /// A set logged: enough for Continue and Finish workout (APEX README, "end buttons").
         public var isStarted: Bool { rows.contains(where: \.isLogged) }
+        /// Its sets are sets of reps, whose reps must be known to log one. A test week's heavy single plans none:
+        /// its weight alone logs it.
+        public var takesReps: Bool {
+            if case .reps = planned.amount { true } else { false }
+        }
         /// The earliest set not logged: always the next to log (workout-notes). Nil once every set is.
         public var nextSet: Int? { rows.first { !$0.isLogged }?.number }
     }
@@ -119,7 +124,7 @@ public struct LiveWorkout: Equatable, Sendable {
             let row = entry.rows.first(where: { $0.number == number })
         else { return false }
         if entry.exercise.takesWeight, row.values.pounds == nil { return false }
-        if case .reps = entry.planned.amount, row.values.reps == nil { return false }
+        if entry.takesReps, row.values.reps == nil { return false }
         return entry.planned.amount != nil || row.values.pounds != nil
     }
 

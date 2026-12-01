@@ -21,6 +21,8 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     public let number: Int
     /// The exercise takes a weight: the weight wheel shows.
     public let takesWeight: Bool
+    /// Its sets are sets of reps (`LiveWorkout.Entry.takesReps`): ✓ needs reps.
+    let takesReps: Bool
     public var weight: Double?
     public var reps: Int?
     public var scope = Scope.thisSet
@@ -39,10 +41,11 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// Reps on the wheel.
     static let repsOnWheel = 0...50
 
-    init(exerciseID: Exercise.ID, number: Int, takesWeight: Bool, values: SetValues) {
-        self.exerciseID = exerciseID
+    init(_ entry: LiveWorkout.Entry, number: Int, values: SetValues) {
+        exerciseID = entry.exercise.id
         self.number = number
-        self.takesWeight = takesWeight
+        takesWeight = entry.exercise.takesWeight
+        takesReps = entry.takesReps
         weight = values.pounds
         reps = values.reps
         // A weight not known yet has no place on the wheel to start from: it is typed (NEEDS BEN).
@@ -50,8 +53,8 @@ public nonisolated struct SetEditor: Equatable, Sendable {
         fillFields()
     }
 
-    /// ✓ keeps only numbers: a weight where the exercise takes one, and reps.
-    public var canKeep: Bool { (!takesWeight || weight != nil) && reps != nil }
+    /// ✓ keeps only numbers: a weight where the exercise takes one, and reps where its sets are of reps.
+    public var canKeep: Bool { (!takesWeight || weight != nil) && (!takesReps || reps != nil) }
 
     /// "Set 1".
     public var title: String { "Set \(number)" }

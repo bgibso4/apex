@@ -232,4 +232,36 @@ struct LiveWorkoutEditingTests {
         #expect(live.cards.first { $0.card.id == "plyo-push-up" }?.card.memberTally == "✓ · RPE 7")
         #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.memberTally.isEmpty == true)
     }
+
+    /// A test week's heavy single plans no reps: its typed weight alone is kept, and then logs it.
+    @Test func aHeavySinglesWeightIsKeptWithNoReps() throws {
+        let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
+        let program = Program(
+            id: "test",
+            name: "Test",
+            goal: "",
+            level: "",
+            line: "",
+            blocks: [Program.Block("Test", weeks: 1)],
+            weekStart: .monday,
+            sessions: [Program.Session("Day", on: .monday, slots: [.single(.mainLift(squat))])],
+            mainLifts: [MainLift(squat, weeks: [.test])]
+        )
+        let monday = try #require(Day(iso: "2026-08-17"))
+        try store.startRun(of: "test", on: monday)
+        let programs = ProgramsModel(
+            programs: [program], storage: store, today: { monday }, now: { .now }, zone: { .gmt })
+        let app = AppModel(home: HomeModel(programs: programs))
+        app.workout.start()
+        let live = try #require(app.workout.live)
+
+        live.edit("squat", set: 1)
+        live.editor?.type(weight: "315")
+        #expect(live.editor?.canKeep == true)
+        live.saveEdit()
+        live.tick("squat", set: 1)
+
+        #expect(live.editor == nil)
+        #expect(live.workout.exercises[0].rows[0].isLogged)
+    }
 }

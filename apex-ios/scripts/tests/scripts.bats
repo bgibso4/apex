@@ -222,6 +222,16 @@ compare() { run swift "$SCRIPTS/compare-snapshot.swift" "$@"; }
   [ "$(sips -g pixelWidth -g pixelHeight build/compare/home.noProgram.png | awk '/pixel/ { print $2 }' | tr '\n' ' ')" = "2364 2532 " ]
 }
 
+@test "compare draws each side at its own pixels: a point is as many pixels in the mock as in the picture" {
+  compare_fixture
+  # The simulator's picture is 402 x 874 points at 3x, the mock 390 x 844 at 3x.
+  sips -z 2622 1206 SnapshotTests/__Snapshots__/HomePictureTests/state.home-noProgram.png >/dev/null
+  compare home.noProgram
+  [ "$status" -eq 0 ]
+  # 1206, the gap and 1170, as tall as the taller: the mock is not stretched to the picture's height.
+  [ "$(sips -g pixelWidth -g pixelHeight build/compare/home.noProgram.png | awk '/pixel/ { print $2 }' | tr '\n' ' ')" = "2400 2622 " ]
+}
+
 @test "compare fails naming a state with no picture, or with no mock" {
   compare_fixture
   compare home.workoutDay

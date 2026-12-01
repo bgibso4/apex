@@ -1,7 +1,10 @@
-// Puts a designed state's recorded picture and its mock side by side, scaled to the same height (`make compare`).
+// Puts a designed state's recorded picture and its mock side by side, each at its own pixels, their tops level
+// (`make compare`).
 // Usage, from apex-ios/: swift scripts/compare-snapshot.swift <state>
 // Writes build/compare/<state>.png (the app's picture on the left, the mock on the right) and prints the path.
-// The two are compared by eye, never matched: the simulator is 402 points wide and the mocks 390.
+// The two are compared by eye, never matched: the simulator is 402 x 874 points and the mocks 390 x 844. Both are
+// drawn at 3 pixels a point and neither is scaled, so a point is as large on one side as on the other and no side
+// is resampled. (Scaled to one height, the mock was drawn 3.5% larger than the app, text included, and softened.)
 import AppKit
 import Foundation
 
@@ -45,8 +48,7 @@ let mock = load(
 
 let height = max(picture.height, mock.height)
 let gap = 24
-func scaledWidth(_ image: CGImage) -> Int { image.width * height / image.height }
-let width = scaledWidth(picture) + gap + scaledWidth(mock)
+let width = picture.width + gap + mock.width
 
 guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
     let context = CGContext(
@@ -61,9 +63,13 @@ guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
 else { fail("cannot create a drawing context") }
 context.setFillColor(CGColor(gray: 0.5, alpha: 1))
 context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-context.interpolationQuality = .high
-context.draw(picture, in: CGRect(x: 0, y: 0, width: scaledWidth(picture), height: height))
-context.draw(mock, in: CGRect(x: scaledWidth(picture) + gap, y: 0, width: scaledWidth(mock), height: height))
+/// Draws an image at its own size with its top at the top of the comparison. The context's origin is at the foot.
+func draw(_ image: CGImage, fromLeft left: Int) {
+    context.draw(image, in: CGRect(x: left, y: height - image.height, width: image.width, height: image.height))
+}
+context.interpolationQuality = .none
+draw(picture, fromLeft: 0)
+draw(mock, fromLeft: picture.width + gap)
 
 let output = root.appending(path: "build/compare/\(state).png")
 guard let result = context.makeImage(),

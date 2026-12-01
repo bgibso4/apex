@@ -47,4 +47,9 @@ Each is detailed in this file by the session that takes it, before its first cod
 
 ## What did not go as planned
 
-(Filled in as each pull request is built.)
+### 6a, as built (worker `seg6`, 2026-12-01)
+
+- Built as planned. Tokens added: `color.moss-tag` (moss at 14%, the demo's tag), `type.record-tag` (10/700), `size.record-tag` (16), `motion.duration.record-tag-delay` (0.15) and `motion.animation.record-tag-out` (100 ms ease-out, the demo's removal); the fade in is `quick` (180 ms).
+- The fixture's last week gains Weighted Pull-up at 42.5 lb × 8, so the live states' 45 × 5 is the demo's PR (a 5-rep record, under 42.5 × 8's est. 1RM). Six live references changed for the tag on the closed Pull-up and, once logged at 165, Barbell Row; `live.exercises` and `live.allLogged` match their mocks.
+- A failed read of the histories is said as the last times' is ("Could not read your last sets"): one read at the workout's opening, one failure title.
+- Not seen: the tag's fade (no picture meets motion; the phone judges it), the success haptic on the phone.

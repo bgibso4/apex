@@ -71,11 +71,8 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
     /// duration of an hour or more is written 1 h 23 m").
     static func when(_ workout: WorkoutRecord) -> String? {
         guard let minutes = workout.minutes else { return nil }
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.timeZone = workout.zone
-        style.locale = .english
         let (hours, rest) = minutes.quotientAndRemainder(dividingBy: 60)
         let length = hours > 0 ? "\(hours) h \(rest) m" : "\(rest) min"
-        return "\(workout.startedAt.formatted(style)) · \(length)"
+        return "\(workout.timeOfDay) · \(length)"
     }
 }

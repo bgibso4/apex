@@ -1,0 +1,140 @@
+import Core
+import Foundation
+import GRDB
+import Synchronization
+import Testing
+import Training
+
+@testable import Store
+
+/// History's read (`HistoryStorage.history()`): every finished workout, beside its run, in one read.
+struct HistoryStoreTests {
+    private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
+    private static let first = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
+
+    private static func day(_ iso: String) throws -> Day { try #require(Day(iso: iso)) }
+    private static func moment(days: Int, minutes: Double = 0) -> Date {
+        first.addingTimeInterval(Double(days) * 86_400 + minutes * 60)
+    }
+
+    /// Does session `session` of week `week` on `days` after the first, logging one set of the squat.
+    private func workout(_ store: Store, week: Int, _ session: String, days: Int, finished: Bool = true) throws {
+        try store.startWorkout(week: week, sessionID: session, at: Self.moment(days: days), in: Self.zone)
+        try store.logSet(
+            exerciseID: "back-squat",
+            number: 1,
+            values: SetValues(pounds: 225, reps: 5),
+            at: Self.moment(days: days, minutes: 10),
+            in: Self.zone
+        )
+        if finished { try store.finishWorkout(at: Self.moment(days: days, minutes: 60)) }
+    }
+
+    @Test func anEmptyStoreHasNoHistory() throws {
+        #expect(try Store(.inMemory).history().isEmpty)
+    }
+
+    @Test func aWorkoutInProgressIsNotHistory() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "upper", days: 0, finished: false)
+
+        #expect(try store.history().isEmpty)
+    }
+
+    /// Every run with a finished workout, oldest first, each with its own workouts and what they hold; a run with
+    /// none is left out.
+    @Test func everyRunComesWithItsFinishedWorkouts() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "foundations", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "a", days: 0)
+        try workout(store, week: 1, "b", days: 2)
+        try store.startRun(of: "rebuild", on: Self.day("2026-08-23"))
+        try store.startRun(of: "pillars", on: Self.day("2026-08-23"))
+        try workout(store, week: 1, "upper", days: 4)
+
+        let history = try store.history()
+
+        #expect(history.map(\.run.programID) == ["foundations", "pillars"])
+        #expect(history[0].workouts.map(\.sessionID) == ["a", "b"])
+        #expect(history[1].workouts.map(\.sessionID) == ["upper"])
+        let sets = history[1].workouts[0].sets
+        #expect(sets.map(\.values) == [SetValues(pounds: 225, reps: 5)])
+        #expect(sets.map(\.isLogged) == [true])
+        #expect(history[1].workouts[0].finishedAt == Self.moment(days: 4, minutes: 60))
+    }
+
+    @Test func aDeletedWorkoutIsGone() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "upper", days: 0)
+        try workout(store, week: 1, "lower", days: 1)
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.history().flatMap(\.workouts).map(\.sessionID) == ["lower"])
+    }
+
+    /// A workout's planned day is worked out from its run's pauses and week starts, so they come with it.
+    @Test func aRunComesWithItsPausesAndWeekStarts() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "upper", days: 0)
+        try store.pauseRun(on: Self.day("2026-08-21"))
+        try store.resumeRun(on: Self.day("2026-08-25"))
+        try store.chooseWeekStart(.monday, on: Self.day("2026-08-26"))
+
+        let history = try store.history()
+        let run = try #require(history.first).run
+        let current = try store.currentRun()
+        #expect(run == current)
+        #expect(run.pauses.count == 1)
+        #expect(run.weekStarts.count == 1)
+    }
+
+    /// What keeps the read fast (the lead, 2026-12-01): a fixed number of statements, whatever the number of
+    /// workouts, never a few for each. A time is not asserted here: CI's runners are far slower than this Mac, and a
+    /// time limit is Ben's. Measured by hand on 2026-12-01: see the plan's notes.
+    @Test func theReadRunsAsManyStatementsForThreeWorkoutsAsForThreeHundred() throws {
+        #expect(try statements(readingWorkouts: 3) == statements(readingWorkouts: 300))
+    }
+
+    /// How many statements `history()` runs over one run of `count` finished workouts of 27 logged sets each (300
+    /// is about two years of training: 8,100 sets). Written straight to the tables, as a backup would bring them.
+    private func statements(readingWorkouts count: Int) throws -> Int {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2024-12-01"))
+        try store.queue.write { database in
+            let runID: String = try #require(try String.fetchOne(database, sql: "SELECT id FROM program_run"))
+            for index in 0..<count {
+                let workoutID = Stored.id(UUID())
+                let start = Stored.instant(Self.moment(days: index * 2))
+                let end = Stored.instant(Self.moment(days: index * 2, minutes: 70))
+                try database.execute(
+                    sql: """
+                        INSERT INTO workout (id, run_id, week, session_id, started_at, started_zone, finished_at,
+                            created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, 'America/Chicago', ?, ?, ?)
+                        """,
+                    arguments: [workoutID, runID, index / 4 + 1, "session-\(index % 4)", start, end, end, end])
+                for set in 0..<27 {
+                    try database.execute(
+                        sql: """
+                            INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps,
+                                logged_at, logged_zone, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, 185, 8, ?, 'America/Chicago', ?, ?)
+                            """,
+                        arguments: [Stored.id(UUID()), workoutID, "exercise-\(set / 3)", set % 3 + 1, end, end, end])
+                }
+            }
+        }
+        let counted = Mutex(0)
+        store.queue.inDatabase { database in
+            database.trace { event in
+                if case .statement = event { counted.withLock { $0 += 1 } }
+            }
+        }
+        let history = try store.history()
+        #expect(history.flatMap(\.workouts).flatMap(\.sets).count == count * 27)
+        return counted.withLock { $0 }
+    }
+}

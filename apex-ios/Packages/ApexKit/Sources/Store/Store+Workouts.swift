@@ -327,7 +327,7 @@ extension Store: WorkoutStorage {
         }
     }
 
-    private static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
+    static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }
         let id: String = row["id"]
@@ -367,16 +367,7 @@ extension Store: WorkoutStorage {
                 """,
             arguments: [id]
         )
-        return try rows.map { row in
-            LoggedSet(
-                exerciseID: row["exercise_id"],
-                number: row["set_number"],
-                values: SetValues(
-                    pounds: row["pounds"], reps: row["reps"], seconds: row["seconds"], meters: row["meters"]),
-                loggedAt: try (row["logged_at"] as String?).map(Stored.date),
-                restSkipped: row["rest_skipped"] as Int == 1
-            )
-        }
+        return try rows.map(loggedSet)
     }
 
     private static func ticks(ofWorkout id: String, in database: Database) throws -> Set<ProtocolTick> {

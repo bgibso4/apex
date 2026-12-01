@@ -1,0 +1,232 @@
+import Core
+import Foundation
+import ScreenModels
+import Store
+import Testing
+import Training
+
+/// History (History Demo; history-decisions, the Locked table): finished workouts, newest first, by run, with the
+/// glance rows, the Moved tag, the time on a day with two, and the PRs each one set.
+struct HistoryModelTests {
+    private struct Unexpected: Error {}
+
+    private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
+    private let store: Store
+
+    init() throws {
+        store = try Store(.inMemory)
+    }
+
+    /// `iso` at `hour` in Chicago.
+    private static func moment(_ iso: String, _ hour: Int) throws -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = iso.split(separator: "-").compactMap { Int($0) }
+        return try #require(
+            calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: hour)))
+    }
+
+    /// Starts a run of `program` on `iso`, ending the one before it.
+    private func start(_ program: String, on iso: String) throws {
+        try store.startRun(of: program, on: try #require(Day(iso: iso)))
+    }
+
+    /// Does `session` of `week` on `iso` at `hour`, logging `sets` (exercise, then each set's values), finished an
+    /// hour later.
+    private func done(
+        _ session: String, week: Int, on iso: String, at hour: Int = 7, _ sets: [String: [SetValues]] = [:]
+    ) throws {
+        let start = try Self.moment(iso, hour)
+        try store.startWorkout(week: week, sessionID: session, at: start, in: Self.zone)
+        for (exercise, values) in sets {
+            for (index, set) in values.enumerated() {
+                try store.logSet(exerciseID: exercise, number: index + 1, values: set, at: start, in: Self.zone)
+            }
+        }
+        try store.finishWorkout(at: start.addingTimeInterval(3_600))
+    }
+
+    private func groups(_ model: HistoryModel) throws -> [HistoryGroup] {
+        guard case .groups(let groups) = model.content else { throw Unexpected() }
+        return groups
+    }
+
+    private func rows(_ model: HistoryModel) throws -> [HistoryRow] {
+        try groups(model).flatMap(\.cards).flatMap(\.rows)
+    }
+
+    private static let heavyPull = "upper-strength-heavy-pull"
+    private static let runAndHips = "run-hips"
+    private static let power = "athletic-power-conditioning"
+    private static let squat = SetValues(pounds: 225, reps: 5)
+
+    @Test func noWorkoutIsNoHistory() throws {
+        #expect(HistoryModel(storage: store).content == .noHistory)
+    }
+
+    @Test func aFailedReadIsTheFailureNeverNoHistory() throws {
+        let storage = FailingStorage(store)
+        storage.failsHistoryRead = true
+        guard case .failed = HistoryModel(storage: storage).content else { throw Unexpected() }
+    }
+
+    /// Newest first, the run's group headed by its program and first day, counted.
+    @Test func workoutsAreNewestFirstUnderTheirRun() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+
+        let model = HistoryModel(storage: store)
+        let group = try #require(try groups(model).first)
+
+        #expect(group.title == "Pillars · Aug 16")
+        #expect(group.count == "2 sessions")
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull", "Athletic Power & Conditioning"])
+        let row = try #require(try rows(model).last)
+        #expect(row.date == "Sun, Aug 16")
+        #expect(row.sets.hasPrefix("1 of "))
+        #expect(row.records == nil)
+        #expect(row.time == nil)
+        #expect(!row.isMoved)
+    }
+
+    /// 9b: Monday's session done on Tuesday morning, Tuesday's that evening. Both show their time, newest first, and
+    /// the moved one its tag.
+    @Test func aDayWithTwoWorkoutsShowsEachOnesTimeAndTheMovedTag() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.heavyPull, week: 1, on: "2026-08-18", at: 6)
+        try done(Self.runAndHips, week: 1, on: "2026-08-18", at: 18)
+
+        let rows = try rows(HistoryModel(storage: store))
+
+        #expect(rows.map(\.title) == ["Run + Hips", "Upper Strength · Heavy Pull"])
+        #expect(rows.map(\.time) == ["6:00\u{202F}PM", "6:00\u{202F}AM"])
+        #expect(rows.map(\.isMoved) == [false, true])
+        #expect(rows.map(\.date) == ["Tue, Aug 18", "Tue, Aug 18"])
+    }
+
+    /// Moved compares with the run's dates: after a pause, a session on its new day is where the run put it.
+    @Test func aSessionAPauseMovedIsNotMoved() throws {
+        try start("pillars", on: "2026-08-16")
+        try store.pauseRun(on: try #require(Day(iso: "2026-08-16")))
+        try store.resumeRun(on: try #require(Day(iso: "2026-08-23")))
+        try done(Self.heavyPull, week: 1, on: "2026-08-24")
+
+        #expect(try rows(HistoryModel(storage: store)).map(\.isMoved) == [false])
+    }
+
+    /// A PR is judged against every workout before it, of any run; a first time sets none.
+    @Test func aWorkoutsPRsAreJudgedAgainstEveryRunBefore() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try start("pillars-hypertrophy", on: "2026-08-23")
+        try done(Self.power, week: 1, on: "2026-08-23", ["back-squat": [SetValues(pounds: 220, reps: 5)]])
+        try done(Self.power, week: 2, on: "2026-08-30", ["back-squat": [SetValues(pounds: 230, reps: 5)]])
+
+        let model = HistoryModel(storage: store)
+
+        #expect(try rows(model).map(\.records) == ["1 PR", nil, nil])
+        #expect(try groups(model).map(\.title) == ["Pillars Hypertrophy · Aug 23", "Pillars · Aug 16"])
+    }
+
+    /// A block starts a card under its label; a new month inside a block starts one with none (2a).
+    @Test func blocksAreLabelledAndAMonthStartsASilentCard() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 3, on: "2026-08-30")
+        try done(Self.runAndHips, week: 3, on: "2026-09-01")
+        try done(Self.power, week: 6, on: "2026-09-20")
+
+        let cards = try #require(try groups(HistoryModel(storage: store)).first).cards
+
+        #expect(cards.map(\.label) == ["Strength · Sep 20", "Hypertrophy · Aug 16", nil])
+        #expect(cards.map(\.rows.count) == [1, 1, 1])
+    }
+
+    @Test func aProgramOfOneBlockHasNoLabels() throws {
+        try start("pillars-hypertrophy", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16")
+
+        #expect(try groups(HistoryModel(storage: store)).first?.cards.map(\.label) == [nil])
+    }
+
+    /// The pills narrow by the session's kind, PRs by what it set; the count is the run's and goes while narrowed.
+    @Test func thePillsNarrowTheList() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+        try done(Self.runAndHips, week: 1, on: "2026-08-18")
+        try done(Self.power, week: 2, on: "2026-08-23", ["back-squat": [SetValues(pounds: 235, reps: 5)]])
+        let model = HistoryModel(storage: store)
+
+        model.pill = .upper
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
+        #expect(try groups(model).first?.count == nil)
+        model.pill = .runs
+        #expect(try rows(model).map(\.title) == ["Run + Hips"])
+        model.pill = .records
+        #expect(try rows(model).map(\.date) == ["Sun, Aug 23"])
+        model.pill = .lower
+        #expect(model.content == .nothingMatches)
+    }
+
+    /// The search matches the session's name or an exercise logged in it, ignoring case.
+    @Test func theSearchMatchesSessionsAndLifts() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+        let model = HistoryModel(storage: store)
+
+        model.query = "  heavy "
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
+        model.query = "SQUAT"
+        #expect(try rows(model).map(\.title) == ["Athletic Power & Conditioning"])
+        model.query = "bench"
+        #expect(model.content == .nothingMatches)
+    }
+
+    /// Inside a group picks widen (OR), across groups they narrow (AND); Show N counts what the list then holds.
+    @Test func theFilterWidensInsideAGroupAndNarrowsAcross() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try done(Self.heavyPull, week: 1, on: "2026-08-17", ["barbell-row": [SetValues(pounds: 155, reps: 8)]])
+        try done(Self.runAndHips, week: 1, on: "2026-08-18")
+        let model = HistoryModel(storage: store)
+        #expect(model.showLabel == "Show 3 sessions")
+
+        model.toggle("legs", in: .bodyPart)
+        #expect(try rows(model).map(\.title) == ["Athletic Power & Conditioning"])
+        #expect(model.showLabel == "Show 1 session")
+        model.toggle("back", in: .bodyPart)
+        #expect(try rows(model).count == 2)
+        model.toggle("Upper", in: .session)
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
+        #expect(model.resetLabel == "Reset (3)")
+        #expect(model.filter.count == 3)
+
+        model.reset()
+        #expect(model.resetLabel == "Reset")
+        #expect(try rows(model).count == 3)
+    }
+
+    /// The sheet offers what History holds, Body part open to start; a group opens and closes in place.
+    @Test func theSheetsGroupsOfferWhatHistoryHolds() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16", ["back-squat": [Self.squat]])
+        try done(Self.heavyPull, week: 1, on: "2026-08-17", ["barbell-row": [SetValues(pounds: 155, reps: 8)]])
+        let model = HistoryModel(storage: store)
+
+        let sections = model.sections
+        #expect(sections.map(\.title) == ["Body part", "Session", "Program", "Exercise"])
+        #expect(sections.map(\.isOpen) == [true, false, false, false])
+        #expect(sections[0].options.map(\.name) == ["Chest", "Back", "Shoulders", "Arms", "Legs", "Core"])
+        #expect(sections[1].options.map(\.name) == ["Upper", "Full body"])
+        #expect(sections[2].options.map(\.name) == ["Pillars"])
+        #expect(sections[3].options.map(\.name) == ["Back Squat", "Barbell Row"])
+
+        model.toggle("barbell-row", in: .exercise)
+        model.toggle(.exercise)
+        #expect(model.sections[3].title == "Exercise (1)")
+        #expect(model.sections[3].isOpen)
+        #expect(model.sections[3].options.map(\.isPicked) == [false, true])
+    }
+}

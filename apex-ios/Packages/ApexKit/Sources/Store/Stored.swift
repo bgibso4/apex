@@ -21,6 +21,13 @@ enum Stored {
 
     private static let instantStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
 
+    /// The moment a column holds. What a table's check cannot see (a month 13) is reported, never guessed.
+    static func date(_ text: String) throws -> Date {
+        // try?: the parser's own error says less than the text itself, which the store's error carries.
+        guard let date = try? Date(text, strategy: instantStyle) else { throw StoreError.notAMoment(text) }
+        return date
+    }
+
     static func id(_ uuid: UUID) -> String { uuid.uuidString.lowercased() }
 
     /// To the nearest millisecond. The format itself cuts a moment short, and a moment a hair under its

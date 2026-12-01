@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import Training
 
 /// The app's database: SQLite, on the phone, the source of truth. The only module that knows SQL or GRDB.
 /// Reads and writes are synchronous: each is a query of a row or two on one connection. Each table's statements
@@ -14,11 +15,16 @@ public struct Store: Sendable {
     let queue: DatabaseQueue
     /// The instant it is now, for a row's `created_at` and `updated_at`.
     let now: @Sendable () -> Date
+    /// Rung after every write (`write(_:)`), so whoever shows data reads it again.
+    let bell: StorageBell
 
     /// Opens the database, making its folder if needed, and brings it to the newest schema.
     /// Throws `StoreError.newerSchema` for a database a newer build has migrated, and changes nothing in it.
-    public init(_ location: Location, now: @escaping @Sendable () -> Date = { .now }) throws {
+    public init(
+        _ location: Location, now: @escaping @Sendable () -> Date = { .now }, bell: StorageBell = StorageBell()
+    ) throws {
         self.now = now
+        self.bell = bell
         switch location {
         case .inMemory:
             queue = try DatabaseQueue()
@@ -29,6 +35,14 @@ public struct Store: Sendable {
         }
         guard try !queue.read(Migrations.migrator.hasBeenSuperseded) else { throw StoreError.newerSchema }
         try Migrations.migrator.migrate(queue)
+    }
+
+    /// The one way a statement that changes rows is run: in a transaction, and then the bell rings, so no write
+    /// can forget to tell the screens. A write that throws rings nothing.
+    func write<Result>(_ updates: (Database) throws -> Result) throws -> Result {
+        let result = try queue.write(updates)
+        bell.ring()
+        return result
     }
 
     /// Removes the database at `url`, with the files SQLite keeps beside one while it works: left behind, they

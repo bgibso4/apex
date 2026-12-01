@@ -27,7 +27,7 @@ extension Store: ProgramsStorage {
     /// happen, or neither.
     public func startRun(of programID: Program.ID, on day: Day) throws {
         let made = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try Self.endCurrentRun(on: day, at: made, in: database)
             try database.execute(
                 sql: """
@@ -42,7 +42,7 @@ extension Store: ProgramsStorage {
     /// Ends the run the app is on, on `day`. With none, nothing changes.
     public func endRun(on day: Day) throws {
         let changed = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try Self.endCurrentRun(on: day, at: changed, in: database)
         }
     }

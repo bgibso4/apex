@@ -16,7 +16,7 @@ extension Store {
     /// that is not above nothing and under 10,000 lb.
     public func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
         let made = Stored.instant(now())
-        try queue.write { database in
+        try write { database in
             try database.execute(
                 sql: """
                     INSERT INTO estimated_max (id, lift_id, pounds, created_at, updated_at) VALUES (?, ?, ?, ?, ?)

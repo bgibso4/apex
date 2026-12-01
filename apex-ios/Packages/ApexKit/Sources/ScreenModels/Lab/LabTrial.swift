@@ -34,11 +34,10 @@
             Self(token: token, candidates: [0.15, 0.25, 0.35])
         }
 
-        /// How bright a pressed card is drawn, as a multiple: 1 is not dimmed, as the app ships. 0.85 is what the
-        /// design's own m11 tile draws while a card is held, under Press in as much as under Dim only. No token:
-        /// the app left it out.
-        public static func pressDim() -> Self {
-            Self(token: 1, candidates: [0.85, 0.7])
+        /// How bright a pressed card is drawn, as a multiple: 1 is not dimmed, always offered. 0.85 is what the
+        /// design's own m11 tile draws while a card is held, under Press in as much as under Dim only. No token.
+        public static func pressDim(token: Double) -> Self {
+            Self(token: token, candidates: [0.85, 0.7, 1])
         }
     }
 #endif

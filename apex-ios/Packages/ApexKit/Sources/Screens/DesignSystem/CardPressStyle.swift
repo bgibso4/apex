@@ -5,14 +5,15 @@ import SwiftUI
     import ScreenModels
 #endif
 
-/// A card that opens something: it presses in when it is touched and springs back. A tap is pressed for too short
-/// a time to see, so the press shows for a least time (`Core.PressHold`), and what the tap does never waits for it:
-/// the push starts while the card is still pressed in (Ben, 2026-11-30: design/README.md, "Decided on the phone").
+/// A card that opens something: it presses in the moment a finger lands on it and springs back. A tap is pressed
+/// for too short a time to see, so the press shows for a least time (`Core.PressHold`), and what the tap does never
+/// waits for it: the push starts while the card is still pressed in (Ben, 2026-11-30 and, on the phone in the lab,
+/// 2026-12-01: design/README.md, "Decided on the phone").
 /// Design: APEX README, Locked moments ("a pressed card scales to 98% and springs back"); motion-decisions m11
-/// ("Press in to 98% + spring back", chosen over "Dim only"). The spring is the snappy one: the demos' curve is
+/// ("Press in to 98% + spring back", chosen over "Dim only"). The spring back is the snappy one: the demos' curve is
 /// 300 ms with an overshoot.
 struct CardPressStyle: ButtonStyle {
-    fileprivate var look = Look.tokens
+    fileprivate var look = Look.ships
 
     func makeBody(configuration: Configuration) -> some View {
         PressedCard(configuration: configuration, look: look)
@@ -20,34 +21,50 @@ struct CardPressStyle: ButtonStyle {
 }
 
 extension CardPressStyle {
-    /// How the press is drawn. The app's is the tokens'; the device lab's Card press exhibit tries others.
+    /// How the press is drawn. The device lab's Card press exhibit starts on what ships and tries others.
     fileprivate struct Look {
-        static let tokens = Self(
+        /// Ben's picks on the phone (2026-12-01): the depth and the least time are tokens; snapping in, no dim and
+        /// starting on touch are this style's own rule, as nothing else draws a press.
+        static let ships = Self(
             depth: Tokens.Motion.Scale.cardPress,
-            hold: .seconds(Tokens.Motion.Duration.pressHold),
-            snapsIn: false,
+            hold: Tokens.Motion.Duration.pressHold,
+            snapsIn: true,
             dim: 1,
-            startsOnTouch: false
+            startsOnTouch: true
         )
 
         var depth: CGFloat
-        var hold: Duration
-        /// The whole depth in the first frame, where the tokens' comes in with the snappy spring.
+        /// The least time the press shows, in seconds.
+        var hold: TimeInterval
+        /// The whole depth in the first frame, where the other way comes in with the snappy spring.
         var snapsIn: Bool
         /// How bright the pressed card is drawn, as a multiple.
         var dim: Double
-        /// Shown when the finger lands, where the tokens' waits for iOS to say the card is pressed.
+        /// Shown when the finger lands (`FingerProbe`), where the other way waits for iOS to say the card is pressed:
+        /// inside a scroll view, for a quick tap, only as the finger lifts.
         var startsOnTouch: Bool
     }
 }
 
 #if DEBUG
     extension CardPressStyle {
-        /// The device lab's values in place of the tokens' (the Card press exhibit).
+        /// The device lab's Card press exhibit, starting on what ships.
+        static var shippedTrials: PressTrials {
+            let ships = Look.ships
+            return PressTrials(
+                depth: ships.depth,
+                hold: ships.hold,
+                comesIn: ships.snapsIn ? .snaps : .spring,
+                dim: ships.dim,
+                starts: ships.startsOnTouch ? .whenFingerLands : .whenIOSSays
+            )
+        }
+
+        /// The device lab's values in place of what ships (the Card press exhibit).
         init(trials: PressTrials) {
             look = Look(
                 depth: trials.depth.tried,
-                hold: .seconds(trials.hold.tried),
+                hold: trials.hold.tried,
                 snapsIn: trials.comesIn.tried == .snaps,
                 dim: trials.dim.tried,
                 startsOnTouch: trials.starts.tried == .whenFingerLands
@@ -97,7 +114,7 @@ private struct PressedCard: View {
     private func change(_ event: (inout PressShowing) -> Void) {
         lettingGo?.cancel()
         event(&press)
-        guard let remaining = press.remaining(at: .now, minimum: look.hold) else { return }
+        guard let remaining = press.remaining(at: .now, minimum: .seconds(look.hold)) else { return }
         lettingGo = Task {
             // try?: the wait only fails when it is cancelled, by a new event, and that event decides what shows.
             // Asked again after the wait, for an event that came as the wait ended.

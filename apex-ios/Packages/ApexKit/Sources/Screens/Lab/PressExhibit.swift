@@ -5,10 +5,10 @@
 
     /// The lab's Card press exhibit (Ben, 2026-11-30: "pressing a card doesn't really give us anything. The brief
     /// press in when holding a card is fine."). Programs' real cards in a list that scrolls, each pushing its real
-    /// screen as Programs does, pressed with the values on trial. Every control starts on what the app ships.
+    /// screen as Programs does, pressed with the values on trial. Every control starts on what the app ships
+    /// (`CardPressStyle.shippedTrials`).
     struct PressExhibit: View {
-        @State private var trials = PressTrials(
-            depthToken: Tokens.Motion.Scale.cardPress, holdToken: Tokens.Motion.Duration.pressHold)
+        @State private var trials = CardPressStyle.shippedTrials
         @State private var pushed: HomeDestination?
 
         /// The Library demo's programs, read from a store of their own: Pillars active in week 3 of 11.
@@ -72,10 +72,10 @@
                 control("Starts", $trials.starts) { $0.title }
                 Text(
                     """
-                    Tap a card as you would, then come back. What ships: 98%, 150 ms, Spring, no dim, When iOS says. \
-                    Dim: the design's m11 tile dims a held card to 85% under Press in too; m11 chose Press in over \
-                    Dim only. On touch: shown as the finger lands, where iOS says a quick tap only as it lifts; a \
-                    scroll that starts on a card, or a touch that stops the list, shows a press too.
+                    Tap a card as you would, then come back. Every control starts on what ships, Ben's picks of \
+                    1 December. Dim: the design's m11 tile dims a held card to 85% under Press in too; m11 chose \
+                    Press in over Dim only. On touch: shown as the finger lands, where iOS says a quick tap only as \
+                    it lifts; a scroll that starts on a card, or a touch that stops the list, shows a press too.
                     """
                 )
                 .font(Tokens.Typography.helper)

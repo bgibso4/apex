@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Training
 
 /// The Workout tab with a program running: this week's strip, the card of the day picked on it, and that day's
@@ -22,7 +23,7 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
     /// by exercise.
     init(_ progress: RunProgress, planned: [Day: [RunSession]], picked: Day?, maxes: [Exercise.ID: Double]) {
         let today = progress.today
-        let strip = WeekStripDay.week(of: progress, planned: planned)
+        let strip = WeekStripDay.week(of: progress, planned: planned, meaning: .session)
         let shown = picked.flatMap { day in strip.contains { $0.day == day } ? day : nil } ?? today
         self.strip = strip
         self.picked = shown
@@ -36,6 +37,20 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
             return
         }
         let trained = sessions.map(\.session)
+        plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes)
+        if let done = sessions.first.flatMap({ progress.workout(doing: $0.session, inWeek: $0.week) }),
+            progress.isDone(plannedOn: shown, planned: planned)
+        {
+            let doneOn = done.day == shown ? "\(eyebrow) · Done" : "\(eyebrow) · Done \(done.day.weekdayMonthAndDay)"
+            card = .done(
+                SessionCard(
+                    eyebrow: doneOn,
+                    title: SessionCard.title(of: trained),
+                    line: ([SessionPlan.count(of: trained)] + [Self.when(done)]).compactMap(\.self)
+                        .joined(separator: " · ")
+                ))
+            return
+        }
         card = .session(
             SessionCard(
                 // The demo: "Monday, Aug 17 · Not logged" on a session whose day has passed.
@@ -45,6 +60,18 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
             ),
             shown == today ? .start : .doToday
         )
-        plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes)
+    }
+
+    /// "7:02 AM · 1 h 23 m": when a workout started, where he was, and how long it took (workout-notes: "A
+    /// duration of an hour or more is written 1 h 23 m").
+    static func when(_ workout: WorkoutRecord) -> String? {
+        guard let finished = workout.finishedAt else { return nil }
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = workout.zone
+        style.locale = .english
+        let minutes = Int(finished.timeIntervalSince(workout.startedAt) / 60)
+        let (hours, rest) = minutes.quotientAndRemainder(dividingBy: 60)
+        let length = hours > 0 ? "\(hours) h \(rest) m" : "\(rest) min"
+        return "\(workout.startedAt.formatted(style)) · \(length)"
     }
 }

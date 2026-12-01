@@ -1,4 +1,5 @@
 import Observation
+import Training
 
 /// The app's state: the selected tab and one model per tab.
 @Observable public final class AppModel {
@@ -11,10 +12,13 @@ import Observation
         public let lab = LabModel()
     #endif
 
-    public init(selectedTab: AppTab = .home, home: HomeModel) {
-        self.selectedTab = selectedTab
+    /// `bell` is what storage rings after a write: the app reads again at every ring (decision 3B), so a write on
+    /// one tab reaches the others without either knowing the other.
+    public init(selectedTab: AppTab = .home, home: HomeModel, bell: StorageBell? = nil) {
         self.home = home
         workout = WorkoutModel(programs: home.programs)
+        // A workout in progress opens the app on it (decision 4, default A).
+        self.selectedTab = workout.live == nil ? selectedTab : .workout
         // The tabs do not know each other: what one asks of another goes through here. Home's Start Workout and
         // Preview session land on the Workout tab, on today (home-decisions 4c). The Workout tab's cards do what
         // Home's do: Programs is pushed over Home, and Resume is Home's write.
@@ -28,6 +32,10 @@ import Observation
         }
         workout.resume = { [weak self] in self?.home.resume() }
         workout.readAgain = { [weak self] in self?.refresh() }
+        bell?.listen { [weak self] in
+            // Storage rings on the thread that wrote, and every write is made from a screen's model.
+            MainActor.assumeIsolated { self?.refresh() }
+        }
     }
 
     /// Reads again what the screens show. Called when the app comes back from the background: it may have been

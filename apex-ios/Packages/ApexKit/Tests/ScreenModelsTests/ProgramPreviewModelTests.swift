@@ -289,7 +289,7 @@ struct ProgramPreviewModelTests {
     private func preview(
         of id: Program.ID = "summit",
         catalog: [Program] = Program.samples,
-        storage: (any ProgramsStorage)? = nil,
+        storage: (any AppStorage)? = nil,
         started: @escaping () -> Void = {}
     ) throws -> ProgramPreviewModel {
         let programs = ProgramsModel(programs: catalog, storage: storage ?? store) { [today] in today }

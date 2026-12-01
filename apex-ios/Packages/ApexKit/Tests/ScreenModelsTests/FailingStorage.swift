@@ -1,10 +1,11 @@
 import Core
+import Foundation
 import Store
 import Training
 
 /// The real store, until it is told to fail. The one storage that is not the real one: nothing can make the real
 /// store fail from a test.
-final class FailingStorage: ProgramsStorage {
+final class FailingStorage: AppStorage {
     struct Failed: Error {}
 
     var failsReads: Bool
@@ -62,5 +63,60 @@ final class FailingStorage: ProgramsStorage {
     func estimatedMaxes() throws -> [Exercise.ID: Double] {
         if failsReads || failsMaxesRead { throw Failed() }
         return try store.estimatedMaxes()
+    }
+
+    func openWorkout() throws -> WorkoutRecord? {
+        if failsReads { throw Failed() }
+        return try store.openWorkout()
+    }
+
+    func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws {
+        if failsWrites { throw Failed() }
+        try store.startWorkout(week: week, sessionID: sessionID, at: moment, in: zone)
+    }
+
+    func saveSet(exerciseID: Exercise.ID, number: Int, values: SetValues) throws {
+        if failsWrites { throw Failed() }
+        try store.saveSet(exerciseID: exerciseID, number: number, values: values)
+    }
+
+    func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws {
+        if failsWrites { throw Failed() }
+        try store.logSet(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
+    }
+
+    func unlogSet(exerciseID: Exercise.ID, number: Int) throws {
+        if failsWrites { throw Failed() }
+        try store.unlogSet(exerciseID: exerciseID, number: number)
+    }
+
+    func skipRest() throws {
+        if failsWrites { throw Failed() }
+        try store.skipRest()
+    }
+
+    func tick(_ tick: ProtocolTick, at moment: Date) throws {
+        if failsWrites { throw Failed() }
+        try store.tick(tick, at: moment)
+    }
+
+    func untick(_ tick: ProtocolTick) throws {
+        if failsWrites { throw Failed() }
+        try store.untick(tick)
+    }
+
+    func finishWorkout(at moment: Date) throws {
+        if failsWrites { throw Failed() }
+        try store.finishWorkout(at: moment)
+    }
+
+    func discardWorkout() throws {
+        if failsWrites { throw Failed() }
+        try store.discardWorkout()
+    }
+
+    func finishedWorkouts() throws -> [WorkoutRecord] {
+        if failsReads { throw Failed() }
+        return try store.finishedWorkouts()
     }
 }

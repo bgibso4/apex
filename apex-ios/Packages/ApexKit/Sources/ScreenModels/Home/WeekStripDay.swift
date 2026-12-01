@@ -6,6 +6,9 @@ import Core
 /// done (moss): a day the run plans a session on is ringed when it is ahead, and dashed when it is behind today.
 public nonisolated struct WeekStripDay: Equatable, Sendable {
     public enum Mark: Sendable {
+        /// Done: the moss circle with its tick. On Home a workout was done that date; on the Workout tab the day's
+        /// own session is done, whatever day (APEX README, Week circles: the two meanings, by purpose).
+        case done
         /// Today, planned or not: the blue ring.
         case today
         /// A day ahead that the run dates a session on: the hollow ring.
@@ -24,17 +27,32 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     public let number: String
     public let mark: Mark
 
+    /// Which of the two meanings a strip's circles have.
+    enum Meaning {
+        /// Home's This week, the record: a day is done when a workout was done that date.
+        case date
+        /// The Workout tab, where he chooses what to do: a day is its planned session, done whatever day it was.
+        case session
+    }
+
     /// The seven days of the calendar's week that holds today (`RunProgress.calendarWeek`). `planned` is the run's
     /// sessions by the day each is on.
-    static func week(of progress: RunProgress, planned: [Day: [RunSession]]) -> [Self] {
+    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning) -> [Self] {
         progress.calendarWeek.map { day in
+            let isDone =
+                switch meaning {
+                case .date: progress.hasWorkout(on: day)
+                case .session: progress.isDone(plannedOn: day, planned: planned)
+                }
             let mark: Mark =
-                if day == progress.today {
+                if isDone {
+                    .done
+                } else if day == progress.today {
                     .today
                 } else if planned[day] == nil {
                     .none
                 } else {
-                    progress.isNotLogged(plannedOn: day) ? .notLogged : .planned
+                    day < progress.today ? .notLogged : .planned
                 }
             return Self(day: day, letter: day.weekday.letter, number: day.dayOfMonth, mark: mark)
         }

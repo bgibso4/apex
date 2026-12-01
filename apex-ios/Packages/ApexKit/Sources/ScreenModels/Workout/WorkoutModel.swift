@@ -16,6 +16,9 @@ import Training
     /// The workout in progress: while it runs the tab is the workout (workout-notes, "The live workout"). Kept
     /// across reads, so the part and the card open stay where he left them.
     public private(set) var live: LiveWorkoutModel?
+    /// Workout complete, from Finish until Done: the tab shows it in the workout's place (APEX README, "Workout
+    /// complete"). Held here, never stored, so a kill leaves it.
+    public private(set) var complete: WorkoutComplete?
     /// A start or a delete that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
     public private(set) var failureTitle = "Could not start the workout"
@@ -71,9 +74,11 @@ import Training
         pick = Pick(day: day, madeOn: progress.today, run: progress.run)
     }
 
-    /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c).
+    /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c), past a
+    /// Workout complete still showing, as Done would.
     public func showToday() {
         pick = nil
+        complete = nil
     }
 
     /// The button of the tab's one card, when it shows a card and no day.
@@ -111,6 +116,12 @@ import Training
         readAgain()
     }
 
+    /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
+    /// which shows it done.
+    public func done() {
+        showToday()
+    }
+
     /// The tab appeared: the app reads again, the day and the run with it.
     public func appeared() {
         readAgain()
@@ -136,7 +147,10 @@ import Training
         if let live, live.record.startedAt == record.startedAt, live.record.sessionID == record.sessionID {
             live.show(record)
         } else {
-            live = programs.liveWorkout(maxes: maxes) { [weak self] in self?.readAgain() }
+            live = programs.liveWorkout(maxes: maxes) { [weak self] complete in
+                self?.complete = complete
+                self?.readAgain()
+            }
         }
     }
 

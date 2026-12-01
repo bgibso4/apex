@@ -12,6 +12,18 @@ struct WeekDayCell: View {
     let day: WeekStripDay
     /// Whether the letter is lit: today's on Home, the picked day's on the Workout tab.
     let isLit: Bool
+    /// A day just done is drawn as today a moment longer, then ticked as he watches: Done on Workout complete
+    /// (motion-decisions w20, A, Locked).
+    var isHeld = false
+    /// Its done circle pops in as a set's tick does (Ben's `tickPop`: design/README.md, "Decided on the phone").
+    /// Only for the moment of the tick: a modifier on every cell moved their circles by a fraction of a pixel in
+    /// the pictures.
+    var popsIn = false
+
+    /// What the circle draws.
+    private var mark: WeekStripDay.Mark {
+        isHeld && day.mark == .done ? .today : day.mark
+    }
 
     private enum Metric {
         static let letterToCircle: CGFloat = 6
@@ -37,7 +49,7 @@ struct WeekDayCell: View {
     }
 
     @ViewBuilder private var circle: some View {
-        switch day.mark {
+        switch mark {
         case .today:
             Circle()
                 .fill(Tokens.Color.accentTint)
@@ -51,27 +63,52 @@ struct WeekDayCell: View {
                     Tokens.Color.textMuted,
                     style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
         case .done:
-            // The moss circle with its check, its date gone (the Workout demo's "Today done").
-            Circle()
-                .fill(Tokens.Color.moss)
-                .strokeBorder(day.isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
-                .overlay {
-                    Image(systemName: "checkmark")
-                        .font(Tokens.Typography.cardName)
-                        .foregroundStyle(Tokens.Color.onAccent)
-                }
+            if popsIn {
+                doneCircle.modifier(PopsIn())
+            } else {
+                doneCircle
+            }
         case .none:
             EmptyView()
         }
     }
 
+    /// The moss circle with its check, its date gone (the Workout demo's "Today done").
+    private var doneCircle: some View {
+        Circle()
+            .fill(Tokens.Color.moss)
+            .strokeBorder(day.isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
+            .overlay {
+                Image(systemName: "checkmark")
+                    .font(Tokens.Typography.cardName)
+                    .foregroundStyle(Tokens.Color.onAccent)
+            }
+    }
+
     private var numberColor: Color {
-        switch day.mark {
+        switch mark {
         case .today: Tokens.Color.text
         // The check takes the date's place.
         case .done: .clear
         case .planned: Tokens.Color.textSecondary
         case .notLogged, .none: Tokens.Color.textMuted
         }
+    }
+}
+
+/// Pops in as it appears: from 84% to 114% and back to its size, the tick's keyframes.
+private struct PopsIn: ViewModifier {
+    @State private var hasAppeared = false
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: 1, trigger: hasAppeared) { view, scale in
+                view.scaleEffect(scale)
+            } keyframes: { _ in
+                MoveKeyframe(Tokens.Motion.Scale.tickPopStart)
+                CubicKeyframe(Tokens.Motion.Scale.tickPopPeak, duration: Tokens.Motion.Duration.tickPopRise)
+                CubicKeyframe(1, duration: Tokens.Motion.Duration.tickPopSettle)
+            }
+            .onAppear { hasAppeared = true }
     }
 }

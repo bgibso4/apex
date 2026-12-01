@@ -45,8 +45,9 @@ import Training
     private let histories: [Exercise.ID: LiftHistory]
     let now: () -> Date
     let zone: () -> TimeZone
-    /// Called when the workout is no longer in progress: finished or discarded.
-    private let ended: () -> Void
+    /// Called when the workout is no longer in progress: finished, with what Workout complete shows of it, or
+    /// discarded, with nothing.
+    private let ended: (WorkoutComplete?) -> Void
     /// The four-hour question was answered Resume: it is not asked again for this workout.
     private var resumedOld = false
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
@@ -62,7 +63,7 @@ import Training
         maxes: [Exercise.ID: Double],
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone,
-        ended: @escaping () -> Void
+        ended: @escaping (WorkoutComplete?) -> Void
     ) {
         self.program = program
         self.session = session
@@ -289,7 +290,7 @@ import Training
     /// Discard workout: nothing logged in it is kept.
     public func confirmDiscard() {
         guard write("Could not discard the workout", { try storage.discardWorkout() }) else { return }
-        ended()
+        ended(nil)
     }
 
     /// The four-hour question's answers. Resume asks nothing more for this workout.
@@ -320,10 +321,13 @@ import Training
 
     // MARK: Writing
 
+    /// Finishes the workout and hands on Workout complete. Its success haptic plays as that screen arrives: this
+    /// model's screen leaves with the tap.
     private func finish(at moment: Date) {
         guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return }
-        felt(.finished)
-        ended()
+        ended(
+            WorkoutComplete(
+                program: program, session: session, record: record.finished(at: moment), histories: histories))
     }
 
     /// Makes a write and reads the workout back. False when the write failed: the alert says so and nothing on

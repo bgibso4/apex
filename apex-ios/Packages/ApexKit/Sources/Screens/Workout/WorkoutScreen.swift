@@ -17,6 +17,11 @@ struct WorkoutScreen: View {
     @State private var picks = 0
     /// Delete workout, chosen in the done card's menu: the system's dialog asks first.
     @State private var isAskingToDelete = false
+    /// Today, drawn as not yet done for a moment after Done on Workout complete, then ticked as he watches
+    /// (motion-decisions w20, A, Locked).
+    @State private var holdsToday = false
+    /// Today's circle pops as it turns done, for that moment only.
+    @State private var popsToday = false
 
     private static let title = "Workout"
 
@@ -45,11 +50,32 @@ struct WorkoutScreen: View {
                 // While a workout runs, the tab is the workout (workout-notes, "The live workout").
                 LiveWorkoutView(model: live)
                     .background { ScreenField() }
+            } else if let complete = model.complete {
+                WorkoutCompleteView(complete: complete, done: done)
+                    .background { ScreenField() }
             } else {
                 atRest
             }
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
+    }
+
+    /// Done on Workout complete: the tab comes back with today as it was, and today's circle fills moss and its
+    /// check pops about 750 ms after the tap (w20). Held before the tab is drawn, so it never shows done first.
+    private func done() {
+        holdsToday = true
+        popsToday = true
+        model.done()
+        Task {
+            // try? : the sleep throws only when its task is cancelled, and the tick is then due at once.
+            try? await Task.sleep(for: .seconds(Tokens.Motion.Duration.todayTickDelay))
+            // The circle fills moss over the quick fade (README, "Workout flow": "the ring fills moss (180ms)").
+            withAnimation(Tokens.Motion.quick) { holdsToday = false }
+            let pop = Tokens.Motion.Duration.tickPopRise + Tokens.Motion.Duration.tickPopSettle
+            // try? : as above; the pop is then left at once, drawn at its size.
+            try? await Task.sleep(for: .seconds(pop))
+            popsToday = false
+        }
     }
 
     private var atRest: some View {
@@ -119,7 +145,12 @@ struct WorkoutScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             Card(padding: Metric.dayCard) {
                 VStack(alignment: .leading, spacing: 0) {
-                    WeekStrip(days: week.strip, picked: week.picked) { day in
+                    WeekStrip(
+                        days: week.strip,
+                        picked: week.picked,
+                        holdsToday: holdsToday,
+                        popsToday: popsToday
+                    ) { day in
                         arrivalEdge = day > week.picked ? .trailing : .leading
                         picks += 1
                         model.pick(day)

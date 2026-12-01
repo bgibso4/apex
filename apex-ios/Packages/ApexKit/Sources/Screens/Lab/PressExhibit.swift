@@ -56,7 +56,9 @@
         private func open(_ id: ProgramCard.ID) {
             if let preview = Self.programs.preview(of: id, started: {}) {
                 pushed = .preview(preview)
-            } else if let overview = Self.programs.overview(browse: {}, changed: {}) {
+            } else if case .loaded(let active?) = Self.programs.activeCard, active.id == id,
+                let overview = Self.programs.overview(browse: {}, changed: {})
+            {
                 pushed = .overview(overview)
             }
         }
@@ -72,7 +74,8 @@
                     """
                     Tap a card as you would, then come back. What ships: 98%, 150 ms, Spring, no dim, When iOS says. \
                     Dim: the design's m11 tile dims a held card to 85% under Press in too; m11 chose Press in over \
-                    Dim only. On touch: shown as the finger lands, where iOS says a quick tap only as it lifts.
+                    Dim only. On touch: shown as the finger lands, where iOS says a quick tap only as it lifts; a \
+                    scroll that starts on a card, or a touch that stops the list, shows a press too.
                     """
                 )
                 .font(Tokens.Typography.helper)

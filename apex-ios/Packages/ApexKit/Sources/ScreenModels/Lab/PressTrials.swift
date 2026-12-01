@@ -21,39 +21,4 @@
             starts = LabTrial(token: .whenIOSSays, candidates: PressStart.allCases)
         }
     }
-
-    /// How a pressed card comes in. It always springs back with the snappy spring.
-    public nonisolated enum PressIn: Int, CaseIterable, Comparable, Sendable {
-        /// The snappy spring, both ways: in 150 ms it reaches about 98.1% of a 98% press.
-        case spring
-        /// The whole depth in the first frame.
-        case snaps
-
-        public var title: String {
-            switch self {
-            case .spring: "Spring"
-            case .snaps: "Snaps"
-            }
-        }
-
-        public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
-    }
-
-    /// When a pressed card begins to show it.
-    public nonisolated enum PressStart: Int, CaseIterable, Comparable, Sendable {
-        /// When iOS says the card is pressed: inside a scroll view, for a quick tap, as the finger lifts.
-        case whenIOSSays
-        /// When the finger lands, through a touch probe of the card's own. A scroll that starts on the card lets go
-        /// once the finger has moved 10 pt.
-        case whenFingerLands
-
-        public var title: String {
-            switch self {
-            case .whenIOSSays: "When iOS says"
-            case .whenFingerLands: "On touch"
-            }
-        }
-
-        public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
-    }
 #endif

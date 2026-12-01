@@ -133,4 +133,51 @@ struct PressShowingTests {
 
         #expect(press.since == at(100))
     }
+
+    @Test func aSecondTapDuringTheHoldIsCountedFromItsOwnLanding() {
+        var press = PressShowing()
+        press.fingerLanded(at: at(0))
+        press.fingerLifted()
+        press.system(pressed: true, at: at(80))
+        press.system(pressed: false, at: at(80))
+
+        press.fingerLanded(at: at(120))
+        press.fingerLifted()
+        press.system(pressed: true, at: at(200))
+        press.system(pressed: false, at: at(200))
+
+        #expect(press.since == at(120))
+        #expect(press.remaining(at: at(200), minimum: Self.minimum) == .milliseconds(70))
+    }
+
+    /// A finger that slid off sideways and lifted: iOS may still call it a tap, and that press starts anew.
+    @Test func iOSsPressAfterTheFingerLeftStartsAgain() {
+        var press = PressShowing()
+        press.fingerLanded(at: at(0))
+        press.fingerLeft()
+
+        press.system(pressed: true, at: at(90))
+
+        #expect(press.since == at(90))
+    }
+
+    @Test func aFingerLandingWhileIOSHoldsThePressStartsIt() {
+        var press = PressShowing()
+        press.system(pressed: true, at: at(0))
+
+        press.fingerLanded(at: at(50))
+
+        #expect(press.since == at(50))
+        #expect(press.remaining(at: at(100), minimum: Self.minimum) == nil)
+    }
+
+    @Test func aLetGoAfterAScrollChangesNothing() {
+        var press = PressShowing()
+        press.fingerLanded(at: at(0))
+        press.fingerLeft()
+
+        press.letGo()
+
+        #expect(!press.isShown)
+    }
 }

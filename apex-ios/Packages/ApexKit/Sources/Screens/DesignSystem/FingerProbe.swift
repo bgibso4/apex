@@ -30,39 +30,43 @@ struct FingerProbe: UIGestureRecognizerRepresentable {
 
         /// Who to tell: the probe as SwiftUI last drew it.
         var probe: FingerProbe?
-        private var start: CGPoint?
+        /// The first finger to land, and where; a second finger on the card is not followed.
+        private var finger: (touch: UITouch, start: CGPoint)?
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-            guard start == nil, let touch = touches.first else { return }
-            start = touch.location(in: nil)
+            guard finger == nil, let touch = touches.first else { return }
+            finger = (touch, touch.location(in: nil))
             probe?.landed()
         }
 
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-            guard let start, let touch = touches.first else { return }
-            let now = touch.location(in: nil)
-            if hypot(now.x - start.x, now.y - start.y) > Self.scrollDistance {
+            guard let finger, touches.contains(finger.touch) else { return }
+            let now = finger.touch.location(in: nil)
+            if hypot(now.x - finger.start.x, now.y - finger.start.y) > Self.scrollDistance {
                 probe?.left()
                 state = .failed
             }
         }
 
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let finger, touches.contains(finger.touch) else { return }
             probe?.lifted()
             state = .failed
         }
 
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let finger, touches.contains(finger.touch) else { return }
             probe?.left()
             state = .failed
         }
 
-        // It recognizes nothing, so it neither holds up nor is held up by another recognizer.
+        // It never recognizes, so it never prevents another recognizer, and none prevents it. Measured only for a
+        // tap and a scroll: a hold was not.
         override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
         override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 
         override func reset() {
-            start = nil
+            finger = nil
         }
     }
 }

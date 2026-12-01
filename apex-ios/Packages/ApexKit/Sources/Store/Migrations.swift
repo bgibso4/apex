@@ -176,6 +176,25 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v7") { database in
+            // An exercise of a workout, as Ben rated it: the RPE row under its last set (6 to 10, five stops;
+            // none until he slides it). One row an exercise a workout, changed in place when he rates again.
+            // Its index on (workout_id, exercise_id) is the index on `workout_id` too.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_exercise (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+                        rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_exercise_one ON workout_exercise (workout_id, exercise_id);
+                    """
+            )
+        }
         return migrator
     }()
 }

@@ -6,19 +6,12 @@ import Training
 /// its content: the count as the title, one centred line, a row per exercise with its reason as a tonal pill (Add
 /// reason until one is picked; the reasons in the standard menu, the chosen one ticked, and picked again it is
 /// cleared), the demo's "Use <reason> for the rest", then Finish workout as the blue capsule and Keep going under it.
-/// The close button and a swipe down keep going.
+/// The close button and a swipe down keep going. A write that fails is said in the sheet, over which the screen's
+/// own alert could not show.
 /// Design: APEX README, "Workout session, skip sheet"; the live demo's Jump to · Skip sheet
 /// (design/export/app/live.dc.html), whose measurements these are.
 struct SkipSheetView: View {
-    struct Actions {
-        let skip: (Exercise.ID, SkipReason) -> Void
-        let useLastReason: () -> Void
-        let finish: () -> Void
-        let keepGoing: () -> Void
-    }
-
-    let sheet: SkipSheet
-    let actions: Actions
+    @Bindable var model: LiveWorkoutModel
 
     private static let line = "Finishing records them as skipped. A reason is optional and helps the program adapt."
 
@@ -34,7 +27,8 @@ struct SkipSheetView: View {
     }
 
     var body: some View {
-        SheetFrame(title: sheet.title, line: nil, height: .content) {
+        let sheet = model.skipSheet
+        return SheetFrame(title: sheet.title, line: nil, height: .content) {
             VStack(spacing: 0) {
                 Text(Self.line)
                     .font(Tokens.Typography.meta)
@@ -48,22 +42,23 @@ struct SkipSheetView: View {
                         Hairline()
                     }
                     if let offer = sheet.offer {
-                        Button(offer, action: actions.useLastReason)
+                        Button(offer, action: model.useLastReasonForTheRest)
                             .font(Tokens.Typography.value)
                             .foregroundStyle(Tokens.Color.accent)
                             .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget, alignment: .leading)
                     }
                 }
                 .padding(.top, Metric.lineToRows)
-                Button("Finish workout", action: actions.finish)
+                Button("Finish workout", action: model.confirmFinish)
                     .buttonStyle(.primaryCapsule)
                     .accessibilityIdentifier("skip.finish")
                     .padding(.top, Metric.rowsToFinish)
-                Button("Keep going", action: actions.keepGoing)
+                Button("Keep going", action: model.keepGoing)
                     .buttonStyle(.secondary)
                     .padding(.top, Metric.finishToKeepGoing)
             }
         }
+        .failureAlert(model.failureTitle, failure: $model.failure)
     }
 
     private func row(_ row: SkipSheet.Row) -> some View {
@@ -76,7 +71,7 @@ struct SkipSheetView: View {
             Menu {
                 ForEach(SkipReason.allCases, id: \.self) { reason in
                     Button {
-                        actions.skip(row.id, reason)
+                        model.skip(row.id, because: reason)
                     } label: {
                         if row.reason == reason {
                             Label(reason.title, systemImage: "checkmark")
@@ -93,6 +88,8 @@ struct SkipSheetView: View {
                     .frame(height: Metric.pillHeight)
                     .background(Tokens.Color.tonalFill, in: .capsule)
             }
+            // In the demo's order whichever way the menu opens: the rows sit low, where it opens upward.
+            .menuOrder(.fixed)
         }
         .frame(minHeight: Metric.rowHeight)
     }

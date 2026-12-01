@@ -191,7 +191,7 @@ struct WorkoutCompleteView: View {
             SectionLabel(text: "Skipped", note: "\(complete.skipped.count)")
             Card(padding: .cardRows) {
                 VStack(spacing: 0) {
-                    ForEach(Array(complete.skipped.enumerated()), id: \.offset) { index, row in
+                    ForEach(Array(complete.skipped.enumerated()), id: \.element.name) { index, row in
                         if index > 0 { Hairline() }
                         VStack(alignment: .leading, spacing: Metric.nameToKind) {
                             Text(row.name)

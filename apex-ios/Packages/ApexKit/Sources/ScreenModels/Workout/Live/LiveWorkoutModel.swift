@@ -280,9 +280,9 @@ import Training
     }
 
     /// The skip sheet's Finish workout: the exercises with nothing logged are skipped, with the reasons given.
+    /// The sheet closes only once the workout is finished: a write that fails is said in it.
     public func confirmFinish() {
-        isSkipping = false
-        finish(at: now())
+        if finish(at: now()) { isSkipping = false }
     }
 
     public func askToDiscard() { question = .discard }
@@ -323,11 +323,13 @@ import Training
 
     /// Finishes the workout and hands on Workout complete. Its success haptic plays as that screen arrives: this
     /// model's screen leaves with the tap.
-    private func finish(at moment: Date) {
-        guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return }
+    @discardableResult
+    private func finish(at moment: Date) -> Bool {
+        guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return false }
         ended(
             WorkoutComplete(
                 program: program, session: session, record: record.finished(at: moment), histories: histories))
+        return true
     }
 
     /// Makes a write and reads the workout back. False when the write failed: the alert says so and nothing on

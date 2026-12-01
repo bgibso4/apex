@@ -6,7 +6,8 @@ import Training
 /// Written to the workout in progress; read with it.
 extension Store {
     /// One row an exercise a workout: given again, it is changed in place; nil takes it away. One transaction for
-    /// every exercise given. With no workout in progress nothing is written, and it throws.
+    /// every exercise given. With no workout in progress nothing is written, and it throws. Any exercise id is taken,
+    /// one with a set logged too: whether it was skipped is read from its sets (`WorkoutSummary.skipped`).
     public func skip(_ exerciseIDs: [Exercise.ID], because reason: SkipReason?) throws {
         let made = Stored.instant(now())
         try write { database in

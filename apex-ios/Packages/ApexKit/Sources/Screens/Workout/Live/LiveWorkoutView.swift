@@ -95,15 +95,7 @@ struct LiveWorkoutView: View {
         // Finish workout while an exercise has nothing logged (issue 152, item 6). Its close button and a swipe
         // down keep going.
         .sheet(isPresented: $model.isSkipping) {
-            SkipSheetView(
-                sheet: model.skipSheet,
-                actions: SkipSheetView.Actions(
-                    skip: model.skip,
-                    useLastReason: model.useLastReasonForTheRest,
-                    finish: model.confirmFinish,
-                    keepGoing: model.keepGoing
-                )
-            )
+            SkipSheetView(model: model)
         }
         // Ben's picks from the device lab (2026-12-01): `WorkoutMoment.tap`.
         .sensoryFeedback(trigger: model.felt) { _, felt in felt?.tap.feedback }

@@ -162,4 +162,39 @@ struct LiveWorkoutSkipSheetTests {
         #expect(live.failureTitle == "Could not keep the reason")
         #expect(live.skipSheet.rows.first?.reason == nil)
     }
+
+    /// The demo's `onTap`: a reason cleared leaves the reason picked last as it was.
+    @Test func clearingARowKeepsTheReasonPickedLast() throws {
+        let (_, live) = try asking()
+        live.skip("barbell-row", because: .machineBusy)
+        live.skip("overhead-press", because: .itHurt)
+        live.skip("overhead-press", because: .itHurt)
+        #expect(live.skipSheet.offer == "Use It hurt for the rest")
+    }
+
+    /// The link fills only the rows without a reason: one given another reason keeps it.
+    @Test func theLinkLeavesAReasonGivenAlone() throws {
+        let (_, live) = try asking()
+        live.skip("barbell-row", because: .machineBusy)
+        live.skip("overhead-press", because: .itHurt)
+
+        live.useLastReasonForTheRest()
+
+        #expect(reasons(live)["Barbell Row"] == .machineBusy)
+        #expect(reasons(live)["Hammer Curl"] == .itHurt)
+    }
+
+    /// A finish that could not be written leaves the sheet open, where its alert says so (the review of #172).
+    @Test func aFailedFinishKeepsTheSheetOpen() throws {
+        let failing = FailingStorage(store)
+        let (app, live) = try fixture.started(failing)
+        live.askToFinish()
+        failing.failsWrites = true
+
+        live.confirmFinish()
+
+        #expect(live.isSkipping)
+        #expect(live.failureTitle == "Could not finish the workout")
+        #expect(app.workout.live != nil)
+    }
 }

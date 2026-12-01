@@ -60,6 +60,18 @@ struct BuiltInProgramsTests {
         #expect(deloadWeeks == [5, 10])
     }
 
+    /// Ben's own, written by hand for each block (2026-11-30, issue 131): never made from the name.
+    @Test func everyBlockOfBensProgramsStatesItsShortForm() {
+        let shortForms = programs.map { $0.blocks.map(\.shortName) }
+
+        #expect(shortForms == [["Hyp", "Str", "Rlz"], ["Hyp", "Str", "Rlz"], ["Hyp"]])
+    }
+
+    @Test func aBlockStatesNoShortFormUnlessItIsGivenOne() {
+        #expect(Program.Block("Base", weeks: 4).shortName == nil)
+        #expect(Program.Block("Hypertrophy", short: "Hyp", weeks: 5).shortName == "Hyp")
+    }
+
     @Test func pillarsHypertrophyHasNoDeload() throws {
         let program = try #require(programs.first { $0.id == "pillars-hypertrophy" })
 

@@ -18,6 +18,7 @@ extension Program {
             blocks: [
                 Block(
                     "Hypertrophy",
+                    short: "Hyp",
                     weeks: 5,
                     deloadLast: true,
                     rpeCap: 8,
@@ -25,6 +26,7 @@ extension Program {
                     mainLiftRPE: pillarsRPE(weeks: 5)),
                 Block(
                     "Strength",
+                    short: "Str",
                     weeks: 4,
                     deloadLast: true,
                     rpeCap: 9,
@@ -50,7 +52,7 @@ extension Program {
             goal: "Strength",
             level: "Intermediate",
             line: "A short strength block around squat, bench and deadlift.",
-            blocks: [Block("Volume", weeks: 3), Block("Strength", weeks: 2), Block("Test", weeks: 1)],
+            blocks: [Block("Volume", weeks: 3), Block("Strength", short: "Str", weeks: 2), Block("Test", weeks: 1)],
             weekStart: .sunday,
             sessions: numbered(on: [.monday, .tuesday, .thursday, .friday])
         ),

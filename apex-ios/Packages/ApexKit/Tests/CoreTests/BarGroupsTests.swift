@@ -23,59 +23,42 @@ struct BarGroupsTests {
             ])
     }
 
-    @Test func aNameThatFitsStartsUnderItsGroupsFirstBar() {
-        #expect(
-            Self.row([5, 5, 1]).names(widths: [95, 62, 20]) == [
-                Span(leading: 0, width: 95), Span(leading: 152, width: 62), Span(leading: 304, width: 20),
-            ])
+    /// The form of each name that is drawn, by its place among the widths given for its group: here 0 is the full
+    /// name and 1 its short form. Pillars is Hypertrophy 5, Strength 5, Realization 1; a bar is 26 wide.
+    @Test func aNameThatFitsInItsGroupIsDrawnInFull() {
+        #expect(Self.row([5, 5, 1]).names(widths: [[95, 30], [62, 28], [20, 18]]) == [0, 0, 0])
     }
 
-    /// Pillars: Hypertrophy 5, Strength 5, Realization 1.
-    @Test func theNameOfAOneBarLastGroupEndsAtTheRowsEnd() {
-        #expect(
-            Self.row([5, 5, 1]).names(widths: [95, 62, 85]) == [
-                Span(leading: 0, width: 95), Span(leading: 152, width: 62), Span(leading: 245, width: 85),
-            ])
+    @Test func aNameWiderThanItsGroupIsDrawnInItsShortForm() {
+        #expect(Self.row([5, 5, 1]).names(widths: [[95, 30], [62, 28], [85, 24]]) == [0, 0, 1])
     }
 
-    @Test func theNameOfAOneBarMiddleGroupEndsWhereItsGroupDoesAndTheNameBeforeItIsCut() {
-        #expect(
-            Self.row([5, 1, 5]).names(widths: [95, 85, 62]) == [
-                Span(leading: 0, width: 83), Span(leading: 93, width: 85), Span(leading: 188, width: 62),
-            ])
+    /// Twenty weeks: a bar is 12.25 wide, so the groups are 88.5, 88.5, 73.25, 27.5 and 12.25.
+    @Test func aNameWhoseShortFormDoesNotFitEitherIsNotDrawn() {
+        let names = Self.row([6, 6, 5, 2, 1]).names(widths: [[36], [95, 30], [62, 28], [34, 30], [32, 24]])
+
+        #expect(names == [0, 1, 0, nil, nil])
     }
 
-    @Test func twoShortGroupsSideBySideKeepTheirNamesWholeAndInOrder() {
-        #expect(
-            Self.row([9, 1, 1]).names(widths: [95, 50, 85]) == [
-                Span(leading: 0, width: 95), Span(leading: 185, width: 50), Span(leading: 245, width: 85),
-            ])
+    @Test func aNameWithNoShortFormIsDrawnInFullOrNotAtAll() {
+        #expect(Self.row([5, 5, 1]).names(widths: [[95], [62], [85]]) == [0, 0, nil])
     }
 
-    @Test func aNameWithNoRoomIsCutToTheRoomBeforeTheNext() {
-        #expect(
-            Self.row([1, 1], width: 60).names(widths: [40, 40]) == [
-                Span(leading: 0, width: 10), Span(leading: 20, width: 40),
-            ])
+    @Test func aShortGroupInTheMiddleTakesItsShortFormAndItsNeighboursKeepTheirNames() {
+        #expect(Self.row([5, 1, 5]).names(widths: [[95, 30], [85, 24], [62, 28]]) == [0, 1, 0])
     }
 
-    @Test func aNameWiderThanTheRowTakesTheRowAndLeavesNoneBeforeIt() {
-        #expect(
-            Self.row([1, 1], width: 60).names(widths: [40, 80]) == [
-                Span(leading: 0, width: 0), Span(leading: 0, width: 60),
-            ])
+    @Test func twoShortGroupsSideBySideEachTakeTheirOwnShortForm() {
+        #expect(Self.row([9, 1, 1]).names(widths: [[95, 30], [50, 22], [85, 24]]) == [0, 1, 1])
     }
 
-    @Test func namesNeverOverlapOrLeaveTheRow() {
-        let row = Self.row([1, 1, 1, 8])
-        let names = row.names(widths: [70, 90, 60, 110])
+    /// The room is the group's own width: neither the gap after it nor the bars of the next group count.
+    @Test func aNameExactlyAsWideAsItsGroupFitsAndAHairWiderDoesNot() {
+        #expect(Self.row([5, 5, 1]).names(widths: [[142], [142.5], [26.5, 26]]) == [0, nil, 1])
+    }
 
-        // To a hair: a name cut to its room ends where the room does, give or take the last bit of a sum.
-        let hair = 0.000_001
-        #expect(names.allSatisfy { $0.leading >= 0 && $0.leading + $0.width <= 330 + hair })
-        for (name, next) in zip(names, names.dropFirst()) {
-            #expect(name.leading + name.width <= next.leading - 10 + hair || name.width == 0)
-        }
+    @Test func aGroupGivenNoNameHasNone() {
+        #expect(Self.row([5, 5, 1]).names(widths: [[], [62], []]) == [nil, 0, nil])
     }
 
     @Test func nothingToPlace() {

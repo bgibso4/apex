@@ -2,8 +2,8 @@ import Foundation
 import Training
 
 /// The set editor (APEX README, "Workout session, set editor"): a set's weight and what it produces (its reps, or
-/// its meters) on wheels, or typed (123), kept for this set or the remaining sets on ✓. A value: the model keeps it while the sheet is open, and the screen
-/// changes it through a binding. Nothing is written until ✓.
+/// its meters) on wheels, or typed (123), kept for this set or the remaining sets on ✓. A value: the model keeps it
+/// while the sheet is open, and the screen changes it through a binding. Nothing is written until ✓.
 public nonisolated struct SetEditor: Equatable, Sendable {
     /// ✓ keeps the numbers for the set opened, or for it and every later set not logged yet: never for a logged
     /// set other than the one opened (Ben, 2026-12-01: "You're not going to want to go back and change one that
@@ -39,8 +39,16 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     public var amount: Int?
     public var scope = Scope.thisSet
     public var mode: Mode {
-        didSet { if mode == .typing { fillFields() } }
+        didSet {
+            switch mode {
+            case .typing: fillFields()
+            case .wheels: metersAnchor = amount ?? 0
+            }
+        }
     }
+    /// The distance the meters wheel is counted from: the one there when it opened, or the one typed before ◎.
+    /// Spinning never moves it, so the wheel keeps its rows under the finger.
+    private var metersAnchor: Int
     /// What the fields hold while typing, kept as typed, so "62." can become "62.5". The numbers are what they
     /// read: a field cleared or holding what is not a number holds none.
     public private(set) var weightText = ""
@@ -54,12 +62,16 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     static let repsOnWheel = 0...50
     /// How many steps of meters the wheel runs past the distance there; more is typed.
     static let metersStepsAbove = 20
+    /// What a field takes, under each: a typo of a few more digits is no number, as a weight past the table's
+    /// 10,000 lb is.
+    static let mostReps = 1000
+    static let mostMeters = 100_000
 
     init(_ entry: LiveWorkout.Entry, number: Int, values: SetValues) {
         exerciseID = entry.exercise.id
         self.number = number
         takesWeight = entry.exercise.takesWeight
-        if case .meters = entry.planned.amount {
+        if entry.takesMeters {
             produces = .meters
             needsAmount = true
             amount = values.meters
@@ -68,13 +80,15 @@ public nonisolated struct SetEditor: Equatable, Sendable {
             needsAmount = entry.takesReps
             amount = values.reps
         }
+        metersAnchor = values.meters ?? 0
         weight = values.pounds
         // A weight not known yet has no place on the wheel to start from: it is typed (NEEDS BEN).
         mode = takesWeight && values.pounds == nil ? .typing : .wheels
         fillFields()
     }
 
-    /// ✓ keeps only numbers: a weight where the exercise takes one, and reps where its sets are of reps.
+    /// ✓ keeps only numbers: a weight where the exercise takes one, reps where its sets are of reps, and meters
+    /// where they are distances.
     public var canKeep: Bool { (!takesWeight || weight != nil) && (!needsAmount || amount != nil) }
 
     /// The caption under its wheel and field: "reps", "meters".
@@ -106,9 +120,11 @@ public nonisolated struct SetEditor: Equatable, Sendable {
             guard let amount, !wheel.contains(amount) else { return wheel }
             return (wheel + [amount]).sorted()
         case .meters:
-            let meters = amount ?? 0
-            let step = Self.metersStep(from: meters)
-            return Array(stride(from: meters % step, through: meters + Self.metersStepsAbove * step, by: step))
+            let step = Self.metersStep(from: metersAnchor)
+            let wheel = Array(
+                stride(from: metersAnchor % step, through: metersAnchor + Self.metersStepsAbove * step, by: step))
+            guard let amount, !wheel.contains(amount) else { return wheel }
+            return (wheel + [amount]).sorted()
         }
     }
 
@@ -131,7 +147,8 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// The reps or meters field. What is not a number is none.
     public mutating func type(amount text: String) {
         amountText = text
-        amount = Int(text).flatMap { $0 >= 0 ? $0 : nil }
+        let most = produces == .meters ? Self.mostMeters : Self.mostReps
+        amount = Int(text).flatMap { (0..<most).contains($0) ? $0 : nil }
     }
 
     private mutating func fillFields() {

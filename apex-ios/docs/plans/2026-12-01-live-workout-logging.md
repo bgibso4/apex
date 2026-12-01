@@ -167,3 +167,6 @@ Defaults taken in B2a (NEEDS BEN):
 
 1. The meters wheel's thresholds (under 100 m by 10, under 1000 m by 50, else 100) and its length (20 steps past the distance there; more is typed).
 2. A carry's load column says "Lb" where every other weighted card says "Weight", as his page drew 2A.
+3. The meters wheel starts at the distance's remainder (255 m: 5, 55, …), never rounded; 0 m is then typed.
+
+The review (a second agent, of B2a): nothing Critical; three Important, all taken. The meters wheel was rebuilt from the value under the finger, so it reshaped while spinning: it is now counted from the distance it opened on, or the one typed before ◎ (`metersAnchor`). A typed number had no ceiling (a 19-digit number trapped the wheel's arithmetic): reps take under 1,000 and meters under 100,000, as a weight takes under 10,000 lb. The carry, weight and distance both, had no editor test: four now. Minors taken: one `LiveWorkout.Entry.takesMeters` for the three places that asked; `ExerciseCard`'s `Columns` says whether a card edits; stale comments. Not taken: `LiveWorkout.canLog` does not ask a distance set for its meters where the editor does; every planned distance has them.

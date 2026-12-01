@@ -55,7 +55,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         ]
         let words = parts.compactMap(\.self)
         target = words.isEmpty ? nil : words.joined(separator: " · ")
-        let columns = Columns(planned)
+        let columns = Columns(entry)
         loadHeading = columns.loadHeading
         valueHeading = columns.valueHeading
         let next = entry.nextSet
@@ -68,11 +68,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
             )
         }
         isFinished = entry.isFinished
-        editsSets =
-            switch planned.amount {
-            case .reps, .meters, nil: true
-            case .seconds, .round: false
-            }
+        editsSets = columns.edits
         rating = entry.rpe
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
@@ -117,11 +113,19 @@ private nonisolated struct Columns {
     private let isDistanceAlone: Bool
     let loadHeading: String?
     let valueHeading: String?
+    /// A tap on its numbers opens the set editor (`ExerciseCard.editsSets`).
+    let edits: Bool
 
-    init(_ planned: PlannedExercise) {
+    init(_ entry: LiveWorkout.Entry) {
+        let planned = entry.planned
         takesWeight = planned.exercise.takesWeight
-        let isDistance = if case .meters = planned.amount { true } else { false }
+        let isDistance = entry.takesMeters
         isDistanceAlone = isDistance && !takesWeight
+        edits =
+            switch planned.amount {
+            case .reps, .meters, nil: true
+            case .seconds, .round: false
+            }
         loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
         valueHeading =
             switch planned.amount {

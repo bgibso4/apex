@@ -97,3 +97,76 @@ struct LiveWorkoutDistanceTests {
         #expect(sprints.rows.first?.values.meters == 75)
     }
 }
+
+/// The editor on a carry, the shape with both a weight and a distance, and its wheel held still while it spins.
+struct LiveWorkoutCarryEditorTests {
+    private let fixture: LiveFixture
+
+    init() throws {
+        fixture = try LiveFixture.bensSunday()
+    }
+
+    /// No weight yet: it opens on 123, and ✓ waits for both numbers; then both are kept, the rest untouched,
+    /// with Remaining sets in every later set not logged.
+    @Test func aCarryKeepsItsWeightAndItsMeters() throws {
+        let (_, live) = try fixture.started()
+        live.edit("farmers-carry", set: 1)
+        var editor = try #require(live.editor)
+        #expect(editor.mode == .typing)
+        #expect(editor.takesWeight)
+        #expect(editor.amount == 60)
+        #expect(!editor.canKeep)
+
+        editor.type(weight: "88")
+        #expect(editor.canKeep)
+        editor.type(amount: "")
+        #expect(!editor.canKeep)
+        editor.type(amount: "50")
+        editor.scope = .remainingSets
+        live.editor = editor
+        live.saveEdit()
+
+        let carry = try #require(live.workout.exercises.first { $0.exercise.id == "farmers-carry" })
+        #expect(carry.rows.map(\.values) == Array(repeating: SetValues(pounds: 88, meters: 50), count: 3))
+    }
+
+    /// Spinning never reshapes the wheel: it stays counted from the distance it opened on.
+    @Test func theMetersWheelHoldsStillWhileItSpins() throws {
+        let (_, live) = try fixture.started()
+        live.edit("skierg-intervals", set: 1)
+        var editor = try #require(live.editor)
+        let wheel = editor.amounts
+
+        editor.amount = 50
+        #expect(editor.amounts == wheel)
+        editor.amount = 1000
+        #expect(editor.amounts == wheel)
+    }
+
+    /// A distance typed then shown on the wheel is where the wheel is counted from.
+    @Test func aTypedDistanceAnchorsTheWheel() throws {
+        let (_, live) = try fixture.started()
+        live.edit("sprints", set: 1)
+        var editor = try #require(live.editor)
+        editor.mode = .typing
+        editor.type(amount: "400")
+        editor.mode = .wheels
+
+        #expect(editor.amounts.prefix(3) == [0, 50, 100])
+        #expect(editor.amounts.contains(400))
+    }
+
+    /// A number past what a field takes is no number, as a weight past 10,000 lb is.
+    @Test func aDistancePastTheCeilingIsNoNumber() throws {
+        let (_, live) = try fixture.started()
+        live.edit("skierg-intervals", set: 1)
+        var editor = try #require(live.editor)
+
+        editor.type(amount: "9223372036854775807")
+        #expect(editor.amount == nil)
+        editor.type(amount: "100000")
+        #expect(editor.amount == nil)
+        editor.type(amount: "99999")
+        #expect(editor.amount == 99_999)
+    }
+}

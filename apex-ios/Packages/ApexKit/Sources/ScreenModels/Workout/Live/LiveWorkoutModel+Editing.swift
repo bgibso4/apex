@@ -5,7 +5,7 @@ import Training
 extension LiveWorkoutModel {
     // MARK: The set editor
 
-    /// A tap on a set's weight or reps: the editor opens on its numbers.
+    /// A tap on a set's weight, reps or distance: the editor opens on its numbers.
     public func edit(_ exerciseID: Exercise.ID, set number: Int) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),

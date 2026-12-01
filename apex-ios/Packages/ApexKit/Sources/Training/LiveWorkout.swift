@@ -28,6 +28,10 @@ public struct LiveWorkout: Equatable, Sendable {
         public var takesReps: Bool {
             if case .reps = planned.amount { true } else { false }
         }
+        /// Its sets are distances, alone or carried: what the set editor's wheel and a card's columns hold.
+        public var takesMeters: Bool {
+            if case .meters = planned.amount { true } else { false }
+        }
         /// The earliest set not logged: always the next to log (workout-notes). Nil once every set is.
         public var nextSet: Int? { rows.first { !$0.isLogged }?.number }
     }

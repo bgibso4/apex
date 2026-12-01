@@ -3,9 +3,8 @@ import SwiftUI
 
 /// The set editor: the standard short sheet with the close button, "Set 1" and the blue ✓; the weight and the reps
 /// (or meters) on two wheels with their captions, or typed in two fields over the number pad (123); under them This
-/// set · Remaining sets
-/// and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a tap outside keeps
-/// nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
+/// set · Remaining sets and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a
+/// tap outside keeps nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
 struct SetEditorSheet: View {
     @Binding var editor: SetEditor
     let save: () -> Void
@@ -24,7 +23,7 @@ struct SetEditorSheet: View {
         static let stripGap: CGFloat = 16
         static let fieldHeight: CGFloat = 52
         /// The demo's ◎ · 123 switch: 98 of the strip's 334 (`width:{{ teCapW }}` beside a flexible This set ·
-        /// All sets).
+        /// Remaining sets).
         static let modeWidth: CGFloat = 98
     }
 

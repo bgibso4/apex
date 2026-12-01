@@ -46,7 +46,7 @@
                     .font(Tokens.Typography.cardName)
                     .foregroundStyle(Tokens.Color.text)
                 Spacer()
-                SetTick(isTicked: ticked.contains(set)) {
+                SetTick(look: ticked.contains(set) ? .logged : .available) {
                     ticked.formSymmetricDifference([set])
                 }
             }

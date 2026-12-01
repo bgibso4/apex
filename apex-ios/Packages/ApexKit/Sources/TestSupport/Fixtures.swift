@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import ScreenModels
 import Store
 import Training
@@ -16,13 +17,16 @@ extension Day {
 extension ProgramsModel {
     /// Programs over the mock's sample programs, with `run` as the current run (paused since `pausedOn`, when
     /// that is given), or as the run that ended last when `endedOn` is its last day, and `maxes` as the est. 1RMs,
-    /// in pounds by lift: all read back from a database of the state's own in memory, on `today`.
+    /// in pounds by lift: all read back from a database of the state's own in memory, on `today`. `workout` writes
+    /// what a state's workout holds; `now` is the moment its clock reads, in UTC.
     @MainActor static func samples(
         run: ProgramRun? = nil,
         pausedOn: Day? = nil,
         endedOn: Day? = nil,
         maxes: [Exercise.ID: Double] = [:],
-        today: Day
+        today: Day,
+        now: Date = .now,
+        workout: (Store) throws -> Void = { _ in }
     ) -> ProgramsModel {
         do {
             let store = try Store(.inMemory)
@@ -30,7 +34,9 @@ extension ProgramsModel {
             if let pausedOn { try store.pauseRun(on: pausedOn) }
             if let endedOn { try store.endRun(on: endedOn) }
             for (lift, pounds) in maxes { try store.setEstimatedMax(pounds, for: lift) }
-            return ProgramsModel(programs: Program.samples, storage: store) { today }
+            try workout(store)
+            return ProgramsModel(
+                programs: Program.samples, storage: store, today: { today }, now: { now }, zone: { .gmt })
         } catch {
             fatalError("The fixture store could not be made: \(error)")
         }

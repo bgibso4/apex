@@ -90,6 +90,7 @@ enum Tokens {
         static let recordLargeTracking: CGFloat = -0.5
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
+        static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let statNote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
         static let tabTitle = Font.system(size: 28, weight: .heavy).monospacedDigit()
         static let tileDay = Font.system(size: 18, weight: .bold).monospacedDigit()

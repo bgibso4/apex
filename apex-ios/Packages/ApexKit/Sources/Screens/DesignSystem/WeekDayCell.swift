@@ -50,6 +50,16 @@ struct WeekDayCell: View {
                 .strokeBorder(
                     Tokens.Color.textMuted,
                     style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
+        case .done:
+            // The moss circle with its check, its date gone (the Workout demo's "Today done").
+            Circle()
+                .fill(Tokens.Color.moss)
+                .strokeBorder(day.isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
+                .overlay {
+                    Image(systemName: "checkmark")
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.onAccent)
+                }
         case .none:
             EmptyView()
         }
@@ -58,6 +68,8 @@ struct WeekDayCell: View {
     private var numberColor: Color {
         switch day.mark {
         case .today: Tokens.Color.text
+        // The check takes the date's place.
+        case .done: .clear
         case .planned: Tokens.Color.textSecondary
         case .notLogged, .none: Tokens.Color.textMuted
         }

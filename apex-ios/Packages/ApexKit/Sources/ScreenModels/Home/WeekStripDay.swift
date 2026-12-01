@@ -26,6 +26,8 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// The day of the month: "20".
     public let number: String
     public let mark: Mark
+    /// Today keeps its blue ring once done, round the moss (the Workout demo's "Today done").
+    public let isToday: Bool
 
     /// Which of the two meanings a strip's circles have.
     enum Meaning {
@@ -54,7 +56,13 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 } else {
                     day < progress.today ? .notLogged : .planned
                 }
-            return Self(day: day, letter: day.weekday.letter, number: day.dayOfMonth, mark: mark)
+            return Self(
+                day: day,
+                letter: day.weekday.letter,
+                number: day.dayOfMonth,
+                mark: mark,
+                isToday: day == progress.today
+            )
         }
     }
 }

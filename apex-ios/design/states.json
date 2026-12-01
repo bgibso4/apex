@@ -26,6 +26,9 @@
     { "name": "workout.otherDay", "page": "design/export/app/workout.dc.html", "taps": ["F"] },
     { "name": "workout.restDay", "page": "design/export/app/workout.dc.html", "clicks": ["Rest day today"] },
     { "name": "workout.noProgram", "page": "design/export/app/workout.dc.html", "clicks": ["No program"] },
+    { "name": "live.warmUp", "page": "design/export/app/live.dc.html" },
+    { "name": "live.exercises", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
+    { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

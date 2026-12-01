@@ -9,7 +9,7 @@ import TestSupport
 /// Design: design/export/app/workout.dc.html; workout-decisions, "Workout tab at rest: where it stands"; turns 22
 /// and 23 for the title (28/800 on its own row, small and centred in the bar once scrolled).
 struct WorkoutScreen: View {
-    let model: WorkoutModel
+    @Bindable var model: WorkoutModel
 
     /// The side the picked day's content comes in from: the side of the week it lies on.
     @State private var arrivalEdge = HorizontalEdge.trailing
@@ -29,6 +29,19 @@ struct WorkoutScreen: View {
 
     var body: some View {
         NavigationStack {
+            if let live = model.live {
+                // While a workout runs, the tab is the workout (workout-notes, "The live workout").
+                LiveWorkoutView(model: live)
+                    .background { ScreenField() }
+            } else {
+                atRest
+            }
+        }
+        .failureAlert("Could not start the workout", failure: $model.failure)
+    }
+
+    private var atRest: some View {
+        Group {
             TabPage(subheader: subheader) {
                 Text(Self.title)
                     .font(Tokens.Typography.tabTitle)
@@ -113,6 +126,9 @@ struct WorkoutScreen: View {
                 case .doToday: Button(action.title, action: model.start).buttonStyle(.tonal)
                 }
             }
+        case .done(let session):
+            // View session waits for Session detail (segment 9).
+            CardHeading(eyebrow: session.eyebrow, title: session.title, line: session.line)
         case .rest(let rest):
             RestDayText(card: rest, belowLine: Metric.restBottom)
                 .padding(.top, Metric.restTop)

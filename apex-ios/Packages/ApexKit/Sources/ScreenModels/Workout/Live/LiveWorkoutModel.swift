@@ -94,9 +94,11 @@ import Training
             case .exercises: ([], .warmUp)
             }
         return list.map { item in
-            ProtocolRow(
+            let words = [item.detail, item.minutes.map { "\($0) min" }].compactMap(\.self)
+            return ProtocolRow(
                 name: item.name,
-                line: item.detail ?? item.minutes.map { "\($0) min" },
+                // "5 exercises · 5 min", as the demo's rows: what it is made of, then how long.
+                line: words.isEmpty ? nil : words.joined(separator: " · "),
                 isTicked: record.ticked.contains(ProtocolTick(stored, item.name))
             )
         }
@@ -113,11 +115,40 @@ import Training
         return .finish(workout.finish)
     }
 
+    /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
+    public var cards: [(card: ExerciseCard, superset: Int?)] {
+        workout.exercises.map { (ExerciseCard($0), $0.superset) }
+    }
+
     /// The rest running at `moment`, for the countdown.
     public func rest(at moment: Date) -> LiveWorkout.Rest? { workout.rest(at: moment) }
 
+    /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
+    /// of a designed state is of one moment.
+    public var moment: Date { now() }
+
     /// The workout's clock starts when it started, so the warm-up counts (workout-notes).
     public var startedAt: Date { record.startedAt }
+
+    /// "1 of 6 exercises · 4:22": the count and the clock under the header, at `moment`.
+    public func headerLine(at moment: Date) -> String {
+        "\(count) · \(Self.clock(moment.timeIntervalSince(record.startedAt)))"
+    }
+
+    /// "1:42": what is left of the rest running at `moment`, rounded up so it never reads 0:00 while it runs. Nil
+    /// when none runs.
+    public func restLeft(at moment: Date) -> String? {
+        workout.rest(at: moment).map { Self.clock($0.endsAt.timeIntervalSince(moment).rounded(.up)) }
+    }
+
+    /// "4:22", "1:04:22".
+    static func clock(_ interval: TimeInterval) -> String {
+        let seconds = max(0, Int(interval))
+        let (hours, rest) = seconds.quotientAndRemainder(dividingBy: 3600)
+        let (minutes, secs) = rest.quotientAndRemainder(dividingBy: 60)
+        let tail = String(format: "%02d", secs)
+        return hours > 0 ? "\(hours):" + String(format: "%02d", minutes) + ":\(tail)" : "\(minutes):\(tail)"
+    }
 
     // MARK: What a tap does
 

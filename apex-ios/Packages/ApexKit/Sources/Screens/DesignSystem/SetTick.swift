@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// A set's tick, and a protocol's: a round control at the end of a row. A grey ring when it can be logged, an
+/// accent ring with a faint tint on the next set to log, a moss fill with a dark check once logged; ticking pops
+/// the whole circle.
+/// Design: APEX README, "Workout session, set ticks" (a 28 px circle in a 44 pt tap area); the live demo's ring
+/// widths (1.5 px grey, 2 px accent) and its 14% accent tint, drawn as the system's 10% (`accent-tint`, as today's
+/// ring on the strip); motion-decisions w1 (the fill takes the quick timing) and w4 (unticking fades, no pop). The
+/// pop is the demos' `tickPop`, which Ben picked on the phone (design/README.md, "Decided on the phone").
+struct SetTick: View {
+    enum Look: Equatable {
+        /// Can be logged: the grey ring.
+        case available
+        /// The next set to log: the accent ring and tint.
+        case next
+        case logged
+    }
+
+    let look: Look
+    let toggle: () -> Void
+
+    private static let diameter: CGFloat = 28
+    private static let ringWidth: CGFloat = 1.5
+    private static let nextRingWidth: CGFloat = 2
+
+    private var isTicked: Bool { look == .logged }
+
+    var body: some View {
+        Button(action: toggle) {
+            ZStack {
+                switch look {
+                case .available:
+                    Circle().strokeBorder(Tokens.Color.ringPlanned, lineWidth: Self.ringWidth)
+                case .next:
+                    Circle()
+                        .fill(Tokens.Color.accentTint)
+                        .strokeBorder(Tokens.Color.accent, lineWidth: Self.nextRingWidth)
+                case .logged:
+                    Circle().fill(Tokens.Color.moss)
+                }
+                if isTicked {
+                    Image(systemName: "checkmark")
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.onAccent)
+                        .transition(.opacity.animation(Tokens.Motion.quick))
+                }
+            }
+            .frame(width: Self.diameter, height: Self.diameter)
+            .keyframeAnimator(initialValue: 1, trigger: isTicked) { circle, scale in
+                circle.scaleEffect(isTicked ? scale : 1)
+            } keyframes: { _ in
+                MoveKeyframe(Tokens.Motion.Scale.tickPopStart)
+                CubicKeyframe(Tokens.Motion.Scale.tickPopPeak, duration: Tokens.Motion.Duration.tickPopRise)
+                CubicKeyframe(1, duration: Tokens.Motion.Duration.tickPopSettle)
+            }
+            .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+            .contentShape(.rect)
+            .animation(Tokens.Motion.quick, value: look)
+        }
+        .buttonStyle(.plain)
+    }
+}

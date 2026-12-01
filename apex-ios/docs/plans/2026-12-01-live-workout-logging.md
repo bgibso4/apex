@@ -189,3 +189,26 @@ The review of the fix: nothing Critical or Important. Minors taken: ✓ logs thr
 - **The RPE row's rating** is centred under the label (Ben, 2026-12-01).
 - **Confirmed by Ben (2026-12-01):** the "Last …" line writes the weight again wherever it changes, up or down (B1 default 4; a test for both); the meters wheel's steps, under 100 m by 10, 100 to 999 m by 50, 1000 m and up by 100 (B2a default 1); Delete workout on the done card's ••• as the stopgap.
 - **The skip sheet** (the demo's Jump to · Skip sheet) was rendered beside the app's system dialog for Ben to choose; nothing changed in the app.
+
+**B2b, timed sets and the time editor** (worker `seg5e`, branch `feat/ios-timed-sets`), as built:
+
+- **Which sets are timed is the exercise's:** `Exercise.Timing`, a hold or a carry (the time editor's seconds by 5) or other timed work (by 1); Ben's Copenhagen Plank is a hold, his Hip Mobility Flow (6:30) timed work. An exercise with no timing keeps a planned time and a tick: the Easy Run, as the brief says.
+- **Migration `v8`, `workout_timer`:** the set running, one a workout, with the moment ▶ started it and the zone. Logging its set removes it in the same write; Finish, Discard, Delete and ending the run remove it and log nothing. A set that ran out while the app was killed is logged at the moment it ran out, with its set time, as the screen appears (`LiveWorkoutModel.settleTimer`): never from a model's initialiser or a read, whose write would ring the bell inside the read.
+- **The rules (`LiveWorkout`):** `running` (its set time is the set's own, as planned or entered), `canStart` (the earliest set not logged, while none runs, with its weight when it takes one), no rest while a set runs (the demo clears it on ▶), and `Running.secondsDone` (whole seconds, at least 1, never past the set time).
+- **The card:** ▶ in the ring (grey on a later set, the accent on the next), ■ while it runs, the moss tick once logged; the clock at the name's right counts the set down bare, and the rest after it reads "REST 1:42" on a timed card (a card of reps keeps its bare rest, as its mocks draw it). The running set's numbers open nothing.
+- **The time editor:** `SetEditor.Produces.seconds`; the weight wheel at the README's 112 pt behind a hairline, then minutes (0 to 59) : seconds under one caption, "time"; the seconds counted from the time there, never rounded; 123 types digits, the last two the seconds (the demo's reading: "199" is 2:39), up to four. Remaining sets applies.
+- **A weighted timed set with no weight** opens the time editor on ▶ (the review of 159), and ✓ keeps the weight and starts the set: the editor's flag is `ticksOnKeep` (it was `logsOnKeep`), doing what the tick meant.
+- **Haptics:** start, stop and run-out play `WorkoutMoment.timedSet` (selection).
+- **Pictures:** `live.timed` and `live.timeEditor`, on `Program.samplesWithCarry` (the demo's Timed sets switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl). The demo scrolls to the carry; the picture is of the page's top, so the carry card is cut by the tab bar there. No other reference changed.
+- **Not built:** to failure (none of Ben's programs has it), a running set as a picture (no mock draws one), Note.
+
+Defaults taken in B2b (NEEDS BEN):
+
+1. Only the next set starts (the demo's rule); a later set's ▶ does nothing until the ones before it are logged.
+2. The minutes wheel runs 0 to 59; more is typed. Typed digits are read as the demo reads them, so "199" is 2:39.
+3. Finishing, discarding or ending the run with a set running logs nothing of it.
+4. A set's time can be changed before it is run (a tap on a time not logged opens the editor), as a weight or reps can; the README speaks only of a logged time.
+5. The Hip Mobility Flow is clocked (6:30 counting down) where it was a tick.
+6. While a set runs, a set of reps logged in another exercise starts no rest (no rest shows while a set runs), and ✓ on an editor that ▶ opened elsewhere keeps the weight but starts nothing. Both follow the demo's rule of one clock.
+
+The review (a second agent, of B2b): nothing Critical; one Important, taken: Remaining sets opened on an earlier set also rewrote the time of the set running, which moved its end (a shorter time logged it at once, some seconds in the past). `saveEdit` now leaves the set running out; `remainingSetsLeavesTheRunningSetAlone` failed before the fix. Minors taken: a time of 0:00 cannot be kept; a typed time is under a hundred minutes, so it shows again as the digits it was typed as. Not taken: a stored timer whose set the session no longer has (a program changed between builds) is not shown, and every ▶ then says "Could not start the set" until the workout ends. No build writes one today.

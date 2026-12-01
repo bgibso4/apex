@@ -12,8 +12,13 @@ public protocol WorkoutStorage {
     /// after it was finished, it throws.
     func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws
 
-    /// Logs set `number` of `exerciseID` with `values`, at `moment`, in `zone`. Its rest starts then.
+    /// Logs set `number` of `exerciseID` with `values`, at `moment`, in `zone`. Its rest starts then, and its
+    /// timer, when it runs, stops.
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
+
+    /// Starts the clock of set `number` of `exerciseID` at `moment`, in `zone` (▶). One set runs at a time: with
+    /// one running, or no workout in progress, nothing starts and it throws. Logging that set stops it.
+    func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws
 
     /// Keeps the numbers of each set of `exerciseID` given, by its number, and leaves whether it is logged as it
     /// was: the set editor's This set (one) or Remaining sets (it and the later ones not logged), in one write.
@@ -32,7 +37,7 @@ public protocol WorkoutStorage {
     func tick(_ tick: ProtocolTick, at moment: Date, in zone: TimeZone) throws
     func untick(_ tick: ProtocolTick) throws
 
-    /// Finishes the workout in progress at `moment`, never before it started.
+    /// Finishes the workout in progress at `moment`, never before it started. A set running stops, logging nothing.
     func finishWorkout(at moment: Date) throws
 
     /// Removes the workout in progress and everything logged in it.

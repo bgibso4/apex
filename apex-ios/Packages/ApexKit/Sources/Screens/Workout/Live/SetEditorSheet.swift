@@ -2,7 +2,8 @@ import ScreenModels
 import SwiftUI
 
 /// The set editor: the standard short sheet with the close button, "Set 1" and the blue ✓; the weight and the reps
-/// (or meters) on two wheels with their captions, or typed in two fields over the number pad (123); under them This
+/// (or meters) on two wheels with their captions, or a time on a wheel of minutes and one of seconds with a colon
+/// between them and one caption, time (the time editor), or typed in two fields over the number pad (123); under them This
 /// set · Remaining sets and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a
 /// tap outside keeps nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
 struct SetEditorSheet: View {
@@ -25,6 +26,8 @@ struct SetEditorSheet: View {
         /// The demo's ◎ · 123 switch: 98 of the strip's 334 (`width:{{ teCapW }}` beside a flexible This set ·
         /// Remaining sets).
         static let modeWidth: CGFloat = 98
+        /// The time editor's weight wheel: its own fixed 112 px on the left (APEX README, "time editor").
+        static let timeWeightWidth: CGFloat = 112
     }
 
     var body: some View {
@@ -50,15 +53,49 @@ struct SetEditorSheet: View {
         }
     }
 
+    @ViewBuilder
     private var wheels: some View {
+        if editor.produces == .seconds { timeWheels } else { amountWheels }
+    }
+
+    private var weightWheel: some View {
+        wheel(
+            "lb",
+            Picker("Weight", selection: weight) {
+                ForEach(editor.weights, id: \.self) { Text(ExerciseCard.pounds($0)).tag($0) }
+            })
+    }
+
+    /// The weight on its own fixed wheel behind a hairline, then minutes : seconds under one caption.
+    private var timeWheels: some View {
         HStack(spacing: 0) {
             if editor.takesWeight {
-                wheel(
-                    "lb",
-                    Picker("Weight", selection: weight) {
-                        ForEach(editor.weights, id: \.self) { Text(ExerciseCard.pounds($0)).tag($0) }
-                    })
+                weightWheel.frame(width: Metric.timeWeightWidth)
+                Hairline(.vertical).frame(height: Metric.wheelHeight)
             }
+            VStack(spacing: Metric.captionGap) {
+                HStack(spacing: 0) {
+                    Picker("Minutes", selection: $editor.minutes) {
+                        ForEach(editor.minuteWheel, id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    Text(":")
+                        .font(Tokens.Typography.readout)
+                        .foregroundStyle(Tokens.Color.text)
+                    Picker("Seconds", selection: $editor.seconds) {
+                        ForEach(editor.secondWheel, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: Metric.wheelHeight)
+                Eyebrow(text: editor.amountCaption)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var amountWheels: some View {
+        HStack(spacing: 0) {
+            if editor.takesWeight { weightWheel }
             wheel(
                 editor.amountCaption,
                 Picker(editor.amountCaption, selection: amount) {

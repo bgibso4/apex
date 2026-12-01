@@ -22,7 +22,8 @@ extension Exercise {
         id: "bulgarian-split-squat", name: "Bulgarian Split Squat", takesWeight: true)
     package static let closeStanceSmithSquat = Exercise(
         id: "close-stance-smith-squat", name: "Close-Stance Smith Squat", takesWeight: true)
-    package static let copenhagenPlank = Exercise(id: "copenhagen-plank", name: "Copenhagen Plank")
+    package static let copenhagenPlank = Exercise(
+        id: "copenhagen-plank", name: "Copenhagen Plank", timing: .hold)
     package static let coreCircuit = Exercise(id: "core-circuit", name: "Core Circuit")
     package static let cossackSquat = Exercise(id: "cossack-squat", name: "Cossack Squat", takesWeight: true)
     package static let bodyweightCossackSquat = Exercise(id: "cossack-squat-bw", name: "Cossack Squat (BW)")
@@ -36,7 +37,8 @@ extension Exercise {
     package static let hipAbduction = Exercise(id: "hip-abduction", name: "Hip Abduction", takesWeight: true)
     package static let hipAdduction = Exercise(id: "hip-adduction", name: "Hip Adduction", takesWeight: true)
     package static let hipFlexorCurl = Exercise(id: "hip-flexor-curl", name: "Hip Flexor Curl", takesWeight: true)
-    package static let hipMobilityFlow = Exercise(id: "hip-mobility-flow", name: "Hip Mobility Flow")
+    package static let hipMobilityFlow = Exercise(
+        id: "hip-mobility-flow", name: "Hip Mobility Flow", timing: .work)
     package static let hipThrust = Exercise(id: "hip-thrust", name: "Hip Thrust", takesWeight: true)
     package static let inclineDBPress = Exercise(id: "incline-db-press", name: "Incline DB Press", takesWeight: true)
     package static let heavyKBSwings = Exercise(id: "kb-swings-heavy", name: "KB Swings (Heavy)", takesWeight: true)

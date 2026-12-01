@@ -195,6 +195,28 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v8") { database in
+            // The timed set running in a workout: which set, and the moment ▶ started it, with the zone he was in
+            // (something Ben did). Stored, so a kill finds it still running, or run out at its moment (decision
+            // 4B: "The time should be up to date and everything"). One a workout at most (`workout_timer_one`,
+            // the index on `workout_id` too); logging its set, Finish, Discard and Delete remove it.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_timer (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),
+                        set_number INTEGER NOT NULL CHECK (set_number >= 1),
+                        started_at TEXT NOT NULL CHECK (started_at GLOB '\(Stored.instantShape)'),
+                        started_zone TEXT NOT NULL CHECK (started_zone <> ''),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_timer_one ON workout_timer (workout_id);
+                    """
+            )
+        }
         return migrator
     }()
 }

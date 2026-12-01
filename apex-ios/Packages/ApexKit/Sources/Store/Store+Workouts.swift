@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import Training
 
-/// The `workout`, `workout_set`, `workout_protocol` and `workout_exercise` tables: every statement that reads or writes them. Each
+/// The `workout`, `workout_set`, `workout_protocol`, `workout_exercise` and `workout_timer` tables: every statement that reads or writes them. Each
 /// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
 /// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
 extension Store: WorkoutStorage {
@@ -68,11 +68,45 @@ extension Store: WorkoutStorage {
         }
     }
 
+    /// The set's timer, when it is the one running, stops in the same transaction: a kill never finds the set
+    /// logged and still running.
     public func logSet(
         exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone
     ) throws {
         try write { database in
             try put(exerciseID, number, values, logged: (Stored.instant(moment), zone.identifier), in: database)
+            try database.execute(
+                sql: """
+                    DELETE FROM workout_timer
+                    WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)
+                        AND exercise_id = ? AND set_number = ?
+                    """,
+                arguments: [exerciseID, number]
+            )
+        }
+    }
+
+    /// With no workout in progress, or a set already running, nothing starts, and it throws: a ▶ that started
+    /// nothing is never passed off as running.
+    public func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws {
+        let made = Stored.instant(now())
+        try write { database in
+            guard
+                let workoutID = try String.fetchOne(database, sql: "SELECT id FROM workout WHERE finished_at IS NULL")
+            else { throw StoreError.noWorkout }
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_timer (id, workout_id, exercise_id, set_number, started_at, started_zone,
+                        created_at, updated_at)
+                    SELECT ?, ?, ?, ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (SELECT 1 FROM workout_timer WHERE workout_id = ?)
+                    """,
+                arguments: [
+                    Stored.id(UUID()), workoutID, exerciseID, number, Stored.instant(moment), zone.identifier, made,
+                    made, workoutID,
+                ]
+            )
+            guard database.changesCount == 1 else { throw StoreError.timerRunning }
         }
     }
 
@@ -143,9 +177,11 @@ extension Store: WorkoutStorage {
 
     /// Never before it started: a phone whose clock went back finishes it at its start. Moments are written in
     /// one width, so the greater text is the later moment.
+    /// A set still running stops with it, logging nothing.
     public func finishWorkout(at moment: Date) throws {
         let changed = Stored.instant(now())
         try write { database in
+            try Self.stopTimers(in: database)
             try database.execute(
                 sql: """
                     UPDATE workout SET finished_at = MAX(?, started_at), updated_at = MAX(?, created_at)
@@ -182,10 +218,16 @@ extension Store: WorkoutStorage {
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {
         let picked = "SELECT id FROM workout WHERE \(condition)"
-        for table in ["workout_set", "workout_protocol", "workout_exercise"] {
+        for table in ["workout_set", "workout_protocol", "workout_exercise", "workout_timer"] {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }
         try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
+    }
+
+    /// Removes the timer of the workout in progress, in the caller's transaction: it is finished, as it is.
+    static func stopTimers(in database: Database) throws {
+        try database.execute(
+            sql: "DELETE FROM workout_timer WHERE workout_id IN (SELECT id FROM workout WHERE finished_at IS NULL)")
     }
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {
@@ -274,8 +316,23 @@ extension Store: WorkoutStorage {
             finishedAt: try (row["finished_at"] as String?).map(Stored.date),
             sets: withWhatItHolds ? try sets(ofWorkout: id, in: database) : [],
             ticked: withWhatItHolds ? try ticks(ofWorkout: id, in: database) : [],
-            ratings: withWhatItHolds ? try ratings(ofWorkout: id, in: database) : [:]
+            ratings: withWhatItHolds ? try ratings(ofWorkout: id, in: database) : [:],
+            timer: withWhatItHolds ? try timer(ofWorkout: id, in: database) : nil
         )
+    }
+
+    private static func timer(ofWorkout id: String, in database: Database) throws -> WorkoutTimer? {
+        let row = try Row.fetchOne(
+            database,
+            sql: "SELECT exercise_id, set_number, started_at FROM workout_timer WHERE workout_id = ?",
+            arguments: [id])
+        return try row.map { row in
+            WorkoutTimer(
+                exerciseID: row["exercise_id"],
+                number: row["set_number"],
+                startedAt: try Stored.date(row["started_at"])
+            )
+        }
     }
 
     private static func sets(ofWorkout id: String, in database: Database) throws -> [LoggedSet] {

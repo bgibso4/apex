@@ -31,6 +31,13 @@ public struct LiveWorkout: Equatable, Sendable {
         public var takesMeters: Bool {
             if case .meters = planned.amount { true } else { false }
         }
+        /// Its sets are times: a hold, timed work, a carry by time, a run.
+        public var takesSeconds: Bool {
+            if case .seconds = planned.amount { true } else { false }
+        }
+        /// Its timed sets run on the card's clock: ▶ starts one, ■ stops it, a set time logs itself at zero (APEX
+        /// README, "Workout session, timed sets"). A time on an exercise with no timing is a tick (the Easy Run).
+        public var isClocked: Bool { takesSeconds && exercise.timing != nil }
         /// The earliest set not logged: always the next to log (workout-notes). Nil once every set is.
         public var nextSet: Int? { rows.first { !$0.isLogged }?.number }
     }
@@ -53,6 +60,29 @@ public struct LiveWorkout: Equatable, Sendable {
         }
     }
 
+    /// The timed set running: its set time, and the moment it runs out.
+    public struct Running: Equatable, Sendable {
+        public let exerciseID: Exercise.ID
+        public let number: Int
+        /// Its set time: the set's own, as planned or entered.
+        public let seconds: Int
+        public let endsAt: Date
+
+        public init(exerciseID: Exercise.ID, number: Int, seconds: Int, endsAt: Date) {
+            self.exerciseID = exerciseID
+            self.number = number
+            self.seconds = seconds
+            self.endsAt = endsAt
+        }
+
+        /// What ■ logs at `moment`: the whole seconds done, at least 1 (the live demo's `Math.max(1, …)`), never
+        /// more than its set time (workout-notes: "Stopped early, it logs the time actually done").
+        public func secondsDone(at moment: Date) -> Int {
+            let started = endsAt.addingTimeInterval(-TimeInterval(seconds))
+            return min(seconds, max(1, Int(moment.timeIntervalSince(started))))
+        }
+    }
+
     /// Finish workout's state (APEX README, "end buttons").
     public enum Finish: Equatable, Sendable {
         /// Tonal, "· N left": so many exercises have nothing logged.
@@ -64,6 +94,8 @@ public struct LiveWorkout: Equatable, Sendable {
     }
 
     public let exercises: [Entry]
+    /// The timed set running, with its set time. Nil when none runs.
+    public let running: Running?
     private let rests: RestLengths
     private let sets: [LoggedSet]
 
@@ -98,6 +130,17 @@ public struct LiveWorkout: Equatable, Sendable {
                 )
             }
         }
+        let exercises = exercises
+        running = record.timer.flatMap { timer in
+            let row = exercises.first { $0.exercise.id == timer.exerciseID }?.rows.first { $0.number == timer.number }
+            return row?.values.seconds.map { seconds in
+                Running(
+                    exerciseID: timer.exerciseID,
+                    number: timer.number,
+                    seconds: seconds,
+                    endsAt: timer.startedAt.addingTimeInterval(TimeInterval(seconds)))
+            }
+        }
     }
 
     /// How many exercises have every set logged: the header's count.
@@ -128,6 +171,16 @@ public struct LiveWorkout: Equatable, Sendable {
         else { return false }
         if entry.exercise.takesWeight, row.values.pounds == nil { return false }
         return !entry.takesReps || row.values.reps != nil
+    }
+
+    /// Whether ▶ starts set `number` of `exerciseID`: a clocked exercise's earliest set not logged, which can be
+    /// logged, while no set runs (workout-notes: "Only one set can run at a time"; the live demo starts only the
+    /// next).
+    public func canStart(_ exerciseID: Exercise.ID, _ number: Int) -> Bool {
+        guard running == nil, let entry = exercises.first(where: { $0.exercise.id == exerciseID }) else {
+            return false
+        }
+        return entry.isClocked && entry.nextSet == number && canLog(exerciseID, number)
     }
 
     /// The member of the superset at `place` that is open: of those with a set left, the first with the fewest
@@ -161,8 +214,10 @@ public struct LiveWorkout: Equatable, Sendable {
         }
     }
 
-    /// The rest the set logged last starts, whether it still runs or not.
+    /// The rest the set logged last starts, whether it still runs or not. None while a timed set runs: ▶ ends the
+    /// rest before it (the live demo).
     private var latestRest: Rest? {
+        guard running == nil else { return nil }
         let last = sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
         guard
             let last, let loggedAt = last.loggedAt, !last.restSkipped,

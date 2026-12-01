@@ -32,6 +32,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveSetEditor = "live.setEditor"
     case liveRPE = "live.rpe"
     case liveAllLogged = "live.allLogged"
+    case liveTimed = "live.timed"
+    case liveTimeEditor = "live.timeEditor"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -78,7 +80,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: .mockToday, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
-        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged:
+        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged, .liveTimed,
+            .liveTimeEditor:
             return liveWorkout()
         }
     }
@@ -86,10 +89,14 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The live workout demo as it opens (design/export/app/live.dc.html): today's Upper Strength · Heavy Pull,
     /// started 4:22 ago, Weighted Pull-up done and Barbell Row open with set 1 ready at 165 lb, on the part the
     /// state's mock shows. The same session a week before is done, so the cards say what was done last time, as
-    /// the demo's do. The demo's jumps (Set editor, Effort slider, Every set logged) go on from there.
+    /// the demo's do. The demo's jumps (Set editor, Effort slider, Every set logged) go on from there. Its Timed sets
+    /// switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl (`Program.samplesWithCarry`): open on its
+    /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor).
     @MainActor private func liveWorkout() -> AppModel {
         let started = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
+        let isTimed = self == .liveTimed || self == .liveTimeEditor
         let programs = ProgramsModel.samples(
+            programs: isTimed ? Program.samplesWithCarry : Program.samples,
             run: .pillars,
             maxes: Program.overviewSampleMaxes,
             today: .mockToday,
@@ -106,6 +113,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
             }
             try log("weighted-pull-up", 1...4, SetValues(pounds: 45, reps: 5))
             try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
+            if self == .liveTimeEditor {
+                // The demo's time editor: set 1 logged at 0:52, set 2 at 0:45, with no rest running.
+                try log("suitcase-carry", 1...1, SetValues(pounds: 70, seconds: 52))
+                try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
+                try store.skipRest()
+            }
             guard self == .liveRPE || self == .liveAllLogged else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             try store.rate(exerciseID: "barbell-row", rpe: 8)
@@ -123,19 +136,31 @@ public enum DesignedState: String, CaseIterable, Sendable {
         }
         let app = AppModel(home: HomeModel(programs: programs))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
+        show(on: live)
+        return app
+    }
+
+    /// What the state's mock shows of the live workout: its part, and the card or sheet it has open.
+    @MainActor private func show(on live: LiveWorkoutModel) {
         switch self {
         case .liveExercises, .liveAllLogged: live.show(.exercises)
         case .livePostWorkout: live.show(.postWorkout)
         case .liveSetEditor:
             live.show(.exercises)
             live.edit("barbell-row", set: 1)
+        case .liveTimed:
+            live.show(.exercises)
+            live.open("suitcase-carry")
+        case .liveTimeEditor:
+            live.show(.exercises)
+            live.open("suitcase-carry")
+            live.edit("suitcase-carry", set: 1)
         case .liveRPE:
             // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go.
             live.show(.exercises)
             live.open("barbell-row")
         default: break
         }
-        return app
     }
 
     /// The same session the week before, done: what the demo's cards say under their targets ("Last 160 lb × 8 ·
@@ -147,6 +172,15 @@ public enum DesignedState: String, CaseIterable, Sendable {
             ("barbell-row", Array(repeating: SetValues(pounds: 160, reps: 8), count: 4)),
             ("plyo-push-up", [SetValues(reps: 8), SetValues(reps: 8), SetValues(reps: 7)]),
             ("copenhagen-plank", [SetValues(seconds: 30), SetValues(seconds: 30), SetValues(seconds: 25)]),
+            // The live demo's timed card: "Last 70 lb × 0:45 · 0:45 · 0:38". A session without the carry never
+            // reads it.
+            (
+                "suitcase-carry",
+                [
+                    SetValues(pounds: 70, seconds: 45), SetValues(pounds: 70, seconds: 45),
+                    SetValues(pounds: 70, seconds: 38),
+                ]
+            ),
         ]
         for (id, values) in sets {
             for (index, set) in values.enumerated() {

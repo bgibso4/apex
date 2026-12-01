@@ -40,8 +40,8 @@ import Training
     private let maxes: [Exercise.ID: Double]
     /// What was done in each exercise the last time: read once, as the workout opens.
     private let last: [Exercise.ID: LastTime]
-    private let now: () -> Date
-    private let zone: () -> TimeZone
+    let now: () -> Date
+    let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished or discarded.
     private let ended: () -> Void
     /// The four-hour question was answered Resume: it is not asked again for this workout.
@@ -133,7 +133,7 @@ import Training
 
     /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
     public var cards: [(card: ExerciseCard, superset: Int?)] {
-        workout.exercises.map { (ExerciseCard($0), $0.superset) }
+        workout.exercises.map { (ExerciseCard($0, running: workout.running), $0.superset) }
     }
 
     /// The heading's note of the superset at `place`: the round it is on (the fewest rounds a member has logged,
@@ -189,9 +189,9 @@ import Training
         if openExercise == exerciseID { openExercise = nil }
     }
 
-    /// A set's tick: logs the set with its numbers, or takes a logged one back. A set that cannot be logged yet
-    /// (a weight not entered) opens the set editor on it, and ✓ there logs it (Ben's report, 2026-12-01: a tick
-    /// that did nothing read as logging broken).
+    /// A set's tick: logs the set with its numbers, or takes a logged one back; on a timed card, ▶ and ■
+    /// (`tickTimed`). A set that cannot be logged yet (a weight not entered) opens the set editor on it, and ✓
+    /// there logs it, or starts it (Ben's report, 2026-12-01: a tick that did nothing read as logging broken).
     public func tick(_ exerciseID: Exercise.ID, set number: Int) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
@@ -204,10 +204,14 @@ import Training
             return
         }
         guard workout.canLog(exerciseID, number) else {
-            openEditor(exerciseID, set: number, logsOnKeep: true)
+            openEditor(exerciseID, set: number, ticksOnKeep: true)
             return
         }
-        log(exerciseID, set: number)
+        if entry.isClocked {
+            tickTimed(exerciseID, set: number)
+        } else {
+            log(exerciseID, set: number)
+        }
     }
 
     /// Logs a set that can be logged and is not, with its numbers, then hands the card on. Anything else is left
@@ -223,14 +227,20 @@ import Training
         }
         guard done else { return }
         felt(.setLogged)
-        // Its last set holds the card open for its RPE row; a superset's member otherwise hands on to the next.
+        handOn(from: exerciseID)
+    }
+
+    /// After a set of `exerciseID` is logged: its last set holds the card open for its RPE row; a superset's
+    /// member otherwise hands on to the next.
+    func handOn(from exerciseID: Exercise.ID) {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }) else { return }
         guard !isWaitingForRating(exerciseID) else {
             openExercise = exerciseID
             return
         }
         if let place = entry.superset, let next = workout.openMember(ofSuperset: place) {
             openExercise = next
-        } else if workout.exercises.first(where: { $0.exercise.id == exerciseID })?.isFinished == true {
+        } else if entry.isFinished {
             // Finished again after a rating: it hands on as a rating would.
             openExercise = workout.firstUnfinished ?? exerciseID
         }

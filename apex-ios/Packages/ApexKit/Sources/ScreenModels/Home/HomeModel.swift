@@ -101,7 +101,7 @@ import Training
         programs.refresh()
         readRecovery()
         for case .history(let history) in path {
-            history.read()
+            history.storageChanged()
         }
         for case .overview(let overview) in path {
             guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {

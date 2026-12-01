@@ -14,7 +14,7 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         public let rows: [HistoryRow]
     }
 
-    /// The run's program and first day.
+    /// The run's stored id.
     public let id: String
     public let title: String
     /// "35 sessions". Nil while a pill, the search or the filter narrows the list: the count is of the run.
@@ -27,8 +27,8 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         var groups: [Self] = []
         var start = entries.startIndex
         while start < entries.endIndex {
-            let run = entries[start].run
-            let end = entries[start...].firstIndex { $0.run != run } ?? entries.endIndex
+            let run = entries[start].runID
+            let end = entries[start...].firstIndex { $0.runID != run } ?? entries.endIndex
             groups.append(Self(entries[start..<end], counted: counted, twice: twice))
             start = end
         }
@@ -38,7 +38,7 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
     private init(_ entries: ArraySlice<HistoryEntry>, counted: Bool, twice: Set<Day>) {
         let first = entries[entries.startIndex]
         let program = first.program
-        id = "\(program.id) \(first.run.startedOn.iso)"
+        id = first.runID
         title = "\(program.name) · \(first.run.startedOn.monthAndDay)"
         count = counted ? (entries.count == 1 ? "1 session" : "\(entries.count) sessions") : nil
         var cards: [Card] = []
@@ -46,7 +46,10 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         var label: String?
         var place: (block: Int?, month: String)?
         for entry in entries {
-            let block = program.blockIndex(ofWeek: entry.record.week)
+            // The block of the day it was done, as the demo dates a row: a session left from a week before
+            // goes under the block it was done in.
+            let week = entry.run.week(on: entry.day, of: program) ?? entry.record.week
+            let block = program.blockIndex(ofWeek: week)
             let month = String(entry.day.iso.prefix(7))
             if let place, place == (block, month) {
                 rows.append(HistoryRow(entry, showsTime: twice.contains(entry.day)))

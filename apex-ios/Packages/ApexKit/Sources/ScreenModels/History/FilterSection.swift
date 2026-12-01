@@ -1,5 +1,3 @@
-import Training
-
 /// A group of the filter sheet (history-decisions, "Filter sheet", 8c): one line (its title with a count, and a
 /// chevron) that opens in place onto its options as pills. Body part is open to start; several can be open.
 public nonisolated struct FilterSection: Identifiable, Equatable, Sendable {

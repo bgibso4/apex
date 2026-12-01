@@ -9,7 +9,8 @@ import Training
 /// but Aug 7, Sep 15 and Sep 21; Monday Sep 21's squat done Tuesday at 6:10 AM and Tuesday's own session at
 /// 6:40 PM (9b); a PR on each of the demo's PR days (its `PRD`); two sets short on a day whose date divides by 4.
 /// Every set of reps is 5 at one weight an exercise, raised 5 lb on its PR day, so a record is set then and only
-/// then. The demo's runs logged apart from a session are not in it: the app logs none yet.
+/// then (`HistoryFixtureTests` holds the days). The demo's runs logged apart from a session are not in it: the app
+/// logs none yet.
 enum HistoryFixture {
     private static let foundationsStart = Day.fixture("2026-07-06")
     private static let pillarsStart = Day.fixture("2026-08-03")
@@ -108,11 +109,15 @@ enum HistoryFixture {
 
 extension DesignedState {
     /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample
-    /// is drawn on, Sep 24, with every workout of that sample (`HistoryFixture`).
+    /// is drawn on, Sep 24, with every workout of that sample (`HistoryFixture`); for `history.filter`, with its filter
+    /// sheet open.
     @MainActor func history() -> AppModel {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory)
         }
-        return AppModel(home: HomeModel(programs: programs, path: [.history(programs.history())]))
+        let history = programs.history()
+        // The demo's filter button: the sheet open, Body part open, nothing picked.
+        history.isFiltering = self == .historyFilter
+        return AppModel(home: HomeModel(programs: programs, path: [.history(history)]))
     }
 }

@@ -15,6 +15,7 @@ extension Store: HistoryStorage {
             return try runs.compactMap { run in
                 guard let ofRun = workouts[run["id"]] else { return nil }
                 return RunHistory(
+                    id: run["id"],
                     run: ProgramRun(
                         programID: run["program_id"],
                         startedOn: try Self.day(run["started_on"]),

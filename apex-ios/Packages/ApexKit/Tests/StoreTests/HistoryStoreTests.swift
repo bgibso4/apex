@@ -64,6 +64,30 @@ struct HistoryStoreTests {
         #expect(history[1].workouts[0].finishedAt == Self.moment(days: 4, minutes: 60))
     }
 
+    /// Each workout comes with its own sets and ratings, never another's.
+    @Test func eachWorkoutHasItsOwnSetsAndRatings() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
+        for (days, pounds, rpe) in [(0, 225.0, 8), (1, 235.0, 9)] {
+            try store.startWorkout(week: 1, sessionID: "day-\(days)", at: Self.moment(days: days), in: Self.zone)
+            try store.logSet(
+                exerciseID: "back-squat",
+                number: 1,
+                values: SetValues(pounds: pounds, reps: 5),
+                at: Self.moment(days: days, minutes: 5),
+                in: Self.zone
+            )
+            try store.rate(exerciseID: "back-squat", rpe: rpe)
+            try store.finishWorkout(at: Self.moment(days: days, minutes: 60))
+        }
+
+        let workouts = try store.history().flatMap(\.workouts)
+
+        #expect(workouts.map(\.sessionID) == ["day-0", "day-1"])
+        #expect(workouts.map { $0.sets.map(\.values.pounds) } == [[225], [235]])
+        #expect(workouts.map(\.ratings) == [["back-squat": 8], ["back-squat": 9]])
+    }
+
     @Test func aDeletedWorkoutIsGone() throws {
         let store = try Store(.inMemory)
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))

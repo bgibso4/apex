@@ -22,6 +22,9 @@ import Training
     /// The filter sheet is up.
     public var isFiltering = false
     private var open: Set<FilterSection.Group> = [.bodyPart]
+    /// Storage changed since the last read. History is read again when it is next shown, never at each write: a
+    /// set logged on the Workout tab with History open under Home would otherwise read it all at every tick.
+    private var isStale = false
 
     private let storage: HistoryStorage
     private let programs: [Program]
@@ -33,10 +36,20 @@ import Training
         read()
     }
 
+    /// Reads it all again.
     public func read() {
+        isStale = false
         entries = .reading("History", logger: logger) {
             try HistoryEntry.entries(of: storage.history(), programs: programs)
         }
+    }
+
+    /// Storage changed (the bell): read again when next shown.
+    public func storageChanged() { isStale = true }
+
+    /// History is shown: read again if storage changed since the last read.
+    public func appear() {
+        if isStale { read() }
     }
 
     public var content: Content {

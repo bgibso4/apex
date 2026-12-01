@@ -36,6 +36,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveTimeEditor = "live.timeEditor"
     case liveComplete = "live.complete"
     case historyList = "history.list"
+    case historyFilter = "history.filter"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -85,8 +86,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged, .liveTimed,
             .liveTimeEditor, .liveComplete:
             return liveWorkout()
-        case .historyList:
-            return history()
+        case .historyList, .historyFilter: return history()
         }
     }
 

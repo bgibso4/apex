@@ -100,7 +100,7 @@ struct HistoryModelTests {
         let rows = try rows(HistoryModel(storage: store))
 
         #expect(rows.map(\.title) == ["Run + Hips", "Upper Strength · Heavy Pull"])
-        #expect(rows.map(\.time) == ["6:00\u{202F}PM", "6:00\u{202F}AM"])
+        #expect(rows.map(\.time) == ["6:00 PM", "6:00 AM"])
         #expect(rows.map(\.isMoved) == [false, true])
         #expect(rows.map(\.date) == ["Tue, Aug 18", "Tue, Aug 18"])
     }
@@ -228,5 +228,56 @@ struct HistoryModelTests {
         #expect(model.sections[3].title == "Exercise (1)")
         #expect(model.sections[3].isOpen)
         #expect(model.sections[3].options.map(\.isPicked) == [false, true])
+    }
+
+    /// Done on a Monday, then paused that evening and resumed later: the pause moved what was still to come, never
+    /// the session already done (the review of segment 8).
+    @Test func aSessionDoneOnTheDayOfAPauseIsNotMoved() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+        try store.pauseRun(on: try #require(Day(iso: "2026-08-17")))
+        try store.resumeRun(on: try #require(Day(iso: "2026-08-19")))
+
+        #expect(try rows(HistoryModel(storage: store)).map(\.isMoved) == [false])
+    }
+
+    /// A card's block is the one of the day it was done: a session left from week 5 and done in week 6 goes under
+    /// Strength, never back under Hypertrophy between two Strength cards.
+    @Test func aSessionDoneInALaterBlockGoesUnderIt() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 6, on: "2026-09-20")
+        try done(Self.heavyPull, week: 5, on: "2026-09-21")
+        try done(Self.runAndHips, week: 6, on: "2026-09-22")
+
+        let cards = try #require(try groups(HistoryModel(storage: store)).first).cards
+        #expect(cards.map(\.label) == ["Strength · Sep 20"])
+        #expect(cards.map(\.rows.count) == [3])
+    }
+
+    /// Two runs of one program started on one day are two groups.
+    @Test func twoRunsOfOneProgramOnOneDayAreTwoGroups() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16")
+        try start("pillars", on: "2026-08-16")
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+
+        let groups = try groups(HistoryModel(storage: store))
+        #expect(groups.map(\.count) == ["1 session", "1 session"])
+        #expect(Set(groups.map(\.id)).count == 2)
+    }
+
+    /// A change to storage is read when History is next shown, not at each write while it is open under Home.
+    @Test func aChangeIsReadWhenHistoryIsNextShown() throws {
+        try start("pillars", on: "2026-08-16")
+        try done(Self.power, week: 1, on: "2026-08-16")
+        let model = HistoryModel(storage: store)
+        try done(Self.heavyPull, week: 1, on: "2026-08-17")
+
+        model.storageChanged()
+        #expect(try rows(model).count == 1)
+        model.appear()
+        #expect(try rows(model).count == 2)
+        model.appear()
+        #expect(try rows(model).count == 2)
     }
 }

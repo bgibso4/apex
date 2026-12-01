@@ -42,16 +42,7 @@ extension Program {
             mainLifts: [.backSquat, .benchPress, .deadlift, .overheadPress].map { MainLift($0, weeks: summitWork) },
             accessoryCount: 8
         ),
-        Program(
-            id: "foundations",
-            name: "Foundations",
-            goal: "General",
-            level: "Beginner",
-            line: "Learn the main lifts, three full-body days a week.",
-            blocks: [Block("Learn", weeks: 4), Block("Build", weeks: 4, deloadLast: true)],
-            weekStart: .sunday,
-            sessions: numbered(on: [.monday, .wednesday, .friday])
-        ),
+        foundations(sessions: numbered(on: [.monday, .wednesday, .friday])),
         Program(
             id: "rebuild",
             name: "Rebuild",
@@ -112,6 +103,20 @@ extension Program {
     /// The same work in every week of Pillars: the Workout demo draws one week.
     private static func steady(_ sets: Int, _ amount: SetWork.Amount) -> [SetWork] {
         Array(repeating: SetWork(sets: sets, amount), count: 11)
+    }
+
+    /// The sample Foundations, with `sessions` as its week.
+    private static func foundations(sessions: [Session]) -> Program {
+        Program(
+            id: "foundations",
+            name: "Foundations",
+            goal: "General",
+            level: "Beginner",
+            line: "Learn the main lifts, three full-body days a week.",
+            blocks: [Block("Learn", weeks: 4), Block("Build", weeks: 4, deloadLast: true)],
+            weekStart: .sunday,
+            sessions: sessions
+        )
     }
 
     /// The sample Pillars, with `heavyPull` as its Thursday, and Tuesday's and Saturday's exercises when given.
@@ -187,7 +192,39 @@ extension Program {
                     .single(.accessory(.pullUp, steady(3, .reps(8)))),
                     .single(.accessory(.walkingLunge, steady(3, .reps(10)))),
                 ])
-        ] + samples.dropFirst()
+        ] + samples.dropFirst().map { $0.id == "foundations" ? historyFoundations : $0 }
+
+    /// Foundations as the History demo lists it (its `FT`): three full-body days, A, B and C.
+    private static let historyFoundations = foundations(sessions: [
+        Session(
+            "Foundations · A",
+            on: .monday,
+            kind: .fullBody,
+            slots: [
+                .single(.accessory(.gobletSquat, steady(3, .reps(10)))),
+                .single(.accessory(.pushUp, steady(3, .reps(12)))),
+                .single(.accessory(.dbRow, steady(3, .reps(10)))),
+                .single(.accessory(.deadBug, steady(3, .reps(10)))),
+            ]),
+        Session(
+            "Foundations · B",
+            on: .wednesday,
+            kind: .fullBody,
+            slots: [
+                .single(.accessory(.deadlift, steady(3, .reps(6)))),
+                .single(.accessory(.overheadPress, steady(3, .reps(8)))),
+                .single(.accessory(.latPulldown, steady(3, .reps(10)))),
+            ]),
+        Session(
+            "Foundations · C",
+            on: .friday,
+            kind: .fullBody,
+            slots: [
+                .single(.accessory(.splitSquat, steady(3, .reps(8)))),
+                .single(.accessory(.benchPress, steady(3, .reps(8)))),
+                .single(.accessory(.cableRow, steady(3, .reps(10)))),
+            ]),
+    ])
 
     /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
@@ -274,6 +311,12 @@ extension Exercise {
     fileprivate static let frontSquat = Exercise(id: "front-squat", name: "Front Squat", takesWeight: true)
     fileprivate static let dbBenchPress = Exercise(id: "db-bench-press", name: "DB Bench Press", takesWeight: true)
     fileprivate static let pullUp = Exercise(id: "pull-up", name: "Pull-up")
+    fileprivate static let gobletSquat = Exercise(id: "goblet-squat", name: "Goblet Squat", takesWeight: true)
+    fileprivate static let pushUp = Exercise(id: "push-up", name: "Push-up")
+    fileprivate static let dbRow = Exercise(id: "db-row", name: "DB Row", takesWeight: true)
+    fileprivate static let deadBug = Exercise(id: "dead-bug", name: "Dead Bug")
+    fileprivate static let splitSquat = Exercise(id: "split-squat", name: "Split Squat", takesWeight: true)
+    fileprivate static let cableRow = Exercise(id: "cable-row", name: "Cable Row", takesWeight: true)
     /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
     fileprivate static let suitcaseCarry = Exercise(
         id: "suitcase-carry", name: "Suitcase Carry", takesWeight: true, timing: .hold)

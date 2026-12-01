@@ -61,7 +61,7 @@ A state in `states.json` names its demo page and what `make mocks` does there be
 - `clicks`: the demo's own switches, which sit outside the phone. Done first, in order.
 - `taps`: what a finger would tap inside the phone (a tab, a row that opens a sheet). Done after the clicks, in order, each on the screen the one before it left.
 
-A control that shows no text is named by what it draws, written as the design's notes write it. One such name exists, `•••`: three dots, as on the overview's menu button (an `svg` of three circles and nothing else). So a state behind that menu is reached like any other:
+A control that shows no text is named by what it draws, written as the design's notes write it. Two such names exist: `•••`, three dots, as on the overview's menu button (an `svg` of three circles and nothing else); and `filter`, two sliders, as on History's filter button (an `svg` of one path and two circles). So a state behind that menu is reached like any other:
 
 ```json
 { "name": "overview.paused", "page": "design/export/app/program.dc.html", "taps": ["•••", "Pause program", "Pause Program"] }
@@ -77,7 +77,7 @@ The picture is of the screen at rest: the renderer gives the demo's CSS animatio
 
 What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times: `git add` the first image, then `make mocks STATE=<name>` and `git status`, where a render that differs shows as modified.
 
-- A drawing has to be taught. `•••` is the only one the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
+- A drawing has to be taught. `•••` and `filter` are the only ones the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
 - A tap the page hands to the app around it and the frame does not answer changes nothing: back, a tab of the tab bar, Browse programs, the red End Program (every `data-nav` that is not `state:…`, and every `data-navtab`). The picture is of the state before the tap.
 - A tap is a click. A control that answers a press and not a click (`onPointerDown`: seven of the phone-only pages have one) does not move, and the picture is of the state before it.
 - An animation a demo's script makes (`element.animate`: Home and Calendar have them) keeps its length. A state reached through one is drawn wherever Chrome has got to.

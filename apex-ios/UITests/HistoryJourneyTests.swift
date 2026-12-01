@@ -2,8 +2,9 @@ import XCTest
 
 /// History: a program started, today's session started and finished from the Workout tab, then Home's This week
 /// card opens History, which lists it under its run; a search that matches nothing says so, and clearing it brings
-/// the row back. Nothing depends on the weekday: a program started today has a session today (its first), and
-/// the row is found by what it says of its sets, never by a session's name.
+/// the row back; the filter sheet narrows it to nothing and Reset brings it back. Nothing depends on the weekday:
+/// a program started today has a session today (its first), and the row is found by what it says of its sets,
+/// never by a session's name.
 @MainActor
 final class HistoryJourneyTests: XCTestCase {
     override func setUp() {
@@ -38,6 +39,24 @@ final class HistoryJourneyTests: XCTestCase {
             failure(in: app, "A search that matches nothing did not say so"))
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
         XCTAssertTrue(row.appears(within: 5), failure(in: app, "Clearing the search did not bring the row back"))
+
+        filterByWhatItDidNotTrain(in: app)
+        XCTAssertTrue(row.appears(within: 5), failure(in: app, "Reset and Show did not bring the row back"))
+    }
+
+    /// Opens the filter, picks a body part the workout trained none of (it logged no set), finds the list empty
+    /// behind the sheet's count, resets it and closes the sheet with Show.
+    private func filterByWhatItDidNotTrain(in app: XCUIApplication) {
+        app.buttons["history.filter"].tap()
+        let legs = app.buttons["Legs"]
+        XCTAssertTrue(legs.appears(within: 5), failure(in: app, "The filter sheet did not open on Body part"))
+        legs.tap()
+        XCTAssertTrue(app.buttons["Show 0 sessions"].appears(within: 5), failure(in: app, "The pick did not narrow"))
+        app.buttons["Reset (1)"].tap()
+        let show = app.buttons["Show 1 session"]
+        XCTAssertTrue(show.appears(within: 5), failure(in: app, "Reset did not take the pick back"))
+        show.tap()
+        XCTAssertTrue(show.disappears(within: 5), failure(in: app, "Show did not close the sheet"))
     }
 
     /// Starts today's session on the Workout tab and finishes it through the menu and the dialog, onto Done.

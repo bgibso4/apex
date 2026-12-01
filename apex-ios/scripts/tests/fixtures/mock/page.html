@@ -15,7 +15,8 @@
   It has two rows named Twice: a tap on that name cannot tell which.
   Slowly turns the screen green over a minute, longer than the renderer waits: the picture is of where it ends.
   It has a row that shows no text, only three dots, and the same three dots as a drawing that answers no tap: a
-  tap on "•••" must land on the row.
+  tap on "•••" must land on the row. Another draws a filter's two sliders (a path and two circles), and a tap on
+  "filter" lands on it and turns the screen navy.
   Hand over is a row the page does not answer itself, as on the phone-only pages: its tap is stopped and sent to
   the page around this one, and the screen turns orange only when that page says the state is "paused". Elsewhere
   is handed over the same way and asks for another screen, which nothing answers: any state sent back for it
@@ -35,6 +36,7 @@
   <section data-nav="library"><p>Elsewhere</p></section>
   <section id="smoothing" onclick="screen.style.background = '#00ffff'"><p>?</p></section>
   <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></section>
+  <section onclick="screen.style.background = '#000080'"><svg width="20" height="20"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></section>
 </div>
 <script>
   const screen = document.querySelector("div");

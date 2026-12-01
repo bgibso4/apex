@@ -7,6 +7,8 @@ import Training
 public nonisolated struct HistoryEntry: Equatable, Sendable {
     public let program: Program
     public let run: ProgramRun
+    /// The run's stored id (`RunHistory.id`): what History groups by.
+    let runID: String
     public let session: Program.Session
     public let record: WorkoutRecord
     public let summary: WorkoutSummary
@@ -28,11 +30,12 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
     /// Every workout of `runs`, newest first. Each one's PRs are judged against every workout before it, of any
     /// run (`LiftHistory`, as the live workout judges them against the store's read).
     static func entries(of runs: [RunHistory], programs: [Program]) throws -> [Self] {
-        let workouts = runs.flatMap { history in history.workouts.map { (run: history.run, record: $0) } }
+        let workouts = runs.flatMap { history in history.workouts.map { (run: history, record: $0) } }
             .sorted { $0.record.startedAt < $1.record.startedAt }
         var histories: [Exercise.ID: LiftHistory] = [:]
         var entries: [Self] = []
-        for (run, record) in workouts {
+        for (history, record) in workouts {
+            let run = history.run
             guard let program = programs.first(where: { $0.id == run.programID }) else {
                 throw NotInThisBuild(
                     description: "A workout is of a program this build does not have: \(run.programID)")
@@ -48,6 +51,7 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
                 Self(
                     program: program,
                     run: run,
+                    runID: history.id,
                     session: session,
                     record: record,
                     summary: summary,
@@ -61,8 +65,16 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
         return entries.reversed()
     }
 
-    /// The day the run planned `record`'s session in its week. Nil when a pause leaves it undated.
+    /// The day the run planned `record`'s session in its week, as the run stood when it was done: a pause that began
+    /// that day or later moves what was still to come, never a session already done (done, then paused that
+    /// evening and resumed later, it was not moved). Nil when a pause leaves it undated.
     private static func planned(_ record: WorkoutRecord, of program: Program, in run: ProgramRun) -> Day? {
-        run.sessions(inWeek: record.week, of: program).first { $0.session.id == record.sessionID }?.day
+        let then = ProgramRun(
+            programID: run.programID,
+            startedOn: run.startedOn,
+            pauses: run.pauses.filter { $0.pausedOn < record.day },
+            weekStarts: run.weekStarts
+        )
+        return then.sessions(inWeek: record.week, of: program).first { $0.session.id == record.sessionID }?.day
     }
 }

@@ -1,0 +1,376 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>APEX Aligned Screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&display=swap">
+<style>
+/* Layout: one reading column (max 760px) under a sticky chip nav. Cards only for the four decisions and their options.
+   Single dark look, taken from APEX's own design system, as the foundations doc. */
+:root {
+  color-scheme: dark;
+  --field: #090A0C;
+  --field-mid: #0C0E11;
+  --halo: #141A22;
+  --card-top: #14161B;
+  --card-base: #0E1013;
+  --border: #20232A;
+  --border-lt: #2C3039;
+  --text: #EDEEF0;
+  --text-2: #A3A5AD;
+  --text-muted: #7C7E86;
+  --accent: #659BC8;
+  --accent-tint: rgba(101, 155, 200, 0.10);
+  --moss: #6CA383;
+  --moss-tint: rgba(108, 163, 131, 0.10);
+  --tonal: rgba(237, 238, 240, 0.06);
+  --on-accent: #0B0C0E;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-wordmark: "Exo 2", -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-card: 10px;
+  --r-nested: 6px;
+}
+* { box-sizing: border-box; }
+body {
+  background: radial-gradient(ellipse 90% 520px at 50% -60px, var(--halo) 0%, var(--field-mid) 55%, var(--field) 100%) no-repeat, var(--field);
+  color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.wrap {
+  max-width: 760px; margin: 0 auto; padding-block: 28px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px;
+}
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 800; font-size: 34px; letter-spacing: -0.5px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--text-2); margin: 0; max-width: 62ch; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 700; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 64px; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--tonal); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+strong { font-weight: 700; }
+.muted { color: var(--text-2); }
+.small { font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+nav.chips {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin: -12px 0 -28px; padding-block: 10px;
+  background: linear-gradient(180deg, var(--field) 70%, transparent);
+}
+nav.chips .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.chips a { flex: none; text-decoration: none; color: var(--text-2); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--tonal); }
+nav.chips a:hover, nav.chips a:focus-visible { color: var(--text); }
+
+.card {
+  background: linear-gradient(180deg, var(--card-top), var(--card-base));
+  border: 1px solid var(--border); border-top-color: var(--border-lt);
+  border-radius: var(--r-card); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.rec { background: var(--accent-tint); color: var(--accent); }
+.tag.built { background: var(--tonal); color: var(--text-2); }
+.tag.july { background: var(--moss-tint); color: var(--moss); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.status .card b { font-size: 15px; }
+.status .card span { color: var(--text-2); font-size: 13px; }
+
+.decision { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; border-top: 1px solid var(--border); }
+.decision:first-of-type { border-top: 0; padding-top: 0; }
+.decision .q { display: flex; gap: 12px; align-items: baseline; }
+.decision .n { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+button.option {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; align-content: start;
+}
+button.option .name { font-weight: 700; font-size: 15px; }
+button.option .line { font-size: 13px; color: var(--text-2); }
+button.option .pick { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: auto; padding-top: 4px; }
+button.option:hover { border-color: var(--border-lt); }
+button.option[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-tint), transparent 70%), linear-gradient(180deg, var(--card-top), var(--card-base)); }
+button.option[aria-pressed="true"] .pick { color: var(--accent); }
+.note { border-left: 2px solid var(--border-lt); padding-left: 12px; color: var(--text-2); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.note b { color: var(--text); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); padding: 8px 12px 8px 0; white-space: nowrap; }
+td { padding: 9px 12px 9px 0; border-top: 1px solid var(--border); vertical-align: top; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td .muted { font-size: 13px; }
+
+.answers { gap: 12px; }
+.answers ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.answers li span { color: var(--text-2); }
+.answers li.set span { color: var(--text); font-weight: 600; }
+.copyrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button.primary { font: inherit; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-card); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+button.primary:disabled { opacity: 0.45; cursor: default; }
+#copied { font-size: 13px; color: var(--moss); }
+textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mono); font-size: 13px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: var(--r-nested); padding: 10px; resize: vertical; }
+
+.state { display: flex; flex-direction: column; gap: 12px; padding-top: 28px; border-top: 1px solid var(--border); }
+.state:first-of-type { border-top: 0; padding-top: 0; }
+.state .q { display: flex; gap: 12px; align-items: baseline; }
+.state .n { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.shot { border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; background: #000; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot a { display: block; }
+.changes { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; display: flex; flex-direction: column; gap: 4px; max-width: 72ch; }
+.verdict { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--tonal); border-radius: var(--r-card); padding: 4px; align-self: flex-start; }
+.verdict button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text-2); background: transparent; border: 0; padding: 7px 12px; border-radius: var(--r-nested); cursor: pointer; min-height: 34px; }
+.verdict button[aria-pressed="true"] { background: var(--border-lt); color: var(--text); }
+.verdict button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea.notes { width: 100%; min-height: 56px; font: inherit; font-size: 14px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: var(--r-nested); padding: 10px; resize: vertical; }
+.hint { font-size: 13px; color: var(--text-muted); }
+</style>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Native iOS · aligned to your mocks · 1 December 2026 · for Ben</p>
+    <h1 class="wordmark">Every screen, aligned</h1>
+    <p class="sub">Your align answers, built and merged (pull request 150). Every designed state: the app on the left, your mock on the right. Tap a picture for full size. Only mark what is off.</p>
+  </header>
+  <section>
+    <p class="eyebrow">What changed everywhere</p>
+    <ul class="changes">
+      <li>Every card's border drawn outside its padding, and each card padded as its own mock pads it.</li>
+      <li>Programs' cards 8 apart and its sections 20; the paused card 8 above the overview's top card.</li>
+      <li>The space under the bar on pushed screens stays 24, your call. Noted as yours in the design notes.</li>
+      <li>The bar's soft edge shows nothing at rest, on pushed screens and tabs.</li>
+      <li>Sheets have your mock's faint rim. Short sheets stay short.</li>
+      <li>Home's wordmark and the Workout title 12 pt higher, as your mocks place them.</li>
+      <li>The warm-up's length with no "about": "13 min" on your Pillars ("12 min" in the pictures, which use the mock's sample).</li>
+      <li>Picking a day on the Workout tab jumps the page back to its top, as your mock does.</li>
+      <li>A session's row in a program's weeks now presses in like a card when tapped.</li>
+    </ul>
+    <p class="hint">Differences in the pictures that are on purpose: the week starting Sunday, no session length, no done ticks or weights yet (the live workout brings those), "Pillars" where the mock says "Program".</p>
+  </section>
+  <section>
+    <p class="eyebrow">Four small calls, defaults taken</p>
+    <ul class="changes">
+      <li>The session's preview keeps 24 between sections; the Calendar mock draws 18, the Workout mock 24, for the same list.</li>
+      <li>The program preview's top card keeps its eyebrow where it is; your mock has about 5 pt more room above it from no rule found.</li>
+      <li>The Workout tab's paused card and Up next take the No Active Program card's padding (20 at the top), since no mock draws them there.</li>
+      <li>A row's press is the card's 98%. Nobody has seen it pressed yet: judge it on the phone.</li>
+    </ul>
+  </section>
+  <section><p class="eyebrow">Nineteen screens</p>
+  <div class="state" data-s="home.workoutDay" data-title="Home · a workout day">
+    <div class="q"><span class="n">1</span><div><h3>Home · a workout day</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/home.workoutDay.jpg" target="_blank" rel="noopener"><img src="img/home.workoutDay.jpg" alt="Home · a workout day: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Home · a workout day">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="home.paused" data-title="Home · paused">
+    <div class="q"><span class="n">2</span><div><h3>Home · paused</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/home.paused.jpg" target="_blank" rel="noopener"><img src="img/home.paused.jpg" alt="Home · paused: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Home · paused">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="home.noProgram" data-title="Home · no program">
+    <div class="q"><span class="n">3</span><div><h3>Home · no program</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/home.noProgram.jpg" target="_blank" rel="noopener"><img src="img/home.noProgram.jpg" alt="Home · no program: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Home · no program">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="programs.active" data-title="Programs">
+    <div class="q"><span class="n">4</span><div><h3>Programs</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/programs.active.jpg" target="_blank" rel="noopener"><img src="img/programs.active.jpg" alt="Programs: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Programs">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.weeks" data-title="Overview · Weeks">
+    <div class="q"><span class="n">5</span><div><h3>Overview · Weeks</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.weeks.jpg" target="_blank" rel="noopener"><img src="img/overview.weeks.jpg" alt="Overview · Weeks: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Overview · Weeks">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.progression" data-title="Overview · Progression">
+    <div class="q"><span class="n">6</span><div><h3>Overview · Progression</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.progression.jpg" target="_blank" rel="noopener"><img src="img/overview.progression.jpg" alt="Overview · Progression: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Overview · Progression">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.paused" data-title="Overview · paused">
+    <div class="q"><span class="n">7</span><div><h3>Overview · paused</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.paused.jpg" target="_blank" rel="noopener"><img src="img/overview.paused.jpg" alt="Overview · paused: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Overview · paused">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.lift" data-title="A lift&#x27;s sheet">
+    <div class="q"><span class="n">8</span><div><h3>A lift&#x27;s sheet</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.lift.jpg" target="_blank" rel="noopener"><img src="img/overview.lift.jpg" alt="A lift&#x27;s sheet: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="A lift&#x27;s sheet">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.block" data-title="A block&#x27;s sheet">
+    <div class="q"><span class="n">9</span><div><h3>A block&#x27;s sheet</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.block.jpg" target="_blank" rel="noopener"><img src="img/overview.block.jpg" alt="A block&#x27;s sheet: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="A block&#x27;s sheet">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="overview.schedule" data-title="Change schedule">
+    <div class="q"><span class="n">10</span><div><h3>Change schedule</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/overview.schedule.jpg" target="_blank" rel="noopener"><img src="img/overview.schedule.jpg" alt="Change schedule: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Change schedule">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="preview.weeks" data-title="Preview · Weeks">
+    <div class="q"><span class="n">11</span><div><h3>Preview · Weeks</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/preview.weeks.jpg" target="_blank" rel="noopener"><img src="img/preview.weeks.jpg" alt="Preview · Weeks: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Preview · Weeks">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="preview.progression" data-title="Preview · Progression">
+    <div class="q"><span class="n">12</span><div><h3>Preview · Progression</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/preview.progression.jpg" target="_blank" rel="noopener"><img src="img/preview.progression.jpg" alt="Preview · Progression: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Preview · Progression">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="preview.lift" data-title="Preview · a lift&#x27;s sheet">
+    <div class="q"><span class="n">13</span><div><h3>Preview · a lift&#x27;s sheet</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/preview.lift.jpg" target="_blank" rel="noopener"><img src="img/preview.lift.jpg" alt="Preview · a lift&#x27;s sheet: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Preview · a lift&#x27;s sheet">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="preview.block" data-title="Preview · a block&#x27;s sheet">
+    <div class="q"><span class="n">14</span><div><h3>Preview · a block&#x27;s sheet</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/preview.block.jpg" target="_blank" rel="noopener"><img src="img/preview.block.jpg" alt="Preview · a block&#x27;s sheet: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Preview · a block&#x27;s sheet">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="session.preview" data-title="A session&#x27;s preview">
+    <div class="q"><span class="n">15</span><div><h3>A session&#x27;s preview</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/session.preview.jpg" target="_blank" rel="noopener"><img src="img/session.preview.jpg" alt="A session&#x27;s preview: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="A session&#x27;s preview">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="workout.today" data-title="Workout · today">
+    <div class="q"><span class="n">16</span><div><h3>Workout · today</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/workout.today.jpg" target="_blank" rel="noopener"><img src="img/workout.today.jpg" alt="Workout · today: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Workout · today">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="workout.otherDay" data-title="Workout · another day">
+    <div class="q"><span class="n">17</span><div><h3>Workout · another day</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/workout.otherDay.jpg" target="_blank" rel="noopener"><img src="img/workout.otherDay.jpg" alt="Workout · another day: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Workout · another day">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="workout.restDay" data-title="Workout · rest day">
+    <div class="q"><span class="n">18</span><div><h3>Workout · rest day</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/workout.restDay.jpg" target="_blank" rel="noopener"><img src="img/workout.restDay.jpg" alt="Workout · rest day: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Workout · rest day">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div>
+  <div class="state" data-s="workout.noProgram" data-title="Workout · no program">
+    <div class="q"><span class="n">19</span><div><h3>Workout · no program</h3></div></div>
+    <div class="shot" style="max-width:640px"><a href="img/workout.noProgram.jpg" target="_blank" rel="noopener"><img src="img/workout.noProgram.jpg" alt="Workout · no program: the app on the left, your mock on the right"></a></div>
+    <div class="verdict" role="group" aria-label="Workout · no program">
+      <button aria-pressed="false" data-v="Right">Right</button>
+      <button aria-pressed="false" data-v="Something is off">Something is off</button>
+    </div>
+    <textarea class="notes" placeholder="What is off"></textarea>
+  </div></section>
+  <section id="notes">
+    <p class="eyebrow">When you are done</p>
+    <h2>Your answers</h2>
+    <div class="card answers">
+      <label class="small muted" for="answerText">This is what gets copied. You can also just tell me in the terminal.</label>
+      <textarea id="answerText" readonly></textarea>
+      <div class="copyrow"><button class="primary" id="copyBtn">Copy answers</button><span id="copied" role="status"></span></div>
+    </div>
+  </section>
+</div>
+<script>
+(function () {{
+  var KEY = "apex-align-final-v1", data = {{}};
+  try {{ data = JSON.parse(localStorage.getItem(KEY) || "{{}}") || {{}}; }} catch (err) {{ data = {{}}; }}
+  var out = document.getElementById("answerText"), copied = document.getElementById("copied");
+  function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(data)); }} catch (err) {{}} }}
+  function render() {{
+    var lines = ["Aligned, as built"];
+    document.querySelectorAll(".state").forEach(function (s) {{
+      var k = s.dataset.s, v = data["v:" + k] || "", n = (data["n:" + k] || "").trim();
+      s.querySelectorAll(".verdict button").forEach(function (b) {{ b.setAttribute("aria-pressed", String(b.dataset.v === data["v:" + k])); }});
+      if (v || n) lines.push("- " + s.dataset.title + ": " + (v || "noted") + (n ? " · " + n : ""));
+    }});
+    if (lines.length === 1) lines.push("(nothing marked: all right)");
+    out.value = lines.join("\\n");
+  }}
+  document.querySelectorAll(".state").forEach(function (s) {{
+    var k = s.dataset.s, ta = s.querySelector("textarea");
+    ta.value = data["n:" + k] || "";
+    ta.addEventListener("input", function () {{ data["n:" + k] = ta.value; save(); render(); }});
+    s.querySelectorAll(".verdict button").forEach(function (b) {{
+      b.addEventListener("click", function () {{ data["v:" + k] = data["v:" + k] === b.dataset.v ? undefined : b.dataset.v; save(); copied.textContent = ""; render(); }});
+    }});
+  }});
+  document.getElementById("copyBtn").addEventListener("click", function () {{
+    var done = function () {{ copied.textContent = "Copied. Paste it to me in the terminal."; }};
+    var fallback = function () {{ out.focus(); out.select(); copied.textContent = "Selected. Copy it, then paste it to me."; }};
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, fallback); else fallback();
+  }});
+  render();
+}})();
+</script>

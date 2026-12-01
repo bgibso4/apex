@@ -1,0 +1,18 @@
+# Decisions Ben made on a page
+
+Every page of options, mocks or review that was shown to Ben, kept as he saw it, with what he decided (Ben, 2026-12-01: "we need a trail of what we looked at, what our decisions were"). Open `page.html` in a browser; the copy on claude.ai is linked in each `decisions.md`.
+
+A folder per page: `page.html` (with `img/` where it had pictures) and `decisions.md`: what was asked, his words, what was chosen, and **what was designed and deferred**, so an option can be picked up again later. Where the decision is also recorded elsewhere in the repo (a spec, `design/README.md`, an issue), `decisions.md` says where.
+
+| Date | Page | Decided |
+|---|---|---|
+| 2026-11-29 | [The technology stack](2026-11-29-tech-stack/decisions.md) | GRDB, gateways, iCloud-first backup, Live Activity in scope |
+| 2026-11-30 | [Review 1: Programs and the preview](2026-11-30-review-1-programs/decisions.md) | Bars true to scale, opaque sheets, a visible card press |
+| 2026-11-30 | [Review 2: the program overview](2026-11-30-review-2-overview/decisions.md) | Crispness to investigate, a program starts on its week's day |
+| 2026-11-30 | [Review 3: Home with a program](2026-11-30-review-3-home/decisions.md) | The program's name, dashed past days, a sample Recovery card |
+| 2026-11-30 | [Review 4: the Workout tab](2026-11-30-review-4-workout/decisions.md) | Session length not ruled out, the finisher is a post-workout protocol |
+| 2026-11-30 | [Block names under the bars](2026-11-30-block-names/decisions.md) | Full name, else a hand-written short form, else none |
+| 2026-11-30 | [The live workout's decisions](2026-11-30-live-workout/decisions.md) | Answered 2026-12-01 |
+| 2026-12-01 | [Align to the mock](2026-12-01-align-to-mock/decisions.md) | The mock's cards, the content-top stays 24, short sheets stay |
+| 2026-12-01 | [Every screen, aligned](2026-12-01-aligned-screens/decisions.md) | Waiting on Ben |
+| 2026-12-01 | [The lock screen during a workout](2026-12-01-lock-screen/decisions.md) | Layout 5, "Rest over"; the log-set button designed and deferred |

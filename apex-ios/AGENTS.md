@@ -100,6 +100,8 @@ scripts/gateways.txt           every module the app imports, and where it may be
 scripts/check-gateways.py      fails on an import the table does not allow, and on any re-export (in `make lint`)
 scripts/hooks/                 Claude Code hooks (see CLAUDE.md) and their bats tests
 docs/                          iOS specs, plans (docs/plans/) and the roadmap (docs/roadmap.md)
+  decisions/                   every page of options or review shown to Ben, as he saw it, with what he
+                               decided and what was designed and deferred (docs/decisions/README.md)
 /.claude/settings.json         the hook wiring
 /.github/workflows/ios.yml     CI: the checks job
 /.github/actions/xcode-setup/  CI: Xcode and tool setup

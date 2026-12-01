@@ -1,0 +1,231 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>APEX Block Bar Names</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Exo+2:wght@800&display=swap">
+<style>
+/* Layout: one column. Each option is a row of the same program cards, drawn with the app's own tokens, so the
+   options are compared on real cards and never as swatches. Dark only, as the app is. */
+:root {
+  color-scheme: dark;
+  --field: #090A0C; --card-top: #14161B; --card-base: #0E1013; --border: #20232A; --border-top: #2C3039;
+  --text: #EDEEF0; --text-2: #8F9098; --text-muted: #7C7E86; --text-dim: #5C5F68;
+  --accent: #659BC8; --on-accent: #0B0C0E; --tonal: rgba(237,238,240,0.06); --lit: rgba(237,238,240,0.12);
+  --bar: #3A3F4A;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mark: "Exo 2", "Inter", system-ui, sans-serif;
+}
+body { background: var(--field); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+h1 { font-family: var(--font-mark); font-weight: 800; font-size: 30px; line-height: 1.15; margin: 6px 0 10px; text-wrap: balance; }
+h2 { font-size: 20px; font-weight: 800; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 66ch; }
+.muted { color: var(--text-2); }
+header { display: flex; flex-direction: column; }
+.option { display: flex; flex-direction: column; gap: 14px; padding-top: 32px; border-top: 1px solid var(--border); }
+.option .head { display: flex; gap: 12px; align-items: baseline; }
+.option .n { font-family: var(--font-mark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 362px)); gap: 16px; }
+.cardcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cardcol .which { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+.pcard { background: linear-gradient(180deg, var(--card-top), var(--card-base)); border: 1px solid var(--border); border-top-color: var(--border-top); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; }
+.pcard .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); }
+.pcard .name { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.pcard .line { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.bars { position: relative; margin-top: 14px; }
+.bars .bar { position: absolute; background: var(--bar); border-radius: 2px; }
+.bars .lbl { position: absolute; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; line-height: 14px; overflow: hidden; text-overflow: ellipsis; }
+.bars .tick { position: absolute; width: 1px; background: var(--text-dim); }
+.bars .textline { position: absolute; left: 0; right: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); line-height: 14px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; margin: 14px -16px -14px; border-top: 1px solid var(--border); }
+.stats div { padding: 12px 0; text-align: center; }
+.stats div + div { box-shadow: -1px 0 0 var(--border); }
+.stats b { display: block; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.tradeoff { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; font-size: 14px; color: var(--text-2); }
+.tradeoff b { color: var(--text); font-weight: 600; }
+button.pick { font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); background: var(--tonal); border: 1px solid transparent; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; align-self: flex-start; }
+button.pick[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgba(101,155,200,0.10); }
+button.pick:focus-visible, textarea:focus-visible, button.copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea { width: 100%; min-height: 72px; font: inherit; font-size: 14px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: 6px; padding: 10px; resize: vertical; }
+.answer { display: flex; flex-direction: column; gap: 12px; padding-top: 32px; border-top: 1px solid var(--border); }
+button.copy { font: inherit; font-size: 15px; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 10px; padding: 10px 20px; min-height: 44px; cursor: pointer; align-self: flex-start; }
+#copied { font-size: 13px; color: var(--text-2); }
+.rec { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent); }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Native iOS · a design question for Ben · 30 November 2026</p>
+    <h1>A block's name under a short block</h1>
+    <p class="muted">Your fix made every week's bar the same width, so Realization is one short bar. Its name is wider than that bar, and where it sits now reads as if it labels Strength. Here are eight ways to place the names, each drawn on your real Pillars card, on the mock's sample program, on a made-up hard case with a one-week block in the middle, and on a made-up 20-week program. Pick one, or tell me what to try.</p>
+  </header>
+
+  <div id="options"></div>
+
+  <section class="answer">
+    <p class="eyebrow">When you have picked</p>
+    <h2>Your answer</h2>
+    <textarea id="notes" placeholder="Anything else: a mix of two, something none of these do"></textarea>
+    <textarea id="out" readonly aria-label="What gets copied"></textarea>
+    <button class="copy" id="copy">Copy answer</button><span id="copied" role="status"></span>
+  </section>
+</div>
+
+<script>
+(function () {
+  var PROGRAMS = [
+    { which: "Your Pillars", tag: "Hybrid · Intermediate", name: "Pillars", line: "Functional Athlete with more for hips, core and back.", weeks: 11, days: 6,
+      blocks: [["Hypertrophy", 5, true, "Hyp"], ["Strength", 5, true, "Str"], ["Realization", 1, false, "Rlz"]] },
+    { which: "The mock's sample", tag: "Strength · Advanced", name: "Summit", line: "Builds to a heavy single on each main lift.", weeks: 12, days: 5,
+      blocks: [["Base", 4, true, "Base"], ["Build", 4, true, "Bld"], ["Peak", 3, false, "Peak"], ["Test", 1, false, "Tst"]] },
+    { which: "Made-up hard case", tag: "Example only", name: "Short block in the middle", line: "Not one of your programs.", weeks: 11, days: 4,
+      blocks: [["Accumulation", 6, false, "Acc"], ["Transition", 1, false, "Trn"], ["Peak", 4, false, "Peak"]] },
+    { which: "Made-up 20-week program", tag: "Example only", name: "Twenty weeks", line: "Not one of your programs.", weeks: 20, days: 5,
+      blocks: [["Base", 6, true, "Base"], ["Hypertrophy", 6, true, "Hyp"], ["Strength", 5, true, "Str"], ["Peak", 2, false, "Pk"], ["Test", 1, false, "Tst"]] }
+  ];
+  var OPTIONS = [
+    { id: "edge", title: "As built today", sub: "A name that does not fit ends at the card's edge.",
+      good: "Every name is shown, on one row.", bad: "The name sits under its neighbour's bars, which is what looked wrong." },
+    { id: "room", title: "The bars make room", sub: "Every name starts under its own block's first bar. A short block leaves empty space after its bar for its name.", rec: true,
+      good: "Each name sits where the others do, under the start of its block. Every bar is still one week wide.", bad: "The bars no longer run the full width of the card: there is a gap after a short block." },
+    { id: "drop", title: "The name drops a line", sub: "A name that does not fit moves to a second row, with a small tick up to its block.",
+      good: "Bars run the full width and nothing sits under the wrong block.", bad: "A second row and a tick on some cards and not others. Cards differ in height." },
+    { id: "fit", title: "Only names that fit", sub: "A block too short for its name gets no name on the card.",
+      good: "The quietest. Bars run the full width.", bad: "Realization is not named on the card; you see it only in the Weeks list." },
+    { id: "line", title: "One line of text", sub: "No names under the bars. One line lists each block and its weeks.",
+      good: "Always fits, any program. Adds the week counts.", bad: "You match a name to its bars by order, not by position. More text on every card." },
+    { id: "cut", title: "The name is cut short", sub: "A name that does not fit is cut to the width of its block, with an ellipsis. You asked for this one.",
+      good: "Bars run the full width and every block keeps a label in its own place.", bad: "A one-week bar is about 26 points wide, which holds one letter and the ellipsis: Realization becomes \"R…\", and even the four letters of Test become \"T…\"." },
+    { id: "short", title: "A short form where the name does not fit", sub: "Each block has a three-letter short form. A block too short for its name shows that; the others keep their full names.",
+      good: "Bars run the full width and every block is labelled in its own place.", bad: "Full names and short forms sit side by side. Each block needs a short form written for it, and you have to know what Rlz means." },
+    { id: "shortall", title: "Short forms everywhere", sub: "Every block shows its short form on the card. Full names stay on the program's own screen.",
+      good: "Consistent, quiet, and it always fits.", bad: "Hyp and Str are less readable than Hypertrophy and Strength, on the card where you compare programs." }
+  ];
+  var BAR_GAP = 3, BLOCK_GAP = 10, BAR_H = 8, DELOAD_H = 4, NAME_TOP = 6, NAME_H = 14;
+  var measurer = document.createElement("canvas").getContext("2d");
+  function nameWidth(text) {
+    measurer.font = '700 11px Inter, system-ui, sans-serif';
+    return Math.ceil(measurer.measureText(text.toUpperCase()).width + 0.6 * text.length);
+  }
+  function blockWidth(n, w) { return n * w + (n - 1) * BAR_GAP; }
+  // Bar width when every bar is one week wide and the blocks fill `total`, each block at least `mins[i]` wide.
+  function solveBar(blocks, total, mins) {
+    var lo = 1, hi = total;
+    for (var i = 0; i < 40; i++) {
+      var w = (lo + hi) / 2, sum = BLOCK_GAP * (blocks.length - 1);
+      blocks.forEach(function (b, j) { sum += Math.max(blockWidth(b[1], w), mins ? mins[j] : 0); });
+      if (sum > total) hi = w; else lo = w;
+    }
+    return lo;
+  }
+  function el(cls, style, text) {
+    var d = document.createElement("div"); d.className = cls;
+    for (var k in style) d.style[k] = style[k];
+    if (text != null) d.textContent = text;
+    return d;
+  }
+  function drawBars(host, program, mode) {
+    host.textContent = "";
+    var W = host.clientWidth, blocks = program.blocks, names = blocks.map(function (b) { return nameWidth(b[0]); });
+    var w = solveBar(blocks, W, mode === "room" ? names : null);
+    var x = 0, starts = [], ends = [];
+    blocks.forEach(function (b, j) {
+      starts.push(x);
+      for (var i = 0; i < b[1]; i++) {
+        var deload = b[2] && i === b[1] - 1, h = deload ? DELOAD_H : BAR_H;
+        host.appendChild(el("bar", { left: (x + i * (w + BAR_GAP)) + "px", top: ((BAR_H - h) / 2) + "px", width: w + "px", height: h + "px" }));
+      }
+      var bw = blockWidth(b[1], w);
+      ends.push(x + bw);
+      x += (mode === "room" ? Math.max(bw, names[j]) : bw) + BLOCK_GAP;
+    });
+    var top = BAR_H + NAME_TOP, height = top + NAME_H;
+    if (mode === "line") {
+      host.appendChild(el("textline", { top: top + "px" }, blocks.map(function (b) { return b[0] + " " + b[1]; }).join(" · ")));
+    } else {
+      var dropped = false;
+      blocks.forEach(function (b, j) {
+        var room = (j + 1 < blocks.length ? starts[j + 1] - BLOCK_GAP : W) - starts[j];
+        var fits = names[j] <= room;
+        if (mode === "shortall" || (mode === "short" && !fits)) {
+          // The short form under its block; one that still does not fit ends where its room ends.
+          var sw = nameWidth(b[3]), sEnd = j + 1 < blocks.length ? starts[j + 1] - BLOCK_GAP : W;
+          host.appendChild(el("lbl", { left: (sw <= room ? starts[j] : Math.max(0, sEnd - sw)) + "px", top: top + "px" }, b[3])); return;
+        }
+        if (mode === "room" || fits) { host.appendChild(el("lbl", { left: starts[j] + "px", top: top + "px", maxWidth: (W - starts[j]) + "px" }, b[0])); return; }
+        if (mode === "fit") return;
+        if (mode === "cut") { host.appendChild(el("lbl", { left: starts[j] + "px", top: top + "px", width: room + "px" }, b[0])); return; }
+        if (mode === "edge") {
+          var endAt = j + 1 < blocks.length ? starts[j + 1] - BLOCK_GAP : W;
+          host.appendChild(el("lbl", { left: Math.max(0, endAt - names[j]) + "px", top: top + "px" }, b[0]));
+          return;
+        }
+        // drop: a second row, the name kept inside the card, a tick from the block down to it
+        dropped = true;
+        var mid = (starts[j] + ends[j]) / 2, left = Math.min(Math.max(0, mid - names[j] / 2), W - names[j]);
+        host.appendChild(el("tick", { left: mid + "px", top: (BAR_H + 3) + "px", height: (NAME_TOP + NAME_H) + "px" }));
+        host.appendChild(el("lbl", { left: left + "px", top: (top + NAME_H + 6) + "px" }, b[0]));
+      });
+      if (dropped) height += NAME_H + 6;
+    }
+    host.style.height = height + "px";
+  }
+  function card(program, mode) {
+    var col = el("cardcol", {}), c = el("pcard", {});
+    col.appendChild(el("which", {}, program.which));
+    c.appendChild(el("tag", {}, program.tag));
+    c.appendChild(el("name", {}, program.name));
+    c.appendChild(el("line", {}, program.line));
+    var bars = el("bars", {}); bars.dataset.mode = mode; bars._program = program;
+    c.appendChild(bars);
+    var stats = el("stats", {});
+    [[program.weeks, "Weeks"], [program.days, "Days a week"]].forEach(function (s) {
+      var d = el("", {}); var b = document.createElement("b"); b.textContent = s[0]; var sp = document.createElement("span"); sp.textContent = s[1];
+      d.appendChild(b); d.appendChild(sp); stats.appendChild(d);
+    });
+    c.appendChild(stats); col.appendChild(c);
+    return col;
+  }
+  var KEY = "apex-block-bars-v1", data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { data = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  var host = document.getElementById("options"), out = document.getElementById("out"), notes = document.getElementById("notes"), copied = document.getElementById("copied");
+  OPTIONS.forEach(function (o, i) {
+    var s = document.createElement("section"); s.className = "option"; s.id = "opt-" + o.id;
+    var head = el("head", {}); head.appendChild(el("n", {}, String(i + 1)));
+    var hd = el("", {}); var h = document.createElement("h2"); h.textContent = o.title; hd.appendChild(h);
+    if (o.rec) hd.appendChild(el("rec", {}, "What I would pick"));
+    var p = document.createElement("p"); p.className = "muted"; p.textContent = o.sub; hd.appendChild(p);
+    head.appendChild(hd); s.appendChild(head);
+    var cards = el("cards", {}); PROGRAMS.forEach(function (pr) { cards.appendChild(card(pr, o.id)); }); s.appendChild(cards);
+    var t = el("tradeoff", {});
+    [["Good", o.good], ["Costs", o.bad]].forEach(function (g) { var d = el("", {}); var b = document.createElement("b"); b.textContent = g[0] + ": "; d.appendChild(b); d.appendChild(document.createTextNode(g[1])); t.appendChild(d); });
+    s.appendChild(t);
+    var btn = document.createElement("button"); btn.className = "pick"; btn.id = "pick-" + o.id; btn.textContent = "Pick this one";
+    btn.addEventListener("click", function () { data.pick = data.pick === o.id ? undefined : o.id; save(); copied.textContent = ""; render(); });
+    s.appendChild(btn); host.appendChild(s);
+  });
+  function render() {
+    OPTIONS.forEach(function (o) {
+      var b = document.getElementById("pick-" + o.id), on = data.pick === o.id;
+      b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Picked" : "Pick this one";
+    });
+    var picked = OPTIONS.filter(function (o) { return o.id === data.pick; })[0];
+    var lines = ["Block names on the bars: " + (picked ? picked.title : "not picked yet")];
+    if ((data.notes || "").trim()) lines.push("Notes: " + data.notes.trim());
+    out.value = lines.join("\n");
+  }
+  function drawAll() { document.querySelectorAll(".bars").forEach(function (b) { drawBars(b, b._program, b.dataset.mode); }); }
+  notes.value = data.notes || "";
+  notes.addEventListener("input", function () { data.notes = notes.value; save(); render(); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var done = function () { copied.textContent = "Copied. Paste it to me in the terminal."; };
+    var fallback = function () { out.focus(); out.select(); copied.textContent = "Selected. Copy it, then paste it to me."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, fallback); else fallback();
+  });
+  render(); drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+  var timer; window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(drawAll, 100); });
+})();
+</script>

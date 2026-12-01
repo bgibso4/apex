@@ -1,9 +1,11 @@
 import Core
 import Foundation
-import Store
+import GRDB
 import Synchronization
 import Testing
 import Training
+
+@testable import Store
 
 /// The live workout's writes and reads (`WorkoutStorage`): each written as it happens, so a kill loses nothing.
 struct WorkoutStoreTests {
@@ -190,6 +192,60 @@ struct WorkoutStoreTests {
         // The session can be started again.
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.honolulu)
         #expect(try store.openWorkout()?.sets == [])
+    }
+
+    /// Delete workout on the done card (Ben, 2026-12-01): the finished workout of that session and week goes, with
+    /// every row of its own; another finished workout and the one in progress stay; the session can be done again.
+    @Test func deletingAFinishedWorkoutRemovesItAndAllItHoldsAlone() throws {
+        let store = try started(Store(.inMemory))
+        try log(store, "row", 1, SetValues(reps: 8), at: 0)
+        try store.tick(ProtocolTick(.warmUp, "Jump Rope"), at: Self.started, in: Self.honolulu)
+        try store.rate(exerciseID: "row", rpe: 8)
+        try store.finishWorkout(at: Self.moment(30))
+        try store.startWorkout(week: 1, sessionID: "lower", at: Self.moment(60), in: Self.honolulu)
+        try log(store, "row", 1, SetValues(reps: 6), at: 61)
+        try store.finishWorkout(at: Self.moment(90))
+        try store.startWorkout(week: 2, sessionID: "upper", at: Self.moment(120), in: Self.honolulu)
+
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.finishedWorkouts().map(\.sessionID) == ["lower"])
+        #expect(try store.openWorkout()?.week == 2)
+        #expect(try store.lastTimes(of: ["row"])["row"]?.inOrder.map(\.reps) == [6])
+        // Its set, its tick and its rating are gone; the other workout's set stays.
+        #expect(try rows(in: "workout_set", of: store) == 1)
+        #expect(try rows(in: "workout_protocol", of: store) == 0)
+        #expect(try rows(in: "workout_exercise", of: store) == 0)
+    }
+
+    /// Only the run the app is on: the same session of the same week, done in a run that ended, stays.
+    @Test func deletingLeavesAnEndedRunsWorkout() throws {
+        let store = try started(Store(.inMemory))
+        try log(store, "row", 1, SetValues(reps: 8), at: 0)
+        try store.finishWorkout(at: Self.moment(30))
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-21")))
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(1440), in: Self.honolulu)
+        try store.finishWorkout(at: Self.moment(1470))
+
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.finishedWorkouts().isEmpty)
+        #expect(try rows(in: "workout", of: store) == 1)
+        #expect(try store.lastTimes(of: ["row"])["row"]?.inOrder.map(\.reps) == [8])
+    }
+
+    /// How many rows `table` holds, read past the store's own statements.
+    private func rows(in table: String, of store: Store) throws -> Int? {
+        try store.queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM \(table)") }
+    }
+
+    /// The one in progress is Discard's, never Delete's.
+    @Test func deletingLeavesTheWorkoutInProgress() throws {
+        let store = try started(Store(.inMemory))
+
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.openWorkout()?.sessionID == "upper")
     }
 
     @Test func aFinishedSessionCannotBeStartedAgain() throws {

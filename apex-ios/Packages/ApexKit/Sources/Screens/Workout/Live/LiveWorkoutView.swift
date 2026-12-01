@@ -189,6 +189,7 @@ struct LiveWorkoutView: View {
             rest: rest,
             actions: ExerciseCardView.Actions(
                 open: { model.open(id) },
+                close: { model.close(id) },
                 tick: { model.tick(id, set: $0) },
                 edit: { model.edit(id, set: $0) },
                 skipRest: model.skipRest,

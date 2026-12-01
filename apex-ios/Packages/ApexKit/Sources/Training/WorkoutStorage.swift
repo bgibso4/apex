@@ -54,4 +54,8 @@ public protocol WorkoutStorage {
     /// What was done in each of `exerciseIDs` the last time it was logged in a finished workout, of any run. An
     /// exercise never logged is not in it.
     func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime]
+
+    /// The history each of `exerciseIDs`' PRs are judged against: the heaviest weight for each count of reps over
+    /// the logged sets of finished workouts, of any run. An exercise with no such set is not in it.
+    func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory]
 }

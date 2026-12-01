@@ -147,4 +147,23 @@ struct WorkoutRatingAndLastTimeTests {
 
         #expect(try store.lastTimes(of: ["barbell-row"])["barbell-row"]?.sets == [1: SetValues(pounds: 155, reps: 8)])
     }
+
+    /// The PR rule's history (plan 2026-12-01-workout-finishing, rule 3): the heaviest weight for each exact count
+    /// of reps, over the logged sets of finished workouts of any run. Today's workout is never its own history.
+    @Test func liftHistoriesAreTheHeaviestByRepsOfFinishedWorkouts() throws {
+        let store = try runStarted()
+        try Done(sets: [
+            SetValues(pounds: 150, reps: 8), SetValues(pounds: 160, reps: 8), SetValues(pounds: 170, reps: 5),
+        ])
+        .write(to: store)
+        try Done(id: "lower", minutes: 60, sets: [SetValues(pounds: 155, reps: 8), SetValues(reps: 10)]).write(
+            to: store)
+        try Done(id: "upper", week: 2, minutes: 120, sets: [SetValues(pounds: 300, reps: 8)], finishes: false)
+            .write(to: store)
+        try store.saveSets(exerciseID: "barbell-row", [2: SetValues(pounds: 400, reps: 1)])
+
+        let histories = try store.liftHistories(of: ["barbell-row", "plank"])
+
+        #expect(histories == ["barbell-row": LiftHistory(heaviest: [8: 160, 5: 170])])
+    }
 }

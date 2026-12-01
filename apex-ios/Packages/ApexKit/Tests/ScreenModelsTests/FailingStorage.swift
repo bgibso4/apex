@@ -141,4 +141,9 @@ final class FailingStorage: AppStorage {
         if failsReads || failsLastTimesRead { throw Failed() }
         return try store.lastTimes(of: exerciseIDs)
     }
+
+    func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
+        if failsReads || failsLastTimesRead { throw Failed() }
+        return try store.liftHistories(of: exerciseIDs)
+    }
 }

@@ -304,6 +304,29 @@ extension Store: WorkoutStorage {
         }
     }
 
+    public func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
+        guard !exerciseIDs.isEmpty else { return [:] }
+        let marks = Array(repeating: "?", count: exerciseIDs.count).joined(separator: ", ")
+        return try queue.read { database in
+            let rows = try Row.fetchAll(
+                database,
+                sql: """
+                    SELECT workout_set.exercise_id, workout_set.reps, MAX(workout_set.pounds) AS pounds
+                    FROM workout_set JOIN workout ON workout.id = workout_set.workout_id
+                    WHERE workout.finished_at IS NOT NULL AND workout_set.logged_at IS NOT NULL
+                        AND workout_set.pounds > 0 AND workout_set.reps > 0
+                        AND workout_set.exercise_id IN (\(marks))
+                    GROUP BY workout_set.exercise_id, workout_set.reps
+                    """,
+                arguments: StatementArguments(exerciseIDs))
+            var heaviest: [Exercise.ID: [Int: Double]] = [:]
+            for row in rows {
+                heaviest[row["exercise_id"], default: [:]][row["reps"]] = row["pounds"]
+            }
+            return heaviest.mapValues(LiftHistory.init(heaviest:))
+        }
+    }
+
     private static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }

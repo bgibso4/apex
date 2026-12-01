@@ -86,10 +86,9 @@ struct ApexApp: App {
         // Storage rings the bell after every write, and the app reads again (decision 3B).
         let bell = StorageBell()
         let store = try Store(.file(database), bell: bell)
-        let programs = ProgramsModel(programs: Program.builtIn, storage: store) {
-            // Autoupdating: the day follows the phone into another time zone while the app is open.
-            Day(.now, in: .autoupdatingCurrent)
-        }
+        // Autoupdating: the day follows the phone into another time zone while the app is open.
+        let today = { Day(.now, in: .autoupdatingCurrent) }
+        let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
         // A workout in progress is shown on the lock screen, and a rest's end in a banner (issue 153); a UI test's app
@@ -105,7 +104,7 @@ struct ApexApp: App {
             // empties it. A Release build is APEX, and has neither.
             app.lab.sampleHistory = SampleHistoryModel(
                 data: SampleHistory(
-                    store: store, today: { Day(.now, in: .autoupdatingCurrent) }, zone: { .autoupdatingCurrent }))
+                    store: store, today: today, zone: { .autoupdatingCurrent }))
         #endif
         return app
     }

@@ -92,6 +92,45 @@
             #expect(try store.finishedWorkouts() == first)
         }
 
+        /// A fill that fails part way leaves nothing behind it: no half history, and no workout left open weeks
+        /// ago. Here the program has two sessions of one name in its week, and a session of a week is done once.
+        @Test func aFillThatFailsLeavesNothing() throws {
+            let store = try Store(.inMemory)
+            let pillars = try pillars
+            let monday = try #require(pillars.sessions.first { $0.weekday == .monday })
+            let twice = Program(
+                id: pillars.id,
+                name: pillars.name,
+                goal: pillars.goal,
+                level: pillars.level,
+                line: pillars.line,
+                blocks: pillars.blocks,
+                weekStart: pillars.weekStart,
+                sessions: pillars.sessions + [Program.Session(monday.name, on: .saturday, slots: monday.slots)],
+                mainLifts: pillars.mainLifts
+            )
+            let history = SampleHistory(store: store, program: twice, today: { Self.today }, zone: { Self.zone })
+
+            #expect(throws: (any Error).self) { try history.fill() }
+
+            #expect(try store.currentRun() == nil)
+            #expect(try store.openWorkout() == nil)
+            #expect(try store.estimatedMaxes() == [:])
+        }
+
+        /// On the week's first day, the three weeks before are done and nothing of today's.
+        @Test func onASundayTheThreeWeeksBeforeAreDone() throws {
+            let store = try Store(.inMemory)
+            let sunday = Day.fixture("2026-08-16")
+
+            let summary = try history(store, today: sunday).fill()
+
+            let run = try #require(try store.currentRun())
+            #expect(run.week(on: sunday, of: try pillars) == 4)
+            #expect(summary.weeks == 3)
+            #expect(try store.finishedWorkouts().allSatisfy { $0.day < sunday })
+        }
+
         @Test func emptyingLeavesNothing() throws {
             let store = try Store(.inMemory)
             try history(store).fill()

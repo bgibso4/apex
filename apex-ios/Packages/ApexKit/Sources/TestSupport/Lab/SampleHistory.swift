@@ -8,17 +8,20 @@
     /// Sample history for APEX Dev's database (the device lab): Pillars, Ben's program, started on its week's
     /// first day three weeks before today's week, so today is in week 4, the heaviest before its first deload, and
     /// every session dated before today done as planned, at 5:30 pm. Main lifts are planned from the designed
-    /// states' sample est. 1RMs, so they climb week on week: the latest week holds PRs, and today's can set more; every other weight starts from the fixtures' and carries from the last time, as
-    /// the live workout's does. Today's session is left to do, so its cards say what was done last time.
-    /// Debug builds only: it empties the database it fills.
+    /// states' sample est. 1RMs, so they climb week on week: the latest week holds PRs, and today's can set more.
+    /// Every other weight starts from the fixtures' and carries from the last time, as the live workout's does.
+    /// Today's session is left to do, so its cards say what was done last time. Debug builds only: it empties the
+    /// database it fills.
     public struct SampleHistory: SampleData {
         private let store: Store
+        private let program: Program?
         private let today: () -> Day
         private let zone: () -> TimeZone
 
+        /// Ben's Pillars, as the app has it.
+        public static let pillars = Program.builtIn.first { $0.id == "pillars" }
         /// The weeks before today's that are done whole.
         private static let weeksBefore = 3
-        private static let programID = "pillars"
         /// The designed states' sample est. 1RMs where they name a lift of Pillars, and numbers of the same kind for
         /// the rest. Sample numbers, never Ben's: his are data, brought over later.
         private static let maxes: [Exercise.ID: Double] = [
@@ -41,9 +44,16 @@
         private static let rpe = 7
         private static let ratings = 6...10
 
-        /// `today` is the phone's day, and `zone` the zone the workouts are dated in.
-        public init(store: Store, today: @escaping () -> Day, zone: @escaping () -> TimeZone) {
+        /// `today` is the phone's day, and `zone` the zone the workouts are dated in. `program` is Pillars, but in a
+        /// test.
+        public init(
+            store: Store,
+            program: Program? = Self.pillars,
+            today: @escaping () -> Day,
+            zone: @escaping () -> TimeZone
+        ) {
             self.store = store
+            self.program = program
             self.today = today
             self.zone = zone
         }
@@ -52,32 +62,35 @@
             try store.eraseEverything()
         }
 
+        /// Replaces everything with the sample history. One that fails part way empties the database again: no
+        /// half history is left behind it, and no workout open since weeks ago.
         @discardableResult public func fill() throws -> SampleSummary {
-            guard let program = Program.builtIn.first(where: { $0.id == Self.programID }) else {
-                throw SampleHistoryError.noProgram(Self.programID)
-            }
+            guard let program else { throw Failure.noPillars }
             let today = today()
             let zone = zone()
             var startedOn = today.adding(days: -Self.weeksBefore * 7)
             while startedOn.weekday != program.weekStart { startedOn = startedOn.adding(days: -1) }
-            var workouts = 0
-            var weeks = Set<Int>()
+            let run = ProgramRun(programID: program.id, startedOn: startedOn)
+            var done: [Int] = []
             try store.quietly { store in
-                try store.eraseEverything()
-                try store.startRun(of: program.id, on: startedOn)
-                for (lift, pounds) in Self.maxes { try store.setEstimatedMax(pounds, for: lift) }
-                for week in 1...program.weekCount {
-                    let run = ProgramRun(programID: program.id, startedOn: startedOn)
-                    for scheduled in run.sessions(inWeek: week, of: program) {
-                        guard let day = scheduled.day, day < today else { continue }
-                        try Self.train(
-                            scheduled.session, week: week, of: program, at: Self.evening(of: day, in: zone), store)
-                        workouts += 1
-                        weeks.insert(week)
+                do {
+                    try store.eraseEverything()
+                    try store.startRun(of: program.id, on: startedOn)
+                    for (lift, pounds) in Self.maxes { try store.setEstimatedMax(pounds, for: lift) }
+                    for week in 1...program.weekCount {
+                        for scheduled in run.sessions(inWeek: week, of: program) {
+                            guard let day = scheduled.day, day < today else { continue }
+                            try Self.train(
+                                scheduled.session, week: week, of: program, at: Self.evening(of: day, in: zone), store)
+                            done.append(week)
+                        }
                     }
+                } catch {
+                    try store.eraseEverything()
+                    throw error
                 }
             }
-            return SampleSummary(program: program.name, workouts: workouts, weeks: weeks.count)
+            return SampleSummary(program: program.name, workouts: done.count, weeks: Set(done).count)
         }
 
         /// Does `session` of `week` as planned, from `start`: every protocol ticked, every set logged, every exercise
@@ -89,7 +102,7 @@
             let zone = start.zone
             try store.startWorkout(week: week, sessionID: session.id, at: moment, in: zone)
             for item in session.warmUp { try store.tick(ProtocolTick(.warmUp, item.name), at: moment, in: zone) }
-            guard let record = try store.openWorkout() else { throw SampleHistoryError.notStarted(session.id) }
+            guard let record = try store.openWorkout() else { throw Failure.notStarted(session.id) }
             let ids = session.exercises.map(\.exercise.id)
             let live = LiveWorkout(
                 program: program, session: session, record: record, maxes: maxes, last: try store.lastTimes(of: ids))
@@ -126,16 +139,16 @@
             let components = DateComponents(
                 year: parts.first, month: parts.dropFirst().first, day: parts.last, hour: 17, minute: 30)
             guard parts.count == 3, let date = calendar.date(from: components) else {
-                throw SampleHistoryError.noEvening(day.iso)
+                throw Failure.noEvening(day.iso)
             }
             return ZonedMoment(moment: date, zone: zone)
         }
-    }
 
-    /// Why the sample history could not be written: a mistake in this code, shown in the lab as it is.
-    nonisolated enum SampleHistoryError: Error {
-        case noProgram(String)
-        case notStarted(String)
-        case noEvening(String)
+        /// Why the sample history could not be written: a mistake in this code, shown in the lab as it is.
+        nonisolated enum Failure: Error {
+            case noPillars
+            case notStarted(String)
+            case noEvening(String)
+        }
     }
 #endif

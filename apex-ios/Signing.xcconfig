@@ -11,7 +11,8 @@
 //     DEVELOPMENT_TEAM = XXXXXXXXXX
 //     APEX_BUNDLE_ID = com.example.apex
 //
-// The Debug build's id follows it (`com.example.apex.dev`). These must NOT be set in project.yml `settings`:
+// The Debug build's id follows it (`com.example.apex.dev`). A local file that sets APP_BUNDLE_ID, as one written
+// before 2026-12-01 did, is overridden below without a word: rename it to APEX_BUNDLE_ID. These must NOT be set in project.yml `settings`:
 // target settings outrank an xcconfig and would silently defeat the override.
 
 DEVELOPMENT_TEAM = W6S6K84XVM

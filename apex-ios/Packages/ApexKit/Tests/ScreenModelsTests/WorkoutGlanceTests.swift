@@ -1,5 +1,6 @@
 import Foundation
 import ScreenModels
+import TestSupport
 import Testing
 import Training
 
@@ -84,6 +85,43 @@ struct WorkoutGlanceTests {
             Dictionary(uniqueKeysWithValues: (1...rows).map { ($0, SetValues(pounds: 165, reps: 8)) }))
 
         for number in 1...rows { live.tick("barbell-row", set: number) }
+
+        #expect(live.glance.exercise?.name == live.workout.exercises[0].exercise.name)
+    }
+
+    /// A timed set running: the card is on it, and no rest runs (▶ ends the rest before it).
+    @Test func aTimedSetRunningIsTheExerciseAndEndsTheRest() throws {
+        let fixture = try LiveFixture()
+        let (_, live) = try fixture.started()
+        try fixture.store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
+        live.tick("barbell-row", set: 1)
+        #expect(live.glance.restEndsAt != nil)
+
+        live.tick("copenhagen-plank", set: 1)
+
+        #expect(live.workout.running != nil)
+        #expect(live.glance.exercise?.name == "Copenhagen Plank")
+        #expect(live.glance.restEndsAt == nil)
+    }
+
+    /// Every set logged: the card is on no exercise.
+    @Test func everySetLoggedIsNoExercise() throws {
+        let live = try #require(DesignedState.liveAllLogged.appModel().workout.live)
+
+        #expect(live.glance.exercise == nil)
+        #expect(live.glance.face(at: .distantFuture) == .allLogged)
+    }
+
+    /// A finished superset: the card moves to the first exercise not finished.
+    @Test func aFinishedSupersetMovesTheCardToTheFirstNotFinished() throws {
+        let fixture = try LiveFixture()
+        let (_, live) = try fixture.started()
+        let rounds = live.workout.exercises.first { $0.exercise.id == "plyo-push-up" }?.rows.count ?? 0
+        for round in 1...rounds {
+            live.tick("plyo-push-up", set: round)
+            live.tick("copenhagen-plank", set: round)
+            live.tick("copenhagen-plank", set: round)
+        }
 
         #expect(live.glance.exercise?.name == live.workout.exercises[0].exercise.name)
     }

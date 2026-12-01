@@ -63,15 +63,15 @@ public nonisolated struct WorkoutGlance: Codable, Hashable, Sendable {
 }
 
 extension WorkoutGlance {
-    /// The glance of a workout: the exercise he is in is the one of the set logged last while it has a set left (in
-    /// a superset, the member that opens next), else the first not finished, the one the screen opens on.
+    /// The glance of a workout: the exercise he is in is the one whose timed set runs; else the one of the set logged
+    /// last while it has a set left (in a superset, the member that opens next); else the first not finished, the
+    /// one the screen opens on.
     init(session: Program.Session, record: WorkoutRecord, workout: LiveWorkout) {
-        let latest = record.sets.filter(\.isLogged).max {
-            ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast)
-        }
-        let inHand = latest.flatMap { set in workout.exercises.first { $0.exercise.id == set.exerciseID } }
+        let inHand = workout.lastLogged.flatMap { set in workout.exercises.first { $0.exercise.id == set.exerciseID } }
         let id: Exercise.ID? =
-            if let inHand, let place = inHand.superset {
+            if let running = workout.running {
+                running.exerciseID
+            } else if let inHand, let place = inHand.superset {
                 workout.openMember(ofSuperset: place) ?? workout.firstUnfinished
             } else if let inHand, !inHand.isFinished {
                 inHand.exercise.id

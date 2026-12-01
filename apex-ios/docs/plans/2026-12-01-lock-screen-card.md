@@ -26,9 +26,10 @@ deferred: not built.
   opening), change (every write reaches it through the bell) and go (Finish, Discard, the run ended): `show` while
   one runs, `end()` when none does. A plug ignores a glance it already shows. Designed states and Mac tests get no
   plug (`NoPresence()` is the default); the app passes the real ones.
-- **The card's gateway** (`Screens/LockScreen/`): the only folder that imports `ActivityKit` and `WidgetKit`.
-  `WorkoutActivity` (the `ActivityAttributes`; its `ContentState` is the glance), `WorkoutActivityWidget` (the
-  lock screen and the island's three forms), `LiveActivityPresence` (the plug: requests, updates, ends). The card's
+- **The card's gateway** (`Screens/LockScreen/`): the only folder that imports `ActivityKit`. `WorkoutActivity`
+  (the `ActivityAttributes`; its `ContentState` is the glance) and `LiveActivityPresence` (the plug: requests,
+  updates, ends, through one chain in the order asked). The widget itself (`WorkoutCardWidget`: the lock screen and
+  the island's three forms) is the extension's, the only place that names `WidgetKit`. The card's
   views (`WorkoutCardView`, the island's pieces) are plain SwiftUI from a glance and a `CardFace` and import
   neither framework, so they have pictures like any screen.
 - **The extension** (`Widgets/`, target `ApexWidgets`, bundle id `$(APP_BUNDLE_ID).widgets`): its `@main` bundle

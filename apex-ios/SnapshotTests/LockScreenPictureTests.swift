@@ -10,7 +10,7 @@ final class LockScreenPictureTests: XCTestCase {
     func testFaces() throws {
         try SnapshotHost.assertPictures(
             SampleGlance.faces.map { face in
-                (face.name, AnyView(LockScreenPicture(glance: face.glance, at: SampleGlance.moment)))
+                (face.name, { AnyView(LockScreenPicture(glance: face.glance, at: SampleGlance.moment)) })
             })
     }
 }

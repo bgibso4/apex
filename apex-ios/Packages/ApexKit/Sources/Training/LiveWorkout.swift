@@ -143,6 +143,11 @@ public struct LiveWorkout: Equatable, Sendable {
         }
     }
 
+    /// The set logged last, by its moment: the rest runs from it, and the lock-screen card is on its exercise.
+    public var lastLogged: LoggedSet? {
+        sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
+    }
+
     /// How many exercises have every set logged: the header's count.
     public var finishedCount: Int { exercises.filter(\.isFinished).count }
 
@@ -218,9 +223,8 @@ public struct LiveWorkout: Equatable, Sendable {
     /// ends. None while a timed set runs: ▶ ends the rest before it (the live demo).
     public var latestRest: Rest? {
         guard running == nil else { return nil }
-        let last = sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
         guard
-            let last, let loggedAt = last.loggedAt, !last.restSkipped,
+            let last = lastLogged, let loggedAt = last.loggedAt, !last.restSkipped,
             let entry = exercises.first(where: { $0.exercise.id == last.exerciseID }),
             let kind = restKind(after: entry, number: last.number)
         else { return nil }

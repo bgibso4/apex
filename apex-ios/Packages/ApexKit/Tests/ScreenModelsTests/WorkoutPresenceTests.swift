@@ -75,6 +75,19 @@ struct WorkoutPresenceTests {
         #expect(told.events.last == .end)
     }
 
+    /// The run ended while a workout runs (End program, another program started): no workout runs, so the card
+    /// ends.
+    @Test func endingTheRunEndsTheCard() throws {
+        let fixture = try LiveFixture()
+        let told = PresenceRecorder()
+        let (app, _) = try fixture.started(presence: told)
+
+        try fixture.store.endRun(on: fixture.today.day)
+
+        #expect(app.workout.live == nil)
+        #expect(told.events.last == .end)
+    }
+
     /// Opened again on a workout in progress (after a kill, or a phone that restarted): the card is shown again.
     @Test func aWorkoutFoundOnOpeningIsShown() throws {
         let fixture = try LiveFixture()

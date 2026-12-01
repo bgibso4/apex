@@ -16,3 +16,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-01 | [Align to the mock](2026-12-01-align-to-mock/decisions.md) | The mock's cards, the content-top stays 24, short sheets stay |
 | 2026-12-01 | [Every screen, aligned](2026-12-01-aligned-screens/decisions.md) | Waiting on Ben |
 | 2026-12-01 | [The lock screen during a workout](2026-12-01-lock-screen/decisions.md) | Layout 5, "Rest over"; the log-set button designed and deferred |
+| 2026-12-01 | [Distances in a workout](2026-12-01-distances/decisions.md) | Meters and a tick; Lb then Meters; a wheel by size; Remaining sets; the run still open |

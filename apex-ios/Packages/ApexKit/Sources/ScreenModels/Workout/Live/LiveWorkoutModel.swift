@@ -185,7 +185,8 @@ import Training
     public func open(_ exerciseID: Exercise.ID) { openExercise = exerciseID }
 
     /// A set's tick: logs the set with its numbers, or takes a logged one back. A set that cannot be logged yet
-    /// (a weight not entered) is left as it is.
+    /// (a weight not entered) opens the set editor on it, and ✓ there logs it (Ben's report, 2026-12-01: a tick
+    /// that did nothing read as logging broken).
     public func tick(_ exerciseID: Exercise.ID, set number: Int) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
@@ -197,7 +198,21 @@ import Training
             }
             return
         }
-        guard workout.canLog(exerciseID, number) else { return }
+        guard workout.canLog(exerciseID, number) else {
+            openEditor(exerciseID, set: number, logsOnKeep: true)
+            return
+        }
+        log(exerciseID, set: number)
+    }
+
+    /// Logs a set that can be logged and is not, with its numbers, then hands the card on. Anything else is left
+    /// as it is: it never takes a set back and never opens the editor, so the editor's ✓ can call it.
+    func log(_ exerciseID: Exercise.ID, set number: Int) {
+        guard
+            workout.canLog(exerciseID, number),
+            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
+            let row = entry.rows.first(where: { $0.number == number }), !row.isLogged
+        else { return }
         let done = write("Could not log the set") {
             try storage.logSet(exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
         }

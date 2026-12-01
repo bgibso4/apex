@@ -12,8 +12,9 @@ struct WeekStrip: View {
     let days: [WeekStripDay]
     /// The day shown.
     let picked: Day
-    /// Today is drawn as not done yet, until Done's tick (w20).
+    /// Today is drawn as not done yet, until Done's tick (w20), and pops as it turns done.
     var holdsToday = false
+    var popsToday = false
     let pick: (Day) -> Void
 
     @Namespace private var marker
@@ -35,7 +36,12 @@ struct WeekStrip: View {
                     pick(day.day)
                 } label: {
                     VStack(spacing: Metric.circleToMarker) {
-                        WeekDayCell(day: day, isLit: day.day == picked, isHeld: holdsToday && day.isToday)
+                        WeekDayCell(
+                            day: day,
+                            isLit: day.day == picked,
+                            isHeld: holdsToday && day.isToday,
+                            popsIn: popsToday && day.isToday
+                        )
                         // Every day keeps the marker's room, so the strip is one height whichever is picked.
                         ZStack {
                             if day.day == picked {

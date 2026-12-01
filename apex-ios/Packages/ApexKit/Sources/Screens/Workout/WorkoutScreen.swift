@@ -20,6 +20,8 @@ struct WorkoutScreen: View {
     /// Today, drawn as not yet done for a moment after Done on Workout complete, then ticked as he watches
     /// (motion-decisions w20, A, Locked).
     @State private var holdsToday = false
+    /// Today's circle pops as it turns done, for that moment only.
+    @State private var popsToday = false
 
     private static let title = "Workout"
 
@@ -62,11 +64,16 @@ struct WorkoutScreen: View {
     /// check pops about 750 ms after the tap (w20). Held before the tab is drawn, so it never shows done first.
     private func done() {
         holdsToday = true
+        popsToday = true
         model.done()
         Task {
             // try? : the sleep throws only when its task is cancelled, and the tick is then due at once.
             try? await Task.sleep(for: .seconds(Tokens.Motion.Duration.todayTickDelay))
             holdsToday = false
+            let pop = Tokens.Motion.Duration.tickPopRise + Tokens.Motion.Duration.tickPopSettle
+            // try? : as above; the pop is then left at once, drawn at its size.
+            try? await Task.sleep(for: .seconds(pop))
+            popsToday = false
         }
     }
 
@@ -137,7 +144,12 @@ struct WorkoutScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             Card(padding: Metric.dayCard) {
                 VStack(alignment: .leading, spacing: 0) {
-                    WeekStrip(days: week.strip, picked: week.picked, holdsToday: holdsToday) { day in
+                    WeekStrip(
+                        days: week.strip,
+                        picked: week.picked,
+                        holdsToday: holdsToday,
+                        popsToday: popsToday
+                    ) { day in
                         arrivalEdge = day > week.picked ? .trailing : .leading
                         picks += 1
                         model.pick(day)

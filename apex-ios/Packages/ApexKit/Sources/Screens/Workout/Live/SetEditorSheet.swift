@@ -1,17 +1,17 @@
 import ScreenModels
 import SwiftUI
 
-/// The set editor: the standard short sheet with the close button, "Set 1" and the blue ✓; the weight and reps on
-/// two wheels with their captions, or typed in two fields over the number pad (123); under them This set · All sets
-/// and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a tap outside keeps
-/// nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
+/// The set editor: the standard short sheet with the close button, "Set 1" and the blue ✓; the weight and the reps
+/// (or meters) on two wheels with their captions, or typed in two fields over the number pad (123); under them This
+/// set · Remaining sets and ◎ · 123, drawn as the segmented control the session's tabs use. Close, a swipe down or a
+/// tap outside keeps nothing; ✓ keeps the numbers. Design: APEX README, "Workout session, set editor"; the live demo's sheet.
 struct SetEditorSheet: View {
     @Binding var editor: SetEditor
     let save: () -> Void
 
     private enum Field: Hashable {
         case weight
-        case reps
+        case amount
     }
 
     @FocusState private var focus: Field?
@@ -23,7 +23,7 @@ struct SetEditorSheet: View {
         static let stripGap: CGFloat = 16
         static let fieldHeight: CGFloat = 52
         /// The demo's ◎ · 123 switch: 98 of the strip's 334 (`width:{{ teCapW }}` beside a flexible This set ·
-        /// All sets).
+        /// Remaining sets).
         static let modeWidth: CGFloat = 98
     }
 
@@ -36,7 +36,7 @@ struct SetEditorSheet: View {
                 }
                 HStack(spacing: Tokens.Spacing.cardGap) {
                     SegmentSwitch(
-                        segments: [("This set", SetEditor.Scope.thisSet), ("All sets", .allSets)],
+                        segments: [("This set", SetEditor.Scope.thisSet), ("Remaining sets", .remainingSets)],
                         selection: $editor.scope)
                     SegmentSwitch(
                         segments: [("◎", SetEditor.Mode.wheels), ("123", .typing)], selection: $editor.mode
@@ -46,7 +46,7 @@ struct SetEditorSheet: View {
             }
         }
         .onChange(of: editor.mode, initial: true) { _, mode in
-            focus = mode == .typing ? (editor.takesWeight ? .weight : .reps) : nil
+            focus = mode == .typing ? (editor.takesWeight ? .weight : .amount) : nil
         }
     }
 
@@ -60,9 +60,9 @@ struct SetEditorSheet: View {
                     })
             }
             wheel(
-                "reps",
-                Picker("Reps", selection: reps) {
-                    ForEach(editor.repsChoices, id: \.self) { Text("\($0)").tag($0) }
+                editor.amountCaption,
+                Picker(editor.amountCaption, selection: amount) {
+                    ForEach(editor.amounts, id: \.self) { Text("\($0)").tag($0) }
                 })
         }
     }
@@ -85,11 +85,11 @@ struct SetEditorSheet: View {
                     .focused($focus, equals: .weight)
             }
             field(
-                "reps",
-                text: Binding(get: { editor.repsText }, set: { editor.type(reps: $0) })
+                editor.amountCaption,
+                text: Binding(get: { editor.amountText }, set: { editor.type(amount: $0) })
             )
             .keyboardType(.numberPad)
-            .focused($focus, equals: .reps)
+            .focused($focus, equals: .amount)
         }
     }
 
@@ -111,7 +111,7 @@ struct SetEditorSheet: View {
         Binding(get: { editor.weight ?? 0 }, set: { editor.weight = $0 })
     }
 
-    private var reps: Binding<Int> {
-        Binding(get: { editor.reps ?? 0 }, set: { editor.reps = $0 })
+    private var amount: Binding<Int> {
+        Binding(get: { editor.amount ?? 0 }, set: { editor.amount = $0 })
     }
 }

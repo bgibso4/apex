@@ -16,7 +16,7 @@ public protocol WorkoutStorage {
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws
 
     /// Keeps the numbers of each set of `exerciseID` given, by its number, and leaves whether it is logged as it
-    /// was: the set editor's This set (one) or All sets (every one), in one write.
+    /// was: the set editor's This set (one) or Remaining sets (it and the later ones not logged), in one write.
     func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws
 
     /// Rates `exerciseID` (the RPE row: 6 to 10), or takes the rating back with nil. Rated again, it changes.

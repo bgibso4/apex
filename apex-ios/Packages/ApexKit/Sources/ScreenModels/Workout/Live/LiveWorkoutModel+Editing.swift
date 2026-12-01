@@ -5,7 +5,7 @@ import Training
 extension LiveWorkoutModel {
     // MARK: The set editor
 
-    /// A tap on a set's weight or reps: the editor opens on its numbers.
+    /// A tap on a set's weight, reps or distance: the editor opens on its numbers.
     public func edit(_ exerciseID: Exercise.ID, set number: Int) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
@@ -14,15 +14,16 @@ extension LiveWorkoutModel {
         editor = SetEditor(entry, number: number, values: row.values)
     }
 
-    /// ✓: the numbers are kept for the set, or for every set of the exercise, each staying logged or not. A field
-    /// that holds no number keeps nothing; a write that fails is said; either way the editor stays open.
+    /// ✓: the numbers are kept for the set, or for it and every later set not logged (`SetEditor.Scope`), each
+    /// staying logged or not. A field that holds no number keeps nothing; a write that fails is said; either way
+    /// the editor stays open.
     public func saveEdit() {
         guard
             let editor, editor.canKeep,
             let entry = workout.exercises.first(where: { $0.exercise.id == editor.exerciseID })
         else { return }
-        let rows = editor.scope == .allSets ? entry.rows : entry.rows.filter { $0.number == editor.number }
-        let values = Dictionary(uniqueKeysWithValues: rows.map { ($0.number, editor.applied(to: $0.values)) })
+        let values = Dictionary(
+            uniqueKeysWithValues: entry.rows.filter(editor.keeps).map { ($0.number, editor.applied(to: $0.values)) })
         guard write("Could not keep the set", { try storage.saveSets(exerciseID: editor.exerciseID, values) }) else {
             return
         }

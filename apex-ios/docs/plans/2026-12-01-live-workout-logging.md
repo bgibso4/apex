@@ -155,3 +155,18 @@ Defaults taken in B1 (NEEDS BEN):
 3. All sets writes the weight and reps into logged sets too (the demo does), each staying logged.
 4. The "Last …" line writes the weight again wherever it changes ("Last 160 lb × 8 · 155 lb × 8"); the demo only draws one weight.
 5. Every rating closes the card, a main lift's included.
+
+B2 (worker `seg5c`) is split in two: **B2a** (`feat/ios-live-workout-b2`) Remaining sets and distances; **B2b** timed sets, the time editor and the timed set's haptic (`live.timed`, `live.timeEditor`), and Note if cheap. B2a, as built:
+
+- **Remaining sets replaces All sets** (Ben, 2026-12-01, issue 152): ✓ keeps the numbers in the set opened and in every later set not logged, never in a logged one (`SetEditor.keeps`). B1's All sets wrote into logged sets too; `remainingSetsLeavesALoggedSetAlone` fails without the fix (checked by putting the old rule back). A logged set opened to be corrected still takes the change. One reference changed, `live.setEditor`, for the word.
+- **Distances** (decision 7: 1A, 2A, 4A): a distance alone is its meters in the load column, headed Meters, and a tick; a carry is Lb, then Meters (`ExerciseCard`'s private `Columns`, the one place a card's middle columns are decided). A tap opens the set editor on a wheel of meters: `SetEditor.Produces` (reps or meters) and one `amount` replace the editor's `reps`, so the time editor is one more case, not a third set of properties. The step is the distance's size's, chosen here: under 100 m by 10, under 1000 m by 50, else by 100 (`SetEditor.metersStep(from:)`), counted from the number there and never rounded; the wheel runs 20 steps past it. Remaining sets and 123 apply.
+- **No picture of a distance:** the export has no distance mock; Ben's page of options is the picture (https://claude.ai/artifact/M8uPyZ86jooUgfQFgCJDMK). Mac tests on his own Pillars' Sunday (`LiveFixture.bensSunday()`).
+- **The Easy Run** is still a planned time and a tick: a run inside a workout is open with Ben.
+
+Defaults taken in B2a (NEEDS BEN):
+
+1. The meters wheel's thresholds (under 100 m by 10, under 1000 m by 50, else 100) and its length (20 steps past the distance there; more is typed).
+2. A carry's load column says "Lb" where every other weighted card says "Weight", as his page drew 2A.
+3. The meters wheel starts at the distance's remainder (255 m: 5, 55, …), never rounded; 0 m is then typed.
+
+The review (a second agent, of B2a): nothing Critical; three Important, all taken. The meters wheel was rebuilt from the value under the finger, so it reshaped while spinning: it is now counted from the distance it opened on, or the one typed before ◎ (`metersAnchor`). A typed number had no ceiling (a 19-digit number trapped the wheel's arithmetic): reps take under 1,000 and meters under 100,000, as a weight takes under 10,000 lb. The carry, weight and distance both, had no editor test: four now. Minors taken: one `LiveWorkout.Entry.takesMeters` for the three places that asked; `ExerciseCard`'s `Columns` says whether a card edits; stale comments. Not taken: `LiveWorkout.canLog` does not ask a distance set for its meters where the editor does; every planned distance has them.

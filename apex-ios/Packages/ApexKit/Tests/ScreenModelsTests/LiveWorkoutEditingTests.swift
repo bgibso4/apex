@@ -29,9 +29,9 @@ struct LiveWorkoutEditingTests {
         live.edit("barbell-row", set: 2)
         var editor = try #require(live.editor)
         #expect(editor.title == "Set 2")
-        #expect(editor.reps == 8)
+        #expect(editor.amount == 8)
         editor.weight = 165
-        editor.reps = 7
+        editor.amount = 7
         live.editor = editor
 
         live.saveEdit()
@@ -46,23 +46,45 @@ struct LiveWorkoutEditingTests {
         #expect(rows.allSatisfy { !$0.isLogged })
     }
 
-    /// All sets puts the open set's weight and reps in every set of the exercise, logged ones included, and
-    /// leaves whether each is logged as it was.
-    @Test func theEditorKeepsAllSets() throws {
+    /// Remaining sets puts the open set's weight and reps in it and in every later set not logged yet, and never
+    /// in a logged one (Ben, 2026-12-01: "You're not going to want to go back and change one that you already
+    /// did"). Each set stays logged or not as it was.
+    @Test func remainingSetsLeavesALoggedSetAlone() throws {
         let (_, live) = try started()
-        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 160, reps: 8)])
-        live.tick("barbell-row", set: 1)
+        try store.saveSets(exerciseID: "barbell-row", [3: SetValues(pounds: 160, reps: 8)])
+        live.tick("barbell-row", set: 3)
         live.edit("barbell-row", set: 2)
         var editor = try #require(live.editor)
         editor.weight = 170
-        editor.reps = 6
-        editor.scope = .allSets
+        editor.amount = 6
+        editor.scope = .remainingSets
         live.editor = editor
 
         live.saveEdit()
 
         let rows = live.workout.exercises[1].rows
-        #expect(rows.allSatisfy { $0.values == SetValues(pounds: 170, reps: 6) })
+        #expect(
+            rows.map(\.values) == [
+                SetValues(reps: 8), SetValues(pounds: 170, reps: 6), SetValues(pounds: 160, reps: 8),
+                SetValues(pounds: 170, reps: 6),
+            ])
+        #expect(rows.map(\.isLogged) == [false, false, true, false])
+    }
+
+    /// A logged set opened to be corrected takes the change itself, with Remaining sets too: it is the open set.
+    @Test func remainingSetsCorrectsTheLoggedSetOpened() throws {
+        let (_, live) = try started()
+        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 160, reps: 8)])
+        live.tick("barbell-row", set: 1)
+        live.edit("barbell-row", set: 1)
+        live.editor?.amount = 7
+        live.editor?.scope = .remainingSets
+
+        live.saveEdit()
+
+        let rows = live.workout.exercises[1].rows
+        #expect(rows.map(\.values.reps) == [7, 7, 7, 7])
+        #expect(rows.map(\.values.pounds) == [160, 160, 160, 160])
         #expect(rows.map(\.isLogged) == [true, false, false, false])
     }
 
@@ -101,7 +123,7 @@ struct LiveWorkoutEditingTests {
         #expect(editor.mode == .typing)
 
         editor.type(weight: "63.25")
-        editor.type(reps: "9")
+        editor.type(amount: "9")
         live.editor = editor
         live.saveEdit()
 
@@ -118,12 +140,12 @@ struct LiveWorkoutEditingTests {
         editor.mode = .typing
 
         editor.type(weight: "16o")
-        editor.type(reps: "")
+        editor.type(amount: "")
         live.editor = editor
 
         #expect(editor.weightText == "16o")
         #expect(editor.weight == nil)
-        #expect(editor.reps == nil)
+        #expect(editor.amount == nil)
         #expect(!editor.canKeep)
         live.saveEdit()
         #expect(live.editor != nil)

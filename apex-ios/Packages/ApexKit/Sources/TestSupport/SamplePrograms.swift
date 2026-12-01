@@ -114,8 +114,12 @@ extension Program {
         Array(repeating: SetWork(sets: sets, amount), count: 11)
     }
 
-    /// The sample Pillars, with `heavyPull` as its Thursday.
-    private static func pillars(heavyPull: Session) -> Program {
+    /// The sample Pillars, with `heavyPull` as its Thursday, and Tuesday's and Saturday's exercises when given.
+    private static func pillars(
+        heavyPull: Session,
+        heavyPush: [ExerciseSlot<SessionExercise>] = [],
+        fullBody: [ExerciseSlot<SessionExercise>] = []
+    ) -> Program {
         Program(
             id: "pillars",
             name: "Pillars",
@@ -144,10 +148,10 @@ extension Program {
             weekStart: .sunday,
             sessions: [
                 pillarsSquat,
-                Session("Upper Strength · Heavy Push", on: .tuesday),
+                Session("Upper Strength · Heavy Push", on: .tuesday, kind: .upper, slots: heavyPush),
                 heavyPull,
                 pillarsRunAndHips,
-                Session("Full Body · Volume", on: .saturday),
+                Session("Full Body · Volume", on: .saturday, kind: .fullBody, slots: fullBody),
             ],
             mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
                 .map { MainLift($0, weeks: pillarsWork) },
@@ -161,6 +165,29 @@ extension Program {
     public static let samplesWithCarry: [Program] =
         [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
         + samples.dropFirst()
+
+    /// The sample programs as the History demo lists them (`design/export/app/history.dc.html`, its `T`): Pillars'
+    /// Upper Strength · Heavy Push and Full Body · Volume have the exercises it counts sets of. Every other program,
+    /// and Pillars' other sessions, are the same.
+    public static let samplesForHistory: [Program] =
+        [
+            pillars(
+                heavyPull: pillarsHeavyPull,
+                heavyPush: [
+                    .single(.mainLift(.benchPress)),
+                    .single(.accessory(.overheadPress, steady(3, .reps(8)))),
+                    .single(.accessory(.inclineDBPress, steady(3, .reps(10)))),
+                    .single(.accessory(.dips, steady(3, .reps(10)))),
+                    .single(.accessory(.tricepPushdown, steady(3, .reps(12)))),
+                ],
+                fullBody: [
+                    .single(.mainLift(.trapBarDeadlift)),
+                    .single(.accessory(.frontSquat, steady(3, .reps(8)))),
+                    .single(.accessory(.dbBenchPress, steady(3, .reps(10)))),
+                    .single(.accessory(.pullUp, steady(3, .reps(8)))),
+                    .single(.accessory(.walkingLunge, steady(3, .reps(10)))),
+                ])
+        ] + samples.dropFirst()
 
     /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
@@ -178,6 +205,7 @@ extension Program {
     private static let pillarsSquat = Session(
         "Lower Strength · Squat",
         on: .monday,
+        kind: .lower,
         warmUp: demoWarmUp,
         slots: [
             .single(.mainLift(.backSquat)),
@@ -194,6 +222,7 @@ extension Program {
     private static let pillarsHeavyPull = Session(
         "Upper Strength · Heavy Pull",
         on: .thursday,
+        kind: .upper,
         warmUp: demoWarmUp,
         slots: [
             .single(.mainLift(.weightedPullUp)),
@@ -211,6 +240,7 @@ extension Program {
     private static let pillarsRunAndHips = Session(
         "Run + Hips",
         on: .friday,
+        kind: .run,
         warmUp: demoWarmUp,
         slots: [
             .single(.work(.easyRun, steady(1, .seconds(1800)))),
@@ -222,7 +252,7 @@ extension Program {
         postWorkout: demoPostWorkout)
 
     private static func numbered(on weekdays: [Weekday]) -> [Session] {
-        weekdays.enumerated().map { Session("Session \($0.offset + 1)", on: $0.element) }
+        weekdays.enumerated().map { Session("Session \($0.offset + 1)", on: $0.element, kind: .fullBody) }
     }
 }
 
@@ -240,6 +270,10 @@ extension Exercise {
     fileprivate static let hipCARs = Exercise(id: "hip-cars", name: "Hip CARs")
     fileprivate static let hipSwitch = Exercise(id: "90-90-hip-switch", name: "90/90 Hip Switch")
     fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch", timing: .hold)
+    /// The History demo's own exercises.
+    fileprivate static let frontSquat = Exercise(id: "front-squat", name: "Front Squat", takesWeight: true)
+    fileprivate static let dbBenchPress = Exercise(id: "db-bench-press", name: "DB Bench Press", takesWeight: true)
+    fileprivate static let pullUp = Exercise(id: "pull-up", name: "Pull-up")
     /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
     fileprivate static let suitcaseCarry = Exercise(
         id: "suitcase-carry", name: "Suitcase Carry", takesWeight: true, timing: .hold)
@@ -248,6 +282,6 @@ extension Exercise {
 extension Program.Session {
     /// The same session with `slot` after its exercises.
     fileprivate func adding(_ slot: ExerciseSlot<SessionExercise>) -> Self {
-        Self(name, id: id, on: weekday, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
+        Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
     }
 }

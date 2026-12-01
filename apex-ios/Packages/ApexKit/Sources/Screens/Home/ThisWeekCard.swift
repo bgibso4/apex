@@ -5,7 +5,7 @@ import SwiftUI
 /// the run plans a session on has a hollow ring, any other is the bare date.
 /// Design: home-decisions, the Locked table ("Week strip", "Day states") and turn 36b. The measurements are the
 /// Home demo's (design/export/app/home.dc.html). A day is drawn by `WeekDayCell`.
-/// It opens nothing yet: a tap opens Calendar (turn 35a), which is a later segment's.
+/// Home makes it a button: a tap opens History until Calendar (turn 35a; segment 10) exists and takes the tap.
 struct ThisWeekCard: View {
     let days: [WeekStripDay]
 

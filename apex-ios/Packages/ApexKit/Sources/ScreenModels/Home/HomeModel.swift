@@ -100,6 +100,9 @@ import Training
     public func refresh() {
         programs.refresh()
         readRecovery()
+        for case .history(let history) in path {
+            history.read()
+        }
         for case .overview(let overview) in path {
             guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
@@ -129,6 +132,11 @@ import Training
             logger.error("Recovery could not be read from \(name, privacy: .public): \(error, privacy: .public)")
             recovery = nil
         }
+    }
+
+    /// This week's card: opens History, until Calendar (segment 10) takes the tap back (the lead, 2026-12-01).
+    public func openHistory() {
+        path.append(.history(programs.history()))
     }
 
     /// "Choose a program", and Up next's "Choose next program": opens Programs.

@@ -31,6 +31,8 @@ struct BuiltInSessionsTests {
             for session in program.sessions {
                 #expect(session.warmUp.count >= 2, "\(program.id) \(session.name)")
                 #expect(session.exercises.count >= 3, "\(program.id) \(session.name)")
+                // The warm-up's "about N min" is the sum of its minutes: every warm-up protocol states some.
+                #expect(session.warmUp.allSatisfy { $0.minutes != nil }, "\(program.id) \(session.name)")
             }
         }
         #expect(

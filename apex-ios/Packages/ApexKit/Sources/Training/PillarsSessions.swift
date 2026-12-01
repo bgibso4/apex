@@ -1,7 +1,8 @@
 import Core
 
 /// The week of Pillars and of Pillars Hypertrophy: every session's warm-up, exercises and conditioning finisher,
-/// in the order Ben's definitions write them. Sets, reps, seconds and meters are the program's; none of his weights is here.
+/// in the order Ben's definitions write them. Sets, reps, seconds and meters are the program's; none of his
+/// weights is here.
 extension Program {
     /// `hipFlexorCurl`: Pillars Hypertrophy adds it to Thursday.
     static func pillarsWeek(_ shape: WeekShape, hipFlexorCurl: Bool) -> [Session] {

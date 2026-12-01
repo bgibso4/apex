@@ -6,7 +6,7 @@ public struct TrainingProtocol: Equatable, Sendable {
     /// finisher says "5-8 min", which is its `detail`, or no time at all.
     public let minutes: Int?
     /// What it is made of, or how long, in the program's own words: "8 exercises", "Pick 3 to 5", "5-8 min". Nil
-    /// for one that is only its time (Jump Rope).
+    /// for one that is only its time (Jump Rope), and for one that states neither (the finisher "Row").
     public let detail: String?
 
     public init(_ name: String, minutes: Int? = nil, detail: String? = nil) {

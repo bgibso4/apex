@@ -52,7 +52,8 @@ struct WeekStrip: View {
                 .accessibilityIdentifier("workout.strip.\(index)")
             }
         }
-        // Quicker than the day's content sliding in (Ben, 2026-11-30: "it needs to be a little faster").
+        // Quicker than the day's content sliding in (Ben, 2026-11-30: "it needs to be a little faster"). The
+        // marker and the picked day's lit letter change together, on this one timing.
         .animation(Tokens.Motion.dayMarker, value: picked)
     }
 }

@@ -3,12 +3,33 @@
 /// program it was done in. A later set starts from it: an accessory's weight (Ben, 2026-12-01, 5A), and the
 /// card's "Last …" line.
 public struct LastTime: Equatable, Sendable {
+    /// Which session of which week of which program it was done in: what its targets were, which the progression
+    /// prompt's Down reads it against.
+    public struct Origin: Equatable, Sendable {
+        public let programID: String
+        public let week: Int
+        public let sessionID: String
+
+        public init(programID: String, week: Int, sessionID: String) {
+            self.programID = programID
+            self.week = week
+            self.sessionID = sessionID
+        }
+    }
+
     public let sets: [Int: SetValues]
     public let rpe: Int?
+    /// Where it was done. Nil when not known.
+    public let origin: Origin?
+    /// The weight Ben took for next session at the progression prompt (✓), which every set of an accessory then
+    /// starts from. Nil when he took none.
+    public let taken: Double?
 
-    public init(sets: [Int: SetValues], rpe: Int?) {
+    public init(sets: [Int: SetValues], rpe: Int?, origin: Origin? = nil, taken: Double? = nil) {
         self.sets = sets
         self.rpe = rpe
+        self.origin = origin
+        self.taken = taken
     }
 
     /// The sets in their order.

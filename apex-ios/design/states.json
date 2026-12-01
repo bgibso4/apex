@@ -31,6 +31,7 @@
     { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
     { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
     { "name": "live.rpe", "page": "design/export/app/live.dc.html", "clicks": ["Effort slider"] },
+    { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.allLogged", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"] },
     { "name": "live.timed", "page": "design/export/app/live.dc.html", "clicks": ["Suitcase Carry, 0:45", "Timed sets"] },
     {

@@ -20,6 +20,16 @@ public struct LiveWorkout: Equatable, Sendable {
         /// The set that is a PR, and its kind: worked out from the sets as stored at every read, so unticking it
         /// or editing it below the record takes it away at once (workout-notes, "PRs during the workout").
         public let record: PersonalRecord?
+        /// What the progression prompt offers it, once every set is logged and it is rated. Nil when nothing is.
+        public let offer: Progression?
+        /// Ben's answer to that offer. An answer to another offer (a set changed since) is none: it is worked out
+        /// again (workout-notes).
+        public let answer: ProgressionAnswer?
+
+        /// The prompt shows, unanswered: its card stays open, and leaving it is a no.
+        public var isAsking: Bool { asked != nil }
+        /// The offer the prompt asks about, unanswered. Nil when nothing is asked.
+        public var asked: Progression? { answer == nil ? offer : nil }
 
         public var exercise: Exercise { planned.exercise }
         /// Every set logged.
@@ -118,21 +128,32 @@ public struct LiveWorkout: Equatable, Sendable {
         let written = Dictionary(
             session.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
+        let programs = [program] + Program.builtIn
         exercises = program.planned(session, inWeek: record.week).enumerated().flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
             return slot.members.map { planned in
                 let id = planned.exercise.id
                 let kind = Self.kind(of: written[id])
+                let rows = Self.rows(
+                    planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id])
+                let offer = Progression.offer(
+                    planned,
+                    isAccessory: kind == .accessory,
+                    rows: rows,
+                    rpe: record.ratings[id],
+                    lastWasHard: Progression.wasHard(last[id], of: id, among: programs)
+                )
                 return Entry(
                     planned: planned,
                     kind: kind,
                     superset: superset,
-                    rows: Self.rows(
-                        planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id]),
+                    rows: rows,
                     last: last[id],
                     rpe: record.ratings[id],
-                    record: PersonalRecord.of(stored[id] ?? [], history: histories[id])
+                    record: PersonalRecord.of(stored[id] ?? [], history: histories[id]),
+                    offer: offer,
+                    answer: record.answers[id].flatMap { $0.offer == offer ? $0 : nil }
                 )
             }
         }
@@ -254,7 +275,8 @@ public struct LiveWorkout: Equatable, Sendable {
 
     /// Each set's numbers: as stored when a row holds them, else as planned. A main lift's weight is planned from
     /// its est. 1RM. A weight entered today is carried to the sets after it (workout-notes); before one is, any
-    /// other weight is the same set's the last time (`LastTime.values(forSet:)`), and empty the first time (5A).
+    /// other weight is the weight Ben took at the last time's progression prompt, else the same set's then
+    /// (`LastTime.values(forSet:)`), and empty the first time (5A).
     private static func rows(
         _ planned: PlannedExercise, stored: [LoggedSet], maxes: [Exercise.ID: Double], last: LastTime?
     ) -> [Row] {
@@ -274,7 +296,7 @@ public struct LiveWorkout: Equatable, Sendable {
             case .meters(let meters): values.meters = meters
             case .round: break
             }
-            let lastWeight = last?.values(forSet: number)?.pounds
+            let lastWeight = last?.taken ?? last?.values(forSet: number)?.pounds
             values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil
             return Row(number: number, values: values, isLogged: false)
         }

@@ -42,6 +42,7 @@ Last updated: 2026-12-01, by the session that built the lock-screen card and the
 
 ## Do now
 
+- **Every build here is APEX Dev** (2026-12-01, `AGENTS.md`, "Two apps"): `make run` and `make device` install the Debug build, `com.cadre.apex.dev`, named "APEX Dev", the icon marked DEV, with a database of its own. APEX (`com.cadre.apex`) is the Release build, where Ben's real data will live from segment 17. To give APEX Dev something to show, open the device lab (hold the wordmark on Home, or `make device STATE=lab.history`) › Sample history › Fill. Never write `com.cadre.apex` into a recipe, a test or the app: `Signing.xcconfig` is the one place.
 - **The rest of segment 5 waits on the answers above.** The lock-screen card and banner need `make device` and Ben's look before anything more is built on them. After the card comes segment 6, the live workout's finishing (Workout complete, PRs, the progression prompt).
 - **Left from segment 5, for whoever reaches it:**
   - **Not built, by the brief:** Detail, Swap and Note on a card (Detail is segment 13); Add exercise and Reorder; to failure (none of Ben's programs has one); est. 1RM entry; the progression prompt and PR tags (segment 6).

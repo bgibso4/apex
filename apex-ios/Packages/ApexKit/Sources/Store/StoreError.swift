@@ -17,6 +17,8 @@ package enum StoreError: Error, Equatable {
     case notAMoment(String)
     /// A column that holds a time zone holds one this phone does not know.
     case notATimeZone(String)
+    /// A column that holds the progression prompt's up or down holds this instead.
+    case notADirection(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -31,6 +33,7 @@ extension StoreError: CustomStringConvertible {
         case .timerRunning: "A timed set is already running: no other set was started."
         case .notAMoment(let text): "The database holds a moment that no clock has: \(text)"
         case .notATimeZone(let text): "The database holds a time zone this phone does not know: \(text)"
+        case .notADirection(let text): "The database holds a progression that is neither up nor down: \(text)"
         }
     }
 }

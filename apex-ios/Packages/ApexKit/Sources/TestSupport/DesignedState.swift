@@ -31,6 +31,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case livePostWorkout = "live.postWorkout"
     case liveSetEditor = "live.setEditor"
     case liveRPE = "live.rpe"
+    case livePrompt = "live.prompt"
     case liveAllLogged = "live.allLogged"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
@@ -83,8 +84,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: .mockToday, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
-        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .liveAllLogged, .liveTimed,
-            .liveTimeEditor, .liveComplete:
+        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
+            .liveTimed, .liveTimeEditor, .liveComplete:
             return liveWorkout()
         case .historyList, .historyFilter: return history()
         }
@@ -93,7 +94,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The live workout demo as it opens (design/export/app/live.dc.html): today's Upper Strength · Heavy Pull,
     /// started 4:22 ago, Weighted Pull-up done and Barbell Row open with set 1 ready at 165 lb, on the part the
     /// state's mock shows. The same session a week before is done, so the cards say what was done last time, as
-    /// the demo's do. The demo's jumps (Set editor, Effort slider, Every set logged) go on from there. Its Timed sets
+    /// the demo's do. The demo's jumps (Set editor, Effort slider, the "Go to 170 lb?" prompt, Every set logged) go on from there. Its Timed sets
     /// switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl (`Program.samplesWithCarry`): open on its
     /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor). Its Workout
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02.
@@ -128,9 +129,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
                 try store.skipRest()
             }
-            guard self == .liveRPE || self == .liveAllLogged || isComplete else { return }
+            guard self == .liveRPE || self == .livePrompt || self == .liveAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
-            try store.rate(exerciseID: "barbell-row", rpe: 8)
+            // The demo's "Go to 170 lb?" prompt is Barbell Row rated 6: felt easy, under its cap of 8.
+            try store.rate(exerciseID: "barbell-row", rpe: self == .livePrompt ? 6 : 8)
             // The demo's Effort slider and Every set logged are drawn with no rest running.
             guard self == .liveAllLogged || isComplete else { return try store.skipRest() }
             try log("overhead-press", 1...3, SetValues(pounds: 95, reps: 6))
@@ -166,8 +168,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
             live.show(.exercises)
             live.open("suitcase-carry")
             live.edit("suitcase-carry", set: 1)
-        case .liveRPE:
-            // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go.
+        case .liveRPE, .livePrompt:
+            // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go; its prompt
+            // jump, rated 6 and asking.
             live.show(.exercises)
             live.open("barbell-row")
         case .liveComplete: live.confirmFinish()
@@ -215,7 +218,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
         try store.rate(exerciseID: "plyo-push-up", rpe: 7)
         try store.finishWorkout(at: then.addingTimeInterval(3600))
     }
+}
 
+// The other screens' states: the Workout tab at rest, and a program's two screens.
+extension DesignedState {
     /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,
     /// so a main lift's row plans its weight.
     @MainActor private func workoutTab() -> AppModel {

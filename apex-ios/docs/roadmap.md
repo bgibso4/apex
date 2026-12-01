@@ -42,7 +42,7 @@ The app is useful to Ben only once he can run a program and log a workout in it,
 | 14 | **All exercises.** The list, add an exercise, archive and restore | `All Exercises Demo`; `exercises-decisions.md` | Archive joins Exercise detail's menu | 13 |
 | 15 | **Program summary.** Mid-program and ended | `Program Summary Demo`, `Program Summary Demo · Ended`; `summary-decisions.md` | Body part balance. The end of a program, from Home's earned card | 9 |
 | 16 | **Backup and Whoop.** The automatic backup, **iCloud first** with Cloudflare as a possible second (Ben, 2026-11-29: "Primarily iCloud we can start with. Cloudflare can maybe be a secondary backup"), a way to restore from it, Whoop sign-in and the health figures Home shows: Whoop's recovery plugs in behind `RecoverySource`, which Home's Recovery card already reads (from the sample, in Debug builds only, until then) | none yet for sign-in; Home's health bar is in `Home Demo` | Touches the Worker and its database: that pull request waits for Ben (`AGENTS.md`, "Merging") | 5 |
-| 17 | **Cutover.** The native app replaces the React Native one on Ben's phone: TestFlight or a signed install, crash capture with **MetricKit** (Ben, 2026-11-29), the old app frozen | none | Needs 11 and 16, and Ben's go | 1 to 16 |
+| 17 | **Cutover.** The native app replaces the React Native one on Ben's phone: TestFlight or a signed install, crash capture with **MetricKit** (Ben, 2026-11-29), the old app frozen. APEX (`com.cadre.apex`) holds test data until then: at the switch it is cleared before his real data is brought in, and APEX Dev stays the Debug build (`AGENTS.md`, "Two apps") | none | Needs 11 and 16, and Ben's go | 1 to 16 |
 
 ## Technology choices that go to Ben first
 

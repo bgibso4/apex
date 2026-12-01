@@ -7,6 +7,8 @@
         public var isOpen = false
         /// The exhibits opened on top of the lab's list, the last one showing.
         public var path: [LabExhibit] = []
+        /// The sample history, on the app's own database. Nil on a designed state's, which is made in memory.
+        public var sampleHistory: SampleHistoryModel?
 
         public init() {}
 

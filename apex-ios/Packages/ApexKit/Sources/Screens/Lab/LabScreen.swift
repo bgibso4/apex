@@ -27,6 +27,7 @@
                     case .motion: MotionExhibit()
                     case .press: PressExhibit()
                     case .haptics: HapticsExhibit()
+                    case .history: SampleHistoryExhibit(model: model.sampleHistory)
                     }
                 }
             }

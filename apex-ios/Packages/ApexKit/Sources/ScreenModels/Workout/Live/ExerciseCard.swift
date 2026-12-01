@@ -8,9 +8,11 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// A set's row.
     public struct Row: Equatable, Sendable {
         public let number: Int
-        /// "165", "162.5"; empty when there is no weight, or no load column (workout-notes: empty, never a dash).
+        /// "165", "162.5", or a distance alone, "250"; empty when there is no weight, or no load column
+        /// (workout-notes: empty, never a dash).
         public let load: String
-        /// "8", "0:30", "40"; empty for a round of a circuit, which is a tick and no number.
+        /// "8", "0:30", a carry's "60"; empty for a round of a circuit, which is a tick and no number, and for a
+        /// distance alone, whose meters are its load.
         public let value: String
         public let look: SetLook
     }
@@ -19,9 +21,10 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     public let name: String
     /// "RPE ≤ 8", "75% · RPE ≤ 7", "RPE ≤ 8 · then 1 box jump", "per side". Nil when the program states none.
     public let target: String?
-    /// "Weight" for an exercise that takes one; nil leaves the load column empty.
+    /// "Weight" for an exercise that takes one, "Lb" for a carry, "Meters" for a distance alone; nil leaves the
+    /// load column empty.
     public let loadHeading: String?
-    /// "Reps", "Time", "Meters"; nil for a round.
+    /// "Reps", "Time", a carry's "Meters"; nil for a round and a distance alone.
     public let valueHeading: String?
     public let rows: [Row]
     /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": what was done the last time, after the target (5A). Nil the first
@@ -32,8 +35,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// A superset's member closed: "✓", "✓ · RPE 7" once finished, else nothing (the live demo's members).
     public let memberTally: String
     public let isFinished: Bool
-    /// A tap on a set's numbers opens the set editor: sets of reps, and a weight alone. A time's editor comes with
-    /// timed sets; a distance waits for its mock (7); a round has no number.
+    /// A tap on a set's numbers opens the set editor: sets of reps, a weight alone, and a distance (Ben, 2026-12-01,
+    /// decision 7: 4A). A time's editor comes with timed sets; a round has no number.
     public let editsSets: Bool
     /// Its RPE today, once rated.
     public let rating: Int?
@@ -52,28 +55,23 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         ]
         let words = parts.compactMap(\.self)
         target = words.isEmpty ? nil : words.joined(separator: " · ")
-        loadHeading = planned.exercise.takesWeight ? "Weight" : nil
-        valueHeading =
-            switch planned.amount {
-            case .reps, nil: "Reps"
-            case .seconds: "Time"
-            case .meters: "Meters"
-            case .round: nil
-            }
+        let columns = Columns(planned)
+        loadHeading = columns.loadHeading
+        valueHeading = columns.valueHeading
         let next = entry.nextSet
         rows = entry.rows.map { row in
             Row(
                 number: row.number,
-                load: planned.exercise.takesWeight ? row.values.pounds.map(Self.pounds) ?? "" : "",
-                value: Self.value(row.values),
+                load: columns.load(row.values),
+                value: columns.value(row.values),
                 look: row.isLogged ? .logged : row.number == next ? .next : .available
             )
         }
         isFinished = entry.isFinished
         editsSets =
             switch planned.amount {
-            case .reps, nil: true
-            case .seconds, .meters, .round: false
+            case .reps, .meters, nil: true
+            case .seconds, .round: false
             }
         rating = entry.rpe
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
@@ -103,10 +101,43 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     }
 
     /// "8", "0:30", "40".
-    private static func value(_ values: SetValues) -> String {
+    fileprivate static func value(_ values: SetValues) -> String {
         if let reps = values.reps { return "\(reps)" }
         if let seconds = values.seconds { return "\(seconds / 60):" + String(format: "%02d", seconds % 60) }
         if let meters = values.meters { return "\(meters)" }
         return ""
+    }
+}
+
+/// What a card's two middle columns hold, by what its sets are (APEX README, "set rows": units in the heading,
+/// never in a row). A distance alone is in the load column, headed Meters, with nothing to its right; a weight
+/// and a distance are Lb, then Meters (Ben, 2026-12-01, decision 7: 1A and 2A).
+private nonisolated struct Columns {
+    private let takesWeight: Bool
+    private let isDistanceAlone: Bool
+    let loadHeading: String?
+    let valueHeading: String?
+
+    init(_ planned: PlannedExercise) {
+        takesWeight = planned.exercise.takesWeight
+        let isDistance = if case .meters = planned.amount { true } else { false }
+        isDistanceAlone = isDistance && !takesWeight
+        loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
+        valueHeading =
+            switch planned.amount {
+            case .reps, nil: "Reps"
+            case .seconds: "Time"
+            case .meters: isDistanceAlone ? nil : "Meters"
+            case .round: nil
+            }
+    }
+
+    func load(_ values: SetValues) -> String {
+        if isDistanceAlone { return values.meters.map(String.init) ?? "" }
+        return takesWeight ? values.pounds.map(ExerciseCard.pounds) ?? "" : ""
+    }
+
+    func value(_ values: SetValues) -> String {
+        isDistanceAlone ? "" : ExerciseCard.value(values)
     }
 }

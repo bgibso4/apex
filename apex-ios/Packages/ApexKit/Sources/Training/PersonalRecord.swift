@@ -1,37 +1,14 @@
-/// A set that is a PR, and its kind (home-decisions, "App-wide · what counts as a PR", owner 2026-11-07: "two kinds
-/// of PR only"). One logged working set of weight and reps is judged against the exercise's history before this
+/// A set that is a PR (home-decisions, "App-wide · what counts as a PR", owner 2026-11-07: "two kinds
+/// of PR only"). Which kind it is (an est. 1RM PR, or the largest rep count it beat) is Workout complete's to name, and
+/// comes with it (plan, 6b). One logged working set of weight and reps is judged against the exercise's history before this
 /// workout (`LiftHistory`); a record needs one to beat, so a first time sets none (plan 2026-12-01-workout-finishing,
 /// rule 4).
 public struct PersonalRecord: Equatable, Sendable {
-    public enum Kind: Equatable, Sendable {
-        /// The set's est. 1RM, above the best before.
-        case estimatedMax(Double)
-        /// The heaviest weight for this many reps: the largest tracked count the set beat.
-        case reps(Int, pounds: Double)
-
-        /// "Est. 1RM PR", "5-rep record" (the live demo's Workout complete).
-        public var name: String {
-            switch self {
-            case .estimatedMax: "Est. 1RM PR"
-            case .reps(let count, _): "\(count)-rep record"
-            }
-        }
-
-        /// The weight its row shows: the est. 1RM, or the set's weight.
-        public var pounds: Double {
-            switch self {
-            case .estimatedMax(let pounds), .reps(_, let pounds): pounds
-            }
-        }
-    }
-
     /// The set's number in its exercise.
     public let set: Int
-    public let kind: Kind
 
-    public init(set: Int, kind: Kind) {
+    public init(set: Int) {
         self.set = set
-        self.kind = kind
     }
 
     /// The rep counts a rep record is kept for.
@@ -59,12 +36,10 @@ public struct PersonalRecord: Equatable, Sendable {
             return nil
         }
         let estimated = estimatedMax(pounds: pounds, reps: reps)
-        if let best = history.estimatedMax, estimated > best {
-            return (Self(set: set.number, kind: .estimatedMax(estimated)), estimated)
-        }
-        let beaten = trackedReps.first { count in
+        let beatsMax = history.estimatedMax.map { estimated > $0 } == true
+        let beatsReps = trackedReps.contains { count in
             count <= reps && history.heaviest(forAtLeast: count).map { pounds > $0 } == true
         }
-        return beaten.map { (Self(set: set.number, kind: .reps($0, pounds: pounds)), estimated) }
+        return beatsMax || beatsReps ? (Self(set: set.number), estimated) : nil
     }
 }

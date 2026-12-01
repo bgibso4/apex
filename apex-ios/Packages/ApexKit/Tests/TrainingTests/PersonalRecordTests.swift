@@ -29,8 +29,7 @@ struct PersonalRecordTests {
     @Test func aHeavierEstimatedMaxIsARecord() {
         let history = LiftHistory(heaviest: [8: 160])
         let record = PersonalRecord.of([set(1, 165, 8)], history: history)
-        #expect(
-            record == PersonalRecord(set: 1, kind: .estimatedMax(PersonalRecord.estimatedMax(pounds: 165, reps: 8))))
+        #expect(record == PersonalRecord(set: 1))
     }
 
     @Test func equalIsNotARecord() {
@@ -41,7 +40,7 @@ struct PersonalRecordTests {
         // 225 × 6 (e1RM 270) against 300 × 1 (e1RM 310) and 215 × 5: the 5-rep record, not the est. 1RM.
         let history = LiftHistory(heaviest: [1: 300, 5: 215])
         let record = PersonalRecord.of([set(1, 225, 6)], history: history)
-        #expect(record == PersonalRecord(set: 1, kind: .reps(5, pounds: 225)))
+        #expect(record == PersonalRecord(set: 1))
     }
 
     @Test func aSetCountsForTrackedCountsAtOrBelowItsReps() {
@@ -53,7 +52,7 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, 205, 5)], history: fromSeven) == nil)
         #expect(
             PersonalRecord.of([set(1, 215, 5)], history: fromSeven)
-                == PersonalRecord(set: 1, kind: .reps(5, pounds: 215)))
+                == PersonalRecord(set: 1))
     }
 
     @Test func aCountNeverDoneBeforeIsNoRecord() {
@@ -74,11 +73,5 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, nil, 8)], history: history) == nil)
         #expect(PersonalRecord.of([set(1, 200, nil)], history: history) == nil)
         #expect(PersonalRecord.of([set(1, 0, 8)], history: history) == nil)
-    }
-
-    @Test func theRowsWords() {
-        #expect(PersonalRecord.Kind.estimatedMax(214.4).name == "Est. 1RM PR")
-        #expect(PersonalRecord.Kind.estimatedMax(214.4).pounds == 214.4)
-        #expect(PersonalRecord.Kind.reps(5, pounds: 45).name == "5-rep record")
     }
 }

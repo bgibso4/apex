@@ -46,7 +46,6 @@ struct LiveWorkoutRecordTests {
         #expect(card.rows.map(\.isRecord) == [true, false, false, false])
         #expect(card.hasRecord)
         #expect(live.felt?.tap == WorkoutMoment.personalRecord.tap)
-        #expect(live.workout.exercises.first { $0.exercise.id == "barbell-row" }?.record?.kind.name == "Est. 1RM PR")
     }
 
     @Test func theSameWeightAsLastTimeIsNoRecordAndPlaysTheSetsTap() throws {

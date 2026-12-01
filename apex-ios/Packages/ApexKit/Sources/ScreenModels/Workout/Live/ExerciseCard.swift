@@ -45,6 +45,9 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     public let isClocked: Bool
     /// Its RPE today, once rated.
     public let rating: Int?
+    /// The progression prompt under the RPE row, or the line that replaced it once answered. Nil when nothing is
+    /// offered.
+    public let progression: ProgressionLine?
     /// A set of it is a PR: the closed row carries the tag ahead of its tally.
     public var hasRecord: Bool { rows.contains(where: \.isRecord) }
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
@@ -80,6 +83,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         editsSets = columns.edits
         isClocked = entry.isClocked
         rating = entry.rpe
+        progression = ProgressionLine(entry)
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
         tally = isFinished ? "\(count) ✓\(rated)" : count

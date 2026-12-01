@@ -25,6 +25,9 @@ struct ExerciseCardView: View {
         let skipRest: () -> Void
         let rate: (Int) -> Void
         let letGo: () -> Void
+        /// ✓ (true) or ✕ (false) on the progression prompt.
+        let answer: (Bool) -> Void
+        let undoAnswer: () -> Void
     }
 
     private enum Metric {
@@ -123,6 +126,11 @@ struct ExerciseCardView: View {
                     letGo: actions.letGo
                 )
                 .transition(.opacity.animation(Tokens.Motion.quick))
+            }
+            if card.showsRating, let line = card.progression {
+                // Grows open under the RPE row once the exercise is rated (APEX README, "Workout flow").
+                ProgressionPromptView(line: line, answer: actions.answer, undo: actions.undoAnswer)
+                    .transition(.opacity.animation(Tokens.Motion.quick))
             }
         }
     }

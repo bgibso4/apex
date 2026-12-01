@@ -124,8 +124,18 @@ struct WorkoutRatingAndLastTimeTests {
 
         #expect(
             last["barbell-row"]
-                == LastTime(sets: [1: SetValues(pounds: 160, reps: 8), 2: SetValues(pounds: 160, reps: 7)], rpe: 8))
-        #expect(last["plank"] == LastTime(sets: [1: SetValues(seconds: 45)], rpe: nil))
+                == LastTime(
+                    sets: [1: SetValues(pounds: 160, reps: 8), 2: SetValues(pounds: 160, reps: 7)],
+                    rpe: 8,
+                    origin: LastTime.Origin(programID: "pillars", week: 1, sessionID: "lower")
+                ))
+        #expect(
+            last["plank"]
+                == LastTime(
+                    sets: [1: SetValues(seconds: 45)],
+                    rpe: nil,
+                    origin: LastTime.Origin(programID: "pillars", week: 2, sessionID: "upper")
+                ))
         #expect(last["hammer-curl"] == nil)
     }
 

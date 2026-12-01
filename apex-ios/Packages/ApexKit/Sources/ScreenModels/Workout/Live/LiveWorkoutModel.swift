@@ -189,15 +189,6 @@ import Training
         part = parts[index + 1]
     }
 
-    /// A closed exercise's row opens its card, and the card that was open closes. A finished one opens too: it is
-    /// not locked (workout-notes).
-    public func open(_ exerciseID: Exercise.ID) { openExercise = exerciseID }
-
-    /// The open card's name row closes it, leaving none open (Ben in the gym, 2026-12-01). Another's does nothing.
-    public func close(_ exerciseID: Exercise.ID) {
-        if openExercise == exerciseID { openExercise = nil }
-    }
-
     /// A set's tick: logs the set with its numbers, or takes a logged one back; on a timed card, ▶ and ■
     /// (`tickTimed`). A set that cannot be logged yet (a weight not entered) opens the set editor on it, and ✓
     /// there logs it, or starts it (Ben's report, 2026-12-01: a tick that did nothing read as logging broken).
@@ -240,11 +231,12 @@ import Training
         handOn(from: exerciseID)
     }
 
-    /// After a set of `exerciseID` is logged: its last set holds the card open for its RPE row; a superset's
-    /// member otherwise hands on to the next.
+    /// After a set of `exerciseID` is logged: its last set holds the card open for its RPE row, or for its
+    /// progression prompt; a superset's member otherwise hands on to the next.
     func handOn(from exerciseID: Exercise.ID) {
         guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }) else { return }
-        guard !isWaitingForRating(exerciseID) else {
+        // Held open for its RPE row, or for its progression prompt (a last set ticked again after an answer).
+        guard !isWaitingForRating(exerciseID), !entry.isAsking else {
             openExercise = exerciseID
             return
         }

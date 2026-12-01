@@ -60,13 +60,19 @@ extension LiveWorkoutModel {
         }
     }
 
-    /// The slider let go with a rating: the card closes, and the next opens: a superset's next member with a set
-    /// left, else the first exercise not finished, else none (the live demo). Let go with none, it stays.
+    /// The slider let go with a rating: the card closes and the next opens. Let go with none, or with the
+    /// progression prompt asking, it stays (the prompt holds it open until it is answered or left).
     public func ratingLetGo(_ exerciseID: Exercise.ID) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), entry.rpe != nil,
-            openExercise == exerciseID
+            !entry.isAsking, openExercise == exerciseID
         else { return }
+        handOnAfterRating(entry)
+    }
+
+    /// The card closes, and the next opens: a superset's next member with a set left, else the first exercise not
+    /// finished, else none (the live demo).
+    func handOnAfterRating(_ entry: LiveWorkout.Entry) {
         openExercise = entry.superset.flatMap(workout.openMember(ofSuperset:)) ?? workout.firstUnfinished
     }
 

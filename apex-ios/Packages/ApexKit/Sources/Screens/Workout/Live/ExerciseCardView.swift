@@ -1,8 +1,8 @@
 import ScreenModels
 import SwiftUI
 
-/// An exercise of the live workout: closed, its name and tally on one row that opens it; open, its name, the rest
-/// countdown at its right while one runs, the target line, and a row a set on the four fixed columns.
+/// An exercise of the live workout: closed, its name and tally on one row that opens it; open, its name (a tap
+/// closes it), the rest countdown at its right while one runs, the target line, and a row a set on the four fixed columns.
 /// Design: the live demo's cards (design/export/app/live.dc.html); APEX README, "set rows", "set ticks".
 struct ExerciseCardView: View {
     let card: ExerciseCard
@@ -16,6 +16,8 @@ struct ExerciseCardView: View {
     /// What the card's taps do.
     struct Actions {
         let open: () -> Void
+        /// A tap on the open card's name row (Ben in the gym, 2026-12-01).
+        let close: () -> Void
         let tick: (Int) -> Void
         /// A tap on a set's weight or reps.
         let edit: (Int) -> Void
@@ -49,8 +51,10 @@ struct ExerciseCardView: View {
     private var closed: some View {
         Button(action: actions.open) {
             HStack(spacing: Metric.tallyGap) {
+                // The open card's size, closed too (Ben in the gym, 2026-12-01: "that name should still say the
+                // same size"); the demo draws it smaller.
                 Text(card.name)
-                    .font(Tokens.Typography.lead)
+                    .font(Tokens.Typography.cardName)
                     .foregroundStyle(Tokens.Color.textSecondary)
                 Spacer(minLength: 0)
                 Text(isMember ? card.memberTally : card.tally)
@@ -66,10 +70,16 @@ struct ExerciseCardView: View {
     private var opened: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(card.name)
-                    .font(Tokens.Typography.cardName)
-                    .foregroundStyle(Tokens.Color.text)
-                Spacer(minLength: 0)
+                // The name row closes the card, as a closed one's opens it (Ben in the gym, 2026-12-01).
+                Button(action: actions.close) {
+                    Text(card.name)
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("live.name.\(card.id)")
                 if let rest {
                     Button(action: actions.skipRest) {
                         Text(rest)

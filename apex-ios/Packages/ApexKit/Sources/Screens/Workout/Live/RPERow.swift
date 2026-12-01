@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The RPE row under an exercise's last set: the eyebrow RPE in the set column, a slider from 6 to 10 with five
-/// stops over the load and value columns (6 / 8 / 10 under it, an accent thumb, no default), and the rating at the
-/// size of the weights, centred under the tick column. Each stop is set as the finger reaches it; letting go with
-/// one closes the card after the demo's beat. Design: APEX README, "Workout session, RPE row"; the live demo's row.
+/// The RPE row under an exercise's last set: the eyebrow RPE in the set column with the rating under it, at the
+/// size of the weights, and a slider from 6 to 10 with five stops from there to the card's edge (6 / 8 / 10 under
+/// it, an accent thumb, no default). Each stop is set as the finger reaches it; letting go with one closes the card
+/// after the demo's beat. Design: APEX README, "Workout session, RPE row"; the live demo's effort row B (`ef:'b'`:
+/// the rating by the label, no column at the slider's right), with the rating under the label where B puts it
+/// beside it (Ben in the gym, 2026-12-01: "your thumb kind of gets in the way of the slider anyway").
 struct RPERow: View {
     let rating: Int?
     /// The column widths of the set rows above it, so the slider spans the load and value columns.
@@ -24,6 +26,8 @@ struct RPERow: View {
         static let track: CGFloat = 2
         static let stop: CGFloat = 4
         static let thumb: CGFloat = 16
+        /// The rating sits just under the label, both inside the 44 pt row.
+        static let labelToRating: CGFloat = 2
         /// The demo waits 450 ms after the slider is let go before the card closes (`setTimeout(…, 450)`).
         static let beat = Duration.milliseconds(450)
         /// How far a finger moves before it drags the thumb, so a scroll that starts on the row stays a scroll:
@@ -34,12 +38,17 @@ struct RPERow: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: columnGap) {
-                Eyebrow(text: "RPE").frame(width: setColumn, alignment: .leading)
+                VStack(alignment: .leading, spacing: Metric.labelToRating) {
+                    Eyebrow(text: "RPE")
+                    // A space while unrated, so the label does not move when the first stop is set.
+                    Text(rating.map(String.init) ?? " ")
+                        .font(Tokens.Typography.recordValue)
+                        .foregroundStyle(Tokens.Color.text)
+                        .contentTransition(.numericText())
+                }
+                .fixedSize()
+                .frame(width: setColumn, alignment: .leading)
                 slider
-                Text(rating.map(String.init) ?? "")
-                    .font(Tokens.Typography.recordValue)
-                    .foregroundStyle(Tokens.Color.text)
-                    .frame(width: Tokens.Size.tapTarget)
             }
             .frame(height: Metric.height)
             HStack {
@@ -52,7 +61,6 @@ struct RPERow: View {
             .font(Tokens.Typography.metricLabel)
             .foregroundStyle(Tokens.Color.textMuted)
             .padding(.leading, setColumn + columnGap)
-            .padding(.trailing, Tokens.Size.tapTarget + columnGap)
         }
         .task(id: released) {
             // A sleep that throws was cancelled by a newer let-go, which closes the card itself.

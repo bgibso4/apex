@@ -103,6 +103,14 @@ import Training
         }
     }
 
+    /// Delete workout on the done card: removes the finished workout of `session` of week `week`. Nil when the
+    /// write went through; when it failed, the failure. The caller reads again.
+    func deleteWorkout(_ session: Program.Session, inWeek week: Int) -> StorageFailure? {
+        StorageFailure.writing("Could not delete \(session.name)", logger: logger) {
+            try storage.deleteWorkout(week: week, sessionID: session.id)
+        }
+    }
+
     /// The workout in progress as a live workout's model, or nil when none is, or its session is not in the
     /// program this build has. `ended` is called when it is finished or discarded.
     func liveWorkout(maxes: [Exercise.ID: Double], ended: @escaping () -> Void) -> LiveWorkoutModel? {

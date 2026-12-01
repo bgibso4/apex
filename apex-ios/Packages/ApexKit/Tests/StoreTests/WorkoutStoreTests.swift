@@ -192,6 +192,40 @@ struct WorkoutStoreTests {
         #expect(try store.openWorkout()?.sets == [])
     }
 
+    /// Delete workout on the done card (Ben, 2026-12-01): the finished workout of that session and week goes, with
+    /// every row of its own; another finished workout and the one in progress stay; the session can be done again.
+    @Test func deletingAFinishedWorkoutRemovesItAndAllItHoldsAlone() throws {
+        let store = try started(Store(.inMemory))
+        try log(store, "row", 1, SetValues(reps: 8), at: 0)
+        try store.tick(ProtocolTick(.warmUp, "Jump Rope"), at: Self.started, in: Self.honolulu)
+        try store.rate(exerciseID: "row", rpe: 8)
+        try store.finishWorkout(at: Self.moment(30))
+        try store.startWorkout(week: 1, sessionID: "lower", at: Self.moment(60), in: Self.honolulu)
+        try log(store, "row", 1, SetValues(reps: 6), at: 61)
+        try store.finishWorkout(at: Self.moment(90))
+        try store.startWorkout(week: 2, sessionID: "upper", at: Self.moment(120), in: Self.honolulu)
+
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.finishedWorkouts().map(\.sessionID) == ["lower"])
+        #expect(try store.openWorkout()?.week == 2)
+        #expect(try store.lastTimes(of: ["row"])["row"]?.inOrder.map(\.reps) == [6])
+        try store.discardWorkout()
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(150), in: Self.honolulu)
+        #expect(try store.openWorkout()?.sets == [])
+        #expect(try store.openWorkout()?.ticked == [])
+        #expect(try store.openWorkout()?.ratings == [:])
+    }
+
+    /// The one in progress is Discard's, never Delete's.
+    @Test func deletingLeavesTheWorkoutInProgress() throws {
+        let store = try started(Store(.inMemory))
+
+        try store.deleteWorkout(week: 1, sessionID: "upper")
+
+        #expect(try store.openWorkout()?.sessionID == "upper")
+    }
+
     @Test func aFinishedSessionCannotBeStartedAgain() throws {
         let store = try started(Store(.inMemory))
         try store.finishWorkout(at: Self.started)

@@ -159,12 +159,33 @@ extension Store: WorkoutStorage {
     /// One transaction: the workout and every row of its own go, or none does.
     public func discardWorkout() throws {
         try write { database in
-            for table in ["workout_set", "workout_protocol", "workout_exercise"] {
-                try database.execute(
-                    sql: "DELETE FROM \(table) WHERE workout_id = (SELECT id FROM workout WHERE finished_at IS NULL)")
-            }
-            try database.execute(sql: "DELETE FROM workout WHERE finished_at IS NULL")
+            try Self.remove(where: "finished_at IS NULL", in: database)
         }
+    }
+
+    /// The finished one of the run the app is on: a session of a week is done once (`workout_session`).
+    public func deleteWorkout(week: Int, sessionID: String) throws {
+        try write { database in
+            try Self.remove(
+                where: """
+                    finished_at IS NOT NULL AND week = ? AND session_id = ?
+                    AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)
+                    """,
+                arguments: [week, sessionID],
+                in: database
+            )
+        }
+    }
+
+    /// Removes the workout `condition` picks out, and every row of its own, in the caller's transaction.
+    private static func remove(
+        where condition: String, arguments: StatementArguments = [], in database: Database
+    ) throws {
+        let picked = "SELECT id FROM workout WHERE \(condition)"
+        for table in ["workout_set", "workout_protocol", "workout_exercise"] {
+            try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
+        }
+        try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
     }
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {

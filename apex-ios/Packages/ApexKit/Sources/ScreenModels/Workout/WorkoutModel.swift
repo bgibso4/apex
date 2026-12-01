@@ -16,8 +16,9 @@ import Training
     /// The workout in progress: while it runs the tab is the workout (workout-notes, "The live workout"). Kept
     /// across reads, so the part and the card open stay where he left them.
     public private(set) var live: LiveWorkoutModel?
-    /// A start that failed: the alert says it.
+    /// A start or a delete that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
+    public private(set) var failureTitle = "Could not start the workout"
 
     /// Opens Programs. The app sets it: Programs is pushed over Home, and this tab does not know the others.
     var choosePrograms: () -> Void = {}
@@ -91,7 +92,23 @@ import Training
                 progress.workout(doing: $0.session, inWeek: $0.week) == nil
             })
         else { return }
+        failureTitle = "Could not start the workout"
         failure = programs.startWorkout(planned.session, inWeek: planned.week)
+        readAgain()
+    }
+
+    /// Delete workout, confirmed: the done session of the day shown is not done again, and nothing logged in it
+    /// is kept. A stopgap on the done card (Ben, 2026-12-01: "we only need this temporarily until we have session
+    /// detail"): it moves to Session detail's ••• (segment 9) and leaves the done card then.
+    public func deleteShownWorkout() {
+        guard let progress = programs.activeProgress else { return }
+        let day = pickedDay(in: progress) ?? progress.today
+        // The workout the done card shows: of the day's first session, as `WorkoutWeek` reads it.
+        guard let planned = progress.planned[day]?.first,
+            progress.workout(doing: planned.session, inWeek: planned.week) != nil
+        else { return }
+        failureTitle = "Could not delete the workout"
+        failure = programs.deleteWorkout(planned.session, inWeek: planned.week)
         readAgain()
     }
 

@@ -45,7 +45,8 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// bar 62 pt under it on an iPhone 17 (the status bar 8 pt taller than the demo's 54, and the bar's own room
     /// under its buttons). Measured in the pictures as 11.7 and 12.0 pt on Home and the Workout tab
     /// (docs/specs/2026-11-30-crispness-investigation.md, section 7). The bar's height is the system's, so the page
-    /// starts that much higher instead (Ben, 2026-12-01: the aligned title "is right").
+    /// starts that much higher instead (Ben, 2026-12-01: the aligned title "is right"). It is measured on the
+    /// iPhone 17 the pictures are of; a phone with another status bar puts the title a few points off the demo.
     private let intoBar: CGFloat = 12
     /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30.
     private let smallToLine: CGFloat = 1

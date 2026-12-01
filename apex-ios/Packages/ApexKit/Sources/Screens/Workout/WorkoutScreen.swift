@@ -19,9 +19,8 @@ struct WorkoutScreen: View {
     private static let title = "Workout"
 
     private enum Metric {
-        /// From the line under the title to the first card: the demo's header ends 6 above its column's 10 pt gap
-        /// on a 17 pt line, which measures 5 pt more than Home's card gap in the pictures (12.7 against 17.7:
-        /// docs/specs/2026-11-30-crispness-investigation.md, section 6).
+        /// From the line under the title to the first card. The demo's line is a 17 pt box, then 6 (`margin-bottom`)
+        /// and its column's 10 (`gap`): 16 under the box, about 17 under the app's 13 pt line, which is shorter.
         static let headerToCard: CGFloat = 17
         static let stripToHairline: CGFloat = 12
         static let hairlineToDay: CGFloat = 14

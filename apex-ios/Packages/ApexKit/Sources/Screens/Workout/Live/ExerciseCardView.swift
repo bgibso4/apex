@@ -14,8 +14,8 @@ struct ExerciseCardView: View {
     let skipRest: () -> Void
 
     private enum Metric {
-        /// The demo's closed row: 12 above and under, at least 36 tall.
-        static let closedPadding: CGFloat = 12 - Tokens.Spacing.cardPaddingVertical
+        /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
+        static let closed = EdgeInsets.card(top: 12, bottom: 12)
         static let closedHeight: CGFloat = 36
         static let tallyGap: CGFloat = 8
         static let nameToTarget: CGFloat = 5
@@ -28,7 +28,7 @@ struct ExerciseCardView: View {
     }
 
     var body: some View {
-        Card {
+        Card(padding: isOpen ? .card() : Metric.closed) {
             if isOpen { opened } else { closed }
         }
         .accessibilityElement(children: .contain)
@@ -47,7 +47,6 @@ struct ExerciseCardView: View {
                     .foregroundStyle(card.isFinished ? Tokens.Color.moss : Tokens.Color.textSecondary)
             }
             .frame(minHeight: Metric.closedHeight)
-            .padding(.vertical, Metric.closedPadding)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

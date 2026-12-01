@@ -15,7 +15,7 @@ struct ProtocolCardView: View {
     }
 
     var body: some View {
-        Card(form: .rows) {
+        Card(padding: .cardRows) {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.name) { index, row in
                     if index > 0 { Hairline() }

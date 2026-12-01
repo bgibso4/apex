@@ -19,7 +19,7 @@ struct SetTick: View {
     let look: Look
     let toggle: () -> Void
 
-    private static let diameter: CGFloat = 28
+    static let diameter: CGFloat = 28
     private static let ringWidth: CGFloat = 1.5
     private static let nextRingWidth: CGFloat = 2
 

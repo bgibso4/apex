@@ -10,8 +10,14 @@
         let moved: () -> Void
 
         @State private var order = ["Barbell Row", "Incline Bench Press", "Face Pull"]
-        @State private var lifted: String?
-        @State private var drag: CGFloat = 0
+        /// The row picked up and how far it has been dragged. Gesture state, so a gesture the scroll view or the
+        /// sheet takes away puts the row down without a drop.
+        @GestureState private var hold: Hold?
+
+        private struct Hold: Equatable {
+            let name: String
+            let drag: CGFloat
+        }
 
         private static let rowHeight: CGFloat = 52
         private static let liftBorder: CGFloat = 1.5
@@ -27,7 +33,7 @@
         }
 
         private func row(_ name: String) -> some View {
-            let isLifted = lifted == name
+            let isLifted = hold?.name == name
             return HStack(spacing: Tokens.Spacing.cardGap) {
                 Image(systemName: "line.3.horizontal")
                     .foregroundStyle(Tokens.Color.textMuted)
@@ -47,31 +53,33 @@
             }
             .scaleEffect(isLifted ? Self.liftScale : 1)
             .rotationEffect(isLifted ? Self.liftTilt : .zero)
-            .offset(y: isLifted ? drag : 0)
+            .offset(y: isLifted ? hold?.drag ?? 0 : 0)
             .zIndex(isLifted ? 1 : 0)
             .contentShape(.rect)
+            .animation(Tokens.Motion.quick, value: isLifted)
             .gesture(
+                // Measured in the window's space: the row moves under the finger, so its own space would move too.
                 LongPressGesture()
-                    .sequenced(before: DragGesture(minimumDistance: 0))
-                    .onChanged { value in
+                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                    .updating($hold) { value, hold, _ in
                         guard case .second(true, let moving) = value else { return }
-                        if lifted == nil {
-                            withAnimation(Tokens.Motion.quick) { lifted = name }
-                            moved()
-                        }
-                        drag = moving?.translation.height ?? 0
+                        hold = Hold(name: name, drag: moving?.translation.height ?? 0)
                     }
-                    .onEnded { _ in drop(name) }
+                    .onEnded { value in
+                        guard case .second(true, let moving) = value else { return }
+                        drop(name, by: moving?.translation.height ?? 0)
+                    }
             )
+            .onChange(of: isLifted) { _, isLifted in
+                if isLifted { moved() }
+            }
         }
 
-        private func drop(_ name: String) {
-            guard lifted == name, let from = order.firstIndex(of: name) else { return }
+        private func drop(_ name: String, by drag: CGFloat) {
+            guard let from = order.firstIndex(of: name) else { return }
             let target = min(max(from + Int((drag / Self.rowHeight).rounded()), 0), order.count - 1)
             withAnimation(Tokens.Motion.smooth) {
                 order.move(fromOffsets: [from], toOffset: target > from ? target + 1 : target)
-                lifted = nil
-                drag = 0
             }
             moved()
         }

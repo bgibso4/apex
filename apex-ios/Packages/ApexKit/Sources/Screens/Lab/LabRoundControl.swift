@@ -7,8 +7,7 @@
         let symbol: String
         let action: () -> Void
 
-        /// The set tick's circle and the next set's ring, from the README.
-        private static let diameter: CGFloat = 28
+        /// The next set's ring, from the README.
         private static let ringWidth: CGFloat = 2
 
         var body: some View {
@@ -21,7 +20,7 @@
                         .foregroundStyle(Tokens.Color.accent)
                         .contentTransition(.opacity)
                 }
-                .frame(width: Self.diameter, height: Self.diameter)
+                .frame(width: SetTick.diameter, height: SetTick.diameter)
                 .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                 .contentShape(.rect)
             }

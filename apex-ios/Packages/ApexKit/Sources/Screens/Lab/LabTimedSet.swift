@@ -17,25 +17,23 @@
         private enum Phase: Equatable {
             case ready
             case running(left: Int)
-            case done
+            /// Logged, with the seconds done.
+            case done(Int)
         }
 
         @State private var phase = Phase.ready
-
-        /// The README's set column; the time takes the reps' place, the load column left empty.
-        private static let setColumn: CGFloat = 30
-        private static let loadColumn: CGFloat = 76
 
         var body: some View {
             HStack(spacing: 0) {
                 Text("1")
                     .font(Tokens.Typography.value)
                     .foregroundStyle(Tokens.Color.textSecondary)
-                    .frame(width: Self.setColumn, alignment: .leading)
-                Spacer().frame(width: Self.loadColumn)
+                    .frame(width: LabSetRows.setColumn, alignment: .leading)
+                // The load column left empty: the time takes the reps' place.
+                Spacer().frame(width: LabSetRows.valueColumn)
                 Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
                     .font(Tokens.Typography.recordValue)
-                    .foregroundStyle(phase == .done ? Tokens.Color.textDim : Tokens.Color.text)
+                    .foregroundStyle(isDone ? Tokens.Color.textDim : Tokens.Color.text)
                 Spacer(minLength: 0)
                 control
             }
@@ -44,7 +42,7 @@
                 // Cancelled by ■: the set is stopped where it stood.
                 guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
                 if left == 1 {
-                    phase = .done
+                    phase = .done(HapticTrials.timedSetSeconds)
                     stopped()
                 } else {
                     phase = .running(left: left - 1)
@@ -53,7 +51,15 @@
         }
 
         private var left: Int {
-            if case .running(let left) = phase { left } else { HapticTrials.timedSetSeconds }
+            switch phase {
+            case .ready: HapticTrials.timedSetSeconds
+            case .running(let left): left
+            case .done(let seconds): seconds
+            }
+        }
+
+        private var isDone: Bool {
+            if case .done = phase { true } else { false }
         }
 
         @ViewBuilder private var control: some View {
@@ -63,9 +69,9 @@
                     phase = .running(left: HapticTrials.timedSetSeconds)
                     started()
                 }
-            case .running:
+            case .running(let left):
                 LabRoundControl(symbol: "stop.fill") {
-                    phase = .done
+                    phase = .done(HapticTrials.timedSetSeconds - left)
                     stopped()
                 }
             case .done:

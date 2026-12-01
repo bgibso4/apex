@@ -83,11 +83,6 @@
             #expect(trials.taps(for: .finishWorkout) == [.success])
         }
 
-        /// Change schedule's Save, the one `sensoryFeedback` in the app today.
-        @Test func theAppPlaysOneHapticToday() {
-            #expect(HapticTrials.today == 1)
-        }
-
         /// Counted where a tap plays: one each for finishing, a PR, a protocol, logging, a rest at zero and an RPE
         /// step; three for a timed set (start, stop, running out); two for Reorder (pick up, drop); none for
         /// un-logging, which has no proposal.

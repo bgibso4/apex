@@ -21,7 +21,8 @@
             case .medium: "Medium"
             case .firm: "Firm"
             case .heavy: "Heavy"
-            case .success, .successInstead: "Success"
+            case .success: "Success"
+            case .successInstead: "Success only"
             case .setTapThenSuccess: "Tap + success"
             }
         }

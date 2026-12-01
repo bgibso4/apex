@@ -37,7 +37,10 @@
                     .foregroundStyle(Tokens.Color.text)
                     .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
             }
-            .onChange(of: rating) { stepped() }
+            .onChange(of: rating) { old, new in
+                // The first touch on 6 is no step: the thumb was drawn there.
+                if (old ?? Self.scale.lowerBound) != new { stepped() }
+            }
         }
     }
 #endif

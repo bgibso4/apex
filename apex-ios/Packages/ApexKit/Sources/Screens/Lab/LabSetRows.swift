@@ -32,8 +32,8 @@
         }
 
         /// The README's columns: set 30 px, load 76 px, reps 76 px; the tick's 44 pt is its own.
-        private static let setColumn: CGFloat = 30
-        private static let valueColumn: CGFloat = 76
+        static let setColumn: CGFloat = 30
+        static let valueColumn: CGFloat = 76
 
         var body: some View {
             VStack(spacing: 0) {

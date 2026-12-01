@@ -11,7 +11,7 @@
         let isTicked: Bool
         let toggle: () -> Void
 
-        private static let diameter: CGFloat = 28
+        static let diameter: CGFloat = 28
         private static let ringWidth: CGFloat = 1.5
 
         var body: some View {

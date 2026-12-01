@@ -43,7 +43,7 @@ nonisolated extension RestDayCard.Next {
         guard let day = planned.keys.filter({ $0 > today }).min() else { return nil }
         self.init(
             label: day == today.adding(days: 1) ? "Tomorrow" : day.weekdayMonthAndDay,
-            name: planned[day, default: []].map(\.session.name).joined(separator: ", ")
+            name: SessionCard.title(of: planned[day, default: []].map(\.session))
         )
     }
 }

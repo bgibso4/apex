@@ -29,15 +29,13 @@
             Self(token: token, candidates: [0.92, 0.94, 0.96, 0.98])
         }
 
-        /// The least time a tapped card shows its press, in seconds. The tap's action never waits for it. Ben picked
-        /// the longest, 350 ms, on 2026-12-01.
+        /// The least time a tapped card shows its press, in seconds. The tap's action never waits for it.
         public static func pressHold(token: Double) -> Self {
             Self(token: token, candidates: [0.15, 0.25, 0.35])
         }
 
-        /// How bright a pressed card is drawn, as a multiple: 1 is not dimmed, as the app ships. 0.85 is what the
-        /// design's own m11 tile draws while a card is held, under Press in as much as under Dim only. No token:
-        /// the app left it out, and Ben kept it out on 2026-12-01.
+        /// How bright a pressed card is drawn, as a multiple: 1 is not dimmed, always offered. 0.85 is what the
+        /// design's own m11 tile draws while a card is held, under Press in as much as under Dim only. No token.
         public static func pressDim(token: Double) -> Self {
             Self(token: token, candidates: [0.85, 0.7, 1])
         }

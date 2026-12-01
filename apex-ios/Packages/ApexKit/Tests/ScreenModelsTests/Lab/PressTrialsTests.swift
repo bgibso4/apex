@@ -6,7 +6,7 @@
         /// What ships (Ben, on the phone, 2026-12-01).
         private let trials = PressTrials(depth: 0.98, hold: 0.35, comesIn: .snaps, dim: 1, starts: .whenFingerLands)
 
-        @Test func everyControlStartsOnWhatTheAppShips() {
+        @Test func everyControlStartsOnTheValueItIsGiven() {
             #expect(trials.depth.tried == 0.98)
             #expect(trials.hold.tried == 0.35)
             #expect(trials.comesIn.tried == .snaps)

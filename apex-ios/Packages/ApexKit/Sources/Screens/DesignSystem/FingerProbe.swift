@@ -60,8 +60,8 @@ struct FingerProbe: UIGestureRecognizerRepresentable {
             state = .failed
         }
 
-        // It never recognizes, so it never prevents another recognizer, and none prevents it. Measured only for a
-        // tap and a scroll: a hold was not.
+        // It never recognizes, so it never prevents another recognizer, and none prevents it. Measured on the
+        // simulator only for a tap and a scroll: a hold was not; Ben tried holds on the phone in the lab.
         override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
         override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 

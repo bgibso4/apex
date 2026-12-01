@@ -78,4 +78,5 @@ Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJou
 # its last week among them), and the start journey walks it.
 Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
+Packages/ApexKit/Sources/Screens/RestBanner/ NONE
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests

@@ -48,6 +48,8 @@ SnapshotTesting SnapshotTests/
 # The lock-screen card (issue 153): the Live Activity in Screens, drawn by the widget extension's one file.
 ActivityKit Packages/ApexKit/Sources/Screens/LockScreen/
 WidgetKit Widgets/
+# The rest-over banner (issue 153, 1c): a local notification.
+UserNotifications Packages/ApexKit/Sources/Screens/RestBanner/
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).

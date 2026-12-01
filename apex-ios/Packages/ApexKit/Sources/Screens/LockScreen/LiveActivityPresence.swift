@@ -8,50 +8,22 @@ import ScreenModels
 /// until the phone: decision 1). A card left from an earlier launch is the one updated, and ended when no workout
 /// runs.
 ///
-/// Every change goes through one chain, in the order it was asked: two reads close together, or Discard then
-/// Start, never reach ActivityKit the other way round. A start the system refuses is tried again at the next read.
+/// Every change goes through a `PlugQueue`: in order, once, and a start the system refuses is asked again at the
+/// next read.
 public final class LiveActivityPresence: WorkoutPresence {
-    private enum Change: Sendable {
-        case show(WorkoutGlance)
-        case end
+    private let queue: PlugQueue<WorkoutGlance>
+
+    public init() {
+        queue = PlugQueue { await Self.apply($0) }
     }
 
-    /// The glance last asked for: one it already shows changes nothing.
-    private var shown: WorkoutGlance?
-    /// The end was asked for and nothing shown since: a read with no workout changes nothing.
-    private var isEnded = false
-    /// The change in flight: the next waits for it.
-    private var chain: Task<Void, Never>?
+    public func show(_ glance: WorkoutGlance) { queue.ask(.show(glance)) }
 
-    public init() {}
-
-    public func show(_ glance: WorkoutGlance) {
-        guard glance != shown else { return }
-        shown = glance
-        isEnded = false
-        enqueue(.show(glance))
-    }
-
-    public func end() {
-        guard !isEnded else { return }
-        shown = nil
-        isEnded = true
-        enqueue(.end)
-    }
-
-    private func enqueue(_ change: Change) {
-        let previous = chain
-        chain = Task { [weak self] in
-            await previous?.value
-            let applied = await Self.apply(change)
-            // Refused (the app not yet in front, Live Activities off): forgotten, so the next read asks again.
-            if !applied, case .show(let glance) = change, self?.shown == glance { self?.shown = nil }
-        }
-    }
+    public func end() { queue.ask(.end) }
 
     // Off the main actor: an `Activity` is not Sendable, so each is found and changed where it is used.
     /// Applies a change. False when a card should be there and none could be started.
-    @concurrent private static func apply(_ change: Change) async -> Bool {
+    @concurrent private static func apply(_ change: PlugQueue<WorkoutGlance>.Asked) async -> Bool {
         let all = Activity<WorkoutActivity>.activities
         switch change {
         case .end:

@@ -124,7 +124,7 @@ import Training
 
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same
     /// workout; a new one when another started; none when it finished or was discarded. Every write reaches here
-    /// through the bell, so the lock-screen card is told here, and only here.
+    /// through the bell, so the lock-screen card and the rest-over banner are told here, and only here.
     private func follow() {
         defer {
             if let live { presence.show(live.glance) } else { presence.end() }

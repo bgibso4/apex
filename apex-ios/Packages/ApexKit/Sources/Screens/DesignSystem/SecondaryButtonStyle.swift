@@ -3,7 +3,8 @@ import SwiftUI
 /// A text action, centred in a full-width tap row. Only directly under a primary.
 /// Design: APEX README, Actions. The pressed opacity is the demos' (`style-active` on every secondary).
 struct SecondaryButtonStyle: ButtonStyle {
-    private static let pressedOpacity = 0.6
+    /// How a pressed button with no blue fill reads: this one and the tonal one.
+    static let pressedOpacity = 0.6
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

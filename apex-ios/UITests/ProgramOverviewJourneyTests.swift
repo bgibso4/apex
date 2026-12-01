@@ -2,9 +2,9 @@ import XCTest
 
 /// The active program's overview: from Home's card to its weeks and a session's preview, its Progression and a
 /// lift's sheet, through its menu to Change schedule and a week that opens a day later, and to Programs and back.
-/// The real app on a real database file, which the launch empties: the journey starts a program, and the simulator
-/// keeps the file from run to run. What each screen says on which day is the models' to prove, on the Mac: the run here starts on the
-/// day the test runs.
+/// The real app on a real database file, which the launch empties: the journey starts a program, and the
+/// simulator keeps the file from run to run. What each screen says on which day is the models' to prove, on the
+/// Mac: the run here starts on the day the test runs.
 @MainActor
 final class ProgramOverviewJourneyTests: XCTestCase {
     override func setUp() {

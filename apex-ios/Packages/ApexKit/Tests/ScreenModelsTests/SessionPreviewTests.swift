@@ -230,6 +230,7 @@ struct SessionPreviewTests {
         home.openOverview()
         guard case .overview(let overview) = home.path.last else { throw NotLaidOut() }
         overview.content.open(session: SessionLine.ID(week: 3, index: 2))
+        guard case .session = home.path.last else { throw NotLaidOut() }
         return home
     }
 }

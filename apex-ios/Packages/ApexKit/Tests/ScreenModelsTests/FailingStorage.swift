@@ -11,6 +11,8 @@ final class FailingStorage: ProgramsStorage {
     var failsWrites: Bool
     /// Fails the read of the run that ended last, alone: the read before it, of the run the app is on, works.
     var failsEndedRead = false
+    /// Fails the read of the est. 1RMs, alone: the read of the run works.
+    var failsMaxesRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -58,7 +60,7 @@ final class FailingStorage: ProgramsStorage {
     }
 
     func estimatedMaxes() throws -> [Exercise.ID: Double] {
-        if failsReads { throw Failed() }
+        if failsReads || failsMaxesRead { throw Failed() }
         return try store.estimatedMaxes()
     }
 }

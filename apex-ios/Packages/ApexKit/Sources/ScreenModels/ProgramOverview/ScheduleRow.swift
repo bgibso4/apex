@@ -12,6 +12,6 @@ public nonisolated struct ScheduleRow: Equatable, Sendable {
     init(_ day: ScheduledWeekday) {
         self.day = day.weekday.short
         isRest = day.sessions.isEmpty
-        name = isRest ? "Rest" : day.sessions.map(\.name).joined(separator: ", ")
+        name = isRest ? "Rest" : SessionCard.title(of: day.sessions)
     }
 }

@@ -22,6 +22,10 @@
       "page": "design/export/app/program.dc.html",
       "taps": ["•••", "Change schedule"]
     },
+    { "name": "workout.today", "page": "design/export/app/workout.dc.html" },
+    { "name": "workout.otherDay", "page": "design/export/app/workout.dc.html", "taps": ["F"] },
+    { "name": "workout.restDay", "page": "design/export/app/workout.dc.html", "clicks": ["Rest day today"] },
+    { "name": "workout.noProgram", "page": "design/export/app/workout.dc.html", "clicks": ["No program"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

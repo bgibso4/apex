@@ -91,7 +91,8 @@ public struct ProgramRun: Equatable, Sendable {
     }
 
     /// Every session of the run, week after week in the order they are trained, each with its day, or none while a
-    /// pause leaves it undated. What a screen that shows days and not weeks reads (Home's Today and This week): a
+    /// pause leaves it undated. A screen that shows days reads the same sessions week by week, to know each one's
+    /// week (`sessions(inWeek:of:)`, through `RunProgress.planned`): a
     /// day is a training day when one of these is dated on it, whatever the program's own weekdays say.
     public func sessions(of program: Program) -> [ScheduledSession] {
         weeks(of: program).flatMap(\.sessions)

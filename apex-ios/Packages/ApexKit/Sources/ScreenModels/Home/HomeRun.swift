@@ -2,7 +2,7 @@ import Core
 import Training
 
 /// Home with a program active: what its cards show of the run the app is on, on a day. Every day here is the
-/// run's (`ProgramRun.sessions(of:)`), never the program's own weekday: a pause or a changed week moves them.
+/// run's (`RunProgress.planned`), never the program's own weekday: a pause or a changed week moves them.
 /// Design: home-decisions, the Locked table; the Home demo (design/export/app/home.dc.html).
 public nonisolated struct HomeRun: Equatable, Sendable {
     public let programID: Program.ID
@@ -17,32 +17,11 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     public let card: ProgramCard
 
     init(card: ProgramCard, progress: RunProgress) {
-        // The run's sessions by the day each is on. One with no day (past an open pause) is on none.
-        var planned: [Day: [Program.Session]] = [:]
-        for scheduled in progress.run.sessions(of: progress.program) {
-            guard let day = scheduled.day else { continue }
-            planned[day, default: []].append(scheduled.session)
-        }
+        let planned = progress.planned
         programID = card.id
         self.card = card
-        subheader = Self.subheader(progress)
+        subheader = progress.subheader
         today = TodayCard(progress, planned: planned)
-        week = WeekStripDay.week(of: progress, planned: planned.mapValues { $0.map(\.name) })
-    }
-
-    /// The program, the week the run is in, then where that leaves it: paused, complete (home-decisions 13f), or
-    /// the block it is in. A program of one block names none (the Home demo's `single`), and a run outside its
-    /// weeks has no week to say.
-    private static func subheader(_ progress: RunProgress) -> String {
-        let program = progress.program
-        let state: String? =
-            if progress.pausedSince != nil {
-                "Paused"
-            } else if progress.isFinished {
-                "Complete"
-            } else {
-                progress.blockName
-            }
-        return [program.name, progress.weekOfProgram, state].compactMap(\.self).joined(separator: " · ")
+        week = WeekStripDay.week(of: progress, planned: planned)
     }
 }

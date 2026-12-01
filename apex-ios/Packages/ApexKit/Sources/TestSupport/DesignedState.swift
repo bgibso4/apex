@@ -20,6 +20,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case overviewPaused = "overview.paused"
     case overviewSchedule = "overview.schedule"
     case sessionPreview = "session.preview"
+    case workoutToday = "workout.today"
+    case workoutOtherDay = "workout.otherDay"
+    case workoutRestDay = "workout.restDay"
+    case workoutNoProgram = "workout.noProgram"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -57,7 +61,38 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .overviewPaused:
             // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.
             return pillarsOverview(pausedOn: .mockToday, arrange)
+        case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
+            return workoutTab()
         }
+    }
+
+    /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,
+    /// so a main lift's row plans its weight.
+    @MainActor private func workoutTab() -> AppModel {
+        switch self {
+        case .workoutNoProgram:
+            // The demo's `No program` switch: Pillars, ended on the day the mocks are drawn on.
+            return AppModel(
+                selectedTab: .workout,
+                home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))
+        case .workoutRestDay:
+            // The demo's `Rest day today` switch: the Wednesday before the day the mocks are drawn on.
+            return pillarsWorkout(today: .mockRestDay)
+        case .workoutOtherDay:
+            // The demo after a tap on F: Friday, the day after the mocks' day.
+            let app = pillarsWorkout(today: .mockToday)
+            app.workout.pick(Day.mockToday.adding(days: 1))
+            return app
+        default:
+            // The demo as it opens: Thursday, today's session.
+            return pillarsWorkout(today: .mockToday)
+        }
+    }
+
+    @MainActor private func pillarsWorkout(today: Day) -> AppModel {
+        AppModel(
+            selectedTab: .workout,
+            home: HomeModel(programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: today)))
     }
 
     /// Puts Summit's preview where this state's mock has it: on its tab, with its sheet open.
@@ -141,4 +176,6 @@ extension ProgramRun {
 extension Day {
     /// The day the mocks are drawn on: Thursday 2026-08-20.
     fileprivate static let mockToday = Day.fixture("2026-08-20")
+    /// The day the Workout demo's rest day is drawn on: Wednesday 2026-08-19.
+    fileprivate static let mockRestDay = Day.fixture("2026-08-19")
 }

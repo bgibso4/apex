@@ -19,23 +19,31 @@ public nonisolated struct RestDayCard: Equatable, Sendable {
     /// "Wednesday, Aug 19".
     public let eyebrow: String
     public let title = "Rest day"
-    public let line = "Nothing planned today"
+    /// "Nothing planned today" on Home; "Nothing planned" on the Workout tab, where the day may be another.
+    public let line: String
     /// Nil when the run has no session left with a day.
     public let next: Next?
 
-    package init(eyebrow: String, next: Next?) {
+    package init(eyebrow: String, line: String = "Nothing planned today", next: Next?) {
         self.eyebrow = eyebrow
+        self.line = line
         self.next = next
     }
 
-    /// The rest day `today` is, in a run that plans `planned`: its sessions' names by the day each is on.
-    init(on today: Day, planned: [Day: [String]]) {
-        let next = planned.keys.filter { $0 > today }.min().map { day in
-            Next(
-                label: day == today.adding(days: 1) ? "Tomorrow" : day.weekdayMonthAndDay,
-                name: (planned[day] ?? []).joined(separator: ", ")
-            )
-        }
-        self.init(eyebrow: today.weekdayNameMonthAndDay, next: next)
+    /// Home's rest day `today` is, in a run that plans `planned`: its sessions by the day each is on.
+    init(on today: Day, planned: [Day: [RunSession]]) {
+        self.init(eyebrow: today.weekdayNameMonthAndDay, next: Next(after: today, planned: planned))
+    }
+}
+
+nonisolated extension RestDayCard.Next {
+    /// The first session the run dates after `today`: "Tomorrow", or its day when it is later than that. Nil when
+    /// none is left.
+    init?(after today: Day, planned: [Day: [RunSession]]) {
+        guard let day = planned.keys.filter({ $0 > today }).min() else { return nil }
+        self.init(
+            label: day == today.adding(days: 1) ? "Tomorrow" : day.weekdayMonthAndDay,
+            name: SessionCard.title(of: planned[day, default: []].map(\.session))
+        )
     }
 }

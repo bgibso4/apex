@@ -8,9 +8,6 @@ import TestSupport
 struct HomeScreen: View {
     @Bindable var model: HomeModel
 
-    /// The demo's gap between the wordmark's row and the line under it (design/export/app/home.dc.html).
-    private static let wordmarkToSubheader: CGFloat = 2
-
     var body: some View {
         NavigationStack(path: $model.path) {
             // Home arrives as one: a card put on it later (a program started, a read that works again) is in
@@ -20,7 +17,6 @@ struct HomeScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.refresh() }
-            .failureAlert(model.failureTitle, failure: $model.failure)
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
                 case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))
@@ -56,12 +52,7 @@ extension HomeScreen {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if case .loaded(.active(let home)) = program {
-                    // Where the run is: "Pillars · Week 3 of 11 · Hypertrophy". Closer to the wordmark than a card.
-                    Text(home.subheader)
-                        .font(Tokens.Typography.value)
-                        .foregroundStyle(Tokens.Color.textSecondary)
-                        .lineLimit(1)
-                        .padding(.top, Self.wordmarkToSubheader)
+                    TabSubheader(text: home.subheader)
                         .rises(order: 0, when: hasArrived)
                 }
                 VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {

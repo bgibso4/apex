@@ -13,7 +13,7 @@ import Training
     public var failure: StorageFailure?
     /// What the write that failed was: "Could not resume Pillars".
     public private(set) var failureTitle = ""
-    /// Shows the Workout tab. The app sets it: Home does not know the tabs.
+    /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
 
     public init(programs: ProgramsModel, path: [HomeDestination] = []) {
@@ -25,7 +25,10 @@ import Training
     /// that would say which. Never "no program" without a read that found none.
     public var program: Loaded<HomeProgram> {
         programs.activeCard.map { card in
-            guard let card, let progress = programs.activeProgress else { return .none(eyebrow: noProgramEyebrow) }
+            guard let card, let progress = programs.activeProgress else {
+                // The program whose run ended last, and that run's last day. Nil when no program has ever ended.
+                return .none(eyebrow: programs.lastEnded?.line)
+            }
             return .active(HomeRun(card: card, progress: progress))
         }
     }
@@ -65,10 +68,11 @@ import Training
         }
     }
 
-    /// The paused card's "Resume program": the run is resumed on the day it is now, and Home reads again. It asks
-    /// nothing first, as the overview's does not. A write that fails is held for the screen to say, and nothing
-    /// else changes. With no program active nothing is written.
-    private func resume() {
+    /// The paused card's "Resume program", on Home and on the Workout tab: the run is resumed on the day it is
+    /// now, and Home reads again. It asks nothing first, as the overview's does not. A write that fails is held
+    /// for the app to say, whichever tab he is on, and nothing else changes. With no program active nothing is
+    /// written.
+    func resume() {
         if let failed = programs.resume() {
             failureTitle = failed.title
             failure = failed.failure
@@ -137,11 +141,5 @@ import Training
     private func programStarted() {
         path = []
         refresh()
-    }
-
-    /// The line above the "No Active Program" card: the program whose run ended last, and that run's last day
-    /// (home-decisions 13d: "Pillars ended Aug 20"). Nil when no program has ever ended.
-    private var noProgramEyebrow: String? {
-        programs.lastEnded.map { "\($0.name) ended \($0.endedOn.monthAndDay)" }
     }
 }

@@ -95,7 +95,7 @@ Last updated: 2026-11-30, by the session that built segments 2e and 4 (worker `w
   - One designed state, `overview.schedule`, with its mock (`["•••", "Change schedule"]`, the same bytes four times out of four) and its picture, recorded on the sheet's solid fill after pull request #126 merged. No reference of an earlier state changed.
   - No sixth journey: `ProgramOverviewJourneyTests` walks it (the menu, the sheet on today's weekday, tomorrow's pill, the line changing, Save, week 2 a day later on the overview), with no new launch. A Mac test closes the database file and finds the choice.
 - **Ben's first review is fixed** (Programs and the preview, on his phone, issue 117; branch `fix/ios-review-1`, worker `review1`, 2026-11-30). Five things, each a row in `apex-ios/design/README.md` ("Decided by Ben", "Decided on the phone") and a line in `AGENTS.md`, "Pushed screens and motion":
-  - The week bars are true to scale: every week's bar has one width and a name never sets one (`Core.BarGroups`; `Proportion` and `ProportionalRow` are gone). A name wider than its block ends where its room ends and reaches under the bars before it.
+  - The week bars are true to scale: every week's bar has one width and a name never sets one (`Core.BarGroups`; `Proportion` and `ProportionalRow` are gone). Where a block's name goes was settled later (Ben, 2026-11-30, issue 131, pull request #137): its full name when that fits under its own bars, else its hand-written short form (`Program.Block`'s `short`, "Hyp"), else no name.
   - Every pushed page stops a section's gap above what is pinned under it (`PushedPage`), and Start's fade starts that gap above the button. The overview's and Programs' last card touched the tab bar before.
   - A sheet's fill is `color.sheet`, solid (`SheetFrame`), not the system's glass.
   - The week bars grow only on the preview's and the overview's top card (`BlockBars(growsIn:)`); `arrivalDelay` and `bars-after-rise` are gone with their one use.
@@ -129,7 +129,7 @@ Last updated: 2026-11-30, by the session that built segments 2e and 4 (worker `w
   - **The screen** (`Screens/Workout/`): `WorkoutScreen` on `TabPage` (title 28/800 in a 52 pt row, the small one in the bar once scrolled), `WeekStrip` (seven buttons, the marker sliding to the picked day), the day card (`CardHeading` and Start Workout, or the tonal Do this today, or the rest day). In the design system: `WeekDayCell` (a day of a strip, taken out of `ThisWeekCard`), `RestDayText` (taken out of `RestDayCardView`), `TonalButtonStyle`.
   - Four designed states with mocks and pictures: `workout.today`, `workout.otherDay`, `workout.restDay`, `workout.noProgram`. No reference of an earlier state changed.
   - No new journey: `StartProgramJourneyTests` walks the strip to another day and back; `AppJourneyTests` reaches Programs through the tab's No Active Program card.
-- **Branches:** `main`. `feat/ios-session-preview` and `feat/ios-workout-tab` are deleted with their merges. `fix/ios-block-short-names` (worker `blocknames`, issue 131) was open when 4 merged: it changes the block lines of `BuiltInPrograms.swift` and `SamplePrograms.swift`, which 2e gave a `mainLiftRPE` argument.
+- **Branches:** `main`. `feat/ios-session-preview` and `feat/ios-workout-tab` are deleted with their merges. `fix/ios-block-short-names` (worker `blocknames`, issue 131, pull request #137) merged between 2e and 4: a block has a short form of its name, on the same `Block(...)` lines 2e gave a `mainLiftRPE` argument.
 
 ## Do now
 

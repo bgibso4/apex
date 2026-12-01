@@ -72,7 +72,49 @@ struct HomeRecoveryTests {
         #expect(try #require(model.recovery).bars.last?.letter == "F")
     }
 
-    enum Gap: Sendable { case nothing, noScoreToday, endsYesterday }
+    /// A card read yesterday does not outlast a read that finds nothing today, nor one that fails.
+    @Test func aCardIsTakenAwayWhenTheNextReadHasNoNumber() throws {
+        let model = home(recovery: ByDay())
+        #expect(model.recovery != nil)
+
+        today.iso = "2026-08-21"
+        model.refresh()
+        #expect(model.recovery == nil)
+
+        today.iso = "2026-08-20"
+        model.refresh()
+        #expect(model.recovery != nil)
+
+        today.iso = "2026-08-22"
+        model.refresh()
+        #expect(model.recovery == nil)
+    }
+
+    /// What a source leaves out is left off the card, never written as 0, and what it reports out of range is held
+    /// to 0 to 100.
+    @Test func aReportWithPartsMissingShowsOnlyWhatItHas() throws {
+        let card = try #require(home(recovery: Partial(gap: .sparse)).recovery)
+
+        #expect(card.score == "100%")
+        #expect(card.average == nil)
+        #expect(card.sleep == nil)
+        #expect(card.strain == nil)
+        #expect(card.bars.map(\.fill) == [0, 0, 1])
+    }
+
+    enum Gap: Sendable { case nothing, noScoreToday, endsYesterday, sparse }
+
+    /// The sample on the mocks' Thursday, nothing on the Friday, and a failure on the Saturday.
+    private struct ByDay: RecoverySource {
+        let name = "By day"
+        func recovery(on day: Day, days: Int) throws -> RecoveryReport? {
+            switch day.iso {
+            case "2026-08-21": return nil
+            case "2026-08-22": throw Unreadable()
+            default: return SampleRecovery().recovery(on: day, days: days)
+            }
+        }
+    }
 
     private struct Unreadable: Error {}
 
@@ -92,6 +134,12 @@ struct HomeRecoveryTests {
                 return report([.init(day: day, percent: nil)])
             case .endsYesterday:
                 return report([.init(day: day.adding(days: -1), percent: 70)])
+            case .sparse:
+                let days = [
+                    RecoveryReport.Score(day: day.adding(days: -2), percent: -5),
+                    .init(day: day.adding(days: -1), percent: nil), .init(day: day, percent: 120),
+                ]
+                return RecoveryReport(days: days, thirtyDayAverage: nil, sleep: nil, strain: nil)
             }
         }
 

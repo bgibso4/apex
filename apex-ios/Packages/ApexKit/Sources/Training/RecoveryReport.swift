@@ -18,6 +18,8 @@ public struct RecoveryReport: Equatable, Sendable {
     public let days: [Score]
     public let thirtyDayAverage: Int?
     public let sleep: Int?
+    /// How hard the day has been on the body so far, on the scale the source states it in (one decimal: "6.2").
+    /// Shown as given, never compared with another source's.
     public let strain: Double?
 
     public init(days: [Score], thirtyDayAverage: Int?, sleep: Int?, strain: Double?) {

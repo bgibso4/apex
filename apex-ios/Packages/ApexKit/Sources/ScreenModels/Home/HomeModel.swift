@@ -24,7 +24,9 @@ import Training
     private let recoverySource: (any RecoverySource)?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    /// `recovery` is where the Recovery card reads from, through its gateway; nil for none.
+    /// `recovery` is where the Recovery card reads from, through its gateway; nil for none, which gives no card.
+    /// The app passes its one switch (`RecoverySources.app(isDebugBuild:)`), so a new place that makes Home
+    /// passes it too or has no card.
     public init(programs: ProgramsModel, path: [HomeDestination] = [], recovery: (any RecoverySource)? = nil) {
         self.programs = programs
         self.path = path

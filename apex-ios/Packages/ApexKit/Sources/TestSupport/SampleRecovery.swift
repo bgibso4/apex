@@ -8,16 +8,16 @@ import Training
 ///
 /// Its name says it is a sample, where the demo writes "Whoop": nothing on a phone he trains with may read as his
 /// recovery when it is not. A Release build has no source at all (`RecoverySources.app(isDebugBuild:)`).
-public struct SampleRecovery: RecoverySource {
-    public let name = "Sample"
+package struct SampleRecovery: RecoverySource {
+    package let name = "Sample"
 
     /// Seven days' scores, oldest first, ending on today's. The demo draws their bars 32, 31, 28, 36, 26, 33 and
     /// 38 px tall with today's at 78%; these are the scores those heights stand for at that scale.
     private static let week = [66, 64, 57, 74, 53, 68, 78]
 
-    public init() {}
+    package init() {}
 
-    public func recovery(on day: Day, days: Int) -> RecoveryReport? {
+    package func recovery(on day: Day, days: Int) -> RecoveryReport? {
         let count = max(days, 1)
         let scores = (0..<count).map { offset in
             let back = count - 1 - offset

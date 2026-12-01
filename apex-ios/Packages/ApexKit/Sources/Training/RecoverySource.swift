@@ -9,5 +9,9 @@ public protocol RecoverySource: Sendable {
 
     /// Recovery on `day` and the `days - 1` days before it. Nil when the source has nothing for `day` itself.
     /// Throws when it cannot be read.
+    ///
+    /// Synchronous, as every read the screens make is (AGENTS.md, "Data"): a source answers from what the phone
+    /// already holds. A source whose data lives on a server keeps a copy on the phone and brings it up to date on
+    /// its own; how that copy is kept, and how Home learns it changed, is segment 16's to put to Ben.
     func recovery(on day: Day, days: Int) throws -> RecoveryReport?
 }

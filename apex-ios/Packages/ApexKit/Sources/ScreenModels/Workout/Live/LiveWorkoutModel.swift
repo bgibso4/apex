@@ -146,6 +146,9 @@ import Training
         return RoundNote(text: "Round \(min(round, rounds)) of \(rounds)", isDone: false)
     }
 
+    /// What the lock-screen card and the rest-over banner say (`WorkoutPresence`).
+    public var glance: WorkoutGlance { WorkoutGlance(session: session, record: record, workout: workout) }
+
     /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
     /// of a designed state is of one moment.
     public var moment: Date { now() }

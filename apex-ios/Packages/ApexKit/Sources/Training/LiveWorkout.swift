@@ -214,9 +214,9 @@ public struct LiveWorkout: Equatable, Sendable {
         }
     }
 
-    /// The rest the set logged last starts, whether it still runs or not. None while a timed set runs: ▶ ends the
-    /// rest before it (the live demo).
-    private var latestRest: Rest? {
+    /// The rest the set logged last starts, whether it still runs or not: the lock-screen card is told when it
+    /// ends. None while a timed set runs: ▶ ends the rest before it (the live demo).
+    public var latestRest: Rest? {
         guard running == nil else { return nil }
         let last = sets.filter(\.isLogged).max { ($0.loggedAt ?? .distantPast) < ($1.loggedAt ?? .distantPast) }
         guard

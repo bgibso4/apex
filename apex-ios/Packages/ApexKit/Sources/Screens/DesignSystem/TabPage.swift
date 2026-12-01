@@ -29,6 +29,9 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// Where the page was at its last report: the bar is shown again from it when the header's height changes (a
     /// line put in or taken out under the title) without the page moving.
     @State private var lastGeometry: ScrollGeometry?
+    /// Whether the bar shows its soft edge (`BarEdge`): the page starts into the bar, so left to the system the
+    /// edge would be drawn over the title at rest.
+    @State private var showsEdge = false
 
     // Instance constants: a generic type cannot hold a static one.
 
@@ -51,8 +54,13 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// down the page every report gives the same answer.
     private func show(_ geometry: ScrollGeometry) {
         lastGeometry = geometry
+        let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
+        let edge = BarEdge.shows(scrolled: scrolled, rest: 0)
+        if edge != showsEdge {
+            showsEdge = edge
+        }
         let shown = TabTitleReveal(
-            scrolled: geometry.contentOffset.y + geometry.contentInsets.top,
+            scrolled: scrolled,
             titleHeight: titleRow,
             headerHeight: headerHeight
         )
@@ -108,8 +116,10 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         .onScrollPhaseChange { _, phase, context in
             if phase == .idle { show(context.geometry) }
         }
-        // Left to itself the bar draws a hard line once content is under it; soft shows nothing at rest.
+        // Left to itself the bar draws a hard line once content is under it; soft blurs what is under, and is
+        // hidden until content has scrolled under the bar.
         .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectHidden(!showsEdge, for: .top)
         // The page draws its own large title. Left on automatic, a bar with something at its centre keeps a row
         // for the system's large one under the buttons, and the page starts 52 pt lower.
         .navigationBarTitleDisplayMode(.inline)

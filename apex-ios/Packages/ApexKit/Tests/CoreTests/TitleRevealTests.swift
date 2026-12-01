@@ -28,25 +28,9 @@ struct TitleRevealTests {
         #expect(reveal.small == 0)
     }
 
-    @Test func scrolledUpUnderTheBarTheTitlesDoNotChange() {
-        for scrolled in [39.0, 4_000] {
-            let reveal = TitleReveal(scrolled: scrolled, rest: 38)
-            #expect(reveal.large == 0)
-            #expect(reveal.small == 1)
-        }
-    }
-
-    @Test func theBarsEdgeShowsOnlyOnceContentHasScrolledUnderIt() {
-        #expect(!TitleReveal(scrolled: 38, rest: 38).showsEdge)
-        #expect(!TitleReveal(scrolled: 20, rest: 38).showsEdge)
-        #expect(!TitleReveal(scrolled: -120, rest: 38).showsEdge)
-        #expect(TitleReveal(scrolled: 39, rest: 38).showsEdge)
-        #expect(TitleReveal(scrolled: 4_000, rest: 38).showsEdge)
-    }
-
-    @Test func aPageReportedAFractionPastRestIsAtRestAndShowsNoEdge() {
-        #expect(!TitleReveal(scrolled: 38 + TitleReveal.restTolerance, rest: 38).showsEdge)
-        #expect(TitleReveal(scrolled: 38 + TitleReveal.restTolerance + 0.1, rest: 38).showsEdge)
+    @Test func scrolledUpUnderTheBarNothingChanges() {
+        #expect(TitleReveal(scrolled: 39, rest: 38) == TitleReveal(scrolled: 4_000, rest: 38))
+        #expect(TitleReveal(scrolled: 4_000, rest: 38) == TitleReveal(scrolled: 38, rest: 38))
     }
 
     @Test func aPageNotMeasuredYetShowsItsSmallTitle() {

@@ -19,6 +19,8 @@ struct PushedPage<Content: View>: View {
     /// Whether the page has been moved yet: by a finger, or by a tap on the status bar. Until it has, the page is
     /// kept at rest.
     @State private var isMoved = false
+    /// Whether the bar shows its soft edge (`BarEdge`).
+    @State private var showsEdge = false
 
     /// Instance constants: a generic type cannot hold static ones.
     private let barToTitle: CGFloat = 11
@@ -70,7 +72,7 @@ struct PushedPage<Content: View>: View {
         // Left to itself the bar drew a hard line here; soft blurs what scrolls under. The page rests scrolled, so
         // the system would draw the edge at rest, over the top card's top edge: it is hidden until content is under.
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .scrollEdgeEffectHidden(!reveal.showsEdge, for: .top)
+        .scrollEdgeEffectHidden(!showsEdge, for: .top)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -97,7 +99,7 @@ struct PushedPage<Content: View>: View {
     private func follow(_ geometry: ScrollGeometry) {
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
         guard isMoved else {
-            if abs(scrolled - rest) > TitleReveal.restTolerance {
+            if abs(scrolled - rest) > BarEdge.restTolerance {
                 position.scrollTo(y: rest)
             }
             return
@@ -105,6 +107,10 @@ struct PushedPage<Content: View>: View {
         let shown = TitleReveal(scrolled: scrolled, rest: rest)
         if shown != reveal {
             reveal = shown
+        }
+        let edge = BarEdge.shows(scrolled: scrolled, rest: rest)
+        if edge != showsEdge {
+            showsEdge = edge
         }
     }
 }

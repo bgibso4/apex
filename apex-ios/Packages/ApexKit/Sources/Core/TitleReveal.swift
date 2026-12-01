@@ -8,18 +8,11 @@ public struct TitleReveal: Equatable, Sendable {
     /// The small title is gone once the page is pulled this far, having faded over `smallFade` on the way.
     private static let smallOut = 18.0
     private static let smallFade = 16.0
-    /// A page this near its rest is at rest: a scroll view reports where it is to a fraction of a pixel.
-    public static let restTolerance = 0.5
 
     /// The large title's opacity, from 0 to 1.
     public let large: Double
     /// The small title's opacity, from 0 to 1.
     public let small: Double
-    /// Whether the bar's soft edge shows: only once content has scrolled under the bar, never at rest (APEX README,
-    /// "Large titles": "While the page sits where it opened the bar has no soft edge; it comes in once content
-    /// scrolls under the bar"). The page rests scrolled by its large title's height, so to the system its content
-    /// is under the bar from the start.
-    public let showsEdge: Bool
 
     /// - Parameters:
     ///   - scrolled: how far the page is scrolled from its very top.
@@ -28,7 +21,6 @@ public struct TitleReveal: Equatable, Sendable {
         let pulled = rest - scrolled
         large = Self.held(pulled / Self.largeIn)
         small = Self.held((Self.smallOut - pulled) / Self.smallFade)
-        showsEdge = -pulled > Self.restTolerance
     }
 
     /// A share held between none and all.

@@ -104,7 +104,7 @@ struct SampleProgramsTests {
             return
         }
         #expect(members.count == 2)
-        #expect(thursday.warmUp.map(\.minutes).reduce(0, +) == 12)
+        #expect(thursday.warmUp.compactMap(\.minutes).reduce(0, +) == 12)
         #expect(thursday.postWorkout.map(\.name) == ["Hip Mobility", "Dead Hang"])
         // Every exercise has work in each of the eleven weeks.
         #expect(pillars.planned(thursday, inWeek: 11).flatMap(\.members).count == 6)

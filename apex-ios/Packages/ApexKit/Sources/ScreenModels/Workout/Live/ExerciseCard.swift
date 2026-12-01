@@ -123,13 +123,13 @@ private nonisolated struct Columns {
         isDistanceAlone = isDistance && !takesWeight
         edits =
             switch planned.amount {
-            case .reps, .meters, nil: true
+            case .reps, .meters: true
             case .seconds, .round: false
             }
         loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
         valueHeading =
             switch planned.amount {
-            case .reps, nil: "Reps"
+            case .reps: "Reps"
             case .seconds: "Time"
             case .meters: isDistanceAlone ? nil : "Meters"
             case .round: nil

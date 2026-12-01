@@ -255,8 +255,8 @@ struct LiveWorkoutEditingTests {
         #expect(live.cards.first { $0.card.id == "copenhagen-plank" }?.card.memberTally.isEmpty == true)
     }
 
-    /// A test week's heavy single plans no reps: its typed weight alone is kept, and then logs it.
-    @Test func aHeavySinglesWeightIsKeptWithNoReps() throws {
+    /// A test week's heavy single plans one rep: its typed weight is kept with it, and then logs it.
+    @Test func aHeavySinglesTypedWeightKeepsAndLogs() throws {
         let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
         let program = Program(
             id: "test",

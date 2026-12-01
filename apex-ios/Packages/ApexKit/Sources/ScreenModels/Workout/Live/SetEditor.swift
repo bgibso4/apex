@@ -31,8 +31,7 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// The exercise takes a weight: the weight wheel shows.
     public let takesWeight: Bool
     public let produces: Produces
-    /// ✓ needs what it produces: its reps (`LiveWorkout.Entry.takesReps`: not a test week's heavy single), or its
-    /// meters.
+    /// ✓ needs what it produces: its reps (`LiveWorkout.Entry.takesReps`), or its meters.
     private let needsAmount: Bool
     public var weight: Double?
     /// Its reps or its meters.

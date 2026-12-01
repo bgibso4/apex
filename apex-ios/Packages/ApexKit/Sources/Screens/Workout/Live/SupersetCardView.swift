@@ -15,9 +15,12 @@ struct SupersetCardView<Members: View>: View {
     /// 10 above the first.
     private let memberGap: CGFloat = 8
     private let headingBelow: CGFloat = 10
+    /// The sides trimmed from the card's 16, so the members are a little wider (Ben, issue 152, 8: "without making
+    /// it look messy"). The heading lines up with the members' edges.
+    private let sides: CGFloat = 10
 
     var body: some View {
-        Card(padding: .card()) {
+        Card(padding: .card(sides: sides)) {
             VStack(alignment: .leading, spacing: memberGap) {
                 HStack {
                     Eyebrow(text: "Superset")

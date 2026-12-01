@@ -28,7 +28,7 @@ extension Program {
                     rpeCap: week.mainLiftRPE
                 )
             case .test:
-                return PlannedExercise(exercise: item.exercise, sets: 1, amount: nil)
+                return PlannedExercise(exercise: item.exercise, sets: 1, amount: .reps(1), isHeavySingle: true)
             }
         case .weeks(let weeks, let isAccessory):
             guard weeks.indices.contains(number - 1) else { return nil }

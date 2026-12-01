@@ -33,13 +33,26 @@ struct SessionShapesTests {
         }
     }
 
-    /// 6c: the exercises his definitions mark "per side" are marked, and no other.
+    /// 6c and issue 152: the Copenhagen Plank is one timed set of a minute, "switch sides at 0:30" in its target
+    /// line, never marked per side. His definitions say 30 s a side: the second written exception.
+    @Test func thePlankIsAMinuteSwitchingSidesHalfway() throws {
+        let planks = exercises("copenhagen-plank")
+        #expect(planks.count == 2)
+        for plank in planks {
+            #expect(plank.note == "switch sides at 0:30")
+            #expect(!plank.perSide)
+            guard case .weeks(let weeks, _) = plank.plan else { throw Unexpected() }
+            #expect(weeks.allSatisfy { $0.amount == .seconds(60) })
+        }
+    }
+
+    /// 6c: the exercises his definitions mark "per side" are marked, and no other but the Copenhagen Plank.
     @Test func perSideIsMarkedWhereHisDefinitionsSaySo() {
         let marked = Set(programs.flatMap { $0.sessions.flatMap(\.exercises) }.filter(\.perSide).map(\.exercise.id))
         #expect(
             marked == [
                 "bulgarian-split-squat", "hammer-row", "cossack-squat", "cossack-squat-bw", "step-out-squat",
-                "90-90-hip-ir-lift-off", "landmine-rotation", "one-foot-lateral-box-jump", "copenhagen-plank",
+                "90-90-hip-ir-lift-off", "landmine-rotation", "one-foot-lateral-box-jump",
             ])
     }
 

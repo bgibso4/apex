@@ -180,3 +180,12 @@ The review of the fix: nothing Critical or Important. Minors taken: ✓ logs thr
 - **View session** on the done card, the demo's tonal button, inert until Session detail (issue 152, 7).
 - **The open card's name row closes it** (`LiveWorkoutModel.close`), and a closed card's name is the open card's size.
 - **The RPE row**: the rating under the RPE label, the slider from the label's column to the card's edge. The only earlier mock with the rating by the label is the live demo's effort row B (`ef:'b'`, which puts it beside the label); the 2026-08-05 drafts all put it at the slider's right. Built from B, under the label as Ben said.
+
+**Issue 152's changes, before B2b** (worker `seg5d`):
+
+- **The Copenhagen Plank** is one timed set of 1:00, "switch sides at 0:30" in its target line, not per side (`PillarsSessions.swift`; Pillars and Pillars Hypertrophy): the second written exception to his definitions (30 s a side), beside Trap Bar Squat to Box Jump's.
+- **A test week's heavy single** plans one rep (`.reps(1)`): the row shows 1 and logs it with its weight. `PlannedExercise.amount` is no longer optional; `isHeavySingle` keeps "Heavy single" in a session's plan.
+- **A superset's sides** are 10 where a card's are 16: its members a little wider, its heading on their edges.
+- **The RPE row's rating** is centred under the label (Ben, 2026-12-01).
+- **Confirmed by Ben (2026-12-01):** the "Last …" line writes the weight again wherever it changes, up or down (B1 default 4; a test for both); the meters wheel's steps, under 100 m by 10, 100 to 999 m by 50, 1000 m and up by 100 (B2a default 1); Delete workout on the done card's ••• as the stopgap.
+- **The skip sheet** (the demo's Jump to · Skip sheet) was rendered beside the app's system dialog for Ben to choose; nothing changed in the app.

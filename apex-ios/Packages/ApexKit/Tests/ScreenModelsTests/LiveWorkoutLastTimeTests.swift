@@ -89,4 +89,20 @@ struct LiveWorkoutLastTimeTests {
         #expect(live.cards.first { $0.card.id == "barbell-row" }?.card.lastLine == "Last 160 lb × 8 · 8 · 155 lb × 8")
         #expect(live.cards.first { $0.card.id == "hammer-curl" }?.card.lastLine == "Last 12")
     }
+
+    /// Up, then down: each change of weight is written (Ben, 2026-12-01: "add both weights. same thing with down").
+    @Test func theLastLineWritesAWeightGoingUpAndBackDown() throws {
+        try fixture.lastWeek([
+            "barbell-row": [
+                1: SetValues(pounds: 155, reps: 8), 2: SetValues(pounds: 160, reps: 8),
+                3: SetValues(pounds: 160, reps: 7), 4: SetValues(pounds: 155, reps: 8),
+            ]
+        ])
+
+        let (_, live) = try started()
+
+        #expect(
+            live.cards.first { $0.card.id == "barbell-row" }?.card.lastLine
+                == "Last 155 lb × 8 · 160 lb × 8 · 7 · 155 lb × 8")
+    }
 }

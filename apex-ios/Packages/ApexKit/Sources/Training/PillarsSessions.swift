@@ -2,10 +2,11 @@ import Core
 
 /// The week of Pillars and of Pillars Hypertrophy: every session's warm-up, exercises and conditioning finisher,
 /// in the order Ben's definitions write them. Sets, reps, seconds and meters are the program's; none of his
-/// weights is here. One written exception to his definitions, on purpose (Ben, 2026-12-01, 6a: "We can just
-/// correct the program"): Trap Bar Squat to Box Jump is three reps "then 1 box jump", where they say one rep. A
-/// script that compares these sessions with his definitions expects that one difference, here and in Functional
-/// Athlete. A round of the Core Circuit (`SetWork.Amount.round`) is his "1 rep" of it (6b).
+/// weights is here. Two written exceptions to his definitions, on purpose (Ben, 2026-12-01, 6a: "We can just
+/// correct the program"): Trap Bar Squat to Box Jump is three reps "then 1 box jump", where they say one rep; and
+/// the Copenhagen Plank is one timed set of a minute, "switch sides at 0:30", where they say 30 s a side (issue
+/// 152, 6c). A script that compares these sessions with his definitions expects those two differences, and the
+/// box jump's alone in Functional Athlete, which has no Copenhagen Plank. A round of the Core Circuit (`SetWork.Amount.round`) is his "1 rep" of it (6b).
 extension Program {
     /// `hipFlexorCurl`: Pillars Hypertrophy adds it to Thursday.
     static func pillarsWeek(_ shape: WeekShape, hipFlexorCurl: Bool) -> [Session] {
@@ -62,7 +63,8 @@ extension Program {
             slots: [
                 .single(.work(.easyRun, shape.run)),
                 .superset([
-                    .work(.copenhagenPlank, shape.weeks(.seconds(30), sets: 3)).eachSide,
+                    // The second written exception: a minute, switching sides halfway (issue 152).
+                    .work(.copenhagenPlank, shape.weeks(.seconds(60), sets: 3)).noted("switch sides at 0:30"),
                     .work(.stepOutSquat, shape.weeks(.reps(8), sets: 3)).eachSide,
                 ]),
                 .single(.work(.hipIRLiftOff, shape.every(.reps(8), sets: 2)).eachSide),

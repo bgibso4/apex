@@ -173,7 +173,7 @@ struct LiveWorkoutTests {
         #expect(live.rest(at: Self.start)?.endsAt == Self.start.addingTimeInterval(45))
     }
 
-    /// A test week plans a heavy single with no reps: its weight alone logs it (the review, I4).
+    /// A test week's heavy single is one rep (issue 152, 10): the row shows 1 and logs it with its weight.
     @Test func aTestWeeksHeavySingleIsLoggedWithItsWeight() {
         let program = Program(
             id: "test",
@@ -196,8 +196,10 @@ struct LiveWorkoutTests {
             )
         }
 
+        #expect(live([]).exercises[0].rows[0].values.reps == 1)
         #expect(!live([]).canLog("squat", 1))
-        let weighed = LoggedSet(exerciseID: "squat", number: 1, values: SetValues(pounds: 315), loggedAt: nil)
+        let weighed = LoggedSet(
+            exerciseID: "squat", number: 1, values: SetValues(pounds: 315, reps: 1), loggedAt: nil)
         #expect(live([weighed]).canLog("squat", 1))
     }
 

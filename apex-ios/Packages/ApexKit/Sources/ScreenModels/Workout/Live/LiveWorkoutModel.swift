@@ -40,6 +40,9 @@ import Training
     private let maxes: [Exercise.ID: Double]
     /// What was done in each exercise the last time: read once, as the workout opens.
     private let last: [Exercise.ID: LastTime]
+    /// What each exercise's PRs are judged against: read once, as the workout opens, since nothing logged in it
+    /// changes its history until it is finished.
+    private let histories: [Exercise.ID: LiftHistory]
     let now: () -> Date
     let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished or discarded.
@@ -70,14 +73,16 @@ import Training
         self.zone = zone
         self.ended = ended
         var failed: StorageFailure?
+        let ids = session.exercises.map(\.exercise.id)
         do {
-            last = try storage.lastTimes(of: session.exercises.map(\.exercise.id))
+            (last, histories) = (try storage.lastTimes(of: ids), try storage.liftHistories(of: ids))
         } catch {
             logger.error("Could not read the last sets: \(String(describing: error), privacy: .public)")
             failed = StorageFailure(reason: String(describing: error))
-            last = [:]
+            (last, histories) = ([:], [:])
         }
-        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes, last: last)
+        workout = LiveWorkout(
+            program: program, session: session, record: record, maxes: maxes, last: last, histories: histories)
         if let failed {
             failureTitle = "Could not read your last sets"
             failure = failed
@@ -229,7 +234,8 @@ import Training
             try storage.logSet(exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
         }
         guard done else { return }
-        felt(.setLogged)
+        let isRecord = workout.exercises.first { $0.exercise.id == exerciseID }?.record?.set == number
+        felt(isRecord ? .personalRecord : .setLogged)
         handOn(from: exerciseID)
     }
 
@@ -300,7 +306,8 @@ import Training
     /// Reads the workout again after another screen changed the data (the bell).
     func show(_ record: WorkoutRecord) {
         self.record = record
-        workout = LiveWorkout(program: program, session: session, record: record, maxes: maxes, last: last)
+        workout = LiveWorkout(
+            program: program, session: session, record: record, maxes: maxes, last: last, histories: histories)
         askIfOld()
     }
 

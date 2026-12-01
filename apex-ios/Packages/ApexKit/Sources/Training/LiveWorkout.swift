@@ -17,6 +17,9 @@ public struct LiveWorkout: Equatable, Sendable {
         public let last: LastTime?
         /// Its RPE today, once rated.
         public let rpe: Int?
+        /// The set that is a PR, and its kind: worked out from the sets as stored at every read, so unticking it
+        /// or editing it below the record takes it away at once (workout-notes, "PRs during the workout").
+        public let record: PersonalRecord?
 
         public var exercise: Exercise { planned.exercise }
         /// Every set logged.
@@ -100,13 +103,15 @@ public struct LiveWorkout: Equatable, Sendable {
     private let sets: [LoggedSet]
 
     /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
-    /// done in each exercise the last time, which any other weight starts from (5A).
+    /// done in each exercise the last time, which any other weight starts from (5A); `histories` what each
+    /// exercise's PRs are judged against.
     public init(
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
         maxes: [Exercise.ID: Double],
-        last: [Exercise.ID: LastTime] = [:]
+        last: [Exercise.ID: LastTime] = [:],
+        histories: [Exercise.ID: LiftHistory] = [:]
     ) {
         rests = program.rests
         sets = record.sets
@@ -126,7 +131,8 @@ public struct LiveWorkout: Equatable, Sendable {
                     rows: Self.rows(
                         planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id]),
                     last: last[id],
-                    rpe: record.ratings[id]
+                    rpe: record.ratings[id],
+                    record: PersonalRecord.of(stored[id] ?? [], history: histories[id])
                 )
             }
         }

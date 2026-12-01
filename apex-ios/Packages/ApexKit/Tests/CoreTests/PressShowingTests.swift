@@ -2,14 +2,15 @@ import Core
 import Testing
 
 struct PressShowingTests {
-    private static let minimum = Duration.milliseconds(150)
+    /// What ships: 350 ms (Ben, on the phone, 2026-12-01).
+    private static let minimum = Duration.milliseconds(350)
     private let start = ContinuousClock.now
 
     private func at(_ milliseconds: Int) -> ContinuousClock.Instant {
         start.advanced(by: .milliseconds(milliseconds))
     }
 
-    // MARK: iOS's press alone (what ships)
+    // MARK: iOS's press alone (the lab's other choice, "When iOS says")
 
     @Test func aCardAtRestShowsNothing() {
         let press = PressShowing()
@@ -26,7 +27,7 @@ struct PressShowingTests {
         press.system(pressed: false, at: at(80))
 
         #expect(press.since == at(80))
-        #expect(press.remaining(at: at(80), minimum: Self.minimum) == .milliseconds(150))
+        #expect(press.remaining(at: at(80), minimum: Self.minimum) == .milliseconds(350))
     }
 
     @Test func nothingLetsGoWhileIOSStillHoldsThePress() {
@@ -68,7 +69,7 @@ struct PressShowingTests {
         #expect(press.since == at(100))
     }
 
-    // MARK: Shown when the finger lands (the lab's candidate)
+    // MARK: Shown when the finger lands (what ships, "On touch")
 
     @Test func aFingerLandingShowsThePressAtOnce() {
         var press = PressShowing()
@@ -90,7 +91,7 @@ struct PressShowingTests {
         press.system(pressed: false, at: at(81))
 
         #expect(press.since == at(0))
-        #expect(press.remaining(at: at(81), minimum: Self.minimum) == .milliseconds(69))
+        #expect(press.remaining(at: at(81), minimum: Self.minimum) == .milliseconds(269))
     }
 
     @Test func aHoldLongerThanTheMinimumLetsGoAtOnceWhenLifted() {
@@ -102,6 +103,20 @@ struct PressShowingTests {
         press.fingerLifted()
 
         #expect(press.remaining(at: at(400), minimum: Self.minimum) == .zero)
+    }
+
+    /// A hold shorter than the least time: iOS says pressed after about 150 ms, before the finger lifts, and the
+    /// press goes on showing for what is left, counted from the landing.
+    @Test func aHoldShorterThanTheMinimumShowsForWhatIsLeft() {
+        var press = PressShowing()
+        press.fingerLanded(at: at(0))
+        press.system(pressed: true, at: at(150))
+
+        press.system(pressed: false, at: at(200))
+        press.fingerLifted()
+
+        #expect(press.since == at(0))
+        #expect(press.remaining(at: at(200), minimum: Self.minimum) == .milliseconds(150))
     }
 
     @Test func aScrollThatBeganOnTheCardLetsGoAtOnce() {
@@ -147,7 +162,7 @@ struct PressShowingTests {
         press.system(pressed: false, at: at(200))
 
         #expect(press.since == at(120))
-        #expect(press.remaining(at: at(200), minimum: Self.minimum) == .milliseconds(70))
+        #expect(press.remaining(at: at(200), minimum: Self.minimum) == .milliseconds(270))
     }
 
     /// A finger that slid off sideways and lifted: iOS may still call it a tap, and that press starts anew.

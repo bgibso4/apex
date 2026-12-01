@@ -143,7 +143,7 @@ enum Tokens {
         enum Duration {
             static let chartBarStagger: TimeInterval = 0.04
             static let numberRoll: TimeInterval = 0.45
-            static let pressHold: TimeInterval = 0.15
+            static let pressHold: TimeInterval = 0.35
             static let revealFadeDelay: TimeInterval = 0.12
             static let riseStagger: TimeInterval = 0.055
             static let tickPopRise: TimeInterval = 0.176

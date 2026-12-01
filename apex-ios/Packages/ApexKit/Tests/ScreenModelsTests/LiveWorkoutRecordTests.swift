@@ -87,10 +87,11 @@ struct LiveWorkoutRecordTests {
     /// PRs that would have been judged are never passed off as none.
     @Test func aFailedReadOfTheHistoryIsSaid() throws {
         let failing = FailingStorage(fixture.store)
-        failing.failsLastTimesRead = true
+        failing.failsHistoriesRead = true
 
         let (_, live) = try fixture.started(failing)
 
         #expect(live.failure != nil)
+        #expect(live.failureTitle == "Could not read your last sets")
     }
 }

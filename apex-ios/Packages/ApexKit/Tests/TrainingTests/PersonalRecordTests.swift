@@ -16,9 +16,13 @@ struct PersonalRecordTests {
             loggedAt: logged ? Self.moment : nil)
     }
 
-    @Test func estimatedMaxIsEpley() {
-        #expect(PersonalRecord.estimatedMax(pounds: 150, reps: 10) == 200)
-        #expect(abs(PersonalRecord.estimatedMax(pounds: 300, reps: 1) - 310) < 1e-9)
+    /// Epley's est. 1RMs are equal in fractions that a `Double` rounds apart (the review of #166): 175 × 2 and
+    /// 160 × 5 are both 186⅔ lb, and today's computed a hair higher. Equal is never a record.
+    @Test func anEqualEstimatedMaxIsNoRecordWhateverTheRounding() {
+        #expect(PersonalRecord.of([set(1, 160, 5)], history: LiftHistory(heaviest: [2: 175])) == nil)
+        #expect(PersonalRecord.of([set(1, 255, 29)], history: LiftHistory(heaviest: [21: 295])) == nil)
+        #expect(
+            PersonalRecord.of([set(1, 162.5, 5)], history: LiftHistory(heaviest: [2: 175])) == PersonalRecord(set: 1))
     }
 
     @Test func aFirstTimeSetsNoRecord() {

@@ -8,9 +8,9 @@ public struct LiftHistory: Equatable, Sendable {
         self.heaviest = heaviest
     }
 
-    /// The best est. 1RM before. Nil with no set.
-    var estimatedMax: Double? {
-        heaviest.map { PersonalRecord.estimatedMax(pounds: $0.value, reps: $0.key) }.max()
+    /// The best est. 1RM before, times 30 (`PersonalRecord.estimatedMaxScore`). Nil with no set.
+    var estimatedMaxScore: Double? {
+        heaviest.map { PersonalRecord.estimatedMaxScore(pounds: $0.value, reps: $0.key) }.max()
     }
 
     /// The record to beat for `count` reps: the heaviest weight of any set of `count` reps or more (a set counts

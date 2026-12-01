@@ -14,9 +14,11 @@ public struct PersonalRecord: Equatable, Sendable {
     /// The rep counts a rep record is kept for.
     static let trackedReps = [15, 12, 8, 5, 3, 1]
 
-    /// Epley: weight × (1 + reps ÷ 30), the old app's (plan rule 2: the design names no formula).
-    public static func estimatedMax(pounds: Double, reps: Int) -> Double {
-        pounds * (1 + Double(reps) / 30)
+    /// Epley's est. 1RM, weight × (1 + reps ÷ 30) (plan rule 2: the old app's; the design names no formula), times
+    /// 30: weight × (30 + reps). Compared this way, never divided: two equal est. 1RMs (175 × 2 and 160 × 5) are
+    /// equal here, where a `Double` rounds the divided ones apart (the review of #166).
+    static func estimatedMaxScore(pounds: Double, reps: Int) -> Double {
+        pounds * Double(30 + reps)
     }
 
     /// The exercise's PR among `sets` (one exercise's, today's), judged against `history`: of the logged sets that
@@ -25,21 +27,19 @@ public struct PersonalRecord: Equatable, Sendable {
         guard let history else { return nil }
         let records = sets.sorted { $0.number < $1.number }.compactMap { record(of: $0, against: history) }
         return records.max { lhs, rhs in
-            lhs.estimatedMax < rhs.estimatedMax
-                || (lhs.estimatedMax == rhs.estimatedMax && lhs.record.set > rhs.record.set)
+            lhs.score < rhs.score || (lhs.score == rhs.score && lhs.record.set > rhs.record.set)
         }?.record
     }
 
-    private static func record(of set: LoggedSet, against history: LiftHistory) -> (record: Self, estimatedMax: Double)?
-    {
+    private static func record(of set: LoggedSet, against history: LiftHistory) -> (record: Self, score: Double)? {
         guard set.isLogged, let pounds = set.values.pounds, let reps = set.values.reps, pounds > 0, reps > 0 else {
             return nil
         }
-        let estimated = estimatedMax(pounds: pounds, reps: reps)
-        let beatsMax = history.estimatedMax.map { estimated > $0 } == true
+        let score = estimatedMaxScore(pounds: pounds, reps: reps)
+        let beatsMax = history.estimatedMaxScore.map { score > $0 } == true
         let beatsReps = trackedReps.contains { count in
             count <= reps && history.heaviest(forAtLeast: count).map { pounds > $0 } == true
         }
-        return beatsMax || beatsReps ? (Self(set: set.number), estimated) : nil
+        return beatsMax || beatsReps ? (Self(set: set.number), score) : nil
     }
 }

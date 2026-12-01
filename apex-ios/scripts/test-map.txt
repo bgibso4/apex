@@ -74,5 +74,5 @@ Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTe
 Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests
 # The Workout tab: it shows the run Programs' model read (Home's cards for no program, a paused run and one past
 # its last week among them), and the start journey walks it.
-Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests
-Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests
+Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests

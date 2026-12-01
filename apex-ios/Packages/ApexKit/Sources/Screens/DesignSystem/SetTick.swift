@@ -58,5 +58,7 @@ struct SetTick: View {
             .animation(Tokens.Motion.quick, value: look)
         }
         .buttonStyle(.plain)
+        // For the journeys: whether it is ticked, read back after a kill.
+        .accessibilityValue(isTicked ? "ticked" : "")
     }
 }

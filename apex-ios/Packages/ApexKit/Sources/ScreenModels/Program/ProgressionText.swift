@@ -84,7 +84,7 @@ nonisolated enum ProgressionText {
 
     /// A number with a decimal only when it has one. English, as the app is.
     private static func number(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(Locale(identifier: "en_US")))
+        value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(.english))
     }
 }
 

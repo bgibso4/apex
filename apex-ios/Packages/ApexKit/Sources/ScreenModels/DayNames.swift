@@ -2,12 +2,16 @@ import Core
 import Foundation
 
 /// How a screen writes a day. English only, as the app is.
+nonisolated extension Locale {
+    /// The app's one language: every number and day a screen writes is written in it.
+    static let english = Locale(identifier: "en_US")
+}
+
 nonisolated extension Day {
-    private static let english = Locale(identifier: "en_US")
 
     /// "Aug 3": a day of a program on its own.
     var monthAndDay: String {
-        formatted(Date.FormatStyle(locale: Self.english).month(.abbreviated).day())
+        formatted(Date.FormatStyle(locale: .english).month(.abbreviated).day())
     }
 
     /// "Thu, Aug 20": a day said in full, as the day a run was paused.
@@ -24,6 +28,6 @@ nonisolated extension Day {
 
     /// "17": the day in a week's strip.
     var dayOfMonth: String {
-        formatted(Date.FormatStyle(locale: Self.english).day())
+        formatted(Date.FormatStyle(locale: .english).day())
     }
 }

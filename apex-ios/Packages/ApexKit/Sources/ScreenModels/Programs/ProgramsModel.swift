@@ -68,7 +68,8 @@ import Training
 
     private let programs: [Program]
     private let storage: any ProgramsStorage
-    private let today: () -> Day
+    /// The day it is now. Home reads its Recovery card for it too.
+    let today: () -> Day
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `today` is the day it is now.

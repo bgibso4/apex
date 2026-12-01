@@ -4,7 +4,7 @@ import TestSupport
 import UIKit
 
 /// Workout complete, the Workout tab's screen from Finish workout to Done: the title, Session detail's top card drawn
-/// as the earned card, the PRs, then Done and View session in the flow of the page. It arrives as a short story
+/// as the earned card, the PRs, Skipped, then Done and View session in the flow of the page. It arrives as a short story
 /// that a tap skips: the title and the card rise in, a point of light laps the card's edge, the PRs rise in one at
 /// a time, then Done and View session. Finish's success haptic plays as it arrives.
 /// Design: APEX README, "Workout complete" and "Workout flow"; motion-decisions w19 (Locked); workout-notes,
@@ -95,6 +95,12 @@ struct WorkoutCompleteView: View {
                 records(hasArrived)
                     .padding(.top, Metric.cardToSection)
             }
+            if !complete.skipped.isEmpty {
+                skippedSection
+                    // With the rest of the page, after the PRs (the demo's `sumRise` at 1.9 s).
+                    .story(Tokens.Motion.Duration.storyRestDelay, when: hasArrived, skipped: skipped)
+                    .padding(.top, Metric.cardToSection)
+            }
             Button("Done", action: done)
                 .buttonStyle(.primary)
                 .story(
@@ -176,6 +182,32 @@ struct WorkoutCompleteView: View {
             }
         }
         .story(Tokens.Motion.Duration.storyRecordsDelay, when: hasArrived, skipped: skipped)
+    }
+
+    /// Skipped, with how many at the label's right: each exercise with nothing logged, and its reason under it if one
+    /// was given, grey (the demo's `sumSkip`).
+    private var skippedSection: some View {
+        VStack(alignment: .leading, spacing: Metric.labelToCard) {
+            SectionLabel(text: "Skipped", note: "\(complete.skipped.count)")
+            Card(padding: .cardRows) {
+                VStack(spacing: 0) {
+                    ForEach(Array(complete.skipped.enumerated()), id: \.offset) { index, row in
+                        if index > 0 { Hairline() }
+                        VStack(alignment: .leading, spacing: Metric.nameToKind) {
+                            Text(row.name)
+                                .font(Tokens.Typography.lead)
+                                .foregroundStyle(Tokens.Color.text)
+                            if let reason = row.reason {
+                                Text(reason)
+                                    .font(Tokens.Typography.helper)
+                                    .foregroundStyle(Tokens.Color.textSecondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: Metric.rowHeight, alignment: .leading)
+                    }
+                }
+            }
+        }
     }
 
     private func record(_ row: WorkoutComplete.Row) -> some View {

@@ -9,6 +9,17 @@ public struct WorkoutSummary: Equatable, Sendable {
         public let kind: PersonalRecord.Kind
     }
 
+    /// An exercise with nothing logged, and why, if Ben said.
+    public struct Skip: Equatable, Sendable {
+        public let exercise: Exercise
+        public let reason: SkipReason?
+
+        public init(exercise: Exercise, reason: SkipReason?) {
+            self.exercise = exercise
+            self.reason = reason
+        }
+    }
+
     /// How long it took (`WorkoutRecord.minutes`).
     public let minutes: Int
     /// One an exercise with a PR, in the session's order.
@@ -19,6 +30,8 @@ public struct WorkoutSummary: Equatable, Sendable {
     /// The average of the RPEs of the exercises rated with every set logged, as the demo counts them (`rps`). Nil
     /// when none was.
     public let averageRPE: Double?
+    /// Every exercise with nothing logged, in the session's order.
+    public let skipped: [Skip]
 
     /// The summary of `record`, finished, of `session` of `program`. Its PRs are judged against `histories`: what
     /// each exercise had done before this workout. Nil for a workout in progress.
@@ -37,5 +50,8 @@ public struct WorkoutSummary: Equatable, Sendable {
         setsPlanned = rows.count
         let ratings = workout.exercises.filter(\.isFinished).compactMap(\.rpe)
         averageRPE = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
+        skipped = workout.exercises.filter { !$0.isStarted }.map {
+            Skip(exercise: $0.exercise, reason: record.skipReasons[$0.exercise.id])
+        }
     }
 }

@@ -108,3 +108,19 @@ Rules taken (NEEDS BEN where marked):
 - An answer is shown only while it answers the offer the sets make now: the store removes it at any change to the exercise's sets or rating, and the model checks it against the offer as well.
 - `live.prompt` matches its mock (`build/compare/live.prompt.png`). The drop prompt has no mock and no picture: Mac tests hold its words. Not seen: the prompt growing open and the card closing after ✓ (no picture meets motion).
 - **The review** (a second agent). Nothing Critical. Important, taken: a last set ticked again after an answer handed the card on while the prompt asked again (`handOn`), losing the ✓ without a word; the card now holds open while it asks, with a test that fails without it. Minors taken: the weight ✕ keeps is `Progression.steppedFrom(by:)`, beside the rule that steps it; a test that a rating changed after ✓ asks again. Not taken: Finish or a part switch while the prompt asks writes no ✕ (only a taken answer is ever read, and the prompt cannot come back once the workout ends); a set editor ✓ that changes nothing still removes the answer (rule 6 as written; NEEDS BEN if it annoys him); `LastTime.origin` stays optional (tests build last times without one).
+
+### 6d · the skip sheet, as built (worker `seg6d`, 2026-12-01, branch `feat/ios-skip-sheet`)
+
+Issue 152, item 6 (Ben: "follow the mock"): the skip sheet replaces the system dialog that Finish workout opened while an exercise had nothing logged.
+
+- **Migration `v10`, `workout_skip_reason`:** what Ben gave (the reason, one of the menu's four), never what follows from it. That an exercise was skipped is that nothing of it was logged in a finished workout: Workout complete's Skipped is every such exercise, whether the sheet was seen or not (the four-hour question's Finish as it is, ending the program). Written as it is picked (4B), so a kill keeps it; logging a set of the exercise removes it in the same write; Discard and Delete remove it with the workout.
+- **The sheet** (`SkipSheet`, `LiveWorkoutModel+Skipping.swift`, `SkipSheetView`): the mock's title, line, rows, link, Finish workout and Keep going. The close button and a swipe down are Keep going. `live.skip` (the demo's Jump to · Skip sheet) matches its mock (`build/compare/live.skip.png`).
+- **Workout complete's Skipped** (`WorkoutSummary.skipped`, `WorkoutComplete.skipped`): the demo's rows, name over the reason in grey, the count at the label's right, rising with the rest of the page. No picture: the demo draws it only beside Added and Swapped, which are not built; Mac tests and the journey hold it.
+- **The journey** finishes through the sheet, picking Machine busy in Barbell Row's menu, and finds it under Skipped.
+
+Defaults where the mock is silent (NEEDS BEN):
+- The reason picked last, which "Use <reason> for the rest" offers, is held in memory: after a kill the link waits for the next pick (the reasons themselves are kept).
+- The pill's fill is the README's tonal fill (6%); the demo draws 8%.
+- The reasons open in Apple's menu (APEX README, "Forms and editing"), not the demo's drawn one; the chosen one is ticked.
+- A finish that skips the sheet (Finish as it is, ending the program) lists the exercises under Skipped with no reason.
+- The sheet has a little more room under Keep going than the demo, as every content-height sheet on `SheetFrame` does.

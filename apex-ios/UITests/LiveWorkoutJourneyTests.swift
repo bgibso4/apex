@@ -2,7 +2,7 @@ import XCTest
 
 /// The live workout: a program started, today's session started from the Workout tab, a warm-up protocol ticked,
 /// the app killed and found again on the workout with the tick kept, then Finish workout through the menu and
-/// the dialog onto Workout complete, Done, and the tab at rest with today done. Nothing depends on the weekday: a
+/// the skip sheet (a reason picked in a row's menu) onto Workout complete, whose Skipped says it, Done, and the tab at rest with today done. Nothing depends on the weekday: a
 /// program started today has a session today (its first), and every control is found by its identifier.
 @MainActor
 final class LiveWorkoutJourneyTests: XCTestCase {
@@ -38,11 +38,19 @@ final class LiveWorkoutJourneyTests: XCTestCase {
 
         app.buttons["More"].tap()
         app.buttons["Finish workout"].tap()
-        let finish = app.buttons["Finish Workout"]
-        XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not ask"))
+        let finish = app.buttons["skip.finish"]
+        XCTAssertTrue(finish.appears(within: 5), failure(in: app, "Finish workout did not open the skip sheet"))
+        app.buttons["Add reason"].firstMatch.tap()
+        let reason = app.buttons["Machine busy"]
+        XCTAssertTrue(reason.appears(within: 5), failure(in: app, "The reasons' menu did not open"))
+        reason.tap()
+        XCTAssertTrue(
+            app.buttons["Machine busy"].appears(within: 5), failure(in: app, "The pill does not say the reason"))
         finish.tap()
         let complete = app.buttons["Done"]
         XCTAssertTrue(complete.appears(within: 5), failure(in: app, "Finish did not land on Workout complete"))
+        XCTAssertTrue(
+            app.staticTexts["Machine busy"].exists, failure(in: app, "Workout complete's Skipped lost the reason"))
         complete.tap()
         let done = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '· Done'")).firstMatch
         XCTAssertTrue(done.appears(within: 5), failure(in: app, "The tab does not say today is done"))

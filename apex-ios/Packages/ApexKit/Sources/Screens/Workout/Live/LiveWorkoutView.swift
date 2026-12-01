@@ -5,7 +5,7 @@ import Training
 /// The Workout tab while a workout runs: the header (the program and week, the session's name, the progress bar,
 /// the count and the clock), the parts as tabs, the part on show, and its one button at the foot. ••• holds Finish
 /// workout and Discard workout (Add exercise and Reorder come with the later part of the segment). A set's numbers
-/// open the set editor's sheet.
+/// open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
 /// menu", "end buttons".
 struct LiveWorkoutView: View {
@@ -68,7 +68,6 @@ struct LiveWorkoutView: View {
                     title, isPresented: isAsking(\.isDialog), titleVisibility: .visible, presenting: model.question
                 ) { question in
                     switch question {
-                    case .finish: Button("Finish Workout", action: model.confirmFinish)
                     case .discard: Button("Discard Workout", role: .destructive, action: model.confirmDiscard)
                     case .stale: EmptyView()
                     }
@@ -93,6 +92,19 @@ struct LiveWorkoutView: View {
                 )
             }
         }
+        // Finish workout while an exercise has nothing logged (issue 152, item 6). Its close button and a swipe
+        // down keep going.
+        .sheet(isPresented: $model.isSkipping) {
+            SkipSheetView(
+                sheet: model.skipSheet,
+                actions: SkipSheetView.Actions(
+                    skip: model.skip,
+                    useLastReason: model.useLastReasonForTheRest,
+                    finish: model.confirmFinish,
+                    keepGoing: model.keepGoing
+                )
+            )
+        }
         // Ben's picks from the device lab (2026-12-01): `WorkoutMoment.tap`.
         .sensoryFeedback(trigger: model.felt) { _, felt in felt?.tap.feedback }
     }
@@ -104,7 +116,6 @@ struct LiveWorkoutView: View {
 
     private var title: String {
         switch model.question {
-        case .finish(let left): left == 1 ? "1 exercise not logged" : "\(left) exercises not logged"
         case .discard: "Discard workout?"
         case .stale, nil: ""
         }

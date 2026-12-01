@@ -63,7 +63,7 @@ A tap lands on the one thing of that name the demo marks as answering a tap (a p
 
 No mock is captured by hand, so `make design-import` refreshes every image.
 
-The picture is of the screen at rest: the renderer gives the demo's CSS animations and transitions no length (`scripts/mock-frame.html` says why). Each of the first seven states gave the same bytes in 60 renders out of 60 (2026-11-29), each of the overview's first four in 3 out of 3, and `overview.paused` in 4 out of 4 (2026-11-30), so for these an image git shows as changed after `make mocks` is a change in the export or in Chrome.
+The picture is of the screen at rest: the renderer gives the demo's CSS animations and transitions no length (`scripts/mock-frame.html` says why). Its text is drawn as a phone draws it, with the Mac's font smoothing off: left on, it drew every string about one and a half weights heavier than the CSS states and than the app draws it (2026-11-30, `docs/specs/2026-11-30-crispness-investigation.md`). A demo opened in a browser on the Mac still shows the heavier text. Each of the first seven states gave the same bytes in 60 renders out of 60 (2026-11-29), each of the overview's first four in 3 out of 3, and `overview.paused` in 4 out of 4 (2026-11-30), so for these an image git shows as changed after `make mocks` is a change in the export or in Chrome.
 
 What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times: `git add` the first image, then `make mocks STATE=<name>` and `git status`, where a render that differs shows as modified.
 

@@ -3,9 +3,10 @@
 <title>loading</title>
 <!--
   The page headless Chrome loads for one designed state (scripts/render-mocks.py).
-  It shows ?page= in a frame the size of the window (render-mocks.py sets that), stops the demo's motion, clicks
-  each ?click= switch in order, then taps each ?tap= name inside the screen in order (a name is the text a
-  control shows or, for one that shows none, what it draws: DRAWN), and reports through its title: "done",
+  It shows ?page= in a frame the size of the window (render-mocks.py sets that), stops the demo's motion, draws
+  its text as a phone does (no Mac font smoothing), clicks each ?click= switch in order, then taps each ?tap=
+  name inside the screen in order (a name is the text a control shows or, for one that shows none, what it
+  draws: DRAWN), and reports through its title: "done",
   "missing:<text>", "missing-tap:<text>", "ambiguous-tap:<text>" or "no-render". While it does, it answers the
   one thing a phone-only page asks of the app around it that a picture needs: the program's state. Chrome takes
   the picture when its virtual time budget runs out, so every wait below must fit inside that budget with room
@@ -103,9 +104,20 @@
     frame.contentDocument.head.append(style);
   }
 
+  // Draws the demo's text as a phone draws it. Chrome on a Mac thickens light text on a dark ground (font
+  // smoothing), which an iPhone does not: measured on 141 strings of the designed states, the same font, size,
+  // weight and colour had 18.7% more ink in the mock than in the app's picture, and 0.0% more with this rule
+  // (apex-ios/docs/specs/2026-11-30-crispness-investigation.md). The demos never set it themselves.
+  function smoothTextAsAPhone() {
+    const style = frame.contentDocument.createElement("style");
+    style.textContent = "*, *::before, *::after { -webkit-font-smoothing: antialiased !important; }";
+    frame.contentDocument.head.append(style);
+  }
+
   async function reach() {
     if (!(await appeared(screen))) return "no-render";
     stopMotion();
+    smoothTextAsAPhone();
     for (const text of query.getAll("click")) {
       const element = await appeared(() => switchNamed(text));
       if (!element) return `missing:${text}`;

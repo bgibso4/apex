@@ -127,6 +127,12 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   cmp out/fixture.grey.png out/fixture.elsewhere.png
 }
 
+@test "text is drawn with the Mac's font smoothing off, as a phone draws it" {
+  render_mocks fixture.smoothing
+  [ "$status" -eq 0 ]
+  [ "$output" = "wrote out/fixture.smoothing.png" ]
+}
+
 @test "a page that never renders fails" {
   render_mocks fixture.empty
   [ "$status" -eq 1 ]

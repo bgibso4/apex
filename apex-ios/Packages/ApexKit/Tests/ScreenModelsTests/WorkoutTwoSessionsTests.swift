@@ -50,7 +50,7 @@ struct WorkoutTwoSessionsTests {
             week.card
                 == .session(
                     SessionCard(eyebrow: "Today · Monday, Aug 3", title: "Lift, Run", line: "2 exercises"), .start))
-        #expect(week.plan?.sections.map(\.note) == ["about 5 min", nil])
+        #expect(week.plan?.sections.map(\.note) == ["5 min", nil])
         #expect(
             week.plan?.sections.map(\.groups) == [
                 [.rows([PlanRow(name: "Jump Rope", amount: "3 min"), PlanRow(name: "Leg Swings", amount: "2 min")])],

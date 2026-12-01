@@ -57,7 +57,7 @@ struct ChangeScheduleSheet: View {
     }
 
     private var week: some View {
-        Card(form: .rows) {
+        Card(padding: .cardRows) {
             VStack(spacing: 0) {
                 ForEach(Array(model.rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 {

@@ -13,14 +13,22 @@ struct WorkoutScreen: View {
 
     /// The side the picked day's content comes in from: the side of the week it lies on.
     @State private var arrivalEdge = HorizontalEdge.trailing
+    /// Every pick on the strip, the day already picked included: each puts the page back at its top.
+    @State private var picks = 0
 
     private static let title = "Workout"
 
     private enum Metric {
+        /// From the line under the title to the first card. The demo's line is a 17 pt box, then 6 (`margin-bottom`)
+        /// and its column's 10 (`gap`): 16 under the box, about 17 under the app's 13 pt line, which is shorter.
+        static let headerToCard: CGFloat = 17
         static let stripToHairline: CGFloat = 12
         static let hairlineToDay: CGFloat = 14
-        /// The demo pads the day card 16 at its foot, more than a card's own padding.
-        static let belowDay: CGFloat = 16 - Tokens.Spacing.cardPaddingVertical
+        /// The demo pads the day card 16 at its foot, more than a card's own padding (`padding:14px 16px 16px`).
+        static let dayCard = EdgeInsets.card(bottom: 16)
+        /// The demo pads its one card 20 above (`padding:20px 16px 16px`, No Active Program); the paused card and
+        /// Up next stand in the same place and take the same.
+        static let actionCard = EdgeInsets.card(top: 20, bottom: 16)
         static let textToButton: CGFloat = 16
         /// The demo's room above and under a rest day's three lines (`padding:8px 0 4px`).
         static let restTop: CGFloat = 8
@@ -42,7 +50,7 @@ struct WorkoutScreen: View {
 
     private var atRest: some View {
         Group {
-            TabPage(subheader: subheader) {
+            TabPage(subheader: subheader, returnsToTop: picks) {
                 Text(Self.title)
                     .font(Tokens.Typography.tabTitle)
                     .foregroundStyle(Tokens.Color.text)
@@ -73,22 +81,23 @@ struct WorkoutScreen: View {
         Group {
             switch content.body {
             case .card(let card, let action):
-                ActionCardView(card: card) { model.act(action) }
+                ActionCardView(card: card, primary: { model.act(action) }, padding: Metric.actionCard)
             case .week(let week):
                 self.week(week)
             }
         }
-        .padding(.top, Tokens.Spacing.cardGap)
+        .padding(.top, Metric.headerToCard)
     }
 
     /// The day card, and under it the picked day's session laid out. What changes with the day comes in from the
     /// side it lies on (the demo's `dayIn`).
     private func week(_ week: WorkoutWeek) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Card {
+            Card(padding: Metric.dayCard) {
                 VStack(alignment: .leading, spacing: 0) {
                     WeekStrip(days: week.strip, picked: week.picked) { day in
                         arrivalEdge = day > week.picked ? .trailing : .leading
+                        picks += 1
                         model.pick(day)
                     }
                     Hairline()
@@ -97,7 +106,6 @@ struct WorkoutScreen: View {
                     day(week.card)
                         .slidesIn(from: arrivalEdge, on: week.picked)
                 }
-                .padding(.bottom, Metric.belowDay)
             }
             // For the journey: the card is there whatever the day makes it.
             .accessibilityElement(children: .contain)

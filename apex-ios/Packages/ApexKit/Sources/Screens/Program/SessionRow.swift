@@ -5,7 +5,8 @@ import SwiftUI
 /// day is behind is drawn grey. The whole row opens the session's preview (overview-decisions turn 6: "a session
 /// previews"), with no chevron: a row that opens something has none. Design: APEX README, Program overview ("a
 /// row per session: day and date, name, length or ✓ or Today"). The measurements are the overview demo's
-/// (design/export/app/program.dc.html).
+/// (design/export/app/program.dc.html). A tap shows the card press, as everything that opens a screen does (the lead's
+/// default, 2026-12-01: the demo draws no press on a row).
 struct SessionRow: View {
     let line: SessionLine
     let open: (SessionLine.ID) -> Void
@@ -21,7 +22,7 @@ struct SessionRow: View {
         } label: {
             label
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardPress)
     }
 
     private var label: some View {

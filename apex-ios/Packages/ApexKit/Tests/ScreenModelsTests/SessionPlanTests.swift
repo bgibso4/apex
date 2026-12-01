@@ -31,7 +31,7 @@ struct SessionPlanTests {
 
         #expect(SessionPlan.count(of: try Program.sample("pillars").sessions(on: .thursday)) == "6 exercises")
         #expect(plan.sections.map(\.title) == ["Warm-up", "Exercises", "Post-workout"])
-        #expect(plan.sections.map(\.note) == ["about 12 min", nil, nil])
+        #expect(plan.sections.map(\.note) == ["12 min", nil, nil])
         #expect(
             plan.sections[0].groups == [
                 .rows([
@@ -120,7 +120,7 @@ struct SessionPlanTests {
         let sessions = try #require(Program.builtIn.first { $0.id == "pillars" }).sessions(on: .sunday)
         #expect(SessionPlan.count(of: sessions) == "8 exercises")
         #expect(sunday.sections.map(\.title) == ["Warm-up", "Exercises"])
-        #expect(sunday.sections[0].note == "about 18 min")
+        #expect(sunday.sections[0].note == "18 min")
         #expect(
             rows(of: sunday.sections[0].groups[0]).map(\.amount) == ["3 min", "8 exercises", "Pick 3 to 5"])
         #expect(
@@ -205,7 +205,7 @@ struct SessionPlanTests {
         #expect(monday.sections[2].groups == [.rows([finisher])])
         #expect(thursday.sections[2].groups == [.rows([PlanRow(name: "Row", amount: "")])])
         // The warm-up's minutes are the warm-up's alone.
-        #expect(monday.sections[0].note == "about 13 min")
+        #expect(monday.sections[0].note == "13 min")
     }
 
     /// Two sessions planned on one day follow each other in every list. No program has such a day.
@@ -216,7 +216,7 @@ struct SessionPlanTests {
         let plan = SessionPlan(of: both, inWeek: 3, of: pillars, maxes: [:])
 
         #expect(SessionPlan.count(of: both) == "11 exercises")
-        #expect(plan.sections[0].note == "about 24 min")
+        #expect(plan.sections[0].note == "24 min")
         #expect(plan.sections[1].groups.count == 1)
         #expect(rows(of: plan.sections[1].groups[0]).count == 11)
     }

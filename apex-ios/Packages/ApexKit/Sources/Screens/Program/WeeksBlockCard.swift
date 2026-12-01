@@ -19,7 +19,7 @@ struct WeeksBlockCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
             SectionLabel(text: block.name, note: block.note)
-            Card(form: .rows) {
+            Card(padding: .cardRows) {
                 VStack(spacing: 0) {
                     ForEach(block.weeks) { week in
                         if week.id != block.weeks.first?.id {

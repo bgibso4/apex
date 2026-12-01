@@ -39,13 +39,14 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     }
 
     /// A list of protocols: each its name and what it is made of, or its minutes, or nothing at its right when the
-    /// program states neither (a finisher of "Row"). The warm-up says about how long it takes at its label's
-    /// right, as the demo does ("about 12 min"): the sum of what its protocols state.
+    /// program states neither (a finisher of "Row"). The warm-up says how long it takes at its label's right: the
+    /// sum of what its protocols state, "13 min", where the demo writes "about 12 min" (Ben, 2026-12-01, issue
+    /// 147: "I don't like the about 13 minutes though. That does not look good. I think we just maybe say 13 min").
     private static func protocols(_ title: String, _ list: [TrainingProtocol], saysHowLong: Bool) -> PlanSection? {
         guard !list.isEmpty else { return nil }
         let rows = list.map { PlanRow(name: $0.name, amount: $0.detail ?? $0.minutes.map(minutes) ?? "") }
         let total = list.reduce(0) { $0 + ($1.minutes ?? 0) }
-        return PlanSection(title: title, note: saysHowLong ? "about \(minutes(total))" : nil, groups: [.rows(rows)])
+        return PlanSection(title: title, note: saysHowLong ? minutes(total) : nil, groups: [.rows(rows)])
     }
 
     /// The exercises as the card's groups: plain rows run together, and each superset is a group of its own.

@@ -12,7 +12,7 @@ struct BlockSheet: View {
         SheetFrame(title: plan.title, line: plan.line, height: .content) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                 SectionLabel(text: "The plan", note: plan.note)
-                Card(form: .rows) {
+                Card(padding: .cardRows) {
                     VStack(spacing: 0) {
                         ForEach(plan.rows, id: \.label) { row in
                             if row != plan.rows.first {

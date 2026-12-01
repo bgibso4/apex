@@ -48,6 +48,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let sheet = SwiftUI.Color(
             .sRGB, red: 0x18 / 255, green: 0x1A / 255, blue: 0x1F / 255, opacity: 1)
+        static let sheetRim = SwiftUI.Color(
+            .sRGB, red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, opacity: 0x1F / 255)
         static let supersetRail = SwiftUI.Color(
             .sRGB, red: 0x4A / 255, green: 0x4D / 255, blue: 0x56 / 255, opacity: 1)
         static let text = SwiftUI.Color(

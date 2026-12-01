@@ -10,6 +10,10 @@ import TestSupport
 struct ProgramOverviewScreen: View {
     @Bindable var model: ProgramOverviewModel
 
+    /// The demo's gap under the paused card, where the README's is 12: its page is one column 8 apart
+    /// (design/export/app/program.dc.html, `gap:8px`).
+    private static let pausedToTopCard: CGFloat = 8
+
     var body: some View {
         ProgramPage(title: model.title, content: model.content) {
             VStack(spacing: 0) {
@@ -17,7 +21,7 @@ struct ProgramOverviewScreen: View {
                 // card (the week's bar, Ends) changes at once (motion-decisions turn 5, p2).
                 GrowsOpen(item: model.pausedCard) { paused in
                     PausedCardView(card: paused, resume: model.resume)
-                        .padding(.bottom, Tokens.Spacing.cardGap)
+                        .padding(.bottom, Self.pausedToTopCard)
                 }
                 OverviewTopCard(card: model.card)
             }

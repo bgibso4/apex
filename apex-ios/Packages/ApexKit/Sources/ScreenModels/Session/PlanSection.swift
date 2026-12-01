@@ -12,7 +12,7 @@ public nonisolated struct PlanSection: Hashable, Identifiable, Sendable {
 
     /// "Warm-up", "Exercises", "Post-workout".
     public let title: String
-    /// At the label's right: "about 12 min" on the warm-up.
+    /// At the label's right: "12 min" on the warm-up.
     public let note: String?
     public let groups: [Group]
 

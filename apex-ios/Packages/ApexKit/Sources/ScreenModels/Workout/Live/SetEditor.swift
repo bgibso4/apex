@@ -38,6 +38,9 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// Its reps or its meters.
     public var amount: Int?
     public var scope = Scope.thisSet
+    /// Opened by a tick on a set that could not be logged yet (no weight): ✓ logs the set too, as the tick meant
+    /// (Ben's report from the phone, 2026-12-01: a tick that did nothing read as logging broken).
+    let logsOnKeep: Bool
     public var mode: Mode {
         didSet {
             switch mode {
@@ -67,9 +70,10 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     static let mostReps = 1000
     static let mostMeters = 100_000
 
-    init(_ entry: LiveWorkout.Entry, number: Int, values: SetValues) {
+    init(_ entry: LiveWorkout.Entry, number: Int, values: SetValues, logsOnKeep: Bool = false) {
         exerciseID = entry.exercise.id
         self.number = number
+        self.logsOnKeep = logsOnKeep
         takesWeight = entry.exercise.takesWeight
         if entry.takesMeters {
             produces = .meters

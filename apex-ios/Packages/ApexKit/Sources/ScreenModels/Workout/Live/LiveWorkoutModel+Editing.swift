@@ -7,16 +7,22 @@ extension LiveWorkoutModel {
 
     /// A tap on a set's weight, reps or distance: the editor opens on its numbers.
     public func edit(_ exerciseID: Exercise.ID, set number: Int) {
+        open(exerciseID, set: number, logsOnKeep: false)
+    }
+
+    /// The editor on a set, for a tap on its numbers, or for a tick on it while it cannot be logged yet
+    /// (`logsOnKeep`: ✓ then logs it).
+    func open(_ exerciseID: Exercise.ID, set number: Int, logsOnKeep: Bool) {
         guard
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return }
-        editor = SetEditor(entry, number: number, values: row.values)
+        editor = SetEditor(entry, number: number, values: row.values, logsOnKeep: logsOnKeep)
     }
 
     /// ✓: the numbers are kept for the set, or for it and every later set not logged (`SetEditor.Scope`), each
-    /// staying logged or not. A field that holds no number keeps nothing; a write that fails is said; either way
-    /// the editor stays open.
+    /// staying logged or not; an editor a tick opened then logs its set. A field that holds no number keeps
+    /// nothing; a write that fails is said; either way the editor stays open.
     public func saveEdit() {
         guard
             let editor, editor.canKeep,
@@ -28,6 +34,7 @@ extension LiveWorkoutModel {
             return
         }
         self.editor = nil
+        if editor.logsOnKeep { tick(editor.exerciseID, set: editor.number) }
     }
 
     /// The close button, a swipe down or a tap outside: nothing is kept.

@@ -1,6 +1,7 @@
 import ScreenModels
 import SwiftUI
 import TestSupport
+import UIKit
 
 /// Workout complete, the Workout tab's screen from Finish workout to Done: the title, Session detail's top card drawn
 /// as the earned card, the PRs, then Done and View session in the flow of the page. It arrives as a short story
@@ -15,8 +16,14 @@ struct WorkoutCompleteView: View {
 
     /// A tap skipped the story: everything is shown at once, where it ends.
     @State private var skipped = false
+    /// The story is still playing: a tap then only skips it, so one meant to skip never presses a Done not yet
+    /// drawn (the review of #168). With the app's animations off it has ended from the start, as `Arrives` has
+    /// arrived.
+    @State private var isPlaying = UIView.areAnimationsEnabled
 
     private static let title = "Workout complete"
+    /// From the arrival to the last rise's start, View session's: Done is then on its way in, and a tap is its.
+    private static let storyLength = Tokens.Motion.Duration.storyRestDelay + 2 * Tokens.Motion.Duration.riseStagger
 
     private enum Metric {
         /// The demo's 12 between the page's rows and the card's 8 above it.
@@ -56,8 +63,18 @@ struct WorkoutCompleteView: View {
                     // A skip draws the page again, where the story ends, with nothing left playing.
                     .id(skipped)
             }
-            .contentShape(.rect)
-            .simultaneousGesture(TapGesture().onEnded { skipped = true })
+            .overlay {
+                if isPlaying, !skipped {
+                    Color.clear
+                        .contentShape(.rect)
+                        .onTapGesture { skipped = true }
+                }
+            }
+            .task {
+                // try? : the sleep throws only when the screen goes, and then nothing is left to play.
+                try? await Task.sleep(for: .seconds(Self.storyLength))
+                isPlaying = false
+            }
             .sensoryFeedback(trigger: hasArrived) { _, arrived in
                 arrived ? WorkoutMoment.finished.tap?.feedback : nil
             }

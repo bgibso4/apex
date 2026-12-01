@@ -16,7 +16,8 @@ public struct WorkoutSummary: Equatable, Sendable {
     public let setsLogged: Int
     /// Every set the session planned for the week.
     public let setsPlanned: Int
-    /// The average of the exercises' RPEs. Nil when none was rated.
+    /// The average of the RPEs of the exercises rated with every set logged, as the demo counts them (`rps`). Nil
+    /// when none was.
     public let averageRPE: Double?
 
     /// The summary of `record`, finished, of `session` of `program`. Its PRs are judged against `histories`: what
@@ -34,7 +35,7 @@ public struct WorkoutSummary: Equatable, Sendable {
         }
         setsLogged = rows.filter(\.isLogged).count
         setsPlanned = rows.count
-        let ratings = record.ratings.values
+        let ratings = workout.exercises.filter(\.isFinished).compactMap(\.rpe)
         averageRPE = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
     }
 }

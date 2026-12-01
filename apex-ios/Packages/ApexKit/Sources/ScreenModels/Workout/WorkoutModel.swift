@@ -74,9 +74,11 @@ import Training
         pick = Pick(day: day, madeOn: progress.today, run: progress.run)
     }
 
-    /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c).
+    /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c), past a
+    /// Workout complete still showing, as Done would.
     public func showToday() {
         pick = nil
+        complete = nil
     }
 
     /// The button of the tab's one card, when it shows a card and no day.
@@ -117,8 +119,7 @@ import Training
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
     /// which shows it done.
     public func done() {
-        complete = nil
-        pick = nil
+        showToday()
     }
 
     /// The tab appeared: the app reads again, the day and the run with it.

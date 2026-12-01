@@ -69,7 +69,8 @@ struct WorkoutScreen: View {
         Task {
             // try? : the sleep throws only when its task is cancelled, and the tick is then due at once.
             try? await Task.sleep(for: .seconds(Tokens.Motion.Duration.todayTickDelay))
-            holdsToday = false
+            // The circle fills moss over the quick fade (README, "Workout flow": "the ring fills moss (180ms)").
+            withAnimation(Tokens.Motion.quick) { holdsToday = false }
             let pop = Tokens.Motion.Duration.tickPopRise + Tokens.Motion.Duration.tickPopSettle
             // try? : as above; the pop is then left at once, drawn at its size.
             try? await Task.sleep(for: .seconds(pop))

@@ -35,8 +35,11 @@ struct WorkoutCompleteTests {
     /// The live demo's Workout complete, with what this workout did.
     @Test func finishLandsOnWorkoutComplete() throws {
         let (app, live) = try startedAfterLastWeek()
-        try log("weighted-pull-up", 1, SetValues(pounds: 45, reps: 5))
-        try log("barbell-row", 1, SetValues(pounds: 165, reps: 8))
+        // Both finished, so both ratings count (the demo's `rps`).
+        for number in 1...4 {
+            try log("weighted-pull-up", number, SetValues(pounds: 45, reps: 5))
+            try log("barbell-row", number, SetValues(pounds: 165, reps: 8))
+        }
         try fixture.store.rate(exerciseID: "barbell-row", rpe: 8)
         try fixture.store.rate(exerciseID: "weighted-pull-up", rpe: 9)
         fixture.clock.now = fixture.clock.now.addingTimeInterval(83 * 60)
@@ -53,7 +56,7 @@ struct WorkoutCompleteTests {
                 SummaryStat(
                     [.number("1"), .unit(" h "), .number("23"), .unit(" m")], label: "Time"),
                 SummaryStat([.number("2")], label: "PRs"),
-                SummaryStat([.number("2"), .unit(" / 21")], label: "Sets"),
+                SummaryStat([.number("8"), .unit(" / 21")], label: "Sets"),
                 SummaryStat([.number("8.5")], label: "Avg RPE"),
             ])
         #expect(
@@ -106,6 +109,29 @@ struct WorkoutCompleteTests {
         }
         #expect(tab.picked == fixture.today.day)
         #expect(tab.strip.first { $0.day == fixture.today.day }?.mark == .done)
+    }
+
+    /// Home's Start Workout and Preview session put the tab on today, past a Workout complete still showing.
+    @Test func homesButtonsLeaveIt() throws {
+        let (app, live) = try fixture.started()
+        live.confirmFinish()
+
+        app.workout.showToday()
+
+        #expect(app.workout.complete == nil)
+    }
+
+    /// The done card's length is Workout complete's Time: rounded, never cut (83 min 40 s is 1 h 24 m).
+    @Test func theDoneCardSaysTheSameTime() throws {
+        let (app, live) = try fixture.started()
+        fixture.clock.now = fixture.clock.now.addingTimeInterval(83 * 60 + 40)
+        live.confirmFinish()
+        app.workout.done()
+
+        guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body,
+            case .done(let card) = week.card
+        else { throw NoWorkout() }
+        #expect(card.line?.hasSuffix("1 h 24 m") == true)
     }
 
     /// Discard lands on the tab at rest, with no summary.

@@ -88,10 +88,15 @@ struct WorkoutSummaryTests {
         #expect(summary?.setsPlanned == 8)
     }
 
-    /// The demo: Avg RPE averages the exercises that were rated.
-    @Test func averageRPEIsOfTheRatedExercises() {
-        #expect(summary(ratings: ["row": 8, "jump": 7])?.averageRPE == 7.5)
-        #expect(summary()?.averageRPE == nil)
+    /// The demo: Avg RPE averages the exercises rated with every set logged (`rps`): one rated, then a set
+    /// un-ticked, is not counted.
+    @Test func averageRPEIsOfTheRatedFinishedExercises() {
+        let sets =
+            [logged("row", 1, 160, 8), logged("row", 2, 160, 8), logged("row", 3, 160, 8)]
+            + [logged("jump", 1, nil, 5), logged("jump", 2, nil, 5)]
+        #expect(summary(sets, ratings: ["row": 8, "jump": 7])?.averageRPE == 7.5)
+        #expect(summary(Array(sets.dropLast()), ratings: ["row": 8, "jump": 7])?.averageRPE == 8)
+        #expect(summary(sets)?.averageRPE == nil)
     }
 
     /// One row an exercise with a tag, in the session's order, with its kind (plan, rule 6).

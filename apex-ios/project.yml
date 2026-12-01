@@ -6,9 +6,10 @@ options:
   xcodeVersion: "27.1"
   createIntermediateGroups: true
 
-# DEVELOPMENT_TEAM and APP_BUNDLE_ID come from Signing.xcconfig (which optionally includes a
-# gitignored Signing.local.xcconfig). Never set them in `settings` below: target settings
-# outrank an xcconfig and would silently defeat the override.
+# DEVELOPMENT_TEAM, APP_BUNDLE_ID, APP_DISPLAY_NAME and APP_ICON come from Signing.xcconfig (which optionally
+# includes a gitignored Signing.local.xcconfig): a Release build is APEX, a Debug build APEX Dev, with an id, a name
+# and an icon of its own. Never set them in `settings` below: target settings outrank an xcconfig and would
+# silently defeat the override.
 configFiles:
   Debug: Signing.xcconfig
   Release: Signing.xcconfig
@@ -57,7 +58,8 @@ targets:
         PRODUCT_NAME: Apex
         # No Info.plist file until a key needs one.
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: APEX
+        INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        ASSETCATALOG_COMPILER_APPICON_NAME: $(APP_ICON)
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # iPhone only, portrait only, dark only.
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
@@ -87,7 +89,7 @@ targets:
         PRODUCT_NAME: ApexWidgets
         INFOPLIST_FILE: Widgets/Info.plist
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: APEX
+        INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic

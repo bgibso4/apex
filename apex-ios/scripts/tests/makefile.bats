@@ -39,3 +39,19 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" != *"simctl boot"* ]] || false
   [[ "$output" != *"sim-tests.sh"* ]] || false
 }
+
+# APEX Dev (2026-12-01): a Debug build has its own bundle id, set in Signing.xcconfig alone. Install and launch read
+# it from the app they install, so no recipe names it.
+@test "run, device and frames launch the bundle id of the app they install" {
+  checkout="$(cd "$APEX_IOS" && pwd -P)"
+  ! grep -n 'com\.cadre\.apex' "$APEX_IOS/Makefile"
+  run make -n -C "$APEX_IOS" run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"simctl launch --terminate-running-process "*" \"\$(plutil -extract CFBundleIdentifier raw '$checkout/.build/DerivedData/Build/Products/Debug-iphonesimulator/Apex.app/Info.plist')\""* ]] || false
+  DEVICE=phone run make -n -C "$APEX_IOS" device
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"process launch --terminate-existing --device \"\$device\" -- \"\$(plutil -extract CFBundleIdentifier raw '$checkout/.build/DerivedData/Build/Products/Debug-iphoneos/Apex.app/Info.plist')\""* ]] || false
+  run make -n -C "$APEX_IOS" frames STATE=home.workoutDay
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"BUNDLE_ID=\"\$(plutil -extract CFBundleIdentifier raw '$checkout/.build/DerivedData/Build/Products/Debug-iphonesimulator/Apex.app/Info.plist')\" scripts/frames.sh"* ]] || false
+}

@@ -94,12 +94,20 @@ struct ApexApp: App {
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
         // A workout in progress is shown on the lock screen, and a rest's end in a banner (issue 153); a UI test's app
         // shows neither.
-        return AppModel(
+        let app = AppModel(
             home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
             bell: bell,
             presence: options.isUITest
                 ? NoPresence()
                 : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
+        #if DEBUG
+            // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
+            // empties it. A Release build is APEX, and has neither.
+            app.lab.sampleHistory = SampleHistoryModel(
+                data: SampleHistory(
+                    store: store, today: { Day(.now, in: .autoupdatingCurrent) }, zone: { .autoupdatingCurrent }))
+        #endif
+        return app
     }
 
     private static func stop(_ message: String) -> Never {

@@ -13,9 +13,11 @@ DERIVED  := $(CURDIR)/.build/DerivedData
 SIM_DEST := platform=iOS Simulator,name=$(SIM_DEVICE),OS=$(SIM_OS)
 BEAUTIFY := xcbeautify
 
-BUNDLE_ID      := com.cadre.apex
 APP_PRODUCT    := $(DERIVED)/Build/Products/Debug-iphonesimulator/Apex.app
 DEVICE_PRODUCT := $(DERIVED)/Build/Products/Debug-iphoneos/Apex.app
+# A built app's bundle id, read from the app itself: a Debug build is APEX Dev (`com.cadre.apex.dev`), and
+# Signing.xcconfig (with a developer's own Signing.local.xcconfig) is the one place that says so.
+bundle_id = $$(plutil -extract CFBundleIdentifier raw '$(1)/Info.plist')
 # Name, UDID or serial of the target iPhone (see `xcrun devicectl list devices`). Left empty, `make device` takes
 # the one iPhone paired with this Mac (scripts/paired-iphone.sh).
 DEVICE         ?=
@@ -203,13 +205,13 @@ compare:
 # build/frames/<state>.png, 10 frames a second for DURATION seconds (default 2). Needs ffmpeg. Open it.
 frames: build boot
 	@[ -n "$(STATE)" ] || { echo "usage: make frames STATE=<designed state> [DURATION=<seconds>]" >&2; exit 1; }
-	@SIM_DEVICE='$(SIM_DEVICE)' APP_PRODUCT='$(APP_PRODUCT)' BUNDLE_ID='$(BUNDLE_ID)' scripts/frames.sh "$(STATE)" $(DURATION)
+	@SIM_DEVICE='$(SIM_DEVICE)' APP_PRODUCT='$(APP_PRODUCT)' BUNDLE_ID="$(call bundle_id,$(APP_PRODUCT))" scripts/frames.sh "$(STATE)" $(DURATION)
 
 # Run on this checkout's simulator, in a designed state when one is named (`STATE=home.noProgram`). The simulator is
 # named, never `booted`: another worktree's simulator may be booted too.
 run: build boot
 	xcrun simctl install '$(SIM_DEVICE)' '$(APP_PRODUCT)'
-	xcrun simctl launch --terminate-running-process '$(SIM_DEVICE)' $(BUNDLE_ID) $(if $(STATE),-State $(STATE))
+	xcrun simctl launch --terminate-running-process '$(SIM_DEVICE)' "$(call bundle_id,$(APP_PRODUCT))" $(if $(STATE),-State $(STATE))
 
 # Build for an iPhone, install it and launch it, in a state when one is named (`STATE=lab.motion`). Needs the phone
 # connected (by cable or over the local network), unlocked and trusted. The phone is settled before the build, so a
@@ -223,7 +225,7 @@ device: generate
 	xcodebuild $(XCB_FLAGS) build -project $(PROJECT) -scheme Apex \
 		-destination 'generic/platform=iOS' -derivedDataPath $(DERIVED) -allowProvisioningUpdates | $(BEAUTIFY) && \
 	xcrun devicectl device install app --device "$$device" '$(DEVICE_PRODUCT)' && \
-	xcrun devicectl device process launch --terminate-existing --device "$$device" -- $(BUNDLE_ID) \
+	xcrun devicectl device process launch --terminate-existing --device "$$device" -- "$(call bundle_id,$(DEVICE_PRODUCT))" \
 		$(if $(STATE),-State $(STATE))
 
 # Replace design/export with a new export (design/README.md), list what that changed against git (`??` is a new

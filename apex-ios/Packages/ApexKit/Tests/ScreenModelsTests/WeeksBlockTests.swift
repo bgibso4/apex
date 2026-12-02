@@ -6,7 +6,7 @@ import Training
 /// The Weeks list of a program with a run: the overview demo's Pillars on Thursday 2026-08-20. The same list with
 /// no run is the preview's (`ProgramPreviewModelTests`).
 struct WeeksBlockTests {
-    @Test func aWeekSaysThatItIsThisWeekOrTheDayItOpens() throws {
+    @Test func aWeekSaysHowManyOfItsSessionsAreDoneThatItIsThisWeekOrTheDayItOpens() throws {
         let blocks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars())
 
         #expect(blocks.map(\.name) == ["Hypertrophy", "Strength", "Peak"])
@@ -14,10 +14,47 @@ struct WeeksBlockTests {
         let weeks = blocks.flatMap(\.weeks)
         #expect(
             weeks.map(\.note) == [
-                "Aug 3", "Aug 10", "This week", "Aug 24", "Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5",
+                "0 of 5", "0 of 5", "This week", "Aug 24", "Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5",
                 "Oct 12",
             ])
         #expect(weeks.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
+    }
+
+    /// A week behind says how many of its sessions a finished workout did, and has the check once all of them are
+    /// (the overview demo's "5 of 5" and moss check). One with any missed has no check, and nor has one with none
+    /// done (Ben, 2026-12-01: the check is "for all the ones that we actually completed"). A week behind is done by
+    /// its workouts, not by the calendar; the week the run is in still says "This week".
+    @Test func aWeekBehindSaysWhatWasDoneAndIsCheckedOnlyWhenAllWas() throws {
+        let done =
+            (0..<5).map { (week: 1, index: $0) } + [(week: 2, index: 0), (week: 2, index: 3)]
+            + [(week: 3, index: 0), (week: 3, index: 1)]
+        let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(done: done)).flatMap(\.weeks)
+
+        #expect(weeks.prefix(4).map(\.note) == ["5 of 5", "2 of 5", "This week", "Aug 24"])
+        #expect(weeks.map(\.isDone) == [true] + Array(repeating: false, count: 10))
+    }
+
+    /// Past its last week every week is behind: each says its count, and the block rows none, no block being the
+    /// one the run is in.
+    @Test func aFinishedRunCountsEveryWeek() throws {
+        let done = (1...11).flatMap { week in (0..<5).map { (week: week, index: $0) } }.filter {
+            $0.week != 11 || $0.index != 4
+        }
+        let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(on: "2026-11-01", done: done))
+            .flatMap(\.weeks)
+
+        #expect(weeks.map(\.note) == Array(repeating: "5 of 5", count: 10) + ["4 of 5"])
+        #expect(weeks.map(\.isDone) == Array(repeating: true, count: 10) + [false])
+    }
+
+    /// A week ahead keeps its date and no check, even with a session done ahead of its day.
+    @Test func aWeekAheadKeepsItsDateWhateverIsDone() throws {
+        let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(done: [(week: 4, index: 0)]))
+            .flatMap(\.weeks)
+
+        #expect(weeks[3].note == "Aug 24")
+        #expect(!weeks[3].isDone)
+        #expect(weeks[3].sessions.first?.workout != nil)
     }
 
     /// In a run a deload week is tagged as in the preview: the tag says what kind of week, the note when it opens

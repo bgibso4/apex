@@ -68,13 +68,14 @@ struct ProgramOverviewPauseTests {
         #expect(overview.card.bars.flatMap(\.bars).map(\.fill).prefix(4) == [.done, .done, .paused, .upcoming])
         #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "—", "—", "—"])
         #expect(overview.content.thisWeekNote == "Dated when you resume")
-        #expect(overview.content.blockRows.map(\.line) == ["Week 3 of 5", "Weeks 6–9", "Weeks 10–11"])
+        #expect(
+            overview.content.blockRows.map(\.line) == ["Week 3 of 5 · 0 of 25 sessions", "Weeks 6–9", "Weeks 10–11"])
     }
 
     /// The note is about the sessions under it: with none of them undated there is nothing to date.
     @Test func theWeekSaysItWillBeDatedOnlyWhileASessionOfItIsNot() throws {
         let (_, overview) = try opened()
-        #expect(overview.content.thisWeekNote == nil)
+        #expect(overview.content.thisWeekNote == "0 of 5 done")
 
         // Sunday August 23: the week's five sessions are behind it.
         clock.iso = "2026-08-23"
@@ -82,7 +83,7 @@ struct ProgramOverviewPauseTests {
         overview.confirmPause()
 
         #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "Thu 20", "Fri 21", "Sat 22"])
-        #expect(overview.content.thisWeekNote == nil)
+        #expect(overview.content.thisWeekNote == "0 of 5 done")
         #expect(overview.pausedCard?.line == "Next: Lower Strength · Squat")
     }
 
@@ -153,7 +154,7 @@ struct ProgramOverviewPauseTests {
         #expect(overview.pausedCard == nil)
         #expect(overview.failure == nil)
         #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "Thu 27", "Fri 28", "Sat 29"])
-        #expect(overview.content.thisWeekNote == nil)
+        #expect(overview.content.thisWeekNote == "0 of 5 done")
         #expect(overview.card.stats.last == Stat(value: "Oct 25", label: "Ends"))
         #expect(home.path == [.overview(overview)])
     }

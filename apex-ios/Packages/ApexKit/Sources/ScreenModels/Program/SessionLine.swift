@@ -31,6 +31,9 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     /// session detail only for the completed workouts").
     public let workout: UUID?
 
+    /// A finished workout did it: the one rule of done in a program's lists, whatever its day.
+    public var isDone: Bool { workout != nil }
+
     package init(id: Place, day: String, name: String, note: String?, isPast: Bool, workout: UUID? = nil) {
         self.id = id
         self.day = day
@@ -41,9 +44,16 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     }
 }
 
+nonisolated extension [SessionLine] {
+    /// "3 of 5": of these sessions, those a finished workout did. A week's row, This week's header and the block's
+    /// row all count with it.
+    var doneOfAll: String { "\(filter(\.isDone).count) of \(count)" }
+}
+
 nonisolated extension SessionLine {
     /// The sessions of week `number` of the run, each on its day. One a pause leaves undated has no day to be
-    /// behind or to be today: nothing is due while paused.
+    /// behind or to be today: nothing is due while paused. A done one keeps its workout, and so its check, undated
+    /// or not: a pause does not undo what was done.
     static func week(_ number: Int, of progress: RunProgress) -> [Self] {
         progress.run.sessions(inWeek: number, of: progress.program).enumerated().map { index, scheduled in
             let id = Place(week: number, index: index)

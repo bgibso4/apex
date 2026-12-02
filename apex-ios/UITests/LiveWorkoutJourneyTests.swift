@@ -73,4 +73,25 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertTrue(check.disappears(within: 5), failure(in: app, "✓ did not close the editor"))
         XCTAssertFalse(check.appears(within: 2), failure(in: app, "The editor opened again by itself"))
     }
+
+    /// Ben on the phone (2026-12-01): "when I start a timed exercise ... it shifts everything down slightly". The
+    /// clock that shows at the card's right as a set runs takes the room it always had: nothing under it moves. On
+    /// the live demo's Timed sets: Suitcase Carry open on its first set.
+    func testStartingATimedSetMovesNothing() {
+        let app = launchApp(["-State", "live.timed"])
+        let start = app.buttons["live.set.suitcase-carry.1"]
+        XCTAssertTrue(start.appears(within: 10), failure(in: app, "The timed card did not open"))
+        // Measured from the card's top, so the page scrolling to the card is not counted.
+        let card = app.descendants(matching: .any)["live.exercise.suitcase-carry"]
+        let name = app.buttons["live.name.suitcase-carry"]
+        let next = app.buttons["live.set.suitcase-carry.2"]
+        let before = [name.frame.minY - card.frame.minY, next.frame.minY - card.frame.minY]
+
+        start.tap()
+
+        XCTAssertTrue(start.satisfies("value == 'running'", within: 5), failure(in: app, "▶ did not start the set"))
+        let after = [name.frame.minY - card.frame.minY, next.frame.minY - card.frame.minY]
+        XCTAssertEqual(after[0], before[0], accuracy: 0.5, "The card's name moved as the clock showed")
+        XCTAssertEqual(after[1], before[1], accuracy: 0.5, "The card's rows moved as the clock showed")
+    }
 }

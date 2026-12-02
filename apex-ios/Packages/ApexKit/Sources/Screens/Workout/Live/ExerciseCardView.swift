@@ -30,6 +30,9 @@ struct ExerciseCardView: View {
         let undoAnswer: () -> Void
     }
 
+    /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
+    private static let noClock = "0:00"
+
     private enum Metric {
         /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
@@ -90,21 +93,23 @@ struct ExerciseCardView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("live.name.\(card.id)")
-                if let clock {
-                    Button(action: actions.skipRest) {
-                        HStack(alignment: .firstTextBaseline, spacing: Metric.clockLabelGap) {
-                            if let label = clock.label { Eyebrow(text: label) }
-                            Text(clock.time)
-                                .font(Tokens.Typography.cardTitle)
-                                .tracking(Tokens.Typography.cardTitleTracking)
-                                .foregroundStyle(Tokens.Color.accent)
-                        }
+                // Always laid out, unseen with no clock, as the demo draws it (`opacity:{{ restOp }}`): a clock
+                // that shows takes the room it always had and moves nothing under it (Ben on the phone,
+                // 2026-12-01: "it shifts everything down slightly").
+                Button(action: actions.skipRest) {
+                    HStack(alignment: .firstTextBaseline, spacing: Metric.clockLabelGap) {
+                        if let label = clock?.label { Eyebrow(text: label) }
+                        Text(clock?.time ?? Self.noClock)
+                            .font(Tokens.Typography.cardTitle)
+                            .tracking(Tokens.Typography.cardTitleTracking)
+                            .foregroundStyle(Tokens.Color.accent)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!clock.isRest)
-                    .transition(.opacity.animation(Tokens.Motion.quick))
-                    .accessibilityIdentifier("live.clock.\(card.id)")
                 }
+                .buttonStyle(.plain)
+                .disabled(clock?.isRest != true)
+                .opacity(clock == nil ? 0 : 1)
+                .animation(Tokens.Motion.quick, value: clock == nil)
+                .accessibilityIdentifier("live.clock.\(card.id)")
             }
             if let line = targetLine {
                 line.padding(.top, Metric.nameToTarget)

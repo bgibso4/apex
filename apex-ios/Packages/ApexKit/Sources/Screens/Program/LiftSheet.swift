@@ -12,7 +12,6 @@ struct LiftSheet: View {
         static let weekColumn: CGFloat = 64
         static let weightColumn: CGFloat = 56
         static let gap: CGFloat = 10
-        static let schemeToDeload: CGFloat = 6
         /// The demo pads a block's card 14 at its sides, not 16 (`padding:0 14px`).
         static let rowSides: CGFloat = 14
         static let padding = EdgeInsets.card(top: 0, bottom: 0, sides: rowSides)
@@ -48,12 +47,11 @@ struct LiftSheet: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(row.fill == .current ? Tokens.Color.accent : color(of: row))
                 .frame(width: Metric.weekColumn, alignment: .leading)
-            HStack(spacing: Metric.schemeToDeload) {
+            HStack(spacing: DeloadTag.gap) {
                 Text(row.scheme)
                     .font(Tokens.Typography.helper)
                 if row.isDeload {
-                    Text("Deload")
-                        .font(Tokens.Typography.metricLabel)
+                    DeloadTag()
                 }
             }
             .foregroundStyle(Tokens.Color.textMuted)

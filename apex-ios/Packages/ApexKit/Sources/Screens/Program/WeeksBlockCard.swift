@@ -41,9 +41,14 @@ struct WeeksBlockCard: View {
             withAnimation(Tokens.Motion.smooth) { toggle(week.number) }
         } label: {
             HStack(spacing: Metric.titleToNote) {
-                Text(week.title)
-                    .font(Tokens.Typography.cardName)
-                    .foregroundStyle(week.fill == .done ? Tokens.Color.textSecondary : Tokens.Color.text)
+                HStack(spacing: DeloadTag.gap) {
+                    Text(week.title)
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(week.fill == .done ? Tokens.Color.textSecondary : Tokens.Color.text)
+                    if week.isDeload {
+                        DeloadTag()
+                    }
+                }
                 Spacer(minLength: 0)
                 Text(week.note)
                     .font(Tokens.Typography.helper)

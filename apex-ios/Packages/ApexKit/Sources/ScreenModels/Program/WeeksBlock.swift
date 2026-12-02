@@ -9,9 +9,11 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
         public let number: Int
         /// "Week 4".
         public let title: String
-        /// With no run: "4 sessions", and "Deload · 4 sessions" for a deload week. In a run: "This week", or the
-        /// day the week opens, "Aug 24", or "—" while a pause leaves it undated.
+        /// With no run: "4 sessions". In a run: "This week", or the day the week opens, "Aug 24", or "—" while a
+        /// pause leaves it undated.
         public let note: String
+        /// A deload week, tagged beside its title as a lift's sheet tags it (Ben, 2026-12-01), with a run or none.
+        public let isDeload: Bool
         /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
         /// accent. Plain with no run.
         public let fill: WeekBar.Fill
@@ -46,7 +48,8 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                         return Week(
                             number: number,
                             title: "Week \(number)",
-                            note: week.isDeload ? "Deload · \(count)" : count,
+                            note: count,
+                            isDeload: week.isDeload,
                             fill: .plain,
                             sessions: SessionLine.week(number, of: program)
                         )
@@ -57,6 +60,7 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                         number: number,
                         title: "Week \(number)",
                         note: fill == .current ? "This week" : opens ?? RunProgress.undated,
+                        isDeload: week.isDeload,
                         fill: fill,
                         sessions: SessionLine.week(number, of: progress)
                     )

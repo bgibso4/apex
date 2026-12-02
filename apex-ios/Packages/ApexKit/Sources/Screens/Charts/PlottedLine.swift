@@ -1,8 +1,9 @@
+import ScreenModels
 import SwiftUI
 
 /// A chart's line as a shape that morphs: where it starts and ends across the plot, and its heights at even steps
-/// between (`SampledLine`), all three animatable, so 6M to 1Y moves the line it has and never swaps it for another.
-/// Its points are parts of the plot, 0 to 1 each way, the height from the foot.
+/// between (`ResampledLine`, held as a `SampledLine`), all three animatable, so 6M to 1Y moves the line it has and
+/// never swaps it for another. Its points are parts of the plot, 0 to 1 each way, the height from the foot.
 nonisolated struct PlottedLine: Shape {
     private var start: Double
     private var end: Double
@@ -12,25 +13,11 @@ nonisolated struct PlottedLine: Shape {
 
     /// `points` from left to right; none draws nothing.
     init(_ points: [(across: Double, height: Double)], isArea: Bool = false) {
+        let line = ResampledLine(points)
         self.isArea = isArea
-        start = points.first?.across ?? 0
-        end = points.last?.across ?? 1
-        guard let first = points.first, let last = points.last, last.across > first.across else {
-            // One point, or points all at one place across: a level line. None: no line.
-            let level = points.first.map { Array(repeating: $0.height, count: SampledLine.count) }
-            heights = SampledLine(values: level ?? [])
-            return
-        }
-        heights = SampledLine(
-            values: (0..<SampledLine.count).map { step in
-                let across = first.across + (last.across - first.across) * Double(step) / Double(SampledLine.count - 1)
-                let after = points.firstIndex { $0.across >= across } ?? points.count - 1
-                guard after > 0 else { return first.height }
-                let (from, upTo) = (points[after - 1], points[after])
-                let share = upTo.across > from.across ? (across - from.across) / (upTo.across - from.across) : 1
-                return from.height + (upTo.height - from.height) * share
-            }
-        )
+        start = line.start
+        end = line.end
+        heights = SampledLine(values: line.heights)
     }
 
     var animatableData: AnimatablePair<AnimatablePair<Double, Double>, SampledLine> {

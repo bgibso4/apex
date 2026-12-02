@@ -1,12 +1,11 @@
 import SwiftUI
 
 /// A line's heights as one animatable value, so SwiftUI can morph one line into another point by point. Every line
-/// is read at the same count of even steps first, which is what makes a change of range a morph and not a swap
+/// is read at the same count of even steps first (`ResampledLine`), which is what makes a change of range a morph and not a swap
 /// (from the charts spike, docs/decisions/2026-12-02-charts).
 nonisolated struct SampledLine: VectorArithmetic {
     var values: [Double]
 
-    static let count = 48
     static var zero: Self { Self(values: []) }
 
     static func + (lhs: Self, rhs: Self) -> Self { combine(lhs, rhs, +) }

@@ -68,12 +68,22 @@ Each from a fixture (`TestSupport/Fixtures.swift`): a finished Pillars run with 
 8. (15a) A run ended on or after its last planned day reads as finished (no "· Ended").
 9. (15a) Main lifts are the program's own (`Program.mainLifts`): the sample Pillars has four, the demo lists seven (it counts Barbell Row, Romanian Deadlift and Overhead Press).
 
+10. (15b) The top card's PRs, and Home's celebration card's, now count the Personal records rows (a lift and kind once, its latest), as summary-decisions after turn 10 says ("corrected to 9 to match the section"); before 15b they counted every workout's PRs.
+11. (15b) A protocol's "of" is the workouts whose session holds it, not every workout of the run (a session without it is not a miss); a protocol no workout held, and a group with none, are left out.
+12. (15b) A rise is the rounded last est. 1RM less the rounded est. 1RM before ("388 lb", "+31" add up).
+13. (15b) A one-rep record reads "1 rep · 285"; rep records of one workout keep the session's order.
+14. (15b) Show N more opens with the smooth spring (350 ms, no bounce), the nearest token to the demo's `apGrow .35s`.
+15. (15b) The Personal records count note is the section label's note style (11/700, uppercase), where the demo draws "9" in 11/600.
+
 ## Where it stands
 
 - 2026-12-02, `seg15a`: this plan only.
 - 2026-12-02, `seg15b`: **15a built** on `feat/ios-program-summary`: `ProgramSummaryModel`/`ProgramSummary`/`LiftChange` (`ScreenModels/Summary/`), the page (`Screens/Summary/`: top card, Main lifts, Adherence), the three ways in, `summary.finished` and `summary.ended` with pictures, the End journey landing on the summary and going Back to Home. Hand-drawn: the phase bar is `BlockBars`, reused; no new chart. Next: 15b (Personal records with the in-place expand, Protocols, `summary.recordsExpanded`), branched from main.
 
+- 2026-12-02, `seg15c`: **15b built** on `feat/ios-summary-records`: `RunRecords` and `ProtocolGroup` (`ScreenModels/Summary/`), History's read carrying each workout's ticks (one more statement, still fixed), the two cards, `summary.recordsExpanded`, the summary fixture ticking protocols and setting five rep records after History's last day (`HistoryFixture.write(forSummary:)`). Hand-drawn: a protocol's bar is `ShareBar`. Next: 15c (Recovery), then 15d, each from main.
+
 ## What did not go as planned
 
 - 15a: the top card reuses Home's `BlockBars` (Locked: "reuses Home's phase bar"), so its bars are Home's 8 pt with block gaps and thin deloads, not the demo's flat 6 pt row. The stat row is the demo's (values 15/700, labels left-aligned), not `EarnedCard`'s centred one.
 - 15a: End program lands on the summary through `HomeModel.refresh()` (an overview whose run is the one that ended last gives its place to that run's summary), so a run ended under an open overview by any means lands there too; no new callback.
+- 15b: the mock renderer does not scroll, so `summary.recordsExpanded`'s mock, and its picture, show the page's top, as `summary.finished` does: the expanded rows are below the fold in both. The expand is held by Mac tests (`ProgramSummaryRecordsTests`), not by a picture.

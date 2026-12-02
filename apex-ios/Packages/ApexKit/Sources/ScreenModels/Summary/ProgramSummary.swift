@@ -37,12 +37,17 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     public let top: Top
     /// Only the program's main lifts trained in the run, sorted by change, the largest gain first.
     public let mainLifts: [LiftChange]
+    /// Every est. 1RM the run raised, then its rep records (15b).
+    public let records: RunRecords
+    /// Pre-workout, then Post-workout: the program's protocols, each done of the workouts that held it (15b).
+    public let protocols: [ProtocolGroup]
     /// Sets, Avg RPE, Training time, Missed and, when a weekday was missed more than once, Most missed (turn 5).
     public let adherence: [Line]
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
-    /// `workouts` its finished workouts as History knows them, in any order.
-    init(_ progress: RunProgress, endedOn: Day?, workouts: [HistoryEntry]) {
+    /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
+    /// first, of any run (what an est. 1RM rose from).
+    init(_ progress: RunProgress, endedOn: Day?, workouts: [HistoryEntry], earlier: [HistoryEntry]) {
         let program = progress.program
         let run = progress.run
         let planned = run.lastDay(of: program)
@@ -58,6 +63,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             stats: ProgramComplete.stats(of: progress, endingOn: last, history: workouts)
         )
         mainLifts = Self.mainLifts(of: program, in: oldestFirst)
+        records = RunRecords(of: oldestFirst, earlier: earlier)
+        protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
     }
 

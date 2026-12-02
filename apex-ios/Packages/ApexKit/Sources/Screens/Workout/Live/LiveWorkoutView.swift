@@ -66,7 +66,7 @@ struct LiveWorkoutView: View {
             // The demo's progress bar under the bar's row, a second copy of the header's: laid out always, shown with
             // the name.
             .safeAreaBar(edge: .top, spacing: 0) {
-                ProgressBar(share: progress)
+                ShareBar(share: progress, fill: Tokens.Color.textDim)
                     .frame(height: Metric.bar)
                     .padding(.top, Metric.rowToBar)
                     .padding(.horizontal, Tokens.Spacing.screenPadding)
@@ -177,7 +177,7 @@ struct LiveWorkoutView: View {
                 .tracking(Tokens.Typography.cardTitleTracking)
                 .foregroundStyle(Tokens.Color.text)
                 .padding(.top, Metric.eyebrowToTitle)
-            ProgressBar(share: progress)
+            ShareBar(share: progress, fill: Tokens.Color.textDim)
                 .frame(height: Metric.bar)
                 .padding(.top, Metric.titleToBar)
             Text(model.headerLine(at: model.moment))
@@ -280,20 +280,4 @@ extension LiveWorkoutModel.Question {
     /// Asked in the dialog at •••, not the alert.
     fileprivate var isDialog: Bool { self != .stale }
     fileprivate var isStale: Bool { self == .stale }
-}
-
-/// The header's thin bar: how much of the workout is finished. The demo's 3 px track and grey fill.
-private struct ProgressBar: View {
-    let share: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            Capsule().fill(Tokens.Color.border)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(Tokens.Color.textDim)
-                        .frame(width: proxy.size.width * share)
-                }
-        }
-        .animation(Tokens.Motion.smooth, value: share)
-    }
 }

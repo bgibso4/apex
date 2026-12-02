@@ -10,6 +10,8 @@ import Training
     public let title: String
     /// The report, or the failure of the read it comes from: never an empty report.
     public private(set) var page: Loaded<ProgramSummary>
+    /// Every rep record shown, "Show fewer" at their foot (`summary.recordsExpanded`); three at first.
+    public var recordsExpanded = false
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -20,9 +22,11 @@ import Training
         title = progress.program.name
         let ids = Set(progress.workouts.compactMap(\.id))
         page = .reading("The Program summary", logger: Self.logger) {
-            let workouts = try HistoryEntry.entries(of: storage.history(), programs: programs)
-                .filter { $0.record.id.map(ids.contains) ?? false }
-            return ProgramSummary(progress, endedOn: endedOn, workouts: workouts)
+            let all = try HistoryEntry.entries(of: storage.history(), programs: programs)
+            let workouts = all.filter { $0.record.id.map(ids.contains) ?? false }
+            let first = workouts.map(\.record.startedAt).min()
+            let earlier = all.filter { entry in first.map { entry.record.startedAt < $0 } ?? false }
+            return ProgramSummary(progress, endedOn: endedOn, workouts: workouts, earlier: earlier)
         }
     }
 }

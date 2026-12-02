@@ -95,6 +95,17 @@ struct WorkoutScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.appeared() }
+            .toolbar {
+                // The same round glass button as Home's gear (Ben, 2026-12-01: "top right of the workout home page
+                // should have it too since there is nothing up there right now"). No mock draws it.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("History", systemImage: "clock.arrow.circlepath", action: model.openHistory)
+                        .tint(Tokens.Color.text)
+                }
+            }
+            .navigationDestination(item: $model.history) { history in
+                HistoryScreen(model: history)
+            }
         }
     }
 

@@ -130,7 +130,8 @@ import Training
     }
 
     /// The end button of a part: Continue, until the last part, which has Finish workout (APEX README, "end
-    /// buttons"). Continue turns blue once its part is done: every protocol ticked, or every exercise started.
+    /// buttons"). Continue turns blue once its part is done: every protocol ticked, or every exercise started or
+    /// running (`LiveWorkout.untouched`).
     public func endButton(of part: WorkoutPart) -> EndButton {
         guard part == parts.last || parts.isEmpty else {
             let done =

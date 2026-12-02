@@ -140,6 +140,31 @@ struct LiveWorkoutTimedTests {
         #expect(record.finished(at: moment(5), running: running).finishedAt == moment(10))
     }
 
+    /// The set it logs is its exercise's start, as the store has it: that exercise's answer and skip reason go,
+    /// another's stay (the review of #179).
+    @Test func aRecordFinishedWhileASetRunsDropsItsExercisesReasonAndAnswer() throws {
+        let answer = ProgressionAnswer(Progression(direction: .stepUp, pounds: 170), taken: true)
+        let record = WorkoutRecord(
+            week: 1,
+            sessionID: "day",
+            startedAt: Self.start,
+            zone: .gmt,
+            sets: [
+                LoggedSet(exerciseID: "carry", number: 1, values: SetValues(pounds: 70, seconds: 45), loggedAt: nil)
+            ],
+            timer: WorkoutTimer(exerciseID: "carry", number: 1, startedAt: moment(10)),
+            answers: ["carry": answer, "row": answer],
+            skipReasons: ["carry": .itHurt, "row": .machineBusy]
+        )
+        let running = try #require(
+            LiveWorkout(program: Self.program, session: Self.session, record: record, maxes: [:]).running)
+
+        let finished = record.finished(at: moment(30), running: running)
+
+        #expect(finished.answers == ["row": answer])
+        #expect(finished.skipReasons == ["row": .machineBusy])
+    }
+
     /// The rest of the set before is not shown while a set runs: ▶ ends it (the live demo clears it).
     @Test func noRestRunsWhileASetRuns() {
         let logged = LoggedSet(exerciseID: "row", number: 1, values: SetValues(reps: 8), loggedAt: moment(0))

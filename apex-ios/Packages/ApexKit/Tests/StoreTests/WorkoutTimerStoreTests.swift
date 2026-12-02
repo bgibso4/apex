@@ -153,16 +153,20 @@ struct WorkoutTimerStoreTests {
         #expect(finished == "2026-08-20T14:00:25.000Z")
     }
 
-    /// The set logged by Finish is the exercise's start, as one ticked: a reason it was given to be skipped goes in
-    /// the same write (the review of #179).
-    @Test func theSetLoggedByFinishTakesTheExercisesSkipReasonAway() throws {
+    /// The set logged by Finish is the exercise's start, as one ticked: a reason it was given to be skipped, and
+    /// its answer, go in the same write (the review of #179).
+    @Test func theSetLoggedByFinishTakesTheExercisesReasonAndAnswerAway() throws {
         let store = try started()
         try store.skip(["plank"], because: .ranOutOfTime)
+        try store.answer(
+            exerciseID: "plank", ProgressionAnswer(Progression(direction: .stepUp, pounds: 170), taken: true))
         try store.startTimer(exerciseID: "plank", number: 1, values: Self.plank, at: Self.moment(10), in: Self.honolulu)
         try store.finishWorkout(at: Self.moment(30))
 
         let reasons = try store.queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM workout_skip_reason") }
+        let answers = try store.queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM workout_progression") }
         #expect(reasons == 0)
+        #expect(answers == 0)
     }
 
     /// The row's change is dated by the store's clock, as every change is; the set by when it ran out.

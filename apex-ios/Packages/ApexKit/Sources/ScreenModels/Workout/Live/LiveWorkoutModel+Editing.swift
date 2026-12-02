@@ -79,9 +79,12 @@ extension LiveWorkoutModel {
     }
 
     /// The card closes, and the next opens: a superset's next member with a set left, else the first exercise not
-    /// finished, else none (the live demo).
+    /// finished, else none (the live demo). With none, the Post-workout part shows by itself when the session has
+    /// one (Ben, 2026-12-01: "it should immediately switch you over to that post-workout tab after you fill in
+    /// the RPE").
     func handOnAfterRating(_ entry: LiveWorkout.Entry) {
         openExercise = entry.superset.flatMap(workout.openMember(ofSuperset:)) ?? workout.firstUnfinished
+        if openExercise == nil, parts.contains(.postWorkout) { show(.postWorkout) }
     }
 
     /// Every set logged and no rating yet: its card stays open on the RPE row.

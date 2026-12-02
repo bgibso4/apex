@@ -155,6 +155,26 @@ struct LiveWorkoutTests {
             round.rest(at: Self.start.addingTimeInterval(121))?.endsAt == Self.start.addingTimeInterval(3 * 60))
     }
 
+    /// The set that leaves nothing to log in the workout starts no rest (Ben, 2026-12-01: "on the last exercise
+    /// of a workout, we don't need a rest"). The sets before it still rest.
+    @Test func theWorkoutsLastSetStartsNoRest() {
+        var sets = [
+            logged("squat", 1, SetValues(pounds: 240, reps: 5), minutes: 1),
+            logged("squat", 2, SetValues(pounds: 240, reps: 5), minutes: 2),
+            logged("squat", 3, SetValues(pounds: 240, reps: 5), minutes: 3),
+            logged("row", 1, SetValues(pounds: 60, reps: 8), minutes: 4),
+            logged("row", 2, SetValues(pounds: 60, reps: 8), minutes: 5),
+            logged("row", 3, SetValues(pounds: 60, reps: 8), minutes: 6),
+            logged("jump", 1, minutes: 7), logged("plank", 1, SetValues(seconds: 30), minutes: 8),
+            logged("jump", 2, minutes: 9), logged("plank", 2, SetValues(seconds: 30), minutes: 10),
+        ]
+        #expect(workout(sets).rest(at: Self.start.addingTimeInterval(10 * 60)) != nil)
+
+        sets.append(logged("carry", 1, SetValues(pounds: 70, meters: 40), minutes: 11))
+
+        #expect(workout(sets).latestRest == nil)
+    }
+
     @Test func aSkippedRestIsNone() {
         let skipped = LoggedSet(
             exerciseID: "row",

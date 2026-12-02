@@ -262,9 +262,11 @@ public struct LiveWorkout: Equatable, Sendable {
     }
 
     /// The rest the set logged last starts, whether it still runs or not: the lock-screen card is told when it
-    /// ends. None while a timed set runs: ▶ ends the rest before it (the live demo).
+    /// ends. None while a timed set runs: ▶ ends the rest before it (the live demo). None once every set is
+    /// logged: nothing is left to rest for (Ben, 2026-12-01: "on the last exercise of a workout, we don't need a
+    /// rest").
     public var latestRest: Rest? {
-        guard running == nil else { return nil }
+        guard running == nil, finishedCount < exercises.count else { return nil }
         guard
             let last = lastLogged, let loggedAt = last.loggedAt, !last.restSkipped,
             let entry = exercises.first(where: { $0.exercise.id == last.exerciseID }),

@@ -21,11 +21,12 @@ extension Store: SessionDetailStorage {
             let runID: String = row["run_id"]
             let record = try Self.workout(row, in: database, withWhatItHolds: true)
             return FinishedWorkout(
-                run: ProgramRun(
+                run: try Self.run(
+                    id: runID,
                     programID: row["program_id"],
-                    startedOn: try Self.day(row["started_on"]),
-                    pauses: try Self.pauses(ofRun: runID, in: database),
-                    weekStarts: try Self.weekStarts(ofRun: runID, in: database)
+                    startedOn: row["started_on"],
+                    in: database,
+                    workouts: try Self.finishedWorkouts(ofRun: runID, in: database)
                 ),
                 record: record,
                 histories: try Self.liftHistories(

@@ -65,16 +65,10 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
         return entries.reversed()
     }
 
-    /// The day the run planned `record`'s session in its week, as the run stood when it was done: a pause that began
-    /// that day or later moves what was still to come, never a session already done (done, then paused that
-    /// evening and resumed later, it was not moved). Nil when a pause leaves it undated.
+    /// The day the run plans `record`'s session in its week. A pause never moves a session done by the day it began
+    /// (`ProgramRun.done`): done, then paused that evening and resumed later, it stays where it was. Nil when a
+    /// pause leaves it undated.
     private static func planned(_ record: WorkoutRecord, of program: Program, in run: ProgramRun) -> Day? {
-        let then = ProgramRun(
-            programID: run.programID,
-            startedOn: run.startedOn,
-            pauses: run.pauses.filter { $0.pausedOn < record.day },
-            weekStarts: run.weekStarts
-        )
-        return then.sessions(inWeek: record.week, of: program).first { $0.session.id == record.sessionID }?.day
+        run.sessions(inWeek: record.week, of: program).first { $0.session.id == record.sessionID }?.day
     }
 }

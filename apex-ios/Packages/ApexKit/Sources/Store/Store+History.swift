@@ -16,12 +16,7 @@ extension Store: HistoryStorage {
                 guard let ofRun = workouts[run["id"]] else { return nil }
                 return RunHistory(
                     id: run["id"],
-                    run: ProgramRun(
-                        programID: run["program_id"],
-                        startedOn: try Self.day(run["started_on"]),
-                        pauses: try Self.pauses(ofRun: run["id"], in: database),
-                        weekStarts: try Self.weekStarts(ofRun: run["id"], in: database)
-                    ),
+                    run: try Self.run(run, in: database, workouts: ofRun),
                     workouts: ofRun
                 )
             }

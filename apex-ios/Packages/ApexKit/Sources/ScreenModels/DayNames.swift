@@ -33,6 +33,13 @@ nonisolated extension Day {
     }
 }
 
+nonisolated extension Month {
+    /// "August 2026": Calendar's month row.
+    var title: String {
+        first.formatted(Date.FormatStyle(locale: .english).month(.wide).year())
+    }
+}
+
 nonisolated extension WorkoutRecord {
     /// "7:02 AM": when it started, where he was. The done card's line and a History row on a day with two.
     var timeOfDay: String {

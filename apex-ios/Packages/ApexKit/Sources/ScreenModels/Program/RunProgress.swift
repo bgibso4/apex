@@ -114,10 +114,13 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// week and not the run's, which a changed week start or a pause can make longer than seven days: Home's This
     /// week is a snapshot of Calendar (APEX README, Week circles), and the Workout tab's strip shows the same days.
     var calendarWeek: [Day] {
-        let opens = run.week(of: program).first?.weekday ?? today.weekday
-        let first = today.adding(days: -opens.days(until: today.weekday))
+        let first = today.adding(days: -weekOpens.days(until: today.weekday))
         return (0..<Self.daysInAWeek).map { first.adding(days: $0) }
     }
+
+    /// The weekday the calendar's weeks open on: the day the run's week is listed from (`ProgramRun.week(of:)`).
+    /// This week's strip and Calendar's grid both start on it.
+    var weekOpens: Weekday { run.week(of: program).first?.weekday ?? today.weekday }
 
     private static let daysInAWeek = 7
 

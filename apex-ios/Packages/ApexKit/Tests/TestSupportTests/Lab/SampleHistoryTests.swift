@@ -89,7 +89,12 @@
             try history(store).fill()
 
             #expect(try store.currentRun()?.programID == "pillars")
-            #expect(try store.finishedWorkouts() == first)
+            // The same workouts, written again: new rows, so new ids.
+            let again = try store.finishedWorkouts()
+            #expect(again.map(\.sessionID) == first.map(\.sessionID))
+            #expect(again.map(\.startedAt) == first.map(\.startedAt))
+            #expect(again.map(\.finishedAt) == first.map(\.finishedAt))
+            #expect(Set(again.map(\.id)).isDisjoint(with: first.map(\.id)))
         }
 
         /// A fill that fails part way leaves nothing behind it: no half history, and no workout left open weeks

@@ -227,7 +227,7 @@ extension Store: WorkoutStorage {
     }
 
     /// Removes the workouts `condition` picks out, and every row of their own, in the caller's transaction.
-    private static func removeWorkouts(
+    static func removeWorkouts(
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {
         let picked = "SELECT id FROM workout WHERE \(condition)"
@@ -299,7 +299,8 @@ extension Store: WorkoutStorage {
             ratings: withWhatItHolds ? try ratings(ofWorkout: id, in: database) : [:],
             timer: withWhatItHolds ? try timer(ofWorkout: id, in: database) : nil,
             answers: withWhatItHolds ? try answers(ofWorkout: id, in: database) : [:],
-            skipReasons: withWhatItHolds ? try skipReasons(ofWorkout: id, in: database) : [:]
+            skipReasons: withWhatItHolds ? try skipReasons(ofWorkout: id, in: database) : [:],
+            id: try Stored.uuid(id)
         )
     }
 

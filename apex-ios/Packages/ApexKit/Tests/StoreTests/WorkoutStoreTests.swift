@@ -42,9 +42,13 @@ struct WorkoutStoreTests {
     @Test func startingWritesTheSessionTheMomentAndTheZone() throws {
         let store = try started(Store(.inMemory))
 
+        let open = try #require(try store.openWorkout())
+
+        #expect(open.id != nil)
         #expect(
-            try store.openWorkout()
-                == WorkoutRecord(week: 1, sessionID: "upper", startedAt: Self.started, zone: Self.honolulu))
+            open
+                == WorkoutRecord(week: 1, sessionID: "upper", startedAt: Self.started, zone: Self.honolulu, id: open.id)
+        )
     }
 
     /// A start that writes nothing says so: it is never passed off as done.

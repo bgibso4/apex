@@ -166,4 +166,14 @@ final class FailingStorage: AppStorage {
         if failsReads || failsHistoryRead { throw Failed() }
         return try store.history()
     }
+
+    func finishedWorkout(_ id: UUID) throws -> FinishedWorkout? {
+        if failsReads { throw Failed() }
+        return try store.finishedWorkout(id)
+    }
+
+    func deleteWorkout(_ id: UUID) throws {
+        if failsWrites { throw Failed() }
+        try store.deleteWorkout(id)
+    }
 }

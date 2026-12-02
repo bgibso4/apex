@@ -104,6 +104,7 @@ enum Tokens {
         static let lockNumeralTracking: CGFloat = -1
         static let meta = Font.system(size: 13, weight: .medium).monospacedDigit()
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
+        static let miniTitle = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let note = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let promptStrong = Font.system(size: 13, weight: .bold).monospacedDigit()
@@ -155,6 +156,7 @@ enum Tokens {
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
         static let edgeLight = Animation.timingCurve(0.45, 0.05, 0.3, 1, duration: 1.5)
+        static let miniTitle = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.22)
         static let quick = Animation.easeOut(duration: 0.18)
         static let recordRise = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.52)
         static let recordTagOut = Animation.easeOut(duration: 0.1)
@@ -194,6 +196,7 @@ enum Tokens {
         }
 
         enum Distance {
+            static let miniTitleRise: CGFloat = 7
             static let recordRise: CGFloat = 14
             static let rise: CGFloat = 12
             static let sideSlide: CGFloat = 28

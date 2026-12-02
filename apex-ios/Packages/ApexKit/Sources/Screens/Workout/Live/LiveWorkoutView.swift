@@ -1,9 +1,12 @@
+import Core
 import ScreenModels
 import SwiftUI
 import Training
 
 /// The Workout tab while a workout runs: the header (the program and week, the session's name, the progress bar,
 /// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar.
+/// Once the page has scrolled past the header, the bar shows the session's name fitted between its buttons and the
+/// progress bar under them (`Core.MiniTitle`: the demo's header "large title · fit mini title").
 /// ••• holds Finish workout and Discard workout (Add exercise and Reorder come with the later part of the
 /// segment). A set's numbers open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
@@ -18,10 +21,19 @@ struct LiveWorkoutView: View {
         static let bar: CGFloat = 3
         static let barToLine: CGFloat = 6
         static let headerToTabs: CGFloat = 14
+        /// The bar's progress bar sits this far under the bar's row, as the demo's does under its ••• row.
+        static let rowToBar: CGFloat = 8
         /// The demo's eyebrow sits 10 under the 44 pt row of •••, which the system's bar draws 54 pt tall: what
-        /// is left of the demo's room under its bar.
-        static let headerTop: CGFloat = 20
+        /// is left of the demo's room under its bar (20), less the bar's progress bar and its gap, which are laid
+        /// out under the bar whether they show or not, as the demo's are.
+        static let headerTop: CGFloat = 20 - rowToBar - bar
+        /// The demo scales the bar's name down until it fits, with no floor; a floor keeps a very long name
+        /// legible, cut short instead of shrunk past it. A default: no demo draws a name that long.
+        static let miniTitleLeast: CGFloat = 0.6
     }
+
+    /// Whether the bar shows the session's name and the progress bar (`MiniTitle`).
+    @State private var showsMiniTitle = false
 
     var body: some View {
         // Once a second: the clock and the countdown. Both read the model's clock.
@@ -43,6 +55,24 @@ struct LiveWorkoutView: View {
                 .padding(.top, Metric.headerTop)
                 .padding(.bottom, Tokens.Spacing.sectionGap)
             }
+            .onScrollGeometryChange(for: Bool.self, of: Self.showsMiniTitle) { _, shows in
+                showsMiniTitle = shows
+            }
+            // A scroll view does not deliver every report when several come in one frame (`PushedPage.follow`):
+            // where the page comes to rest is read again, so a flick back to the top leaves nothing in the bar.
+            .onScrollPhaseChange { _, phase, context in
+                if phase == .idle { showsMiniTitle = Self.showsMiniTitle(context.geometry) }
+            }
+            // The demo's progress bar under the bar's row, a second copy of the header's: laid out always, shown with
+            // the name.
+            .safeAreaBar(edge: .top, spacing: 0) {
+                ProgressBar(share: progress)
+                    .frame(height: Metric.bar)
+                    .padding(.top, Metric.rowToBar)
+                    .padding(.horizontal, Tokens.Spacing.screenPadding)
+                    .opacity(showsMiniTitle ? 1 : 0)
+                    .animation(Tokens.Motion.miniTitle, value: showsMiniTitle)
+            }
             // Pinned above the tab bar on every part, in every state (Ben, 2026-12-01), as a preview pins Start.
             .pinnedFoot { endButton }
             // A rest reaching zero with the app open: once, as it runs out (`RestClock.reachedZero`).
@@ -54,7 +84,21 @@ struct LiveWorkoutView: View {
                 if ranOut { model.settleTimer() }
             }
         }
+        // Left on automatic, a bar with something at its centre keeps a row for the system's large title under the
+        // buttons, and the page starts 52 pt lower (as `TabPage`'s).
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                // Rises the demo's 7 as it fades in, over its 0.22 s.
+                Text(model.session.name)
+                    .font(Tokens.Typography.miniTitle)
+                    .foregroundStyle(Tokens.Color.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(Metric.miniTitleLeast)
+                    .opacity(showsMiniTitle ? 1 : 0)
+                    .offset(y: showsMiniTitle ? 0 : Tokens.Motion.Distance.miniTitleRise)
+                    .animation(Tokens.Motion.miniTitle, value: showsMiniTitle)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 // Apple's own menu, never a drawn one (APEX README, Forms and editing).
                 // The demo's glyph is white, not the accent.
@@ -100,6 +144,10 @@ struct LiveWorkoutView: View {
         }
         // Ben's picks from the device lab (2026-12-01): `WorkoutMoment.tap`.
         .sensoryFeedback(trigger: model.felt) { _, felt in felt?.tap.feedback }
+    }
+
+    private static func showsMiniTitle(_ geometry: ScrollGeometry) -> Bool {
+        MiniTitle.shows(scrolled: geometry.contentOffset.y + geometry.contentInsets.top)
     }
 
     /// The set editor's sheet: a swipe down or a tap outside closes it, keeping nothing.

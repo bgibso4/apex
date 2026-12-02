@@ -182,7 +182,7 @@ struct SessionDetailModelTests {
     }
 }
 
-/// A recovery source that cannot be read.
+/// A recovery source whose percentages are out of range.
 private struct OutOfRangeRecovery: RecoverySource {
     var name: String { "Out of range" }
     func recovery(on day: Day, days: Int) -> RecoveryReport? {
@@ -190,6 +190,7 @@ private struct OutOfRangeRecovery: RecoverySource {
     }
 }
 
+/// A recovery source that cannot be read.
 private struct FailingRecovery: RecoverySource {
     struct Failed: Error {}
     var name: String { "Failing" }

@@ -84,4 +84,31 @@ struct SessionDetailWiringTests {
 
         #expect(app.workout.path.isEmpty)
     }
+
+    /// Deleted from History while Workout complete still shows it: its View session pushes no empty page, and the
+    /// tab comes back on today, with nothing left to show.
+    @Test func viewingAWorkoutDeletedElsewherePushesNothing() throws {
+        let (app, id) = try finished()
+        try fixture.store.deleteWorkout(id)
+
+        app.workout.viewCompletedSession()
+
+        #expect(app.workout.path.isEmpty)
+        #expect(app.workout.complete == nil)
+    }
+
+    @Test func aHistoryRowOfAWorkoutGonePushesNothing() throws {
+        let (app, id) = try finished()
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content else {
+            Issue.record("no History")
+            return
+        }
+        let row = try #require(groups.first?.cards.first?.rows.first)
+        try fixture.store.deleteWorkout(id)
+
+        history.open(row)
+
+        #expect(app.home.path.count == 1)
+    }
 }

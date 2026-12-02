@@ -126,6 +126,12 @@ import Training
     /// Workout complete's workout (Delete then has nothing left to show there).
     private func openSession(_ id: UUID) {
         guard let detail = sessionDetail?(id) else { return }
+        // Already gone (deleted from History while Workout complete showed it): nothing to push, and nothing left
+        // for Workout complete to show.
+        guard detail.page != .loaded(nil) else {
+            if complete?.workoutID == id { showToday() }
+            return
+        }
         detail.leave = { [weak self, weak detail] in
             guard let self else { return }
             path.removeAll { $0 === detail }

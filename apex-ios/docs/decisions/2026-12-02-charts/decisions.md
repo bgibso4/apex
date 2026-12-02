@@ -15,6 +15,8 @@
 
 Two notes from him on the est. 1RM graph, comparing the two in the lab exhibit: "Swift Charts looks like it takes up a little bit more width of the card, and the dots are a bit bigger whereas our drawn is slightly smaller and the area is a bit different. The horizontal area ... It would be nice to maybe go towards what the Swift charts does. I think that fills the space a bit better." So the drawn est. 1RM graph's plot fills the card's width and sizes its PR dots as the spike's Swift Charts version does; where that differs from the mock his words win, with a row in `design/README.md`, "Decided by Ben". That graph is segment 13's (Exercise detail); the bars, the sparkline and the 6M | 1Y morph are segment 12's.
 
+**Done in segment 12 (2026-12-02):** the bars, the sparkline and the tile line drawn in SwiftUI, the 6M | 1Y morph, the `chart-range` token (on the demo's own curve, not the spike's ease-in-out), the spare bars' fold tuned (a leaving bar fades on `quick` first), and the lab's Charts exhibit. Still open from the list below: the drag, the PR dots and the accessory graph (segment 13's), and Swift Charts' bugs (option A only).
+
 **Left for whoever builds segment 12, once Ben answers:**
 - Try the drag with a finger on the phone, along with the 6 pt snap and the PR haptic. Only a held selection was shown.
 - Not built yet: PR dots under 7 px merging (exercise notes), and the accessory graph (weight over reps bars, 34a/38a).

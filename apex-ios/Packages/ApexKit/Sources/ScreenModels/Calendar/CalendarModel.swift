@@ -10,6 +10,10 @@ import Training
 @Observable public final class CalendarModel: Identifiable {
     /// The month shown.
     public private(set) var month: Month
+    /// The day picked: today when Calendar opens (Locked "Open state"). Flipping the month keeps it.
+    public private(set) var selected: Day
+    /// The picked day's cards (`CalendarDayCard`). Empty while the read has failed.
+    public private(set) var cards: [CalendarDayCard] = []
     private var entries: Loaded<[HistoryEntry]> = .loaded([])
     private var progress: RunProgress?
     private var weekOpens: Weekday = .sunday
@@ -23,6 +27,7 @@ import Training
 
     private let storage: HistoryStorage
     private let programs: [Program]
+    private let recovery: (any RecoverySource)?
     private let source: () -> Source
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -34,13 +39,21 @@ import Training
         let weekOpens: Weekday
     }
 
-    init(storage: HistoryStorage, programs: [Program], source: @escaping () -> Source) {
+    /// `recovery` is where a card's Recovery · Sleep · Strain are read from; nil for none.
+    init(
+        storage: HistoryStorage,
+        programs: [Program],
+        recovery: (any RecoverySource)?,
+        source: @escaping () -> Source
+    ) {
         self.storage = storage
         self.programs = programs
+        self.recovery = recovery
         self.source = source
         let today = source().today
         self.today = today
         month = Month(containing: today)
+        selected = today
         read()
     }
 
@@ -68,8 +81,17 @@ import Training
         if canGoForward { month = month.adding(months: 1) }
     }
 
-    /// The month row's Today.
-    public func backToToday() { month = Month(containing: today) }
+    /// The month row's Today: today's month, today picked.
+    public func backToToday() {
+        month = Month(containing: today)
+        pick(today)
+    }
+
+    /// A day of the month tapped: its cards under the month.
+    public func pick(_ day: Day) {
+        selected = day
+        cards = cards(on: day)
+    }
 
     /// The History button: the session list on its own page.
     public func openHistory() { showHistory() }
@@ -93,6 +115,7 @@ import Training
             try HistoryEntry.entries(of: storage.history(), programs: programs)
         }
         month = min(max(month, first), last)
+        cards = cards(on: selected)
     }
 
     /// The month of the first workout, or today's.
@@ -139,6 +162,64 @@ import Training
                 .none
             }
         return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, isToday: day == today)
+    }
+
+    /// The cards of `day`: a card for each workout done that date, in the order done (the second "Same day"),
+    /// else the run's plan for it ("Not logged" behind today with none done), else its rest.
+    private func cards(on day: Day) -> [CalendarDayCard] {
+        guard case .loaded(let entries) = entries else { return [] }
+        let done = entries.filter { $0.day == day }.sorted { $0.record.startedAt < $1.record.startedAt }
+        if !done.isEmpty {
+            let recovery = recovery(on: day)
+            return done.enumerated().map { index, entry in
+                CalendarDayCard(
+                    done: entry,
+                    eyebrow: index == 0 ? eyebrow(of: entry) : "Same day",
+                    showsTime: done.count > 1,
+                    recovery: recovery
+                )
+            }
+        }
+        let week = progress.flatMap { $0.run.week(on: day, of: $0.program) }
+        let eyebrow = eyebrow(on: day, week: week)
+        guard let progress, let sessions = planned[day]?.map(\.session), !sessions.isEmpty else {
+            return [CalendarDayCard(eyebrow: eyebrow, title: "Rest day", line: nil, recovery: nil)]
+        }
+        return [
+            CalendarDayCard(
+                eyebrow: eyebrow,
+                title: SessionCard.title(of: sessions),
+                line: progress.isNotLogged(plannedOn: day) ? "Not logged" : SessionPlan.count(of: sessions),
+                recovery: day == today ? recovery(on: day) : nil
+            )
+        ]
+    }
+
+    /// A done card's eyebrow: the day, its week and block in the run the app is on, its program's name in an
+    /// earlier one (the demo's "Thu, Jul 16 · Foundations").
+    private func eyebrow(of entry: HistoryEntry) -> String {
+        guard let progress, entry.run.isSameRun(as: progress.run) else {
+            return SessionCard.eyebrow(on: entry.day, today: today, after: [entry.program.name])
+        }
+        return eyebrow(on: entry.day, week: entry.record.week)
+    }
+
+    /// "Thu, Aug 13 · Week 2 · Hypertrophy", or the day alone outside the run.
+    private func eyebrow(on day: Day, week: Int?) -> String {
+        let block = week.flatMap { progress?.program.blockName(ofWeek: $0) }
+        return SessionCard.eyebrow(on: day, today: today, after: [week.map { "Week \($0)" }, block])
+    }
+
+    /// The day's recovery: nil with no source, nothing that day, or a read that failed (logged: context from
+    /// outside the app takes nothing away, as on Home and Session detail).
+    private func recovery(on day: Day) -> SessionDetailPage.ThatDay? {
+        guard let recovery else { return nil }
+        do {
+            return try recovery.recovery(on: day, days: 1).map { SessionDetailPage.ThatDay($0, on: day) }
+        } catch {
+            logger.error("Recovery could not be read: \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 
     /// The program and block rows of every run Calendar knows: those with a workout, and the run the app is on. An

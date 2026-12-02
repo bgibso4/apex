@@ -348,7 +348,8 @@ A month at a time, pushed from Home's This week (`CalendarModel`, `ScreenModels/
 - **Weeks open on the run's day** (`RunProgress.weekOpens`, which This week reads too), an ended run's with none active, else Sunday. A program's row ("Pillars · Hypertrophy · Aug 3", the first block named only for a program of more than one) and each later block's ("Strength · Week 6") sit above the week they start in (`CalendarRow`; `RuledLabel`, shared with History's block label).
 - **Range:** from the month of the first workout to the month the run the app is on ends; ‹ › and a swipe, the grid sliding in from its side (`slidesIn`); Today in the month row while off today's month.
 - **History** is the glass button at the top right (`clock.arrow.circlepath`), pushing History on Home's path.
-- **Not built yet (10b, 10c):** picking a day and its card, the card's taps.
+- **A day tapped is picked** (`CalendarModel.pick`; today at open, kept when the month flips, Today picks today again), ringed in the text colour 2 pt outside its circle, and its cards stand under the month, fading in on a new pick (`fadesIn`): `CalendarDayCard`, 1a as 12b and 13b amend it. A done day has a card for each workout that date in the order done, the second headed "Same day", each with its time on such a day, the grey Moved tag (`HistoryEntry.isMoved`) and "58 min · 17 of 18 sets · 2 PRs" (`WorkoutSummary`, the words History's row uses); a planned day its session and "6 exercises", or "Not logged" behind today; any other "Rest day". The eyebrow is a preview's (`SessionCard.eyebrow`: "Today · …", else the day, its week and block; an earlier program's day its program's name). Recovery · Sleep · Strain under a hairline on done cards and today's (Session detail's `ThatDay`, read from Home's `RecoverySource`), never on a rest or missed day.
+- **Not built yet (10c):** the card's taps.
 
 ## Session detail
 

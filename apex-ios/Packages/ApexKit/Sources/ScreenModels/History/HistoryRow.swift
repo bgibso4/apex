@@ -17,20 +17,17 @@ public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
     public let isMoved: Bool
     /// "Tue, Sep 22".
     public let date: String
-    /// "6:40 PM", where he was, with a plain space as the demo writes it (the system puts a narrow one). Only on a
-    /// day with two workouts.
+    /// "6:40 PM", where he was (`timeOfDayAsWritten`). Only on a day with two workouts.
     public let time: String?
 
     init(_ entry: HistoryEntry, showsTime: Bool) {
-        let summary = entry.summary
-        let records = summary.records.count
         id = "\(entry.record.startedAt.timeIntervalSince1970) \(entry.session.id)"
         workoutID = entry.record.id
         title = entry.session.name
-        sets = "\(summary.setsLogged) of \(summary.setsPlanned) sets"
-        self.records = records == 0 ? nil : records == 1 ? "1 PR" : "\(records) PRs"
+        sets = entry.summary.setsLine
+        records = entry.summary.recordsLine
         isMoved = entry.isMoved
         date = entry.day.weekdayMonthAndDay
-        time = showsTime ? entry.record.timeOfDay.replacing("\u{202F}", with: " ") : nil
+        time = showsTime ? entry.record.timeOfDayAsWritten : nil
     }
 }

@@ -48,4 +48,8 @@ nonisolated extension WorkoutRecord {
         style.locale = .english
         return startedAt.formatted(style)
     }
+
+    /// "6:40 PM" with a plain space, as the demos write it (the system puts a narrow one): a History row's time and
+    /// Calendar's card's, on a day with two workouts.
+    var timeOfDayAsWritten: String { timeOfDay.replacing("\u{202F}", with: " ") }
 }

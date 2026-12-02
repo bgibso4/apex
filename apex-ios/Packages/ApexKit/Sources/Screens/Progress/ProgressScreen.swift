@@ -5,7 +5,7 @@ import TestSupport
 /// The Progress tab's landing: the period under the title, its chips, then Strength · Consistency · Protocols, the
 /// main lifts, All exercises, Recent PRs and Training (progress-decisions, the Locked table; plan
 /// 2026-12-02-progress). A chip morphs the charts and counts the numbers; an arrow slides the period in from its side.
-/// A tile opens its Exercise detail; All exercises opens nothing until it exists (segment 14).
+/// A tile opens its Exercise detail; All exercises pushes its screen (segment 14).
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
@@ -59,6 +59,8 @@ struct ProgressScreen: View {
             .onAppear { model.appear() }
             .navigationDestination(for: ProgressDestination.self) { destination in
                 switch destination {
+                case .allExercises(let exercises): AllExercisesScreen(model: exercises)
+                case .archivedExercises(let exercises): ArchivedExercisesScreen(model: exercises)
                 case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 }
@@ -141,8 +143,14 @@ struct ProgressScreen: View {
         }
     }
 
-    /// All exercises: the way to every exercise's detail (segment 13).
+    /// All exercises: pushes All exercises (segment 14), pressing in as a card that opens something does.
     private func exercises(_ line: String) -> some View {
+        Button(action: model.openAllExercises) { exercisesCard(line) }
+            .buttonStyle(.cardPress)
+            .accessibilityIdentifier("progress.allExercises")
+    }
+
+    private func exercisesCard(_ line: String) -> some View {
         Card(padding: .card(top: 0, bottom: 0)) {
             HStack(spacing: Metric.gap) {
                 VStack(alignment: .leading, spacing: Metric.exercisesLine) {

@@ -19,9 +19,6 @@ struct HistoryFilterSheet: View {
         /// Under the pills: their `padding-bottom:4px`.
         static let pillsBottom: CGFloat = 4
         static let pillGap: CGFloat = 8
-        static let pillHeight: CGFloat = 32
-        static let pillPadding: CGFloat = 13
-        static let outline: CGFloat = 1
         static let footTop: CGFloat = 12
         static let footSides: CGFloat = 20
         static let footBottom: CGFloat = 18
@@ -83,23 +80,7 @@ struct HistoryFilterSheet: View {
     }
 
     private func pill(_ option: FilterSection.Option, in group: FilterSection.Group) -> some View {
-        Button {
-            model.toggle(option.id, in: group)
-        } label: {
-            Text(option.name)
-                .font(Tokens.Typography.value)
-                .foregroundStyle(option.isPicked ? Tokens.Color.text : Tokens.Color.textSecondary)
-                .padding(.horizontal, Metric.pillPadding)
-                .frame(height: Metric.pillHeight)
-                .background(option.isPicked ? Tokens.Color.accentTint : Tokens.Color.tonalFill, in: .capsule)
-                .overlay {
-                    if option.isPicked {
-                        Capsule().strokeBorder(Tokens.Color.accent, lineWidth: Metric.outline)
-                    }
-                }
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
+        FilterPill(title: option.name, isPicked: option.isPicked) { model.toggle(option.id, in: group) }
     }
 
     private var foot: some View {

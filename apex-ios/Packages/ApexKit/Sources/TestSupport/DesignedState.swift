@@ -57,6 +57,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case progressYear = "progress.year"
     case progressAll = "progress.all"
     case progressRecordsOpen = "progress.recordsOpen"
+    case exercisesList = "exercises.list"
+    case exercisesFilter = "exercises.filter"
+    case exercisesNewMatches = "exercises.newMatches"
     case exerciseMain = "exercise.main"
     case exerciseWhatIs = "exercise.whatIs"
 
@@ -98,8 +101,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return fromHistorySample()
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
             return summary()
-        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exerciseMain,
-            .exerciseWhatIs:
+        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
+            .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs:
             return progress()
         }
     }

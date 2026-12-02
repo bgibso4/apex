@@ -27,13 +27,17 @@ struct CalendarScreen: View {
 
     var body: some View {
         PushedPage(title: "Calendar") {
-            VStack(alignment: .leading, spacing: 0) {
-                monthRow
+            Group {
                 switch model.rows {
                 case .loaded(let rows):
-                    grid(rows)
-                        .slidesIn(from: edge, on: model.month)
-                        .accessibilityIdentifier("calendar.grid")
+                    // The month and its weeks on one card (2f).
+                    Card {
+                        VStack(alignment: .leading, spacing: 0) {
+                            monthRow
+                            grid(rows)
+                                .slidesIn(from: edge, on: model.month)
+                        }
+                    }
                 case .failed(let failure):
                     StorageFailedView(failure: failure)
                 }
@@ -112,6 +116,8 @@ struct CalendarScreen: View {
                             }
                         }
                     }
+                    // A blank place is as tall as the days beside it, never taller.
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

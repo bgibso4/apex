@@ -23,11 +23,19 @@ enum HistoryFixture {
     ]
     private static let twoADay = Day.fixture("2026-09-22")
 
-    /// Writes the sample into `store`, on `programs` (`Program.samplesForHistory`).
-    static func write(into store: Store, programs: [Program]) throws {
+    /// Writes the sample into `store`, on `programs` (`Program.samplesForHistory`), through `end`, with no workout on
+    /// the days `missed` and two on `twoADay` (the Monday before it done that morning). History's dates unless
+    /// given; Calendar's demo gives its own (`calendar()`).
+    static func write(
+        into store: Store,
+        programs: [Program],
+        through end: Day = last,
+        missed: Set<Day> = missed,
+        twoADay: Day = twoADay
+    ) throws {
         var writer = Writer(store: store)
         for (id, first, end) in [
-            ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, last),
+            ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, end),
         ] {
             guard let program = programs.first(where: { $0.id == id }) else { fatalError("No sample \(id)") }
             try store.startRun(of: id, on: first)
@@ -36,7 +44,8 @@ enum HistoryFixture {
                 let week = day.days(since: first) / 7 + 1
                 if day == twoADay, let squat = program.sessions(on: .monday).first {
                     // Monday's session, done the next morning, then the day's own in the evening (9b).
-                    try writer.done(squat, week: week, of: program, on: day, at: 6 * 60 + 10, records: "2026-09-21")
+                    let monday = day.adding(days: -1).iso
+                    try writer.done(squat, week: week, of: program, on: day, at: 6 * 60 + 10, records: monday)
                     for session in program.sessions(on: day.weekday) {
                         try writer.done(session, week: week, of: program, on: day, at: 18 * 60 + 40)
                     }
@@ -108,10 +117,15 @@ enum HistoryFixture {
 }
 
 extension DesignedState {
+    /// A state drawn from the History demo's sample: History's, or Calendar's.
+    @MainActor func fromHistorySample() -> AppModel {
+        self == .calendarToday || self == .calendarOtherMonth ? calendar() : history()
+    }
+
     /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample
     /// is drawn on, Sep 24, with every workout of that sample (`HistoryFixture`); for `history.filter`, with its filter
     /// sheet open.
-    @MainActor func history() -> AppModel {
+    @MainActor private func history() -> AppModel {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory)
         }
@@ -119,5 +133,26 @@ extension DesignedState {
         // The demo's filter button: the sheet open, Body part open, nothing picked.
         history.isFiltering = self == .historyFilter
         return AppModel(home: HomeModel(programs: programs, path: [.history(history)]))
+    }
+
+    /// The Calendar demo as it opens (design/export/app/calendar.dc.html): pushed over Home on its Thursday, Aug 20,
+    /// over the History sample through the day before, with the Calendar demo's missed days (Fri Aug 7 and Mon Aug 17)
+    /// and its two-session day (Tue Aug 18: Monday's squat that morning, Tuesday's own that evening); for
+    /// `calendar.otherMonth`, after ›.
+    @MainActor private func calendar() -> AppModel {
+        let today = Day.fixture("2026-08-20")
+        let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
+            try HistoryFixture.write(
+                into: $0,
+                programs: Program.samplesForHistory,
+                through: today.adding(days: -1),
+                missed: [.fixture("2026-08-07"), .fixture("2026-08-17")],
+                twoADay: .fixture("2026-08-18")
+            )
+        }
+        let home = HomeModel(programs: programs, recovery: SampleRecovery())
+        home.openCalendar()
+        if self == .calendarOtherMonth, case .calendar(let calendar) = home.path.last { calendar.next() }
+        return AppModel(home: home)
     }
 }

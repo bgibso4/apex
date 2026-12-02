@@ -30,6 +30,10 @@ enum Tokens {
             .sRGB, red: 0x0E / 255, green: 0x10 / 255, blue: 0x13 / 255, opacity: 1)
         static let cardTop = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x16 / 255, blue: 0x1B / 255, opacity: 1)
+        static let chartSeries = SwiftUI.Color(
+            .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
+        static let chartSeriesDark = SwiftUI.Color(
+            .sRGB, red: 0x70 / 255, green: 0x72 / 255, blue: 0x7A / 255, opacity: 1)
         static let edgeLight = SwiftUI.Color(
             .sRGB, red: 0xBE / 255, green: 0xF0 / 255, blue: 0xD2 / 255, opacity: 1)
         static let fieldBase = SwiftUI.Color(

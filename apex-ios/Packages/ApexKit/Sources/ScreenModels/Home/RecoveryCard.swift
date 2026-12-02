@@ -34,20 +34,17 @@ public nonisolated struct RecoveryCard: Equatable, Sendable {
     /// design has no form without one, so Home leaves the card out rather than show a made-up number.
     init?(_ report: RecoveryReport, source: String, today: Day) {
         guard let last = report.days.last, last.day == today, let score = last.percent else { return nil }
-        self.score = "\(Self.percent(score))%"
+        self.score = "\(RecoveryReport.held(score))%"
         average = report.thirtyDayAverage.map { "30-day avg \($0)%" }
         bars = report.days.map { day in
             Bar(
                 letter: day.day.weekday.letter,
-                fill: Double(Self.percent(day.percent ?? 0)) / 100,
+                fill: Double(RecoveryReport.held(day.percent ?? 0)) / 100,
                 isToday: day.day == today
             )
         }
         sleep = report.sleep.map { "\($0)%" }
-        strain = report.strain.map { $0.formatted(.number.precision(.fractionLength(1)).locale(.english)) }
+        strain = report.strain.map(RecoveryReport.shown(strain:))
         self.source = source
     }
-
-    /// A percentage held to 0 to 100, whatever a source reports.
-    private static func percent(_ value: Int) -> Int { min(max(value, 0), 100) }
 }

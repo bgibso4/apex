@@ -92,14 +92,16 @@ import Training
 
     /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
     /// else of the run that ended last (Home's ended card, and End program). Nil mid-program (NEEDS BEN 1), and with
-    /// no run to report.
-    func summary() -> ProgramSummaryModel? {
+    /// no run to report. Its Recovery card is read from `recovery`.
+    func summary(recovery: (any RecoverySource)?) -> ProgramSummaryModel? {
         if let active = activeProgress {
             guard active.isFinished else { return nil }
-            return ProgramSummaryModel(progress: active, endedOn: nil, storage: storage, programs: programs)
+            return ProgramSummaryModel(
+                progress: active, endedOn: nil, storage: storage, programs: programs, recovery: recovery)
         }
         return lastEnded.map {
-            ProgramSummaryModel(progress: $0.progress, endedOn: $0.endedOn, storage: storage, programs: programs)
+            ProgramSummaryModel(
+                progress: $0.progress, endedOn: $0.endedOn, storage: storage, programs: programs, recovery: recovery)
         }
     }
 

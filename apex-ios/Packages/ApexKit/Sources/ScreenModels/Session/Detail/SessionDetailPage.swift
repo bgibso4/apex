@@ -16,9 +16,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
             let score = report.days.last { $0.day == day }?.percent
             recovery = score.map { "\($0)%" } ?? RunProgress.undated
             sleep = report.sleep.map { "\($0)%" } ?? RunProgress.undated
-            strain =
-                report.strain.map { $0.formatted(.number.precision(.fractionLength(1)).locale(.english)) }
-                ?? RunProgress.undated
+            strain = report.strain.map(RecoveryReport.shown(strain:)) ?? RunProgress.undated
         }
     }
 

@@ -75,12 +75,19 @@ Each from a fixture (`TestSupport/Fixtures.swift`): a finished Pillars run with 
 14. (15b) Show N more opens with the smooth spring (350 ms, no bounce), the nearest token to the demo's `apGrow .35s`.
 15. (15b) The Personal records count note is the section label's note style (11/700, uppercase), where the demo draws "9" in 11/600.
 
+16. (15c) Recovery's averages are over every day of the run the source has a number for, not the mean of the blocks' averages; a block's over its own days, cut at the day the run ended.
+17. (15c) Recovery's bars stand in place, as Home's Recovery bars and every bar off a program's own screen do (issue 117); the README's "chart bars grow from the axis 500ms, 40ms stagger" waits on Ben's answer there.
+18. (15c) A metric with no number over the run reads "—" on top and has no bar in a block's row; a block with no number at all has no row.
+19. (15c) Debug builds read the sample recovery, which reports the same sleep (84%) and strain (6.2) for every day: the summary's rows then differ only by nothing. The demo's block-to-block differences need Whoop's source (segment 16).
+
 ## Where it stands
 
 - 2026-12-02, `seg15a`: this plan only.
 - 2026-12-02, `seg15b`: **15a built** on `feat/ios-program-summary`: `ProgramSummaryModel`/`ProgramSummary`/`LiftChange` (`ScreenModels/Summary/`), the page (`Screens/Summary/`: top card, Main lifts, Adherence), the three ways in, `summary.finished` and `summary.ended` with pictures, the End journey landing on the summary and going Back to Home. Hand-drawn: the phase bar is `BlockBars`, reused; no new chart. Next: 15b (Personal records with the in-place expand, Protocols, `summary.recordsExpanded`), branched from main.
 
 - 2026-12-02, `seg15c`: **15b built** on `feat/ios-summary-records`: `RunRecords` and `ProtocolGroup` (`ScreenModels/Summary/`), History's read carrying each workout's ticks (one more statement, still fixed), the two cards, `summary.recordsExpanded`, the summary fixture ticking protocols and setting five rep records after History's last day (`HistoryFixture.write(forSummary:)`). Hand-drawn: a protocol's bar is `ShareBar`. Next: 15c (Recovery), then 15d, each from main.
+
+- 2026-12-02, `seg15d`: first the below-the-fold check (the records rows, Show 2 more / Show fewer, Protocols) against the demo rendered scrolled: no difference to fix. **15c built** on `feat/ios-summary-recovery`: `RunRecovery` (`ScreenModels/Summary/`), `SummaryRecoveryCard` (`Screens/Summary/`), the source handed through `ProgramsModel.summary(recovery:)`, the two series greys as tokens (`chart-series`, `chart-series-dark`: the README's #A4A5AC and #70727A), and `RecoveryReport.held` / `shown(strain:)` shared with Home's card and That day. Hand-drawn: the Recovery rows. Next: 15d (Body part balance, groups then muscles, with each built-in exercise's muscles by hand in code), from main.
 
 ## What did not go as planned
 

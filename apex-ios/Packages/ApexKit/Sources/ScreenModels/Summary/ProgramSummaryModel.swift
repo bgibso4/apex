@@ -12,14 +12,24 @@ import Training
     public private(set) var page: Loaded<ProgramSummary>
     /// Every rep record shown, "Show fewer" at their foot (`summary.recordsExpanded`); three at first.
     public var recordsExpanded = false
+    /// The Recovery card: nil with no source, nothing from it over the run, or a read that failed (logged: context
+    /// from outside the app, as Home's card is, never the page's failure).
+    public let recovery: RunRecovery?
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), its workouts
     /// read from `storage` as History reads them (`HistoryEntry`: their numbers, PRs judged against every workout
-    /// before each, of any run).
-    init(progress: RunProgress, endedOn: Day?, storage: HistoryStorage, programs: [Program]) {
+    /// before each, of any run), and its Recovery card from `recovery`.
+    init(
+        progress: RunProgress,
+        endedOn: Day?,
+        storage: HistoryStorage,
+        programs: [Program],
+        recovery: (any RecoverySource)?
+    ) {
         title = progress.program.name
+        self.recovery = recovery.flatMap { Self.recovery(of: progress, endedOn: endedOn, from: $0) }
         let ids = Set(progress.workouts.compactMap(\.id))
         page = .reading("The Program summary", logger: Self.logger) {
             let all = try HistoryEntry.entries(of: storage.history(), programs: programs)
@@ -27,6 +37,28 @@ import Training
             let first = workouts.map(\.record.startedAt).min()
             let earlier = all.filter { entry in first.map { entry.record.startedAt < $0 } ?? false }
             return ProgramSummary(progress, endedOn: endedOn, workouts: workouts, earlier: earlier)
+        }
+    }
+
+    /// The run's recovery block by block, each block's days as the run dated them, cut at the day it ended: a block
+    /// it never reached has no row.
+    private static func recovery(
+        of progress: RunProgress, endedOn: Day?, from source: any RecoverySource
+    ) -> RunRecovery? {
+        let blocks = progress.program.blocks.indices.compactMap { index -> (name: String, days: ClosedRange<Day>)? in
+            guard let days = progress.days(ofBlock: index) else { return nil }
+            let last = endedOn.map { min($0, days.upperBound) } ?? days.upperBound
+            guard days.lowerBound <= last else { return nil }
+            return (progress.program.blocks[index].name, days.lowerBound...last)
+        }
+        do {
+            return try RunRecovery(blocks: blocks, source: source)
+        } catch {
+            let name = source.name
+            logger.error(
+                "Recovery from \(name, privacy: .public) could not be read: \(String(describing: error), privacy: .public)"
+            )
+            return nil
         }
     }
 }

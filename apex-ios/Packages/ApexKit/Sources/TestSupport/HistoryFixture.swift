@@ -214,7 +214,7 @@ extension DesignedState {
             )
             if ended { try $0.endRun(on: .mockToday) }
         }
-        let home = HomeModel(programs: programs)
+        let home = HomeModel(programs: programs, recovery: SampleRecovery())
         home.openSummary()
         guard case .summary(let summary) = home.path.last else {
             fatalError("The fixture summary did not open: \(home.path)")

@@ -15,6 +15,8 @@ import Training
     public private(set) var page: Loaded<ExerciseDetailPage>
     /// 6M is the chip first shown, as Progress's.
     public private(set) var chip = ProgressChip.sixMonths
+    /// What the period's label and card slide in on, and from which side, as Progress's (motion 23a).
+    public private(set) var turns = PeriodTurns()
     /// "What is est. 1RM?" open in place (turn 8a).
     public var explanationOpen = false
     /// Whoever pushed the page opens a workout's Session detail.
@@ -81,12 +83,16 @@ import Training
 
     /// ‹: the period before this one.
     public func back() {
-        if case .loaded(let page) = page, page.canGoBack { show(index + 1) }
+        guard case .loaded(let page) = page, page.canGoBack else { return }
+        turns.turn(back: true)
+        show(index + 1)
     }
 
     /// ›: the period after this one.
     public func forward() {
-        if case .loaded(let page) = page, page.canGoForward { show(index - 1) }
+        guard case .loaded(let page) = page, page.canGoForward else { return }
+        turns.turn(back: false)
+        show(index - 1)
     }
 
     /// A row of Sessions or of the rep records: its workout's Session detail.

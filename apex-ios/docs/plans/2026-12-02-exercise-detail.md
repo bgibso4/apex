@@ -129,3 +129,10 @@ Steps (TDD: each test written and seen failing first):
 - Designed states `exercise.main` and `exercise.whatIs` (Progress's fixture, Back Squat's tile opened; `HistoryFixture.openSquat`), mocks rendered, `ExercisePictureTests`, test-map rows.
 - Checked: `make build` green, `make fast` green, `make lint` clean. Not done: `make snapshots-record` for the two states, `make compare` and opening the images, `make affected` (the live card's foot changes Live's pictures: re-record those too and name the reason in the commit), AGENTS.md's "Exercise detail" section and the roadmap line, `make unused`, the second agent's review, push and gate. `make device` is skipped today (lead's order).
 - Then PRs 2 to 4 as planned.
+
+### Hand-off (seg13c, 2026-12-02, PR 2)
+
+- Branch `feat/ios-exercise-graph` from `main` (c11c3e1), main merged in at f91b549 (PR 240: the lab's Charts exhibit, `PeriodControl`'s slide).
+- Done: `TrendSeries`, `TrendStrip`, `TrendSeries+Pick` (`ScreenModels/Charts/`, Mac tests `TrendSeriesTests`, `TrendStripTests`, `TrendPickTests`); `TrendChart`, `BlockStrip`, `TrendLegend`, `TrendStyle` (`Screens/Charts/`, drawn, no Swift Charts); the readout in `EstimatedMaxCard`; `TrendLine.smoothed` and `LiftSessions.topSet` shared, not copied; `PeriodTurns`, read by Progress and Exercise detail (the arrows slide the label and the est. 1RM card); the graph in the lab's Charts exhibit (`-chartsDrag YES`); tokens `graph-column`, `graph-outline`, `graph-deload`, `graph-block-low|mid|high`, and `graph-label`/`graph-block` at 600 as the demo's svg; "Decided by Ben" row (label column 25, PR dot 8).
+- Defaults (NEEDS BEN): a block's grey by its place in its program (block types are not in code); a session dot on the line while it is not smoothed (under 8 sessions; the demo's Program chip draws them, its 6M does not); months labelled at their first day, every other past 7, the period's ends under two; the haptic is `.selection`; the graph takes the drag, so a vertical scroll starting on it does not scroll the page (the demo's `touch-action:none`); the first session ever starts the best and is not a PR.
+- Then PRs 3 and 4 as planned.

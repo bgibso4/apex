@@ -43,11 +43,10 @@ struct ExerciseDetailScreen: View {
             label: page.label,
             canGoBack: page.canGoBack,
             canGoForward: page.canGoForward,
-            // Its label does not slide yet: Exercise detail's motion is its own segment's (13).
-            turns: 0,
-            lastTurnWentBack: false,
-            back: model.back,
-            forward: model.forward
+            turns: model.turns,
+            // An arrow slides the period's label and its card in from its side, as on Progress (motion 23a).
+            back: { withAnimation(Tokens.Motion.periodSlide) { model.back() } },
+            forward: { withAnimation(Tokens.Motion.periodSlide) { model.forward() } }
         )
         .frame(maxWidth: .infinity, minHeight: Metric.period, maxHeight: Metric.period, alignment: .trailing)
         .padding(.trailing, -Metric.periodPastEdge)
@@ -61,6 +60,8 @@ struct ExerciseDetailScreen: View {
             segmentHeight: Metric.chip
         )
         EstimatedMaxCard(page: page, explanationOpen: $model.explanationOpen)
+            // The period's numbers come in with its label; Rep records and Sessions are all time and stay.
+            .turnsIn(model.turns)
         if !page.records.standing.isEmpty {
             section("Rep records") {
                 RepRecordsCard(records: page.records.standing, open: model.open, showAll: model.showAllRecords)

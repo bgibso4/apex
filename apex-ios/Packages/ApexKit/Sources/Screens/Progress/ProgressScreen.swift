@@ -4,7 +4,7 @@ import TestSupport
 
 /// The Progress tab's landing: the period under the title, its chips, then Strength · Consistency · Protocols, the
 /// main lifts, All exercises, Recent PRs and Training (progress-decisions, the Locked table; plan
-/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile and All exercises open nothing until Exercise detail exists (segment 13).
+/// 2026-12-02-progress). A chip morphs the charts and counts the numbers; an arrow slides the period in from its side. A tile and All exercises open nothing until Exercise detail exists (segment 13).
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
@@ -66,22 +66,34 @@ struct ProgressScreen: View {
                     label: page.label,
                     canGoBack: page.canGoBack,
                     canGoForward: page.canGoForward,
-                    back: model.back,
-                    forward: model.forward
+                    turns: model.turns,
+                    lastTurnWentBack: model.lastTurnWentBack,
+                    // An arrow morphs the charts and counts the numbers as the page slides in (motion 23a).
+                    back: { withAnimation(Tokens.Motion.periodSlide) { model.back() } },
+                    forward: { withAnimation(Tokens.Motion.periodSlide) { model.forward() } }
                 )
                 .frame(maxWidth: .infinity, minHeight: Metric.period, maxHeight: Metric.period, alignment: .trailing)
                 .padding(.top, -Metric.periodIntoTitle)
                 .padding(.trailing, -Metric.periodPastEdge)
                 SegmentSwitch(
                     segments: ProgressChip.allCases.map { ($0.title, $0) },
+                    // A chip morphs the charts over 600 ms and counts the numbers (motion 23a).
                     selection: Binding {
                         model.chip
-                    } set: {
-                        model.pick($0)
+                    } set: { chip in
+                        withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
                     },
                     segmentHeight: Metric.chip
                 )
             }
+            sections(page)
+                .turnsIn(model.turns, wentBack: model.lastTurnWentBack)
+        }
+    }
+
+    /// Everything under the chips: what an arrow slides in.
+    private func sections(_ page: ProgressPage) -> some View {
+        VStack(alignment: .leading, spacing: Metric.gap) {
             Card(padding: Metric.hero) { StatCells(stats: page.hero) }
             if !page.lifts.isEmpty {
                 section("Main lifts", note: page.dates) {

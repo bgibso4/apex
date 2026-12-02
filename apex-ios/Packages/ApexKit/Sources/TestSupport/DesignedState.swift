@@ -62,6 +62,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exercisesNewMatches = "exercises.newMatches"
     case exerciseMain = "exercise.main"
     case exerciseWhatIs = "exercise.whatIs"
+    case exerciseAccessory = "exercise.accessory"
+    case exerciseLongName = "exercise.longName"
+    case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exercisesArchived = "exercises.archived"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -102,7 +106,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
             return summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
-            .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs:
+            .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
+            .exerciseLongName, .exerciseArchiveAsk, .exercisesArchived:
             return progress()
         }
     }
@@ -363,37 +368,5 @@ extension DesignedState {
         }
         arrange(preview)
         return AppModel(home: home)
-    }
-}
-
-extension DesignedState {
-    /// What the state's mock shows of the live workout: its part, and the card or sheet it has open; for Workout
-    /// complete, Finish.
-    @MainActor private func show(on live: LiveWorkoutModel) {
-        switch self {
-        case .liveExercises, .liveAllLogged: live.show(.exercises)
-        case .livePostWorkout: live.show(.postWorkout)
-        case .liveSetEditor:
-            live.show(.exercises)
-            live.edit("barbell-row", set: 1)
-        case .liveTimed:
-            live.show(.exercises)
-            live.open("suitcase-carry")
-        case .liveTimeEditor:
-            live.show(.exercises)
-            live.open("suitcase-carry")
-            live.edit("suitcase-carry", set: 1)
-        case .liveRPE, .livePrompt:
-            // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go; its prompt
-            // jump, rated 6 and asking.
-            live.show(.exercises)
-            live.open("barbell-row")
-        case .liveComplete, .sessionRead, .sessionEdit: live.confirmFinish()
-        case .liveSkip:
-            // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
-            live.show(.postWorkout)
-            live.askToFinish()
-        default: break
-        }
     }
 }

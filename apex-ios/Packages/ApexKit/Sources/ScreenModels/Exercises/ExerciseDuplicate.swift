@@ -16,7 +16,7 @@ public struct ExerciseDuplicate: Hashable, Sendable {
         if let archivedOn = match.archivedOn {
             title = "\(match.name) is archived"
             message =
-                "Archived \(archivedOn.monthAndDay). Bring it back with its history, or add a new \(match.name)."
+                "\(archivedOn.archivedLine). Bring it back with its history, or add a new \(match.name)."
             keep = "Unarchive \(match.name)"
         } else {
             title = "\(match.name) already exists"

@@ -52,8 +52,9 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     public let months: [MonthLabel]
     public let strip: TrendStrip
 
-    /// The steps a scale may take, in pounds: the smallest that leaves the most under the top line is taken.
-    private static let steps: [Double] = [5, 10, 20, 25, 40, 50, 100, 200]
+    /// The steps a scale may take, in pounds: the smallest that leaves the most under the top line is taken. The
+    /// Weight graph's scale takes the same (`WeightSeries`).
+    static let steps: [Double] = [5, 10, 20, 25, 40, 50, 100, 200]
     /// The low line is the least rounded down to this.
     private static let floor: Double = 10
     /// Past this many months, every other month is labelled; past twice it, the quarters, January with its year
@@ -110,7 +111,10 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     public var marksSessions: Bool { sessions.count < TrendLine.smoothingThreshold }
 
     /// `pounds` from 0 at the low line to 1 at the high.
-    public func level(_ pounds: Double) -> Double {
+    public func level(_ pounds: Double) -> Double { Self.level(pounds, on: scale) }
+
+    /// `pounds` from 0 at the low line of `scale` to 1 at its high; the middle with no lines to place it between.
+    static func level(_ pounds: Double, on scale: [Double]) -> Double {
         guard let low = scale.first, let high = scale.last, high > low else { return 0.5 }
         return (pounds - low) / (high - low)
     }
@@ -124,7 +128,8 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
         return [low, low + step, low + 2 * step]
     }
 
-    private static func months(over days: ClosedRange<Day>) -> [MonthLabel] {
+    /// The labels under the strip over `days`: the Weight graph's too (`WeightSeries`).
+    static func months(over days: ClosedRange<Day>) -> [MonthLabel] {
         let length = Double(max(days.upperBound.days(since: days.lowerBound), 1))
         var month = Month(containing: days.lowerBound)
         if month.first < days.lowerBound { month = month.adding(months: 1) }

@@ -236,6 +236,7 @@ extension DesignedState {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
             // With what the Program summary's sample adds: protocols ticked, efforts rated and rep records.
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, forSummary: true)
+            try exercisesAddedAndArchived(in: $0)
         }
         let app = AppModel(selectedTab: .progress, home: HomeModel(programs: programs))
         // The tab reads when first shown: shown here, so the demo's taps land on a page.
@@ -255,7 +256,9 @@ extension DesignedState {
                 exercises.openNewExercise()
                 exercises.newExercise?.name = "Press"
             }
-        case .exerciseMain, .exerciseWhatIs: openSquat(on: app.progress)
+        case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseArchiveAsk,
+            .exercisesArchived:
+            openExercise(on: app.progress)
         default: break
         }
         return app
@@ -263,6 +266,38 @@ extension DesignedState {
 }
 
 extension DesignedState {
+    /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
+    /// exercise, Back Squat with ••• Archive tapped (its question open); or the Archived screen.
+    @MainActor private func openExercise(on progress: ProgressModel) {
+        if self == .exerciseMain || self == .exerciseWhatIs { return openSquat(on: progress) }
+        progress.openAllExercises()
+        guard case .allExercises(let exercises)? = progress.path.first else { return }
+        switch self {
+        case .exerciseAccessory: exercises.open("hammer-curl")
+        case .exerciseArchiveAsk:
+            exercises.open("back-squat")
+            if case .exercise(let detail, nil) = progress.path.last { detail.askToArchive() }
+        case .exerciseLongName:
+            guard let id = exercises.sections.flatMap(\.rows).first(where: { $0.name == Self.longName })?.id
+            else { return }
+            exercises.open(id)
+        default: exercises.openArchived()
+        }
+    }
+
+    /// The Long Name demo's exercise (46a): an added one, so it has no history.
+    private static let longName = "Single-Arm Dumbbell Romanian Deadlift"
+
+    /// What the exercise states add to the sample: the Long Name demo's exercise, and for the Archived screen Back
+    /// Squat archived the day before and Hammer Curl in July.
+    private func exercisesAddedAndArchived(in store: Store) throws {
+        if self == .exerciseLongName { try store.add(NewExercise(name: Self.longName)) }
+        if self == .exercisesArchived {
+            try store.archive("back-squat", on: .fixture("2026-09-23"))
+            try store.archive("hammer-curl", on: .fixture("2026-07-02"))
+        }
+    }
+
     /// Exercise detail's demo: Back Squat's tile tapped on Progress, its explanation open for What is.
     @MainActor private func openSquat(on progress: ProgressModel) {
         progress.appear()

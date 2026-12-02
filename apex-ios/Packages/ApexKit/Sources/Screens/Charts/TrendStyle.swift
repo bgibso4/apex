@@ -1,8 +1,9 @@
 import CoreGraphics
 
-/// The est. 1RM graph's measurements. Design: design/export/app/exercise.dc.html, the graph's `<svg width="318"
-/// height="186">`: a plot 150 high, the scale's labels right-aligned at the svg's edge, the strip `y="156"` 14 high
-/// with `rx="3"`, the months' baseline at 184, PR dots `r="3.2"`, a session's dot `r="2.6"`, the picked dot `r="4"`.
+/// The est. 1RM graph's measurements, and the Weight graph's, which shares its plot, strip, months and legend
+/// (accessory.dc.html). Design: design/export/app/exercise.dc.html, the graph's `<svg width="318" height="186">`: a
+/// plot 150 high, the scale's labels right-aligned at the svg's edge, the strip `y="156"` 14 high with `rx="3"`, the
+/// months' baseline at 184, PR dots `r="3.2"`, a session's dot `r="2.6"`, the picked dot `r="4"`.
 /// Two depart from it (Ben, 2026-12-02, comparing the spike's renderers; `design/README.md`, "Decided by Ben"): the
 /// label column is Swift Charts' 25 where the mock's is 30, and a PR dot is 8 across where the mock's is 6.4.
 nonisolated enum TrendStyle {
@@ -30,6 +31,11 @@ nonisolated enum TrendStyle {
     static let blockGap: CGFloat = 1
     static let programGap: CGFloat = 3
     static let outlineWidth: CGFloat = 1
+    /// The legend under the graph (`margin-top:10px`, entries `gap:14px`, a line's swatch 14 wide), the Weight
+    /// graph's too.
+    static let legendTop: CGFloat = 10
+    static let legendSpacing: CGFloat = 14
+    static let legendSwatch: CGFloat = 14
     /// The months' labels: their middle, 6 above the svg's foot (baseline 184 at 10 pt).
     static let monthsDrop: CGFloat = 6
 

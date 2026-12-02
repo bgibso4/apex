@@ -53,6 +53,11 @@ nonisolated extension Month {
     var title: String {
         first.formatted(Date.FormatStyle(locale: .english).month(.wide).year())
     }
+
+    /// "Nov 2025": a month of the Weight graph's readout.
+    var shortTitle: String {
+        first.formatted(Date.FormatStyle(locale: .english).month(.abbreviated).year())
+    }
 }
 
 nonisolated extension WorkoutRecord {

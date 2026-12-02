@@ -13,6 +13,8 @@ struct PushedPage<Content: View>: View {
     /// The line under the large title, which goes with it ("Quads · Glutes · Barbell": exercise turn 48a). Nil on
     /// most pages.
     var subtitle: String?
+    /// The line under the small title, in the bar ("Archived Nov 11": the exercise demo's). Nil on most pages.
+    var barSubtitle: String?
     @ViewBuilder let content: Content
 
     @State private var position = ScrollPosition()
@@ -89,12 +91,19 @@ struct PushedPage<Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(title)
-                    .font(Tokens.Typography.screenTitle)
-                    .foregroundStyle(Tokens.Color.text)
-                    .lineLimit(smallTitleLines)
-                    .multilineTextAlignment(.center)
-                    .opacity(reveal.small)
+                VStack(spacing: 0) {
+                    Text(title)
+                        .font(Tokens.Typography.screenTitle)
+                        .foregroundStyle(Tokens.Color.text)
+                        .lineLimit(smallTitleLines)
+                        .multilineTextAlignment(.center)
+                    if let barSubtitle {
+                        Text(barSubtitle)
+                            .font(Tokens.Typography.helper)
+                            .foregroundStyle(Tokens.Color.textSecondary)
+                    }
+                }
+                .opacity(reveal.small)
             }
         }
     }

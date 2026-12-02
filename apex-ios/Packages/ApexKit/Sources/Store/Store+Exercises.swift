@@ -66,7 +66,6 @@ extension Store: ExercisesStorage {
         return id
     }
 
-    // periphery:ignore - Exercise detail's ••• Archive calls it (segment 13, its menu's pull request)
     public func archive(_ id: Exercise.ID, on day: Day) throws {
         let changed = Stored.instant(now())
         try write { database in

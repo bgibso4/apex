@@ -10,12 +10,8 @@ struct TrendChart: View {
     let series: TrendSeries
     @Binding var pick: TrendPick?
 
-    private enum Metric {
-        static let legendTop: CGFloat = 10
-    }
-
     var body: some View {
-        VStack(spacing: Metric.legendTop) {
+        VStack(spacing: TrendStyle.legendTop) {
             GeometryReader { proxy in
                 plot(width: proxy.size.width - TrendStyle.labelColumn)
             }
@@ -54,7 +50,7 @@ struct TrendChart: View {
             }
             BlockStrip(strip: series.strip, picked: segment, width: width)
                 .offset(y: TrendStyle.stripTop)
-            months(map)
+            ChartMonths(months: series.months, width: width)
         }
         .frame(width: width + TrendStyle.labelColumn, height: TrendStyle.height, alignment: .topLeading)
         .contentShape(.rect)
@@ -137,24 +133,6 @@ struct TrendChart: View {
                 .fill(isRecord ? Tokens.Color.moss : Tokens.Color.text)
                 .frame(width: TrendStyle.pickedDot, height: TrendStyle.pickedDot)
                 .position(x: across, y: map.y(isRecord ? session.best : session.line))
-        }
-    }
-
-    private func months(_ map: Map) -> some View {
-        ForEach(series.months, id: \.along) { month in
-            let across = map.x(month.along)
-            Text(month.text)
-                .font(Tokens.Typography.graphLabel)
-                .foregroundStyle(Tokens.Color.textMuted)
-                .fixedSize()
-                .alignmentGuide(.leading) { label in
-                    switch month.anchor {
-                    case .leading: -across
-                    case .center: label.width / 2 - across
-                    case .trailing: label.width - across
-                    }
-                }
-                .alignmentGuide(.top) { label in label[VerticalAlignment.center] - TrendStyle.monthsCentre }
         }
     }
 

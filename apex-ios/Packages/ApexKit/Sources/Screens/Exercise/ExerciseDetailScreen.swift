@@ -24,7 +24,7 @@ struct ExerciseDetailScreen: View {
     static let sessionsShown = 3
 
     var body: some View {
-        PushedPage(title: model.title, subtitle: model.subheader) {
+        PushedPage(title: model.title, subtitle: model.subheader, barSubtitle: model.archivedLine) {
             VStack(alignment: .leading, spacing: Metric.gap) {
                 switch model.page {
                 case .loaded(let page): content(page)
@@ -35,6 +35,34 @@ struct ExerciseDetailScreen: View {
         }
         .background { ScreenField() }
         .onAppear { model.appear() }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+        .failureAlert("Could not change the exercise", failure: $model.writeFailure)
+    }
+
+    /// ••• (the demo's, Apple's menu with an icon at each row's right: "Decided by Ben", 2026-12-01). Archive asks
+    /// first; Unarchive, while it is archived, asks nothing. Edit exercise is not here: no table holds an edit of a
+    /// built-in exercise yet (plan, PR 4).
+    private var menu: some View {
+        Menu("More", systemImage: "ellipsis") {
+            if model.isArchived {
+                Button("Unarchive", systemImage: "tray.and.arrow.up", action: model.unarchive)
+            } else {
+                Button("Archive", systemImage: "archivebox", action: model.askToArchive)
+            }
+        }
+        .tint(Tokens.Color.text)
+        .accessibilityIdentifier("exercise.more")
+        // Apple's dialog on the menu's button, as the overview's and Session detail's: the demo's line and its
+        // Archive <name> in blue, not red, since nothing is lost.
+        .confirmationDialog(
+            "Archive \(model.title)?",
+            isPresented: $model.isAskingToArchive,
+            titleVisibility: .hidden
+        ) {
+            Button("Archive \(model.title)", action: model.archive)
+        } message: {
+            Text("It leaves your lists and workouts. Its history and records stay; bring it back from Archived.")
+        }
     }
 
     @ViewBuilder
@@ -59,9 +87,15 @@ struct ExerciseDetailScreen: View {
             },
             segmentHeight: Metric.chip
         )
-        EstimatedMaxCard(page: page, explanationOpen: $model.explanationOpen)
-            // The period's numbers come in with its label; Rep records and Sessions are all time and stay.
-            .turnsIn(model.turns)
+        Group {
+            if page.isMainLift {
+                EstimatedMaxCard(page: page, explanationOpen: $model.explanationOpen)
+            } else if let weight = page.weight {
+                WeightCard(weight: weight)
+            }
+        }
+        // The period's numbers come in with its label; Rep records and Sessions are all time and stay.
+        .turnsIn(model.turns)
         if !page.records.standing.isEmpty {
             section("Rep records") {
                 RepRecordsCard(records: page.records.standing, open: model.open, showAll: model.showAllRecords)

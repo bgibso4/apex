@@ -22,14 +22,15 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     /// program says it (Home Explorations 13f: "11 weeks · Aug 3 – Oct 18"). Nil before the run's first day.
     public let programNote: String?
 
-    /// `open` is the workout in progress, if one is: Resume then holds Today's place.
-    init(card: ProgramCard, progress: RunProgress, open: WorkoutRecord? = nil) {
+    /// `open` is the workout in progress, if one is: Resume then holds Today's place. `finished` is the run's
+    /// finished workouts with their numbers, newest first, for the evening card.
+    init(card: ProgramCard, progress: RunProgress, open: WorkoutRecord? = nil, finished: [HistoryEntry] = []) {
         let planned = progress.planned
         programID = card.id
         self.card = card
         programNote = card.tag ?? progress.ran
         subheader = progress.subheader
-        today = TodayCard(progress, planned: planned, open: open)
+        today = TodayCard(progress, planned: planned, open: open, finished: finished)
         week = WeekStripDay.week(of: progress, planned: planned, meaning: .date)
     }
 }

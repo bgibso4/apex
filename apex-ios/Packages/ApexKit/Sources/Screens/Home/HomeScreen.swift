@@ -129,6 +129,14 @@ extension HomeScreen {
             RestDayCardView(card: card)
         case .resume(let card):
             ResumeCardView(card: card) { model.primary(of: today) }
+        case .evening(let card):
+            // The whole card opens the workout (13c): pressed in as Home's other cards that open something.
+            Button {
+                model.primary(of: today)
+            } label: {
+                EveningCardView(card: card)
+            }
+            .buttonStyle(.cardPress)
         case .workout(let card), .paused(let card), .upNext(let card):
             ActionCardView(card: card) {
                 model.primary(of: today)

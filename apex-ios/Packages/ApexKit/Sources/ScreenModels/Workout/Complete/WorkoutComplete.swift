@@ -58,16 +58,11 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             .compactMap(\.self).joined(separator: " · ")
         title = session.name
         when = "\(Self.time(record.startedAt, in: record.zone)) – \(Self.time(finishedAt, in: record.zone))"
-        let (hours, minutes) = summary.minutes.quotientAndRemainder(dividingBy: 60)
-        let time: [SummaryStat.Part] =
-            hours > 0
-            ? [.number("\(hours)"), .unit(" h "), .number("\(minutes)"), .unit(" m")]
-            : [.number("\(minutes)"), .unit(" min")]
         let rpe = summary.averageRPE.map {
             $0.formatted(.number.precision(.fractionLength(1)).locale(.english))
         }
         stats = [
-            SummaryStat(time, label: "Time"),
+            SummaryStat.time(minutes: summary.minutes),
             SummaryStat([.number("\(summary.records.count)")], label: "PRs"),
             SummaryStat([.number("\(summary.setsLogged)"), .unit(" / \(summary.setsPlanned)")], label: "Sets"),
             SummaryStat([.number(rpe ?? RunProgress.undated)], label: "Avg RPE"),

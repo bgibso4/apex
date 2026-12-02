@@ -13,6 +13,10 @@ import Training
     public private(set) var chip = ProgressChip.sixMonths
     /// Recent PRs shows every row (17c, 28a).
     public private(set) var recordsOpen = false
+    /// The screens pushed over the tab.
+    public var path: [ProgressDestination] = []
+    /// Makes All exercises over the same storage (`ProgramsModel.allExercises()`).
+    var makeAllExercises: (() -> AllExercisesModel)?
 
     /// What Home's read knows that History's does not.
     struct Source {
@@ -77,8 +81,18 @@ import Training
     /// Show all N, and Show fewer.
     public func toggleRecords() { recordsOpen.toggle() }
 
-    /// Storage changed (the bell), or the day may have: read again when next shown.
-    public func storageChanged() { isStale = true }
+    /// The All exercises card: pushes All exercises.
+    public func openAllExercises() {
+        guard let exercises = makeAllExercises?() else { return }
+        path = [.allExercises(exercises)]
+    }
+
+    /// Storage changed (the bell), or the day may have: read again when next shown, and so does a screen pushed
+    /// over the tab.
+    public func storageChanged() {
+        isStale = true
+        for case .allExercises(let exercises) in path { exercises.storageChanged() }
+    }
 
     /// The tab is shown: read if it never was, and again if storage changed since.
     public func appear() {

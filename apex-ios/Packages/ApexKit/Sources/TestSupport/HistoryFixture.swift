@@ -241,6 +241,12 @@ extension DesignedState {
         case .progressYear: app.progress.pick(.year)
         case .progressAll: app.progress.pick(.all)
         case .progressRecordsOpen: app.progress.toggleRecords()
+        // All exercises, pushed from the card (plan 2026-12-02-all-exercises); its filter open on All.
+        case .exercisesList, .exercisesFilter:
+            app.progress.openAllExercises()
+            if self == .exercisesFilter, case .allExercises(let exercises)? = app.progress.path.first {
+                exercises.isFiltering = true
+            }
         default: break
         }
         return app

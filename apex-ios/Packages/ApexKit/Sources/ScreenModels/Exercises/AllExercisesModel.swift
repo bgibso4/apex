@@ -12,6 +12,8 @@ import Training
     public var search = ""
     /// The filter applied (✓ on the sheet).
     public var filter = ExerciseFilter()
+    /// The filter's sheet is open.
+    public var isFiltering = false
 
     private let storage: any HistoryStorage & ExercisesStorage
     private let programs: [Program]
@@ -51,4 +53,9 @@ import Training
             return AllExercisesPage(catalog: catalog, figures: ExerciseFigures(entries), today: today)
         }
     }
+}
+
+extension AllExercisesModel: nonisolated Hashable {
+    public nonisolated static func == (lhs: AllExercisesModel, rhs: AllExercisesModel) -> Bool { lhs === rhs }
+    public nonisolated func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
 }

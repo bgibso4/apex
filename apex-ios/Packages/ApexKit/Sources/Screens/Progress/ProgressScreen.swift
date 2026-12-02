@@ -4,11 +4,12 @@ import TestSupport
 
 /// The Progress tab's landing: the period under the title, its chips, then Strength · Consistency · Protocols, the
 /// main lifts, All exercises, Recent PRs and Training (progress-decisions, the Locked table; plan
-/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile and All exercises open nothing until Exercise detail exists (segment 13).
+/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile opens nothing until Exercise detail exists (segment 13); All exercises pushes its screen
+/// (segment 14).
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
-    let model: ProgressModel
+    @Bindable var model: ProgressModel
 
     private static let title = "Progress"
 
@@ -35,7 +36,7 @@ struct ProgressScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $model.path) {
             TabPage {
                 Text(Self.title)
                     .font(Tokens.Typography.tabTitle)
@@ -56,6 +57,11 @@ struct ProgressScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.appear() }
+            .navigationDestination(for: ProgressDestination.self) { destination in
+                switch destination {
+                case .allExercises(let exercises): AllExercisesScreen(model: exercises)
+                }
+            }
         }
     }
 
@@ -116,8 +122,14 @@ struct ProgressScreen: View {
         }
     }
 
-    /// All exercises: the way to every exercise's detail (segment 13).
+    /// All exercises: pushes All exercises (segment 14), pressing in as a card that opens something does.
     private func exercises(_ line: String) -> some View {
+        Button(action: model.openAllExercises) { exercisesCard(line) }
+            .buttonStyle(.cardPress)
+            .accessibilityIdentifier("progress.allExercises")
+    }
+
+    private func exercisesCard(_ line: String) -> some View {
         Card(padding: .card(top: 0, bottom: 0)) {
             HStack(spacing: Metric.gap) {
                 VStack(alignment: .leading, spacing: Metric.exercisesLine) {

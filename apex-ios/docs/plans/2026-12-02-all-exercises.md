@@ -60,10 +60,10 @@ CREATE TABLE exercise_archive (
 ## Rules taken (each a default where the design is silent; NEEDS BEN)
 
 1. **Any exercise can be archived, built-in or added** (turn 12, Ben: "a list of all exercises that have a field archived or not"). Archiving hides it from All exercises (and from Add exercise and Swap when they exist); its history, records and Progress stay; **a program's session still lists it** (programs are code; Q3 was a proposal).
-2. **The list is every built-in exercise of the app's programs** (`ProgressHistory.exerciseCount`'s set) **and every added one, not archived**, A–Z by name ignoring case, a section per first letter, `#` for a name that starts with no letter. The index down the right edge jumps to a letter's section; a letter with no section is drawn dim and does nothing.
+2. **The list is every built-in exercise of the app's programs** (`ProgressHistory.exerciseCount`'s set) **and every added one, not archived**, A–Z by name ignoring case, a section per first letter, `#` for a name that starts with no letter. The index down the right edge is drawn and answers no tap, as the demo draws it (`pointer-events:none`).
 3. **A row:** the name; under it the last day it was logged (Progress's Recent PRs spelling: "Today", "Mon" within six days, "Oct 29") or "Not logged yet"; at the right its **best**: the heaviest weight logged ("368 lb"); for one with no weight, the most reps in a set ("15 reps"); for a timed one, the longest set ("0:45"); for a distance, the longest ("250 m"); none when not logged. The demo's numbers match the heaviest set, not an est. 1RM.
 4. **Search** matches the name, ignoring case, with the filter. Nothing matching: "No exercises match this filter." (the demo's line).
-5. **The filter** (r8c): Body part (All, Legs, Back, Chest, Shoulders, Arms, Core: an exercise's body parts, any of them), Equipment (All, Barbell, Dumbbell, Cable, Machine, Bodyweight, Kettlebell, Other) and Lift type (All, Main lift, Accessory); one pick each, applied on ✓, Reset puts the three on All; blue icon and dot while any is not All. The lists are the demo's sample lists ("defined by a config list later").
+5. **The filter** (r8c), the system's picker with three columns, so one band runs across them; its rows are the system's type, larger than the demo's 19/16/14 (NEEDS BEN): Body part (All, Legs, Back, Chest, Shoulders, Arms, Core: an exercise's body parts, any of them), Equipment (All, Barbell, Dumbbell, Cable, Machine, Bodyweight, Kettlebell, Other) and Lift type (All, Main lift, Accessory); one pick each, applied on ✓, Reset puts the three on All; blue icon and dot while any is not All. The lists are the demo's sample lists ("defined by a config list later").
 6. **A built-in's equipment is written by hand** in `BuiltInExercises.swift`, as its muscles are; the run and protocols-like work ("Core Circuit", "Hip Mobility Flow", "Easy Run", "Sprints", "SkiErg Intervals") are Other or Bodyweight by their names.
 7. **Lift type:** a built-in is a main lift when one of the app's programs has it as a main lift, else an accessory. An added one's is what the form says; Automatic is an accessory until a program holds it.
 8. **New exercise (PR 2):** the form's Body part pills are the app's muscles (seventeen, `Muscle`), not the demo's ten sample pills (Back and Shoulders are groups the app splits): Body part balance then counts an added exercise. Equipment opens the standard menu. An added exercise takes a weight unless its equipment is Bodyweight, and is never timed.
@@ -71,9 +71,16 @@ CREATE TABLE exercise_archive (
 
 ## Tasks
 
-- [ ] **1a** v14 and `Store+Exercises.swift`: tables, `ExercisesStorage` (`exercises()`, `add`, `archive(_:on:)`, `unarchive`), migration and refusal tests.
-- [ ] **1b** `Exercise.equipment`, `Exercise.progressionStep` stored; built-ins' equipment; `ExerciseCatalog` (built-ins ∪ added, archives) with Mac tests.
-- [ ] **1c** `AllExercisesModel`: sections, rows' figures, search, filter, `.failed`; Mac tests.
-- [ ] **1d** `AllExercisesScreen` on `PushedPage`, letter index, filter sheet; `ProgressDestination`; states `exercises.list`, `exercises.filter`, picture class.
+- [x] **1a** v14 and `Store+Exercises.swift`: tables, `ExercisesStorage` (`exercises()`, `add`, `archive(_:on:)`, `unarchive`), migration and refusal tests.
+- [x] **1b** `Exercise.equipment`, `Exercise.progressionStep` stored; built-ins' equipment; `ExerciseCatalog` (built-ins ∪ added, archives) with Mac tests.
+- [x] **1c** `AllExercisesModel`: sections, rows' figures, search, filter, `.failed`; Mac tests.
+- [x] **1d** (the floating + comes with PR 2, so `exercises.list` has none yet) `AllExercisesScreen` on `PushedPage`, letter index, filter sheet; `ProgressDestination`; states `exercises.list`, `exercises.filter`, picture class.
 - [ ] **2** New exercise.
 - [ ] **3** Archive and restore.
+
+## Where it stands (seg14a, 2026-12-02, handing off at its context limit)
+
+- Done on `feat/ios-all-exercises`, pushed, **no pull request yet**: the plan, v14 and `Store+Exercises.swift`, built-ins' equipment, `ExerciseCatalog`, `AllExercisesModel` and its page, `AllExercisesScreen` with the filter sheet, Progress's card pushing it, `exercises.list` and `exercises.filter` recorded (`make retest ONLY=ApexSnapshotTests/ExercisesPictureTests` green; compare images opened). `make fast`, `make lint` and `make build` green.
+- **Why no pull request yet:** `make unused` fails on what only PR 2 and 3 use (`add`, `NewExercise`, `Exercise.note`, `archive`, `unarchive`, `ExerciseCatalog.archivedOn`, `AllExercisesPage.archivedCount`). Fold task 2 (New exercise, which uses `add` and `note`) and task 3 (Archived row and screen, which use the rest) into this branch, then open one pull request, as the lead asks (fewer, larger).
+- **Migration name:** v14 is registered after v12; `seg11a` takes v13. Merge after theirs, or settle with the lead first (Data: "Two branches that each add the next migration settle the name before either merges").
+- Not run yet: `make affected`, `make gate`.

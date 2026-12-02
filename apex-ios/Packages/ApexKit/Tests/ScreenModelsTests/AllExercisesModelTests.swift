@@ -126,4 +126,17 @@ struct AllExercisesModelTests: ProgressTesting {
         }
         #expect(model.sections.isEmpty)
     }
+
+    @Test func progressPushesItAndTellsItWhenStorageChanged() throws {
+        let progress = home().programs.progress()
+        progress.openAllExercises()
+        guard case .allExercises(let model)? = progress.path.first else {
+            Issue.record("nothing pushed: \(progress.path)")
+            return
+        }
+        let id = try fixture.store.add(NewExercise(name: "Pec Deck"))
+        progress.storageChanged()
+        model.appear()
+        #expect(rows(model).contains { $0.id == id })
+    }
 }

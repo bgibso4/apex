@@ -36,6 +36,8 @@ struct LiftTileView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Metric.valueToUnit) {
                         Text(tile.value)
                             .font(Tokens.Typography.readout)
+                            // A number counts to its next value when the change is animated.
+                            .contentTransition(.numericText())
                             .tracking(Tokens.Typography.readoutTracking)
                             .foregroundStyle(Tokens.Color.text)
                         Text("lb")

@@ -170,6 +170,7 @@ enum Tokens {
 
     enum Motion {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
+        static let chartRange = Animation.timingCurve(0.65, 0, 0.35, 1, duration: 0.6)
         static let checkInCollapse = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.32)
         static let checkInOpen = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.44)
         static let checkInPulse = Animation.easeOut(duration: 0.9)
@@ -177,6 +178,7 @@ enum Tokens {
         static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
         static let edgeLight = Animation.timingCurve(0.45, 0.05, 0.3, 1, duration: 1.5)
         static let miniTitle = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.22)
+        static let periodSlide = Animation.timingCurve(0.65, 0, 0.35, 1, duration: 0.42)
         static let quick = Animation.easeOut(duration: 0.18)
         static let recordRise = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.52)
         static let recordTagOut = Animation.easeOut(duration: 0.1)
@@ -221,6 +223,7 @@ enum Tokens {
         enum Distance {
             static let checkInPulse: CGFloat = 8
             static let miniTitleRise: CGFloat = 7
+            static let periodSlide: CGFloat = 40
             static let recordRise: CGFloat = 14
             static let rise: CGFloat = 12
             static let sideSlide: CGFloat = 28

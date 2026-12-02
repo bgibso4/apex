@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# A simulator test run waits its turn on this Mac, and every other xcodebuild waits for it. scripts/sim-tests.sh
-# calls hold and calm; the Makefile calls wait.
+# A simulator test run waits its turn on this Mac, and other heavy work waits for it. scripts/sim-tests.sh calls
+# hold and calm; the Makefile calls wait, and so does Herdr's worktree bootstrap.
 #   mac-turn.sh hold <who> <command…>  runs the command as the Mac's one simulator test run, and gives back its
 #                                      exit status. While another run holds the lock it waits, saying on stderr
 #                                      whom it waits for every 15 s. It never gives up: the lock is held only by
@@ -11,9 +11,13 @@
 #                                      xcodebuild outside a simulator test run calls it first (`make build`,
 #                                      `make fast`, the unused-code scan, `make device`): one started while a run
 #                                      timed its tests made them slower, and the wait for calm cannot see a build
-#                                      that starts after it (issue 180, Ben's option 1). It waits through the run's
-#                                      build and boot too: short beside its tests, but
-#                                      minutes in a cold checkout.
+#                                      that starts after it (issue 180, Ben's option 1). So does a checkout's
+#                                      setup (issue 202, Ben: "Yes, make setup wait"): `make setup`,
+#                                      `make generate`, `make boot`, `make mocks`, and the heavy steps of Herdr's
+#                                      worktree bootstrap (arsenal, profiles/). It waits through the run's build
+#                                      and boot too: short beside its tests, but minutes in a cold checkout.
+#                                      Inside the run that holds the Mac (hold marks its command's environment
+#                                      with APEX_TURN_HELD) it returns at once: a run boots through `make boot`.
 #   mac-turn.sh calm                   waits until the Mac is calm, saying on stderr what it read at each check,
 #                                      and prints the last reading: "CPU 85% idle, load 2.10 · calm". After
 #                                      CALM_CAP seconds it stops waiting and the reading says BUSY. Always exit 0:
@@ -36,7 +40,8 @@
 # The numbers below were chosen from measurements on Ben's Mac on 2026-11-30 (AGENTS.md, "Keeping it fast", has
 # them) and are his to change.
 # APEX_TURN_LOCK, APEX_TURN_EVERY, APEX_MAC_READING and APEX_CALM_CAP are seams for the bats tests. Like every APEX_
-# variable, one in the environment stops `make gate` posting its result (scripts/mac-gate.sh).
+# variable, one in the environment stops `make gate` posting its result (scripts/mac-gate.sh). So does
+# APEX_TURN_HELD, which is hold's own: set by hand in a shell, every wait started from it returns at once.
 set -uo pipefail
 
 CALM_IDLE=60   # percent of CPU idle, or more
@@ -59,9 +64,11 @@ hold() {
 	shift
 	mkdir -p "$(dirname "$lock")" && not_yet="$(mktemp)" || return
 	while :; do
-		# The shell under the lock removes our own file, writes who holds the lock, then becomes the command.
+		# The shell under the lock removes our own file, writes who holds the lock, then becomes the command, which
+		# is told it runs under the lock (APEX_TURN_HELD): a wait inside it has no one to wait for.
 		/usr/bin/lockf -k -s -t "$every" "$lock" /bin/sh -c \
-			'rm "$1" && echo "$2, pid $$ since $(date +%H:%M:%S)" >"$0" && shift 2 && exec "$@"' "$lock" "$not_yet" "$who" "$@"
+			'rm "$1" && echo "$2, pid $$ since $(date +%H:%M:%S)" >"$0" && shift 2 && export APEX_TURN_HELD=1 && exec "$@"' \
+			"$lock" "$not_yet" "$who" "$@"
 		status=$?
 		# Our file gone means the command ran, and this is its status, 75 included. Still there, 75 is lockf's
 		# "not got" and anything else is lockf failing.
@@ -104,7 +111,7 @@ if [ "${1:-}" = hold ] && [ $# -ge 3 ]; then
 	shift
 	hold "$@"
 elif [ "${1:-}" = wait ] && [ $# -eq 2 ]; then
-	hold "$2" true
+	[ -n "${APEX_TURN_HELD:-}" ] || hold "$2" true
 elif [ "${1:-}" = calm ] && [ $# -eq 1 ]; then
 	calm
 else

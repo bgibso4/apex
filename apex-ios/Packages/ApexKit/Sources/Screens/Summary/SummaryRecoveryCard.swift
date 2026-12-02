@@ -96,7 +96,9 @@ struct SummaryRecoveryCard: View {
         }
     }
 
-    /// 0 at the left, 50 at the middle, 100 at the right of the bars' width; Strain over its column.
+    /// 0, 50 and 100 over the bars' width, set in from the left by the row's gap: the demo's row opens with an empty
+    /// `width:0px` span and its `gap:10px`, so 0 stands 10 right of its line and 50 5 right of its own, while 100 ends
+    /// on its line. Strain over its column.
     private var scale: some View {
         HStack(spacing: Metric.columnGap) {
             ZStack {
@@ -107,6 +109,7 @@ struct SummaryRecoveryCard: View {
             .font(Tokens.Typography.metricLabel)
             .foregroundStyle(Tokens.Color.textMuted)
             .frame(height: Metric.scaleHeight)
+            .padding(.leading, Metric.columnGap)
             // `width:34px;text-align:right`: the word is wider than its column and runs on past it to the right, as
             // the demo draws it, clear of the scale's 100.
             Eyebrow(text: "Strain")

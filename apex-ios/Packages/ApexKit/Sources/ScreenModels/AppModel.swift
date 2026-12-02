@@ -7,6 +7,8 @@ import Training
     public let home: HomeModel
     /// The Workout tab, over the same read of the run as Home.
     public let workout: WorkoutModel
+    /// The Progress tab, over the same read of the run as Home.
+    public let progress: ProgressModel
     #if DEBUG
         /// The device lab. Debug builds only.
         public let lab = LabModel()
@@ -23,6 +25,7 @@ import Training
     ) {
         self.home = home
         workout = WorkoutModel(programs: home.programs, presence: presence)
+        progress = home.programs.progress()
         // A workout in progress opens the app on it (decision 4, default A).
         self.selectedTab = workout.live == nil ? selectedTab : .workout
         // The tabs do not know each other: what one asks of another goes through here. Home's Start Workout and
@@ -50,5 +53,8 @@ import Training
     public func refresh() {
         home.refresh()
         workout.refresh()
+        // Progress reads when it is shown: at once while it is the tab he is on.
+        progress.storageChanged()
+        if selectedTab == .progress { progress.appear() }
     }
 }

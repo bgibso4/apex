@@ -35,24 +35,17 @@ public nonisolated struct ProtocolGroup: Equatable, Sendable, Identifiable {
         [(ProtocolPart.warmUp, "Pre-workout"), (.postWorkout, "Post-workout")].compactMap { part, title in
             var names: [String] = []
             for session in program.sessionsInOrder {
-                for name in protocols(of: session, part).map(\.name) where !names.contains(name) {
+                for name in session.protocols(part).map(\.name) where !names.contains(name) {
                     names.append(name)
                 }
             }
             let rows = names.compactMap { name -> Row? in
-                let held = workouts.filter { protocols(of: $0.session, part).contains { $0.name == name } }
+                let held = workouts.filter { $0.session.protocols(part).contains { $0.name == name } }
                 guard !held.isEmpty else { return nil }
                 let done = held.filter { $0.record.ticked.contains(ProtocolTick(part, name)) }.count
                 return Row(name: name, done: done, held: held.count)
             }
             return rows.isEmpty ? nil : Self(title: title, rows: rows)
-        }
-    }
-
-    private static func protocols(of session: Program.Session, _ part: ProtocolPart) -> [TrainingProtocol] {
-        switch part {
-        case .warmUp: session.warmUp
-        case .postWorkout: session.postWorkout
         }
     }
 }

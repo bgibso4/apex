@@ -34,8 +34,8 @@ public nonisolated struct RecoveryCard: Equatable, Sendable {
     /// design has no form without one, so Home leaves the card out rather than show a made-up number.
     init?(_ report: RecoveryReport, source: String, today: Day) {
         guard let last = report.days.last, last.day == today, let score = last.percent else { return nil }
-        self.score = "\(RecoveryReport.held(score))%"
-        average = report.thirtyDayAverage.map { "30-day avg \($0)%" }
+        self.score = RecoveryReport.shown(percent: score)
+        average = report.thirtyDayAverage.map { "30-day avg \(RecoveryReport.shown(percent: $0))" }
         bars = report.days.map { day in
             Bar(
                 letter: day.day.weekday.letter,
@@ -43,7 +43,7 @@ public nonisolated struct RecoveryCard: Equatable, Sendable {
                 isToday: day.day == today
             )
         }
-        sleep = report.sleep.map { "\($0)%" }
+        sleep = report.sleep.map(RecoveryReport.shown(percent:))
         strain = report.strain.map(RecoveryReport.shown(strain:))
         self.source = source
     }

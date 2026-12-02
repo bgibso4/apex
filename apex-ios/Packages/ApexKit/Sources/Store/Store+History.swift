@@ -11,13 +11,15 @@ extension Store: HistoryStorage {
         try queue.read { database in
             let workouts = try Self.finishedWorkouts(in: database)
             let runs = try Row.fetchAll(
-                database, sql: "SELECT id, program_id, started_on FROM program_run ORDER BY started_on, created_at, id")
+                database,
+                sql: "SELECT id, program_id, started_on, ended_on FROM program_run ORDER BY started_on, created_at, id")
             return try runs.compactMap { run in
                 guard let ofRun = workouts[run["id"]] else { return nil }
                 return RunHistory(
                     id: run["id"],
                     run: try Self.run(run, in: database, workouts: ofRun),
-                    workouts: ofRun
+                    workouts: ofRun,
+                    endedOn: try (run["ended_on"] as String?).map(Self.day)
                 )
             }
         }

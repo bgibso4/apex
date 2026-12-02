@@ -106,6 +106,13 @@ struct SessionDetailModelTests {
         #expect(try page(model(id, recovery: FailingRecovery())).thatDay == nil)
     }
 
+    /// A percentage a source reports out of range is held to 0 to 100, as Home's card holds it.
+    @Test func thatDayHoldsAPercentToItsRange() throws {
+        let id = try done()
+        let thatDay = try #require(try page(model(id, recovery: OutOfRangeRecovery())).thatDay)
+        #expect([thatDay.recovery, thatDay.sleep] == ["100%", "0%"])
+    }
+
     @Test func aFailedReadIsAFailureNotAnEmptyPage() throws {
         let id = try done()
         let model = SessionDetailModel(
@@ -172,6 +179,14 @@ struct SessionDetailModelTests {
         model.appear()
 
         #expect(left == 1)
+    }
+}
+
+/// A recovery source whose percentages are out of range.
+private struct OutOfRangeRecovery: RecoverySource {
+    var name: String { "Out of range" }
+    func recovery(on day: Day, days: Int) -> RecoveryReport? {
+        RecoveryReport(days: [.init(day: day, percent: 120)], thirtyDayAverage: nil, sleep: -3, strain: nil)
     }
 }
 

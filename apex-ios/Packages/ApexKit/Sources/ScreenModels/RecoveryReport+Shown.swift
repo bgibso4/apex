@@ -10,4 +10,7 @@ nonisolated extension RecoveryReport {
 
     /// A percentage held to 0 to 100, whatever a source reports.
     static func held(_ percent: Int) -> Int { min(max(percent, 0), 100) }
+
+    /// "84%": a percentage as every card says it, held to its range.
+    static func shown(percent: Int) -> String { "\(held(percent))%" }
 }

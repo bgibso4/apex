@@ -67,10 +67,10 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         ]
         records = summary.records.map { record in
             switch record.kind {
-            case .estimatedMax(let pounds):
-                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: "\(Int(pounds.rounded())) lb")
-            case .reps(let count, let pounds):
-                Row(name: record.exercise.name, kind: "\(count)-rep record", value: "\(ExerciseCard.pounds(pounds)) lb")
+            case .estimatedMax:
+                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value)
+            case .reps(let count, _):
+                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value)
             }
         }
         skipped = summary.skipped.map { Skipped(name: $0.exercise.name, reason: $0.reason?.title) }

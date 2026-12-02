@@ -25,14 +25,24 @@ DEVICE         ?=
 .PHONY: setup sim boot generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
 	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
 
+# Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
+# (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and a checkout's setup, generating, booting and
+# rendering the mocks (issue 202). The name says which target, in which checkout, as the runs' own names do.
+WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
+# Not a simulator test run's own target: its place in the queue is taken by its script, and a wait in its `generate`
+# would end with the run before it and leave the Mac, while it generated, to whatever else was waiting.
+affected gate-tests steady snapshots-record: WAIT_TURN = @true
+
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
-# a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses.
+# a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses. Then,
+# after waiting its turn (WAIT_TURN), the two heavy parts: this checkout's simulator, and what is generated.
 setup:
 	@missing=0; for tool in xcodegen swiftlint xcbeautify jq bats periphery; do \
 		command -v $$tool >/dev/null || { echo "missing: brew install $$tool"; missing=1; }; \
 	done; [ $$missing -eq 0 ] || exit 1
 	@hooks="$$(git rev-parse --path-format=absolute --git-path hooks)"; mkdir -p "$$hooks" && \
 		install -m 755 scripts/pre-commit-wrapper "$$hooks/pre-commit"
+	@$(WAIT_TURN)
 	@$(MAKE) --no-print-directory sim generate
 
 # This checkout's simulator as `simctl list` prints it: its name, then its ID and state. Nothing when it is missing.
@@ -59,27 +69,26 @@ XCB_FLAGS     := -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates
 # By ID: a Mac with an iPhone 17 for more than one iOS version makes the name alone ambiguous to simctl.
 # Waiting: on a slow machine filing-cabinet's UI test runner once started before the simulator's accessibility had
 # loaded, and failed before any test ran.
+# It waits its turn first (WAIT_TURN), which inside a run is no wait: the run holds the Mac itself.
 boot: sim
+	@$(WAIT_TURN)
 	@udid="$$($(SIM_LISTED) | head -1 | grep -oE '[0-9A-F-]{36}')"; mkdir -p .build; \
 		xcrun simctl bootstatus "$$udid" -b >.build/boot.log 2>&1 || \
 		{ cat .build/boot.log >&2; echo "error: $(SIM_DEVICE) on iOS $(SIM_OS) did not boot" >&2; exit 1; }
 
 # Everything generated: the tokens (design/tokens.json to Generated/Tokens.swift), the wordmark's font and logo mark
 # (copied from the export only when they differ: a rewritten file would recompile Screens), then the Xcode project
-# and its package pins.
+# and its package pins. It waits its turn first (WAIT_TURN), except before a simulator test run, which says why.
 GENERATED_RESOURCES := Packages/ApexKit/Sources/Screens/DesignSystem/Generated/Resources
 generate:
 	@command -v xcodegen >/dev/null || { echo "error: xcodegen is missing. Install it: brew install xcodegen" >&2; exit 1; }
+	$(WAIT_TURN)
 	swift scripts/generate-tokens.swift
 	@mkdir -p $(GENERATED_RESOURCES) && for file in Exo2-ExtraBold.ttf logo-mark.png; do \
 		cmp -s design/export/$$file $(GENERATED_RESOURCES)/$$file || cp design/export/$$file $(GENERATED_RESOURCES)/$$file; \
 	done
 	xcodegen generate --quiet
 	@mkdir -p $(RESOLVED_DEST) && cp Package.resolved $(RESOLVED_DEST)/Package.resolved
-
-# Every xcodebuild outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
-# (scripts/mac-turn.sh wait; issue 180). The name says which target, in which checkout, as the runs' own names do.
-WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
 
 build: sim generate
 	$(WAIT_TURN)
@@ -167,8 +176,8 @@ ci-checks: generate
 # build: the script says why), runs the tests without building again and
 # appends a line per run to .build/test-runs.log.
 # Each of them waits its turn (scripts/mac-turn.sh): one simulator test run at a time on this Mac, whatever the
-# checkout, and a calm Mac before its tests are timed. `make build`, `make fast` and the other xcodebuilds wait for
-# a run that holds the Mac, and then hold nothing (WAIT_TURN).
+# checkout, and a calm Mac before its tests are timed. `make build`, `make fast` and the other heavy work outside a
+# run wait for a run that holds the Mac, and then hold nothing (WAIT_TURN).
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
@@ -248,5 +257,7 @@ design-import:
 
 # Render the reference image of every designed state in design/states.json, or of one (`STATE=home.noProgram`).
 # Needs Google Chrome and the network: the demos load React from unpkg. Never run in CI; the images are committed.
+# It waits its turn first (WAIT_TURN): Chrome draws every state.
 mocks:
+	$(WAIT_TURN)
 	python3 -I scripts/render-mocks.py design/states.json design/mocks $(STATE)

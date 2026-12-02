@@ -10,14 +10,34 @@ struct BodyPartTests {
         #expect(BodyPart.allCases.map(\.name) == ["Chest", "Back", "Shoulders", "Arms", "Legs", "Core"])
     }
 
+    /// The summary's Body part balance names the muscles under each group (summary-decisions 3b, locked), in the
+    /// locked list's order; Chest and Core are each their own one muscle. Adductors, Hip flexors and Forearms are
+    /// what Ben's programs train that the list leaves out (plan 2026-12-02-program-summary, NEEDS BEN 20).
+    @Test func eachGroupHasItsMuscles() {
+        let muscles = Dictionary(uniqueKeysWithValues: BodyPart.allCases.map { ($0, $0.muscles.map(\.name)) })
+        #expect(muscles[.legs] == ["Quads", "Glutes", "Hamstrings", "Calves", "Adductors", "Hip flexors"])
+        #expect(muscles[.back] == ["Lats", "Upper back", "Lower back"])
+        #expect(muscles[.chest] == ["Chest"])
+        #expect(muscles[.shoulders] == ["Front delts", "Rear delts", "Side delts"])
+        #expect(muscles[.arms] == ["Triceps", "Biceps", "Forearms"])
+        #expect(muscles[.core] == ["Core"])
+    }
+
+    /// An exercise's body parts are its muscles' groups: one fact, written once.
+    @Test func anExercisesPartsAreItsMusclesGroups() {
+        let exercise = Exercise(id: "x", name: "X", trains: [.quads, .glutes, .core])
+        #expect(exercise.bodyParts == [.legs, .core])
+    }
+
     @Test func theSessionKindsAreNamed() {
         #expect(SessionKind.allCases.map(\.name) == ["Upper", "Lower", "Full body", "Run"])
     }
 
-    /// Every exercise of Ben's programs trains a body part, but the run (cardio, which no body part names).
-    @Test func everyBuiltInExerciseIsTagged() {
+    /// Every exercise of every built-in program has its muscles, but the run (cardio, which no muscle names): what
+    /// History's Body part filter and the summary's Body part balance count.
+    @Test func everyBuiltInExerciseHasItsMuscles() {
         let exercises = programs.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise) }
-        let untagged = Set(exercises.filter(\.bodyParts.isEmpty).map(\.id))
+        let untagged = Set(exercises.filter(\.muscles.isEmpty).map(\.id))
         #expect(untagged == ["easy-run"])
     }
 

@@ -134,6 +134,25 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         }
     }
 
+    /// The run's sessions done by a workout on a day of `days`, and those due there: the done ones, and those
+    /// the run dates inside `days`, on or before `last`, that no workout did (Progress's Consistency over a page,
+    /// plan 2026-12-02-progress, rule 12). A session counts where it was done, so one done ahead of its day counts,
+    /// and one done on a later page is missed on neither.
+    package func tally(in days: ClosedRange<Day>, endingOn last: Day) -> (done: Int, due: Int) {
+        var tally = (done: 0, due: 0)
+        for number in weekNumbers {
+            for scheduled in run.sessions(inWeek: number, of: program) {
+                if let workout = workout(doing: scheduled.session, inWeek: number) {
+                    tally.done += days.contains(workout.day) ? 1 : 0
+                    tally.due += days.contains(workout.day) ? 1 : 0
+                } else if let day = scheduled.day, days.contains(day), day <= last {
+                    tally.due += 1
+                }
+            }
+        }
+        return tally
+    }
+
     /// The day of every session missed in a run whose last day is `last`: dated on or before it and not done on any
     /// day, in week order. What adherence counts as due and not done (the Program summary's Missed).
     package func missed(endingOn last: Day) -> [Day] {

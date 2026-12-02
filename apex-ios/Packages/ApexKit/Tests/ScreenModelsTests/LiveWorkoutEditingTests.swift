@@ -224,6 +224,24 @@ struct LiveWorkoutEditingTests {
         #expect(live.cards[1].card.tally == "4/4 ✓ · RPE 8")
     }
 
+    /// The system slider's thumb sits at 6 before any rating: touched and let go there, it rates 6, with no step's
+    /// tap (the lab's slider: the first touch on 6 is no step). A rating already given is kept.
+    @Test func anUntouchedThumbLetGoRatesSixSilently() throws {
+        let (_, live) = try started()
+        try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 165, reps: 8)])
+        live.open("barbell-row")
+        for number in 1...4 { live.tick("barbell-row", set: number) }
+        let felt = live.felt
+
+        live.rateUntouched("barbell-row")
+        #expect(try store.openWorkout()?.ratings == ["barbell-row": 6])
+        #expect(live.felt == felt)
+
+        live.rate("barbell-row", rpe: 8)
+        live.rateUntouched("barbell-row")
+        #expect(try store.openWorkout()?.ratings == ["barbell-row": 8])
+    }
+
     // MARK: A superset as one card (the live demo)
 
     /// Its heading says the round it is on, then that every round is done.

@@ -24,6 +24,7 @@ struct ExerciseCardView: View {
         let edit: (Int) -> Void
         let skipRest: () -> Void
         let rate: (Int) -> Void
+        let rateUntouched: () -> Void
         let letGo: () -> Void
         /// ✓ (true) or ✕ (false) on the progression prompt.
         let answer: (Bool) -> Void
@@ -128,6 +129,7 @@ struct ExerciseCardView: View {
                     setColumn: Metric.setColumn,
                     columnGap: Metric.columnGap,
                     rate: actions.rate,
+                    rateUntouched: actions.rateUntouched,
                     letGo: actions.letGo
                 )
                 .transition(.opacity.animation(Tokens.Motion.quick))

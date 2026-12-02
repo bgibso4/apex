@@ -105,6 +105,21 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertEqual(after[1], before[1], accuracy: 0.5, "The card's rows moved as the clock showed")
     }
 
+    /// The RPE row is the system's slider (Ben, 2026-12-02: the lab's "liquid glass" one): moved to 9 and let go,
+    /// the rating is written and the card closes after the demo's beat, its tally saying it. On the live demo's
+    /// Effort slider: Barbell Row, every set logged, rated 8 and still open.
+    func testTheRPESliderRatesAndClosesTheCard() {
+        let app = launchApp(["-State", "live.rpe"])
+        let slider = app.sliders.firstMatch
+        XCTAssertTrue(slider.appears(within: 10), failure(in: app, "The RPE row has no slider"))
+
+        slider.adjust(toNormalizedSliderPosition: 0.75)
+
+        XCTAssertTrue(slider.disappears(within: 5), failure(in: app, "Letting go did not close the card"))
+        let tally = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'RPE 9'")).firstMatch
+        XCTAssertTrue(tally.appears(within: 5), failure(in: app, "The closed card does not say RPE 9"))
+    }
+
     /// The review of #193: the rest after a superset's round showed in place of its round, larger, and the members
     /// moved down. Its room is always laid out beside the round, as the live demo draws it. On the live demo's
     /// superset: Plyo Push-up's set 1, then Copenhagen Plank's, which ends the round and starts its rest.

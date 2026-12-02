@@ -60,11 +60,27 @@ extension LiveWorkoutModel {
 
     // MARK: The RPE row
 
+    /// The RPE row's scale, by 1 (APEX README, "Workout session, RPE row").
+    public static let ratings = 6...10
+
     /// A step of the RPE row: written as it is set (6 to 10).
     public func rate(_ exerciseID: Exercise.ID, rpe: Int) {
         guard workout.exercises.first(where: { $0.exercise.id == exerciseID })?.rpe != rpe else { return }
         if write("Could not rate the exercise", { try storage.rate(exerciseID: exerciseID, rpe: rpe) }) {
             felt(.rpeStep)
+        }
+    }
+
+    /// The system slider's thumb, drawn at 6 before any rating, touched and let go without moving: an unrated
+    /// exercise is rated 6, with no step's tap (the lab's slider: the first touch on 6 is no step). A rating
+    /// already given stays.
+    public func rateUntouched(_ exerciseID: Exercise.ID) {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), entry.rpe == nil else {
+            return
+        }
+        // The failure is said by `write`'s alert; nothing follows from it here.
+        _ = write("Could not rate the exercise") {
+            try storage.rate(exerciseID: exerciseID, rpe: Self.ratings.lowerBound)
         }
     }
 

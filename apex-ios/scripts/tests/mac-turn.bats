@@ -2,7 +2,8 @@
 bats_require_minimum_version 1.5.0
 
 # scripts/mac-turn.sh: one simulator test run at a time on this Mac (`hold`), builds and the Mac tests waiting for it
-# (`wait`), and a calm Mac before the timed part (`calm`). The lock is a file of the test's own, so nothing here waits for a real run. The Mac is never measured:
+# (`wait`), and a calm Mac before the timed part (`calm`).
+# The lock is a file of the test's own, so nothing here waits for a real run. The Mac is never measured:
 # APEX_MAC_READING is a stand-in that gives the lines of $READINGS one call after another, and its last line for good.
 # Nothing here waits a fixed time for another process: a holder keeps the lock until the test makes the file
 # `release`, and the test goes on when the lock file names the holder, or when a waiter has said it waits.

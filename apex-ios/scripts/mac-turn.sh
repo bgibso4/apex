@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# A simulator test run waits its turn on this Mac. scripts/sim-tests.sh calls both halves.
+# A simulator test run waits its turn on this Mac, and every other xcodebuild waits for it. scripts/sim-tests.sh
+# calls hold and calm; the Makefile calls wait.
 #   mac-turn.sh hold <who> <command…>  runs the command as the Mac's one simulator test run, and gives back its
 #                                      exit status. While another run holds the lock it waits, saying on stderr
 #                                      whom it waits for every 15 s. It never gives up: the lock is held only by
@@ -11,7 +12,8 @@
 #                                      `make fast`, the unused-code scan, `make device`): one started while a run
 #                                      timed its tests made them slower, and the wait for calm cannot see a build
 #                                      that starts after it (issue 180, Ben's option 1). It waits through the run's
-#                                      build and boot too, which are seconds beside its tests.
+#                                      build and boot too: short beside its tests, but
+#                                      minutes in a cold checkout.
 #   mac-turn.sh calm                   waits until the Mac is calm, saying on stderr what it read at each check,
 #                                      and prints the last reading: "CPU 85% idle, load 2.10 · calm". After
 #                                      CALM_CAP seconds it stops waiting and the reading says BUSY. Always exit 0:

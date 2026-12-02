@@ -79,7 +79,7 @@ generate:
 
 # Every xcodebuild outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
 # (scripts/mac-turn.sh wait; issue 180). The name says which target, in which checkout, as the runs' own names do.
-WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(notdir $(patsubst %/,%,$(dir $(CURDIR))))'
+WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
 
 build: sim generate
 	$(WAIT_TURN)
@@ -167,7 +167,8 @@ ci-checks: generate
 # build: the script says why), runs the tests without building again and
 # appends a line per run to .build/test-runs.log.
 # Each of them waits its turn (scripts/mac-turn.sh): one simulator test run at a time on this Mac, whatever the
-# checkout, and a calm Mac before its tests are timed. `make build` and `make fast` wait for nothing.
+# checkout, and a calm Mac before its tests are timed. `make build`, `make fast` and the other xcodebuilds wait for
+# a run that holds the Mac, and then hold nothing (WAIT_TURN).
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)

@@ -27,6 +27,11 @@ package enum StoreError: Error, Equatable {
     case endsBeforeItStarts
     /// An edit to a finished workout, with no finished workout of that id.
     case noFinishedWorkout
+    /// Bringing the old records over, into a database that holds a row: it runs into an empty one only.
+    case notEmpty
+    /// Bringing the old records over, from a file that is not the old app's database at version 17: the version
+    /// it holds, or `none`.
+    case notTheOldApp(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -45,6 +50,9 @@ extension StoreError: CustomStringConvertible {
         case .notASkipReason(let text): "The database holds a reason for a skip that the menu does not have: \(text)"
         case .notAnID(let text): "The database holds a record's id that is no id: \(text)"
         case .endsBeforeItStarts: "The session would end before it starts: the change was not kept."
+        case .notEmpty: "The old records go only into an empty database: nothing was brought over."
+        case .notTheOldApp(let version):
+            "The file is not the old app's database at version 17 (it holds version \(version)): nothing was brought over."
         case .noFinishedWorkout: "The session is no longer there: the change was not kept."
         }
     }

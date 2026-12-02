@@ -11,9 +11,16 @@ struct LoggedFill: View {
 
     var body: some View {
         if case .logged(let share) = fill {
-            Rectangle()
-                .fill(Tokens.Color.moss)
-                .scaleEffect(x: edge == .leading ? share : 1, y: edge == .bottom ? share : 1, anchor: edge)
+            // Sized, not scaled, so its edge falls on the same pixels as a frame of that size.
+            GeometryReader { space in
+                Rectangle()
+                    .fill(Tokens.Color.moss)
+                    .frame(
+                        width: space.size.width * (edge == .leading ? share : 1),
+                        height: space.size.height * (edge == .bottom ? share : 1)
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            }
         }
     }
 }

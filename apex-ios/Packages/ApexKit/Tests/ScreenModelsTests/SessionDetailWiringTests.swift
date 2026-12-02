@@ -75,12 +75,17 @@ struct SessionDetailWiringTests {
         #expect(history.content == .noHistory)
     }
 
-    /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off.
+    /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off when next shown.
     @Test func aWorkoutDeletedElsewhereTakesItsPageOff() throws {
         let (app, id) = try finished()
         app.workout.viewCompletedSession()
+        guard case .sessionDetail(let detail) = app.workout.path.last else {
+            Issue.record("no Session detail")
+            return
+        }
 
         try fixture.store.deleteWorkout(id)
+        detail.appear()
 
         #expect(app.workout.path.isEmpty)
     }

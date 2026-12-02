@@ -36,6 +36,13 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     /// "s" after a time, small.
     public let valueUnit: String?
     public let rows: [Row]
+    /// The number Edit session's load column edits: pounds, or a distance alone's meters. Nil with no load column.
+    public let loadField: SetField?
+    /// The number its value column edits. Nil for a round and a distance alone.
+    public let valueField: SetField?
+
+    /// The remove-exercise trash's question (the demo's).
+    public var removeMessage: String { "Remove \(name) from this session? Its sets and note go with it." }
 
     /// `history` is what the exercise had done before this workout: an est. 1RM PR's gain is counted from it.
     init(_ entry: LiveWorkout.Entry, history: LiftHistory?) {
@@ -54,6 +61,14 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             case .reps: "Reps"
             case .seconds: "Time"
             case .meters: isDistanceAlone ? nil : "Meters"
+            case .round: nil
+            }
+        loadField = isDistanceAlone ? .meters : (takesWeight ? .pounds : nil)
+        valueField =
+            switch planned.amount {
+            case .reps: .reps
+            case .seconds: .seconds
+            case .meters: isDistanceAlone ? nil : .meters
             case .round: nil
             }
         valueUnit = if case .seconds = planned.amount { "s" } else { nil }

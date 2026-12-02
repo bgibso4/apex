@@ -47,6 +47,7 @@
       "taps": ["Upper Strength · Heavy Pull"]
     },
     { "name": "session.read", "page": "design/export/app/session.dc.html" },
+    { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] }
   ]

@@ -17,6 +17,7 @@
     { "name": "fixture.twice", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice"] },
     { "name": "fixture.dots", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["•••"] },
     { "name": "fixture.filter", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["filter"] },
+    { "name": "fixture.iconRow", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Edit"] },
     { "name": "fixture.handedOver", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Hand over"] },
     { "name": "fixture.late", "page": "scripts/tests/fixtures/mock/late.html" },
     { "name": "fixture.lateHandedOver", "page": "scripts/tests/fixtures/mock/late.html", "taps": ["Hand over"] },

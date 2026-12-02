@@ -105,7 +105,7 @@ import Training
             history.storageChanged()
         }
         for case .sessionDetail(let detail) in path {
-            detail.read()
+            detail.storageChanged()
         }
         for case .overview(let overview) in path {
             guard let active = programs.activeProgress, active.run.isSameRun(as: overview.run) else {

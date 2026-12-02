@@ -105,6 +105,13 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
 }
 
+@test "a tap lands on a row whose word stands beside its icon, as a menu's row draws it" {
+  render_mocks fixture.grey fixture.iconRow
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.iconRow.png
+  [ "$status" -eq 1 ]
+}
+
 @test "a drawing that answers no tap, and one that is not the drawing named, are not tapped" {
   mkdir out
   printf old >out/fixture.noDots.png

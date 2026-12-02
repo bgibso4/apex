@@ -43,4 +43,104 @@ extension Store: SessionDetailStorage {
                 where: "finished_at IS NOT NULL AND id = ?", arguments: [Stored.id(id)], in: database)
         }
     }
+
+    public func saveWorkout(_ id: UUID, _ edit: SessionEdit) throws {
+        guard edit.finishedAt >= edit.startedAt else { throw StoreError.endsBeforeItStarts }
+        let changed = Stored.instant(now())
+        let workout = Stored.id(id)
+        try write { database in
+            try database.execute(
+                sql: """
+                    UPDATE workout SET started_at = ?, finished_at = ?, updated_at = MAX(?, created_at)
+                    WHERE id = ? AND finished_at IS NOT NULL
+                    """,
+                arguments: [Stored.instant(edit.startedAt), Stored.instant(edit.finishedAt), changed, workout])
+            guard database.changesCount == 1 else { throw StoreError.noFinishedWorkout }
+            try Self.replaceSets(of: workout, with: edit.sets, changed: changed, in: database)
+            try Self.replaceRatings(of: workout, with: edit.ratings, changed: changed, in: database)
+            try Self.replaceTicks(of: workout, with: edit.ticked, at: edit.finishedAt, changed: changed, in: database)
+        }
+    }
+
+    /// Each set kept is changed in place, keeping its zone; a new one is in the workout's zone. Every other set
+    /// goes, and an exercise with a set logged loses its skip reason.
+    private static func replaceSets(
+        of workout: String, with sets: [LoggedSet], changed: String, in database: Database
+    ) throws {
+        for set in sets {
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
+                        logged_at, logged_zone, created_at, updated_at)
+                    SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
+                    ON CONFLICT (workout_id, exercise_id, set_number) DO UPDATE SET
+                        pounds = excluded.pounds, reps = excluded.reps, seconds = excluded.seconds,
+                        meters = excluded.meters, logged_at = excluded.logged_at,
+                        logged_zone = COALESCE(logged_zone, excluded.logged_zone),
+                        updated_at = MAX(excluded.updated_at, created_at)
+                    """,
+                arguments: [
+                    Stored.id(UUID()), set.exerciseID, set.number, set.values.pounds, set.values.reps,
+                    set.values.seconds, set.values.meters, set.loggedAt.map(Stored.instant), changed, changed, workout,
+                ])
+        }
+        try database.execute(
+            sql: """
+                DELETE FROM workout_set WHERE workout_id = ?
+                    AND exercise_id || '|' || set_number NOT IN (\(databaseQuestionMarks(count: sets.count)))
+                """,
+            arguments: StatementArguments([workout] + sets.map { "\($0.exerciseID)|\($0.number)" }))
+        try database.execute(
+            sql: """
+                DELETE FROM workout_skip_reason WHERE workout_id = ?
+                    AND exercise_id IN (\(databaseQuestionMarks(count: sets.count)))
+                """,
+            arguments: StatementArguments([workout] + sets.map(\.exerciseID)))
+    }
+
+    private static func replaceRatings(
+        of workout: String, with ratings: [Exercise.ID: Int], changed: String, in database: Database
+    ) throws {
+        try database.execute(
+            sql: """
+                DELETE FROM workout_exercise WHERE workout_id = ?
+                    AND exercise_id NOT IN (\(databaseQuestionMarks(count: ratings.count)))
+                """,
+            arguments: StatementArguments([workout] + Array(ratings.keys)))
+        for (exerciseID, rpe) in ratings.sorted(by: { $0.key < $1.key }) {
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_exercise (id, workout_id, exercise_id, rpe, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (workout_id, exercise_id) DO UPDATE SET
+                        rpe = excluded.rpe, updated_at = MAX(excluded.updated_at, created_at)
+                    """,
+                arguments: [Stored.id(UUID()), workout, exerciseID, rpe, changed, changed])
+        }
+    }
+
+    /// A protocol ticked in edit is ticked at the workout's end, in its zone; one ticked before keeps its moment.
+    private static func replaceTicks(
+        of workout: String, with ticked: Set<ProtocolTick>, at end: Date, changed: String, in database: Database
+    ) throws {
+        let kept = ticked.sorted { ($0.part.rawValue, $0.name) < ($1.part.rawValue, $1.name) }
+        try database.execute(
+            sql: """
+                DELETE FROM workout_protocol WHERE workout_id = ?
+                    AND part || '|' || name NOT IN (\(databaseQuestionMarks(count: kept.count)))
+                """,
+            arguments: StatementArguments([workout] + kept.map { "\($0.part.rawValue)|\($0.name)" }))
+        for tick in kept {
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
+                        updated_at)
+                    SELECT ?, id, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
+                    ON CONFLICT (workout_id, part, name) DO NOTHING
+                    """,
+                arguments: [
+                    Stored.id(UUID()), tick.part.rawValue, tick.name, Stored.instant(end), changed, changed, workout,
+                ])
+        }
+    }
 }

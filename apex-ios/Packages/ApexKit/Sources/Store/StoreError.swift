@@ -23,6 +23,10 @@ package enum StoreError: Error, Equatable {
     case notASkipReason(String)
     /// A column that holds a record's id holds this instead.
     case notAnID(String)
+    /// An edit to a finished workout ends it before it starts.
+    case endsBeforeItStarts
+    /// An edit to a finished workout, with no finished workout of that id.
+    case noFinishedWorkout
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -40,6 +44,8 @@ extension StoreError: CustomStringConvertible {
         case .notADirection(let text): "The database holds a progression that is neither up nor down: \(text)"
         case .notASkipReason(let text): "The database holds a reason for a skip that the menu does not have: \(text)"
         case .notAnID(let text): "The database holds a record's id that is no id: \(text)"
+        case .endsBeforeItStarts: "The session would end before it starts: the change was not kept."
+        case .noFinishedWorkout: "The session is no longer there: the change was not kept."
         }
     }
 }

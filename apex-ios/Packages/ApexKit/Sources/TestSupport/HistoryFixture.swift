@@ -251,7 +251,8 @@ extension DesignedState {
 extension DesignedState {
     /// Exercise detail's demo: Back Squat's tile tapped on Progress, its explanation open for What is.
     @MainActor private func openSquat(on progress: ProgressModel) {
-        guard case .loaded(let page) = progress.page, let tile = page.lifts.first(where: { $0.id == "back-squat" })
+        progress.appear()
+        guard case .loaded(let page)? = progress.page, let tile = page.lifts.first(where: { $0.id == "back-squat" })
         else { return }
         progress.open(tile)
         if self == .exerciseWhatIs, case .exercise(let detail, nil) = progress.path.last {

@@ -8,7 +8,7 @@ import TestSupport
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
-    let model: ProgressModel
+    @Bindable var model: ProgressModel
 
     private static let title = "Progress"
 

@@ -106,7 +106,8 @@ struct ExerciseDetailModelTests: ProgressTesting {
     @Test func aLiftTileOpensItsExerciseDetail() throws {
         try threeWeeks()
         let progress = home().programs.progress()
-        guard case .loaded(let page) = progress.page else { throw NoPage(page: "\(progress.page)") }
+        progress.appear()
+        guard case .loaded(let page)? = progress.page else { throw NoPage(page: String(describing: progress.page)) }
         let squat = try squat()
         let tile = try #require(page.lifts.first { $0.id == squat.id })
 

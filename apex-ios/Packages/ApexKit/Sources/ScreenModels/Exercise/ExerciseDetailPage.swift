@@ -54,11 +54,10 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         self.isMainLift = isMainLift
         sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0) }
         records = RepRecords(of: sessions, today: history.today)
-        let lift = LiftSessions(
-            sessions.reversed().compactMap { session in
-                session.estimatedMax.map { LiftSessions.Session(day: session.day, pounds: $0) }
-            })
-        now = lift.estimatedMax(in: period.days).map { "\(Int($0.rounded()))" }
+        // Progress's tile, read the same way: a program's page is its run's sessions alone.
+        let every = LiftSessions(of: exercise.id, in: history.entries)
+        let own = { LiftSessions(of: exercise.id, in: history.entries(of: $0)) }
+        now = (period.run.map(own) ?? every).estimatedMax(in: period.days).map { "\(Int($0.rounded()))" }
         // The earliest of the best on a tie: the day it was first lifted.
         let best = sessions.reversed().filter { $0.day <= period.days.upperBound }
             .reduce(nil as ExerciseSession?) { kept, next in
@@ -67,6 +66,6 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         self.best = best.flatMap { session in
             session.estimatedMax.map { "\(Int($0.rounded())) · \(session.day.monthAndDay)" }
         }
-        change = lift.change(on: chip, over: period, runs: history.runs).map(PercentChange.init)
+        change = every.change(on: chip, over: period, runs: history.runs, own: own).map(PercentChange.init)
     }
 }

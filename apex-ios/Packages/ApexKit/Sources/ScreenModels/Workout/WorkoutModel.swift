@@ -19,6 +19,9 @@ import Training
     /// Workout complete, from Finish until Done: the tab shows it in the workout's place (APEX README, "Workout
     /// complete"). Held here, never stored, so a kill leaves it.
     public private(set) var complete: WorkoutComplete?
+    /// History, pushed from the tab's bar button (Ben, 2026-12-01: "top right of the workout home page should have
+    /// it too since there is nothing up there right now"). Nil while it is not shown.
+    public var history: HistoryModel?
     /// A start or a delete that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
     public private(set) var failureTitle = "Could not start the workout"
@@ -130,7 +133,13 @@ import Training
     /// Reads the est. 1RMs again, and follows the workout in progress. The app calls it after the read of the run.
     func refresh() {
         maxes = programs.estimatedMaxes()
+        history?.storageChanged()
         follow()
+    }
+
+    /// The bar button: pushes History, read as Home's is (`ProgramsModel.history()`).
+    public func openHistory() {
+        history = programs.history()
     }
 
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same

@@ -14,6 +14,7 @@ extension Program {
         Session(
             "Athletic Power & Conditioning",
             on: .sunday,
+            kind: .fullBody,
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp],
             slots: [
                 .single(.mainLift(.backSquat)),
@@ -32,6 +33,7 @@ extension Program {
         Session(
             "Upper Strength · Heavy Pull",
             on: .monday,
+            kind: .upper,
             warmUp: [.jumpRope, .shortAnkle, .dynamicWarmUp],
             slots: [
                 .single(.accessory(.weightedPullUp, shape.weeks(.reps(8), sets: 3))),
@@ -51,6 +53,7 @@ extension Program {
         Session(
             "Run + Movement",
             on: .tuesday,
+            kind: .run,
             warmUp: [.jumpRope, .ankleAndMobility],
             slots: [
                 .single(.work(.easyRun, shape.run)),
@@ -63,6 +66,7 @@ extension Program {
         Session(
             "Upper Power · Push/Explosive",
             on: .wednesday,
+            kind: .upper,
             warmUp: [.jumpRope, .shortAnkle, .dynamicWarmUp],
             slots: [
                 .single(.work(.dbHangHighPull, hangHighPull)),
@@ -88,6 +92,7 @@ extension Program {
         Session(
             "Lower Strength & Development",
             on: .thursday,
+            kind: .lower,
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp],
             slots: [
                 .single(.mainLift(.zercherSquat)),
@@ -103,6 +108,7 @@ extension Program {
         Session(
             "Athletic Lower & Agility",
             on: .friday,
+            kind: .lower,
             warmUp: [.jumpRope, .fullAnkle, .dynamicWarmUp, .agilityDrills],
             slots: [
                 .single(.work(.boxJump, shape.weeks(.reps(4), sets: 4, deloadAmount: .reps(3)))),

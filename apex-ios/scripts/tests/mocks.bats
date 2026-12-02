@@ -98,6 +98,13 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
 }
 
+@test "a tap on the filter's sliders lands on them by what they draw" {
+  render_mocks fixture.dots fixture.filter
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.dots.png out/fixture.filter.png
+  [ "$status" -eq 1 ]
+}
+
 @test "a drawing that answers no tap, and one that is not the drawing named, are not tapped" {
   mkdir out
   printf old >out/fixture.noDots.png

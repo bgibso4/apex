@@ -57,6 +57,9 @@ public struct Program: Identifiable, Equatable, Sendable {
         public let slots: [ExerciseSlot<SessionExercise>]
         /// The protocols done after the exercises, in order.
         public let postWorkout: [TrainingProtocol]
+        /// What kind of day it is, as the program states it (History's pills and filter). Nil for a program that
+        /// states none (the mocks' sample programs that draw no History).
+        public let kind: SessionKind?
 
         /// What a workout of it is stored with (`WorkoutStorage`): its first name in lowercase with hyphens, as an
         /// exercise's id is. It never changes once a build has shipped it: a session renamed keeps its id, given
@@ -71,6 +74,7 @@ public struct Program: Identifiable, Equatable, Sendable {
             _ name: String,
             id: String? = nil,
             on weekday: Weekday,
+            kind: SessionKind? = nil,
             warmUp: [TrainingProtocol] = [],
             slots: [ExerciseSlot<SessionExercise>] = [],
             postWorkout: [TrainingProtocol] = []
@@ -81,6 +85,7 @@ public struct Program: Identifiable, Equatable, Sendable {
             self.warmUp = warmUp
             self.slots = slots
             self.postWorkout = postWorkout
+            self.kind = kind
         }
     }
 

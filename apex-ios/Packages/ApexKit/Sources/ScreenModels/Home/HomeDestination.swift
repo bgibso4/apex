@@ -7,6 +7,7 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case overview(ProgramOverviewModel)
     /// A session's preview, opened from a session's row in either of those.
     case session(SessionPreview)
+    case history(HistoryModel)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

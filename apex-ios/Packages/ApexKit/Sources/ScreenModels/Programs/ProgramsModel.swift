@@ -71,6 +71,11 @@ import Training
     private(set) var openWorkout: WorkoutRecord?
 
     private let programs: [Program]
+    /// History over the same storage and the same programs (`HistoryModel`).
+    package func history() -> HistoryModel {
+        HistoryModel(storage: storage, programs: programs)
+    }
+
     private let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day

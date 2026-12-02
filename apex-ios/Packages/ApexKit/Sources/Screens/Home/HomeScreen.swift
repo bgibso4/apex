@@ -23,6 +23,7 @@ struct HomeScreen: View {
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .session(let preview): SessionPreviewScreen(preview: preview)
+                case .history(let history): HistoryScreen(model: history)
                 }
             }
             .toolbar {
@@ -60,8 +61,13 @@ extension HomeScreen {
                         .rises(order: 2, when: hasArrived)
                 }
                 if case .loaded(.active(let home)) = program {
-                    ThisWeekCard(days: home.week)
-                        .rises(order: 3, when: hasArrived)
+                    // Opens History until Calendar (segment 10) takes this tap (turn 35a: it opens Calendar).
+                    Button(action: model.openHistory) {
+                        ThisWeekCard(days: home.week)
+                    }
+                    .buttonStyle(.cardPress)
+                    .accessibilityIdentifier("home.thisWeek")
+                    .rises(order: 3, when: hasArrived)
                     Button(action: model.openOverview) {
                         HomeProgramCard(card: home.card, note: home.programNote)
                     }

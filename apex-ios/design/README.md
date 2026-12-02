@@ -5,7 +5,7 @@ Ben's design export and what is made from it. Run commands as `make -C apex-ios 
 | Path | Is |
 |---|---|
 | `export/` | the export as imported: the demos, the phone-only pages in `app/`, the decision logs, the notes, the design system |
-| `tokens.json` | the app's design tokens, written from `export/APEX README.md`, and from the demos for a value they use that the README does not name (`card-title`, `accent-pressed`, `text-dim`, `segment-lit`, `sheet`, `sheet-rim`, `bar-paused`, `pill-text`, `pill-text-picked`, `ring-planned`, `text-soft`, `stat-note`, `footnote`, `superset-rail`, `set-number`, `reveal-fade-in`, `reveal-fade-out`, `reveal-fade-delay`), from the lock-screen page Ben chose layout 5 on for the card's own sizes, which no demo draws (`lock-numeral`, `lock-meta`, `wordmark-card`: `docs/decisions/2026-12-01-lock-screen/page.html`), and from Ben on the phone for a value he asked to change ("Decided on the phone"); `make generate` turns them into Swift |
+| `tokens.json` | the app's design tokens, written from `export/APEX README.md`, and from the demos for a value they use that the README does not name (`card-title`, `accent-pressed`, `text-dim`, `segment-lit`, `sheet`, `sheet-rim`, `bar-paused`, `pill-text`, `pill-text-picked`, `ring-planned`, `text-soft`, `stat-note`, `footnote`, `superset-rail`, `set-number`, `reveal-fade-in`, `reveal-fade-out`, `reveal-fade-delay`; from the History demo `tag-fill`, and the type `field`, `block-label` and `note`), from the lock-screen page Ben chose layout 5 on for the card's own sizes, which no demo draws (`lock-numeral`, `lock-meta`, `wordmark-card`: `docs/decisions/2026-12-01-lock-screen/page.html`), and from Ben on the phone for a value he asked to change ("Decided on the phone"); `make generate` turns them into Swift |
 | `states.json` | the designed states that have a reference image: state name, demo page, the switches and taps that reach it ("Reaching a state") |
 | `mocks/<state>.png` | the reference images, committed: every one written by `make mocks` |
 
@@ -69,7 +69,7 @@ A state in `states.json` names its demo page and what `make mocks` does there be
 - `clicks`: the demo's own switches, which sit outside the phone. Done first, in order.
 - `taps`: what a finger would tap inside the phone (a tab, a row that opens a sheet). Done after the clicks, in order, each on the screen the one before it left.
 
-A control that shows no text is named by what it draws, written as the design's notes write it. One such name exists, `•••`: three dots, as on the overview's menu button (an `svg` of three circles and nothing else). So a state behind that menu is reached like any other:
+A control that shows no text is named by what it draws, written as the design's notes write it. Two such names exist: `•••`, three dots, as on the overview's menu button (an `svg` of three circles and nothing else); and `filter`, two sliders, as on History's filter button (an `svg` of one path and two circles). So a state behind that menu is reached like any other:
 
 ```json
 { "name": "overview.paused", "page": "design/export/app/program.dc.html", "taps": ["•••", "Pause program", "Pause Program"] }
@@ -85,7 +85,7 @@ The picture is of the screen at rest: the renderer gives the demo's CSS animatio
 
 What the renderer does not do. A new state that meets one of these gets a picture of the wrong moment, or one that differs from run to run, and no error. So open the image of every state you add, and render it a few times: `git add` the first image, then `make mocks STATE=<name>` and `git status`, where a render that differs shows as modified.
 
-- A drawing has to be taught. `•••` is the only one the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
+- A drawing has to be taught. `•••` and `filter` are the only ones the frame knows: a back chevron, a close cross or a gear cannot be tapped until `DRAWN` in `scripts/mock-frame.html` says what each is.
 - A tap the page hands to the app around it and the frame does not answer changes nothing: back, a tab of the tab bar, Browse programs, the red End Program (every `data-nav` that is not `state:…`, and every `data-navtab`). The picture is of the state before the tap.
 - A tap is a click. A control that answers a press and not a click (`onPointerDown`: seven of the phone-only pages have one) does not move, and the picture is of the state before it.
 - An animation a demo's script makes (`element.animate`: Home and Calendar have them) keeps its length. A state reached through one is drawn wherever Chrome has got to.

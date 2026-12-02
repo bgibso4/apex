@@ -55,12 +55,16 @@ struct LiveWorkoutView: View {
                 .padding(.top, Metric.headerTop)
                 .padding(.bottom, Tokens.Spacing.sectionGap)
             }
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                MiniTitle.shows(scrolled: geometry.contentOffset.y + geometry.contentInsets.top)
-            } action: { _, shows in
+            .onScrollGeometryChange(for: Bool.self, of: Self.showsMiniTitle) { _, shows in
                 showsMiniTitle = shows
             }
-            // The demo's progress bar under the bar's row: laid out always, shown with the name.
+            // A scroll view does not deliver every report when several come in one frame (`PushedPage.follow`):
+            // where the page comes to rest is read again, so a flick back to the top leaves nothing in the bar.
+            .onScrollPhaseChange { _, phase, context in
+                if phase == .idle { showsMiniTitle = Self.showsMiniTitle(context.geometry) }
+            }
+            // The demo's progress bar under the bar's row, a second copy of the header's: laid out always, shown with
+            // the name.
             .safeAreaBar(edge: .top, spacing: 0) {
                 ProgressBar(share: progress)
                     .frame(height: Metric.bar)
@@ -140,6 +144,10 @@ struct LiveWorkoutView: View {
         }
         // Ben's picks from the device lab (2026-12-01): `WorkoutMoment.tap`.
         .sensoryFeedback(trigger: model.felt) { _, felt in felt?.tap.feedback }
+    }
+
+    private static func showsMiniTitle(_ geometry: ScrollGeometry) -> Bool {
+        MiniTitle.shows(scrolled: geometry.contentOffset.y + geometry.contentInsets.top)
     }
 
     /// The set editor's sheet: a swipe down or a tap outside closes it, keeping nothing.

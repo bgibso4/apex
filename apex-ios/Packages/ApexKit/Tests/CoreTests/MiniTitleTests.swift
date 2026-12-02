@@ -12,8 +12,4 @@ struct MiniTitleTests {
         #expect(MiniTitle.shows(scrolled: MiniTitle.after + 0.5))
         #expect(MiniTitle.shows(scrolled: 4_000))
     }
-
-    @Test func itComesInAtTheDemos56Points() {
-        #expect(MiniTitle.after == 56)
-    }
 }

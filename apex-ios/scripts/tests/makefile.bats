@@ -13,16 +13,60 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" == *"periphery scan --skip-build --index-store-path $checkout/.build/unused/DerivedData/Index.noindex/DataStore"* ]] || false
 }
 
+# Whether the dry run in $output waits as the target $1 (scripts/mac-turn.sh wait), on a line before the first one
+# that holds the text $2.
+waits_before() {
+  local checkout waits work
+  checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
+  waits="$(grep -n "^scripts/mac-turn.sh wait '$1 in $checkout'\$" <<<"$output" | head -1 | cut -d: -f1)"
+  work="$(grep -n -- "$2" <<<"$output" | head -1 | cut -d: -f1)"
+  [ -n "$waits" ] && [ -n "$work" ] && [ "$waits" -lt "$work" ] || { echo "$1 before $2: $output"; false; }
+}
+
 # Issue 180 (Ben, option 1): every xcodebuild outside a simulator test run waits for the run that holds the Mac
 # (scripts/mac-turn.sh wait), before it starts. Run and frames build through `build`.
 @test "build, fast, the unused-code scan and device wait for a simulator test run before xcodebuild" {
-  checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
   for target in build fast unused-run device; do
     DEVICE=phone run make -n -C "$APEX_IOS" "$target"
     [ "$status" -eq 0 ]
-    waits="$(grep -n "^scripts/mac-turn.sh wait '$target in $checkout'\$" <<<"$output" | cut -d: -f1)"
-    builds="$(grep -n 'xcodebuild ' <<<"$output" | head -1 | cut -d: -f1)"
-    [ -n "$waits" ] && [ -n "$builds" ] && [ "$waits" -lt "$builds" ] || { echo "$target: $output"; false; }
+    waits_before "$target" 'xcodebuild '
+  done
+}
+
+# Issue 202 (Ben, 2026-12-02: "Yes, make setup wait"): a new checkout set up beside a gate made its tests slower on
+# a Mac that read calm. Setup waits as a build does, before its two heavy parts: creating the simulator, and generating.
+@test "setup waits for a simulator test run before it creates the simulator and before it generates" {
+  run make -n -C "$APEX_IOS" setup
+  [ "$status" -eq 0 ]
+  waits_before setup 'xcrun simctl create '
+  waits_before setup 'swift scripts/generate-tokens.swift'
+}
+
+# Issue 202: what else is heavy and ran at once. A cold boot is the heaviest thing a checkout does; the mocks run
+# Chrome for every state.
+@test "generate, boot and the mock renderer wait for a simulator test run before their work" {
+  run make -n -C "$APEX_IOS" generate
+  [ "$status" -eq 0 ]
+  waits_before generate 'swift scripts/generate-tokens.swift'
+  run make -n -C "$APEX_IOS" boot
+  [ "$status" -eq 0 ]
+  waits_before boot 'simctl bootstatus'
+  run make -n -C "$APEX_IOS" mocks
+  [ "$status" -eq 0 ]
+  waits_before mocks 'scripts/render-mocks.py'
+  run make -n -C "$APEX_IOS" design-import ZIP=export.zip
+  [ "$status" -eq 0 ]
+  waits_before mocks 'scripts/render-mocks.py'
+}
+
+# A run waiting in its `generate` would not be in the queue: when the run before it ended, a build that had waited
+# too would start beside it, and its time waited for a turn would read nothing (the review of pull request 229).
+@test "a simulator test run's own target waits nowhere before its script, which takes its place in the queue" {
+  for target in affected gate-tests steady snapshots-record; do
+    run make -n -C "$APEX_IOS" "$target" ONLY=ApexUITests/AppJourneyTests
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"swift scripts/generate-tokens.swift"*" scripts/sim-tests.sh "* ]] || false
+    [[ "$output" != *"mac-turn.sh wait"* ]] || { echo "$target: $output"; false; }
   done
 }
 

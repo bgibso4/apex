@@ -147,6 +147,17 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
   lock_is_free
 }
 
+# Issue 202: `make boot` waits for a run too, and every run boots through it while it holds the Mac
+# (scripts/sim-tests.sh). A wait there would be for the run it is in, for good.
+@test "wait inside the run that holds the Mac goes on at once" {
+  "$TURN" hold "gate in a" sh -c '"$0" wait "boot in a" 2>>said; echo "went on" >>said' "$TURN" >/dev/null 3>&- &
+  until_in . said
+  # A wait that did not go on waits for as long as its holder lives: the holder goes, and the test fails.
+  [ "$(sed -n 1p said)" = "went on" ] || { kill "$(named_pid)"; false; }
+  wait
+  lock_is_free
+}
+
 @test "the Mac itself gives a reading: the real measuring command, once" {
   unset APEX_MAC_READING
   APEX_CALM_CAP=0 turn calm

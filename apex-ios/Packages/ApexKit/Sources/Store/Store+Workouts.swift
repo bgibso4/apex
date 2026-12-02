@@ -220,7 +220,7 @@ extension Store: WorkoutStorage {
         let picked = "SELECT id FROM workout WHERE \(condition)"
         for table in [
             "workout_set", "workout_protocol", "workout_exercise", "workout_timer", "workout_progression",
-            "workout_skip_reason", "workout_note",
+            "workout_skip_reason", "workout_note", "workout_pain",
         ] {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }

@@ -65,6 +65,15 @@ From home-decisions turns 21 and 29 and the Home Demo's check-in switch:
 - The Home Demo's default state shows the check-in: when it is built, `home.workoutDay`'s mock may need the check-in switch off, or a `home.checkIn` state added with the switch on. Check the mock before recording.
 - Needs: a table for the answers (v12), the run's workouts with a "run" kind (the Easy Run is still a planned time and a tick, decision 7), so what counts as "a run" is a question for Ben before it is built.
 
+### Built (2026-12-02, branch `feat/ios-home-checkin`)
+
+- **Data:** migration `v12`, `workout_pain` (the pain 0 to 10, `rated_at` + `rated_zone`, one a finished workout, changed in place, removed with the workout by Discard and Delete through `removeWorkouts`). `CheckInStorage` in `Training` (`latestFinishedWorkout()`, `ratePain(_:ofWorkout:at:in:)`), in `AppStorage`; `Store+Pains.swift`. `PainCheckIn.isDue(at:)` holds the window, Mac-tested at 18 h and 48 h.
+- **Model:** `CheckInModel` (made by `ProgramsModel.checkIn()`, held by `HomeModel`, read in `HomeModel.refresh()`): the card or nil, the sheet open, the value picked, `ask()`, `pick(_:)`, `save()`, `notNow()`. `CheckInCard` holds the words. `HomeCheckInTests`.
+- **Screens:** `CheckInCardView` on `Card(isDue:)`, in `GrowsOpen` above Today (new `openDelay`/`closeDelay`); `CheckInSheet` on `SheetFrame(title: nil)`; `PainScale`; `PrimaryButtonStyle.earned`. Tokens added: `accent-wash`, `accent-edge`, `sheet-heading`, `check-in-pulse` (animation and distance), `check-in-after-rise`, `check-in-pulse-delay`, `check-in-collapse-delay`.
+- **Designed states:** `home.workoutDay`, `home.paused` and `home.noProgram` now show the card (Tuesday's session done at 5:30 pm in 32 minutes, the clock at the demo's 7:52), as their mocks do; references re-recorded.
+- **Defaults taken (NEEDS BEN):** (1) it asks about the latest finished workout of any run, since the app logs no runs (issue 208); (2) due 18 h to 48 h after its end, a newer finished workout superseding it; kept shown while a workout is open; (3) words: "Tue’s <session> · <time>", "Check-in · Workout yesterday / today / n days ago", "Tue, Aug 18 · <session> · <time>"; no distance (none is logged); (4) a window that opens while the app sits open shows at the next read; (5) the height opens and closes over `GrowsOpen`'s 350 ms, not the demo's 440 and 320; (6) a read that fails is Home's failure; a workout of a session this build lacks costs only the card, logged.
+- **The week question** ("How did the week feel?" 1 to 5) is not built: the design calls the module "two questions, one at a time, run first", and only the pain question was in this segment's brief.
+
 ## What did not go as planned
 
 - **Worker `seg7a` (2026-12-02) wrote this plan and stopped at its context limit before any code.** No pull request is built. The next worker starts at 7a-1 on branch `feat/ios-home-remaining-states` (this plan is its only commit) and runs `make -C apex-ios setup` first.

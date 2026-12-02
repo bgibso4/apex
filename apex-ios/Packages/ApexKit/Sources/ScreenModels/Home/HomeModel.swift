@@ -10,6 +10,8 @@ import Training
     /// Programs, pushed from Home. It makes the one read of the run the app is on, and Home shows its program from
     /// that read: the two screens can never disagree.
     public let programs: ProgramsModel
+    /// The next-day pain check-in, above Today in every state of Home: it is of no program.
+    public let checkIn: CheckInModel
 
     /// A Resume that could not be written. It is said on the screen: a write that fails never looks done.
     public var failure: StorageFailure?
@@ -31,14 +33,18 @@ import Training
     public init(programs: ProgramsModel, path: [HomeDestination] = [], recovery: (any RecoverySource)? = nil) {
         self.programs = programs
         self.path = path
+        checkIn = programs.checkIn()
         recoverySource = recovery
         readRecovery()
     }
 
     /// The program the app is on as Home's cards show its run, or that none is active, or the failure of the read
     /// that would say which. Never "no program" without a read that found none.
+    /// A check-in whose read failed is Home's failure too: the read is of the same database, and what is due is
+    /// never passed off as nothing.
     public var program: Loaded<HomeProgram> {
-        programs.activeCard.map { card in
+        if case .failed(let failure) = checkIn.card { return .failed(failure) }
+        return programs.activeCard.map { card in
             guard let card, let progress = programs.activeProgress else {
                 // The run that ended last, as it ran. None when no program has ever ended.
                 return programs.lastEnded.map { .ended(HomeEndedRun($0)) } ?? .none
@@ -106,6 +112,7 @@ import Training
     /// app left open), and an overview once it has paused, resumed or ended its run.
     public func refresh() {
         programs.refresh()
+        checkIn.refresh()
         readRecovery()
         for case .history(let history) in path {
             history.storageChanged()

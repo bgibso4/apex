@@ -11,6 +11,10 @@ import SwiftUI
 /// card of the item last shown stays, at no height and clear, so it is there to be drawn while the place closes.
 struct GrowsOpen<Item: Equatable, Card: View>: View {
     let item: Item?
+    /// How long it waits before it opens, and before it closes: Home's check-in arrives after the cards have risen,
+    /// and closes once its sheet has gone (the Home demo's motion).
+    var openDelay: TimeInterval = 0
+    var closeDelay: TimeInterval = 0
     @ViewBuilder let card: (Item) -> Card
 
     /// The item last shown: what is drawn while the place closes, and what stays, unseen, once it has.
@@ -21,7 +25,9 @@ struct GrowsOpen<Item: Equatable, Card: View>: View {
         Reveal(shown: isOpen ? 1 : 0) {
             if let shown = item ?? last {
                 card(shown)
-                    .animation(isOpen ? fadeIn : Tokens.Motion.revealFadeOut) { card in
+                    .animation(
+                        isOpen ? fadeIn.delay(openDelay) : Tokens.Motion.revealFadeOut.delay(closeDelay)
+                    ) { card in
                         card.opacity(isOpen ? 1 : 0)
                     }
                     .allowsHitTesting(isOpen)
@@ -30,7 +36,7 @@ struct GrowsOpen<Item: Equatable, Card: View>: View {
         .clipped()
         // The height's 350 ms. On this view alone: what is under it follows the height at every step without being
         // animated itself, so whatever else changes there with the item changes at once.
-        .animation(Tokens.Motion.smooth, value: isOpen)
+        .animation(Tokens.Motion.smooth.delay(isOpen ? openDelay : closeDelay), value: isOpen)
         .onChange(of: item, initial: true) { _, item in
             if let item { last = item }
         }

@@ -9,10 +9,15 @@ import SwiftUI
 /// An earned card (Workout complete's) has the README's moss wash at its top and a moss border, and no lighter top
 /// edge: APEX README, Color ("Earned cards only: moss tint wash at the top, `radial-gradient(ellipse 80% 60% at 50%
 /// 0%, rgba(108,163,131,0.13), transparent 70%)` over the card gradient, border moss at ~40%").
+///
+/// A due card (Home's check-in) is tinted blue down its face and has a blue border, and no lighter top edge: the
+/// Home demo's check-in (`linear-gradient(180deg, rgba(101,155,200,0.10) 0%, rgba(101,155,200,0.04) 100%)` over the
+/// card gradient, `border:1px solid rgba(101,155,200,0.40)`; home-decisions turn 29b).
 struct Card<Content: View>: View {
     /// The padding inside the border: the README's 14 × 16 unless the card's demo draws another.
     var padding = EdgeInsets.card()
     var isEarned = false
+    var isDue = false
     @ViewBuilder let content: Content
 
     // Instance constants: a generic type cannot hold a static one.
@@ -35,15 +40,22 @@ struct Card<Content: View>: View {
                         colors: [Tokens.Color.cardTop, Tokens.Color.cardBase], startPoint: .top, endPoint: .bottom)
                     // Over the card's gradient, under its content.
                     if isEarned { wash }
+                    if isDue {
+                        LinearGradient(
+                            colors: [Tokens.Color.accentTint, Tokens.Color.accentWash],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
                 }
                 .clipShape(shape)
             }
             .overlay {
-                shape.strokeBorder(isEarned ? Tokens.Color.mossEdge : Tokens.Color.border, lineWidth: borderWidth)
+                shape.strokeBorder(edge, lineWidth: borderWidth)
             }
             .overlay {
                 // The lighter top edge: it fades out down the corners, where the mock's border changes colour.
-                if !isEarned {
+                if !isEarned && !isDue {
                     shape.strokeBorder(Tokens.Color.borderTop, lineWidth: borderWidth)
                         .mask(alignment: .top) {
                             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
@@ -51,6 +63,10 @@ struct Card<Content: View>: View {
                         }
                 }
             }
+    }
+
+    private var edge: Color {
+        if isEarned { Tokens.Color.mossEdge } else if isDue { Tokens.Color.accentEdge } else { Tokens.Color.border }
     }
 
     /// The README's wash: an ellipse 80% of the card wide and 60% of it tall, centred on its top edge, moss at its

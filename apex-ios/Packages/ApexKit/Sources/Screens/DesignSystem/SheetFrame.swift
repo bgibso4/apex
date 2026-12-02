@@ -16,7 +16,9 @@ struct SheetFrame<Content: View>: View {
         case content
     }
 
-    let title: String
+    /// Nil for a sheet whose design draws no title row (Home's check-in): the grabber's room alone, then the content.
+    /// It is closed by its handle, the dimmed screen and a swipe, and by its own buttons.
+    let title: String?
     /// The line under the title; a sheet with none (the set editor) has none.
     let line: String?
     var height = Height.large
@@ -42,7 +44,7 @@ struct SheetFrame<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            if let title { header(title) }
             if let line {
                 Text(line)
                     .font(Tokens.Typography.helper)
@@ -71,7 +73,7 @@ struct SheetFrame<Content: View>: View {
         .presentationDragIndicator(.visible)
     }
 
-    private var header: some View {
+    private func header(_ title: String) -> some View {
         Text(title)
             .font(Tokens.Typography.screenTitle)
             .foregroundStyle(Tokens.Color.text)

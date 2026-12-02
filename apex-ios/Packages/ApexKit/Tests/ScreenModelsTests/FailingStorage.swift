@@ -159,6 +159,26 @@ final class FailingStorage: AppStorage {
         return try store.liftHistories(of: exerciseIDs)
     }
 
+    func exercises() throws -> StoredExercises {
+        if failsReads { throw Failed() }
+        return try store.exercises()
+    }
+
+    func add(_ exercise: NewExercise) throws -> Exercise.ID {
+        if failsWrites { throw Failed() }
+        return try store.add(exercise)
+    }
+
+    func archive(_ id: Exercise.ID, on day: Day) throws {
+        if failsWrites { throw Failed() }
+        try store.archive(id, on: day)
+    }
+
+    func unarchive(_ id: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.unarchive(id)
+    }
+
     func history() throws -> [RunHistory] {
         if failsReads || failsHistoryRead { throw Failed() }
         return try store.history()

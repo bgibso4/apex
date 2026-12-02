@@ -3,8 +3,11 @@ import SwiftUI
 /// History's search: the full width under the bar, a capsule on the tonal fill with the glass's grey prompt.
 /// Design: history-decisions, "Filter placement" ("Search keeps the full width") and the History demo's field
 /// (design/export/app/history.dc.html: `height:40px`, `padding:0 14px`, `gap:8px`, a 16 px glass, 14/500).
+/// All exercises' search is the same field with its own prompt.
 struct HistorySearchField: View {
     @Binding var query: String
+    var prompt = "Search sessions and lifts"
+    var identifier = "history.search"
 
     private enum Metric {
         static let height: CGFloat = 40
@@ -23,14 +26,14 @@ struct HistorySearchField: View {
             TextField(
                 "",
                 text: $query,
-                prompt: Text("Search sessions and lifts").foregroundStyle(Tokens.Color.textSecondary)
+                prompt: Text(prompt).foregroundStyle(Tokens.Color.textSecondary)
             )
             .font(Tokens.Typography.field)
             .foregroundStyle(Tokens.Color.text)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .submitLabel(.search)
-            .accessibilityIdentifier("history.search")
+            .accessibilityIdentifier(identifier)
         }
         .padding(.horizontal, Metric.sidePadding)
         .frame(height: Metric.height)

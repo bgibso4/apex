@@ -15,6 +15,16 @@ nonisolated extension Day {
         formatted(Date.FormatStyle(locale: .english).month(.abbreviated).day())
     }
 
+    /// "Aug": the month of the est. 1RM graph's label at the month's first day.
+    var shortMonth: String {
+        formatted(Date.FormatStyle(locale: .english).month(.abbreviated))
+    }
+
+    /// "Nov ’25": a month with its year, as a period's label and the est. 1RM graph's January write it.
+    var monthAndYear: String {
+        "\(shortMonth) ’\(formatted(Date.FormatStyle(locale: .english).year(.twoDigits)))"
+    }
+
     /// "Thu, Aug 20": a day said in full, as the day a run was paused.
     var weekdayMonthAndDay: String { "\(weekday.short), \(monthAndDay)" }
 

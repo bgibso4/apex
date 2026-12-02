@@ -26,8 +26,7 @@ public nonisolated struct TrendLine: Equatable, Sendable {
 
     /// `sessions` in the order done, each on a day of `days`.
     package init(_ sessions: [(day: Day, value: Double)], over days: ClosedRange<Day>) {
-        let raw = sessions.map(\.value)
-        let values = raw.count < Self.smoothingThreshold ? raw : Self.medians(of: raw)
+        let values = Self.smoothed(sessions.map(\.value))
         let low = values.min() ?? 0
         let reach = (values.max() ?? 0) - low
         let length = days.upperBound.days(since: days.lowerBound)
@@ -39,9 +38,11 @@ public nonisolated struct TrendLine: Equatable, Sendable {
         }
     }
 
-    /// Each value as the median of itself and its two neighbours; the first and the last as they are.
-    private static func medians(of values: [Double]) -> [Double] {
-        values.indices.map { index in
+    /// The line's values: as they are under `smoothingThreshold` sessions; from it, each as the median of itself
+    /// and its two neighbours, the first and the last as they are. Exercise detail's graph draws the same line.
+    static func smoothed(_ values: [Double]) -> [Double] {
+        guard values.count >= smoothingThreshold else { return values }
+        return values.indices.map { index in
             guard index > 0, index < values.count - 1 else { return values[index] }
             return values[(index - 1)...(index + 1)].sorted()[1]
         }

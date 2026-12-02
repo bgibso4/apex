@@ -11,8 +11,9 @@ struct ProgramPreviewScreen: View {
         ProgramPage(title: model.title, content: model.content) {
             PreviewTopCard(model: model)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            StartBar(start: model.start)
+        .pinnedFoot {
+            Button("Start program", action: model.start)
+                .buttonStyle(.primary)
         }
         .background { ScreenField() }
         // Apple's own alerts, never a drawn one (APEX README, Forms and editing).

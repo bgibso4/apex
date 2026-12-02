@@ -1,3 +1,5 @@
+import Core
+
 /// The old app's ids, and this build's for the same program or exercise: the table Ben can check (carryover
 /// decisions, 2026-12-01: "Old exercise names are matched to the new ones by a table you can check"). Written out by
 /// hand from his definitions (`apex-rn/src/data/*.json`), by name. What it does not list has no home here, and the
@@ -67,6 +69,12 @@ enum OldIDs {
         "tricep_pushdown": "tricep-pushdown",
         "weighted_pullup": "weighted-pull-up",
         "zercher_squat": "zercher-squat",
+    ]
+
+    /// A day of a program's week template (`sessions.day_template_id`), by its name.
+    static let weekdays: [String: Weekday] = [
+        "monday": .monday, "tuesday": .tuesday, "wednesday": .wednesday, "thursday": .thursday, "friday": .friday,
+        "saturday": .saturday, "sunday": .sunday,
     ]
 
     /// The program an old program row is a run of: by its bundled id, else by its name.

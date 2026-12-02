@@ -99,8 +99,12 @@ private struct Fitting {
     struct Candidate {
         let record: WorkoutRecord
         let oldDay: String
-        /// The rows it would write, which go with it when it is the one left out.
-        var rows: Int { record.sets.count + record.ticked.count + record.notes.texts.count + record.answers.count }
+        /// The rows it would write, which go with it when it is the one left out. Its own note is a column of the
+        /// session's row, not a row.
+        var rows: Int {
+            record.sets.count + record.ticked.count + record.notes.texts.keys.count { $0 != nil }
+                + record.answers.count
+        }
     }
 
     let old: OldRecords
@@ -126,6 +130,15 @@ private struct Fitting {
         notes = Dictionary(grouping: old.exerciseNotes.filter { !$0.isSample }, by: \.sessionID)
         adjustments = Dictionary(grouping: old.adjustments, by: \.sessionID)
         drop(.sample, samples)
+        // A row whose session is not in the file, or is sample data: the old app removed a session without its
+        // accepted progressions, and keeps no sample mark on them.
+        let sessionIDs = Set(old.sessions.filter { !$0.isSample }.map(\.id))
+        let orphans: [Int] =
+            sets.filter { !sessionIDs.contains($0.key) }.map(\.value.count)
+            + protocols.filter { !sessionIDs.contains($0.key) }.map(\.value.count)
+            + notes.filter { !sessionIDs.contains($0.key) }.map(\.value.count)
+            + adjustments.filter { !sessionIDs.contains($0.key) }.map(\.value.count)
+        drop(.withWhatHeldIt, orphans.reduce(0, +))
     }
 
     mutating func drop(_ why: LeftOut, _ count: Int = 1) {
@@ -159,7 +172,10 @@ private struct Fitting {
         for session in sessions.filter({ !runIDs.contains($0.key) }).values.joined() {
             drop(.withWhatHeldIt, 1 + held(by: session.id))
         }
-        return started.sorted { ($0.day, $0.row.id) < ($1.day, $1.row.id) }.map { started in
+        let ordered = started.sorted { ($0.day, $0.row.id) < ($1.day, $1.row.id) }
+        // One run is open at most (`program_run_current`): the latest the old app called active.
+        let open = ordered.last { $0.row.status == "active" }?.row.id
+        return ordered.map { started in
             let (row, program, day) = (started.row, started.program, started.day)
             let workouts = kept(
                 (sessions[row.id] ?? []).compactMap { candidate($0, of: program) })
@@ -168,7 +184,7 @@ private struct Fitting {
                 run: CarryOver.Run(
                     programID: program.id,
                     startedOn: day,
-                    endedOn: row.status == "active" ? nil : max(last, day),
+                    endedOn: row.id == open ? nil : max(last, day),
                     workouts: workouts),
                 oneRepMaxes: row.oneRepMaxes)
         }
@@ -193,7 +209,7 @@ private struct Fitting {
     }
 
     private mutating func candidate(_ session: OldRecords.Session, of program: Program) -> Candidate? {
-        guard let weekday = Weekday.allCases.first(where: { "\($0)" == session.dayTemplateID }),
+        guard let weekday = OldIDs.weekdays[session.dayTemplateID],
             (1...program.weekCount).contains(session.week),
             case let planned = program.sessions(on: weekday), planned.count == 1
         else {
@@ -232,6 +248,58 @@ private struct Fitting {
             oldDay: session.date)
     }
 
+    /// Each main lift's est. 1RM: the latest run's that has one.
+    mutating func maxes(of runs: [FittedRun]) -> [Exercise.ID: Double] {
+        let mainLifts = Set(programs.flatMap { $0.mainLifts.map(\.lift.id) })
+        var maxes: [Exercise.ID: Double] = [:]
+        for text in runs.compactMap(\.oneRepMaxes) {
+            // try?: a value the old app could not have written is counted, and its reason is the text itself.
+            guard let values = try? JSONDecoder().decode([String: Double].self, from: Data(text.utf8)) else {
+                drop(.maxNotHere)
+                continue
+            }
+            for (oldID, pounds) in values.sorted(by: { $0.key < $1.key }) {
+                guard let id = OldIDs.exercises[oldID], mainLifts.contains(id), pounds > 0, pounds < Self.poundsLimit
+                else {
+                    drop(.maxNotHere)
+                    continue
+                }
+                maxes[id] = pounds
+            }
+        }
+        return maxes
+    }
+
+    /// The tables with no home here: PRs are worked out, the rest have no place yet.
+    mutating func unhomed() {
+        for (table, count) in old.unhomed {
+            drop(table == "personal_records" ? .workedOut : .noHome(table), count)
+        }
+    }
+
+    /// The heaviest weight the tables take, and more: `pounds < 10000` in each table's check.
+    private static let poundsLimit = 10_000.0
+
+    /// Whether the tables take a set's numbers (`workout_set`'s checks): a weight from 0 to under 10,000 lb, and no
+    /// count below 0. A row they refuse would stop the whole import, so it is left out and counted.
+    private static func fits(_ set: OldRecords.SetLog) -> Bool {
+        let countsFit = [set.seconds, set.meters].allSatisfy { value in
+            value.map { $0.isFinite && $0 >= 0 && $0 < Double(Int32.max) } ?? true
+        }
+        return (set.pounds.map { $0 >= 0 && $0 < poundsLimit } ?? true) && (set.reps.map { $0 >= 0 } ?? true)
+            && countsFit
+    }
+
+    /// A moment as JavaScript's `toISOString()` writes it; nil for text that is none.
+    private static func moment(_ text: String) -> Date? {
+        // try?: text that is no moment is left out with its session, and the report counts it.
+        (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+            ?? (try? Date(text, strategy: Date.ISO8601FormatStyle()))  // try?: the same, written without fractions.
+    }
+}
+
+/// What an old session holds, fitted row by row.
+extension Fitting {
     /// The sets done, and each exercise's RPE: the old app wrote one to every set it rated, so the last set's.
     private mutating func loggedSets(of sessionID: String, startedAt start: Date) -> (
         [LoggedSet], [Exercise.ID: Double]
@@ -249,6 +317,10 @@ private struct Fitting {
             }
             guard !logged.contains(where: { $0.exerciseID == exercise && $0.number == set.number }) else {
                 drop(.setNumberTwice)
+                continue
+            }
+            guard Self.fits(set) else {
+                drop(.outsideTable)
                 continue
             }
             logged.append(
@@ -279,7 +351,7 @@ private struct Fitting {
                 drop(.protocolNotInSession)
                 continue
             }
-            ticked.insert(ProtocolTick(part, row.name))
+            if !ticked.insert(ProtocolTick(part, row.name)).inserted { drop(.repeated) }
         }
         return ticked
     }
@@ -290,6 +362,10 @@ private struct Fitting {
         for note in notes[session.id] ?? [] {
             guard let exercise = OldIDs.exercises[note.exerciseID] else {
                 drop(.exerciseNotHere(note.exerciseID))
+                continue
+            }
+            guard !note.text.allSatisfy(\.isWhitespace) else {
+                drop(.blank)
                 continue
             }
             written[exercise] = note.text
@@ -305,44 +381,14 @@ private struct Fitting {
                 drop(.exerciseNotHere(row.exerciseID))
                 continue
             }
+            guard row.newPounds > 0, row.newPounds < Self.poundsLimit else {
+                drop(.outsideTable)
+                continue
+            }
+            if answers[exercise] != nil { drop(.repeated) }
             let direction: Progression.Direction = row.reason == "easy" ? .stepUp : .stepDown
             answers[exercise] = ProgressionAnswer(Progression(direction: direction, pounds: row.newPounds), taken: true)
         }
         return answers
-    }
-
-    /// Each main lift's est. 1RM: the latest run's that has one.
-    mutating func maxes(of runs: [FittedRun]) -> [Exercise.ID: Double] {
-        let mainLifts = Set(programs.flatMap { $0.mainLifts.map(\.lift.id) })
-        var maxes: [Exercise.ID: Double] = [:]
-        for text in runs.compactMap(\.oneRepMaxes) {
-            // try?: a value the old app could not have written is counted, and its reason is the text itself.
-            guard let values = try? JSONDecoder().decode([String: Double].self, from: Data(text.utf8)) else {
-                drop(.maxNotHere)
-                continue
-            }
-            for (oldID, pounds) in values.sorted(by: { $0.key < $1.key }) {
-                guard let id = OldIDs.exercises[oldID], mainLifts.contains(id), pounds > 0, pounds < 10_000 else {
-                    drop(.maxNotHere)
-                    continue
-                }
-                maxes[id] = pounds
-            }
-        }
-        return maxes
-    }
-
-    /// The tables with no home here: PRs are worked out, the rest have no place yet.
-    mutating func unhomed() {
-        for (table, count) in old.unhomed {
-            drop(table == "personal_records" ? .workedOut : .noHome(table), count)
-        }
-    }
-
-    /// A moment as JavaScript's `toISOString()` writes it; nil for text that is none.
-    private static func moment(_ text: String) -> Date? {
-        // try?: text that is no moment is left out with its session, and the report counts it.
-        (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
-            ?? (try? Date(text, strategy: Date.ISO8601FormatStyle()))  // try?: the same, written without fractions.
     }
 }

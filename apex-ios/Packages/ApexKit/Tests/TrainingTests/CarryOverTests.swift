@@ -7,13 +7,13 @@ import Testing
 /// Bringing the old records over (segment 11): how the old app's rows are fitted to this app's records, and every
 /// row left out with why (`docs/plans/2026-12-02-old-records.md`).
 struct CarryOverTests {
-    private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
+    static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
 
-    private static func moment(_ text: String) throws -> Date {
+    static func moment(_ text: String) throws -> Date {
         try Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true))
     }
 
-    private static func run(
+    static func run(
         _ id: String = "p1",
         bundled: String? = "functional-athlete-pillars",
         status: String = "active",
@@ -32,7 +32,7 @@ struct CarryOverTests {
             oneRepMaxes: maxes)
     }
 
-    private static func session(
+    static func session(
         _ id: String = "s1",
         program: String = "p1",
         week: Int = 2,
@@ -51,7 +51,7 @@ struct CarryOverTests {
             completedAt: completed)
     }
 
-    private static func set(
+    static func set(
         _ number: Int,
         session: String = "s1",
         exercise: String = "back_squat",

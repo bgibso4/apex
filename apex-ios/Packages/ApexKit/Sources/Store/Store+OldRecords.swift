@@ -4,7 +4,7 @@ import GRDB
 import Training
 
 /// Bringing the old records over (segment 11, `docs/plans/2026-12-02-old-records.md`): the only code that knows the
-/// old app's SQL. Its file is read on a second connection, read only, and never changed; what fits
+/// old app's SQL. A copy of its file is read on a second connection, and the file itself is never opened; what fits
 /// (`CarryOver`) is written in one transaction, into an empty database only.
 extension Store: OldRecordsImport {
     public func bringOver(from file: URL, zone: TimeZone) throws -> CarryOverReport {
@@ -52,7 +52,6 @@ extension Store: OldRecordsImport {
 
     private static func insert(_ workout: WorkoutRecord, of runID: String, made: String, in database: Database) throws {
         let id = Stored.id(UUID())
-        let zone = workout.zone.identifier
         let finished = Stored.instant(workout.finishedAt ?? workout.startedAt)
         try database.execute(
             sql: """
@@ -61,90 +60,19 @@ extension Store: OldRecordsImport {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
-                id, runID, workout.week, workout.sessionID, Stored.instant(workout.startedAt), zone, finished, made,
+                id, runID, workout.week, workout.sessionID, Stored.instant(workout.startedAt), workout.zone.identifier,
+                finished, made,
                 made,
             ])
-        try insertSets(of: workout, workoutID: id, made: made, in: database)
-        try insertRatings(of: workout, workoutID: id, made: made, in: database)
-        try insertTicks(of: workout, workoutID: id, finished: finished, made: made, in: database)
-        try insertNotes(of: workout, workoutID: id, made: made, in: database)
+        // What goes with a workout is written by the statements Edit session writes it with
+        // (`Store+SessionDetail.swift`, `Store+Notes.swift`). A protocol is ticked at the workout's end, as one ticked
+        // in Edit session is: the old app kept no moment for a tick.
+        try replaceSets(of: id, with: workout.sets, changed: made, in: database)
+        try replaceRatings(of: id, with: workout.ratings, changed: made, in: database)
+        try replaceTicks(
+            of: id, with: workout.ticked, at: workout.finishedAt ?? workout.startedAt, changed: made, in: database)
+        try replaceNotes(of: id, with: workout.notes, changed: made, in: database)
         try insertAnswers(of: workout, workoutID: id, made: made, in: database)
-    }
-
-    private static func insertSets(
-        of workout: WorkoutRecord,
-        workoutID id: String,
-        made: String,
-        in database: Database
-    ) throws {
-        let zone = workout.zone.identifier
-        for set in workout.sets {
-            try database.execute(
-                sql: """
-                    INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                        logged_at, logged_zone, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [
-                    Stored.id(UUID()), id, set.exerciseID, set.number, set.values.pounds, set.values.reps,
-                    set.values.seconds, set.values.meters, set.loggedAt.map(Stored.instant), zone, made, made,
-                ])
-        }
-    }
-
-    private static func insertRatings(
-        of workout: WorkoutRecord,
-        workoutID id: String,
-        made: String,
-        in database: Database
-    ) throws {
-        for (exerciseID, rpe) in workout.ratings {
-            try database.execute(
-                sql: """
-                    INSERT INTO workout_exercise (id, workout_id, exercise_id, rpe, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [Stored.id(UUID()), id, exerciseID, rpe, made, made])
-        }
-    }
-
-    /// The old app kept no moment for a tick: a warm-up is ticked as the workout starts, the rest as it ends.
-    private static func insertTicks(
-        of workout: WorkoutRecord,
-        workoutID id: String,
-        finished: String,
-        made: String,
-        in database: Database
-    ) throws {
-        let zone = workout.zone.identifier
-        for tick in workout.ticked {
-            try database.execute(
-                sql: """
-                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
-                        updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [
-                    Stored.id(UUID()), id, tick.part.rawValue, tick.name,
-                    tick.part == .warmUp ? Stored.instant(workout.startedAt) : finished, zone, made, made,
-                ])
-        }
-    }
-
-    private static func insertNotes(
-        of workout: WorkoutRecord,
-        workoutID id: String,
-        made: String,
-        in database: Database
-    ) throws {
-        for (exerciseID, text) in workout.notes.texts {
-            try database.execute(
-                sql: """
-                    INSERT INTO workout_note (id, workout_id, exercise_id, text, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [Stored.id(UUID()), id, exerciseID, text, made, made])
-        }
     }
 
     private static func insertAnswers(
@@ -172,14 +100,24 @@ extension Store: OldRecordsImport {
         "run_logs", "weekly_checkins", "daily_health", "exercise_resources", "exercises", "personal_records",
     ]
 
-    /// Reads the old app's file on a connection of its own, read only. A file of another version, or none, is
-    /// refused before a row is read.
+    /// Reads a copy of the old app's file on a connection of its own. A copy, in a folder of its own:
+    /// the old app's file is in WAL mode, and SQLite opens one only where it can make the files it keeps beside it,
+    /// which a file picked in Files never has, and which would leave files beside Ben's backup. A file of another
+    /// version, or none, is refused before a row is read.
     private static func oldRecords(at file: URL) throws -> OldRecords {
-        var configuration = Configuration()
-        configuration.readonly = true
-        let queue = try DatabaseQueue(path: file.path, configuration: configuration)
+        let folder = FileManager.default.temporaryDirectory.appending(path: "apex-old-records-\(UUID().uuidString)")
         defer {
-            // try?: the file was only read; a close that fails changes nothing in it or here.
+            // try?: the folder holds only the copy, made here; one left behind is the system's to clear.
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appending(path: "old.db")
+        try FileManager.default.copyItem(at: file, to: copy)
+        // Not read only: a WAL file is opened only by a connection that may make its side files, even beside a copy.
+        // The copy is the import's own and is only read; the old app's file is never opened.
+        let queue = try DatabaseQueue(path: copy.path)
+        defer {
+            // try?: the copy was only read, and goes with its folder.
             try? queue.close()
         }
         return try queue.read { database in
@@ -267,7 +205,8 @@ extension Store: OldRecordsImport {
                 exerciseID: $0["exercise_id"],
                 number: $0["set_number"],
                 pounds: $0["actual_weight"],
-                reps: $0["actual_reps"],
+                // A count of reps the old app wrote as a fraction is a whole number here.
+                reps: ($0["actual_reps"] as Double?).flatMap { Int(exactly: $0.rounded()) },
                 meters: $0["actual_distance"],
                 seconds: $0["seconds"],
                 rpe: $0["rpe"],

@@ -127,4 +127,43 @@ struct OldRecordsStoreTests {
             try store.bringOver(from: folder.url.appending(path: "missing.db"), zone: Self.zone)
         }
     }
+
+    /// As Export Backup and the iCloud copy leave it: one file in WAL mode, with nothing beside it, in a folder
+    /// (as one picked in Files) that nothing may be written to.
+    @Test func aWALFileAloneInAFolderNothingCanBeWrittenToIsReadAndLeftAsItWas() throws {
+        let folder = TemporaryFolder()
+        let file = try Self.oldFile(in: folder, wal: true)
+        let old = file.deletingLastPathComponent()
+        for suffix in ["-wal", "-shm"] where FileManager.default.fileExists(atPath: file.path + suffix) {
+            try FileManager.default.removeItem(atPath: file.path + suffix)
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: old.path)
+        defer {
+            // try?: the folder is the test's own; putting its permission back only lets it be removed.
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: old.path)
+            folder.remove()
+        }
+        let before = try FileManager.default.contentsOfDirectory(atPath: old.path)
+        let store = try Store(.inMemory)
+
+        let report = try store.bringOver(from: file, zone: Self.zone)
+
+        #expect(report.written.workouts == 1)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: old.path) == before)
+    }
+
+    @Test func aCountOfRepsWrittenAsAFractionComesOverWhole() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let file = try Self.oldFile(in: folder)
+        let queue = try DatabaseQueue(path: file.path)
+        try queue.write { try $0.execute(sql: "UPDATE set_logs SET actual_reps = 5.4 WHERE id = 'a'") }
+        try queue.close()
+        let store = try Store(.inMemory)
+
+        _ = try store.bringOver(from: file, zone: Self.zone)
+
+        let workout = try #require(try store.history().first?.workouts.first)
+        #expect(workout.sets.map(\.values.reps) == [5, 5])
+    }
 }

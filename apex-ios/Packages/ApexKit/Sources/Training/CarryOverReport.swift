@@ -27,6 +27,13 @@ public struct CarryOverReport: Equatable, Sendable {
         case setNumberTwice
         /// An RPE outside 6 to 10.
         case ratingOutside
+        /// A value the new tables cannot hold (a weight of 10,000 lb or more, a count below 0).
+        case outsideTable
+        /// A row repeating one that came over: a protocol ticked twice, a progression accepted twice (the later
+        /// came over).
+        case repeated
+        /// An exercise note with no words.
+        case blank
         /// A protocol the workout's session does not list.
         case protocolNotInSession
         /// An est. 1RM of no main lift here, or of no weight a table takes.
@@ -49,9 +56,12 @@ public struct CarryOverReport: Equatable, Sendable {
             case .notDone: "sets and protocols not done"
             case .exerciseNotHere(let id): "rows of \(id), which this build does not have"
             case .setNumberTwice: "sets with a set number taken"
-            case .ratingOutside: "RPEs outside 6 to 10"
+            case .ratingOutside: "RPEs outside 6 to 10 (their sets came over)"
+            case .outsideTable: "rows with a value the new tables cannot hold"
+            case .repeated: "rows repeating one that came over"
+            case .blank: "exercise notes with no words"
             case .protocolNotInSession: "protocols the session does not list"
-            case .maxNotHere: "est. 1RMs of no main lift here"
+            case .maxNotHere: "est. 1RMs of no main lift here, or of no weight"
             case .workedOut: "PRs (worked out from the sets here)"
             case .noHome(let table): "\(table): no home in this app"
             }

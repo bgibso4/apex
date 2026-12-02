@@ -27,12 +27,12 @@ struct TabTitleRevealTests {
         #expect(reveal(scrolled: scrolled).line == line)
     }
 
-    /// A page that starts 12 pt under the bar's foot has its large title under the bar 12 pt sooner, and the small
+    /// A page that starts 12 pt into the bar, above its foot, has its large title under the bar 12 pt sooner, and the small
     /// one comes in that much sooner with it: counted from the page's top, the large title went under the bar
     /// before anything showed at its centre (Ben's phone, 2026-12-01).
     @Test(arguments: [(31.0, 0.0, 0.0), (32, 0, 0), (40, 0.5, 0), (48, 1, 0), (51, 1, 0), (59, 1, 0.5), (67, 1, 1)])
     func aPageStartingUnderTheBarCountsFromTheBarsFoot(scrolled: Double, small: Double, line: Double) {
-        let shown = TabTitleReveal(scrolled: scrolled, titleHeight: 52, headerHeight: 71, startsUnderBar: 12)
+        let shown = TabTitleReveal(scrolled: scrolled, titleHeight: 52, headerHeight: 71, intoBar: 12)
         #expect(shown.small == small)
         #expect(shown.line == line)
     }

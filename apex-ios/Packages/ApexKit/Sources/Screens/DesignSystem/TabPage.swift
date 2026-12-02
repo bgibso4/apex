@@ -64,7 +64,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
             scrolled: scrolled,
             titleHeight: titleRow,
             headerHeight: headerHeight,
-            startsUnderBar: intoBar
+            intoBar: intoBar
         )
         if shown != reveal {
             reveal = shown

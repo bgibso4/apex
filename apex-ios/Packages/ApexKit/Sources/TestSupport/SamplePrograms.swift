@@ -294,9 +294,11 @@ extension Program {
 }
 
 extension Exercise {
-    /// The demos' own main lifts. None of the app's own programs trains them.
-    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift")
-    fileprivate static let trapBarDeadlift = Exercise(id: "trap-bar-deadlift", name: "Trap Bar Deadlift")
+    /// The demos' own main lifts, each taking a weight as the app's own main lifts do. None of the app's own programs
+    /// trains them.
+    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift", takesWeight: true)
+    fileprivate static let trapBarDeadlift = Exercise(
+        id: "trap-bar-deadlift", name: "Trap Bar Deadlift", takesWeight: true)
 
     /// The Workout demo's own exercises.
     fileprivate static let walkingLunge = Exercise(id: "walking-lunge", name: "Walking Lunge")

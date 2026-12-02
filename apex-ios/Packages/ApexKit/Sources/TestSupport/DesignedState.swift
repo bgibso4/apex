@@ -51,6 +51,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
+    case summaryRecordsExpanded = "summary.recordsExpanded"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -88,7 +89,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded:
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
             return summary()
         }
     }

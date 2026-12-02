@@ -64,7 +64,8 @@ struct HistoryStoreTests {
         #expect(history[1].workouts[0].finishedAt == Self.moment(days: 4, minutes: 60))
     }
 
-    /// Each workout comes with its own sets and ratings, never another's.
+    /// Each workout comes with its own sets, ratings and ticked protocols (the Program summary's Protocols), never
+    /// another's.
     @Test func eachWorkoutHasItsOwnSetsAndRatings() throws {
         let store = try Store(.inMemory)
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
@@ -78,6 +79,7 @@ struct HistoryStoreTests {
                 in: Self.zone
             )
             try store.rate(exerciseID: "back-squat", rpe: rpe)
+            try store.tick(ProtocolTick(.warmUp, "Jump Rope \(days)"), at: Self.moment(days: days), in: Self.zone)
             try store.finishWorkout(at: Self.moment(days: days, minutes: 60))
         }
 
@@ -86,6 +88,8 @@ struct HistoryStoreTests {
         #expect(workouts.map(\.sessionID) == ["day-0", "day-1"])
         #expect(workouts.map { $0.sets.map(\.values.pounds) } == [[225], [235]])
         #expect(workouts.map(\.ratings) == [["back-squat": 8], ["back-squat": 9]])
+        #expect(
+            workouts.map(\.ticked) == [[ProtocolTick(.warmUp, "Jump Rope 0")], [ProtocolTick(.warmUp, "Jump Rope 1")]])
     }
 
     @Test func aDeletedWorkoutIsGone() throws {

@@ -33,7 +33,8 @@ public nonisolated struct ProgramComplete: Equatable, Sendable {
         let adherence = progress.adherence(endingOn: last)
         // Rounded, but never to 100% with a session missed: 199 of 200 reads "99%".
         let percent = adherence < 1 ? min(Int((adherence * 100).rounded()), 99) : 100
-        let records = history.map(\.summary.records.count).reduce(0, +)
+        // The Program summary's Personal records rows (summary-decisions, after turn 10).
+        let records = RunRecords.count(of: history)
         let streak = progress.bestStreak(endingOn: last)
         return [
             SummaryStat([.number("\(percent)"), .unit("%")], label: "Adherence"),

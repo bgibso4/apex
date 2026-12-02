@@ -22,18 +22,25 @@ enum HistoryFixture {
         "2026-08-27": [1], "2026-09-10": [0, 1], "2026-09-14": [0], "2026-09-18": [0], "2026-09-21": [0],
     ]
     private static let twoADay = Day.fixture("2026-09-22")
+    /// The Program summary's days of rep records, after History's last day: the session's first exercise of reps
+    /// ends on a heavier triple, 5 lb over its weight (a record for 3 reps, never an est. 1RM).
+    private static let triples = Set(
+        ["2026-10-05", "2026-10-06", "2026-10-08", "2026-10-09", "2026-10-10"].map(Day.fixture))
 
     /// Writes the sample into `store`, on `programs` (`Program.samplesForHistory`), through `end`, with no workout on
     /// the days `missed` and two on `twoADay` (the Monday before it done that morning). History's dates unless
-    /// given; Calendar's demo gives its own (`calendar()`).
+    /// given; Calendar's demo gives its own (`calendar()`). `forSummary` adds what only the Program summary shows:
+    /// every protocol ticked, but the post-workout ones on a day whose date divides by 3 and the last warm-up on one
+    /// that divides by 7, and the rep records of `triples`.
     static func write(
         into store: Store,
         programs: [Program],
         through end: Day = last,
         missed: Set<Day> = missed,
-        twoADay: Day = twoADay
+        twoADay: Day = twoADay,
+        forSummary: Bool = false
     ) throws {
-        var writer = Writer(store: store)
+        var writer = Writer(store: store, forSummary: forSummary)
         for (id, first, end) in [
             ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, end),
         ] {
@@ -63,6 +70,7 @@ enum HistoryFixture {
     /// Logs workouts, keeping each exercise's weight from one to the next.
     private struct Writer {
         let store: Store
+        let forSummary: Bool
         var weights: [Exercise.ID: Double] = [:]
 
         /// Does `session` of `week` on `day` at `minutes` past midnight (7:00 by default), every planned set
@@ -93,6 +101,9 @@ enum HistoryFixture {
                     sets.append(LoggedSet(exerciseID: id, number: number, values: values(of: exercise), loggedAt: nil))
                 }
             }
+            if forSummary {
+                try summaryExtras(session, on: day, sets: &sets, at: start)
+            }
             for (index, set) in sets.dropLast(short ? 2 : 0).enumerated() {
                 try store.logSet(
                     exerciseID: set.exerciseID,
@@ -103,6 +114,31 @@ enum HistoryFixture {
                 )
             }
             try store.finishWorkout(at: start.addingTimeInterval(55 * 60))
+        }
+
+        /// The Program summary's ticks and, on a day of `triples`, the heavier triple.
+        private func summaryExtras(
+            _ session: Program.Session, on day: Day, sets: inout [LoggedSet], at start: Date
+        ) throws {
+            let date = Int(day.iso.suffix(2)) ?? 1
+            let warmUp = date.isMultiple(of: 7) ? session.warmUp.dropLast() : session.warmUp[...]
+            let ticks =
+                warmUp.map { ProtocolTick(.warmUp, $0.name) }
+                + (date.isMultiple(of: 3) ? [] : session.postWorkout.map { ProtocolTick(.postWorkout, $0.name) })
+            for tick in ticks {
+                try store.tick(tick, at: start, in: .gmt)
+            }
+            guard HistoryFixture.triples.contains(day),
+                let first = sets.first(where: { $0.values.reps == 5 && $0.values.pounds != nil }),
+                let last = sets.lastIndex(where: { $0.exerciseID == first.exerciseID }),
+                let pounds = first.values.pounds
+            else { return }
+            sets[last] = LoggedSet(
+                exerciseID: first.exerciseID,
+                number: sets[last].number,
+                values: SetValues(pounds: pounds + 5, reps: 3),
+                loggedAt: nil
+            )
         }
 
         private func values(of exercise: PlannedExercise) -> SetValues {
@@ -173,13 +209,18 @@ extension DesignedState {
             try HistoryFixture.write(
                 into: $0,
                 programs: Program.samplesForHistory,
-                through: .fixture(ended ? "2026-08-19" : "2026-10-18")
+                through: .fixture(ended ? "2026-08-19" : "2026-10-18"),
+                forSummary: true
             )
             if ended { try $0.endRun(on: .mockToday) }
         }
         let home = HomeModel(programs: programs)
         home.openSummary()
-        guard case .summary = home.path.last else { fatalError("The fixture summary did not open: \(home.path)") }
+        guard case .summary(let summary) = home.path.last else {
+            fatalError("The fixture summary did not open: \(home.path)")
+        }
+        // The demo's Show 2 more, tapped.
+        summary.recordsExpanded = self == .summaryRecordsExpanded
         return AppModel(home: home)
     }
 }

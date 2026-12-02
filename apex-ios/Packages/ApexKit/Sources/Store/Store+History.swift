@@ -2,9 +2,9 @@ import Foundation
 import GRDB
 import Training
 
-/// History's read (`HistoryStorage`): every run with a finished workout, and those workouts with their sets and
-/// ratings. A fixed number of statements for the whole of it, never a few for each workout
-/// (`HistoryStoreTests`). A finished workout has no timer, and History shows no protocol, so neither is read.
+/// History's read (`HistoryStorage`): every run with a finished workout, and those workouts with their sets, ratings
+/// and ticked protocols (the Program summary's Protocols). A fixed number of statements for the whole of it, never a
+/// few for each workout (`HistoryStoreTests`). A finished workout has no timer, so none is read.
 extension Store: HistoryStorage {
     public func history() throws -> [RunHistory] {
         // One read: the runs and their workouts are of one moment.
@@ -37,10 +37,11 @@ extension Store: HistoryStorage {
 
     private static let finished = "SELECT id FROM workout WHERE finished_at IS NOT NULL"
 
-    /// Every finished workout with its sets and ratings, by its run's id, each run's by when they started.
+    /// Every finished workout with its sets, ratings and ticks, by its run's id, each run's by when they started.
     private static func finishedWorkouts(in database: Database) throws -> [String: [WorkoutRecord]] {
         let sets = try setsOfFinishedWorkouts(in: database)
         let ratings = try ratingsOfFinishedWorkouts(in: database)
+        let ticks = try ticksOfFinishedWorkouts(in: database)
         var workouts: [String: [WorkoutRecord]] = [:]
         for row in try Row.fetchAll(
             database,
@@ -59,6 +60,7 @@ extension Store: HistoryStorage {
                     zone: bare.zone,
                     finishedAt: bare.finishedAt,
                     sets: sets[id] ?? [],
+                    ticked: ticks[id] ?? [],
                     ratings: ratings[id] ?? [:],
                     id: bare.id
                 ))
@@ -94,5 +96,18 @@ extension Store: HistoryStorage {
             ratings[row["workout_id"], default: [:]][row["exercise_id"]] = row["rpe"]
         }
         return ratings
+    }
+
+    /// The ticked protocols of every finished workout, by the workout's id.
+    private static func ticksOfFinishedWorkouts(in database: Database) throws -> [String: Set<ProtocolTick>] {
+        var ticks: [String: Set<ProtocolTick>] = [:]
+        for row in try Row.fetchAll(
+            database, sql: "SELECT workout_id, part, name FROM workout_protocol WHERE workout_id IN (\(finished))")
+        {
+            if let part = ProtocolPart(rawValue: row["part"]) {
+                ticks[row["workout_id"], default: []].insert(ProtocolTick(part, row["name"]))
+            }
+        }
+        return ticks
     }
 }

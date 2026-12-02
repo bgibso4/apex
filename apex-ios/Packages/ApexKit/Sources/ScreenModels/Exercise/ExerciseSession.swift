@@ -50,6 +50,12 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// weight and reps.
     var estimatedMax: Double? { LiftSessions.estimatedMax(ofSets: sets) }
 
+    /// "335 × 3": the set its est. 1RM comes from, the first of the best on a tie; the est. 1RM graph's readout.
+    /// Nil with no set of weight and reps.
+    var topSet: String? {
+        LiftSessions.topSet(of: sets).map { "\(ExerciseCard.pounds($0.pounds)) × \($0.reps)" }
+    }
+
     /// "4 × 8 · 270 lb" when every set is alike, else each set's reps, "8, 8, 8, 7 · 270 lb", so a missed rep is
     /// not hidden; weights that differ are a range, "270–285 lb". A set of no weight is no other weight, so it
     /// splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to write:

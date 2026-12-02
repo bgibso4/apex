@@ -280,6 +280,7 @@ Ben's Mac, the evening of 2026-12-01, with other workers running. The suite: 22 
 - **Filing-cabinet is the template** (`~/projects/filing-cabinet`). Left out for good: `AuditTests/`, the `ax5` and `light` snapshot variants, `-ReduceMotion`, `nightly.yml`, `audit-report.sh`, the smoke list, TelemetryDeck, the eval and device-perf targets. Why it got slow is in its `docs/superpowers/specs/2026-11-22-test-suite-restructure-design.md`.
 - **This Mac:** Xcode 27.2, Swift 6.4.2, simulator runtimes iOS 27.0 and 27.1. XcodeGen 2.49.0, SwiftLint 0.65.1 (CI checks that version), Periphery 3.8.0; `xcbeautify`, `jq`, `bats`, `ffmpeg` and Google Chrome are installed; no `actionlint`. Ben's phone is an iPhone 16 Pro.
 - **`main` is protected** with no required check names and no required reviews, so GitHub itself does not stop a merge without `checks` or `mac-gate`: the merge rule in `AGENTS.md` is the guard. The repo is public: macOS CI runners are free.
+- **A merge's run on `main` is skipped** (Ben, 2026-12-02, issue 232, until at least Dec 5 and to be looked at again then): `main-run` lets `checks` run on a push to `main` only when it is not the merge of a pull request whose head passed `checks`, or when that pull request saved a package cache of its own (`AGENTS.md`, "Merging"; `apex-ios/scripts/ci-main-run.sh`). A full run by hand: `gh workflow run ios.yml --ref main`.
 
 ## Open with Ben
 

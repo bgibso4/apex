@@ -55,10 +55,6 @@ public protocol WorkoutStorage {
     /// Removes the workout in progress and everything logged in it.
     func discardWorkout() throws
 
-    /// Removes the finished workout of session `sessionID` of week `week` of the run the app is on, and everything
-    /// logged in it: the session is then not done, and can be done again. The workout in progress is never touched.
-    func deleteWorkout(week: Int, sessionID: String) throws
-
     /// The finished workouts of the run the app is on, without their sets: which session of which week each was,
     /// and the day it counts for.
     func finishedWorkouts() throws -> [WorkoutRecord]

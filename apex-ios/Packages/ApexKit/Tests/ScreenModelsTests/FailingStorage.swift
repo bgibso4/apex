@@ -142,11 +142,6 @@ final class FailingStorage: AppStorage {
         try store.discardWorkout()
     }
 
-    func deleteWorkout(week: Int, sessionID: String) throws {
-        if failsWrites { throw Failed() }
-        try store.deleteWorkout(week: week, sessionID: sessionID)
-    }
-
     func finishedWorkouts() throws -> [WorkoutRecord] {
         if failsReads { throw Failed() }
         return try store.finishedWorkouts()

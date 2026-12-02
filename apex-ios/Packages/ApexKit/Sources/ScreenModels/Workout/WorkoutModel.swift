@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Observation
 import Training
 
@@ -19,7 +20,7 @@ import Training
     /// Workout complete, from Finish until Done: the tab shows it in the workout's place (APEX README, "Workout
     /// complete"). Held here, never stored, so a kill leaves it.
     public private(set) var complete: WorkoutComplete?
-    /// A start or a delete that failed: the alert says it, under `failureTitle`.
+    /// A start that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
     public private(set) var failureTitle = "Could not start the workout"
 
@@ -29,6 +30,10 @@ import Training
     var resume: () -> Void = {}
     /// Reads the app's data again. The app sets it: the read is one for every tab.
     var readAgain: () -> Void = {}
+    /// Makes a workout's Session detail. The app sets it: Home holds where That day reads from.
+    var sessionDetail: ((UUID) -> SessionDetailModel)?
+    /// Session detail, pushed over the tab from the done card or Workout complete.
+    public var path: [SessionDetailModel] = []
     /// The lock-screen card and the rest-over banner: told after every read.
     private let presence: any WorkoutPresence
 
@@ -105,15 +110,28 @@ import Training
         readAgain()
     }
 
-    /// Delete workout, confirmed: the done session of the day shown is not done again, and nothing logged in it
-    /// is kept. A stopgap on the done card (Ben, 2026-12-01: "we only need this temporarily until we have session
-    /// detail"): it moves to Session detail's ••• (segment 9) and leaves the done card then.
-    public func deleteShownWorkout() {
-        guard case .loaded(let content) = self.content, case .week(let week) = content.body, let planned = week.done
+    /// The done card's View session: the workout's Session detail.
+    public func viewShownSession() {
+        guard case .loaded(let content) = content, case .week(let week) = content.body, let id = week.doneWorkout
         else { return }
-        failureTitle = "Could not delete the workout"
-        failure = programs.deleteWorkout(planned.session, inWeek: planned.week)
-        readAgain()
+        openSession(id)
+    }
+
+    /// Workout complete's View session: the workout just finished.
+    public func viewCompletedSession() {
+        if let id = complete?.workoutID { openSession(id) }
+    }
+
+    /// Pushes Session detail. Deleted there, it leaves the path, and the tab comes back on today when it was
+    /// Workout complete's workout (Delete then has nothing left to show there).
+    private func openSession(_ id: UUID) {
+        guard let detail = sessionDetail?(id) else { return }
+        detail.leave = { [weak self, weak detail] in
+            guard let self else { return }
+            path.removeAll { $0 === detail }
+            if complete?.workoutID == id { showToday() }
+        }
+        path.append(detail)
     }
 
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
@@ -131,6 +149,7 @@ import Training
     func refresh() {
         maxes = programs.estimatedMaxes()
         follow()
+        for detail in path { detail.read() }
     }
 
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same

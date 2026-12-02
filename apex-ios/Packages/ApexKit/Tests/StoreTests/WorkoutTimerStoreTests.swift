@@ -227,7 +227,7 @@ struct WorkoutTimerStoreTests {
                         started_at FROM workout
                     """)
         }
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
 
         #expect(try timerCount(store) == 0)
     }

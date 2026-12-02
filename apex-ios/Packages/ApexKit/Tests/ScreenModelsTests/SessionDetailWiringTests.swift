@@ -1,0 +1,87 @@
+import Core
+import Foundation
+import ScreenModels
+import Store
+import TestSupport
+import Testing
+import Training
+
+/// The three ways into Session detail (session-decisions, Inherited: History rows, the day's card, Workout
+/// complete), each opening the workout it shows, and what a delete there leaves behind.
+struct SessionDetailWiringTests {
+    private let fixture: LiveFixture
+
+    init() throws {
+        fixture = try LiveFixture()
+    }
+
+    /// Today's session started and finished through the tab, Workout complete showing.
+    private func finished() throws -> (AppModel, UUID) {
+        let (app, live) = try fixture.started()
+        let row = SetValues(pounds: 165, reps: 8)
+        try fixture.store.logSet(exerciseID: "barbell-row", number: 1, values: row, at: fixture.clock.now, in: .gmt)
+        let id = try #require(try fixture.store.openWorkout()?.id)
+        live.confirmFinish()
+        return (app, id)
+    }
+
+    @Test func workoutCompletesViewSessionOpensTheWorkoutJustFinished() throws {
+        let (app, id) = try finished()
+
+        app.workout.viewCompletedSession()
+
+        #expect(app.workout.path.map(\.id) == [id])
+    }
+
+    /// Deleted from Workout complete's View session: nothing is left to show there, so the tab is on today.
+    @Test func deletingFromWorkoutCompleteBringsTheTabBackOnToday() throws {
+        let (app, _) = try finished()
+        app.workout.viewCompletedSession()
+
+        try #require(app.workout.path.last).confirmDelete()
+
+        #expect(app.workout.path.isEmpty)
+        #expect(app.workout.complete == nil)
+    }
+
+    @Test func theDoneCardsViewSessionOpensItsWorkout() throws {
+        let (app, id) = try finished()
+        app.workout.done()
+
+        app.workout.viewShownSession()
+
+        #expect(app.workout.path.map(\.id) == [id])
+    }
+
+    @Test func aHistoryRowOpensItsWorkoutAndADeleteTakesItOff() throws {
+        let (app, id) = try finished()
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content else {
+            Issue.record("no History")
+            return
+        }
+        let row = try #require(groups.first?.cards.first?.rows.first)
+
+        history.open(row)
+        guard case .sessionDetail(let detail) = app.home.path.last else {
+            Issue.record("no Session detail")
+            return
+        }
+        #expect(detail.id == id)
+        detail.confirmDelete()
+
+        #expect(app.home.path.count == 1)
+        history.appear()
+        #expect(history.content == .noHistory)
+    }
+
+    /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off.
+    @Test func aWorkoutDeletedElsewhereTakesItsPageOff() throws {
+        let (app, id) = try finished()
+        app.workout.viewCompletedSession()
+
+        try fixture.store.deleteWorkout(id)
+
+        #expect(app.workout.path.isEmpty)
+    }
+}

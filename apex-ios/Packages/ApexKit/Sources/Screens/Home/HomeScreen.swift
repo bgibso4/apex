@@ -24,6 +24,7 @@ struct HomeScreen: View {
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .session(let preview): SessionPreviewScreen(preview: preview)
                 case .history(let history): HistoryScreen(model: history)
+                case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 }
             }
             .toolbar {

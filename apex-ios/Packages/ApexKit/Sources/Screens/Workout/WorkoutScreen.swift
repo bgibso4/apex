@@ -15,8 +15,6 @@ struct WorkoutScreen: View {
     @State private var arrivalEdge = HorizontalEdge.trailing
     /// Every pick on the strip, the day already picked included: each puts the page back at its top.
     @State private var picks = 0
-    /// Delete workout, chosen in the done card's menu: the system's dialog asks first.
-    @State private var isAskingToDelete = false
     /// Today, drawn as not yet done for a moment after Done on Workout complete, then ticked as he watches
     /// (motion-decisions w20, A, Locked).
     @State private var holdsToday = false
@@ -34,25 +32,27 @@ struct WorkoutScreen: View {
         /// The demo pads the day card 16 at its foot, more than a card's own padding (`padding:14px 16px 16px`).
         static let dayCard = EdgeInsets.card(bottom: 16)
         static let textToButton: CGFloat = 16
-        /// Between View session and the done card's ••• (no mock draws the menu: the gap of the set columns).
-        static let buttonGap: CGFloat = 12
         /// The demo's room above and under a rest day's three lines (`padding:8px 0 4px`).
         static let restTop: CGFloat = 8
         static let restBottom: CGFloat = 4
     }
 
     var body: some View {
-        NavigationStack {
-            if let live = model.live {
-                // While a workout runs, the tab is the workout (workout-notes, "The live workout").
-                LiveWorkoutView(model: live)
-                    .background { ScreenField() }
-            } else if let complete = model.complete {
-                WorkoutCompleteView(complete: complete, done: done)
-                    .background { ScreenField() }
-            } else {
-                atRest
+        NavigationStack(path: $model.path) {
+            Group {
+                if let live = model.live {
+                    // While a workout runs, the tab is the workout (workout-notes, "The live workout").
+                    LiveWorkoutView(model: live)
+                        .background { ScreenField() }
+                } else if let complete = model.complete {
+                    WorkoutCompleteView(complete: complete, done: done, viewSession: model.viewCompletedSession)
+                        .background { ScreenField() }
+                } else {
+                    atRest
+                }
             }
+            // The done card's View session and Workout complete's push the workout's Session detail.
+            .navigationDestination(for: SessionDetailModel.self) { SessionDetailScreen(model: $0) }
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
     }
@@ -95,26 +95,6 @@ struct WorkoutScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.appeared() }
-        }
-    }
-
-    /// The done card's •••, holding Delete workout. A stopgap (Ben, 2026-12-01: "we only need this temporarily
-    /// until we have session detail"): it moves to Session detail's ••• (segment 9) and leaves the done card then.
-    /// No mock draws it here.
-    private var deleteMenu: some View {
-        Menu {
-            Button("Delete Workout", role: .destructive) { isAskingToDelete = true }
-        } label: {
-            Image(systemName: "ellipsis")
-        }
-        .menuStyle(.button)
-        .buttonStyle(.tonal)
-        .frame(width: Tokens.Size.buttonTonal)
-        .accessibilityIdentifier("workout.done.more")
-        .confirmationDialog("Delete workout?", isPresented: $isAskingToDelete, titleVisibility: .visible) {
-            Button("Delete Workout", role: .destructive, action: model.deleteShownWorkout)
-        } message: {
-            Text("Everything logged in it will be removed.")
         }
     }
 
@@ -190,11 +170,7 @@ struct WorkoutScreen: View {
         case .done(let session):
             VStack(alignment: .leading, spacing: Metric.textToButton) {
                 CardHeading(eyebrow: session.eyebrow, title: session.title, line: session.line)
-                HStack(spacing: Metric.buttonGap) {
-                    // As the demo draws it, and inert until Session detail (segment 9) exists (Ben, issue 152).
-                    Button("View session") {}.buttonStyle(.tonal)
-                    deleteMenu
-                }
+                Button("View session", action: model.viewShownSession).buttonStyle(.tonal)
             }
         case .rest(let rest):
             RestDayText(card: rest, belowLine: Metric.restBottom)

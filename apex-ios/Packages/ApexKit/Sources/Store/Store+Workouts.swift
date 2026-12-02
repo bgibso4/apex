@@ -212,21 +212,8 @@ extension Store: WorkoutStorage {
         }
     }
 
-    /// The finished one of the run the app is on: a session of a week is done once (`workout_session`).
-    public func deleteWorkout(week: Int, sessionID: String) throws {
-        try write { database in
-            try Self.removeWorkouts(
-                where: """
-                    finished_at IS NOT NULL AND week = ? AND session_id = ?
-                    AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)
-                    """,
-                arguments: [week, sessionID],
-                in: database
-            )
-        }
-    }
-
-    /// Removes the workouts `condition` picks out, and every row of their own, in the caller's transaction.
+    /// Removes the workouts `condition` picks and every row of their own: Discard's, and Delete session's
+    /// (`Store+SessionDetail.swift`).
     static func removeWorkouts(
         where condition: String, arguments: StatementArguments = [], in database: Database
     ) throws {

@@ -76,6 +76,11 @@ import Training
         HistoryModel(storage: storage, programs: programs)
     }
 
+    /// Session detail of the finished workout `id`, its That day read from `recovery`.
+    func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
+        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: programs)
+    }
+
     private let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day
@@ -105,14 +110,6 @@ import Training
     func startWorkout(_ session: Program.Session, inWeek week: Int) -> StorageFailure? {
         StorageFailure.writing("Could not start \(session.name)", logger: logger) {
             try storage.startWorkout(week: week, sessionID: session.id, at: now(), in: zone())
-        }
-    }
-
-    /// Delete workout on the done card: removes the finished workout of `session` of week `week`. Nil when the
-    /// write went through; when it failed, the failure. The caller reads again.
-    func deleteWorkout(_ session: Program.Session, inWeek week: Int) -> StorageFailure? {
-        StorageFailure.writing("Could not delete \(session.name)", logger: logger) {
-            try storage.deleteWorkout(week: week, sessionID: session.id)
         }
     }
 

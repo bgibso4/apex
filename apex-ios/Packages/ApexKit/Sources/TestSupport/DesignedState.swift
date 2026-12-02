@@ -37,6 +37,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveTimeEditor = "live.timeEditor"
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
+    case sessionRead = "session.read"
     case historyList = "history.list"
     case historyFilter = "history.filter"
 
@@ -86,7 +87,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip:
+            .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead:
             return liveWorkout()
         case .historyList, .historyFilter: return history()
         }
@@ -99,10 +100,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl (`Program.samplesWithCarry`): open on its
     /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor). Its Workout
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
-    /// sheet is Finish workout tapped on the workout as it opens.
+    /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
+    /// Demo's) is that workout, finished, opened from its History row with the sample recovery as That day.
     @MainActor private func liveWorkout() -> AppModel {
         let isTimed = self == .liveTimed || self == .liveTimeEditor
-        let isComplete = self == .liveComplete
+        let isComplete = self == .liveComplete || self == .sessionRead
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -148,10 +150,23 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try store.skipRest()
             if isComplete { try Self.rateAsTheDemo(in: store) }
         }
-        let app = AppModel(home: HomeModel(programs: programs))
+        let isSession = self == .sessionRead
+        let app = AppModel(home: HomeModel(programs: programs, recovery: isSession ? SampleRecovery() : nil))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
         show(on: live)
+        if isSession { openSession(in: app) }
         return app
+    }
+
+    /// The workout finished and Done, then its History row tapped from Home.
+    @MainActor private func openSession(in app: AppModel) {
+        app.workout.done()
+        app.selectedTab = .home
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content,
+            let row = groups.first?.cards.first?.rows.first
+        else { fatalError("The fixture workout is not in History") }
+        history.open(row)
     }
 
     /// The demo's Avg RPE on Workout complete, 8.0: Weighted Pull-up 9, Overhead Press 8 and Hammer Curl 8, beside
@@ -334,7 +349,7 @@ extension DesignedState {
             // jump, rated 6 and asking.
             live.show(.exercises)
             live.open("barbell-row")
-        case .liveComplete: live.confirmFinish()
+        case .liveComplete, .sessionRead: live.confirmFinish()
         case .liveSkip:
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
             live.show(.postWorkout)

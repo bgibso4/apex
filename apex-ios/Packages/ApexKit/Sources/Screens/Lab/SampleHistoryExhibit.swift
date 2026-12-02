@@ -35,8 +35,10 @@
             Card {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                     Text(
-                        "Fill starts Pillars three weeks before this week and does every session before today, "
-                            + "as planned. Empty removes everything. Both replace what is there."
+                        "Fill keeps the program the app is on and the day it started, or starts Pillars three "
+                            + "weeks before this week, and does every session before today, as planned. Every "
+                            + "exercise gets a last weight and every main lift an est. 1RM. Empty removes "
+                            + "everything. Both replace what is there."
                     )
                     .font(Tokens.Typography.value)
                     .foregroundStyle(Tokens.Color.textSecondary)

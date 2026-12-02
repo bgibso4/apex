@@ -16,6 +16,8 @@ struct StatCells: View {
                 VStack(spacing: Self.valueToLabel) {
                     Text(stat.value)
                         .font(Tokens.Typography.recordValue)
+                        // A number counts to its next value when the change is animated.
+                        .contentTransition(.numericText())
                         .foregroundStyle(Tokens.Color.text)
                     Text(stat.label)
                         .font(Tokens.Typography.metricLabel)

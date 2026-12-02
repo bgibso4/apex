@@ -7,6 +7,10 @@ struct PeriodControl: View {
     let label: String
     let canGoBack: Bool
     let canGoForward: Bool
+    /// How many times an arrow has turned the page, and whether the last went back: the label slides in from
+    /// that side on each turn (motion 23a).
+    let turns: Int
+    let lastTurnWentBack: Bool
     let back: () -> Void
     let forward: () -> Void
 
@@ -23,6 +27,7 @@ struct PeriodControl: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(Tokens.Color.textSecondary)
                 .lineLimit(1)
+                .turnsIn(turns, wentBack: lastTurnWentBack)
             arrow("chevron.right", "Later", isLit: canGoForward, action: forward)
         }
     }
@@ -38,5 +43,18 @@ struct PeriodControl: View {
             .frame(width: Metric.arrow.width, height: Metric.arrow.height)
             .contentShape(.rect)
             .disabled(!isLit)
+    }
+}
+
+extension View {
+    /// Brings the view in from the side an arrow moved toward, each time one turns the page: 40 pt over 420 ms
+    /// (progress-decisions, motion 23a).
+    func turnsIn(_ turns: Int, wentBack: Bool) -> some View {
+        slidesIn(
+            from: wentBack ? .leading : .trailing,
+            on: turns,
+            by: Tokens.Motion.Distance.periodSlide,
+            animation: Tokens.Motion.periodSlide
+        )
     }
 }

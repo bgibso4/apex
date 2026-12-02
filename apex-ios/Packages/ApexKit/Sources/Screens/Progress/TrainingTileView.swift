@@ -25,6 +25,8 @@ struct TrainingTileView: View {
                 HStack(alignment: .firstTextBaseline, spacing: Metric.valueToUnit) {
                     Text(tile.value)
                         .font(Tokens.Typography.tileDay)
+                        // A number counts to its next value when the change is animated.
+                        .contentTransition(.numericText())
                         .foregroundStyle(Tokens.Color.text)
                     Text(tile.unit)
                         .font(Tokens.Typography.helper)

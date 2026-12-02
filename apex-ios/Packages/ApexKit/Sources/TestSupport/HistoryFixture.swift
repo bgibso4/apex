@@ -16,7 +16,7 @@ enum HistoryFixture {
     private static let pillarsStart = Day.fixture("2026-08-03")
     private static let last = Day.fixture("2026-09-23")
     private static let missed = Set(["2026-08-07", "2026-09-15", "2026-09-21"].map(Day.fixture))
-    /// The demo's `PRD`: on that day, the session's first and second exercise of reps that set a record.
+    /// The demo's `PRD`: on that day, the session's first and second exercise of reps with a weight that set a record.
     private static let records: [String: [Int]] = [
         "2026-07-29": [0], "2026-08-11": [0], "2026-08-13": [1], "2026-08-15": [0], "2026-08-17": [0, 1],
         "2026-08-27": [1], "2026-09-10": [0, 1], "2026-09-14": [0], "2026-09-18": [0], "2026-09-21": [0],
@@ -93,7 +93,7 @@ enum HistoryFixture {
             var ofReps = 0
             for exercise in planned {
                 let id = exercise.exercise.id
-                if case .reps = exercise.amount {
+                if case .reps = exercise.amount, exercise.exercise.takesWeight {
                     if raised.contains(ofReps) { weights[id, default: 100] += 5 }
                     ofReps += 1
                 }
@@ -143,6 +143,8 @@ enum HistoryFixture {
 
         private func values(of exercise: PlannedExercise) -> SetValues {
             switch exercise.amount {
+            // A drill that takes no weight (the sample's Hip CARs) is logged with none, as the app never asks it for one.
+            case .reps where !exercise.exercise.takesWeight: SetValues(reps: 5)
             case .reps: SetValues(pounds: weights[exercise.exercise.id, default: 100], reps: 5)
             case .seconds(let seconds): SetValues(seconds: seconds)
             case .meters(let meters): SetValues(meters: meters)

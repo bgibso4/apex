@@ -6,6 +6,13 @@ extension TrendSeries {
     /// The one tap of any chart, as a drag snaps to a PR: "subtle", its strength to settle on a device (the notes).
     public static let snapTap = HapticTap.selection
 
+    /// A drag taps as it snaps to a PR, or to another group of them: never while it stays, between sessions, or
+    /// letting go.
+    public static func snaps(from old: TrendPick?, to new: TrendPick?) -> Bool {
+        guard case .records = new else { return false }
+        return new != old
+    }
+
     /// PR dots closer than this merge into one (the notes: 7pt).
     static let mergeDistance = 7.0
     /// A drag this close to a PR dot snaps to it (the mocks' 6pt, "still to settle on device").
@@ -52,8 +59,10 @@ extension TrendSeries {
 
     public func readout(of pick: TrendPick) -> TrendReadout {
         let session = sessions[marked(by: pick)]
-        let block = strip.readout(on: session.day).map { "\($0) · " } ?? ""
-        let topSet = session.topSet.map { "Top set \($0)" } ?? ""
+        func context(_ isRecord: Bool = false) -> String {
+            [strip.readout(on: session.day), session.topSet.map { "Top set \($0)" }, isRecord ? "PR" : nil]
+                .compactMap(\.self).joined(separator: " · ")
+        }
         switch pick {
         case .session:
             return TrendReadout(
@@ -61,7 +70,7 @@ extension TrendSeries {
                 value: Self.pounds(session.estimatedMax),
                 cornerLabel: "Best then",
                 corner: Self.pounds(session.best),
-                context: block + topSet + (session.isRecord ? " · PR" : ""))
+                context: context(session.isRecord))
         case .records(let group) where group.count == 1:
             let before = group[0] > 0 ? sessions[group[0] - 1].best : bestBefore
             return TrendReadout(
@@ -69,14 +78,14 @@ extension TrendSeries {
                 value: Self.pounds(session.estimatedMax),
                 cornerLabel: "Previous best",
                 corner: before.map(Self.pounds) ?? "",
-                context: block + topSet)
+                context: context())
         case .records(let group):
             return TrendReadout(
                 label: "\(group.count) PRs · \(sessions[group[0]].day.monthAndDay) – \(session.day.monthAndDay)",
                 value: Self.pounds(session.estimatedMax),
                 cornerLabel: "From",
                 corner: group.map { Self.pounds(sessions[$0].estimatedMax) }.joined(separator: " → "),
-                context: block + topSet)
+                context: context())
         }
     }
 

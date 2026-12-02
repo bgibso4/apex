@@ -33,6 +33,8 @@ nonisolated enum TrendStyle {
     /// The months' labels: their middle, 6 above the svg's foot (baseline 184 at 10 pt).
     static let monthsDrop: CGFloat = 6
 
+    /// The months' labels' middle.
+    static var monthsCentre: CGFloat { height - monthsDrop }
     /// The strip's top.
     static var stripTop: CGFloat { plotHeight + stripGap }
 }

@@ -23,8 +23,7 @@ struct TrendChart: View {
             TrendLegend(hasRecord: series.hasRecord)
         }
         .sensoryFeedback(trigger: pick) { old, new in
-            guard case .records = new, new != old else { return nil }
-            return TrendSeries.snapTap.feedback
+            TrendSeries.snaps(from: old, to: new) ? TrendSeries.snapTap.feedback : nil
         }
     }
 
@@ -142,7 +141,7 @@ struct TrendChart: View {
     }
 
     private func months(_ map: Map) -> some View {
-        ForEach(series.months, id: \.text) { month in
+        ForEach(series.months, id: \.along) { month in
             let across = map.x(month.along)
             Text(month.text)
                 .font(Tokens.Typography.graphLabel)
@@ -155,11 +154,9 @@ struct TrendChart: View {
                     case .trailing: label.width - across
                     }
                 }
-                .alignmentGuide(.top) { label in label[VerticalAlignment.center] - Self.monthsCentre }
+                .alignmentGuide(.top) { label in label[VerticalAlignment.center] - TrendStyle.monthsCentre }
         }
     }
-
-    private static let monthsCentre = TrendStyle.height - TrendStyle.monthsDrop
 
     /// Places along the period and pounds to points in the plot.
     private struct Map {

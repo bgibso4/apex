@@ -52,7 +52,6 @@ package nonisolated struct ProgressPeriod: Equatable, Sendable {
         if ends.allSatisfy({ $0.formatted(year) == today.formatted(year) }) {
             return ends.map(\.monthAndDay).joined(separator: " – ")
         }
-        let month = Date.FormatStyle(locale: .english).month(.abbreviated)
-        return ends.map { "\($0.formatted(month)) ’\($0.formatted(year))" }.joined(separator: " – ")
+        return ends.map(\.monthAndYear).joined(separator: " – ")
     }
 }

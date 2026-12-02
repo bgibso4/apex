@@ -3,7 +3,7 @@ import Training
 
 /// The strip under the est. 1RM graph: one segment per block in the period, each placed from 0 to 1 along it as the
 /// graph's sessions are (exercise-detail-notes, "Program blocks on the graph"; APEX README, "Program blocks on the
-/// est. 1RM graph"). A deload week is its own segment, nearly blank; past `programsPast` segments the strip shows
+/// est. 1RM graph"). A deload week is its own segment, nearly blank; past `programsPast` blocks the strip shows
 /// programs instead, while a day's readout still names its program · block.
 public nonisolated struct TrendStrip: Equatable, Sendable {
     /// A block type's grey. A block has no type in code, so its place in its program stands for one (the demo's
@@ -30,7 +30,7 @@ public nonisolated struct TrendStrip: Equatable, Sendable {
     /// Each block's own piece, whichever the strip draws: what a day's readout names.
     private let blocks: [Segment]
 
-    /// The strip shows programs once it would draw more segments than this (the README's "over 10 blocks").
+    /// The strip shows programs once more blocks than this are in the period, its deload weeks not counted (the README's "over 10 blocks").
     static let programsPast = 10
 
     package init(runs: [ProgressRun], over days: ClosedRange<Day>) {
@@ -76,7 +76,7 @@ public nonisolated struct TrendStrip: Equatable, Sendable {
                     days: first.days.lowerBound...last.days.upperBound))
         }
         self.blocks = blocks
-        segments = blocks.count > Self.programsPast ? programs : blocks
+        segments = blocks.filter { $0.shade != .deload }.count > Self.programsPast ? programs : blocks
     }
 
     /// The segment drawn over `day`, by its place in `segments`. Nil for a day no run holds.

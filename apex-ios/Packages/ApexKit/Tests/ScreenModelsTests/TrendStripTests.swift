@@ -56,18 +56,26 @@ struct TrendStripTests {
         #expect(strip.segments.map(\.opensProgram) == [true, true, false, false])
     }
 
-    /// Past ten segments the strip shows programs, while the readout still names program · block.
-    @Test func pastTenSegmentsTheStripShowsPrograms() throws {
-        let strip = TrendStrip(
+    /// Past ten blocks the strip shows programs, while the readout still names program · block. A deload is not a
+    /// block: two Summits, eight blocks, still show their blocks.
+    @Test func pastTenBlocksTheStripShowsPrograms() throws {
+        let two = TrendStrip(
             runs: [
                 try run("summit", from: "2026-05-24"), try run("summit", from: "2026-03-01", endedOn: "2026-05-23"),
             ],
             over: day("2026-03-01")...day("2026-08-15"))
+        let three = TrendStrip(
+            runs: [
+                try run("summit", from: "2026-08-16"), try run("summit", from: "2026-05-24", endedOn: "2026-08-15"),
+                try run("summit", from: "2026-03-01", endedOn: "2026-05-23"),
+            ],
+            over: day("2026-03-01")...day("2026-11-07"))
 
-        #expect(strip.segments.map(\.name) == ["Summit", "Summit"])
-        #expect(strip.segments.map(\.shade) == [.first, .first])
-        #expect(strip.readout(on: day("2026-08-10")) == "Summit · Test")
-        #expect(strip.segment(on: day("2026-08-10")) == 1)
+        #expect(two.segments.count == 12)
+        #expect(three.segments.map(\.name) == ["Summit", "Summit", "Summit"])
+        #expect(three.segments.map(\.shade) == [.first, .first, .first])
+        #expect(three.readout(on: day("2026-08-10")) == "Summit · Test")
+        #expect(three.segment(on: day("2026-08-10")) == 1)
     }
 
     @Test func aDayFindsItsSegmentAndItsReadout() throws {

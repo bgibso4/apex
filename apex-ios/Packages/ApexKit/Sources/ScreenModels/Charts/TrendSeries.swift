@@ -56,7 +56,8 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     private static let steps: [Double] = [5, 10, 20, 25, 40, 50, 100, 200]
     /// The low line is the least rounded down to this.
     private static let floor: Double = 10
-    /// Past this many months, every other month is labelled.
+    /// Past this many months, every other month is labelled; past twice it, the quarters, January with its year
+    /// (the demo's All).
     private static let monthsLabelled = 7
 
     /// `sessions` of one exercise, the newest first (`ExerciseDetailPage`'s); `runs` the newest first.
@@ -138,11 +139,21 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
                 MonthLabel(along: 1, text: days.upperBound.monthAndDay, anchor: .trailing),
             ]
         }
+        let quarters = firsts.count > 2 * monthsLabelled
         let shown =
-            firsts.count > monthsLabelled
-            ? firsts.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element) : firsts
-        return shown.map {
-            MonthLabel(along: Double($0.days(since: days.lowerBound)) / length, text: $0.shortMonth, anchor: .center)
+            if quarters {
+                firsts.filter { Month(containing: $0).number % 3 == 1 }
+            } else if firsts.count > monthsLabelled {
+                firsts.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
+            } else {
+                firsts
+            }
+        return shown.map { first in
+            let isJanuary = quarters && Month(containing: first).number == 1
+            return MonthLabel(
+                along: Double(first.days(since: days.lowerBound)) / length,
+                text: isJanuary ? first.monthAndYear : first.shortMonth,
+                anchor: .center)
         }
     }
 }

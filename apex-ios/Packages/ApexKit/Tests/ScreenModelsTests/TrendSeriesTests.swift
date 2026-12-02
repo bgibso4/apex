@@ -105,6 +105,30 @@ struct TrendSeriesTests {
         #expect(short.months.map(\.along) == [0, 1])
     }
 
+    /// Past fourteen months, the quarters, January with its year (the demo's All: "Jul · Oct · Jan '26 · Apr").
+    @Test func aLongRangeLabelsTheQuartersWithTheYearOnJanuary() {
+        let all = TrendSeries(of: [], runs: [], over: day("2024-06-02")...day("2026-11-11"))
+
+        #expect(
+            all.months.map(\.text) == [
+                "Jul", "Oct", "Jan ’25", "Apr", "Jul", "Oct", "Jan ’26", "Apr", "Jul", "Oct",
+            ])
+    }
+
+    /// The set a session's est. 1RM comes from, the first on a tie (175 × 2 and 160 × 5 are equal).
+    @Test func theTopSetIsTheFirstOfTheBest() {
+        let session = ExerciseSession(
+            workoutID: UUID(),
+            day: day("2026-10-16"),
+            sets: [SetValues(pounds: 150, reps: 5), SetValues(pounds: 175, reps: 2), SetValues(pounds: 160, reps: 5)],
+            rpe: 8,
+            program: "Pillars",
+            isDeload: false,
+            hasRecord: false)
+
+        #expect(series([session]).readout(of: .session(0)).context == "Top set 175 × 2")
+    }
+
     @Test func aYearLabelsEveryOtherMonth() {
         let year = TrendSeries(of: [], runs: [], over: day("2025-11-12")...day("2026-11-11"))
 

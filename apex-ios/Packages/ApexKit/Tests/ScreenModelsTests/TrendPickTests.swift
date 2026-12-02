@@ -78,6 +78,16 @@ struct TrendPickTests {
         #expect(readout.corner == "310 → 320 → 330")
     }
 
+    /// One tap as a drag snaps to a PR, or to another group; none while it stays, moves between sessions, or lets go.
+    @Test func aSnapToARecordTaps() {
+        #expect(TrendSeries.snaps(from: nil, to: .records([5])))
+        #expect(TrendSeries.snaps(from: .session(4), to: .records([1, 2, 3])))
+        #expect(TrendSeries.snaps(from: .records([1, 2, 3]), to: .records([5])))
+        #expect(!TrendSeries.snaps(from: .records([5]), to: .records([5])))
+        #expect(!TrendSeries.snaps(from: .records([5]), to: .session(4)))
+        #expect(!TrendSeries.snaps(from: .records([5]), to: nil))
+    }
+
     /// The point a pick marks: the last of a group on the best line, a session on the est. 1RM line.
     @Test func aPickMarksItsLastSession() {
         #expect(trend.marked(by: .records([1, 2, 3])) == 3)

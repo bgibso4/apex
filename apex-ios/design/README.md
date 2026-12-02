@@ -39,8 +39,8 @@ What Ben has said since the export wins over it, Locked options included. The ex
 The export draws no app icon. Both icons are in `App/Assets.xcassets`, one 1024 px image each, with no alpha (`AGENTS.md`, "Two apps"):
 
 - **`AppIcon`, APEX's:** the old app's icon as it is (`apex-rn/assets/icon.png`): the logo mark in white on its near-black.
-- **`AppIconDev`, APEX Dev's:** the same, with a pill in `accent` under the mark, "DEV" in Exo 2 ExtraBold (the wordmark's font) in `on-accent`. Option B of three drawn on 2026-12-01 (`docs/decisions/2026-12-01-dev-icon/`): it reads at the home screen's size, where the word alone (A) is too small, and takes less of the icon than a band (C). Not shown to Ben yet: his to change.
-- They were drawn with a script that is not kept (AppKit over the old icon); the decision folder has the three options. A new icon is a new image here, and its row in that folder.
+- **`AppIconDev`, APEX Dev's:** the same, with a band in `accent` across its foot, a fifth of the icon (210 of 1024 px), "DEV" in Exo 2 ExtraBold (the wordmark's font) in `on-accent`; the icon above it drawn at 82%, its mark centred in the room over the band, so the band never meets the mark's feet. Option C of three drawn on 2026-12-01 (`docs/decisions/2026-12-01-dev-icon/`): Ben's pick ("For the icon use option C please"), in place of B, the pill first built.
+- They were drawn with scripts that are not kept (over the old icon: AppKit for B, Core Graphics for C); the decision folder has the three options. A new icon is a new image here, and its row in that folder.
 
 ## Decided on the phone
 

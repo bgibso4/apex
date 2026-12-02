@@ -6,6 +6,9 @@ import XCTest
 /// program started today has a session today (its first), and every control is found by its identifier.
 @MainActor
 final class LiveWorkoutJourneyTests: XCTestCase {
+    /// The pinned button's room over the tab bar: 16 pt in `pinnedFoot`, with some slack for the bar's own edge.
+    private static let footRoom: CGFloat = 40
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -23,6 +26,14 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         app.buttons["Start Workout"].tap()
         let end = app.buttons["live.end"]
         XCTAssertTrue(end.appears(within: 5), failure(in: app, "The workout did not start"))
+        // Continue is pinned above the tab bar, and a scroll leaves it there (Ben, 2026-12-01).
+        let tabBar = app.tabBars.firstMatch.frame
+        let pinned = end.frame
+        XCTAssertTrue(
+            pinned.maxY <= tabBar.minY && tabBar.minY - pinned.maxY < Self.footRoom,
+            failure(in: app, "Continue is not pinned above the tab bar: \(pinned) over \(tabBar)"))
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertEqual(end.frame, pinned, "Continue moved with the page")
         let tick = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'live.protocol.'")).firstMatch
         let name = tick.identifier
         tick.tap()

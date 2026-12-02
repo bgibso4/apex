@@ -3,7 +3,7 @@ import SwiftUI
 import Training
 
 /// The Workout tab while a workout runs: the header (the program and week, the session's name, the progress bar,
-/// the count and the clock), the parts as tabs, the part on show, and its one button at the foot. ••• holds Finish
+/// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar. ••• holds Finish
 /// workout and Discard workout (Add exercise and Reorder come with the later part of the segment). A set's numbers
 /// open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
@@ -38,12 +38,13 @@ struct LiveWorkoutView: View {
                         .padding(.top, Metric.headerToTabs - Tokens.Spacing.cardGap)
                     }
                     part(model.part)
-                    endButton
                 }
                 .padding(.horizontal, Tokens.Spacing.screenPadding)
                 .padding(.top, Metric.headerTop)
                 .padding(.bottom, Tokens.Spacing.sectionGap)
             }
+            // Pinned above the tab bar on every part, in every state (Ben, 2026-12-01), as a preview pins Start.
+            .pinnedFoot { endButton }
             // A rest reaching zero with the app open: once, as it runs out (`RestClock.reachedZero`).
             .sensoryFeedback(trigger: restClock) { old, new in
                 new.reachedZero(since: old) ? WorkoutMoment.restAtZero.tap?.feedback : nil

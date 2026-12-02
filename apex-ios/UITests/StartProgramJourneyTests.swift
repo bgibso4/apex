@@ -3,8 +3,8 @@ import XCTest
 /// Starting a program: from Home with none, through Programs and a preview, to Home with the program; still there
 /// after the app is killed; and a second program, reached through the overview's menu, asking before it ends the
 /// first. The Workout tab's strip on the run is `WorkoutStripJourneyTests`' (split from this one, issue 235). The real
-/// app on a real database
-/// file, which the first launch empties: the journey writes, and the simulator keeps the file from run to run.
+/// app on a real database file, which the first launch empties: the journey writes, and the simulator keeps the file
+/// from run to run.
 @MainActor
 final class StartProgramJourneyTests: XCTestCase {
     override func setUp() {

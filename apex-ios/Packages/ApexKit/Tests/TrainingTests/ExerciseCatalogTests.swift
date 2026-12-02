@@ -27,14 +27,15 @@ struct ExerciseCatalogTests {
             stored: StoredExercises(added: [added("Pec Deck", id: "a")], archived: ["a": day, "back-squat": day]))
         #expect(catalog.archivedOn("a") == day)
         #expect(catalog.archivedOn("bench-press") == nil)
-        #expect(!catalog.active.contains { $0.id == "a" || $0.id == "back-squat" })
-        #expect(catalog.active.count == catalog.exercises.count - 2)
+        let active = catalog.exercises.filter { catalog.archivedOn($0.id) == nil }
+        #expect(!active.contains { $0.id == "a" || $0.id == "back-squat" })
+        #expect(active.count == catalog.exercises.count - 2)
     }
 
     @Test func anArchiveOfAnExerciseThisBuildLacksIsIgnored() throws {
         let catalog = ExerciseCatalog(
             programs: programs, stored: StoredExercises(archived: ["gone": try #require(day)]))
-        #expect(catalog.active.count == catalog.exercises.count)
+        #expect(catalog.exercises.allSatisfy { catalog.archivedOn($0.id) == nil })
     }
 
     @Test func aBuiltInIsAMainLiftWhenAProgramHasItAsOne() {

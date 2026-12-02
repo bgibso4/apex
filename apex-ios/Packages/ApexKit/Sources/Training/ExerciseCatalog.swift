@@ -2,7 +2,7 @@ import Core
 
 /// Every exercise the app knows: each exercise the app's programs hold (code), once, and each one Ben added
 /// (storage), with the day each archived one was archived (plan 2026-12-02-all-exercises, rules 1, 2 and 7). An
-/// archived exercise keeps its history; it is only left out of what lists exercises to pick or browse (`active`).
+/// archived exercise keeps its history; it is only left out of what lists exercises to pick or browse (`archivedOn(_:)` is nil for the rest).
 public struct ExerciseCatalog: Hashable, Sendable {
     /// The built-in exercises in the order the programs first hold them, then the added ones.
     public let exercises: [Exercise]
@@ -17,9 +17,6 @@ public struct ExerciseCatalog: Hashable, Sendable {
         archived = stored.archived
         mainLifts = Set(held.filter { !$0.isAccessory }.map(\.exercise.id))
     }
-
-    /// The exercises not archived.
-    public var active: [Exercise] { exercises.filter { archived[$0.id] == nil } }
 
     /// The day `id` was archived; nil while it is not.
     public func archivedOn(_ id: Exercise.ID) -> Day? { archived[id] }

@@ -43,6 +43,7 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// What the progression prompt adds when a session felt easy and takes off when two felt hard: 5 lb, the
     /// design's default (APEX README, "Editing an exercise", Progression step), or what New exercise chose.
     public let progressionStep: Double
+    // periphery:ignore - Exercise detail's Note card shows it (segment 13, not built yet)
     /// New exercise's note. A built-in has none.
     public let note: String?
 

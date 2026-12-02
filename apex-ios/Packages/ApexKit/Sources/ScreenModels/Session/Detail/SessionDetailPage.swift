@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Training
 
@@ -9,6 +10,16 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         public let recovery: String
         public let sleep: String
         public let strain: String
+
+        /// `report`'s numbers for `day`. Calendar's day card says them too.
+        init(_ report: RecoveryReport, on day: Day) {
+            let score = report.days.last { $0.day == day }?.percent
+            recovery = score.map { "\($0)%" } ?? RunProgress.undated
+            sleep = report.sleep.map { "\($0)%" } ?? RunProgress.undated
+            strain =
+                report.strain.map { $0.formatted(.number.precision(.fractionLength(1)).locale(.english)) }
+                ?? RunProgress.undated
+        }
     }
 
     /// "Thu, Aug 20": the bar's title and the page's large one (turn 1).
@@ -40,15 +51,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         else { return nil }
         title = record.day.weekdayMonthAndDay
         self.heading = heading
-        thatDay = recovery.map { report in
-            let score = report.days.last { $0.day == record.day }?.percent
-            return ThatDay(
-                recovery: score.map { "\($0)%" } ?? RunProgress.undated,
-                sleep: report.sleep.map { "\($0)%" } ?? RunProgress.undated,
-                strain: report.strain.map { $0.formatted(.number.precision(.fractionLength(1)).locale(.english)) }
-                    ?? RunProgress.undated
-            )
-        }
+        thatDay = recovery.map { ThatDay($0, on: record.day) }
         let live = LiveWorkout(
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
         note = record.notes.read(nil)

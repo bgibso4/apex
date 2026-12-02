@@ -26,12 +26,7 @@ public nonisolated struct SessionPreview: Hashable, Sendable {
     ) {
         let week = "Week \(number)"
         let block = program.blockName(ofWeek: number)
-        let eyebrow: String =
-            if let day, day == today {
-                "Today · \(day.weekdayMonthAndDay)"
-            } else {
-                [day?.weekdayMonthAndDay, week, block].compactMap(\.self).joined(separator: " · ")
-            }
+        let eyebrow = SessionCard.eyebrow(on: day, today: today, after: [week, block])
         plan = maxes.map { SessionPlan(of: [session], inWeek: number, of: program, maxes: $0) }
         title = day?.weekdayMonthAndDay ?? week
         card = SessionCard(eyebrow: eyebrow, title: session.name, line: SessionPlan.count(of: [session]))

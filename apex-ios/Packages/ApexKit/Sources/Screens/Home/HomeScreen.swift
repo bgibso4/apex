@@ -127,6 +127,8 @@ extension HomeScreen {
         switch today {
         case .rest(let card):
             RestDayCardView(card: card)
+        case .resume(let card):
+            ResumeCardView(card: card) { model.primary(of: today) }
         case .workout(let card), .paused(let card), .upNext(let card):
             ActionCardView(card: card) {
                 model.primary(of: today)

@@ -25,6 +25,8 @@ import Training
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
     public internal(set) var openExercise: Exercise.ID?
+    /// Whoever shows the workout pushes an exercise's Exercise detail (the card's Detail).
+    package var openDetail: (Exercise) -> Void = { _ in }
     public var question: Question?
     /// The skip sheet is open: Finish workout was tapped while an exercise had nothing logged.
     public var isSkipping = false

@@ -255,7 +255,8 @@ struct LiveWorkoutView: View {
                 rateUntouched: { model.rateUntouched(id) },
                 letGo: { withAnimation(Tokens.Motion.smooth) { model.ratingLetGo(id) } },
                 answer: { taken in withAnimation(Tokens.Motion.smooth) { model.answer(id, taken: taken) } },
-                undoAnswer: { withAnimation(Tokens.Motion.smooth) { model.undoAnswer(id) } }
+                undoAnswer: { withAnimation(Tokens.Motion.smooth) { model.undoAnswer(id) } },
+                detail: { model.detail(id) }
             )
         )
     }

@@ -56,6 +56,7 @@ struct WorkoutScreen: View {
                 switch destination {
                 case .history(let history): HistoryScreen(model: history)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
+                case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 }
             }
         }

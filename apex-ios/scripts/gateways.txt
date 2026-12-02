@@ -48,13 +48,14 @@ SnapshotTesting SnapshotTests/
 # The lock-screen card (issue 153): the Live Activity in Screens, drawn by the widget extension's one file.
 ActivityKit Packages/ApexKit/Sources/Screens/LockScreen/
 WidgetKit Widgets/
+# The charts spike (spike/ios-charts, never merged): Swift Charts drawn behind Screens/Charts' own views.
+Charts Packages/ApexKit/Sources/Screens/Charts/SwiftCharts/
 # The rest-over banner (issue 153, 1c): a local notification.
 UserNotifications Packages/ApexKit/Sources/Screens/RestBanner/
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).
 AuthenticationServices -
-Charts -
 CloudKit -
 MetricKit -
 Security -

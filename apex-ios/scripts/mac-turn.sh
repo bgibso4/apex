@@ -12,7 +12,7 @@
 #                                      `make fast`, the unused-code scan, `make device`): one started while a run
 #                                      timed its tests made them slower, and the wait for calm cannot see a build
 #                                      that starts after it (issue 180, Ben's option 1). So does a checkout's
-#                                      setup (issue 202, Ben: "Yes, make setup wait"): creating the simulator,
+#                                      setup (issue 202, Ben: "Yes, make setup wait"): `make setup`,
 #                                      `make generate`, `make boot`, `make mocks`, and the heavy steps of Herdr's
 #                                      worktree bootstrap (arsenal, profiles/). It waits through the run's build
 #                                      and boot too: short beside its tests, but minutes in a cold checkout.
@@ -40,7 +40,8 @@
 # The numbers below were chosen from measurements on Ben's Mac on 2026-11-30 (AGENTS.md, "Keeping it fast", has
 # them) and are his to change.
 # APEX_TURN_LOCK, APEX_TURN_EVERY, APEX_MAC_READING and APEX_CALM_CAP are seams for the bats tests. Like every APEX_
-# variable, one in the environment stops `make gate` posting its result (scripts/mac-gate.sh).
+# variable, one in the environment stops `make gate` posting its result (scripts/mac-gate.sh). So does
+# APEX_TURN_HELD, which is hold's own: set by hand in a shell, every wait started from it returns at once.
 set -uo pipefail
 
 CALM_IDLE=60   # percent of CPU idle, or more

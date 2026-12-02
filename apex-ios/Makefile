@@ -26,28 +26,32 @@ DEVICE         ?=
 	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
 
 # Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
-# (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and creating the simulator, generating, booting and
+# (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and a checkout's setup, generating, booting and
 # rendering the mocks (issue 202). The name says which target, in which checkout, as the runs' own names do.
 WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
+# Not a simulator test run's own target: its place in the queue is taken by its script, and a wait in its `generate`
+# would end with the run before it and leave the Mac, while it generated, to whatever else was waiting.
+affected gate-tests steady snapshots-record: WAIT_TURN = @true
 
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
-# a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses. Then the
-# two heavy parts, each of which waits its turn first (WAIT_TURN): this checkout's simulator, and what is generated.
+# a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses. Then,
+# after waiting its turn (WAIT_TURN), the two heavy parts: this checkout's simulator, and what is generated.
 setup:
 	@missing=0; for tool in xcodegen swiftlint xcbeautify jq bats periphery; do \
 		command -v $$tool >/dev/null || { echo "missing: brew install $$tool"; missing=1; }; \
 	done; [ $$missing -eq 0 ] || exit 1
 	@hooks="$$(git rev-parse --path-format=absolute --git-path hooks)"; mkdir -p "$$hooks" && \
 		install -m 755 scripts/pre-commit-wrapper "$$hooks/pre-commit"
+	@$(WAIT_TURN)
 	@$(MAKE) --no-print-directory sim generate
 
 # This checkout's simulator as `simctl list` prints it: its name, then its ID and state. Nothing when it is missing.
 SIM_LISTED := xcrun simctl list devices 'iOS $(SIM_OS)' | grep -F '    $(SIM_DEVICE) ('
 
-# Create this checkout's simulator when it is missing, after waiting its turn (WAIT_TURN).
+# Create this checkout's simulator when it is missing.
 sim:
 	@$(SIM_LISTED) >/dev/null || \
-		{ $(WAIT_TURN) && xcrun simctl create '$(SIM_DEVICE)' '$(SIM_MODEL)' com.apple.CoreSimulator.SimRuntime.iOS-$(subst .,-,$(SIM_OS)); }
+		xcrun simctl create '$(SIM_DEVICE)' '$(SIM_MODEL)' com.apple.CoreSimulator.SimRuntime.iOS-$(subst .,-,$(SIM_OS))
 
 # The generated project is gitignored, so the pins for the app's packages (swift-snapshot-testing and what it needs)
 # live in the tracked ./Package.resolved. XcodeGen cannot carry that file, so `generate` copies it to where Xcode
@@ -74,8 +78,7 @@ boot: sim
 
 # Everything generated: the tokens (design/tokens.json to Generated/Tokens.swift), the wordmark's font and logo mark
 # (copied from the export only when they differ: a rewritten file would recompile Screens), then the Xcode project
-# and its package pins. It waits its turn first (WAIT_TURN): every simulator target generates before its script
-# takes the Mac, and in a checkout that is about to wait for a run that would be beside the run's tests.
+# and its package pins. It waits its turn first (WAIT_TURN), except before a simulator test run, which says why.
 GENERATED_RESOURCES := Packages/ApexKit/Sources/Screens/DesignSystem/Generated/Resources
 generate:
 	@command -v xcodegen >/dev/null || { echo "error: xcodegen is missing. Install it: brew install xcodegen" >&2; exit 1; }

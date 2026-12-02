@@ -34,20 +34,18 @@ waits_before() {
 }
 
 # Issue 202 (Ben, 2026-12-02: "Yes, make setup wait"): a new checkout set up beside a gate made its tests slower on
-# a Mac that read calm. Setup's two heavy parts wait as a build does: creating the simulator, and generating.
+# a Mac that read calm. Setup waits as a build does, before its two heavy parts: creating the simulator, and generating.
 @test "setup waits for a simulator test run before it creates the simulator and before it generates" {
-  checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
   run make -n -C "$APEX_IOS" setup
   [ "$status" -eq 0 ]
-  [[ "$output" == *"{ scripts/mac-turn.sh wait 'sim in $checkout' && xcrun simctl create "* ]] || false
-  waits_before generate 'swift scripts/generate-tokens.swift'
-  waits_before generate 'xcodegen generate'
+  waits_before setup 'xcrun simctl create '
+  waits_before setup 'swift scripts/generate-tokens.swift'
 }
 
-# Issue 202: what else is heavy and ran at once. A simulator target generates before its script takes its turn, so
-# `generate` waits for itself; a cold boot is the heaviest thing a checkout does; the mocks run Chrome for every state.
+# Issue 202: what else is heavy and ran at once. A cold boot is the heaviest thing a checkout does; the mocks run
+# Chrome for every state.
 @test "generate, boot and the mock renderer wait for a simulator test run before their work" {
-  run make -n -C "$APEX_IOS" steady ONLY=ApexUITests/AppJourneyTests
+  run make -n -C "$APEX_IOS" generate
   [ "$status" -eq 0 ]
   waits_before generate 'swift scripts/generate-tokens.swift'
   run make -n -C "$APEX_IOS" boot
@@ -59,6 +57,17 @@ waits_before() {
   run make -n -C "$APEX_IOS" design-import ZIP=export.zip
   [ "$status" -eq 0 ]
   waits_before mocks 'scripts/render-mocks.py'
+}
+
+# A run waiting in its `generate` would not be in the queue: when the run before it ended, a build that had waited
+# too would start beside it, and its time waited for a turn would read nothing (the review of pull request 229).
+@test "a simulator test run's own target waits nowhere before its script, which takes its place in the queue" {
+  for target in affected gate-tests steady snapshots-record; do
+    run make -n -C "$APEX_IOS" "$target" ONLY=ApexUITests/AppJourneyTests
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"swift scripts/generate-tokens.swift"*" scripts/sim-tests.sh "* ]] || false
+    [[ "$output" != *"mac-turn.sh wait"* ]] || { echo "$target: $output"; false; }
+  done
 }
 
 # Issue 107: the gate's result is posted by the gate alone, so `make gate` must go through the script that posts it,

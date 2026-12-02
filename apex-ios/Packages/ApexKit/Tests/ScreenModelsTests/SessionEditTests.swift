@@ -251,6 +251,18 @@ struct SessionEditTests {
         #expect(page.exercises.map(\.note) == [LiveFixture.pullUpNote, nil, nil])
     }
 
+    /// A note is stored as typed, but read on the page it ends at its last character: blank lines after it show
+    /// nothing.
+    @Test func aNoteOnThePageEndsAtItsLastCharacter() throws {
+        let id = try done()
+        try fixture.writeNotes(id, [nil: "Busy gym.\n\n", "weighted-pull-up": "Belt on.\n "])
+
+        let page = try page(model(id))
+        #expect(page.note == "Busy gym.")
+        #expect(page.exercises.map(\.note) == ["Belt on.", nil, nil])
+        #expect(try fixture.store.finishedWorkout(id)?.record.notes[nil] == "Busy gym.\n\n")
+    }
+
     /// A note typed is a change until it is typed back, and ✓ saves it once, read back on the page.
     @Test func anEditedNoteIsAChangeAndIsSaved() throws {
         let id = try done()

@@ -1,4 +1,3 @@
-import Core
 import Training
 
 /// A card under Calendar's month for the day picked (calendar-decisions, the Locked table: "Single day" 1a as

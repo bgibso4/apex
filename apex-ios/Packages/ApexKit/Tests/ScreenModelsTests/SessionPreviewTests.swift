@@ -193,14 +193,16 @@ struct SessionPreviewTests {
     }
 
     /// Review: a preview is over the overview of the run it is of. When the read no longer finds that run, the
-    /// overview goes and the preview with it: Home says what the read found.
+    /// overview goes and the preview with it: Home says what the read found, and the ended run's summary stands in
+    /// the overview's place.
     @Test func whenTheRunEndsThePreviewLeavesWithItsOverview() throws {
         let home = try homeWithAPreviewOpen()
 
         try store.endRun(on: try #require(Day(iso: "2026-08-20")))
         home.refresh()
 
-        #expect(home.path.isEmpty)
+        #expect(home.path.count == 1)
+        if case .summary = home.path.first {} else { Issue.record("The summary is not in its place: \(home.path)") }
         #expect(home.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 

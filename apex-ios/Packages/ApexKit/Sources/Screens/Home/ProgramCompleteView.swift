@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Above Up next once the run is past its last week: the earned card, the same moss for every finish, with
 /// "✓ Program complete", the program's name, how long it ran and when, the program as a bar per week filled by the
-/// share of its sessions done, and Adherence · PRs · Best streak. Its tap opens the Program summary (segment 15),
-/// not built: it is no button until then. Design: Home Explorations 13f, 14 (the owner's call), 15a, 17a and 19b.
+/// share of its sessions done, and Adherence · PRs · Best streak. Home makes it the button that opens the Program
+/// summary. Design: Home Explorations 13f, 14 (the owner's call), 15a, 17a and 19b.
 struct ProgramCompleteView: View {
     let card: ProgramComplete
 

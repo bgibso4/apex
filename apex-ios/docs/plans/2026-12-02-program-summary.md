@@ -1,0 +1,79 @@
+# Program summary (segment 15) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans (the worker carries it out itself). Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** The Program summary, the calm report of a run: pushed from Home's program-complete card and from Home's ended card, and opened by End Program in place of the overview, as the Program Summary Demo draws it.
+
+**Architecture:** `ProgramSummaryModel` (`ScreenModels/Summary/`) is made by `ProgramsModel.summary(of:)` from reads the app already has: the run as Home sees it (`RunProgress`: its planned days, blocks, adherence, best streak, `days(ofBlock:)`), History's one read (`HistoryEntry.entries`: each workout's `WorkoutSummary`, its PRs judged against every workout before it, its record's sets, ticks and ratings), the program (`Program.mainLifts`, its protocols, `Exercise.bodyParts`) and Home's `RecoverySource` for the Recovery card. It is pushed on Home's path (`HomeModel` path case `.summary`), as Calendar and History are.
+
+**Tech Stack:** Swift 6, SwiftUI, GRDB behind `Store` (read only, through the storage protocols the app has). No new package, no framework, no migration, no new table. If one seems needed, stop and report to the lead.
+
+**Spec:** `design/export/app/summary.dc.html` (the reference build: a finished program), `design/export/app/summaryEnded.dc.html` (ended early: only its top card differs), `design/export/summary-decisions.md` (the Locked table; highest turn wins; turn 11's rules check), `design/README.md` "Decided by Ben" (wins over both), `AGENTS.md` "Home", "A program's two screens", "History".
+
+## Global Constraints
+
+- Tokens only. A measurement with none is a named private constant citing the demo's CSS.
+- Calm report: no moss border, glow or eyebrow on this page (turn 2). Moss only on gains and the done fill of the phase bar. No next step on the page.
+- Copy: middots, never em dashes. Title the program's name (17/700, the pushed header). "Aug 3 – Oct 18" (en dash); ended: "Aug 3 – Aug 20 · Ended". Section labels "Main lifts", "Personal records", "Recovery", "Protocols", "Adherence", "Body part balance"; right-hand notes uppercase 11/700 (START → END, BY BLOCK, SESSIONS DONE, WORKING SETS).
+- **Charts by hand.** The charts technology is with Ben (worker `charts`). The phase bar is Home's (`ProgramCard.Block`, already hand-drawn); the Recovery card's bars and the Protocols and Body part bars are drawn in SwiftUI as `BlockColumns` and Recovery's bars are today. Never Swift Charts or a package before Ben's answer. Each hand-drawn chart is listed in its PR.
+- One home for each meaning: adherence, best streak and the phase bar are `RunProgress`'s and `ProgramComplete`'s, never recounted; PRs are History's (`WorkoutSummary.records`), never re-judged; a workout's minutes and sets are `WorkoutSummary`'s.
+- A failed read shows `StorageFailedView`, never an empty report.
+
+## Designed states (`design/states.json`, `make mocks`)
+
+| State | Page | Shows | PR |
+|---|---|---|---|
+| `summary.finished` | `summary.dc.html` | a finished run: top card, Main lifts, Personal records (rep records capped at three) | 15a, 15b |
+| `summary.ended` | `summaryEnded.dc.html` | a run ended in week 3: "· Ended", the bar filled to week 3, adherence to the day it ended | 15a |
+| `summary.recordsExpanded` | `summary.dc.html`, taps `Show 2 more` | every rep record and "Show fewer" | 15b |
+
+Each from a fixture (`TestSupport/Fixtures.swift`): a finished Pillars run with workouts logged so every section has rows. The numbers are the fixture's, not the demo's (the demo is an 11-week Pillars; the app's Pillars is its own).
+
+## Data each section needs (no table)
+
+| Section | From |
+|---|---|
+| Top card | `ProgramComplete`'s blocks and stats (adherence, PRs, best streak), its `ran` dates; the hero: workouts done (`RunProgress.workouts` count) of sessions planned (`/ 55`). Ended: adherence to `ended_on`, as `ProgramCard(ended:on:)` |
+| Main lifts | `Program.mainLifts` trained in the run: the heaviest working-set weight of the lift's first workout in the run → of its last; sorted by change; up moss "+60", down grey "−5", none "Same" |
+| Personal records | `WorkoutSummary.records` of the run's workouts. Estimated 1RM: one row per lift whose est. 1RM rose in the run, its last est. 1RM and the rise over its est. 1RM before the run (every one shown). Rep records: the latest per lift and rep count, newest first, three then "Show N more" in place |
+| Cardio | **Left out:** nothing logs cardio (the Run tab). NEEDS BEN |
+| Recovery | `RecoverySource` per block day range (`RunProgress.days(ofBlock:)`): averages of recovery, sleep, strain on top (24/800), then one row per block: light bar recovery, dark bar sleep on 0–50–100, strain at the row's end. Hand-drawn |
+| Protocols | The program's pre- and post-workout protocols; per protocol the workouts whose record ticked it, "47 of 52"; bar moss at 75%+, grey below |
+| Adherence | Sets: `setsLogged` of `setsPlanned`, summed; Avg RPE: mean of `averageRPE`, first block's → last block's; Training time: summed minutes, avg per workout; Missed: sessions planned to the last day with no workout; Most missed: the weekday with the most, "Friday · 2 of the 3" |
+| Body part balance | Working sets per group from `Exercise.bodyParts` (primary movers). The muscles under each group (3b, locked) need a muscle per built-in exercise, by hand in code (no table): its own PR, 15d |
+
+## Ways in
+
+- Home's program-complete card (`ProgramCompleteView`) becomes a button (`.cardPress`), whole card the target (20e).
+- Home's ended card becomes a button opening the ended run's summary.
+- End Program (overview's menu, through the dialog) opens the summary in the overview's place: Back goes to Home (summaryEnded's note).
+- **Mid-program:** the demo draws none. Default (NEEDS BEN 1): no way in mid-program until Ben says; the roadmap's "Mid-program" is read as the demo's ended-early page.
+
+## PRs
+
+- **15a** (`feat/ios-program-summary`): the model and the page shell; top card, Main lifts, Adherence; the three ways in; states `summary.finished`, `summary.ended`; a journey step in `EndProgramJourneyTests` (End Program lands on the summary, Back on Home) if it stays under its limit, else a Mac test of the path.
+- **15b:** Personal records with the in-place expand; Protocols; `summary.recordsExpanded`.
+- **15c:** Recovery (hand-drawn rows).
+- **15d:** Body part balance, groups then muscles.
+
+## NEEDS BEN (defaults built)
+
+1. No mid-program way in (above).
+2. Cardio left out until cardio is logged.
+3. Main lifts' start → end is the heaviest working set of the first and last workout that trained the lift in the run.
+4. Est. 1RM rise is measured against the lift's est. 1RM before the run's first workout; a lift with no earlier history rises from its first workout in the run.
+5. (15a) Most missed shows only when a weekday was missed more than once; on a tie, the weekday missed first.
+6. (15a) A weighted bodyweight lift's weight is written as logged ("35 → 55"), not as added load ("+35 → +55" in the demo): nothing in an exercise says its weight is added to the body.
+7. (15a) Best streak is Home's celebration card's, in weeks ("5 wks"); the demo writes "24" with no unit.
+8. (15a) A run ended on or after its last planned day reads as finished (no "· Ended").
+9. (15a) Main lifts are the program's own (`Program.mainLifts`): the sample Pillars has four, the demo lists seven (it counts Barbell Row, Romanian Deadlift and Overhead Press).
+
+## Where it stands
+
+- 2026-12-02, `seg15a`: this plan only.
+- 2026-12-02, `seg15b`: **15a built** on `feat/ios-program-summary`: `ProgramSummaryModel`/`ProgramSummary`/`LiftChange` (`ScreenModels/Summary/`), the page (`Screens/Summary/`: top card, Main lifts, Adherence), the three ways in, `summary.finished` and `summary.ended` with pictures, the End journey landing on the summary and going Back to Home. Hand-drawn: the phase bar is `BlockBars`, reused; no new chart. Next: 15b (Personal records with the in-place expand, Protocols, `summary.recordsExpanded`), branched from main.
+
+## What did not go as planned
+
+- 15a: the top card reuses Home's `BlockBars` (Locked: "reuses Home's phase bar"), so its bars are Home's 8 pt with block gaps and thin deloads, not the demo's flat 6 pt row. The stat row is the demo's (values 15/700, labels left-aligned), not `EarnedCard`'s centred one.
+- 15a: End program lands on the summary through `HomeModel.refresh()` (an overview whose run is the one that ended last gives its place to that run's summary), so a run ended under an open overview by any means lands there too; no new callback.

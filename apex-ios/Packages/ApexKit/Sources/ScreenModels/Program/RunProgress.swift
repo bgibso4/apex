@@ -120,13 +120,29 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// Week `number`'s sessions done, on whatever day, and those due: the done ones and those it dates on or before
     /// `last` still undone (a session done ahead of its day counts).
     private func tally(ofWeek number: Int, endingOn last: Day) -> (done: Int, due: Int) {
-        let sessions = run.sessions(inWeek: number, of: program)
-        let done = sessions.filter { workout(doing: $0.session, inWeek: number) != nil }.count
-        let dueUndone = sessions.filter { scheduled in
-            guard let day = scheduled.day else { return false }
-            return day <= last && workout(doing: scheduled.session, inWeek: number) == nil
-        }.count
-        return (done, done + dueUndone)
+        let done = run.sessions(inWeek: number, of: program)
+            .filter { workout(doing: $0.session, inWeek: number) != nil }.count
+        return (done, done + missed(inWeek: number, endingOn: last).count)
+    }
+
+    /// The days of week `number`'s sessions dated on or before `last` and not done on any day.
+    private func missed(inWeek number: Int, endingOn last: Day) -> [Day] {
+        run.sessions(inWeek: number, of: program).compactMap { scheduled in
+            guard let day = scheduled.day, day <= last, workout(doing: scheduled.session, inWeek: number) == nil
+            else { return nil }
+            return day
+        }
+    }
+
+    /// The day of every session missed in a run whose last day is `last`: dated on or before it and not done on any
+    /// day, in week order. What adherence counts as due and not done (the Program summary's Missed).
+    package func missed(endingOn last: Day) -> [Day] {
+        weekNumbers.flatMap { missed(inWeek: $0, endingOn: last) }
+    }
+
+    /// Every session the run plans, in all its weeks: the Program summary's "/ 55".
+    package var sessionCount: Int {
+        weekNumbers.map { run.sessions(inWeek: $0, of: program).count }.reduce(0, +)
     }
 
     /// The program's week numbers, from 1. A stride, since a closed range from 1 traps for a program with no weeks.

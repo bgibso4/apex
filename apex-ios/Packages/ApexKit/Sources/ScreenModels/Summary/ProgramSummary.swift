@@ -1,0 +1,144 @@
+import Core
+import Training
+
+/// The Program summary, the calm report of a run (design/export/app/summary.dc.html and summaryEnded.dc.html;
+/// summary-decisions, the Locked table; plan 2026-12-02-program-summary). Every number comes from a home that
+/// already holds it: the run's tallies (`RunProgress`), Home's celebration card's stats (`ProgramComplete`), and
+/// each workout as History knows it (`HistoryEntry`: its `WorkoutSummary`, its sets).
+public nonisolated struct ProgramSummary: Equatable, Sendable {
+    /// The top card (2a): sessions done of those planned as the hero, the phase bar, Adherence · PRs · Best streak.
+    public struct Top: Equatable, Sendable {
+        /// At the card's right: "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended before its last day.
+        public let dates: String
+        public let done: Int
+        /// Every session the run plans: the hero's "/ 55".
+        public let planned: Int
+        /// Each week's bar filled by its share done, as Home's celebration card and ended card fill theirs.
+        public let blocks: [ProgramCard.Block]
+        public let stats: [SummaryStat]
+    }
+
+    /// A row of a card of label and value: "Sets", "612" in the text's ink, " of 651 as prescribed" in grey.
+    public struct Line: Equatable, Sendable, Identifiable {
+        public let label: String
+        /// The part in the text's ink. Nil for a value all in grey ("Friday · 2 of the 3").
+        public let strong: String?
+        public let rest: String
+
+        public var id: String { label }
+
+        package init(label: String, strong: String?, rest: String) {
+            self.label = label
+            self.strong = strong
+            self.rest = rest
+        }
+    }
+
+    public let top: Top
+    /// Only the program's main lifts trained in the run, sorted by change, the largest gain first.
+    public let mainLifts: [LiftChange]
+    /// Sets, Avg RPE, Training time, Missed and, when a weekday was missed more than once, Most missed (turn 5).
+    public let adherence: [Line]
+
+    /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
+    /// `workouts` its finished workouts as History knows them, in any order.
+    init(_ progress: RunProgress, endedOn: Day?, workouts: [HistoryEntry]) {
+        let program = progress.program
+        let run = progress.run
+        let planned = run.lastDay(of: program)
+        // A run ended before its last planned day ran short; one ended on or after it ran in full.
+        let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
+        let last = (endedEarly ? endedOn : planned) ?? endedOn ?? progress.today
+        let oldestFirst = workouts.sorted { $0.record.startedAt < $1.record.startedAt }
+        top = Top(
+            dates: "\(run.startedOn.monthAndDay) – \(last.monthAndDay)" + (endedEarly ? " · Ended" : ""),
+            done: progress.workouts.count,
+            planned: progress.sessionCount,
+            blocks: ProgramCard(ended: progress, on: last).blocks,
+            stats: ProgramComplete.stats(of: progress, endingOn: last, history: workouts)
+        )
+        mainLifts = Self.mainLifts(of: program, in: oldestFirst)
+        adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
+    }
+
+    // MARK: - Main lifts
+
+    /// Each main lift the workouts trained: the heaviest logged set of the first workout that logged it, and of
+    /// the last (NEEDS BEN 3), sorted by change. A sort that keeps the program's order between equal changes.
+    private static func mainLifts(of program: Program, in workouts: [HistoryEntry]) -> [LiftChange] {
+        let changes = program.mainLifts.map(\.lift).compactMap { lift -> (LiftChange, Double)? in
+            let heaviest = workouts.compactMap { entry in
+                entry.record.sets.filter { $0.exerciseID == lift.id && $0.isLogged }.compactMap(\.values.pounds).max()
+            }
+            guard let first = heaviest.first, let last = heaviest.last else { return nil }
+            let change = last - first
+            let words: LiftChange.Change =
+                change > 0
+                ? .gain("+" + ExerciseCard.pounds(change))
+                : change < 0 ? .loss("−" + ExerciseCard.pounds(-change)) : .same
+            return (
+                LiftChange(
+                    name: lift.name, start: ExerciseCard.pounds(first), end: ExerciseCard.pounds(last), change: words),
+                change
+            )
+        }
+        return changes.enumerated()
+            .sorted { lhs, rhs in
+                lhs.element.1 != rhs.element.1 ? lhs.element.1 > rhs.element.1 : lhs.offset < rhs.offset
+            }
+            .map(\.element.0)
+    }
+
+    // MARK: - Adherence
+
+    private static func adherence(of progress: RunProgress, endingOn last: Day, workouts: [HistoryEntry]) -> [Line] {
+        let summaries = workouts.map(\.summary)
+        let logged = summaries.map(\.setsLogged).reduce(0, +)
+        let prescribed = summaries.map(\.setsPlanned).reduce(0, +)
+        let minutes = summaries.map(\.minutes).reduce(0, +)
+        let average = workouts.isEmpty ? 0 : Int((Double(minutes) / Double(workouts.count)).rounded())
+        let missed = progress.missed(endingOn: last)
+        var lines = [
+            Line(label: "Sets", strong: "\(logged)", rest: " of \(prescribed) as prescribed"),
+            averageRPE(of: workouts, in: progress.program),
+            Line(
+                label: "Training time",
+                strong: SummaryStat.time(minutes: minutes).text,
+                rest: " · avg \(SummaryStat.time(minutes: average).text)"
+            ),
+            Line(label: "Missed", strong: "\(missed.count)", rest: missed.count == 1 ? " session" : " sessions"),
+        ]
+        if let most = mostMissed(missed) {
+            lines.append(Line(label: "Most missed", strong: nil, rest: most))
+        }
+        return lines
+    }
+
+    /// "7.9 · 7.2 → 8.6 across blocks": the mean of the workouts' average RPEs, then the first block's → the last
+    /// block's, of the blocks with a rating. "—" with none rated, as Workout complete says it.
+    private static func averageRPE(of workouts: [HistoryEntry], in program: Program) -> Line {
+        let rated = workouts.compactMap { entry in entry.summary.averageRPE.map { (entry.record.week, $0) } }
+        guard !rated.isEmpty else { return Line(label: "Avg RPE", strong: RunProgress.undated, rest: "") }
+        let byBlock = Dictionary(grouping: rated) { program.blockIndex(ofWeek: $0.0) ?? 0 }
+        let blocks = byBlock.keys.sorted()
+        let across =
+            blocks.count > 1
+            ? " · \(SummaryStat.rpe(mean(byBlock[blocks[0]] ?? []))) → "
+                + "\(SummaryStat.rpe(mean(byBlock[blocks[blocks.count - 1]] ?? []))) across blocks"
+            : ""
+        return Line(label: "Avg RPE", strong: SummaryStat.rpe(mean(rated)), rest: across)
+    }
+
+    private static func mean(_ rated: [(Int, Double)]) -> Double {
+        rated.isEmpty ? 0 : rated.map(\.1).reduce(0, +) / Double(rated.count)
+    }
+
+    /// "Friday · 2 of the 3": the weekday missed most, when it was missed more than once (NEEDS BEN 5); on a tie,
+    /// the one missed first.
+    private static func mostMissed(_ missed: [Day]) -> String? {
+        let counts = Dictionary(grouping: missed, by: \.weekday)
+        let most = counts.values.map(\.count).max() ?? 0
+        guard most > 1, let day = missed.first(where: { counts[$0.weekday]?.count == most }) else { return nil }
+        return "\(day.weekday.name) · \(most) of the \(missed.count)"
+    }
+}

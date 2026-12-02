@@ -58,9 +58,7 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             .compactMap(\.self).joined(separator: " · ")
         title = session.name
         when = "\(Self.time(record.startedAt, in: record.zone)) – \(Self.time(finishedAt, in: record.zone))"
-        let rpe = summary.averageRPE.map {
-            $0.formatted(.number.precision(.fractionLength(1)).locale(.english))
-        }
+        let rpe = summary.averageRPE.map(SummaryStat.rpe)
         stats = [
             SummaryStat.time(minutes: summary.minutes),
             SummaryStat([.number("\(summary.records.count)")], label: "PRs"),

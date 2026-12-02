@@ -1,3 +1,5 @@
+import Foundation
+
 /// A number of Workout complete's earned card: its value in parts, the numbers large and the units small ("1 h 23 m",
 /// "21 / 21"), over its label. Design: the live demo's `sumT1`, `sumU1` (design/export/app/live.dc.html).
 public nonisolated struct SummaryStat: Equatable, Sendable {
@@ -25,8 +27,13 @@ public nonisolated struct SummaryStat: Equatable, Sendable {
         return Self(parts, label: "Time")
     }
 
+    /// An average RPE: "8.0". One spelling wherever one is said (Workout complete, the Program summary).
+    static func rpe(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(1)).locale(.english))
+    }
+
     /// Its value as one line of text: "54 min", "1 h 23 m". The check-in's context line says a workout's length so.
-    var text: String {
+    public var text: String {
         parts.map {
             switch $0 {
             case .number(let text), .unit(let text): text

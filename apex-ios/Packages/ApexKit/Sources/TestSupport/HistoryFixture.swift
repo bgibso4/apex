@@ -161,6 +161,30 @@ extension DesignedState {
 }
 
 extension DesignedState {
+    /// The Program Summary Demo (design/export/app/summary.dc.html): the History sample's Pillars done to its last
+    /// day, Sunday Oct 18, seen the Monday after, its summary opened from Home's program-complete card. Ended
+    /// (summaryEnded.dc.html): the same sample to Wednesday Aug 19 and the run ended on Thursday Aug 20, the day the
+    /// mocks are drawn on, its summary opened from Home's ended card two days later. The numbers are the sample's,
+    /// not the demo's.
+    @MainActor func summary() -> AppModel {
+        let ended = self == .summaryEnded
+        let today = Day.fixture(ended ? "2026-08-22" : "2026-10-19")
+        let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
+            try HistoryFixture.write(
+                into: $0,
+                programs: Program.samplesForHistory,
+                through: .fixture(ended ? "2026-08-19" : "2026-10-18")
+            )
+            if ended { try $0.endRun(on: .mockToday) }
+        }
+        let home = HomeModel(programs: programs)
+        home.openSummary()
+        guard case .summary = home.path.last else { fatalError("The fixture summary did not open: \(home.path)") }
+        return AppModel(home: home)
+    }
+}
+
+extension DesignedState {
     /// The day the Calendar demo's chip picks for a day state: Done Thu Aug 13, Two sessions Tue Aug 18, Missed Mon
     /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19. Nil for any other state.
     var pickedInCalendar: String? {

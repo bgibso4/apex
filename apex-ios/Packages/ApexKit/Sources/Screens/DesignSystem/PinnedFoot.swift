@@ -16,6 +16,7 @@ extension View {
     }
 }
 
+/// Outside `PinnedFoot`: a generic type cannot hold static stored properties.
 private enum PinnedFootMetric {
     static let aboveTabBar: CGFloat = 16
     /// The fade is clear at its top, nearly the field two fifths down, and the field at its foot.
@@ -23,8 +24,8 @@ private enum PinnedFootMetric {
     static let nearlyFieldStop = 0.4
 }
 
-private struct PinnedFoot<Button: View>: View {
-    let button: Button
+private struct PinnedFoot<Content: View>: View {
+    let button: Content
 
     var body: some View {
         button

@@ -3,9 +3,9 @@ import SwiftUI
 import Training
 
 /// The Workout tab while a workout runs: the header (the program and week, the session's name, the progress bar,
-/// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar. ••• holds Finish
-/// workout and Discard workout (Add exercise and Reorder come with the later part of the segment). A set's numbers
-/// open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
+/// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar.
+/// ••• holds Finish workout and Discard workout (Add exercise and Reorder come with the later part of the
+/// segment). A set's numbers open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
 /// menu", "end buttons".
 struct LiveWorkoutView: View {

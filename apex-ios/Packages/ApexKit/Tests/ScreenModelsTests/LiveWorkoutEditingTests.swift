@@ -101,6 +101,36 @@ struct LiveWorkoutEditingTests {
         #expect(try store.openWorkout()?.sets == [])
     }
 
+    /// Ben's recording from the phone (2026-12-01): the sheet's typed field ends its editing as the sheet leaves
+    /// and writes the editor once more, after ✓ had closed it. That late change opens nothing: the sheet came
+    /// back on the same set again and again.
+    @Test func aChangeAfterTheEditorClosedOpensNothing() throws {
+        let (_, live) = try started()
+        live.edit("barbell-row", set: 1)
+        var late = try #require(live.editor)
+        late.type(weight: "165")
+        live.change(late)
+
+        live.saveEdit()
+        live.change(late)
+
+        #expect(live.editor == nil)
+    }
+
+    /// A late change from an editor on another set leaves the one open as it is.
+    @Test func aChangeFromAnotherSetsEditorLeavesTheOpenOne() throws {
+        let (_, live) = try started()
+        live.edit("barbell-row", set: 1)
+        var late = try #require(live.editor)
+        late.type(weight: "165")
+        live.edit("barbell-row", set: 2)
+        let open = live.editor
+
+        live.change(late)
+
+        #expect(live.editor == open)
+    }
+
     /// The wheel moves on a 2.5 lb grid; a weight off it (63) is kept as it is, never rounded, and has its own
     /// place on the wheel (Ben, 2026-12-01, 10: the lead's reading).
     @Test func theWeightWheelIsOnAGridThatKeepsAWeightOffIt() throws {

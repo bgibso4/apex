@@ -50,6 +50,14 @@ extension LiveWorkoutModel {
     /// The close button, a swipe down or a tap outside: nothing is kept.
     public func cancelEdit() { editor = nil }
 
+    /// The sheet's change to the editor: taken only while that set's editor is open. A typed field ends its editing
+    /// as the sheet leaves and writes once more after ✓ or close has shut it; taken, that late change opened the
+    /// sheet again on the same set, again and again (Ben's recording from the phone, 2026-12-01).
+    public func change(_ changed: SetEditor) {
+        guard let editor, editor.exerciseID == changed.exerciseID, editor.number == changed.number else { return }
+        self.editor = changed
+    }
+
     // MARK: The RPE row
 
     /// A step of the RPE row: written as it is set (6 to 10).

@@ -14,6 +14,11 @@ public struct TabTitleReveal: Equatable, Sendable {
     public let small: Double
     /// The opacity of the line under it, from 0 to 1.
     public let line: Double
+    /// The page's own large title's opacity: whole until it nears the bar, gone before the small one starts, so
+    /// the two are never seen at once (Ben, 2026-12-01: "weirdly not centered").
+    public let large: Double
+    /// The page's own line's opacity, gone before the bar's starts, as the title's.
+    public let pageLine: Double
 
     /// - Parameters:
     ///   - scrolled: how far the page is scrolled from its top; negative when it is pulled down.
@@ -28,14 +33,24 @@ public struct TabTitleReveal: Equatable, Sendable {
         guard titleHeight > 0, headerHeight > 0 else {
             small = 0
             line = 0
+            large = 1
+            pageLine = 1
             return
         }
         small = Self.shown(scrolled: scrolled, past: titleHeight - intoBar)
         line = Self.shown(scrolled: scrolled, past: headerHeight - intoBar)
+        large = Self.pages(scrolled: scrolled, past: titleHeight - intoBar)
+        pageLine = Self.pages(scrolled: scrolled, past: headerHeight - intoBar)
     }
 
     /// How much shows in the bar of something whose foot is `height` down the page.
     private static func shown(scrolled: Double, past height: Double) -> Double {
         min(max((scrolled - height + early) / fade, 0), 1)
+    }
+
+    /// How much of the page's own copy shows: it fades out over the `early` points before its copy in the bar
+    /// starts to come in, so a page at rest anywhere shows one of the two, never both part way.
+    private static func pages(scrolled: Double, past height: Double) -> Double {
+        1 - min(max((scrolled - height + 2 * early) / early, 0), 1)
     }
 }

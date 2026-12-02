@@ -88,14 +88,14 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
                     // at the bar's left beside the one at its centre (Ben, 2026-12-01: "weirdly not centered").
                     large
                         .frame(height: titleRow)
-                        .opacity(1 - reveal.small)
+                        .opacity(reveal.large)
                     if let subheader {
                         // Closer to the title than a card is.
                         Text(subheader)
                             .font(Tokens.Typography.value)
                             .foregroundStyle(Tokens.Color.textSecondary)
                             .lineLimit(1)
-                            .opacity(1 - reveal.line)
+                            .opacity(reveal.pageLine)
                     }
                 }
                 .onGeometryChange(for: Double.self) { proxy in

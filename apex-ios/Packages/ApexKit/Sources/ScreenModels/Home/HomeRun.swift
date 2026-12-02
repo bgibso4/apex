@@ -10,6 +10,9 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     public let subheader: String
     /// The card in Today's place.
     public let today: TodayCard
+    /// Above Today's place once the run is past its last week: the celebration card (Home Explorations 13f). Nil
+    /// before, and while the run's finished workouts are not read (`ProgramsModel.runHistory`).
+    public let celebration: ProgramComplete?
     /// This week: seven days.
     public let week: [WeekStripDay]
     /// The Program card: the program as the bars of its weeks, and where the run is ("Week 3 of 11"). The same
@@ -23,14 +26,16 @@ public nonisolated struct HomeRun: Equatable, Sendable {
     public let programNote: String?
 
     /// `open` is the workout in progress, if one is: Resume then holds Today's place. `finished` is the run's
-    /// finished workouts with their numbers, newest first, for the evening card.
-    init(card: ProgramCard, progress: RunProgress, open: WorkoutRecord? = nil, finished: [HistoryEntry] = []) {
+    /// finished workouts with their numbers, newest first, for the evening card and the celebration card; nil when
+    /// they were not read.
+    init(card: ProgramCard, progress: RunProgress, open: WorkoutRecord? = nil, finished: [HistoryEntry]? = nil) {
         let planned = progress.planned
         programID = card.id
         self.card = card
         programNote = card.tag ?? progress.ran
         subheader = progress.subheader
-        today = TodayCard(progress, planned: planned, open: open, finished: finished)
+        today = TodayCard(progress, planned: planned, open: open, finished: finished ?? [])
+        celebration = finished.flatMap { ProgramComplete(progress, history: $0) }
         week = WeekStripDay.week(of: progress, planned: planned, meaning: .date)
     }
 }

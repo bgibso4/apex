@@ -33,6 +33,9 @@ Where they meet what is built:
 6. **Evening's stats** are Workout complete's numbers (`WorkoutSummary`): Time as "54:12"-style is the demo's; the app writes Time as Workout complete does ("54 min", "1 h 23 m") so one workout never reads two ways. Sets is sets logged; PR is the count, label "PR" for one and "PRs" otherwise.
 7. **Program complete's numbers:** Adherence = sessions done of those the run dated, as a whole percent; PRs = every PR set in the run's workouts (History's rule, each workout judged against what came before); Best streak = the most weeks in a row with every dated session done, "6 wks" ("1 wk"). A program of one block has no names under the bar (turn 16).
 8. **The celebration card is not a button** until the Program summary exists; no pressed look.
+9. **(7b) The card waits for the run's history.** It shows only once the run's finished workouts are read (`runHistory`), so not while a workout is open, and a workout of a program this build lacks costs it (logged), as it costs the evening card; a read that fails is Home's failure.
+10. **(7b) The bar is `BlockBars`** (the app's program bar: 8 pt, deloads 4 pt, corners 2), filled from the left in moss, where 15a draws 6 pt pills with 3 pt deloads; one bar for every program picture. Past 16 weeks one bar a block, and a names row for 5 blocks or more (19b): not built, as no program has either (as `BlockColumns`).
+11. **(7b) "PR" for one, "PRs" otherwise**, and "1 wk", as the evening card writes them; the design writes "PRs" under "4".
 
 ## Data each needs
 
@@ -49,7 +52,7 @@ Where they meet what is built:
 
 - [x] **7a-1 · Resume.** `TodayCard.resume(ResumeCard)`; `ResumeCard` (eyebrow, title, progress line, segments, start moment); `ResumeCardView` on `Card`, its bar, `Resume Workout` through `HomeModel.primary(of:)`; `HomeTopCard` gains its case so the card fades in. Mac tests: `ResumeCardTests` (each line, the count rule, all done, the segments), `HomeModelTests` (resume wins over paused and rest; the button opens the Workout tab).
 - [x] **7a-2 · Evening.** `TodayCard.evening(EveningCard)`, after paused and Up next, before the workout card; `EveningCardView` (13c on `Card(isEarned:)`, the whole card a `cardPress` button through `HomeModel.primary(of:)` → `openSession`); its numbers from History's own entries (`ProgramsModel.runHistory`, `HistoryEntry.entries` over `history()`, read only on a day a workout of the run finished), so the PR rule has one home; Time shared with Workout complete (`SummaryStat.time(minutes:)`); type tokens `earned-title` (24/800) and `earned-stat` (17/600) from 13c. `EarnedCard` waits for 7b, its second use. Mac tests: `HomeEveningTests`.
-- [ ] **7b · Program complete.** `HomeRun.celebration: ProgramComplete?`; the 19b bar (reuse `BlockBars`/`WeekBar` with `share(ofWeek:endingOn:)`); the three stats. Mac tests: adherence, streak, PRs; the card only past the last week.
+- [x] **7b · Program complete.** `HomeRun.celebration: ProgramComplete?`; the 19b bar (reuse `BlockBars`/`WeekBar` with `share(ofWeek:endingOn:)`); the three stats. Mac tests: adherence, streak, PRs; the card only past the last week.
 
 Each: `make fast`, `make lint`, `make affected`, a second agent's review, `make gate`, merge per AGENTS.md. A journey is not added (Home's journeys stay as they are), so `make steady` is not owed.
 

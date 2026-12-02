@@ -74,6 +74,33 @@ struct RunProgressTests {
         #expect(!progress.isNotLogged(plannedOn: today))
         #expect(!progress.isNotLogged(plannedOn: today.adding(days: 1)))
     }
+
+    /// Program complete's Adherence: every session done of those the run dated, up to its last day (segment 7's
+    /// plan, rule taken 7). Six weeks of eleven all done is six elevenths.
+    @Test func adherenceIsSessionsDoneOfThoseDated() throws {
+        let progress = try RunProgress.pillars(on: "2026-10-19", done: try Self.allOf(weeks: 1...6))
+        let last = try #require(Day(iso: "2026-10-18"))
+
+        #expect(progress.adherence(endingOn: last) == 6.0 / 11.0)
+        #expect(try RunProgress.pillars(on: "2026-10-19").adherence(endingOn: last) == 0)
+    }
+
+    /// Best streak: the most weeks in a row with every session done. A week missing one breaks it.
+    @Test func bestStreakIsTheLongestRunOfFullWeeks() throws {
+        let sessions = try Program.sample("pillars").sessionsInOrder.count
+        let done = try Self.allOf(weeks: 1...2) + (1..<sessions).map { (week: 3, index: $0) } + Self.allOf(weeks: 4...8)
+        let progress = try RunProgress.pillars(on: "2026-10-19", done: done)
+        let last = try #require(Day(iso: "2026-10-18"))
+
+        #expect(progress.bestStreak(endingOn: last) == 5)
+        #expect(try RunProgress.pillars(on: "2026-10-19").bestStreak(endingOn: last) == 0)
+    }
+
+    /// Every session of weeks `weeks`, as `RunProgress.pillars(done:)` takes them.
+    private static func allOf(weeks: ClosedRange<Int>) throws -> [(week: Int, index: Int)] {
+        let sessions = try Program.sample("pillars").sessionsInOrder.count
+        return weeks.flatMap { week in (0..<sessions).map { (week: week, index: $0) } }
+    }
 }
 
 extension RunProgress {

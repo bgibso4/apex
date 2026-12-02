@@ -106,7 +106,7 @@ struct WorkoutScreen: View {
     /// No mock draws it here.
     private var deleteMenu: some View {
         Menu {
-            Button("Delete Workout", role: .destructive) { isAskingToDelete = true }
+            Button("Delete Workout", systemImage: "trash", role: .destructive) { isAskingToDelete = true }
         } label: {
             Image(systemName: "ellipsis")
         }

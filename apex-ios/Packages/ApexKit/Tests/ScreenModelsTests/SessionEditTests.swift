@@ -57,6 +57,16 @@ struct SessionEditTests {
         #expect(page.heading.stats[1] == SummaryStat([.number("1")], label: "PRs"))
     }
 
+    /// The tag is on the set that earned the PR, wherever it is: a heavier third set takes it from the first.
+    @Test func thePRTagIsOnTheSetThatEarnedIt() throws {
+        let model = try editing(try done())
+        model.draft?.change("weighted-pull-up", set: 3, to: SetValues(pounds: 50, reps: 5))
+
+        model.save()
+
+        #expect(try page(model).exercises[0].rows.map(\.isRecord) == [false, false, true, false])
+    }
+
     /// Review focus: a start moved before the workout it beat judges its PRs in the new order: nothing before it,
     /// so none.
     @Test func movingTheStartBeforeAnotherWorkoutJudgesPRsInTheNewOrder() throws {

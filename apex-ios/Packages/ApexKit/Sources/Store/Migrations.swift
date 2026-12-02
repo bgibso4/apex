@@ -309,6 +309,7 @@ enum Migrations {
             // A run's last day is never before its first (segment 11): `programRunEndCheck`.
             try database.execute(sql: programRunEndCheck)
         }
+        migrator.registerMigration("v14") { database in try database.execute(sql: exercisesV14) }
         return migrator
     }()
 }

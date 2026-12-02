@@ -7,11 +7,16 @@ on:
   push:
     branches: [main]
     paths: ['apex-ios/**', '.claude/settings.json', '.github/workflows/ios.yml', '.github/actions/xcode-setup/**']
+  # A full run on any branch, started by hand (Actions › iOS › Run workflow, or `gh workflow run ios.yml`).
+  workflow_dispatch:
 
 # The prefix differs from rn.yml's `ci-`: with the same group the two workflows would cancel each other.
+# A pull request's new push cancels its run in progress. On main nothing is cancelled: most merges' runs are skipped
+# (`main-run`), and a skipped one must not cancel a full run another merge needs, for its package cache, or a push that
+# is no merge (issue 232). A later run on main waits for the one in progress; GitHub keeps one waiting, the newest.
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -23,12 +28,42 @@ env:
   SIM_DEVICE: iPhone 17
 
 jobs:
+  # On a push to main only: whether `checks` runs (Ben, 2026-12-02, issue 232: "Yes", at least until Dec 5, to be
+  # looked at again after). The merge of a pull request whose head passed `checks` is not run again, unless that pull
+  # request saved a package cache main has not got (apex-ios/scripts/ci-main-run.sh says why). A few seconds on a
+  # Linux runner, so the xcode-27 runner, which has mostly served one job at a time, is left to the pull requests.
+  main-run:
+    name: main-run
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      actions: read
+    outputs:
+      full: ${{ steps.ask.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: apex-ios/scripts/ci-main-run.sh
+          sparse-checkout-cone-mode: false
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: apex-ios/scripts/ci-main-run.sh "$GITHUB_SHA" >>"$GITHUB_OUTPUT"
+
   # All of CI: lint, the hook, script and lint-rule tests, the Mac tests, and the dead-code scan, whose build is a
-  # clean build of the app and its simulator tests. On every pull request and every push to main.
+  # clean build of the app and its simulator tests. On every pull request, on a push to main that `main-run` does not
+  # skip, and when started by hand. `main-run` is skipped on the others, and its output is then empty: only its
+  # `false` skips this job, so a `main-run` that failed leaves a full run.
   # The simulator tests themselves (pictures and journeys) run on Ben's Mac, never here: `make gate` posts their
   # result on the pull request's head commit as the status `mac-gate` (apex-ios/scripts/mac-gate.sh, issue 101).
   checks:
     name: checks
+    needs: main-run
+    if: ${{ !cancelled() && needs.main-run.outputs.full != 'false' }}
     # Xcode 27 image (macOS 27, iOS 27.0 simulators incl. iPhone 17).
     runs-on: xcode-27
     timeout-minutes: 30

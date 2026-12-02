@@ -24,6 +24,8 @@ import Training
     var sessionDetail: ((UUID) -> SessionDetailModel)?
     /// Makes a lift's Exercise detail: `ProgramsModel.exerciseDetail(of:)`, the Workout tab's too.
     var exerciseDetail: ((Exercise) -> ExerciseDetailModel)?
+    /// Makes All exercises over the same storage (`ProgramsModel.allExercises()`).
+    var makeAllExercises: (() -> AllExercisesModel)?
 
     /// What Home's read knows that History's does not.
     struct Source {
@@ -97,10 +99,24 @@ import Training
     /// Show all N, and Show fewer.
     public func toggleRecords() { recordsOpen.toggle() }
 
+    /// The All exercises card: pushes All exercises.
+    public func openAllExercises() {
+        guard let exercises = makeAllExercises?() else { return }
+        exercises.opens = { [weak self] in self?.open($0) }
+        exercises.opensArchived = { [weak self, weak exercises] in
+            guard let exercises else { return }
+            self?.path.append(.archivedExercises(exercises))
+        }
+        path = [.allExercises(exercises)]
+    }
+
     /// A lift's tile: its Exercise detail, its rows opening Session detail and its Show all rows its own pages
     /// (plan 2026-12-02-exercise-detail, rule 6).
-    public func open(_ tile: LiftTile) {
-        exerciseDetail?(tile.exercise).push(
+    public func open(_ tile: LiftTile) { open(tile.exercise) }
+
+    /// An exercise's Exercise detail: a lift's tile's, and All exercises' rows'.
+    private func open(_ exercise: Exercise) {
+        exerciseDetail?(exercise).push(
             onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
             openingSessions: { [weak self] in self?.openSession($0) })
     }
@@ -108,6 +124,7 @@ import Training
     /// Storage changed (the bell), or the day may have: read again when next shown, and so does what is pushed.
     public func storageChanged() {
         isStale = true
+        for case .allExercises(let exercises) in path { exercises.storageChanged() }
         for case .exercise(let detail, nil) in path { detail.storageChanged() }
         for case .sessionDetail(let detail) in path { detail.storageChanged() }
     }

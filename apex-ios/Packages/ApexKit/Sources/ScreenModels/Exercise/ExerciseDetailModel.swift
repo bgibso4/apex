@@ -1,6 +1,4 @@
-import Core
 import Foundation
-import OSLog
 import Observation
 import Training
 
@@ -40,7 +38,6 @@ import Training
     /// Which of the chip's pages, 0 the latest.
     private var index = 0
     private var isStale = false
-    private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     init(
         exercise: Exercise,

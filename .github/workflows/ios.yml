@@ -11,9 +11,12 @@ on:
   workflow_dispatch:
 
 # The prefix differs from rn.yml's `ci-`: with the same group the two workflows would cancel each other.
+# A pull request's new push cancels its run in progress. On main nothing is cancelled: most merges' runs are skipped
+# (`main-run`), and a skipped one must not cancel a full run another merge needs, for its package cache, or a push that
+# is no merge (issue 232). A later run on main waits for the one in progress; GitHub keeps one waiting, the newest.
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -28,7 +31,7 @@ jobs:
   # On a push to main only: whether `checks` runs (Ben, 2026-12-02, issue 232: "Yes", at least until Dec 5, to be
   # looked at again after). The merge of a pull request whose head passed `checks` is not run again, unless that pull
   # request saved a package cache main has not got (apex-ios/scripts/ci-main-run.sh says why). A few seconds on a
-  # Linux runner, so the xcode-27 runner, which serves one job at a time, is left to the pull requests.
+  # Linux runner, so the xcode-27 runner, which has mostly served one job at a time, is left to the pull requests.
   main-run:
     name: main-run
     if: github.event_name == 'push'

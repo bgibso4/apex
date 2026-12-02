@@ -34,17 +34,17 @@ struct ProgramOverviewScreen: View {
                 Menu("More", systemImage: "ellipsis") {
                     Section {
                         if model.canChangeSchedule {
-                            Button("Change schedule", action: model.changeSchedule)
+                            Button("Change schedule", systemImage: "calendar", action: model.changeSchedule)
                         }
                         if model.isPaused {
-                            Button("Resume program", action: model.resume)
+                            Button("Resume program", systemImage: "play", action: model.resume)
                         } else {
-                            Button("Pause program", action: model.askToPause)
+                            Button("Pause program", systemImage: "pause", action: model.askToPause)
                         }
-                        Button("End program", action: model.askToEnd)
+                        Button("End program", systemImage: "stop.circle", action: model.askToEnd)
                     }
                     Section {
-                        Button("Browse programs", action: model.browsePrograms)
+                        Button("Browse programs", systemImage: "books.vertical", action: model.browsePrograms)
                     }
                 }
                 .tint(Tokens.Color.text)

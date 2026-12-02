@@ -1,3 +1,4 @@
+import ScreenModels
 import SwiftUI
 
 /// The RPE row under an exercise's last set: the eyebrow RPE in the set column with the rating centred under it, at the
@@ -13,15 +14,17 @@ struct RPERow: View {
     let setColumn: CGFloat
     let columnGap: CGFloat
     let rate: (Int) -> Void
+    /// Let go without moving: the thumb, drawn at 6, rates 6 when unrated (`LiveWorkoutModel.rateUntouched`).
+    let rateUntouched: () -> Void
     let letGo: () -> Void
 
     @State private var released = 0
     /// A finger on the slider: the card does not close under it.
     @State private var isEditing = false
-    /// The stop the finger last set, so a let-go is not taken for an untouched thumb before `rating` catches up.
-    @State private var lastSet: Int?
+    /// The finger set a stop, so a let-go is not taken for an untouched thumb before `rating` catches up.
+    @State private var moved = false
 
-    private static let scale = 6...10
+    private static let scale = LiveWorkoutModel.ratings
 
     private enum Metric {
         /// The demo's row is 44 tall.
@@ -50,7 +53,7 @@ struct RPERow: View {
                     value: Binding(
                         get: { Double(rating ?? Self.scale.lowerBound) },
                         set: {
-                            lastSet = Int($0.rounded())
+                            moved = true
                             rate(Int($0.rounded()))
                         }
                     ),
@@ -82,8 +85,7 @@ struct RPERow: View {
     private func editingChanged(_ editing: Bool) {
         isEditing = editing
         guard !editing else { return }
-        // The thumb was drawn at 6: a touch let go there, never moved, rates 6.
-        if rating == nil, lastSet == nil { rate(Self.scale.lowerBound) }
+        if !moved { rateUntouched() }
         released += 1
     }
 }

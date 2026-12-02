@@ -42,12 +42,8 @@ struct SessionRow: View {
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.accent)
             }
-            if line.workout != nil {
-                // The demo's 16 px check, as a protocol's done circle draws it: a 14 pt glyph as heavy, smaller.
-                Image(systemName: "checkmark")
-                    .font(Tokens.Typography.cardName)
-                    .imageScale(.small)
-                    .foregroundStyle(Tokens.Color.moss)
+            if line.isDone {
+                DoneCheck()
             }
         }
         .frame(minHeight: Tokens.Size.tapTarget)

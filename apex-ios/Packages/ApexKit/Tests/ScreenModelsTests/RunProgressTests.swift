@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import ScreenModels
 import TestSupport
 import Testing
@@ -77,9 +78,24 @@ struct RunProgressTests {
 
 extension RunProgress {
     /// The overview demo's run of the sample Pillars, seen on `iso`. `pauses` are the days it was paused and
-    /// resumed (nil: not yet).
-    static func pillars(on iso: String = "2026-08-20", pauses: [(String, String?)] = []) throws -> RunProgress {
-        RunProgress(
+    /// resumed (nil: not yet). `done` are the sessions a finished workout did, each its week and its place in that
+    /// week from 0, done at noon on the day the run started (the day a workout was done on does not make it done).
+    static func pillars(
+        on iso: String = "2026-08-20", pauses: [(String, String?)] = [], done: [(week: Int, index: Int)] = []
+    ) throws -> RunProgress {
+        let program = try Program.sample("pillars")
+        let start = try #require(ISO8601DateFormatter().date(from: "2026-08-03T12:00:00Z"))
+        let workouts = done.map { week, index in
+            WorkoutRecord(
+                week: week,
+                sessionID: program.sessionsInOrder[index].id,
+                startedAt: start,
+                zone: .gmt,
+                finishedAt: start.addingTimeInterval(3600),
+                id: UUID()
+            )
+        }
+        return RunProgress(
             run: ProgramRun(
                 programID: "pillars",
                 startedOn: try #require(Day(iso: "2026-08-03")),
@@ -89,8 +105,9 @@ extension RunProgress {
                         resumedOn: try resumed.map { try #require(Day(iso: $0)) })
                 }
             ),
-            of: try .sample("pillars"),
-            on: try #require(Day(iso: iso))
+            of: program,
+            on: try #require(Day(iso: iso)),
+            workouts: workouts
         )
     }
 }

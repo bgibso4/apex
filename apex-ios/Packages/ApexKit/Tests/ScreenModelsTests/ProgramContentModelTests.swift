@@ -55,7 +55,7 @@ struct ProgramContentModelTests {
         let rows = try content().blockRows
 
         #expect(rows.map(\.name) == ["Hypertrophy", "Strength", "Peak"])
-        #expect(rows.map(\.line) == ["Week 3 of 5", "Starts Sep 7", "Starts Oct 5"])
+        #expect(rows.map(\.line) == ["Week 3 of 5 · 0 of 25 sessions", "Starts Sep 7", "Starts Oct 5"])
         #expect(rows.map(\.isCurrent) == [true, false, false])
     }
 
@@ -98,6 +98,20 @@ struct ProgramContentModelTests {
         #expect(content.sheet == .block(try #require(BlockPlan(ofBlock: 1, in: pillars, progress: try .pillars()))))
     }
 
+    /// The block the run is in counts its sessions done, whatever weeks they are in (the overview demo's "Week 3 of
+    /// 5 · 12 of 25 sessions"); a block ahead or behind says only when it starts or ended. This week says how many of
+    /// its sessions are done ("2 of 5 done").
+    @Test func theBlockTheRunIsInAndThisWeekCountWhatIsDone() throws {
+        let done =
+            (0..<5).flatMap { [(week: 1, index: $0), (week: 2, index: $0)] }
+            + [(week: 3, index: 0), (week: 3, index: 1), (week: 6, index: 0)]
+        let content = ProgramContentModel(
+            program: try .sample("pillars"), storage: store, progress: try .pillars(done: done))
+
+        #expect(content.blockRows.map(\.line) == ["Week 3 of 5 · 12 of 25 sessions", "Starts Sep 7", "Starts Oct 5"])
+        #expect(content.thisWeekNote == "2 of 5 done")
+    }
+
     /// Review focus: the day changes under an open screen. What depends on the day follows; what the person chose
     /// (the tab, the open weeks) stays.
     @Test func shownOnALaterDayItMovesTodayAndKeepsTheTabAndTheOpenWeeks() throws {
@@ -109,7 +123,7 @@ struct ProgramContentModelTests {
 
         #expect(content.thisWeek?.map(\.day) == ["Mon 24", "Tue 25", "Thu 27", "Fri 28", "Sat 29"])
         #expect(content.thisWeek?.map(\.note) == ["Today", nil, nil, nil, nil])
-        #expect(content.blockRows.first?.line == "Week 4 of 5")
+        #expect(content.blockRows.first?.line == "Week 4 of 5 · 0 of 25 sessions")
         #expect(content.tab == .progression)
         #expect(content.openWeeks == [5])
     }

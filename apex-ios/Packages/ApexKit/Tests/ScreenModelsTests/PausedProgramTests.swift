@@ -22,11 +22,22 @@ struct PausedProgramTests {
         #expect(third.allSatisfy { $0.note == nil })
     }
 
+    /// A check means a finished workout did the session, which a pause does not undo: a session done ahead of its
+    /// day and then left undated by the pause keeps its check and opens its workout, and is never "Today".
+    @Test func aDoneSessionThePauseUndatesKeepsItsCheck() throws {
+        let progress = try RunProgress.pillars(pauses: Self.paused, done: [(week: 3, index: 3)])
+        let third = WeeksBlock.all(of: try .sample("pillars"), progress: progress).flatMap(\.weeks)[2].sessions
+
+        #expect(third.map(\.day) == ["Mon 17", "Tue 18", "—", "—", "—"])
+        #expect(third.map { $0.workout != nil } == [false, false, false, true, false])
+        #expect(third.allSatisfy { $0.note == nil })
+    }
+
     @Test func aWeekAheadHasNoDayToOpenOn() throws {
         let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(pauses: Self.paused))
             .flatMap(\.weeks)
 
-        #expect(weeks.map(\.note) == ["Aug 3", "Aug 10", "This week"] + Array(repeating: "—", count: 8))
+        #expect(weeks.map(\.note) == ["0 of 5", "0 of 5", "This week"] + Array(repeating: "—", count: 8))
         #expect(weeks.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
         #expect(weeks[3].sessions.map(\.day) == Array(repeating: "—", count: 5))
         #expect(weeks[0].sessions.map(\.day) == ["Mon 3", "Tue 4", "Thu 6", "Fri 7", "Sat 8"])
@@ -118,7 +129,7 @@ struct PausedProgramTests {
         #expect(progress.week == 3)
         #expect(weeks[2].sessions.map(\.day) == ["Mon 17", "Tue 18", "Thu 27", "Fri 28", "Sat 29"])
         #expect(weeks[2].sessions.map(\.isPast) == [true, true, false, false, false])
-        #expect(weeks.map(\.note).prefix(5) == ["Aug 3", "Aug 10", "This week", "Aug 31", "Sep 7"])
+        #expect(weeks.map(\.note).prefix(5) == ["0 of 5", "0 of 5", "This week", "Aug 31", "Sep 7"])
         #expect(OverviewCard(progress).stats.last == Stat(value: "Oct 25", label: "Ends"))
         #expect(
             OverviewCard(progress).bars.flatMap(\.bars).map(\.fill)

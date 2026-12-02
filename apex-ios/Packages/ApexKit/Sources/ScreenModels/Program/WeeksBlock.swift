@@ -9,9 +9,13 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
         public let number: Int
         /// "Week 4".
         public let title: String
-        /// With no run: "4 sessions". In a run: "This week", or the day the week opens, "Aug 24", or "—" while a
-        /// pause leaves it undated.
+        /// With no run: "4 sessions". In a run: for a week behind it, how many of its sessions are done, "3 of 5";
+        /// for the one it is in, "This week"; for one ahead, the day it opens, "Aug 24", or "—" while a pause leaves
+        /// it undated.
         public let note: String
+        /// A week behind the run with every session done: the demo's moss check beside its count ("5 of 5"). One
+        /// with any missed has none (Ben, 2026-12-01: the check is "for all the ones that we actually completed").
+        public let isDone: Bool
         /// A deload week, tagged beside its title as a lift's sheet tags it (Ben, 2026-12-01), with a run or none.
         public let isDeload: Bool
         /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
@@ -49,20 +53,30 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                             number: number,
                             title: "Week \(number)",
                             note: count,
+                            isDone: false,
                             isDeload: week.isDeload,
                             fill: .plain,
                             sessions: SessionLine.week(number, of: program)
                         )
                     }
                     let fill = progress.fill(ofWeek: number)
-                    let opens = progress.run.firstDay(ofWeek: number, of: program)?.monthAndDay
+                    let sessions = SessionLine.week(number, of: progress)
+                    let done = sessions.filter(\.isDone).count
+                    let note: String =
+                        switch fill {
+                        case .done: "\(done) of \(sessions.count)"
+                        case .current: "This week"
+                        case .upcoming, .paused, .plain, .logged:
+                            progress.run.firstDay(ofWeek: number, of: program)?.monthAndDay ?? RunProgress.undated
+                        }
                     return Week(
                         number: number,
                         title: "Week \(number)",
-                        note: fill == .current ? "This week" : opens ?? RunProgress.undated,
+                        note: note,
+                        isDone: fill == .done && !sessions.isEmpty && done == sessions.count,
                         isDeload: week.isDeload,
                         fill: fill,
-                        sessions: SessionLine.week(number, of: progress)
+                        sessions: sessions
                     )
                 }
             )

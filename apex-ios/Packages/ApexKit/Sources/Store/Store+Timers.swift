@@ -8,8 +8,8 @@ extension Store {
     /// Stops the set running in the workout in progress, in the caller's transaction, as it is finished: logged
     /// with the whole seconds done by `moment`, at that moment, in the zone ▶ was pressed in, by the rule ■ follows
     /// (`LiveWorkout.Running.secondsDone`: at least 1, never more than its set time; one that had run out is logged
-    /// at the moment it ran out). A timer whose set holds no set time (one started before ▶ kept its numbers) goes,
-    /// logging nothing. Issue 152, item 17: Ben, "a half-done set should be saved".
+    /// at the moment it ran out). A set with no set time is a set to failure: logged with the time held. A timer
+    /// with no set (one started before ▶ kept its numbers) goes, logging nothing. Issue 152, item 17: Ben, "a half-done set should be saved".
     /// Its exercise's answer and skip reason go, as with `logSet`; the row is changed at `changed`, the store's
     /// clock. Returns the moment the set is logged at; nil with none running.
     @discardableResult
@@ -23,17 +23,15 @@ extension Store {
                 JOIN workout_set ON workout_set.workout_id = timer.workout_id
                     AND workout_set.exercise_id = timer.exercise_id AND workout_set.set_number = timer.set_number
                 WHERE timer.workout_id IN (\(open)) AND workout_set.logged_at IS NULL
-                    AND workout_set.seconds > 0
+                    AND (workout_set.seconds IS NULL OR workout_set.seconds > 0)
                 """)
         var logged: Date?
         if let row {
-            let seconds: Int = row["seconds"]
-            let started = try Stored.date(row["started_at"])
             let running = LiveWorkout.Running(
                 exerciseID: row["exercise_id"],
                 number: row["set_number"],
-                seconds: seconds,
-                endsAt: started.addingTimeInterval(TimeInterval(seconds)))
+                seconds: row["seconds"],
+                startedAt: try Stored.date(row["started_at"]))
             let stopped = running.stopped(at: moment)
             try database.execute(
                 sql: """

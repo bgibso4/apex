@@ -2,9 +2,23 @@ import Foundation
 import GRDB
 import Training
 
-/// The `workout_note` table: what Ben wrote about a finished workout, its own note and its exercises'. Read with
-/// the workout; written by Edit session's one write (`saveWorkout`).
+/// The `workout_note` table: what Ben wrote about a workout, its own note and its exercises'. Read with the
+/// workout; written by Edit session's one write (`saveWorkout`) and, while the workout runs, by a card's Note.
 extension Store {
+    /// The card's Note: `exerciseID`'s note in the workout in progress is made, changed in place, or removed when
+    /// `text` is blank (`WorkoutNotes`). The workout's other notes stay. With no workout in progress it throws.
+    public func note(exerciseID: Exercise.ID, _ text: String) throws {
+        let changed = Stored.instant(now())
+        try write { database in
+            guard
+                let workoutID = try String.fetchOne(database, sql: "SELECT id FROM workout WHERE finished_at IS NULL")
+            else { throw StoreError.noWorkout }
+            var notes = try Self.notes(ofWorkout: workoutID, in: database)
+            notes[exerciseID] = text
+            try Self.replaceNotes(of: workoutID, with: notes, changed: changed, in: database)
+        }
+    }
+
     static func notes(ofWorkout id: String, in database: Database) throws -> WorkoutNotes {
         let rows = try Row.fetchAll(
             database, sql: "SELECT exercise_id, text FROM workout_note WHERE workout_id = ?", arguments: [id])

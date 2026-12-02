@@ -48,19 +48,26 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// The progression prompt under the RPE row, or the line that replaced it once answered. Nil when nothing is
     /// offered.
     public let progression: ProgressionLine?
+    /// Ben's note on it in this workout, as it reads, shown above the card's foot (the live demo's `e.note`). Nil
+    /// with none.
+    public let note: String?
     /// A set of it is a PR: the closed row carries the tag ahead of its tally.
     public var hasRecord: Bool { rows.contains(where: \.isRecord) }
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
     public var showsRating: Bool { isFinished }
 
     /// `running` is the timed set running in the workout, if any: its row is drawn running.
-    init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil) {
+    init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil, note: String? = nil) {
         let planned = entry.planned
+        self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
+        let toFailure = planned.amount == .toFailure
+        // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [
+            toFailure ? "To failure" : nil,
             planned.percent.map { ProgressionText.percent($0) },
-            planned.rpeCap.map { "RPE ≤ \($0)" },
+            toFailure ? nil : planned.rpeCap.map { "RPE ≤ \($0)" },
             planned.note,
             planned.perSide ? "per side" : nil,
         ]
@@ -146,14 +153,14 @@ private nonisolated struct Columns {
         edits =
             switch planned.amount {
             case .reps, .meters: true
-            case .seconds: entry.isClocked
+            case .seconds, .toFailure: entry.isClocked
             case .round: false
             }
         loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
         valueHeading =
             switch planned.amount {
             case .reps: "Reps"
-            case .seconds: "Time"
+            case .seconds, .toFailure: "Time"
             case .meters: isDistanceAlone ? nil : "Meters"
             case .round: nil
             }

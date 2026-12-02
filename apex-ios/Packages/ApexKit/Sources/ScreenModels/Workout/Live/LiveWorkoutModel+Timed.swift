@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// Timed sets (APEX README, "Workout session, timed sets"; workout-notes, "Timed sets"): ▶ starts the next set, ■
-/// logs the time done, a set time logs itself as it reaches zero. The running set is stored as it starts (decision
+/// logs the time done, a set time logs itself as it reaches zero; a set to failure counts up until ■. The running set is stored as it starts (decision
 /// 4B), so a kill finds it running, or run out at its moment. Each start, stop and run-out plays Ben's pick for a
 /// timed set.
 extension LiveWorkoutModel {
@@ -34,24 +34,29 @@ extension LiveWorkoutModel {
 
     /// Whether the set running has run out at `moment`: what the screen watches, once a second and as it appears.
     public func timerRanOut(at moment: Date) -> Bool {
-        workout.running.map { $0.endsAt <= moment } ?? false
+        workout.running?.endsAt.map { $0 <= moment } ?? false
     }
 
     /// Logs the set running when it has run out: its set time, at the moment it ran out, however long ago (a kill,
     /// the app in the background). Else nothing.
     public func settleTimer() {
-        guard let running = workout.running, running.endsAt <= now() else { return }
-        logTimed(running, seconds: running.seconds, at: running.endsAt)
+        guard let running = workout.running, let endsAt = running.endsAt, let seconds = running.seconds,
+            endsAt <= now()
+        else { return }
+        logTimed(running, seconds: seconds, at: endsAt)
     }
 
-    /// What the clock at a card's right shows at `moment`: the set running counting down, unlabelled; else the
+    /// What the clock at a card's right shows at `moment`: the set running counting down, or up to failure,
+    /// unlabelled; else the
     /// rest an exercise on its own started, labelled Rest on a timed card only (APEX README: "the running set shows
     /// the bare time, and the rest that follows is labelled Rest"). A superset's rest is its heading's.
     public func clock(of exerciseID: Exercise.ID, at moment: Date) -> CardClock? {
         guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }) else { return nil }
         if let running = workout.running, running.exerciseID == exerciseID {
-            let left = max(0, running.endsAt.timeIntervalSince(moment).rounded(.up))
-            return CardClock(label: nil, time: Self.clock(left), isRest: false)
+            let shown =
+                running.endsAt.map { max(0, $0.timeIntervalSince(moment).rounded(.up)) }
+                ?? max(0, moment.timeIntervalSince(running.startedAt).rounded(.down))
+            return CardClock(label: nil, time: Self.clock(shown), isRest: false)
         }
         guard entry.superset == nil, workout.rest(at: moment)?.exerciseID == exerciseID,
             let left = restLeft(at: moment)

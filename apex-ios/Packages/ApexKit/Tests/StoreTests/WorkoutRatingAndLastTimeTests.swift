@@ -71,6 +71,22 @@ struct WorkoutRatingAndLastTimeTests {
         #expect(try store.openWorkout()?.ratings == ["barbell-row": 9, "plank": 8])
     }
 
+    /// The card's Note (live demo, `saveNote`): made, changed in place, and gone when blank; the workout's own note
+    /// and the other exercises' stay.
+    @Test func anExercisesNoteIsKeptChangedAndTakenAwayWhenBlank() throws {
+        let store = try runStarted()
+        try Done(finishes: false).write(to: store)
+
+        try store.note(exerciseID: "barbell-row", "felt heavy")
+        try store.note(exerciseID: "plank", "form cue")
+        #expect(try store.openWorkout()?.notes == WorkoutNotes(["barbell-row": "felt heavy", "plank": "form cue"]))
+
+        try store.note(exerciseID: "barbell-row", "felt heavy, machine busy")
+        try store.note(exerciseID: "plank", "  ")
+        #expect(try store.openWorkout()?.notes == WorkoutNotes(["barbell-row": "felt heavy, machine busy"]))
+        #expect(throws: Never.self) { try store.note(exerciseID: "plank", "") }
+    }
+
     @Test func discardingTakesTheRatingsWithIt() throws {
         let store = try runStarted()
         try Done(sets: [SetValues(pounds: 60, reps: 8)], rpe: 8, finishes: false).write(to: store)
@@ -85,6 +101,7 @@ struct WorkoutRatingAndLastTimeTests {
     @Test func withNoWorkoutInProgressARatingOrASetThrows() throws {
         let store = try runStarted()
         #expect(throws: StoreError.noWorkout) { try store.rate(exerciseID: "barbell-row", rpe: 8) }
+        #expect(throws: StoreError.noWorkout) { try store.note(exerciseID: "barbell-row", "felt heavy") }
         #expect(throws: StoreError.noWorkout) {
             try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 60, reps: 8)])
         }

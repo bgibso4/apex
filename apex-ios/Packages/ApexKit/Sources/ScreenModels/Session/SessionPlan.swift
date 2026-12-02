@@ -115,6 +115,8 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
             return isOneRound ? "\(reps)" : "\(planned.sets) × \(reps)"
         case .seconds(let seconds):
             each = duration(seconds)
+        case .toFailure:
+            each = toFailure
         case .meters(let meters):
             each = "\(meters) m"
         case .round:
@@ -122,6 +124,10 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         }
         return isOneRound || planned.sets == 1 ? each : "\(planned.sets) × \(each)"
     }
+
+    /// A set to failure's work, in a plan and a target: "3 × to failure" (the live demo draws "To failure" alone
+    /// on its card; a plan's row is not drawn, so this is the plainest default).
+    static let toFailure = "to failure"
 
     private static let secondsInAMinute = 60
     /// From here a time is written in minutes: the demo writes "60 sec" for a stretch and "30 min" for a run.

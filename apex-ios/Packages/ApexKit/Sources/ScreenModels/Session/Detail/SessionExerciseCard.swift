@@ -61,7 +61,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         valueHeading =
             switch planned.amount {
             case .reps: "Reps"
-            case .seconds: "Time"
+            case .seconds, .toFailure: "Time"
             case .meters: isDistanceAlone ? nil : "Meters"
             case .round: nil
             }
@@ -69,11 +69,11 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         valueField =
             switch planned.amount {
             case .reps: .reps
-            case .seconds: .seconds
+            case .seconds, .toFailure: .seconds
             case .meters: isDistanceAlone ? nil : .meters
             case .round: nil
             }
-        valueUnit = if case .seconds = planned.amount { "s" } else { nil }
+        valueUnit = planned.amount.isTimed ? "s" : nil
         let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
         rows = entry.rows.filter(\.isLogged).map { row in
             Self.row(
@@ -92,6 +92,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             switch planned.amount {
             case .reps(let reps): "\(planned.sets) × \(reps)"
             case .seconds(let seconds): "\(planned.sets) × \(seconds) s"
+            case .toFailure: "\(planned.sets) × \(SessionPlan.toFailure)"
             case .meters(let meters): "\(planned.sets) × \(meters) m"
             case .round: planned.sets == 1 ? "1 round" : "\(planned.sets) rounds"
             }

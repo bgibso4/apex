@@ -89,7 +89,9 @@ struct LiveWorkoutTimedTests {
             [LoggedSet(exerciseID: "plank", number: 1, values: SetValues(seconds: 50), loggedAt: nil)],
             timer: WorkoutTimer(exerciseID: "plank", number: 1, startedAt: moment(10)))
 
-        #expect(edited.running == LiveWorkout.Running(exerciseID: "plank", number: 1, seconds: 50, endsAt: moment(60)))
+        let running = LiveWorkout.Running(exerciseID: "plank", number: 1, seconds: 50, startedAt: moment(10))
+        #expect(edited.running == running)
+        #expect(running.endsAt == moment(60))
         #expect(workout().running == nil)
     }
 

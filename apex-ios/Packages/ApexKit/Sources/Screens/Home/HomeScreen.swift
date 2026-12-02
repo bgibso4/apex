@@ -23,6 +23,7 @@ struct HomeScreen: View {
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .session(let preview): SessionPreviewScreen(preview: preview)
+                case .calendar(let calendar): CalendarScreen(model: calendar)
                 case .history(let history): HistoryScreen(model: history)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 }
@@ -88,9 +89,9 @@ extension HomeScreen {
         }
     }
 
-    /// This week: opens History until Calendar (segment 10) takes this tap (turn 35a: it opens Calendar).
+    /// This week: opens Calendar (turn 35a).
     private func thisWeek(_ days: [WeekStripDay], hasArrived: Bool) -> some View {
-        Button(action: model.openHistory) {
+        Button(action: model.openCalendar) {
             ThisWeekCard(days: days)
         }
         .buttonStyle(.cardPress)

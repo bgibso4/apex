@@ -32,7 +32,6 @@ struct HomeEveningTests {
                 SummaryStat([.number("9")], label: "Sets"),
                 SummaryStat([.number("2")], label: "PRs"),
             ])
-        #expect(home.topCard == .program("pillars"))
     }
 
     /// "1 PR", as the demo writes it; "0 PRs" and "2 PRs" otherwise.
@@ -130,6 +129,61 @@ struct HomeEveningTests {
             Issue.record("Today is not its workout: \(home(storage).program)")
             return
         }
+    }
+
+    /// A failed read takes the run off the model too, not only off the screen: nothing acts on what could not be read
+    /// (the review of #211).
+    @Test func aHistoryReadThatFailsLeavesNoRunToActOn() throws {
+        _ = try fixture.finishedSession()
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+
+        #expect(home(storage).programs.overview(browse: {}, changed: {}) == nil)
+    }
+
+    /// An old run of a program this build lacks costs the card, never Home: the card is context, as the ended run's
+    /// line is (AGENTS.md, "Data").
+    @Test func aWorkoutOfAProgramThisBuildLacksLeavesOutOnlyTheCard() throws {
+        try fixture.store.startRun(of: "gone", on: try #require(Day(iso: "2026-07-01")))
+        try fixture.store.startWorkout(
+            week: 1, sessionID: "gone-session", at: fixture.clock.now.addingTimeInterval(-40 * 86_400), in: .gmt)
+        try fixture.store.finishWorkout(at: fixture.clock.now.addingTimeInterval(-40 * 86_400 + 3_600))
+        _ = try fixture.finishedSession()
+
+        guard case .workout = try today(on: home()) else {
+            Issue.record("Home is not today's card: \(home().program)")
+            return
+        }
+    }
+
+    /// While a workout is open Resume holds Today's place, so the history is not read on each set's write.
+    @Test func whileAWorkoutIsOpenTheHistoryIsNotRead() throws {
+        _ = try fixture.finishedSession()
+        try fixture.store.startWorkout(
+            week: 3, sessionID: "upper-strength-heavy-push", at: fixture.clock.now.addingTimeInterval(3_600), in: .gmt)
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+
+        guard case .resume = try today(on: home(storage)) else {
+            Issue.record("Today is not Resume: \(home(storage).program)")
+            return
+        }
+    }
+
+    /// Two finished today: the later one.
+    @Test func ofTwoFinishedTodayTheLaterIsShown() throws {
+        _ = try fixture.finishedSession()
+        fixture.clock.now = fixture.clock.now.addingTimeInterval(2 * 3_600)
+        try finish([:], session: "upper-strength-heavy-push")
+
+        #expect(try evening(on: home()).title == "Upper Strength · Heavy Push")
+    }
+
+    /// The card fades in over the card before it, as Today's other states do.
+    @Test func theEveningCardIsATopCardOfItsOwn() throws {
+        _ = try fixture.finishedSession()
+
+        #expect(home().topCard == .evening("pillars"))
     }
 
     /// Starts and finishes `session` of week 3 now with `sets` logged, the run already started.

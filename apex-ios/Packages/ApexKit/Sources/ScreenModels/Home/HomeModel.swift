@@ -54,7 +54,8 @@ import Training
         switch program {
         case .loaded(.active(let home)):
             switch home.today {
-            case .workout, .rest, .evening: .program(home.programID)
+            case .workout, .rest: .program(home.programID)
+            case .evening: .evening(home.programID)
             case .resume: .resume(home.programID)
             case .paused: .paused(home.programID)
             case .upNext: .upNext(home.programID)

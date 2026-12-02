@@ -154,6 +154,10 @@ import Training
             lastEnded = ended.flatMap(named)
             runHistory = try readRunHistory()
         } catch {
+            // Nothing of a read that failed is left to act on: the run, the open workout, what ended.
+            activeProgress = nil
+            openWorkout = nil
+            lastEnded = nil
             content = .failed(StorageFailure(reason: String(describing: error)))
         }
         if case .failed(let failure) = content {
@@ -163,12 +167,22 @@ import Training
 
     /// The run's finished workouts as History knows them (`HistoryEntry`: their numbers, PRs judged against every
     /// workout before each), newest first. Read only on a day a workout of the run was finished, for Home's evening
-    /// card: History reads every workout there is, and no other day needs it.
+    /// card: History reads every workout there is, and no other day needs it. Not while a workout is open, when
+    /// Resume holds Today's place: every set's write would read it all again. A workout of a program or session this
+    /// build lacks, in any run, costs the card and is logged, never Home: the card is context, as the ended run's
+    /// line is (`named`).
     private func readRunHistory() throws -> [HistoryEntry] {
-        guard let progress = activeProgress, progress.hasWorkout(on: progress.today) else { return [] }
+        guard openWorkout == nil, let progress = activeProgress, progress.hasWorkout(on: progress.today) else {
+            return []
+        }
         let ids = Set(progress.workouts.compactMap(\.id))
-        return try HistoryEntry.entries(of: storage.history(), programs: programs)
-            .filter { $0.record.id.map(ids.contains) ?? false }
+        do {
+            return try HistoryEntry.entries(of: storage.history(), programs: programs)
+                .filter { $0.record.id.map(ids.contains) ?? false }
+        } catch let lacking as HistoryEntry.NotInThisBuild {
+            logger.error("Today's finished workout has no card: \(lacking.description, privacy: .public)")
+            return []
+        }
     }
 
     /// The run that ended, with its program, on today. Nil for a program this build does not have: Home then shows

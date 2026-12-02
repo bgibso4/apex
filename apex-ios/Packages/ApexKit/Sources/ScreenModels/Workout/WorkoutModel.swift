@@ -20,6 +20,12 @@ import Training
     /// Workout complete, from Finish until Done: the tab shows it in the workout's place (APEX README, "Workout
     /// complete"). Held here, never stored, so a kill leaves it.
     public private(set) var complete: WorkoutComplete?
+    /// History, pushed from the tab's bar button (Ben, 2026-12-01: "top right of the workout home page should have
+    /// it too since there is nothing up there right now"). Nil while it is not shown.
+    public var history: HistoryModel? {
+        for case .history(let history) in path { return history }
+        return nil
+    }
     /// A start that failed: the alert says it, under `failureTitle`.
     public var failure: StorageFailure?
     public private(set) var failureTitle = "Could not start the workout"
@@ -32,8 +38,8 @@ import Training
     var readAgain: () -> Void = {}
     /// Makes a workout's Session detail. The app sets it: Home holds where That day reads from.
     var sessionDetail: ((UUID) -> SessionDetailModel)?
-    /// Session detail, pushed over the tab from the done card or Workout complete.
-    public var path: [SessionDetailModel] = []
+    /// What is pushed over the tab: History, and Session detail (`WorkoutDestination`).
+    public var path: [WorkoutDestination] = []
     /// The lock-screen card and the rest-over banner: told after every read.
     private let presence: any WorkoutPresence
 
@@ -80,10 +86,11 @@ import Training
     }
 
     /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c), past a
-    /// Workout complete still showing, as Done would.
+    /// Workout complete still showing, as Done would, and past History or a Session detail left open on the tab.
     public func showToday() {
         pick = nil
         complete = nil
+        path = []
     }
 
     /// The button of the tab's one card, when it shows a card and no day.
@@ -134,10 +141,10 @@ import Training
         }
         detail.leave = { [weak self, weak detail] in
             guard let self else { return }
-            path.removeAll { $0 === detail }
+            path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
             if complete?.workoutID == id { showToday() }
         }
-        path.append(detail)
+        path.append(.sessionDetail(detail))
     }
 
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
@@ -154,8 +161,16 @@ import Training
     /// Reads the est. 1RMs again, and follows the workout in progress. The app calls it after the read of the run.
     func refresh() {
         maxes = programs.estimatedMaxes()
+        history?.storageChanged()
         follow()
-        for detail in path { detail.read() }
+        for case .sessionDetail(let detail) in path { detail.read() }
+    }
+
+    /// The bar button: pushes History, read as Home's is (`ProgramsModel.history()`).
+    public func openHistory() {
+        let history = programs.history()
+        history.openSession = { [weak self] in self?.openSession($0) }
+        path = [.history(history)]
     }
 
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same

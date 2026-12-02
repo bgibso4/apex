@@ -51,8 +51,13 @@ struct WorkoutScreen: View {
                     atRest
                 }
             }
-            // The done card's View session and Workout complete's push the workout's Session detail.
-            .navigationDestination(for: SessionDetailModel.self) { SessionDetailScreen(model: $0) }
+            // The bar's History, and the Session detail of the done card, Workout complete or a History row.
+            .navigationDestination(for: WorkoutDestination.self) { destination in
+                switch destination {
+                case .history(let history): HistoryScreen(model: history)
+                case .sessionDetail(let detail): SessionDetailScreen(model: detail)
+                }
+            }
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
     }
@@ -95,6 +100,14 @@ struct WorkoutScreen: View {
             }
             .background { ScreenField() }
             .onAppear { model.appeared() }
+            .toolbar {
+                // The same round glass button as Home's gear (Ben, 2026-12-01: "top right of the workout home page
+                // should have it too since there is nothing up there right now"). No mock draws it.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("History", systemImage: "clock.arrow.circlepath", action: model.openHistory)
+                        .tint(Tokens.Color.text)
+                }
+            }
         }
     }
 

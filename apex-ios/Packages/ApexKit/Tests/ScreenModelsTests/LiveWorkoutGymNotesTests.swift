@@ -34,7 +34,7 @@ struct LiveWorkoutGymNotesTests {
         app.workout.done()
 
         app.workout.viewShownSession()
-        try #require(app.workout.path.last).confirmDelete()
+        try #require(app.workout.details.last).confirmDelete()
 
         guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body,
             case .loaded(.active(let run)) = app.home.program
@@ -56,7 +56,7 @@ struct LiveWorkoutGymNotesTests {
         app.workout.viewShownSession()
         failing.failsWrites = true
 
-        let detail = try #require(app.workout.path.last)
+        let detail = try #require(app.workout.details.last)
         detail.confirmDelete()
 
         #expect(detail.failure != nil)

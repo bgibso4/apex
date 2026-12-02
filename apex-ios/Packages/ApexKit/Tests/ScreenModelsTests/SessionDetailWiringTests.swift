@@ -30,7 +30,7 @@ struct SessionDetailWiringTests {
 
         app.workout.viewCompletedSession()
 
-        #expect(app.workout.path.map(\.id) == [id])
+        #expect(app.workout.details.map(\.id) == [id])
     }
 
     /// Deleted from Workout complete's View session: nothing is left to show there, so the tab is on today.
@@ -38,7 +38,7 @@ struct SessionDetailWiringTests {
         let (app, _) = try finished()
         app.workout.viewCompletedSession()
 
-        try #require(app.workout.path.last).confirmDelete()
+        try #require(app.workout.details.last).confirmDelete()
 
         #expect(app.workout.path.isEmpty)
         #expect(app.workout.complete == nil)
@@ -50,7 +50,7 @@ struct SessionDetailWiringTests {
 
         app.workout.viewShownSession()
 
-        #expect(app.workout.path.map(\.id) == [id])
+        #expect(app.workout.details.map(\.id) == [id])
     }
 
     @Test func aHistoryRowOpensItsWorkoutAndADeleteTakesItOff() throws {
@@ -110,5 +110,24 @@ struct SessionDetailWiringTests {
         history.open(row)
 
         #expect(app.home.path.count == 1)
+    }
+
+    /// The tab's own History: a row pushes its Session detail over it, and a delete there leaves History open.
+    @Test func theWorkoutTabsHistoryRowPushesOverIt() throws {
+        let (app, id) = try finished()
+        app.workout.done()
+        app.workout.openHistory()
+        let history = try #require(app.workout.history)
+        guard case .groups(let groups) = history.content else {
+            Issue.record("no rows")
+            return
+        }
+
+        history.open(try #require(groups.first?.cards.first?.rows.first))
+        #expect(app.workout.details.map(\.id) == [id])
+        try #require(app.workout.details.last).confirmDelete()
+
+        #expect(app.workout.details.isEmpty)
+        #expect(app.workout.history === history)
     }
 }

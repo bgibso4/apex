@@ -60,6 +60,7 @@ extension Store: SessionDetailStorage {
             try Self.replaceSets(of: workout, with: edit.sets, changed: changed, in: database)
             try Self.replaceRatings(of: workout, with: edit.ratings, changed: changed, in: database)
             try Self.replaceTicks(of: workout, with: edit.ticked, at: edit.finishedAt, changed: changed, in: database)
+            try Self.replaceNotes(of: workout, with: edit.notes, changed: changed, in: database)
         }
     }
 

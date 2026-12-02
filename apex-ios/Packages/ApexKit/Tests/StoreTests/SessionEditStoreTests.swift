@@ -142,4 +142,78 @@ struct SessionEditStoreTests {
         #expect(record.skipReasons == ["back-squat": .ranOutOfTime])
         #expect(record.answers == ["lat-pulldown": answer])
     }
+
+    @Test func itSavesTheWorkoutsNoteAndEachExercisesAndReadsThemBack() throws {
+        let store = try Store(.inMemory)
+        let id = try finished(store)
+        var edit = try edit(of: store, id)
+        #expect(edit.notes == WorkoutNotes())
+        edit.notes[nil] = "Gym was busy."
+        edit.notes["back-squat"] = "Belt on for all three."
+        try store.saveWorkout(id, edit)
+
+        let notes = try #require(try store.finishedWorkout(id)).record.notes
+        #expect(notes == WorkoutNotes([nil: "Gym was busy.", "back-squat": "Belt on for all three."]))
+    }
+
+    @Test func aNoteIsChangedInPlaceAndOneEmptiedOrNotHeldGoes() throws {
+        let clock = SetClock(Self.at(minutes: 100))
+        let store = try Store(.inMemory, now: clock.now)
+        let id = try finished(store)
+        var edit = try edit(of: store, id)
+        edit.notes = WorkoutNotes([nil: "Busy.", "back-squat": "Belt.", "barbell-row": "Straps."])
+        try store.saveWorkout(id, edit)
+        let made = try noteRows(store)
+
+        clock.set(Self.at(minutes: 101))
+        edit.notes[nil] = "Busy gym."
+        edit.notes["back-squat"] = "  "
+        edit.notes["barbell-row"] = "Straps."
+        try store.saveWorkout(id, edit)
+        edit.notes = WorkoutNotes([nil: "Busy gym."])
+        try store.saveWorkout(id, edit)
+
+        let rows = try noteRows(store)
+        #expect(rows.map(\.text) == ["Busy gym."])
+        #expect(rows.first?.id == made.first { $0.exercise == nil }?.id)
+        #expect(rows.first?.createdAt == made.first?.createdAt)
+        #expect(rows.first.map { $0.updatedAt > $0.createdAt } == true)
+    }
+
+    @Test func deletingTheWorkoutRemovesItsNotes() throws {
+        let store = try Store(.inMemory)
+        let id = try finished(store)
+        var edit = try edit(of: store, id)
+        edit.notes = WorkoutNotes([nil: "Busy.", "back-squat": "Belt."])
+        try store.saveWorkout(id, edit)
+
+        try store.deleteWorkout(id)
+
+        #expect(try noteRows(store).isEmpty)
+    }
+
+    private struct NoteRow {
+        let id: String
+        let exercise: String?
+        let text: String
+        let createdAt: String
+        let updatedAt: String
+    }
+
+    private func noteRows(_ store: Store) throws -> [NoteRow] {
+        try store.queue.read { database in
+            try Row.fetchAll(
+                database,
+                sql: "SELECT id, exercise_id, text, created_at, updated_at FROM workout_note ORDER BY exercise_id"
+            ).map {
+                NoteRow(
+                    id: $0["id"],
+                    exercise: $0["exercise_id"],
+                    text: $0["text"],
+                    createdAt: $0["created_at"],
+                    updatedAt: $0["updated_at"]
+                )
+            }
+        }
+    }
 }

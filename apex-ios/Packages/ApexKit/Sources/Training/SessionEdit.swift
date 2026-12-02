@@ -10,15 +10,24 @@ public struct SessionEdit: Equatable, Sendable {
     public var sets: [LoggedSet]
     public var ratings: [Exercise.ID: Int]
     public var ticked: Set<ProtocolTick>
+    /// The notes it holds: one it does not hold is removed, so a note emptied, or an exercise's removed with it,
+    /// goes.
+    public var notes: WorkoutNotes
 
     public init(
-        startedAt: Date, finishedAt: Date, sets: [LoggedSet], ratings: [Exercise.ID: Int], ticked: Set<ProtocolTick>
+        startedAt: Date,
+        finishedAt: Date,
+        sets: [LoggedSet],
+        ratings: [Exercise.ID: Int],
+        ticked: Set<ProtocolTick>,
+        notes: WorkoutNotes = WorkoutNotes()
     ) {
         self.startedAt = startedAt
         self.finishedAt = finishedAt
         self.sets = sets
         self.ratings = ratings
         self.ticked = ticked
+        self.notes = notes
     }
 
     /// The workout as stored, unchanged: the edit a draft starts from.
@@ -29,7 +38,8 @@ public struct SessionEdit: Equatable, Sendable {
             finishedAt: finishedAt,
             sets: record.sets.filter(\.isLogged),
             ratings: record.ratings,
-            ticked: record.ticked
+            ticked: record.ticked,
+            notes: record.notes
         )
     }
 }

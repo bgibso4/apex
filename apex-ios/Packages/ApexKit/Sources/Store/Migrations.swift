@@ -305,6 +305,7 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v14") { database in try database.execute(sql: exercisesV14) }
         return migrator
     }()
 }

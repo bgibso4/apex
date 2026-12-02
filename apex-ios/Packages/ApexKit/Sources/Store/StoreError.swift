@@ -27,6 +27,8 @@ package enum StoreError: Error, Equatable {
     case endsBeforeItStarts
     /// An edit to a finished workout, with no finished workout of that id.
     case noFinishedWorkout
+    /// A column that holds what an exercise is (its muscle, equipment or lift type) holds what this build has not.
+    case notAnExerciseValue(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -46,6 +48,7 @@ extension StoreError: CustomStringConvertible {
         case .notAnID(let text): "The database holds a record's id that is no id: \(text)"
         case .endsBeforeItStarts: "The session would end before it starts: the change was not kept."
         case .noFinishedWorkout: "The session is no longer there: the change was not kept."
+        case .notAnExerciseValue(let text): "The database holds an exercise's value this build does not have: \(text)"
         }
     }
 }

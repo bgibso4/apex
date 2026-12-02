@@ -191,7 +191,7 @@ struct MigrationTests {
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations ORDER BY identifier")
         }
         // In the order of their names as text: "v10" sorts after "v1".
-        #expect(applied == ["v1", "v10", "v11", "v12", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v999"])
+        #expect(applied == ["v1", "v10", "v11", "v12", "v14", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v999"])
     }
 
     /// A well-formed id that ends in `number`.

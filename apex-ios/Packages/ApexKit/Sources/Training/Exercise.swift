@@ -34,17 +34,37 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// The parts of the body it trains, its muscles' groups (History's Body part filter).
     public var bodyParts: Set<BodyPart> { Set(muscles.map(\.bodyPart)) }
 
+    /// What it is done with (All exercises' filter): written by hand for a built-in, as its muscles are; Ben's
+    /// pick for one he added, which may be none.
+    public let equipment: Equipment?
+    /// What New exercise's Lift type said of one Ben added; nil for a built-in, which is a main lift when one of
+    /// the app's programs has it as one.
+    public let liftType: LiftType?
     /// What the progression prompt adds when a session felt easy and takes off when two felt hard: 5 lb, the
-    /// design's default (APEX README, "Editing an exercise", Progression step). Edit exercise is not built.
-    public var progressionStep: Double { 5 }
+    /// design's default (APEX README, "Editing an exercise", Progression step), or what New exercise chose.
+    public let progressionStep: Double
+    /// New exercise's note. A built-in has none.
+    public let note: String?
 
     public init(
-        id: String, name: String, takesWeight: Bool = false, timing: Timing? = nil, trains muscles: Set<Muscle> = []
+        id: String,
+        name: String,
+        takesWeight: Bool = false,
+        timing: Timing? = nil,
+        trains muscles: Set<Muscle> = [],
+        equipment: Equipment? = nil,
+        liftType: LiftType? = nil,
+        progressionStep: Double = 5,
+        note: String? = nil
     ) {
         self.id = id
         self.name = name
         self.takesWeight = takesWeight
         self.timing = timing
         self.muscles = muscles
+        self.equipment = equipment
+        self.liftType = liftType
+        self.progressionStep = progressionStep
+        self.note = note
     }
 }

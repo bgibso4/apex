@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Training
 
@@ -31,6 +32,36 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
         sets = saved.sets
         ratings = saved.ratings
         ticked = saved.ticked
+    }
+
+    /// Date's pill: "Thu, Aug 20", the start's day where he was.
+    public var dateLabel: String { Day(startedAt, in: zone).weekdayMonthAndDay }
+
+    /// Start's pill: "7:02 am".
+    public var startLabel: String { WorkoutComplete.time(startedAt, in: zone) }
+
+    /// Date's calendar: a day picked moves the start to it and keeps its time, in the workout's zone.
+    public var day: Date {
+        get { startedAt }
+        set { startedAt = combining([.year, .month, .day], of: newValue) }
+    }
+
+    /// Start's wheels: a time picked moves the start to it and keeps its day, in the workout's zone.
+    public var timeOfDay: Date {
+        get { startedAt }
+        set { startedAt = combining([.hour, .minute], of: newValue) }
+    }
+
+    /// Duration's first wheel: its whole hours.
+    public var durationHours: Int {
+        get { minutes / 60 }
+        set { durationMinutes = newValue * 60 + durationRestMinutes }
+    }
+
+    /// Duration's second wheel: the minutes over its hours.
+    public var durationRestMinutes: Int {
+        get { minutes % 60 }
+        set { durationMinutes = durationHours * 60 + newValue }
     }
 
     /// "Ends 8:25 am", under the When card.
@@ -104,6 +135,18 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
     }
 
     private var finishedAt: Date { startedAt.addingTimeInterval(Double(minutes) * 60) }
+
+    /// The start with `parts` taken from `date`, both read in the workout's zone.
+    private func combining(_ parts: Set<Calendar.Component>, of date: Date) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let all: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second, .nanosecond]
+        var start = calendar.dateComponents(all, from: startedAt)
+        let picked = calendar.dateComponents(parts, from: date)
+        for part in parts { start.setValue(picked.value(for: part), for: part) }
+        // Every part is a real one of a real date, so the calendar always gives one; kept as it was otherwise.
+        return calendar.date(from: start) ?? startedAt
+    }
 
     private func index(of exerciseID: Exercise.ID, _ number: Int) -> Int? {
         sets.firstIndex { $0.exerciseID == exerciseID && $0.number == number }

@@ -20,6 +20,8 @@ import Training
     public var draft: SessionDraft?
     /// Close was tapped with changes made: the system's dialog asks to discard them.
     public var isAskingToDiscard = false
+    /// The remove-exercise trash was tapped: the system's dialog asks about this card.
+    public var removing: SessionExerciseCard?
     /// Storage changed since the last read: it is read again when next shown, never at each write.
     private var isStale = false
     /// The workout as last read: what Edit session starts from.
@@ -100,6 +102,15 @@ import Training
         guard failure == nil else { return }
         self.draft = nil
         read()
+    }
+
+    /// The remove-exercise trash beside Add set: the dialog asks first (session-decisions, turn 10a).
+    public func askToRemove(_ card: SessionExerciseCard) { removing = card }
+
+    /// Remove Exercise, confirmed: its sets and rating leave the draft.
+    public func confirmRemove() {
+        if let removing { draft?.removeExercise(removing.id) }
+        removing = nil
     }
 
     /// ••• › Delete session: the dialog asks.

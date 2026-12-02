@@ -24,7 +24,8 @@ struct SessionDetailScreen: View {
     var body: some View {
         Group {
             switch model.page {
-            case .loaded(let page?): content(page)
+            case .loaded(let page?):
+                if let draft = model.draft { editing(page, draft) } else { content(page) }
             case .loaded(nil): Color.clear
             case .failed(let failure):
                 StorageFailedView(failure: failure)
@@ -66,6 +67,7 @@ struct SessionDetailScreen: View {
                 // Apple's own menu, the icon at each row's right (APEX README, Menus: "Action menus (Session
                 // detail •••) put the icon on the right of each row").
                 Menu("More", systemImage: "ellipsis") {
+                    Button("Edit session", systemImage: "pencil", action: model.startEditing)
                     Button("Delete session", systemImage: "trash", role: .destructive, action: model.askToDelete)
                 }
                 .tint(Tokens.Color.text)
@@ -85,6 +87,56 @@ struct SessionDetailScreen: View {
         }
     }
 
+    /// Edit session in place: close at the left (asking to discard when changed), ✓ at the right, grey glass until
+    /// something changes, then blue (turn 10a); the back button is hidden while it is open.
+    private func editing(_ page: SessionDetailPage, _ draft: SessionDraft) -> some View {
+        PushedPage(title: "Edit session") {
+            SessionEditForm(
+                page: page,
+                draft: Binding(get: { model.draft ?? draft }, set: { model.draft = $0 }),
+                askToRemove: model.askToRemove
+            )
+            .padding(.horizontal, Tokens.Spacing.screenPadding)
+        }
+        .navigationBarBackButtonHidden()
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Close", systemImage: "xmark", action: model.close)
+                    .tint(Tokens.Color.text)
+                    .confirmationDialog(
+                        "Discard changes?",
+                        isPresented: $model.isAskingToDiscard,
+                        titleVisibility: .hidden
+                    ) {
+                        Button("Discard Changes", role: .destructive, action: model.discard)
+                        Button("Keep Editing", role: .cancel) {}
+                    } message: {
+                        Text("Discard your changes to this session?")
+                    }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if draft.isChanged {
+                    Button("Save", systemImage: "checkmark", action: model.save)
+                        .buttonStyle(.glassProminent)
+                        .tint(Tokens.Color.accent)
+                } else {
+                    Button("Save", systemImage: "checkmark") {}
+                        .tint(Tokens.Color.textMuted)
+                }
+            }
+        }
+        .confirmationDialog(
+            "Remove exercise?",
+            isPresented: Binding(get: { model.removing != nil }, set: { if !$0 { model.removing = nil } }),
+            titleVisibility: .hidden,
+            presenting: model.removing
+        ) { _ in
+            Button("Remove Exercise", role: .destructive, action: model.confirmRemove)
+        } message: { card in
+            Text(card.removeMessage)
+        }
+    }
+
     private func section(_ title: String, note: String? = nil, @ViewBuilder card: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: Metric.labelToCard) {
             SectionLabel(text: title, note: note)
@@ -96,4 +148,8 @@ struct SessionDetailScreen: View {
 
 #Preview("session.read") {
     RootScreen(model: DesignedState.sessionRead.appModel())
+}
+
+#Preview("session.edit") {
+    RootScreen(model: DesignedState.sessionEdit.appModel())
 }

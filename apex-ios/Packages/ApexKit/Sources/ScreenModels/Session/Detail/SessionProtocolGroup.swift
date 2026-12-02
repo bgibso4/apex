@@ -8,11 +8,14 @@ public nonisolated struct SessionProtocolGroup: Equatable, Sendable {
         public let isDone: Bool
     }
 
+    /// Which of the session's lists it is: what a tick in Edit session is of.
+    public let part: ProtocolPart
     /// "Warm-up", "Post-workout".
     public let label: String
     public let items: [Item]
 
     init(_ part: ProtocolPart, _ list: [TrainingProtocol], ticked: Set<ProtocolTick>) {
+        self.part = part
         label =
             switch part {
             case .warmUp: "Warm-up"

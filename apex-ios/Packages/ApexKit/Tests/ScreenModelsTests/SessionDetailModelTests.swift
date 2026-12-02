@@ -16,44 +16,13 @@ struct SessionDetailModelTests {
         fixture = try LiveFixture()
     }
 
-    /// Barbell Row last week at 160 × 8 and Weighted Pull-up at 42.5 × 8; today's 165 × 8 beats the row's est.
-    /// 1RM and 45 × 5 the pull-up's 5-rep record. A short last set of the row (7 of 8), both rated, one
-    /// warm-up protocol ticked. 1 h 23 m.
-    private func done() throws -> UUID {
-        let row = SetValues(pounds: 160, reps: 8)
-        try fixture.lastWeek([
-            "barbell-row": [1: row, 2: row, 3: row, 4: row], "weighted-pull-up": [1: SetValues(pounds: 42.5, reps: 8)],
-        ])
-        let store = fixture.store
-        let start = fixture.clock.now
-        try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: start, in: .gmt)
-        try store.tick(ProtocolTick(.warmUp, "Jump Rope"), at: start, in: .gmt)
-        for number in 1...4 {
-            try log("weighted-pull-up", number, SetValues(pounds: 45, reps: 5), at: start)
-            try log("barbell-row", number, SetValues(pounds: 165, reps: number == 4 ? 7 : 8), at: start)
-        }
-        try log("copenhagen-plank", 1, SetValues(seconds: 30), at: start)
-        try store.rate(exerciseID: "weighted-pull-up", rpe: 9)
-        try store.rate(exerciseID: "barbell-row", rpe: 8)
-        let id = try #require(try store.openWorkout()?.id)
-        try store.finishWorkout(at: start.addingTimeInterval(83 * 60))
-        return id
-    }
-
-    private func log(_ id: String, _ number: Int, _ values: SetValues, at moment: Date) throws {
-        try fixture.store.logSet(exerciseID: id, number: number, values: values, at: moment, in: .gmt)
-    }
+    private func done() throws -> UUID { try fixture.finishedSession() }
 
     private func model(_ id: UUID, recovery: (any RecoverySource)? = nil) -> SessionDetailModel {
-        SessionDetailModel(id: id, storage: fixture.store, recovery: recovery, programs: Program.samples)
+        fixture.sessionDetail(id, recovery: recovery)
     }
 
-    private func page(_ model: SessionDetailModel) throws -> SessionDetailPage {
-        guard case .loaded(let page) = model.page else { throw Failed() }
-        return try #require(page)
-    }
-
-    private struct Failed: Error {}
+    private func page(_ model: SessionDetailModel) throws -> SessionDetailPage { try LiveFixture.page(of: model) }
 
     @Test func theTopCardIsWorkoutCompletesAndTheTitleIsTheDate() throws {
         let page = try page(model(try done()))
@@ -176,134 +145,6 @@ struct SessionDetailModelTests {
         #expect(model.failure != nil)
         #expect(left == 0)
         #expect(try fixture.store.finishedWorkout(id) != nil)
-    }
-
-    // MARK: Edit session (9b)
-
-    private func editing(_ id: UUID) throws -> SessionDetailModel {
-        let model = model(id)
-        model.startEditing()
-        _ = try #require(model.draft)
-        return model
-    }
-
-    @Test func editingStartsUnchangedAndASaveWithNoChangeWritesNothing() throws {
-        let id = try done()
-        let model = try editing(id)
-        let before = try fixture.store.finishedWorkout(id)
-
-        #expect(model.draft?.isChanged == false)
-        #expect(model.draft?.ends == "Ends 3:23 pm")
-        #expect(model.draft?.duration == "1 h 23 m")
-        #expect(model.draft?.sets(of: "barbell-row").map(\.reps) == [8, 8, 8, 7])
-        model.save()
-
-        #expect(try fixture.store.finishedWorkout(id) == before)
-    }
-
-    /// Review focus: an edit that lowers a set below its PR takes the PR away once saved.
-    @Test func loweringTheRecordSetTakesThePRAway() throws {
-        let model = try editing(try done())
-        for number in 1...4 {
-            model.draft?.change("weighted-pull-up", set: number, to: SetValues(pounds: 40, reps: 5))
-        }
-        #expect(model.draft?.isChanged == true)
-
-        model.save()
-
-        let page = try page(model)
-        #expect(model.draft == nil)
-        #expect(page.exercises[0].record == nil)
-        #expect(page.heading.stats[1] == SummaryStat([.number("1")], label: "PRs"))
-    }
-
-    /// Review focus: a start moved before the workout it beat judges its PRs in the new order: nothing before it,
-    /// so none.
-    @Test func movingTheStartBeforeAnotherWorkoutJudgesPRsInTheNewOrder() throws {
-        let model = try editing(try done())
-        model.draft?.startedAt.addTimeInterval(-8 * 86_400)
-
-        model.save()
-
-        let page = try page(model)
-        #expect(page.title == "Wed, Aug 12")
-        #expect(page.heading.stats[1] == SummaryStat([.number("0")], label: "PRs"))
-    }
-
-    /// Review focus: Duration is minutes from the start, at least 1, so the end is never before the start.
-    @Test func durationIsAtLeastAMinute() throws {
-        let model = try editing(try done())
-        model.draft?.durationMinutes = -5
-
-        #expect(model.draft?.durationMinutes == 1)
-        let edit = try #require(model.draft?.edit)
-        #expect(edit.finishedAt.timeIntervalSince(edit.startedAt) == 60)
-    }
-
-    /// Add set copies the last; it is logged at the workout's end and drawn as a row past the plan.
-    @Test func aSetAddedCopiesTheLastAndIsARowOnceSaved() throws {
-        let model = try editing(try done())
-        model.draft?.addSet(to: "barbell-row")
-        #expect(model.draft?.sets(of: "barbell-row").count == 5)
-        #expect(model.draft?.sets(of: "barbell-row").last == SetValues(pounds: 165, reps: 7))
-
-        model.save()
-
-        #expect(try page(model).exercises[1].rows.map(\.number) == [1, 2, 3, 4, 5])
-    }
-
-    /// Removing a set moves the later ones up; removing every set of an exercise removes its card; undoing every
-    /// change leaves nothing changed.
-    @Test func removingSetsAndExercisesAndUndoing() throws {
-        let model = try editing(try done())
-        model.draft?.removeSet(of: "barbell-row", number: 2)
-        #expect(model.draft?.sets(of: "barbell-row").map(\.reps) == [8, 8, 7])
-        model.draft?.removeSet(of: "copenhagen-plank", number: 1)
-        model.draft?.removeExercise("weighted-pull-up")
-
-        model.save()
-
-        #expect(try page(model).exercises.map(\.name) == ["Barbell Row"])
-
-        model.startEditing()
-        model.draft?.addSet(to: "barbell-row")
-        model.draft?.rate("barbell-row", 9)
-        model.draft?.toggle(ProtocolTick(.warmUp, "Jump Rope"))
-        #expect(model.draft?.isChanged == true)
-        model.draft?.removeSet(of: "barbell-row", number: 4)
-        model.draft?.rate("barbell-row", 8)
-        model.draft?.toggle(ProtocolTick(.warmUp, "Jump Rope"))
-        #expect(model.draft?.isChanged == false)
-    }
-
-    @Test func closeAsksOnlyWithChangesAndDiscardWritesNothing() throws {
-        let id = try done()
-        let model = try editing(id)
-        model.close()
-        #expect(model.draft == nil)
-        #expect(!model.isAskingToDiscard)
-
-        model.startEditing()
-        model.draft?.rate("barbell-row", 10)
-        model.close()
-        #expect(model.isAskingToDiscard)
-        model.discard()
-
-        #expect(model.draft == nil)
-        #expect(try fixture.store.finishedWorkout(id)?.record.ratings["barbell-row"] == 8)
-    }
-
-    @Test func aFailedSaveIsSaidAndTheFormStays() throws {
-        let id = try done()
-        let model = SessionDetailModel(
-            id: id, storage: FailingStorage(fixture.store, failsWrites: true), programs: Program.samples)
-        model.startEditing()
-        model.draft?.rate("barbell-row", 10)
-
-        model.save()
-
-        #expect(model.failure != nil)
-        #expect(model.draft?.isChanged == true)
     }
 
     /// The bell marks it stale; it reads again when next shown.

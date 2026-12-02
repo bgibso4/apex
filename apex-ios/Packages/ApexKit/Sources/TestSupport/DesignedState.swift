@@ -38,6 +38,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
     case sessionRead = "session.read"
+    case sessionEdit = "session.edit"
     case historyList = "history.list"
     case historyFilter = "history.filter"
 
@@ -87,7 +88,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead:
+            .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter: return history()
         }
@@ -101,10 +102,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor). Its Workout
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
-    /// Demo's) is that workout, finished, opened from its History row with the sample recovery as That day.
+    /// Demo's) is that workout, finished, opened from its History row with the sample recovery as That day; its edit
+    /// page is ••• › Edit session there.
     @MainActor private func liveWorkout() -> AppModel {
         let isTimed = self == .liveTimed || self == .liveTimeEditor
-        let isComplete = self == .liveComplete || self == .sessionRead
+        let isComplete = self == .liveComplete || self == .sessionRead || self == .sessionEdit
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -150,7 +152,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try store.skipRest()
             if isComplete { try Self.rateAsTheDemo(in: store) }
         }
-        let isSession = self == .sessionRead
+        let isSession = self == .sessionRead || self == .sessionEdit
         let app = AppModel(home: HomeModel(programs: programs, recovery: isSession ? SampleRecovery() : nil))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
         show(on: live)
@@ -167,6 +169,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
             let row = groups.first?.cards.first?.rows.first
         else { fatalError("The fixture workout is not in History") }
         history.open(row)
+        if self == .sessionEdit {
+            guard case .sessionDetail(let detail) = app.home.path.last else {
+                fatalError("Session detail did not open")
+            }
+            detail.startEditing()
+        }
     }
 
     /// The demo's Avg RPE on Workout complete, 8.0: Weighted Pull-up 9, Overhead Press 8 and Hammer Curl 8, beside
@@ -349,7 +357,7 @@ extension DesignedState {
             // jump, rated 6 and asking.
             live.show(.exercises)
             live.open("barbell-row")
-        case .liveComplete, .sessionRead: live.confirmFinish()
+        case .liveComplete, .sessionRead, .sessionEdit: live.confirmFinish()
         case .liveSkip:
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
             live.show(.postWorkout)

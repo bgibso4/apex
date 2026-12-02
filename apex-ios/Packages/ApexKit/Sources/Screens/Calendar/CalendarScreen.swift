@@ -5,7 +5,8 @@ import SwiftUI
 /// weekday letters from the day the run's week opens on, then the weeks with the program and block rows between
 /// them. History is the glass button at the top right (Locked "History list"). A swipe or an arrow flips the month,
 /// which slides in from the side it lies on (Locked "Month flip motion"). A day tapped is picked, and its cards
-/// stand under the month (Locked "Day placement").
+/// stand under the month (Locked "Day placement"): a done one opens its Session detail, today's and an upcoming one
+/// the session's preview (calendar-decisions 8a), pressing as they do; a missed or rest day's opens nothing.
 /// Design: Calendar Demo (design/export/app/calendar.dc.html, option 2f), calendar-decisions (the Locked table).
 /// The month row's measurements are the demo's (`gap:4px;padding-left:6px`, 44 px targets, `margin-right:-6px`),
 /// and so is the letters' gap under them (`padding-bottom:4px`) and a swipe's 40 px.
@@ -44,8 +45,19 @@ struct CalendarScreen: View {
                         .gesture(swipe)
                         // The picked day's cards, fading in when another day is picked (Locked "Day card motion").
                         VStack(spacing: Tokens.Spacing.cardGap) {
-                            ForEach(Array(model.cards.enumerated()), id: \.offset) { _, card in
-                                CalendarDayCardView(card: card)
+                            // A card that opens presses (Task 6); a missed or rest day's is no button.
+                            ForEach(Array(model.cards.enumerated()), id: \.offset) { index, card in
+                                if card.opens {
+                                    Button {
+                                        model.open(card)
+                                    } label: {
+                                        CalendarDayCardView(card: card)
+                                    }
+                                    .buttonStyle(.cardPress)
+                                    .accessibilityIdentifier("calendar.card.\(index)")
+                                } else {
+                                    CalendarDayCardView(card: card)
+                                }
                             }
                         }
                         .fadesIn(on: model.selected)
@@ -126,6 +138,8 @@ struct CalendarScreen: View {
                                     CalendarDayCell(day: day, isSelected: day.day == model.selected)
                                 }
                                 .buttonStyle(.plain)
+                                // For the journey's swipe begun on a date.
+                                .accessibilityIdentifier("calendar.day")
                             } else {
                                 Color.clear.frame(maxWidth: .infinity)
                             }

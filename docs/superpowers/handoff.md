@@ -2,7 +2,7 @@
 
 The one place a fresh session learns where the work stands. Overwrite it at every hand-off. Keep it short: anything durable belongs in the design doc, a plan, `apex-ios/docs/roadmap.md` or `apex-ios/AGENTS.md`.
 
-Last updated: 2026-12-02, by the session that finished segment 9 (worker `seg9g`: notes, migration `v11`). Segments 5, 6, 8 and 9 are built but for what waits on Ben (below).
+Last updated: 2026-12-02, by the session that finished segment 10 (worker `seg10c`: Calendar's card taps). Segments 5, 6, 8, 9 and 10 are built but for what waits on Ben (below).
 
 ## Read first, in this order
 
@@ -23,7 +23,8 @@ Last updated: 2026-12-02, by the session that finished segment 9 (worker `seg9g`
   - **#169, 6c · the progression prompt** (worker `seg6c`). Migration `v9`, `workout_progression`: his answer, never what follows. Up and down rules, ✓ ✕ and Undo under the RPE row, next session's weight from his answer. Picture `live.prompt`.
   - **#172, 6d · the skip sheet** (worker `seg6d`; issue 152, item 6: "follow the mock"). Finish with exercises not logged opens the sheet in place of the system dialog: "N exercises not logged", a reason pill per row on Apple's menu (Ran out of time · No equipment · Machine busy · It hurt; picked again clears), "Use <reason> for the rest", Finish workout, Keep going. Migration `v10`, `workout_skip_reason`: the reason as picked; that an exercise was skipped is never stored. Workout complete gains Skipped. Picture `live.skip`; `LiveWorkoutJourneyTests` walks the sheet.
   - **#179, a half-done timed set is saved** (worker `seg6d`; issue 152, item 17). ▶ keeps the set's numbers; Finish and ending the run log the set running with the seconds done (`LiveWorkout.Running.stopped(at:)`, `Store+Timers.swift`), and it counts as its exercise's start. No migration.
-- **Segment 8, History, is built** (#173, worker `seg8`): the session list and its filter sheet. Home's This week opens it until Calendar (segment 10).
+- **Segment 8, History, is built** (#173, worker `seg8`): the session list and its filter sheet, pushed from Calendar's History button.
+- **Segment 10, Calendar, is built** (2026-12-02; workers `seg10`, `seg10b`, `seg10c`; plan `apex-ios/docs/plans/2026-12-02-calendar.md`, whose "Decisions taken" and "What did not go as planned" hold every default): #213 the month, its weeks and label rows, the way in from This week, History's button; #216 the day picked and its cards (done, two a day, Moved, missed, planned, rest, recovery); 10c the cards' taps (a done card opens Session detail, today's and an upcoming one the session's preview; missed and rest no press). Pictures `calendar.today`, `.otherMonth`, `.done`, `.twoSessions`, `.missed`, `.upcoming`, `.rest`. `HistoryJourneyTests` walks This week › Calendar › the done card › a swipe begun on a date › History. Open with Ben: the plan's NEEDS BEN list; Calendar's follow-ups (more than one session planned a day, a session done on another day than planned) are not designed.
 - **Segment 9, Session detail, is built** (2026-12-02; workers `seg9` to `seg9g`; plan `apex-ios/docs/plans/2026-12-01-session-detail.md`): #195 read and delete (from History's row, the done card and Workout complete's View session; Delete workout gone from the done card), #201 edit in place (`SessionDraft`, one write, PRs worked out again), #205 Ben's PR change (the PR tag on the set that earned it, Workout complete's PRs section), and the notes pull request (migration `v11`, `workout_note`: the Notes card, an exercise's note at its card's foot, the Note fields in the form). Pictures `session.read`, `session.edit`. Every default is on issue 196.
 - **APEX Dev** (#170 and #177, worker `devapp`, then `seg6d`): Debug builds install beside APEX with their own bundle ID, database and sample history in the lab; the icon is option C, Ben's pick.
 - **Designed states with pictures** for the live workout: `live.warmUp`, `live.exercises`, `live.postWorkout`, `live.setEditor`, `live.rpe`, `live.allLogged`, `live.timed`, `live.timeEditor`, `live.prompt`, `live.complete`, `live.skip`.
@@ -44,7 +45,7 @@ Last updated: 2026-12-02, by the session that finished segment 9 (worker `seg9g`
 ## Do now
 
 - **Every build here is APEX Dev** (`AGENTS.md`, "Two apps"): `make run` and `make device` install the Debug build, `com.cadre.apex.dev`, with a database of its own; APEX (`com.cadre.apex`) is the Release build, where Ben's real data will live from segment 17. To give APEX Dev something to show, open the device lab (hold the wordmark on Home, or `make device STATE=lab.history`) › Sample history › Fill. Never write `com.cadre.apex` into a recipe, a test or the app: `Signing.xcconfig` is the one place.
-- **Next, by the roadmap:** segment 7 (Home's other states, `seg7b` on it) and segment 10 (Calendar, which takes This week's tap back from History), as the lead chooses. Segment 6's "motion and haptics of the flow" wait for a pass on the phone.
+- **Next, by the roadmap:** segment 7 (Home's other states) and segment 11 (bringing the old records over, which needs Ben first), as the lead chooses. Segment 6's "motion and haptics of the flow" wait for a pass on the phone.
 - **Left from segments 5 and 6, for whoever reaches it:**
   - **Not built:** Detail, Swap and Note on a card (Detail is segment 13); Add exercise and Reorder, so Workout complete's Added and Swapped never show; to failure; est. 1RM entry.
   - **Skipped on Workout complete has no picture:** the demo draws it only beside Added and Swapped. Mac tests and the journey hold it.

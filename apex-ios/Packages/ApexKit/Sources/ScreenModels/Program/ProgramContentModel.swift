@@ -117,13 +117,7 @@ import Training
             guard sessions.indices.contains(id.index) else { return nil }
             let scheduled = sessions[id.index]
             return SessionPreview(
-                of: scheduled.session,
-                inWeek: id.week,
-                of: program,
-                day: scheduled.day,
-                today: progress.today,
-                maxes: maxes
-            )
+                of: scheduled.session, inWeek: id.week, day: scheduled.day, in: progress, maxes: maxes)
         }
         let sessions = program.sessionsInOrder
         guard (1...program.weekCount).contains(id.week), sessions.indices.contains(id.index) else { return nil }

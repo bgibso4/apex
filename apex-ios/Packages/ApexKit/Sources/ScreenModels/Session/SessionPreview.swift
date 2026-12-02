@@ -32,3 +32,17 @@ public nonisolated struct SessionPreview: Hashable, Sendable {
         card = SessionCard(eyebrow: eyebrow, title: session.name, line: SessionPlan.count(of: [session]))
     }
 }
+
+extension SessionPreview {
+    /// `session` of week `number` as the run `progress` puts it on `day`: a session's row in the overview's Weeks
+    /// and Calendar's card open this one.
+    init(
+        of session: Program.Session,
+        inWeek number: Int,
+        day: Day?,
+        in progress: RunProgress,
+        maxes: Loaded<[Exercise.ID: Double]>
+    ) {
+        self.init(of: session, inWeek: number, of: progress.program, day: day, today: progress.today, maxes: maxes)
+    }
+}

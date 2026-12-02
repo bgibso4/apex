@@ -155,10 +155,12 @@ import Training
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
-    /// History over it.
+    /// History over it, and whose day cards open a workout's Session detail or a session's preview.
     public func openCalendar() {
         let calendar = programs.calendar(recovery: recoverySource)
         calendar.showHistory = { [weak self] in self?.openHistory() }
+        calendar.showWorkout = { [weak self] in self?.openSession($0) }
+        calendar.showSession = { [weak self] in self?.show($0) }
         path.append(.calendar(calendar))
     }
 
@@ -169,8 +171,8 @@ import Training
         path.append(.history(history))
     }
 
-    /// A History row, or a done session's row in the overview: the workout's Session detail, which leaves the path
-    /// once it is deleted or found gone. A workout already gone pushes nothing.
+    /// A History row, a done session's row in the overview, or Calendar's done card: the workout's Session detail,
+    /// which leaves the path once it is deleted or found gone. A workout already gone pushes nothing.
     func openSession(_ id: UUID) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }
@@ -221,7 +223,8 @@ import Training
         }
     }
 
-    /// A session's row, in the overview or a program's preview: pushes the session's preview over that screen.
+    /// A session's row, in the overview or a program's preview, or Calendar's planned card: pushes the session's
+    /// preview over that screen.
     private func show(_ preview: SessionPreview) {
         path.append(.session(preview))
     }

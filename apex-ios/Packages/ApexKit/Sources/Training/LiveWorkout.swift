@@ -187,8 +187,14 @@ public struct LiveWorkout: Equatable, Sendable {
     /// How many exercises have every set logged: the header's count.
     public var finishedCount: Int { exercises.filter(\.isFinished).count }
 
-    /// How many exercises have nothing logged.
-    public var notStarted: Int { exercises.filter { !$0.isStarted }.count }
+    /// The exercises with nothing logged and no set running: those Finish records as skipped (the set running is
+    /// logged by Finish).
+    public var untouched: [Entry] {
+        exercises.filter { !$0.isStarted && $0.exercise.id != running?.exerciseID }
+    }
+
+    /// How many exercises are untouched.
+    public var notStarted: Int { untouched.count }
 
     public var finish: Finish {
         if exercises.allSatisfy(\.isFinished) { return .everySetLogged }

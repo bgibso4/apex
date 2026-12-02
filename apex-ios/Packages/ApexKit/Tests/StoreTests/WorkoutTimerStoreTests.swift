@@ -153,6 +153,45 @@ struct WorkoutTimerStoreTests {
         #expect(finished == "2026-08-20T14:00:25.000Z")
     }
 
+    /// The set logged by Finish is the exercise's start, as one ticked: a reason it was given to be skipped goes in
+    /// the same write (the review of #179).
+    @Test func theSetLoggedByFinishTakesTheExercisesSkipReasonAway() throws {
+        let store = try started()
+        try store.skip(["plank"], because: .ranOutOfTime)
+        try store.startTimer(exerciseID: "plank", number: 1, values: Self.plank, at: Self.moment(10), in: Self.honolulu)
+        try store.finishWorkout(at: Self.moment(30))
+
+        let reasons = try store.queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM workout_skip_reason") }
+        #expect(reasons == 0)
+    }
+
+    /// The row's change is dated by the store's clock, as every change is; the set by when it ran out.
+    @Test func theSetLoggedByFinishIsChangedAtTheStoresClock() throws {
+        let clock = SetClock(Self.started)
+        let store = try Store(.inMemory, now: clock.now)
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-16")))
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.honolulu)
+        try store.startTimer(exerciseID: "plank", number: 1, values: Self.plank, at: Self.moment(10), in: Self.honolulu)
+        clock.set(Self.moment(3600))
+        try store.finishWorkout(at: Self.moment(3600))
+
+        let changed = try store.queue.read { try String.fetchOne($0, sql: "SELECT updated_at FROM workout_set") }
+        #expect(changed == "2026-08-20T15:00:00.000Z")
+        #expect(try logged(store).first?.moment == "2026-08-20T14:00:55.000Z")
+    }
+
+    /// A finish at a moment before ▶ (Finish as it is ends at the last set logged) never ends before the set it
+    /// logs (the review of #179).
+    @Test func aFinishNeverEndsBeforeTheSetItLogs() throws {
+        let store = try started()
+        try store.startTimer(exerciseID: "plank", number: 1, values: Self.plank, at: Self.moment(10), in: Self.honolulu)
+        try store.finishWorkout(at: Self.moment(5))
+
+        let finished = try store.queue.read { try String.fetchOne($0, sql: "SELECT finished_at FROM workout") }
+        #expect(try logged(store).first?.moment == "2026-08-20T14:00:10.000Z")
+        #expect(finished == "2026-08-20T14:00:10.000Z")
+    }
+
     /// A timer from before ▶ kept its set's numbers has no set time to count against: it goes, logging nothing.
     @Test func aTimerWithoutItsNumbersLogsNothing() throws {
         let store = try started()

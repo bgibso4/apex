@@ -136,6 +136,8 @@ struct LiveWorkoutTimedTests {
             ])
         #expect(finished.timer == nil)
         #expect(record.finished(at: moment(30)).sets == [kept])
+        // Finished before ▶ (Finish as it is): it ends at the set it logs, never before.
+        #expect(record.finished(at: moment(5), running: running).finishedAt == moment(10))
     }
 
     /// The rest of the set before is not shown while a set runs: ▶ ends it (the live demo clears it).

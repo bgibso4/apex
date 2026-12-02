@@ -315,4 +315,17 @@ struct LiveWorkoutTimedSetTests {
         #expect(try fixture.store.lastTimes(of: ["suitcase-carry"]).isEmpty)
         #expect(try fixture.store.openWorkout() == nil)
     }
+
+    /// The set running is the exercise's start: Finish logs it, so the skip sheet never lists it (the review of
+    /// #179).
+    @Test func theExerciseRunningIsNotSkipped() throws {
+        let (_, live) = try weighed()
+        let before = live.skipSheet.rows.count
+        live.tick("suitcase-carry", set: 1)
+
+        live.askToFinish()
+
+        #expect(live.skipSheet.rows.count == before - 1)
+        #expect(!live.skipSheet.rows.contains { $0.id == "suitcase-carry" })
+    }
 }

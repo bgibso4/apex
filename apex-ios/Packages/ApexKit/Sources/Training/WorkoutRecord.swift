@@ -73,7 +73,8 @@ public struct WorkoutRecord: Equatable, Sendable {
             sessionID: sessionID,
             startedAt: startedAt,
             zone: zone,
-            finishedAt: max(moment, startedAt),
+            // Never before the set it logs (Finish as it is ends at the last set logged, which may come before ▶).
+            finishedAt: max(moment, startedAt, stopped?.1.moment ?? moment),
             sets: sets.map { set in
                 guard let (running, stop) = stopped, set.exerciseID == running.exerciseID, set.number == running.number,
                     !set.isLogged
@@ -85,8 +86,9 @@ public struct WorkoutRecord: Equatable, Sendable {
             ticked: ticked,
             ratings: ratings,
             timer: running == nil ? timer : nil,
-            answers: answers,
-            skipReasons: skipReasons
+            // The set logged is its exercise's start, as with ■: its answer and skip reason go.
+            answers: answers.filter { $0.key != running?.exerciseID },
+            skipReasons: skipReasons.filter { $0.key != running?.exerciseID }
         )
     }
 }

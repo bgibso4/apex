@@ -84,7 +84,7 @@ extension Store: ProgramsStorage {
     /// it.
     private static func endCurrentRun(on day: Day, at moment: Date, in database: Database) throws {
         let instant = Stored.instant(moment)
-        try stopTimers(at: moment, in: database)
+        try stopTimers(at: moment, changed: instant, in: database)
         try database.execute(
             sql: """
                 UPDATE workout SET

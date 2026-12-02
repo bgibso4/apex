@@ -52,6 +52,7 @@ struct SupersetCardView<Members: View>: View {
             .disabled(restLeft == nil)
             .opacity(restLeft == nil ? 0 : 1)
             .animation(Tokens.Motion.quick, value: restLeft == nil)
+            .accessibilityIdentifier("live.superset.rest")
             Text(rounds.text)
                 .font(Tokens.Typography.value)
                 .foregroundStyle(rounds.isDone ? Tokens.Color.moss : Tokens.Color.textMuted)

@@ -117,6 +117,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertTrue(
             app.buttons["live.set.plyo-push-up.2"].appears(within: 5),
             failure(in: app, "The round did not end on Plyo Push-up"))
+        XCTAssertTrue(
+            app.buttons["live.superset.rest"].isEnabled, failure(in: app, "The round's rest did not show"))
         XCTAssertEqual(
             plyo.frame.minY - superset.frame.minY, before, accuracy: 0.5, "The members moved as the rest showed")
     }

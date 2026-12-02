@@ -113,6 +113,7 @@ scripts/test-times.py          the time report every simulator run ends with, an
 scripts/compare-snapshot.swift a state's recorded picture beside its mock
 scripts/frames.sh              a contact sheet of frames from a simulator recording
 scripts/paired-iphone.sh       the iPhone `make device` installs on when `DEVICE` is not given
+scripts/ci-main-run.sh         whether a push to main needs CI's full run ("Merging")
 scripts/tests/                 bats tests for the scripts above and for the Makefile's recipes, and their fixtures
 scripts/pre-commit             lint, only when apex-ios files are staged
 scripts/pre-commit-wrapper     the git hook `make setup` installs: runs pre-commit, passes on a branch without it
@@ -124,7 +125,7 @@ docs/                          iOS specs, plans (docs/plans/) and the roadmap (d
   decisions/                   every page of options or review shown to Ben, as he saw it, with what he
                                decided and what was designed and deferred (docs/decisions/README.md)
 /.claude/settings.json         the hook wiring
-/.github/workflows/ios.yml     CI: the checks job
+/.github/workflows/ios.yml     CI: the checks job, and main-run, which says whether a push to main runs it
 /.github/actions/xcode-setup/  CI: Xcode and tool setup
 ```
 
@@ -262,7 +263,7 @@ Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measure
 | End of a task | `make affected` | 36 to 40 s when the changes touch everything, as they did when this was measured |
 | A new journey | `make steady ONLY=…` | 3 min for ten runs of the 12 s journey |
 | Before a merge, after the push | `make gate` | 34 to 35 s then: build 3 s, tests 30 s, of which 23 s is test time. With 14 tests (2026-11-30): 65 to 67 s, build 3 to 5 s, tests 62 s, of which 55 s is test time. With 15 tests (segment 2c, the same day): 84 to 86 s, build 3 to 5 s, tests 81 s, of which 72 s is test time. It posts `mac-gate` on the pushed commit |
-| On a pull request, and on a push to `main` | CI: `checks` | 3 min 45 s to 5 min (five runs with 8 tests, before the store's Mac tests arrived, and with the mock renderer's tests running: 16 to 33 s less on a branch that leaves the renderer alone) |
+| On a pull request, on a push to `main` that is not skipped ("Merging"), and by hand | CI: `checks` | about 8.5 to 10.5 min (the jobs of 2026-12-02; 3 min 45 s to 5 min on 2026-11-29, with 8 tests) |
 
 The first run in a new checkout builds everything and boots a simulator that has never run: 90 s, measured once. Every simulator run also pays 2 s for the Mac's reading, more when it waits for its turn or for a calm Mac ("Keeping it fast"); the times above were measured before that.
 
@@ -480,6 +481,8 @@ A pull request merges without Ben when all of these hold:
 3. The hand-off lists the images the agent opened, and states plainly anything it didn't verify.
 
 It merges with a merge commit and the branch is deleted. While CI runs, the next segment may start on top of the open branch.
+
+**A merge is not checked again on `main`** (Ben, 2026-12-02, issue 232: "Yes", asked "may CI skip the run on main after a merge, when the pull request's own run already passed? at least until Dec 5"; to be looked at again after Dec 5). The `xcode-27` runner has mostly served one job at a time (two at once now and then on 2026-12-02), each about 10 min, and drops a job it has not picked up in 15 min, so every run on `main` held up a pull request. On a push to `main` the `main-run` job (a few seconds on a Linux runner, `scripts/ci-main-run.sh`) lets `checks` run only when the push is not the merge of a pull request whose head's latest `checks` passed, when GitHub cannot be asked, or when that pull request saved a package cache of its own: a pull request reads `main`'s caches and saves its own only when none matched, so `main`'s run is what saves the one every later pull request reads. A run on `main` is never cancelled by a later one, which waits for it instead (`concurrency` in `ios.yml`). Two gaps, each closed one cache-saving merge later: GitHub keeps one run waiting on `main`, the newest, so a third push drops a full run still waiting; and the store is near its 10 GB limit, so a pull request's own cache can be evicted before it merges, and its merge is then skipped. What the merge itself made (the branch with `main`'s newer commits in it) is checked only by the next pull request's run, which is built on it. A full run on `main` by hand: `gh workflow run ios.yml --ref main`.
 
 `mac-gate` is the simulator tests' result. `make gate` posts it, on Ben's Mac, for the commit that was pushed: push, then run the gate. A later push needs the gate again, since the result belongs to one commit. A session that is not on Ben's Mac cannot post it: its pull request waits until a session on the Mac has checked out that commit and run the gate. Nothing in GitHub's settings requires either result; this rule is what holds a merge.
 

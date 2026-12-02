@@ -7,8 +7,9 @@ import Training
 /// The History demo's sample, written through the real store (`design/export/app/history.dc.html`, its `gen`):
 /// Foundations from Mon, Jul 6, then Pillars from Mon, Aug 3, every session done on its day up to Wed, Sep 23,
 /// but Aug 7, Sep 15 and Sep 21; Monday Sep 21's squat done Tuesday at 6:10 AM and Tuesday's own session at
-/// 6:40 PM (9b); a PR on each of the demo's PR days (its `PRD`); two sets short on a day whose date divides by 4.
-/// Every set of reps is 5 at one weight an exercise, raised 5 lb on its PR day, so a record is set then and only
+/// 6:40 PM (9b); a PR on each of the demo's PR days (its `PRD`) but Fri Sep 18, whose session holds nothing that
+/// takes a weight; two sets short on a day whose date divides by 4. Every set of reps of an exercise that takes a
+/// weight is 5 at one weight an exercise, raised 5 lb on its PR day, so a record is set then and only
 /// then (`HistoryFixtureTests` holds the days). The demo's runs logged apart from a session are not in it: the app
 /// logs none yet.
 enum HistoryFixture {
@@ -19,7 +20,7 @@ enum HistoryFixture {
     /// The demo's `PRD`: on that day, the session's first and second exercise of reps with a weight that set a record.
     private static let records: [String: [Int]] = [
         "2026-07-29": [0], "2026-08-11": [0], "2026-08-13": [1], "2026-08-15": [0], "2026-08-17": [0, 1],
-        "2026-08-27": [1], "2026-09-10": [0, 1], "2026-09-14": [0], "2026-09-18": [0], "2026-09-21": [0],
+        "2026-08-27": [1], "2026-09-10": [0, 1], "2026-09-14": [0], "2026-09-21": [0],
     ]
     private static let twoADay = Day.fixture("2026-09-22")
     /// The Program summary's days of rep records, after History's last day: the session's first exercise of reps

@@ -1,11 +1,16 @@
+import Core
 import SwiftUI
+import Training
 
-/// The check-in's neutral scale, 0 to 10 by 1 (home-decisions turn 21b): a 6 pt track on a 44 pt touch area, a grey
+/// The check-in's neutral scale, `PainCheckIn.scale` by 1 (home-decisions turn 21b): a 6 pt track on a 44 pt touch area, a grey
 /// fill to the value and a white 24 pt thumb, both only once it is touched: there is no default, and no traffic-light
-/// colours. A tap or a drag anywhere on it sets the value. Under it "0 · none" and "10 · worst".
+/// colours. A tap or a drag anywhere on it sets the value (`Core.ScaleTap`). Under it its ends' words.
 /// Design: the Home demo's check-in sheet (design/export/app/home.dc.html, `trackRef`, `painDown`, `painMove`).
 struct PainScale: View {
     let value: Int?
+    /// Under the ends: "0 · none", "10 · worst".
+    let lowEnd: String
+    let highEnd: String
     let pick: (Int) -> Void
 
     private enum Metric {
@@ -16,7 +21,6 @@ struct PainScale: View {
         static let labelsTop: CGFloat = 6
     }
 
-    private static let steps = 10.0
     @State private var width: CGFloat = 0
 
     var body: some View {
@@ -26,7 +30,7 @@ struct PainScale: View {
                     .fill(Tokens.Color.border)
                     .frame(height: Metric.track)
                 if let value {
-                    let filled = width * CGFloat(value) / Self.steps
+                    let filled = width * ScaleTap.share(of: value, in: PainCheckIn.scale)
                     Capsule()
                         .fill(Tokens.Color.textSecondary)
                         .frame(width: filled, height: Metric.track)
@@ -41,15 +45,15 @@ struct PainScale: View {
             .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
             .gesture(
                 DragGesture(minimumDistance: 0).onChanged { drag in
-                    guard width > 0 else { return }
-                    let share = min(1, max(0, drag.location.x / width))
-                    pick(Int((share * Self.steps).rounded()))
+                    if let value = ScaleTap.value(at: drag.location.x, width: width, in: PainCheckIn.scale) {
+                        pick(value)
+                    }
                 }
             )
             HStack {
-                Text("0 · none")
+                Text(lowEnd)
                 Spacer()
-                Text("10 · worst")
+                Text(highEnd)
             }
             .font(Tokens.Typography.body)
             .foregroundStyle(Tokens.Color.textSecondary)

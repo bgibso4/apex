@@ -52,4 +52,8 @@ struct PainCheckInTests {
         )
         #expect(!open.isDue(at: finished.addingTimeInterval(30 * hour)))
     }
+
+    @Test func theScaleIsZeroToTen() {
+        #expect(PainCheckIn.scale == 0...10)
+    }
 }

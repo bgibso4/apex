@@ -10,6 +10,8 @@ import SwiftUI
 /// measurements these are.
 struct CheckInSheet: View {
     @Bindable var model: CheckInModel
+    /// The card it was opened on: its own copy, so its words stay while it closes after a Save.
+    let card: CheckInCard
 
     private enum Metric {
         /// The title `margin-top:6px`, the line under it 4, the numeral's row 14, its `gap:6px`.
@@ -26,11 +28,11 @@ struct CheckInSheet: View {
 
     var body: some View {
         SheetFrame(title: nil, line: nil, height: .content) {
-            if case .loaded(let card?) = model.card {
-                content(card)
-            }
+            content(card)
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        // Each step of the scale (APEX README, Haptics: "check-in slider steps").
+        .sensoryFeedback(.selection, trigger: model.pain)
     }
 
     private func content(_ card: CheckInCard) -> some View {
@@ -46,23 +48,23 @@ struct CheckInSheet: View {
                 .foregroundStyle(Tokens.Color.textSecondary)
                 .padding(.top, Metric.titleToLine)
             HStack(alignment: .firstTextBaseline, spacing: Metric.valueGap) {
-                Text(model.pain.map(String.init) ?? "–")
+                Text(model.pain.map(String.init) ?? card.unpicked)
                     .font(Tokens.Typography.heroNumeral)
                     .tracking(Tokens.Typography.heroNumeralTracking)
                     .foregroundStyle(model.pain == nil ? Tokens.Color.textMuted : Tokens.Color.text)
-                Text("/ 10")
+                Text(card.outOf)
                     .font(Tokens.Typography.value)
                     .foregroundStyle(Tokens.Color.textMuted)
             }
             .padding(.top, Metric.lineToValue)
-            PainScale(value: model.pain, pick: model.pick)
-            Button("Save", action: model.save)
+            PainScale(value: model.pain, lowEnd: card.lowEnd, highEnd: card.highEnd, pick: model.pick)
+            Button(card.save, action: model.save)
                 .buttonStyle(.earned)
                 .opacity(model.canSave ? 1 : Metric.unpicked)
                 .animation(Tokens.Motion.quick, value: model.canSave)
                 .disabled(!model.canSave)
                 .padding(.top, Metric.scaleToSave)
-            Button("Not now", action: model.notNow)
+            Button(card.notNow, action: model.notNow)
                 .buttonStyle(.secondary)
                 .padding(.top, Metric.saveToNotNow)
         }

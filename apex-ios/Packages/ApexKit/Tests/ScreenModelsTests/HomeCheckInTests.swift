@@ -66,6 +66,19 @@ struct HomeCheckInTests {
         #expect(card.sheetContext == "Tue, Aug 18 · Upper Strength · Heavy Push · 32 min")
     }
 
+    /// The sheet's words, the scale's among them, from the one scale (`PainCheckIn.scale`).
+    @Test func theSheetsWords() throws {
+        try finishTuesday()
+        let card = try card(home())
+
+        #expect(card.outOf == "/ 10")
+        #expect(card.unpicked == "–")
+        #expect(card.lowEnd == "0 · none")
+        #expect(card.highEnd == "10 · worst")
+        #expect(card.save == "Save")
+        #expect(card.notNow == "Not now")
+    }
+
     @Test func withNoFinishedWorkoutThereIsNoCard() {
         #expect(home().checkIn.card == .loaded(nil))
     }
@@ -129,7 +142,7 @@ struct HomeCheckInTests {
         let home = home()
         home.checkIn.pick(7)
         home.checkIn.ask()
-        #expect(home.checkIn.isAsking)
+        #expect(home.checkIn.asking == (try card(home)))
         #expect(home.checkIn.pain == nil)
         #expect(!home.checkIn.canSave)
     }
@@ -153,7 +166,7 @@ struct HomeCheckInTests {
         let home = home()
         home.checkIn.ask()
         home.checkIn.save()
-        #expect(home.checkIn.isAsking)
+        #expect(home.checkIn.asking != nil)
         #expect(try store.latestFinishedWorkout()?.pain == nil)
     }
 
@@ -165,9 +178,35 @@ struct HomeCheckInTests {
         home.checkIn.save()
 
         #expect(try store.latestFinishedWorkout()?.pain == 3)
-        #expect(!home.checkIn.isAsking)
+        #expect(home.checkIn.asking == nil)
         #expect(home.checkIn.card == .loaded(nil))
         #expect(home.checkIn.failure == nil)
+        // The success haptic's trigger (APEX README, Haptics: "saving the check-in").
+        #expect(home.checkIn.saves == 1)
+    }
+
+    /// Only a Save that was written counts: not one with nothing picked, not Not now, not one that failed.
+    @Test func onlyAWrittenSaveCounts() throws {
+        try finishTuesday()
+        let storage = FailingStorage(store, failsWrites: true)
+        let home = home(storage: storage)
+        home.checkIn.ask()
+        home.checkIn.save()
+        home.checkIn.pick(3)
+        home.checkIn.save()
+        home.checkIn.notNow()
+        #expect(home.checkIn.saves == 0)
+    }
+
+    /// A read that finds nothing due closes a sheet left open: there is nothing to answer.
+    @Test func aRefreshThatTakesTheCardAwayClosesTheSheet() throws {
+        try finishTuesday()
+        let home = home()
+        home.checkIn.ask()
+        clock.now = Self.tuesday.addingTimeInterval(49 * Self.hour)
+        home.refresh()
+        #expect(home.checkIn.card == .loaded(nil))
+        #expect(home.checkIn.asking == nil)
     }
 
     @Test func notNowClosesTheSheetAndTheCardStays() throws {
@@ -177,7 +216,7 @@ struct HomeCheckInTests {
         home.checkIn.pick(5)
         home.checkIn.notNow()
 
-        #expect(!home.checkIn.isAsking)
+        #expect(home.checkIn.asking == nil)
         #expect(try store.latestFinishedWorkout()?.pain == nil)
         #expect(try card(home).context == "Tue’s Upper Strength · Heavy Push · 32 min")
     }
@@ -193,7 +232,7 @@ struct HomeCheckInTests {
 
         #expect(home.checkIn.failure != nil)
         #expect(home.checkIn.failureTitle == "Could not save the check-in")
-        #expect(home.checkIn.isAsking)
+        #expect(home.checkIn.asking != nil)
         #expect(try card(home).context == "Tue’s Upper Strength · Heavy Push · 32 min")
     }
 
@@ -223,6 +262,19 @@ struct HomeCheckInTests {
         try store.ratePain(2, ofWorkout: id, at: Self.thursday, in: .gmt)
         home.refresh()
         #expect(home.checkIn.card == .loaded(nil))
+    }
+
+    /// A workout of a program this build lacks costs only the card, logged: Home is not failed for it.
+    @Test func aWorkoutOfAProgramThisBuildLacksHasNoCard() throws {
+        try finishTuesday()
+        let others = Program.samples.filter { $0.id != "pillars" }
+        try store.endRun(on: today.day)
+        let home = home(programs: others)
+        #expect(home.checkIn.card == .loaded(nil))
+        guard case .loaded = home.program else {
+            Issue.record("Home failed for the check-in's context: \(home.program)")
+            return
+        }
     }
 
     /// A workout of a session this build lacks costs only the card, logged: Home is not failed for it.

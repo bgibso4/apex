@@ -7,8 +7,14 @@ import SwiftUI
 /// Design: the Home demo's check-in (design/export/app/home.dc.html, `data-anim="ck"`), whose measurements these are.
 struct CheckInCardView: View {
     let card: CheckInCard
-    /// How long after it appears the pulse waits: until its place has opened.
-    var pulseDelay: TimeInterval = 0
+    /// How long after it appears the pulse waits: until its place has opened. Kept as it was when the card first
+    /// appeared: Home's arrival ends in the update after, and the pulse must still wait for it.
+    @State private var pulseWait: TimeInterval
+
+    init(card: CheckInCard, pulseDelay: TimeInterval) {
+        self.card = card
+        _pulseWait = State(initialValue: pulseDelay)
+    }
 
     private enum Metric {
         /// `padding:12px 16px`.
@@ -20,7 +26,7 @@ struct CheckInCardView: View {
     }
 
     var body: some View {
-        Card(padding: Metric.padding, isDue: true) {
+        Card(padding: Metric.padding, kind: .due) {
             HStack(spacing: Tokens.Spacing.cardGap) {
                 VStack(alignment: .leading, spacing: Metric.lineGap) {
                     HStack(spacing: Metric.dotGap) {
@@ -58,7 +64,7 @@ struct CheckInCardView: View {
                 .background {
                     Circle()
                         .fill(Tokens.Color.accent)
-                        .animation(Tokens.Motion.checkInPulse.delay(pulseDelay)) { ring in
+                        .animation(Tokens.Motion.checkInPulse.delay(pulseWait)) { ring in
                             ring
                                 .scaleEffect(hasArrived ? Self.ringScale : 1)
                                 .opacity(hasArrived ? 0 : Self.ringStart)

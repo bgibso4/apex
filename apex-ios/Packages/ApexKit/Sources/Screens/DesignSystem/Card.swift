@@ -16,8 +16,13 @@ import SwiftUI
 struct Card<Content: View>: View {
     /// The padding inside the border: the README's 14 × 16 unless the card's demo draws another.
     var padding = EdgeInsets.card()
-    var isEarned = false
-    var isDue = false
+    /// What the card says by its face: plain, earned (Workout complete, the evening and program-complete cards) or
+    /// due (Home's check-in).
+    enum Kind {
+        case plain, earned, due
+    }
+
+    var kind = Kind.plain
     @ViewBuilder let content: Content
 
     // Instance constants: a generic type cannot hold a static one.
@@ -39,8 +44,8 @@ struct Card<Content: View>: View {
                     LinearGradient(
                         colors: [Tokens.Color.cardTop, Tokens.Color.cardBase], startPoint: .top, endPoint: .bottom)
                     // Over the card's gradient, under its content.
-                    if isEarned { wash }
-                    if isDue {
+                    if kind == .earned { wash }
+                    if kind == .due {
                         LinearGradient(
                             colors: [Tokens.Color.accentTint, Tokens.Color.accentWash],
                             startPoint: .top,
@@ -55,7 +60,7 @@ struct Card<Content: View>: View {
             }
             .overlay {
                 // The lighter top edge: it fades out down the corners, where the mock's border changes colour.
-                if !isEarned && !isDue {
+                if kind == .plain {
                     shape.strokeBorder(Tokens.Color.borderTop, lineWidth: borderWidth)
                         .mask(alignment: .top) {
                             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
@@ -66,7 +71,11 @@ struct Card<Content: View>: View {
     }
 
     private var edge: Color {
-        if isEarned { Tokens.Color.mossEdge } else if isDue { Tokens.Color.accentEdge } else { Tokens.Color.border }
+        switch kind {
+        case .plain: Tokens.Color.border
+        case .earned: Tokens.Color.mossEdge
+        case .due: Tokens.Color.accentEdge
+        }
     }
 
     /// The README's wash: an ellipse 80% of the card wide and 60% of it tall, centred on its top edge, moss at its

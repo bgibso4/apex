@@ -3,6 +3,7 @@
     { "name": "home.workoutDay", "page": "design/export/app/home.dc.html" },
     { "name": "home.noProgram", "page": "design/export/app/home.dc.html", "clicks": ["Ended"] },
     { "name": "home.paused", "page": "design/export/app/home.dc.html", "clicks": ["Paused"] },
+    { "name": "home.checkIn", "page": "design/export/app/home.dc.html", "taps": ["Rate"] },
     { "name": "programs.active", "page": "design/export/app/library.dc.html" },
     { "name": "preview.weeks", "page": "design/export/app/preview.dc.html" },
     { "name": "preview.progression", "page": "design/export/app/preview.dc.html", "taps": ["Progression"] },

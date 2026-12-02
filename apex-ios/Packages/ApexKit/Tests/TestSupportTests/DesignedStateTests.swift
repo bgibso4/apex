@@ -52,7 +52,7 @@ struct DesignedStateTests {
     }
 
     /// The Home demo's check-in switch is on in all three of its states (`ckOn`): Tuesday's session, not yet rated.
-    @Test(arguments: [DesignedState.homeWorkoutDay, .homePaused, .homeNoProgram])
+    @Test(arguments: [DesignedState.homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn])
     func everyHomeStateShowsTheMocksCheckIn(state: DesignedState) {
         let card = state.appModel().home.checkIn.card
         guard case .loaded(let card?) = card else {
@@ -61,6 +61,13 @@ struct DesignedStateTests {
         }
         #expect(card.context == "Tue’s Upper Strength · Heavy Push · 32 min")
         #expect(card.sheetEyebrow == "Check-in · Workout 2 days ago")
+    }
+
+    /// The demo's Rate tapped on its opening state: the sheet open on Tuesday's check-in, nothing picked.
+    @Test func homeCheckInOpensTheSheet() {
+        let checkIn = DesignedState.homeCheckIn.appModel().home.checkIn
+        #expect(checkIn.asking?.context == "Tue’s Upper Strength · Heavy Push · 32 min")
+        #expect(checkIn.pain == nil)
     }
 
     @Test func homePausedIsTheMocksPausedState() {

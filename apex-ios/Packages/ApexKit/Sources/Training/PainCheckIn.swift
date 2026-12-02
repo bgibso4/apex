@@ -11,6 +11,10 @@ public struct PainCheckIn: Equatable, Sendable {
     /// 0 (none) to 10 (worst). Nil until he answers.
     public let pain: Int?
 
+    /// The answer's scale: 0, none, to 10, the worst (turn 21: "0 to 10"). The migration's `CHECK` writes it out
+    /// too: a merged migration never changes, so a new scale is a new migration.
+    public static let scale = 0...10
+
     /// When it is asked, from the workout's end: from 18 h, until 48 h (turn 21).
     public static let opens: TimeInterval = 18 * 3600
     public static let closes: TimeInterval = 48 * 3600

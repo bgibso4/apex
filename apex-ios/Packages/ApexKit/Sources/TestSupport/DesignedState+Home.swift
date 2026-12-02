@@ -4,7 +4,7 @@ import ScreenModels
 import Store
 import Training
 
-// Home's designed states: the Home demo as it opens, and its `Paused` and `Ended` switches. The demo's check-in
+// Home's designed states: the Home demo as it opens, its `Paused` and `Ended` switches, and its check-in's sheet. The demo's check-in
 // switch is on in all three (`ckOn`), so each shows the check-in of Tuesday's session.
 extension DesignedState {
     @MainActor func home() -> AppModel {
@@ -31,6 +31,11 @@ extension DesignedState {
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
+        case .homeCheckIn:
+            // The demo's Rate tapped on the state it opens in: the sheet over Home, nothing picked.
+            let app = Self.homeWorkoutDay.home()
+            app.home.checkIn.ask()
+            return app
         default:
             // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on, at its
             // clock's 7:52, with the demo's recovery and its check-in: Tuesday's session done (This week's moss 18)

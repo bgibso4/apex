@@ -37,6 +37,27 @@ struct TabTitleRevealTests {
         #expect(shown.line == line)
     }
 
+    /// Only one copy of each is ever seen: the page's own has faded out whole before the bar's starts to come in, so
+    /// a page that comes to rest part way (a short Home at its end) never shows two lines or two titles (Ben,
+    /// 2026-12-01: "weirdly not centered"). The page's fades over the 8 pt before the bar's starts.
+    @Test(arguments: [
+        (0.0, 1.0, 1.0), (24, 1, 1), (28, 0.5, 1), (32, 0, 1), (43, 0, 1), (47, 0, 0.5), (51, 0, 0), (59, 0, 0),
+    ])
+    func thePagesOwnHasGoneBeforeTheBarsComes(scrolled: Double, large: Double, pageLine: Double) {
+        let shown = TabTitleReveal(scrolled: scrolled, titleHeight: 52, headerHeight: 71, intoBar: 12)
+        #expect(shown.large == large)
+        #expect(shown.pageLine == pageLine)
+        #expect(shown.large == 0 || shown.small == 0)
+        #expect(shown.pageLine == 0 || shown.line == 0)
+    }
+
+    /// Before the header has been measured the page shows its own title and line.
+    @Test func unmeasuredThePageShowsItsOwn() {
+        let shown = TabTitleReveal(scrolled: 0, titleHeight: 0, headerHeight: 0)
+        #expect(shown.large == 1)
+        #expect(shown.pageLine == 1)
+    }
+
     /// Pulled down past its top, a page still shows its large title and its line.
     @Test func pulledDownTheBarShowsNeither() {
         #expect(reveal(scrolled: -80).small == 0)

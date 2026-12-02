@@ -55,7 +55,7 @@ Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests Pro
 Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests SummaryPictureTests
 # Home's Program card is drawn from the active program's Programs card, Home's cards from the run Programs' model
 # read, and that model makes a preview's and the overview's.
-Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests
+Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests ExercisesPictureTests
 Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests LiveWorkoutJourneyTests HistoryJourneyTests CalendarJourneyTests
 Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests LiveWorkoutJourneyTests HistoryJourneyTests CalendarJourneyTests
 Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests LiveWorkoutJourneyTests HistoryJourneyTests CalendarJourneyTests
@@ -86,20 +86,23 @@ Packages/ApexKit/Sources/ScreenModels/Calendar/ CalendarPictureTests CalendarJou
 Packages/ApexKit/Sources/Screens/Calendar/ CalendarPictureTests CalendarJourneyTests
 # History: pushed over Home from Calendar's History button, and over the Workout tab from its own; both journeys
 # finish a workout on the Workout tab and open History.
-Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests
+Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests ExercisesPictureTests
 # A workout's sets and PRs as words: a History row and Calendar's done card.
 Packages/ApexKit/Sources/ScreenModels/WorkoutSummary+Lines.swift HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests
-Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests
+Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests ExercisesPictureTests
 # The Program summary: pushed over Home from its program-complete and ended cards, and in the overview's place
 # once End program has ended its run (the End journey walks that).
 Packages/ApexKit/Sources/ScreenModels/Summary/ SummaryPictureTests EndProgramJourneyTests
 Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyTests
 
 # Progress (the tab the app walks to; its numbers come from History's read and the run, so the rows above name it).
-Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests
+Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests
 Packages/ApexKit/Sources/ScreenModels/Charts/ ProgressPictureTests ExercisePictureTests
-Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests
+Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests
 Packages/ApexKit/Sources/Screens/Charts/ ProgressPictureTests ExercisePictureTests
 # Exercise detail (pushed from Progress's tiles and the live card's Detail).
 Packages/ApexKit/Sources/ScreenModels/Exercise/ ExercisePictureTests
 Packages/ApexKit/Sources/Screens/Exercise/ ExercisePictureTests
+# All exercises, pushed from Progress's card (its figures from History's read); a row opens Exercise detail.
+Packages/ApexKit/Sources/ScreenModels/Exercises/ ExercisesPictureTests ExercisesJourneyTests
+Packages/ApexKit/Sources/Screens/Exercises/ ExercisesPictureTests ExercisesJourneyTests

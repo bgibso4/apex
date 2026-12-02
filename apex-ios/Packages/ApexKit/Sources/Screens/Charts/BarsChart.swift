@@ -40,6 +40,13 @@ struct BarsChart: View {
                                     .opacity(bar?.kind == .underWay ? 1 : 0)
                             }
                             .frame(width: bar == nil ? 0 : width, height: size.height * (bar.map(height) ?? 0))
+                            // A bar leaving is gone early in the morph, so the spare slots folding into the right
+                            // edge are not a crowd of shrinking bars mid-way; one arriving grows with the rest.
+                            .transaction { change in
+                                if bar == nil, change.animation != nil { change.animation = Tokens.Motion.quick }
+                            } body: { view in
+                                view.opacity(bar == nil ? 0 : 1)
+                            }
                             // The bars grow once, on arrival (motion 23a).
                             .animation(Tokens.Motion.chartRange) { bar in
                                 bar.scaleEffect(y: hasArrived ? 1 : 0, anchor: .bottom)

@@ -60,6 +60,7 @@ struct ArchivedExercisesScreen: View {
             .padding(.horizontal, Tokens.Spacing.screenPadding)
         }
         .background { ScreenField() }
+        .onAppear(perform: model.appear)
         .failureAlert("Could not unarchive the exercise", failure: $model.writeFailure)
     }
 

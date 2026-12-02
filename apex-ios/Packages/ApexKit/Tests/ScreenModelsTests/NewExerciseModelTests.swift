@@ -144,17 +144,17 @@ struct NewExerciseModelTests: ProgressTesting {
     }
 
     @Test func theSameNameAsAnArchivedOneOffersToBringItBack() throws {
-        let id = try fixture.store.add(NewExercise(name: "Pallof Press"))
+        let id = try fixture.store.add(NewExercise(name: "Zq Pallof"))
         try fixture.store.archive(id, on: day("2026-07-02"))
         let list = list()
         let form = try opened(list)
-        form.name = "Pallof Press"
+        form.name = "Zq Pallof"
         form.save()
 
         let duplicate = try #require(form.duplicate)
-        #expect(duplicate.title == "Pallof Press is archived")
-        #expect(duplicate.message == "Archived Jul 2. Bring it back with its history, or add a new Pallof Press.")
-        #expect(duplicate.keep == "Unarchive Pallof Press")
+        #expect(duplicate.title == "Zq Pallof is archived")
+        #expect(duplicate.message == "Archived Jul 2. Bring it back with its history, or add a new Zq Pallof.")
+        #expect(duplicate.keep == "Unarchive Zq Pallof")
 
         form.keepDuplicate(try #require(form.duplicate))
         #expect(list.newExercise == nil)
@@ -202,5 +202,14 @@ struct NewExerciseModelTests: ProgressTesting {
             Issue.record("the match opened nothing: \(progress.path)")
             return
         }
+    }
+
+    @Test func aNameWithAnArchivedAndAnActiveTwinAsksAboutTheActiveOne() throws {
+        try fixture.store.archive(try fixture.store.add(NewExercise(name: "Zq Fly")), on: day("2026-07-02"))
+        try fixture.store.add(NewExercise(name: "Zq Fly"))
+        let form = try opened(list())
+        form.name = "Zq Fly"
+        form.save()
+        #expect(form.duplicate?.title == "Zq Fly already exists")
     }
 }

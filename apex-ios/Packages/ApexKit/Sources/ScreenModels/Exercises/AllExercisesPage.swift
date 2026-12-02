@@ -51,9 +51,11 @@ public struct AllExercisesPage: Hashable, Sendable {
     }
 
     /// The exercise named `name`, ignoring case and the spaces around it: ✓ asks before adding a second (r10b, 19a).
+    /// One not archived first: with an active twin, the name is already in the list.
     func exact(_ name: String) -> ExerciseMatches.Match? {
-        let wanted = name.trimmingCharacters(in: .whitespaces).lowercased()
-        return everything.first { $0.exercise.name.lowercased() == wanted }?.match
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let named = everything.filter { $0.exercise.name.lowercased() == wanted }
+        return (named.first { $0.archivedOn == nil } ?? named.first)?.match
     }
 
     /// A–Z, a section per first letter (r1b), of the exercises whose name holds `search` (ignoring case) and that

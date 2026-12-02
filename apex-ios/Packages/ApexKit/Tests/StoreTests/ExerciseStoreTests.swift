@@ -13,6 +13,12 @@ struct ExerciseStoreTests {
         #expect(try Store(.inMemory).exercises() == StoredExercises())
     }
 
+    @Test func everyMuscleTheAppHasIsKeptAndReadBack() throws {
+        let store = try Store(.inMemory)
+        try store.add(NewExercise(name: "Everything", muscles: Set(Muscle.allCases)))
+        #expect(try store.exercises().added.first?.muscles == Set(Muscle.allCases))
+    }
+
     @Test func anAddedExerciseIsReadBackWithEverythingChosen() throws {
         let store = try Store(.inMemory)
         let id = try store.add(

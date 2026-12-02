@@ -51,6 +51,8 @@ struct AllExercisesScreen: View {
                 }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
+            // Room under the last card for the +, so it never covers the Archived row.
+            .padding(.bottom, Metric.plus + Metric.plusBottom)
         }
         .overlay(alignment: .trailing) { index }
         .overlay(alignment: .bottomTrailing) { plus }

@@ -26,7 +26,7 @@ public struct ExerciseMatches: Hashable, Sendable {
     public var moreLine: String? { more > 0 ? "\(more) more. Keep typing to narrow it down." : nil }
 
     init(_ name: String, among all: [Match]) {
-        let query = name.trimmingCharacters(in: .whitespaces).lowercased()
+        let query = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !query.isEmpty else {
             shown = []
             more = 0

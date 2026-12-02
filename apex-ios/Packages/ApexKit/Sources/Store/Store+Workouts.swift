@@ -229,24 +229,22 @@ extension Store: WorkoutStorage {
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {
         try queue.read { database in
-            try Self.finishedWorkouts(where: "run.ended_on IS NULL", in: database)
+            try Self.finishedWorkouts(ofRun: nil, in: database)
         }
     }
 
-    /// The finished workouts of the run `condition` picks out (`run` is its row), oldest first, without their
-    /// sets: of the run the app is on, and of the run that ended last.
-    static func finishedWorkouts(
-        where condition: String, arguments: StatementArguments = [], in database: Database
-    ) throws -> [WorkoutRecord] {
+    /// The finished workouts of the run with the id `runID`, or of the run the app is on when it is nil, oldest
+    /// first, without their sets.
+    static func finishedWorkouts(ofRun runID: String?, in database: Database) throws -> [WorkoutRecord] {
         let rows = try Row.fetchAll(
             database,
             sql: """
                 SELECT workout.id, week, session_id, started_at, started_zone, finished_at FROM workout
                 JOIN program_run AS run ON run.id = workout.run_id
-                WHERE \(condition) AND finished_at IS NOT NULL
+                WHERE (run.id = ? OR (? IS NULL AND run.ended_on IS NULL)) AND finished_at IS NOT NULL
                 ORDER BY started_at, workout.id
                 """,
-            arguments: arguments)
+            arguments: [runID, runID])
         return try rows.map { try workout($0, in: database, withWhatItHolds: false) }
     }
 

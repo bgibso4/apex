@@ -11,15 +11,10 @@ extension Store: ProgramsStorage {
     public func currentRun() throws -> ProgramRun? {
         // One read: the run, its pauses and its choices are of one moment.
         try queue.read { database in
-            let run = try Row.fetchOne(
+            let row = try Row.fetchOne(
                 database, sql: "SELECT id, program_id, started_on FROM program_run WHERE ended_on IS NULL")
-            guard let run else { return nil }
-            return ProgramRun(
-                programID: run["program_id"],
-                startedOn: try Self.day(run["started_on"]),
-                pauses: try Self.pauses(ofRun: run["id"], in: database),
-                weekStarts: try Self.weekStarts(ofRun: run["id"], in: database)
-            )
+            guard let row else { return nil }
+            return try Self.run(row, in: database)
         }
     }
 
@@ -62,16 +57,22 @@ extension Store: ProgramsStorage {
             )
             guard let row else { return nil }
             return EndedRun(
-                run: ProgramRun(
-                    programID: row["program_id"],
-                    startedOn: try Self.day(row["started_on"]),
-                    pauses: try Self.pauses(ofRun: row["id"], in: database),
-                    weekStarts: try Self.weekStarts(ofRun: row["id"], in: database)
-                ),
+                run: try Self.run(row, in: database),
                 endedOn: try Self.day(row["ended_on"]),
-                workouts: try Self.finishedWorkouts(where: "run.id = ?", arguments: [row["id"] as String], in: database)
+                workouts: try Self.finishedWorkouts(ofRun: row["id"], in: database)
             )
         }
+    }
+
+    /// A `program_run` row (its `id`, `program_id` and `started_on`) as the run it is, with its pauses and its
+    /// chosen week days: the one place a run is built from the table.
+    private static func run(_ row: Row, in database: Database) throws -> ProgramRun {
+        ProgramRun(
+            programID: row["program_id"],
+            startedOn: try day(row["started_on"]),
+            pauses: try pauses(ofRun: row["id"], in: database),
+            weekStarts: try weekStarts(ofRun: row["id"], in: database)
+        )
     }
 
     /// The day a column holds. What a table's check cannot see (a day no calendar has) is reported, never

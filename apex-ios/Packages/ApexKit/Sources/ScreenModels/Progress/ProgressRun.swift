@@ -5,10 +5,14 @@ import Training
 package nonisolated struct ProgressRun: Equatable, Sendable {
     let progress: RunProgress
     let endedOn: Day?
+    /// History's name for it, which its workouts carry (`HistoryEntry.runID`). Nil for a run History does not
+    /// list: one with no finished workout yet.
+    let id: String?
 
-    package init(_ progress: RunProgress, endedOn: Day? = nil) {
+    package init(_ progress: RunProgress, endedOn: Day? = nil, id: String? = nil) {
         self.progress = progress
         self.endedOn = endedOn
+        self.id = id
     }
 
     /// The last day anything of it is due: the day it ended, or today.

@@ -1,4 +1,4 @@
-/// Progress's Training: its four tiles and the note at the right of its header ("27 weeks", "week 3 of 12",
+/// Progress's Training: its four tiles and the note at the right of its header ("27 weeks", "Week 3 of 12",
 /// "53 weeks · by month").
 public nonisolated struct TrainingSection: Equatable, Sendable {
     /// Nil on a page with no program.

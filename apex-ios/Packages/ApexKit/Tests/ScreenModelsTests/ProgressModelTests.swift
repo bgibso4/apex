@@ -160,7 +160,23 @@ struct ProgressModelTests: ProgressTesting {
         #expect(try page(model).lifts[0].value == "350")
         // A lift's first workout sets no record, and the later run's is not this page's.
         #expect(try page(model).records.isEmpty)
+        // Its last day counts as due, as the Program summary's Missed counts it: one done of six dated by then.
         #expect(try page(model).hero[1] == Stat(value: "17%", label: "Consistency"))
+        // A week that only opens on the day the next run started was not reached.
+        #expect(try page(model).training.note == "1 week")
+    }
+
+    /// Launching the app does not pay for History's read: there is no page until the tab is first shown.
+    @Test func nothingIsReadUntilTheTabIsShown() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        let model = home().programs.progress()
+
+        #expect(model.page == nil)
+        model.pick(.all)
+        model.back()
+        #expect(model.page == nil)
+        model.appear()
+        #expect(try page(model).label == "Aug 3 – Aug 20")
     }
 
     // MARK: - Recent PRs

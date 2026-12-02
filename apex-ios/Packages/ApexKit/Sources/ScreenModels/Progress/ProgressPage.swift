@@ -8,9 +8,9 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
     public let label: String
     /// At the right of Main lifts: Program's dates (16a). Nil on the other chips.
     public let dates: String?
-    /// An earlier page exists.
     /// Which of its chip's pages it is, 0 the latest: the index asked for, held to the pages there are.
     let index: Int
+    /// An earlier page exists.
     public let canGoBack: Bool
     public let canGoForward: Bool
     /// Strength · Consistency · Protocols.

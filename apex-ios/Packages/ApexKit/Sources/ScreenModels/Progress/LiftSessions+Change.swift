@@ -48,18 +48,20 @@ nonisolated extension LiftSessions {
         }
         // The run the app is on: the block it is in so far, against the last block of the same name through the
         // same number of days into it, of this run or an earlier one; per lift, the last such block that trained
-        // it. A block has no type in code, so its name stands for one. Nothing of a run is read past its last day.
+        // it. A block has no type in code, so its name stands for one. A run's sessions are its own (`own`), so a
+        // block it never reached holds none.
         let name = progress.program.blocks[block].name
         let into = progress.today.days(since: days.lowerBound)
         let now = mine.estimatedMax(in: days.lowerBound...progress.today)
         let before =
-            [(run, mine, Array((0..<block).reversed()))]
-            + earlier.map { ($0, own($0), Array($0.progress.program.blocks.indices.reversed())) }
-        for (candidate, theirs, blocks) in before {
+            [(run, Array((0..<block).reversed()))]
+            + earlier.map { ($0, Array($0.progress.program.blocks.indices.reversed())) }
+        for (candidate, blocks) in before {
+            // An earlier run's sessions are read only if no baseline is found before it.
+            let theirs = candidate == run ? mine : own(candidate)
             for block in blocks where candidate.progress.program.blocks[block].name == name {
-                guard let days = candidate.progress.days(ofBlock: block), days.lowerBound <= candidate.lastDay
-                else { continue }
-                let last = min(days.upperBound, days.lowerBound.adding(days: into), candidate.lastDay)
+                guard let days = candidate.progress.days(ofBlock: block) else { continue }
+                let last = min(days.upperBound, days.lowerBound.adding(days: into))
                 if let base = theirs.estimatedMax(in: days.lowerBound...last) { return (now, base) }
             }
         }

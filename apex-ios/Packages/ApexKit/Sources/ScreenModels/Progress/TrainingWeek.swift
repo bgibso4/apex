@@ -73,8 +73,9 @@ nonisolated struct TrainingWeek: Equatable, Sendable {
             let number = index + 1
             let done = entries.filter { $0.record.week == number }
             let opens = progress.run.firstDay(ofWeek: number, of: progress.program)
-            // A run that ended early has the weeks it reached, and any it did a workout of.
-            if !isOn, done.isEmpty, opens.map({ $0 > run.lastDay }) ?? true { return nil }
+            // A run that ended early has the weeks it reached, and any it did a workout of. The day it ended is
+            // the day the next may start, so a week that only opens that day was not reached.
+            if !isOn, number > 1, done.isEmpty, opens.map({ $0 >= run.lastDay }) ?? true { return nil }
             let isAhead = isOn && (progress.week.map { number > $0 } ?? !hasBegun)
             let kind: WeeklyBars.Kind =
                 isOn && progress.week == number

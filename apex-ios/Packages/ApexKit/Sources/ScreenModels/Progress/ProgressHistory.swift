@@ -35,7 +35,10 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
             // `entries` has already refused a run of a program this build does not have.
             guard let program = programs.first(where: { $0.id == run.run.programID }) else { return nil }
             return ProgressRun(
-                RunProgress(run: run.run, of: program, on: today, workouts: run.workouts), endedOn: run.endedOn)
+                RunProgress(run: run.run, of: program, on: today, workouts: run.workouts),
+                endedOn: run.endedOn,
+                id: run.id
+            )
         }
         // The run the app is on is in History's read once it has a finished workout.
         let unlisted = history.contains { $0.endedOn == nil } ? nil : active.map { ProgressRun($0) }
@@ -53,8 +56,7 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
     /// The workouts of `run`, told by what they are and never by their day: a run ends on the day the next starts,
     /// so that day is in both runs' days.
     func entries(of run: ProgressRun) -> [HistoryEntry] {
-        let ids = Set(run.progress.workouts.compactMap(\.id))
-        return entries.filter { $0.record.id.map(ids.contains) ?? false }
+        entries.filter { $0.runID == run.id }
     }
 }
 

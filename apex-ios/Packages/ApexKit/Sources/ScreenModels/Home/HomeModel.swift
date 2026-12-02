@@ -130,7 +130,7 @@ import Training
                 // would go on showing what could no longer be read. Ended (End program), its summary stands in
                 // its place, so Back goes to Home (summaryEnded's note).
                 let ended = programs.lastEnded.map { $0.progress.run.isSameRun(as: overview.run) } ?? false
-                path = ended ? programs.summary().map { [.summary($0)] } ?? [] : []
+                path = ended ? programs.summary(recovery: recoverySource).map { [.summary($0)] } ?? [] : []
                 return
             }
             overview.show(active.run, workouts: active.workouts)
@@ -193,7 +193,7 @@ import Training
     /// Home's program-complete card and its ended program's card: the run's Program summary. Mid-program nothing
     /// opens (NEEDS BEN 1).
     public func openSummary() {
-        if let summary = programs.summary() { path.append(.summary(summary)) }
+        if let summary = programs.summary(recovery: recoverySource) { path.append(.summary(summary)) }
     }
 
     /// "Choose a program", and Up next's "Choose next program": opens Programs.

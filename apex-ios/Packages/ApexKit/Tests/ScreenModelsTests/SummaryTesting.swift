@@ -68,7 +68,7 @@ extension SummaryTesting {
         fixture.clock.now = start.addingTimeInterval(Double(max(minutes, 60)) * 60)
     }
 
-    func home(_ storage: (any AppStorage)? = nil) -> HomeModel {
+    func home(_ storage: (any AppStorage)? = nil, recovery: (any RecoverySource)? = nil) -> HomeModel {
         let today = fixture.today
         let clock = fixture.clock
         return HomeModel(
@@ -78,7 +78,8 @@ extension SummaryTesting {
                 today: { today.day },
                 now: { clock.now },
                 zone: { .gmt }
-            ))
+            ),
+            recovery: recovery)
     }
 
     func summary(on home: HomeModel) throws -> ProgramSummary {

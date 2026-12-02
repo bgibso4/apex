@@ -105,6 +105,7 @@ struct ApexApp: App {
             app.lab.sampleHistory = SampleHistoryModel(
                 data: SampleHistory(
                     store: store, today: today, zone: { .autoupdatingCurrent }))
+            app.lab.oldRecords = OldRecordsModel(importer: store, zone: { .autoupdatingCurrent })
         #endif
         return app
     }

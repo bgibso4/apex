@@ -29,6 +29,7 @@
                     case .haptics: HapticsExhibit()
                     case .history: SampleHistoryExhibit(model: model.sampleHistory)
                     case .charts: ChartsExhibit()
+                    case .oldRecords: OldRecordsExhibit(model: model.oldRecords)
                     }
                 }
             }

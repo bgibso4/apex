@@ -31,7 +31,7 @@ public nonisolated struct TrainingTile: Equatable, Sendable, Identifiable {
             .bars(WeeklyBars(slots.map { (value($0), $0.kind) }, average: average.map(value)))
         }
         let ofPlanned = planned.map { " of \($0)" } ?? ""
-        let spark = SparkSeries(slots.map { ($0.rpe, $0.kind) }, average: average?.rpe, scale: rpeScale)
+        let spark = SparkSeries(slots.map(\.rpe), average: average?.rpe, scale: rpeScale)
         return [
             Self(
                 title: "Sets / week",

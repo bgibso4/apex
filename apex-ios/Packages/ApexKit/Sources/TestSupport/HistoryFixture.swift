@@ -223,6 +223,26 @@ extension DesignedState {
         summary.recordsExpanded = self == .summaryRecordsExpanded
         return AppModel(home: home)
     }
+
+    /// The Progress demo as it opens (design/export/app/progress.dc.html): the Progress tab on History's Thursday,
+    /// Sep 24, over History's sample, where the demo draws eighteen months over seven programs (plan
+    /// 2026-12-02-progress: one sample history, so the numbers are the sample's); for a chip's state, its chip
+    /// picked; for `progress.recordsOpen`, Show all tapped.
+    @MainActor func progress() -> AppModel {
+        let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
+            // With what the Program summary's sample adds: protocols ticked, efforts rated and rep records.
+            try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, forSummary: true)
+        }
+        let app = AppModel(selectedTab: .progress, home: HomeModel(programs: programs))
+        switch self {
+        case .progressProgram: app.progress.pick(.program)
+        case .progressYear: app.progress.pick(.year)
+        case .progressAll: app.progress.pick(.all)
+        case .progressRecordsOpen: app.progress.toggleRecords()
+        default: break
+        }
+        return app
+    }
 }
 
 extension DesignedState {

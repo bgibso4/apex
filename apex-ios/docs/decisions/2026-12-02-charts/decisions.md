@@ -11,7 +11,9 @@
 
 **The spike:** branch `spike/ios-charts` (pushed, never merged), lab exhibit `lab.charts`. Launch arguments: `-chartsRenderer drawn`, `-chartsRange 1Y`, `-chartsDrag YES`, `-chartsAutoToggle YES`.
 
-**Decided:** asked; not answered.
+**Decided: B, Ben 2026-12-02.** Drawn in SwiftUI behind our own components. His words: "the one that I do notice the difference the most is the switching between the 6-month and 1-year drawn. Definitely transitions a lot nicer for us ... to draw them is better." Charts stays `-` in `scripts/gateways.txt`: no Swift Charts code comes over from the spike, and the spike's branch is never merged.
+
+Two notes from him on the est. 1RM graph, comparing the two in the lab exhibit: "Swift Charts looks like it takes up a little bit more width of the card, and the dots are a bit bigger whereas our drawn is slightly smaller and the area is a bit different. The horizontal area ... It would be nice to maybe go towards what the Swift charts does. I think that fills the space a bit better." So the drawn est. 1RM graph's plot fills the card's width and sizes its PR dots as the spike's Swift Charts version does; where that differs from the mock his words win, with a row in `design/README.md`, "Decided by Ben". That graph is segment 13's (Exercise detail); the bars, the sparkline and the 6M | 1Y morph are segment 12's.
 
 **Left for whoever builds segment 12, once Ben answers:**
 - Try the drag with a finger on the phone, along with the 6 pt snap and the PR haptic. Only a held selection was shown.

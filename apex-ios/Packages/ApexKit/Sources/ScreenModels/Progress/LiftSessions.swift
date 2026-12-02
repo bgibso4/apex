@@ -18,6 +18,7 @@ package nonisolated struct LiftSessions: Equatable, Sendable {
     /// The oldest first.
     let sessions: [Session]
 
+    // periphery:ignore - the Mac tests' way in: a lift's sessions from days and pounds, with no store behind them
     package init(_ sessions: [Session]) {
         self.sessions = sessions
     }

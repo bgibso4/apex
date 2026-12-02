@@ -10,30 +10,12 @@ struct StatRow: View {
 
     private enum Metric {
         static let hairlineToStats: CGFloat = 12
-        static let valueToLabel: CGFloat = 2
     }
 
     var body: some View {
         VStack(spacing: Metric.hairlineToStats) {
             Hairline()
-            HStack(spacing: 0) {
-                ForEach(stats, id: \.label) { stat in
-                    VStack(spacing: Metric.valueToLabel) {
-                        Text(stat.value)
-                            .font(Tokens.Typography.recordValue)
-                            .foregroundStyle(Tokens.Color.text)
-                        Text(stat.label)
-                            .font(Tokens.Typography.metricLabel)
-                            .foregroundStyle(Tokens.Color.textMuted)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .overlay(alignment: .leading) {
-                        if stat != stats.first {
-                            Hairline(.vertical)
-                        }
-                    }
-                }
-            }
+            StatCells(stats: stats)
         }
     }
 }

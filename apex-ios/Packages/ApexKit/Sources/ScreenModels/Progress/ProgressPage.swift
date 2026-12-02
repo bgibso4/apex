@@ -48,7 +48,8 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
         training = TrainingSection(on: chip, over: period, in: history)
     }
 
-    /// Of the sessions every run dates inside the page, each up to its own last day, the share done (rule 12).
+    /// Of the sessions due in the page, every run's, each up to its own last day, the share done; a session counts
+    /// where it was done (rule 12).
     private static func consistency(over period: ProgressPeriod, in history: ProgressHistory) -> String {
         let tallies = history.runs.map { $0.progress.tally(in: period.days, endingOn: $0.lastDay) }
         return percent(done: tallies.map(\.done).reduce(0, +), of: tallies.map(\.due).reduce(0, +))

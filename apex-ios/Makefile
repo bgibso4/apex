@@ -77,7 +77,12 @@ generate:
 	xcodegen generate --quiet
 	@mkdir -p $(RESOLVED_DEST) && cp Package.resolved $(RESOLVED_DEST)/Package.resolved
 
+# Every xcodebuild outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
+# (scripts/mac-turn.sh wait; issue 180). The name says which target, in which checkout, as the runs' own names do.
+WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
+
 build: sim generate
+	$(WAIT_TURN)
 	scripts/build-fingerprint.sh forget
 	set -o pipefail; xcodebuild $(XCB_FLAGS) build -project $(PROJECT) -scheme Apex \
 		-destination '$(SIM_DEST)' -derivedDataPath $(DERIVED) | $(BEAUTIFY)
@@ -93,6 +98,7 @@ check-fast-scheme: generate
 # The Mac-only loop: no simulator. A pass records the sources' fingerprint as it was before the run, which is what
 # the stop gate compares against (scripts/hooks/stop-gate.sh).
 fast: check-fast-scheme
+	$(WAIT_TURN)
 	fp="$$(scripts/hooks/swift-fingerprint.sh)"; set -o pipefail; xcodebuild $(XCB_FLAGS) test -project $(PROJECT) -scheme Fast \
 		-destination 'platform=macOS' -derivedDataPath $(DERIVED) | $(BEAUTIFY) && \
 		scripts/hooks/swift-fingerprint.sh record "$$fp"
@@ -139,6 +145,7 @@ UNUSED_DERIVED := $(CURDIR)/.build/unused/DerivedData
 unused: generate unused-run
 
 unused-run: sim
+	$(WAIT_TURN)
 	xcodebuild $(XCB_FLAGS) build-for-testing -quiet -project $(PROJECT) -scheme Apex -parallelizeTargets \
 		-destination '$(SIM_DEST)' -derivedDataPath $(UNUSED_DERIVED) CODE_SIGNING_ALLOWED=NO \
 		DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=YES INDEX_ENABLE_DATA_STORE=YES
@@ -160,7 +167,8 @@ ci-checks: generate
 # build: the script says why), runs the tests without building again and
 # appends a line per run to .build/test-runs.log.
 # Each of them waits its turn (scripts/mac-turn.sh): one simulator test run at a time on this Mac, whatever the
-# checkout, and a calm Mac before its tests are timed. `make build` and `make fast` wait for nothing.
+# checkout, and a calm Mac before its tests are timed. `make build`, `make fast` and the other xcodebuilds wait for
+# a run that holds the Mac, and then hold nothing (WAIT_TURN).
 #   make retest ONLY="<Target/Class[/test]> …"  while fixing: no build; refuses when the sources changed since the last one
 #   make affected                               at the end of a task: the classes the branch's changes touch
 #                                               (scripts/test-map.txt; BASE=<ref>, default origin/main)
@@ -220,6 +228,7 @@ run: build boot
 # options: without it `-State` is read as one of them.
 export DEVICE
 device: generate
+	$(WAIT_TURN)
 	@device="$$DEVICE"; [ -n "$$device" ] || device="$$(scripts/paired-iphone.sh)" || exit 1; \
 	set -o pipefail; set -x; \
 	xcodebuild $(XCB_FLAGS) build -project $(PROJECT) -scheme Apex \

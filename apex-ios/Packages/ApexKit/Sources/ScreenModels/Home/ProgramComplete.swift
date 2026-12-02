@@ -21,7 +21,9 @@ public nonisolated struct ProgramComplete: Equatable, Sendable {
     /// judged against every workout before it). Nil until the run is past its last week.
     init?(_ progress: RunProgress, history: [HistoryEntry]) {
         guard let ran = progress.ran, let last = progress.run.lastDay(of: progress.program) else { return nil }
-        let percent = Int((progress.adherence(endingOn: last) * 100).rounded())
+        let adherence = progress.adherence(endingOn: last)
+        // Rounded, but never to 100% with a session missed: 199 of 200 reads "99%".
+        let percent = adherence < 1 ? min(Int((adherence * 100).rounded()), 99) : 100
         let records = history.map(\.summary.records.count).reduce(0, +)
         let streak = progress.bestStreak(endingOn: last)
         name = progress.program.name

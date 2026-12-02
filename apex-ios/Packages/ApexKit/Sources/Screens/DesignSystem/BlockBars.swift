@@ -36,14 +36,7 @@ struct BlockBars: View {
                 ForEach(blocks.flatMap(\.bars), id: \.week) { bar in
                     RoundedRectangle(cornerRadius: Metric.barRadius)
                         .fill(bar.fill.color)
-                        .overlay(alignment: .leading) {
-                            // A week of a finished run, filled from the left in moss by its share done.
-                            if case .logged(let share) = bar.fill {
-                                Rectangle()
-                                    .fill(Tokens.Color.moss)
-                                    .scaleEffect(x: share, anchor: .leading)
-                            }
-                        }
+                        .overlay { LoggedFill(fill: bar.fill, edge: .leading) }
                         .clipShape(.rect(cornerRadius: Metric.barRadius))
                         .frame(height: bar.isDeload ? Metric.deloadHeight : Metric.barHeight)
                         .animation(Tokens.Motion.chartBars.delay(delay(of: bar))) { bar in

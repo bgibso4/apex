@@ -168,7 +168,8 @@ import Training
     /// The run's finished workouts as History knows them (`HistoryEntry`: their numbers, PRs judged against every
     /// workout before each), newest first. Read only on a day a workout of the run was finished, for Home's evening
     /// card, and once the run is past its last week, for its celebration card's PRs: History reads every workout
-    /// there is, and no other day needs it. Not while a workout is open, when Resume holds Today's place: every
+    /// there is, so other days skip it. A finished run reads it on each refresh until it is ended or another starts
+    /// (stated debt: fine at hundreds of workouts; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every
     /// set's write would read it all again. A workout of a program or session this build lacks, in any run, costs
     /// the cards and is logged, never Home: they are context, as the ended run's line is (`named`).
     private func readRunHistory() throws -> [HistoryEntry]? {

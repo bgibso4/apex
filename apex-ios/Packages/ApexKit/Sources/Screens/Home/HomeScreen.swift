@@ -103,8 +103,9 @@ extension HomeScreen {
         if case .loaded(.active(let home)) = program { home.subheader } else { nil }
     }
 
-    /// The card on top: Today with a program active (under the celebration card once the run is finished), No Active Program with none, or the failure of the read that
-    /// would say which. One view whatever it shows, so it fades in when the program's state changes.
+    /// The card on top: Today with a program active (under the celebration card once the run is finished), No
+    /// Active Program with none, or the failure of the read that would say which. One view whatever it shows, so it
+    /// fades in when the program's state changes.
     @ViewBuilder
     private func topCard(of program: Loaded<HomeProgram>) -> some View {
         switch program {

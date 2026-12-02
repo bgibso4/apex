@@ -80,6 +80,24 @@ struct ProgramCompleteTests {
         }
     }
 
+    /// A workout of a program this build lacks, in any run, costs the card, never Home and never a card that counts
+    /// no PRs (segment 7's plan, rule taken 9).
+    @Test func aWorkoutOfAProgramThisBuildLacksCostsTheCelebration() throws {
+        try fixture.store.startRun(of: "gone", on: try #require(Day(iso: "2026-07-01")))
+        try fixture.store.startWorkout(
+            week: 1, sessionID: "gone-session", at: fixture.clock.now.addingTimeInterval(-40 * 86_400), in: .gmt)
+        try fixture.store.finishWorkout(at: fixture.clock.now.addingTimeInterval(-40 * 86_400 + 3_600))
+        try fixture.store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
+        try doAll(ofWeek: 1)
+
+        let run = try run(on: home())
+        #expect(run.celebration == nil)
+        guard case .upNext = run.today else {
+            Issue.record("Home is not Up next: \(run.today)")
+            return
+        }
+    }
+
     /// While a workout is open the history is not read, so the card waits rather than count no PRs.
     @Test func whileAWorkoutIsOpenThereIsNoCelebration() throws {
         try fixture.store.startWorkout(

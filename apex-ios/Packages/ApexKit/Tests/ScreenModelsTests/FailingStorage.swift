@@ -171,4 +171,9 @@ final class FailingStorage: AppStorage {
         if failsWrites { throw Failed() }
         try store.deleteWorkout(id)
     }
+
+    func saveWorkout(_ id: UUID, _ edit: SessionEdit) throws {
+        if failsWrites { throw Failed() }
+        try store.saveWorkout(id, edit)
+    }
 }

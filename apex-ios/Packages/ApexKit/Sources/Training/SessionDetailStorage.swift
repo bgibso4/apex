@@ -10,4 +10,10 @@ public protocol SessionDetailStorage {
     /// Removes the finished workout `id` and everything logged in it: its session is then not done, and can be
     /// done again. A workout in progress, or an id that is none, changes nothing.
     func deleteWorkout(_ id: UUID) throws
+
+    /// Saves Edit session's changes to the finished workout `id` in one write: its start and end, its sets, ratings
+    /// and ticks as `edit` holds them. An exercise with a set logged loses its skip reason; progression answers stay
+    /// (a finished workout's prompt cannot be asked again). Throws, writing nothing, for an end before the start, a
+    /// workout in progress or an id that is none.
+    func saveWorkout(_ id: UUID, _ edit: SessionEdit) throws
 }

@@ -94,6 +94,14 @@ struct LiveWorkoutTests {
         #expect(!live.exercises[0].rows[1].isLogged)
     }
 
+    /// Edit session's Add set stores a set past the plan: it is a row, and the planned ones before it stay.
+    @Test func aSetStoredPastThePlanIsARow() {
+        let live = workout([logged("row", 4, SetValues(pounds: 135, reps: 8), minutes: 5)])
+
+        #expect(live.exercises[1].rows.map(\.number) == [1, 2, 3, 4])
+        #expect(live.exercises[1].rows.map(\.isLogged) == [false, false, false, true])
+    }
+
     /// The next set is always the earliest unlogged one, even when a later one was logged out of order.
     @Test func theNextSetIsTheEarliestUnlogged() {
         let live = workout([logged("squat", 2, SetValues(pounds: 240, reps: 5), minutes: 3)])

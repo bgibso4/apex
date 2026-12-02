@@ -301,7 +301,9 @@ public struct LiveWorkout: Equatable, Sendable {
             maxes[planned.exercise.id].map { Double(PlannedWeight.pounds(percent: percent, of: $0)) }
         }
         var carried = plannedWeight
-        return (1...max(planned.sets, 1)).map { number in
+        // A set past the plan is drawn when one is stored: Edit session's Add set on a finished workout.
+        let count = max(planned.sets, 1, stored.map(\.number).max() ?? 0)
+        return (1...count).map { number in
             if let set = stored.first(where: { $0.number == number }) {
                 carried = set.values.pounds ?? carried
                 return Row(number: number, values: set.values, isLogged: set.isLogged)

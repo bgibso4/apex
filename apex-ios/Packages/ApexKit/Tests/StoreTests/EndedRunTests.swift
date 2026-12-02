@@ -63,6 +63,27 @@ struct EndedRunTests {
         #expect(workouts.allSatisfy { $0.finishedAt != nil })
     }
 
+    /// A run knows which of its sessions are done, so a pause never moves one (issue 176): the run the app is on and
+    /// the run that ended last alike, each with its own finished workouts, never one still open nor another run's.
+    @Test func aRunComesWithTheSessionsItsFinishedWorkoutsDid() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "summit", on: try day("2026-07-05"))
+        try workout(week: 1, session: "lower-strength", on: "2026-07-06", in: store)
+        try store.startRun(of: "pillars", on: try day("2026-08-02"))
+        try workout(week: 1, session: "upper-strength-heavy-pull", on: "2026-08-04", in: store)
+        let open = try #require(ISO8601DateFormatter().date(from: "2026-08-05T17:30:00Z"))
+        try store.startWorkout(week: 1, sessionID: "lower-strength", at: open, in: .gmt)
+
+        #expect(
+            try store.currentRun()?.done == [
+                DoneSession(week: 1, sessionID: "upper-strength-heavy-pull", on: try day("2026-08-04"))
+            ])
+        #expect(
+            try store.lastEndedRun()?.run.done == [
+                DoneSession(week: 1, sessionID: "lower-strength", on: try day("2026-07-06"))
+            ])
+    }
+
     @Test func aNewStoreHasNoEndedRun() throws {
         #expect(try Store(.inMemory).lastEndedRun() == nil)
     }

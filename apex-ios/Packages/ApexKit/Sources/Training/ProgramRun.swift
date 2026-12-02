@@ -10,14 +10,21 @@ public struct ProgramRun: Equatable, Sendable {
     public let pauses: [ProgramPause]
     /// The times the day the run's week opens on was chosen, in the order they were.
     public let weekStarts: [ProgramWeekStart]
+    /// The sessions its finished workouts did. A pause never moves a session done by the day it began.
+    public let done: [DoneSession]
 
     public init(
-        programID: Program.ID, startedOn: Day, pauses: [ProgramPause] = [], weekStarts: [ProgramWeekStart] = []
+        programID: Program.ID,
+        startedOn: Day,
+        pauses: [ProgramPause] = [],
+        weekStarts: [ProgramWeekStart] = [],
+        done: [DoneSession] = []
     ) {
         self.programID = programID
         self.startedOn = startedOn
         self.pauses = pauses
         self.weekStarts = weekStarts
+        self.done = done
     }
 
     /// The pause the run is in. Nil when it is not paused.
@@ -37,7 +44,8 @@ public struct ProgramRun: Equatable, Sendable {
             programID: programID,
             startedOn: startedOn,
             pauses: pauses,
-            weekStarts: weekStarts + [ProgramWeekStart(weekday: weekday, chosenOn: chosenOn)]
+            weekStarts: weekStarts + [ProgramWeekStart(weekday: weekday, chosenOn: chosenOn)],
+            done: done
         )
     }
 

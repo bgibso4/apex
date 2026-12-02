@@ -6,15 +6,15 @@ import Training
 /// The `program_run` table: every statement that reads or writes it.
 extension Store: ProgramsStorage {
     /// The run the app is on: the one that has not ended, of which the table holds one at most, with the times it
-    /// was paused (`Store+ProgramPauses.swift`) and the times the day its week opens on was chosen
-    /// (`Store+ProgramWeekStarts.swift`). Nil when no program is active.
+    /// was paused (`Store+ProgramPauses.swift`), the times the day its week opens on was chosen
+    /// (`Store+ProgramWeekStarts.swift`) and the sessions its finished workouts did. Nil when no program is active.
     public func currentRun() throws -> ProgramRun? {
-        // One read: the run, its pauses and its choices are of one moment.
+        // One read: the run, its pauses, its choices and its finished workouts are of one moment.
         try queue.read { database in
             let row = try Row.fetchOne(
                 database, sql: "SELECT id, program_id, started_on FROM program_run WHERE ended_on IS NULL")
             guard let row else { return nil }
-            return try Self.run(row, in: database)
+            return try Self.run(row, in: database, workouts: try Self.finishedWorkouts(ofRun: row["id"], in: database))
         }
     }
 
@@ -56,22 +56,33 @@ extension Store: ProgramsStorage {
                     """
             )
             guard let row else { return nil }
+            let workouts = try Self.finishedWorkouts(ofRun: row["id"], in: database)
             return EndedRun(
-                run: try Self.run(row, in: database),
+                run: try Self.run(row, in: database, workouts: workouts),
                 endedOn: try Self.day(row["ended_on"]),
-                workouts: try Self.finishedWorkouts(ofRun: row["id"], in: database)
+                workouts: workouts
             )
         }
     }
 
-    /// A `program_run` row (its `id`, `program_id` and `started_on`) as the run it is, with its pauses and its
-    /// chosen week days: the one place a run is built from the table.
-    private static func run(_ row: Row, in database: Database) throws -> ProgramRun {
+    /// A `program_run` row (its `id`, `program_id` and `started_on`) as the run it is, with its pauses, its
+    /// chosen week days and the sessions `workouts`, its finished workouts, did: the one place a run is built from
+    /// the table. The workouts are the caller's read, so a read that has them already reads them once.
+    static func run(_ row: Row, in database: Database, workouts: [WorkoutRecord]) throws -> ProgramRun {
+        try run(
+            id: row["id"], programID: row["program_id"], startedOn: row["started_on"], in: database, workouts: workouts)
+    }
+
+    /// The run with the id `runID`, of the program `programID`, from the day `startedOn` holds: as `run(_:in:workouts:)`.
+    static func run(
+        id runID: String, programID: Program.ID, startedOn: String, in database: Database, workouts: [WorkoutRecord]
+    ) throws -> ProgramRun {
         ProgramRun(
-            programID: row["program_id"],
-            startedOn: try day(row["started_on"]),
-            pauses: try pauses(ofRun: row["id"], in: database),
-            weekStarts: try weekStarts(ofRun: row["id"], in: database)
+            programID: programID,
+            startedOn: try day(startedOn),
+            pauses: try pauses(ofRun: runID, in: database),
+            weekStarts: try weekStarts(ofRun: runID, in: database),
+            done: workouts.map(DoneSession.init)
         )
     }
 

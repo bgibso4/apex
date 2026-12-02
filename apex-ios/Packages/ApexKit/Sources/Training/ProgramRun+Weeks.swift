@@ -52,8 +52,8 @@ extension ProgramRun {
                 Self.open(&weeks, on: choice.weekday, chosenOn: min(choice.chosenOn, pause.pausedOn))
                 choices.removeFirst()
             }
-            let weeksLate = Self.weeksLate(resuming: weeks, pausedOn: pause.pausedOn, resumedOn: resumedOn)
-            Self.move(&weeks, from: pause.pausedOn) { $0.adding(days: weeksLate * Self.daysInAWeek) }
+            let weeksLate = weeksLate(resuming: weeks, pausedOn: pause.pausedOn, resumedOn: resumedOn)
+            move(&weeks, from: pause.pausedOn) { $0.adding(days: weeksLate * Self.daysInAWeek) }
         }
         for choice in choices {
             let pausedOn = openPause?.pausedOn ?? choice.chosenOn
@@ -61,8 +61,8 @@ extension ProgramRun {
         }
         // The pause he is in, last: what it holds has no day until he resumes. With no session left to come back
         // to it holds nothing, as a pause he came back from then moves nothing.
-        if let openPause, Self.leftOff(in: weeks, pausedOn: openPause.pausedOn) != nil {
-            Self.move(&weeks, from: openPause.pausedOn) { _ in nil }
+        if let openPause, leftOff(in: weeks, pausedOn: openPause.pausedOn) != nil {
+            move(&weeks, from: openPause.pausedOn) { _ in nil }
         }
         return weeks
     }
@@ -93,31 +93,42 @@ extension ProgramRun {
     }
 
     /// How many whole weeks a pause moves what it holds. The session left off is the first one planned on or after
-    /// the day of the pause; it comes back on its own weekday, the first time that weekday comes round on or after
+    /// the day of the pause that was not done by that day (issue 176); it comes back on its own weekday, the first time that weekday comes round on or after
     /// the day of the resume. Resumed on or before that session's day, nothing moves; and nothing moves when no
     /// session is left.
-    private static func weeksLate(resuming weeks: [PlacedWeek], pausedOn: Day, resumedOn: Day) -> Int {
+    private func weeksLate(resuming weeks: [PlacedWeek], pausedOn: Day, resumedOn: Day) -> Int {
         guard let leftOff = leftOff(in: weeks, pausedOn: pausedOn) else { return 0 }
         let daysLate = resumedOn.days(since: leftOff)
-        return daysLate > 0 ? (daysLate + daysInAWeek - 1) / daysInAWeek : 0
+        return daysLate > 0 ? (daysLate + Self.daysInAWeek - 1) / Self.daysInAWeek : 0
     }
 
-    /// The day of the session left off by a pause on `pausedOn`: the first one planned on or after that day. Nil
-    /// when none is.
-    private static func leftOff(in weeks: [PlacedWeek], pausedOn: Day) -> Day? {
-        weeks.flatMap(\.sessions).compactMap(\.day).filter { $0 >= pausedOn }.min()
+    /// The day of the session left off by a pause on `pausedOn`: the first one planned on or after that day and
+    /// not done by it. Nil when none is.
+    private func leftOff(in weeks: [PlacedWeek], pausedOn: Day) -> Day? {
+        weeks.indices.flatMap { index in
+            weeks[index].sessions.filter { !isDone($0.session, inWeek: index + 1, by: pausedOn) }.compactMap(\.day)
+        }
+        .filter { $0 >= pausedOn }.min()
     }
 
-    /// Gives a new day to everything a pause on `pausedOn` holds: every session planned on or after that day, and
-    /// the opening of every week that had not opened by it. A week that had opened stays opened, and lasts until
-    /// the next one opens.
-    private static func move(_ weeks: inout [PlacedWeek], from pausedOn: Day, to moved: (Day) -> Day?) {
+    /// Whether a finished workout did `session` of week `week` on or before `day`. Done on the day of a pause, it
+    /// was done before it: nothing is trained while a run is paused. Done later, the pause had already moved it.
+    private func isDone(_ session: Program.Session, inWeek week: Int, by day: Day) -> Bool {
+        done.contains { $0.week == week && $0.sessionID == session.id && $0.day <= day }
+    }
+
+    /// Gives a new day to everything a pause on `pausedOn` holds: every session planned on or after that day and not
+    /// done by it, and the opening of every week that had not opened by it. A week that had opened stays opened,
+    /// and lasts until the next one opens. A session done stays on its day, whichever week it is in.
+    private func move(_ weeks: inout [PlacedWeek], from pausedOn: Day, to moved: (Day) -> Day?) {
         for index in weeks.indices {
             if let firstDay = weeks[index].firstDay, firstDay > pausedOn {
                 weeks[index].firstDay = moved(firstDay)
             }
             weeks[index].sessions = weeks[index].sessions.map { scheduled in
-                guard let day = scheduled.day, day >= pausedOn else { return scheduled }
+                guard let day = scheduled.day, day >= pausedOn,
+                    !isDone(scheduled.session, inWeek: index + 1, by: pausedOn)
+                else { return scheduled }
                 return ScheduledSession(session: scheduled.session, day: moved(day))
             }
         }

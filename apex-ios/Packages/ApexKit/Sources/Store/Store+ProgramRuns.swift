@@ -26,9 +26,10 @@ extension Store: ProgramsStorage {
     /// Starts a run of the program on `day`, and ends the run the app was on, that day. One transaction: both
     /// happen, or neither.
     public func startRun(of programID: Program.ID, on day: Day) throws {
-        let made = Stored.instant(now())
+        let moment = now()
+        let made = Stored.instant(moment)
         try write { database in
-            try Self.endCurrentRun(on: day, at: made, in: database)
+            try Self.endCurrentRun(on: day, at: moment, in: database)
             try database.execute(
                 sql: """
                     INSERT INTO program_run (id, program_id, started_on, created_at, updated_at)
@@ -41,9 +42,9 @@ extension Store: ProgramsStorage {
 
     /// Ends the run the app is on, on `day`. With none, nothing changes.
     public func endRun(on day: Day) throws {
-        let changed = Stored.instant(now())
+        let moment = now()
         try write { database in
-            try Self.endCurrentRun(on: day, at: changed, in: database)
+            try Self.endCurrentRun(on: day, at: moment, in: database)
         }
     }
 
@@ -79,9 +80,11 @@ extension Store: ProgramsStorage {
     /// A workout of the run still in progress is finished in the same statement's transaction, as it is: at its
     /// last set logged, or at its start with none (the four-hour question's "Finish as it is"). It is of a run
     /// that is over, so it can no longer be resumed, and it must not stand in the way of the next run's. A timed
-    /// set still running stops with it, logging nothing.
-    private static func endCurrentRun(on day: Day, at instant: String, in database: Database) throws {
-        try stopTimers(in: database)
+    /// set still running is logged first, with the seconds done by `moment` (`stopTimers`), so the workout ends at
+    /// it.
+    private static func endCurrentRun(on day: Day, at moment: Date, in database: Database) throws {
+        let instant = Stored.instant(moment)
+        try stopTimers(at: moment, changed: instant, in: database)
         try database.execute(
             sql: """
                 UPDATE workout SET

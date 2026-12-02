@@ -26,7 +26,7 @@ public struct SkipSheet: Equatable, Sendable {
 
     /// Of `workout`, with the reasons `record` holds and `last`, the reason picked last.
     init(_ workout: LiveWorkout, reasons: [Exercise.ID: SkipReason], last: SkipReason?) {
-        rows = workout.exercises.filter { !$0.isStarted }.map {
+        rows = workout.untouched.map {
             Row(id: $0.exercise.id, name: $0.exercise.name, reason: reasons[$0.exercise.id])
         }
         let given = rows.filter { $0.reason != nil }.count

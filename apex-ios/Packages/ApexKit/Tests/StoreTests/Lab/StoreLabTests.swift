@@ -28,7 +28,8 @@
             try store.answer(
                 exerciseID: "row", ProgressionAnswer(Progression(direction: .stepUp, pounds: 65), taken: true))
             try store.tick(ProtocolTick(.warmUp, "Dynamic Warm-Up"), at: Self.started, in: .gmt)
-            try store.startTimer(exerciseID: "plank", number: 1, at: Self.started, in: .gmt)
+            try store.startTimer(
+                exerciseID: "plank", number: 1, values: SetValues(seconds: 30), at: Self.started, in: .gmt)
             return store
         }
 
@@ -90,7 +91,8 @@
             }
 
             #expect(rings.count == before + 1)
-            #expect(try store.openWorkout()?.sets.count == 1)
+            // The row logged, and the plank's numbers, kept by ▶ with its timer.
+            #expect(try store.openWorkout()?.sets.count == 2)
         }
 
         /// A batch that fails part way rings too: what it wrote before is in the database, and is shown.

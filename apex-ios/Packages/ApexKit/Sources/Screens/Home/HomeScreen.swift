@@ -104,16 +104,26 @@ extension HomeScreen {
         if case .loaded(.active(let home)) = program { home.subheader } else { nil }
     }
 
-    /// The card on top: Today with a program active, No Active Program with none, or the failure of the read that
-    /// would say which. One view whatever it shows, so it fades in when the program's state changes.
+    /// The card on top: Today with a program active (under the celebration card once the run is finished), No
+    /// Active Program with none, or the failure of the read that would say which. One view whatever it shows, so it
+    /// fades in when the program's state changes.
     @ViewBuilder
     private func topCard(of program: Loaded<HomeProgram>) -> some View {
         switch program {
         case .loaded(.active(let home)):
-            today(home.today)
-                // For the journeys: the card is there whatever the day makes it.
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("home.today")
+            VStack(spacing: Tokens.Spacing.cardGap) {
+                // Above Up next once the run is past its last week (13f). No button until the Program summary
+                // (segment 15) is built: nothing looks tappable that does nothing.
+                if let celebration = home.celebration {
+                    ProgramCompleteView(card: celebration)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("home.programComplete")
+                }
+                today(home.today)
+                    // For the journeys: the card is there whatever the day makes it.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("home.today")
+            }
         case .loaded(let none):
             ActionCardView(card: .noProgram(eyebrow: none.endedLine), primary: model.openPrograms)
         case .failed(let failure):

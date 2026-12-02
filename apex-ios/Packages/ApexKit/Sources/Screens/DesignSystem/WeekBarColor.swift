@@ -6,7 +6,7 @@ extension WeekBar.Fill {
     /// columns of `BlockColumns`. The three greys are the Library demo's (design/export/app/library.dc.html); the
     /// grey of the week a paused run stands in is the overview demo's (program.dc.html: the done grey at 55%). A
     /// week of a run that has ended is the Home demo's empty track (`#20232A`, the border's colour), which
-    /// `BlockColumns` fills with its share in moss.
+    /// `BlockBars` and `BlockColumns` fill with its share in moss.
     var color: Color {
         switch self {
         case .done: Tokens.Color.barDone

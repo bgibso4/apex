@@ -37,13 +37,7 @@ struct BlockColumns: View {
                 let height = bar.isDeload ? Metric.deloadHeight : Metric.height
                 RoundedRectangle(cornerRadius: Metric.radius)
                     .fill(bar.fill.color)
-                    .overlay(alignment: .bottom) {
-                        if case .logged(let share) = bar.fill {
-                            Rectangle()
-                                .fill(Tokens.Color.moss)
-                                .frame(height: height * share)
-                        }
-                    }
+                    .overlay { LoggedFill(fill: bar.fill, edge: .bottom) }
                     .clipShape(.rect(cornerRadius: Metric.radius))
                     .frame(height: height)
             }

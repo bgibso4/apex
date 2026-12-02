@@ -1,0 +1,90 @@
+# The live card's actions: Note, to failure, Reorder, est. 1RM, Swap, Add exercise
+
+Worker `seg5x`, 2026-12-02. What `docs/superpowers/handoff.md` ("Left from segments 5 and 6") lists as not built on
+the live workout's cards. Design: `design/export/app/live.dc.html`, `workout-notes.md`, `workout-decisions.md`,
+`logging-decisions.md` (Locked turns only).
+
+## 1. Note on a card (pull request A)
+
+**The demo** (`live.dc.html`: `openNote`, `saveNote`, the Note sheet): the open card's foot is Detail · Swap · Note,
+three tonal pills. Note opens a sheet (the app's sheet: ✕ discards, a blue ✓ keeps) titled Note, with one text field
+holding the draft ("Note for Barbell Row" as its placeholder) and three chips under it, "felt heavy", "machine busy",
+"form cue": a chip adds its words to the draft, after ", " when the draft has text. ✓ keeps the draft trimmed.
+A card with a note shows it above the foot: a ✎ and the note in grey, 12 px; a tap opens the sheet on it.
+
+**Storage:** none new. `workout_note` (v11) already holds one note an exercise of a workout, and the open workout's
+read already reads it (`WorkoutRecord.notes`). One write is added: `WorkoutStorage.note(exerciseID:_:)` on the open
+workout, through `Store.replaceNotes`' shape (changed in place, made, or removed when blank). Session detail then shows
+and edits the same record.
+
+**States:** the card with a note (a designed state from the demo: the Barbell Row card with "felt heavy" saved), the
+sheet open. The sheet's draft is the screen's (never stored until ✓).
+
+## 2. To failure (pull request A)
+
+**The rule is written** (`workout-notes.md` "Timed sets" and "The progression prompt"; `workout-decisions.md` turn on
+the timed card, Locked; `logging-decisions.md` "Timed sets", "Rest after a timed set"):
+
+- A set to failure is a timed set with no time to reach: its target line reads "To failure", its value is empty until
+  run, ▶ counts its clock **up** until ■, and ■ writes the time held as the set's value and starts the prescribed rest.
+- No progression prompt ("Going to failure gets no prompt: there is no target to raise").
+- PRs: the app has two kinds, est. 1RM and rep records; a time is neither, so a hold to failure is never a PR (as any
+  timed set today).
+- The rest is prescribed, never worked out from how long he held.
+
+**Model:** `SetWork.Amount.toFailure`, a timed amount with no seconds. None of Ben's programs asks for one; the demo's
+sample does (Plank, on the switch "Hold to failure"), so the designed state adds it to the sample as the carry is added.
+
+## 3. Reorder (pull request B)
+
+**The demo** (`live.dc.html`, "Reorder (earlier round 34a, 35b)", Locked in workout-decisions turn 416): ••• › Reorder
+opens a large sheet, ✕ discards and ✓ keeps; Done (finished exercises, grey, their tally, not movable) and Remaining
+(rows dragged, a superset one row; the dragged row has the accent outline and a dashed slot where it lands); an added
+row swipes to a grey bin (no added rows until Add exercise). Pick-up and drop play Ben's light haptic. ✓ lands on the
+Exercises part.
+
+**Storage:** the order is Ben's choice in a workout and must survive a kill, so it is stored. Migration `v15` (the
+first free name; `v14` is seg14's): a `position` for each slot of the workout, in a table of its own
+(`workout_order`: workout, slot id, position), since a slot is an exercise or a superset and `workout_exercise` is one
+row an exercise. A workout with no rows keeps the session's order.
+
+## 4. Est. 1RM entry: not built
+
+No demo draws it (Program Preview Demo: "Not drawn: a main lift with no est. 1RM"), and Ben said on issue 111 that an
+est. 1RM is asked for at Start or in a small onboarding, both waiting for his mocks (`docs/roadmap.md`, "Waiting on
+design"). Reported to the lead; nothing built.
+
+## 5. Swap and Add exercise (pull request C)
+
+Both pick an exercise from All exercises' list and store (segment 14, pull request #242, migration v14). Built only
+once that is on `main`.
+
+## Where it stands
+
+- [ ] A: Note on a card
+- [ ] A: To failure
+- [ ] B: Reorder
+- [ ] C: Swap, Add exercise (waits on #242)
+
+## Hand-off (seg5x, 2026-12-02 evening): plan written, no code yet
+
+Context ran out reading the docs. Pointers for the next worker, so the reading is not done twice:
+
+- **Note write:** mirror `Store.rate(exerciseID:rpe:)` (`Store+Workouts.swift`) for the open workout; reuse
+  `Store.replaceNotes`' UPDATE / INSERT ... WHERE NOT EXISTS statements for one exercise, and DELETE when
+  `WorkoutNotes` would drop the text (only spaces). Add `note(exerciseID:_:)` to `WorkoutStorage`
+  (`Training/WorkoutStorage.swift`); the open workout's read already fills `WorkoutRecord.notes`
+  (`Store.workout(_:in:withWhatItHolds:)`). Store+Notes' doc comment ("written only by Edit session") and AGENTS.md
+  "Data" (v11 sentence) change with it.
+- **Card foot:** `Screens/Workout/Live/ExerciseCardView.swift` ~line 150 draws Detail alone in the first of three
+  places; Swap stays out until C, Note joins as the third pill (demo: Detail · Swap · Note). The saved note line
+  (✎ + note, 12 px grey, tap opens the sheet) sits above the foot (`live.dc.html` lines 201-205).
+- **Note sheet markup:** `live.dc.html` line 424 (title "Note", ✕ / ✓, field with placeholder "Note for <name>",
+  chips "felt heavy", "machine busy", "form cue", 32 tall, 12/600, border `#2C3039`); logic lines 748-754.
+- **To failure:** `Training/SetWork.swift` (`Amount`), timed logic in `ScreenModels/Workout/Live/LiveWorkoutModel+Timed.swift`
+  and `CardClock.swift`; `Progression` must skip it. The demo's target string is "To failure" and its ghost
+  "Last 0:52 · 0:47 · 0:41" (`live.dc.html` line 1039). The designed state would add Plank to the sample as
+  `Program.samplesWithCarry` adds the carry (`TestSupport/DesignedState.swift` ~line 111).
+- **Reorder:** demo logic `live.dc.html` lines 966-1000; Locked in workout-decisions lines 403-417 (no undo toast).
+  Migration name v15 must be settled with the lead (v14 is #242's).
+- **Est. 1RM entry:** not built, see section 4. NEEDS BEN: where it is asked (issue 111 says his mocks).

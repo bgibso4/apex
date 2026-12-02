@@ -53,7 +53,7 @@ struct SessionEditTests {
 
         let page = try page(model)
         #expect(model.draft == nil)
-        #expect(page.exercises[0].record == nil)
+        #expect(page.exercises[0].rows.map(\.isRecord) == [false, false, false, false])
         #expect(page.heading.stats[1] == SummaryStat([.number("1")], label: "PRs"))
     }
 

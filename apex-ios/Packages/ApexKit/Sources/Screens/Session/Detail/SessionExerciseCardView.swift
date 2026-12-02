@@ -1,10 +1,12 @@
 import ScreenModels
 import SwiftUI
 
-/// An exercise on Session detail: its name, target and PR line at the left and its RPE at the right, then a row
-/// for each set logged under the column headings (session-decisions, Locked: 7b's Set · Weight · Reps, 8b's
-/// Set · value with no weight; a short set's number in grey). Read only.
-/// Design: the demo's card (`padding:14px 16px 6px`; the target's `margin-top:2px`, the PR line's 3; headings
+/// An exercise on Session detail: its name and target at the left and its RPE at the right, then a row for each set
+/// logged under the column headings (session-decisions, Locked: 7b's Set · Weight · Reps, 8b's Set · value with no
+/// weight; a short set's number in grey), the set that earned a PR carrying the live workout's PR tag beside its
+/// value (Ben, 2026-12-01: "use our PR label that we have mid-workout. It should be on the row that earns the PR").
+/// Read only.
+/// Design: the demo's card (`padding:14px 16px 6px`; the target's `margin-top:2px`; headings
 /// `margin:12px 0 4px`; the columns `48px 1fr 104px`, or `48px 104px`, 12 apart; rows 42 high under a hairline).
 struct SessionExerciseCardView: View {
     let card: SessionExerciseCard
@@ -12,7 +14,6 @@ struct SessionExerciseCardView: View {
     private enum Metric {
         static let card = EdgeInsets.card(bottom: 6)
         static let nameToTarget: CGFloat = 2
-        static let targetToRecord: CGFloat = 3
         static let headerGap: CGFloat = 10
         static let rpeGap: CGFloat = 6
         static let headingsTop: CGFloat = 12
@@ -54,12 +55,6 @@ struct SessionExerciseCardView: View {
                     .monospacedDigit()
                     .foregroundStyle(Tokens.Color.textMuted)
                     .padding(.top, Metric.nameToTarget)
-                if let record = card.record {
-                    Text(record)
-                        .font(Tokens.Typography.footnote)
-                        .foregroundStyle(Tokens.Color.moss)
-                        .padding(.top, Metric.targetToRecord)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .firstTextBaseline, spacing: Metric.rpeGap) {
@@ -76,7 +71,12 @@ struct SessionExerciseCardView: View {
         columns(
             Text("\(row.number)").foregroundStyle(Tokens.Color.textMuted),
             row.load.map { number($0, unit: card.loadUnit, color: Tokens.Color.text) },
-            number(row.value, unit: card.valueUnit, color: row.isShort ? Tokens.Color.textSecondary : Tokens.Color.text)
+            HStack(spacing: RecordTag.gap) {
+                number(
+                    row.value, unit: card.valueUnit, color: row.isShort ? Tokens.Color.textSecondary : Tokens.Color.text
+                )
+                if row.isRecord { RecordTag(isShown: true) }
+            }
         )
         .font(Tokens.Typography.lead)
         .monospacedDigit()

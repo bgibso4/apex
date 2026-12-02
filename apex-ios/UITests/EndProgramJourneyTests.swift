@@ -40,6 +40,10 @@ final class EndProgramJourneyTests: XCTestCase {
         XCTAssertTrue(overview.disappears(within: 5), "The ended program's overview is still up")
         XCTAssertEqual(ended.count, 1, "Home does not name the program that ended")
         XCTAssertFalse(app.buttons["home.program"].exists, "Home still shows the program's card")
+        // Once a program has ended, Home keeps This week and the ended program's card (Ben, 2026-12-01).
+        XCTAssertTrue(app.buttons["home.thisWeek"].exists, "Home lost This week when the program ended")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["home.endedProgram"].exists, "Home does not show the ended program's card")
 
         // Killed and launched again, with no flag: the end was written to the file, not kept in memory.
         app.terminate()

@@ -75,6 +75,8 @@ extension HomeScreen {
                     // Its tap opens the Program summary (segment 15), not built: until then it is no button, so
                     // nothing looks tappable that does nothing.
                     HomeProgramCard(card: ended.card, note: ended.note)
+                        // For the journeys.
+                        .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("home.endedProgram")
                         .rises(order: 4, when: hasArrived)
                 case .loaded(.none), .failed:

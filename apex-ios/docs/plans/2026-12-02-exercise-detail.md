@@ -106,6 +106,9 @@ Steps (TDD: each test written and seen failing first):
 4. A session's sets line with weights that differ (rule 2).
 5. Main lift or accessory with no program on (rule 3).
 6. Resources and the Note card not built (rule 7); link previews still open in the notes (the plainest: not fetched).
+7. The live card's foot has Detail alone in the first of its three places: Swap and Note are not built.
+8. A section with nothing in it (no rep records, no sessions) is left out; no demo draws one empty.
+9. The Sessions card shows three rows, then Show all (turn 9); the Rep records card shows every standing record, then Show all.
 
 ## What did not go as planned
 
@@ -116,3 +119,11 @@ Steps (TDD: each test written and seen failing first):
 - Branch `feat/ios-exercise-detail`, based on `feat/ios-progress` (a09044a, seg12a's open PR); local only, not pushed.
 - Done: the plan; `ExerciseSession` (a row's values) and `RepRecords` (rule 1) with their Mac tests. Both test suites pass in `make fast` (after `PersonalRecord.trackedReps` was widened to `package`).
 - Next: `ExerciseDetailModel` and the screen (PR 1's remaining steps), rebasing on `main` once seg12a's PR merges.
+
+### Hand-off (seg13a, 2026-12-02, second, at ~40% context)
+
+- Branch `feat/ios-exercise-detail`, still local, on `feat/ios-progress` (a09044a). Head 573b1af.
+- Done for PR 1: the model (0ef3b26) and the screens (573b1af): `ExerciseDetailScreen` on `PushedPage(title:subtitle:)` (subtitle added to `PushedPage`, nil by default), `EstimatedMaxCard` (no graph yet: PR 2 goes between the numbers and "What is"), `RepRecordsCard`, `ExerciseSessionRow`, the Show all pages `RepRecordsScreen` (latest, other counts, History by year with Apple's menu, `ExerciseDetailModel.recordsReps`) and `ExerciseSessionsScreen` (`ExerciseDetailPage.months`). One destination shape on both tabs: `.exercise(model, Subpage?)`, drawn by `ExerciseDetailPages`. Ways in: the live card's Detail (`LiveWorkoutModel.detail(_:)` → `WorkoutModel.openExercise`) and Progress's lift tiles (`ProgressModel.open(_:)`, its new `path` and `ProgressDestination`, Session detail through Home's factory set in `AppModel`). All exercises' rows are segment 14's.
+- Designed states `exercise.main` and `exercise.whatIs` (Progress's fixture, Back Squat's tile opened; `HistoryFixture.openSquat`), mocks rendered, `ExercisePictureTests`, test-map rows.
+- Checked: `make build` green, `make fast` green, `make lint` clean. Not done: `make snapshots-record` for the two states, `make compare` and opening the images, `make affected` (the live card's foot changes Live's pictures: re-record those too and name the reason in the commit), AGENTS.md's "Exercise detail" section and the roadmap line, `make unused`, the second agent's review, push and gate. `make device` is skipped today (lead's order).
+- Then PRs 2 to 4 as planned.

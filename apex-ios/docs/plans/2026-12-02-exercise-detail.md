@@ -114,5 +114,5 @@ Steps (TDD: each test written and seen failing first):
 ### Hand-off (seg13a, 2026-12-02, stopped on a usage limit)
 
 - Branch `feat/ios-exercise-detail`, based on `feat/ios-progress` (a09044a, seg12a's open PR); local only, not pushed.
-- Done: the plan; `ExerciseSession` (a row's values) and `RepRecords` (rule 1) with their Mac tests. `ExerciseSessionTests` was seen failing for the missing type; neither test file has been run green yet (`make fast` takes about 7 min cold in this checkout).
-- Next: run `make fast`; then `ExerciseDetailModel` and the screen (PR 1's remaining steps), rebasing on `main` once seg12a's PR merges.
+- Done: the plan; `ExerciseSession` (a row's values) and `RepRecords` (rule 1) with their Mac tests. Both test suites pass in `make fast` (after `PersonalRecord.trackedReps` was widened to `package`).
+- Next: `ExerciseDetailModel` and the screen (PR 1's remaining steps), rebasing on `main` once seg12a's PR merges.

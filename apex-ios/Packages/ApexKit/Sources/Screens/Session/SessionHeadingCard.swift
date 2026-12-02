@@ -22,7 +22,7 @@ struct SessionHeadingCard: View {
     }
 
     var body: some View {
-        Card(padding: Metric.card, isEarned: isEarned) {
+        Card(padding: Metric.card, kind: isEarned ? .earned : .plain) {
             VStack(alignment: .leading, spacing: 0) {
                 Eyebrow(text: heading.eyebrow)
                 Text(heading.title)

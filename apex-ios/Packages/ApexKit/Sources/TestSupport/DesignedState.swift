@@ -10,6 +10,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case homeWorkoutDay = "home.workoutDay"
     case homeNoProgram = "home.noProgram"
     case homePaused = "home.paused"
+    case homeCheckIn = "home.checkIn"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
     case previewProgression = "preview.progression"
@@ -60,24 +61,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
-        case .homeWorkoutDay:
-            // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on, with the
-            // demo's recovery.
-            return AppModel(
-                home: HomeModel(programs: .samples(run: .pillars, today: .mockToday), recovery: SampleRecovery()))
-        case .homePaused:
-            // The Home demo's `Paused` state: that run, paused that day.
-            return AppModel(
-                home: HomeModel(
-                    programs: .samples(run: .pillars, pausedOn: .mockToday, today: .mockToday),
-                    recovery: SampleRecovery()))
-        case .homeNoProgram:
-            // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on, with its record.
-            let programs = ProgramsModel.samples(run: .pillars, today: .mockToday) { store in
-                try Self.done(in: store, except: [.fixture("2026-08-14"), .fixture("2026-08-17")])
-                try store.endRun(on: .mockToday)
-            }
-            return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
+        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn:
+            return home()
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             return AppModel(
@@ -206,7 +191,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// Every session of Pillars done on its own day, at 5:30 pm, before the day the mocks are drawn on, but those
     /// on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as the demo's columns
     /// miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's moss.
-    private static func done(in store: Store, except missed: Set<Day> = []) throws {
+    /// Each in `minutes`.
+    static func done(in store: Store, except missed: Set<Day> = [], minutes: Int = 60) throws {
         // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
         let program = Program.samples[0]
         for week in 1...3 {
@@ -214,7 +200,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 guard let day = scheduled.day, day < .mockToday, !missed.contains(day) else { continue }
                 guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else { continue }
                 try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
-                try store.finishWorkout(at: start.addingTimeInterval(3600))
+                try store.finishWorkout(at: start.addingTimeInterval(Double(minutes) * 60))
             }
         }
     }

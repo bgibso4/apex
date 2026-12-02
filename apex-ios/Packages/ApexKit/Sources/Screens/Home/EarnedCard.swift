@@ -43,7 +43,7 @@ struct EarnedCard<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        Card(padding: EarnedCardMetric.card, isEarned: true) {
+        Card(padding: EarnedCardMetric.card, kind: .earned) {
             VStack(spacing: 0) {
                 Text(eyebrow)
                     .font(Tokens.Typography.eyebrow)

@@ -3,10 +3,13 @@ import SwiftUI
 import TestSupport
 
 /// The Home tab. Design: home-decisions (the Locked table; turn 37c for the header, turn 34 for the cards' order:
-/// Today, Recovery, This week, Program; Check-in is a later segment's). Its cards rise in when it arrives (turn
-/// 30).
+/// Check-in, Today, Recovery, This week, Program). Its cards rise in when it arrives (turn 30), and the check-in,
+/// when one is due, arrives last, its place opening above Today.
 struct HomeScreen: View {
     @Bindable var model: HomeModel
+    /// Whether Home's arrival has begun: only a check-in there as Home arrives waits for the cards to rise; one that
+    /// comes due on a later read opens at once.
+    @State private var arrivalBegan = false
 
     var body: some View {
         NavigationStack(path: $model.path) {
@@ -14,9 +17,18 @@ struct HomeScreen: View {
             // place at once, and only the top card answers a change of state, with its fade.
             Arrives { hasArrived in
                 page(of: model.program, hasArrived: hasArrived)
+                    // After the update that starts the arrival, so that one still waits.
+                    .onChange(of: hasArrived, initial: true) { _, arrived in
+                        if arrived { arrivalBegan = true }
+                    }
             }
             .background { ScreenField() }
             .onAppear { model.refresh() }
+            .sheet(item: Bindable(model.checkIn).asking) { card in
+                CheckInSheet(model: model.checkIn, card: card)
+            }
+            // Here, not on the sheet, which goes as it plays (APEX README, Haptics: "saving the check-in").
+            .sensoryFeedback(.success, trigger: model.checkIn.saves)
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
                 case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))
@@ -53,39 +65,86 @@ extension HomeScreen {
         } small: {
             Wordmark(place: .bar)
         } content: {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
-                topCard(of: program)
-                    .fadesIn(on: model.topCard)
-                    .rises(order: 1, when: hasArrived)
-                // Under Today, in every state of Home (home-decisions turn 34; Locked: "Identical 6a in every Home
-                // state"). Left out when there is no number to show.
-                if let recovery = model.recovery {
-                    RecoveryCardView(card: recovery)
-                        .rises(order: 2, when: hasArrived)
-                }
-                switch program {
-                case .loaded(.active(let home)):
-                    thisWeek(home.week, hasArrived: hasArrived)
-                    Button(action: model.openOverview) {
-                        HomeProgramCard(card: home.card, note: home.programNote)
-                    }
-                    .buttonStyle(.cardPress)
-                    .accessibilityIdentifier("home.program")
-                    .rises(order: 4, when: hasArrived)
-                case .loaded(.ended(let ended)):
-                    thisWeek(ended.week, hasArrived: hasArrived)
-                    // Its tap opens the Program summary (segment 15), not built: until then it is no button, so
-                    // nothing looks tappable that does nothing.
-                    HomeProgramCard(card: ended.card, note: ended.note)
-                        // For the journeys.
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("home.endedProgram")
-                        .rises(order: 4, when: hasArrived)
-                case .loaded(.none), .failed:
-                    EmptyView()
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                checkIn(hasArrived: hasArrived, lastRise: lastRise(of: program))
+                cards(of: program, hasArrived: hasArrived)
             }
             .padding(.top, Tokens.Spacing.cardGap)
+        }
+    }
+
+    /// The check-in, above Today in every state of Home (turn 34), while one is due. As Home arrives its place opens
+    /// after the last card has risen (the Home demo: `last + 480 + 200` ms after the first rise), at once when it
+    /// comes due later; it opens over 440 ms and its dot pulses once when it has (motion-decisions, Home: turns 30
+    /// and 31). A Save collapses it over 320 ms once the sheet has gone (260 ms). A new check-in is a new card, and
+    /// pulses again. With the app's animations off it is in place.
+    private func checkIn(hasArrived: Bool, lastRise: Int) -> some View {
+        let card: CheckInCard? = if case .loaded(let card?) = model.checkIn.card { card } else { nil }
+        let opens =
+            arrivalBegan
+            ? 0 : Double(lastRise) * Tokens.Motion.Duration.riseStagger + Tokens.Motion.Duration.checkInAfterRise
+        return GrowsOpen(
+            item: hasArrived ? card : nil,
+            opening: Tokens.Motion.checkInOpen,
+            closing: Tokens.Motion.checkInCollapse,
+            openDelay: opens,
+            closeDelay: Tokens.Motion.Duration.checkInCollapseDelay
+        ) { card in
+            Button(action: model.checkIn.ask) {
+                CheckInCardView(card: card, pulseDelay: opens + Tokens.Motion.Duration.checkInPulseDelay)
+            }
+            .buttonStyle(.cardPress)
+            .id(card.workoutID)
+            // The gap under it is its own, so it closes with it.
+            .padding(.bottom, Tokens.Spacing.cardGap)
+        }
+    }
+
+    /// The order of the last card to rise in (`rises(order:when:)` below): the Program card, or with none, Recovery,
+    /// or Today's place alone.
+    private func lastRise(of program: Loaded<HomeProgram>) -> Int {
+        switch program {
+        case .loaded(.active), .loaded(.ended): Self.programRise
+        case .loaded(.none), .failed: model.recovery == nil ? 1 : 2
+        }
+    }
+
+    /// The Program card's order, the last of the four.
+    private static let programRise = 4
+
+    /// Today, Recovery, This week and Program, or what stands in their place.
+    private func cards(of program: Loaded<HomeProgram>, hasArrived: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.cardGap) {
+            topCard(of: program)
+                .fadesIn(on: model.topCard)
+                .rises(order: 1, when: hasArrived)
+            // Under Today, in every state of Home (home-decisions turn 34; Locked: "Identical 6a in every Home
+            // state"). Left out when there is no number to show.
+            if let recovery = model.recovery {
+                RecoveryCardView(card: recovery)
+                    .rises(order: 2, when: hasArrived)
+            }
+            switch program {
+            case .loaded(.active(let home)):
+                thisWeek(home.week, hasArrived: hasArrived)
+                Button(action: model.openOverview) {
+                    HomeProgramCard(card: home.card, note: home.programNote)
+                }
+                .buttonStyle(.cardPress)
+                .accessibilityIdentifier("home.program")
+                .rises(order: Self.programRise, when: hasArrived)
+            case .loaded(.ended(let ended)):
+                thisWeek(ended.week, hasArrived: hasArrived)
+                // Its tap opens the Program summary (segment 15), not built: until then it is no button, so
+                // nothing looks tappable that does nothing.
+                HomeProgramCard(card: ended.card, note: ended.note)
+                    // For the journeys.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("home.endedProgram")
+                    .rises(order: Self.programRise, when: hasArrived)
+            case .loaded(.none), .failed:
+                EmptyView()
+            }
         }
     }
 

@@ -283,6 +283,28 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v12") { database in
+            // The pain Ben gave a finished workout at Home's next-day check-in (segment 7, home-decisions turns 21
+            // and 22): 0 (none) to 10 (worst), and the moment he rated it with the zone he was in. What he answered,
+            // never what follows from it: whether the check-in is due is worked out from the workout's end. One
+            // answer a workout (`workout_pain_one`, the index on `workout_id` too), changed in place; Discard and
+            // Delete remove it with the workout.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_pain (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        pain INTEGER NOT NULL CHECK (pain BETWEEN 0 AND 10),
+                        rated_at TEXT NOT NULL CHECK (rated_at GLOB '\(Stored.instantShape)'),
+                        rated_zone TEXT NOT NULL CHECK (rated_zone <> ''),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_pain_one ON workout_pain (workout_id);
+                    """
+            )
+        }
         return migrator
     }()
 }

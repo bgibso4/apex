@@ -6,10 +6,14 @@ enum Tokens {
     enum Color {
         static let accent = SwiftUI.Color(
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 1)
+        static let accentEdge = SwiftUI.Color(
+            .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x66 / 255)
         static let accentPressed = SwiftUI.Color(
             .sRGB, red: 0x56 / 255, green: 0x88 / 255, blue: 0xB3 / 255, opacity: 1)
         static let accentTint = SwiftUI.Color(
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x1A / 255)
+        static let accentWash = SwiftUI.Color(
+            .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x0A / 255)
         static let barDone = SwiftUI.Color(
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let barPaused = SwiftUI.Color(
@@ -123,6 +127,8 @@ enum Tokens {
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
+        static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()
+        static let sheetHeadingTracking: CGFloat = -0.3
         static let statNote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
         static let statValue = Font.system(size: 18, weight: .heavy).monospacedDigit()
         static let supersetRest = Font.system(size: 13, weight: .heavy).monospacedDigit()
@@ -160,6 +166,9 @@ enum Tokens {
 
     enum Motion {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
+        static let checkInCollapse = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.32)
+        static let checkInOpen = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.44)
+        static let checkInPulse = Animation.easeOut(duration: 0.9)
         static let contentSwap = Animation.easeOut(duration: 0.24)
         static let dayMarker = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.17)
         static let edgeLight = Animation.timingCurve(0.45, 0.05, 0.3, 1, duration: 1.5)
@@ -184,6 +193,9 @@ enum Tokens {
 
         enum Duration {
             static let chartBarStagger: TimeInterval = 0.04
+            static let checkInAfterRise: TimeInterval = 0.68
+            static let checkInCollapseDelay: TimeInterval = 0.26
+            static let checkInPulseDelay: TimeInterval = 0.4
             static let numberRoll: TimeInterval = 0.45
             static let pressHold: TimeInterval = 0.35
             static let recordTagDelay: TimeInterval = 0.15
@@ -203,6 +215,7 @@ enum Tokens {
         }
 
         enum Distance {
+            static let checkInPulse: CGFloat = 8
             static let miniTitleRise: CGFloat = 7
             static let recordRise: CGFloat = 14
             static let rise: CGFloat = 12

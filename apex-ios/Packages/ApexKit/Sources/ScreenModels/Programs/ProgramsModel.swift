@@ -90,6 +90,11 @@ import Training
         }
     }
 
+    /// Home's check-in over the same storage and programs, on the same day and clock.
+    package func checkIn() -> CheckInModel {
+        CheckInModel(storage: storage, programs: programs, today: today, now: now, zone: zone)
+    }
+
     /// Session detail of the finished workout `id`, its That day read from `recovery`.
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
         SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: programs)

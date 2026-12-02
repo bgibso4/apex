@@ -24,4 +24,14 @@ public nonisolated struct SummaryStat: Equatable, Sendable {
             : [.number("\(minutes)"), .unit(" min")]
         return Self(parts, label: "Time")
     }
+
+    /// Its value as one line of text: "54 min", "1 h 23 m". The check-in's context line says a workout's length so.
+    var text: String {
+        parts.map {
+            switch $0 {
+            case .number(let text), .unit(let text): text
+            }
+        }
+        .joined()
+    }
 }

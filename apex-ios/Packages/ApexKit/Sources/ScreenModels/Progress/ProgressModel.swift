@@ -96,7 +96,7 @@ import Training
         if case .loaded(let page) = page { self.index = page.index } else { self.index = index }
     }
 
-    private static func read(
+    static func read(
         _ storage: any HistoryStorage, _ programs: [Program], _ source: Source
     ) -> Loaded<ProgressHistory> {
         .reading("Progress", logger: logger) {

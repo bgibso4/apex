@@ -1,0 +1,115 @@
+import Core
+import Foundation
+import OSLog
+import Observation
+import Training
+
+/// Exercise detail's model: one read, History's and the run as Home has it (Progress's), and the period the chip
+/// and the arrows pick (plan 2026-12-02-exercise-detail). It stores nothing and changes nothing; the bell marks it
+/// stale and it reads again when next shown, as Progress does.
+@Observable public final class ExerciseDetailModel: Identifiable {
+    /// The exercise's name: the page's title, whatever its read did.
+    public let title: String
+    /// "Legs": the body parts it trains, the line under the large title. Equipment waits for the exercise library
+    /// (NEEDS BEN 2).
+    public let subheader: String
+    /// The page, or the failure of the read it comes from: never an empty page.
+    public private(set) var page: Loaded<ExerciseDetailPage>
+    /// 6M is the chip first shown, as Progress's.
+    public private(set) var chip = ProgressChip.sixMonths
+    /// "What is est. 1RM?" open in place (turn 8a).
+    public var explanationOpen = false
+    /// Whoever pushed the page opens a workout's Session detail.
+    package var openSession: (UUID) -> Void = { _ in }
+
+    private let exercise: Exercise
+    private let storage: any HistoryStorage
+    private let programs: [Program]
+    private let source: () -> ProgressModel.Source
+    private var history: Loaded<ProgressHistory>
+    private var isMainLift: Bool
+    /// Which of the chip's pages, 0 the latest.
+    private var index = 0
+    private var isStale = false
+    private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+
+    init(
+        exercise: Exercise,
+        storage: any HistoryStorage,
+        programs: [Program],
+        source: @escaping () -> ProgressModel.Source
+    ) {
+        self.exercise = exercise
+        self.storage = storage
+        self.programs = programs
+        self.source = source
+        title = exercise.name
+        subheader = BodyPart.allCases.filter(exercise.bodyParts.contains).map(\.name).joined(separator: " · ")
+        let now = source()
+        let isMainLift = Self.isMainLift(exercise, on: now.active?.program, of: programs)
+        let history = ProgressModel.read(storage, programs, now)
+        self.isMainLift = isMainLift
+        self.history = history
+        page = history.map {
+            ExerciseDetailPage(of: exercise, isMainLift: isMainLift, in: $0, chip: .sixMonths, index: 0)
+        }
+    }
+
+    /// A chip tapped: its latest page.
+    public func pick(_ chip: ProgressChip) {
+        guard chip != self.chip else { return }
+        self.chip = chip
+        show(0)
+    }
+
+    /// ‹: the period before this one.
+    public func back() {
+        if case .loaded(let page) = page, page.canGoBack { show(index + 1) }
+    }
+
+    /// ›: the period after this one.
+    public func forward() {
+        if case .loaded(let page) = page, page.canGoForward { show(index - 1) }
+    }
+
+    /// A row of Sessions or of the rep records: its workout's Session detail.
+    public func open(_ session: ExerciseSession) { openSession(session.workoutID) }
+
+    /// A rep record: the workout that set it.
+    public func open(_ record: RepRecords.Record) { openSession(record.workoutID) }
+
+    /// Storage changed (the bell), or the day may have: read again when next shown.
+    public func storageChanged() { isStale = true }
+
+    /// The page is shown: read again if storage changed since the last read.
+    public func appear() {
+        guard isStale else { return }
+        isStale = false
+        let now = source()
+        isMainLift = Self.isMainLift(exercise, on: now.active?.program, of: programs)
+        history = ProgressModel.read(storage, programs, now)
+        show(index)
+    }
+
+    private func show(_ index: Int) {
+        self.index = index
+        page = history.map {
+            ExerciseDetailPage(of: exercise, isMainLift: isMainLift, in: $0, chip: chip, index: index)
+        }
+    }
+
+    /// Lift type "Automatic" (exercise turn 37a; plan rule 3): the program the app is on decides when it holds the
+    /// exercise; else a main lift when any of the app's programs has it as one.
+    static func isMainLift(_ exercise: Exercise, on program: Program?, of programs: [Program]) -> Bool {
+        if let program, program.sessions.contains(where: { $0.exercises.contains { $0.exercise.id == exercise.id } }) {
+            return program.mainLifts.contains { $0.lift.id == exercise.id }
+        }
+        return programs.contains { $0.mainLifts.contains { $0.lift.id == exercise.id } }
+    }
+}
+
+/// A page is the screen it was opened as: a path holds the model itself.
+extension ExerciseDetailModel: nonisolated Hashable {
+    public nonisolated static func == (lhs: ExerciseDetailModel, rhs: ExerciseDetailModel) -> Bool { lhs === rhs }
+    public nonisolated func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
+}

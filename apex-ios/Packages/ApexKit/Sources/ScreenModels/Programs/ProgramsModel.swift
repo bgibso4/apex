@@ -93,12 +93,20 @@ import Training
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {
-        ProgressModel(storage: storage, programs: programs) {
-            let active = self.activeProgress
-            let ended = self.lastEnded?.progress
-            let opens = active?.weekOpens ?? ended?.weekOpens ?? .sunday
-            return ProgressModel.Source(today: self.today(), active: active, lastEnded: ended, weekOpens: opens)
-        }
+        ProgressModel(storage: storage, programs: programs) { self.progressSource() }
+    }
+
+    /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
+    package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
+        ExerciseDetailModel(exercise: exercise, storage: storage, programs: programs) { self.progressSource() }
+    }
+
+    /// What Home's read knows that History's does not, at each read of Progress and of Exercise detail.
+    private func progressSource() -> ProgressModel.Source {
+        let active = activeProgress
+        let ended = lastEnded?.progress
+        let opens = active?.weekOpens ?? ended?.weekOpens ?? .sunday
+        return ProgressModel.Source(today: today(), active: active, lastEnded: ended, weekOpens: opens)
     }
 
     /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),

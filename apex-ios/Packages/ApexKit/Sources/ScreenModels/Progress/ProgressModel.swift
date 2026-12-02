@@ -18,6 +18,8 @@ import Training
     public var path: [ProgressDestination] = []
     /// Makes a workout's Session detail: Home's, which knows where That day reads from.
     var sessionDetail: ((UUID) -> SessionDetailModel)?
+    /// Makes a lift's Exercise detail: `ProgramsModel.exerciseDetail(of:)`, the Workout tab's too.
+    var exerciseDetail: ((Exercise) -> ExerciseDetailModel)?
 
     /// What Home's read knows that History's does not.
     struct Source {
@@ -85,14 +87,9 @@ import Training
     /// A lift's tile: its Exercise detail, its rows opening Session detail and its Show all rows its own pages
     /// (plan 2026-12-02-exercise-detail, rule 6).
     public func open(_ tile: LiftTile) {
-        let exercises = programs.lazy.flatMap(\.sessions).flatMap(\.exercises).map(\.exercise)
-        guard let exercise = exercises.first(where: { $0.id == tile.id }) else { return }
-        let detail = ExerciseDetailModel(exercise: exercise, storage: storage, programs: programs, source: source)
-        detail.openSession = { [weak self] in self?.openSession($0) }
-        detail.openSubpage = { [weak self, weak detail] in
-            if let detail { self?.path.append(.exercise(detail, $0)) }
-        }
-        path.append(.exercise(detail, nil))
+        exerciseDetail?(tile.exercise).push(
+            onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
+            openingSessions: { [weak self] in self?.openSession($0) })
     }
 
     /// Storage changed (the bell), or the day may have: read again when next shown, and so does what is pushed.

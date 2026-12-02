@@ -8,7 +8,7 @@ import Training
 /// 21a; plan 2026-12-02-exercise-detail, rule 2).
 struct ExerciseSessionTests {
     private func session(
-        _ sets: [(Double?, Int)], rpe: Int? = 8, deload: Bool = false, record: Bool = false
+        _ sets: [(Double?, Int?)], rpe: Int? = 8, deload: Bool = false, record: Bool = false
     ) -> ExerciseSession {
         ExerciseSession(
             workoutID: UUID(),
@@ -42,6 +42,19 @@ struct ExerciseSessionTests {
         #expect(session([(nil, 12), (nil, 10)]).setsLine == "12, 10")
     }
 
+    /// Sets with no reps logged are not reps: with none, the line counts the sets.
+    @Test func setsOfNoRepsAreCounted() {
+        #expect(session([(270, nil), (270, nil), (270, nil)]).setsLine == "3 sets · 270 lb")
+        #expect(session([(nil, nil)]).setsLine == "1 set")
+        #expect(session([(270, 8), (270, nil)]).setsLine == "1 × 8 · 270 lb")
+    }
+
+    /// A set of no weight among weighted ones changes neither the reps nor the weight.
+    @Test func aSetOfNoWeightLeavesTheLineAlike() {
+        #expect(session([(270, 8), (nil, 8)]).setsLine == "2 × 8 · 270 lb")
+        #expect(session([(270, 8), (nil, 7)]).setsLine == "8, 7 · 270 lb")
+    }
+
     /// Under the sets: the RPE and the program, and Deload in a deload week (21a); an accessory's RPE is its
     /// number, so its line is the program.
     @Test func theLineUnderSaysRPEAndTheProgram() {
@@ -52,12 +65,12 @@ struct ExerciseSessionTests {
     }
 
     /// The number at the right: the session's est. 1RM for a main lift (its best set, Epley), its RPE for an
-    /// accessory, "—" when unrated.
+    /// accessory, "–" (the app's no-value mark) when unrated.
     @Test func theNumberIsTheEstimatedMaxOrTheRPE() {
         // 270 × 8: 270 × 38 / 30 = 342; 275 × 7 = 339.2.
         #expect(session([(270, 8), (275, 7)]).number(isMainLift: true) == "342")
         #expect(session([(40, 12)], rpe: 8).number(isMainLift: false) == "8")
-        #expect(session([(40, 12)], rpe: nil).number(isMainLift: false) == "—")
+        #expect(session([(40, 12)], rpe: nil).number(isMainLift: false) == "–")
     }
 
     /// The date tile: the weekday over the day.

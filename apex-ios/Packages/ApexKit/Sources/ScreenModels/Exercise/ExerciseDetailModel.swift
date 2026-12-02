@@ -21,8 +21,8 @@ import Training
     package var openSession: (UUID) -> Void = { _ in }
     /// The Rep records page's History, narrowed to one count by its menu; nil is All reps.
     public var recordsReps: Int?
-    /// Whoever pushed the page pushes its Rep records or Sessions page over it.
-    package var openSubpage: (Subpage) -> Void = { _ in }
+    /// Whoever pushed the page pushes it, or its Rep records or Sessions page over it (nil is the page itself).
+    private var push: (ExerciseDetailModel, Subpage?) -> Void = { _, _ in }
 
     /// A page of the exercise's own, behind a card's Show all (exercise turn 9: never expanded in place).
     public nonisolated enum Subpage: Hashable, Sendable {
@@ -61,6 +61,17 @@ import Training
         }
     }
 
+    /// Pushes the page on a tab: `push` puts it, and its Show all pages, on the tab's path, and its rows open
+    /// `openSession`, the tab's Session detail.
+    package func push(
+        onto push: @escaping (ExerciseDetailModel, Subpage?) -> Void,
+        openingSessions openSession: @escaping (UUID) -> Void
+    ) {
+        self.push = push
+        self.openSession = openSession
+        push(self, nil)
+    }
+
     /// A chip tapped: its latest page.
     public func pick(_ chip: ProgressChip) {
         guard chip != self.chip else { return }
@@ -85,10 +96,10 @@ import Training
     public func open(_ record: RepRecords.Record) { openSession(record.workoutID) }
 
     /// Rep records' Show all.
-    public func showAllRecords() { openSubpage(.records) }
+    public func showAllRecords() { push(self, .records) }
 
     /// Sessions' Show all.
-    public func showAllSessions() { openSubpage(.sessions) }
+    public func showAllSessions() { push(self, .sessions) }
 
     /// Storage changed (the bell), or the day may have: read again when next shown.
     public func storageChanged() { isStale = true }

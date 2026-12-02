@@ -93,7 +93,9 @@ import Training
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {
-        ProgressModel(storage: storage, programs: programs) { self.progressSource() }
+        let progress = ProgressModel(storage: storage, programs: programs) { self.progressSource() }
+        progress.exerciseDetail = { self.exerciseDetail(of: $0) }
+        return progress
     }
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).

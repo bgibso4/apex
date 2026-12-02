@@ -18,7 +18,6 @@ struct ExerciseDetailScreen: View {
         static let chip: CGFloat = 28
         static let sectionTop: CGFloat = 4
         static let labelToCard: CGFloat = 8
-        static let foot: CGFloat = 44
     }
 
     /// The sessions on the card; the rest are on the Sessions page (turn 9).
@@ -85,13 +84,7 @@ struct ExerciseDetailScreen: View {
                     .buttonStyle(.plain)
                 }
                 if page.sessions.count > Self.sessionsShown {
-                    Hairline()
-                    Button("Show all", action: model.showAllSessions)
-                        .buttonStyle(.plain)
-                        .font(Tokens.Typography.value)
-                        .foregroundStyle(Tokens.Color.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: Metric.foot)
-                        .contentShape(.rect)
+                    ShowAllFoot(action: model.showAllSessions)
                 }
             }
         }

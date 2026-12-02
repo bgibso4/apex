@@ -152,12 +152,9 @@ import Training
     /// A live card's Detail: the exercise's Exercise detail, on the tab's path, its rows opening Session detail
     /// and its Show all rows its own pages.
     private func openExercise(_ exercise: Exercise) {
-        let detail = programs.exerciseDetail(of: exercise)
-        detail.openSession = { [weak self] in self?.openSession($0) }
-        detail.openSubpage = { [weak self, weak detail] in
-            if let detail { self?.path.append(.exercise(detail, $0)) }
-        }
-        path.append(.exercise(detail, nil))
+        programs.exerciseDetail(of: exercise).push(
+            onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
+            openingSessions: { [weak self] in self?.openSession($0) })
     }
 
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,

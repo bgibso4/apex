@@ -8,8 +8,9 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     public let label: String
     public let canGoBack: Bool
     public let canGoForward: Bool
-    /// "368": the mean of the best three sessions' est. 1RMs in the period. Nil with none there.
-    public let now: String?
+    /// "368": Progress's tile's number, the mean of the best three sessions' est. 1RMs in the period; "–" with none
+    /// there.
+    public let now: String
     /// "370 · Oct 15": the best session's est. 1RM on or before the period's last day, and its day (rule 4).
     public let best: String?
     /// The corner's change against the period's baseline (Progress's rule). Nil with nothing to compare.
@@ -44,28 +45,24 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
 
     /// Page `index` of `chip` for `exercise`, 0 the latest; an index past the last page is the last.
     init(of exercise: Exercise, isMainLift: Bool, in history: ProgressHistory, chip: ProgressChip, index: Int) {
-        let periods = ProgressPeriod.periods(
-            of: chip, today: history.today, since: history.firstDay, runs: history.runs)
-        let index = min(max(index, 0), periods.count - 1)
-        let period = periods[index]
-        label = period.label
-        canGoBack = index < periods.count - 1
-        canGoForward = index > 0
+        let page = ProgressPeriod.Page(index, of: chip, in: history)
+        label = page.period.label
+        canGoBack = page.canGoBack
+        canGoForward = page.canGoForward
         self.isMainLift = isMainLift
         sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0) }
         records = RepRecords(of: sessions, today: history.today)
-        // Progress's tile, read the same way: a program's page is its run's sessions alone.
-        let every = LiftSessions(of: exercise.id, in: history.entries)
-        let own = { LiftSessions(of: exercise.id, in: history.entries(of: $0)) }
-        now = (period.run.map(own) ?? every).estimatedMax(in: period.days).map { "\(Int($0.rounded()))" }
+        // Now and the change are Progress's tile's for the lift: never worked out twice.
+        let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history).tile
+        now = tile.value
+        change = tile.change
         // The earliest of the best on a tie: the day it was first lifted.
-        let best = sessions.reversed().filter { $0.day <= period.days.upperBound }
+        let best = sessions.reversed().filter { $0.day <= page.period.days.upperBound }
             .reduce(nil as ExerciseSession?) { kept, next in
                 (next.estimatedMax ?? 0) > (kept?.estimatedMax ?? 0) ? next : kept
             }
         self.best = best.flatMap { session in
             session.estimatedMax.map { "\(Int($0.rounded())) · \(session.day.monthAndDay)" }
         }
-        change = every.change(on: chip, over: period, runs: history.runs, own: own).map(PercentChange.init)
     }
 }

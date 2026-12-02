@@ -93,12 +93,13 @@ public nonisolated struct RepRecords: Equatable, Sendable {
     /// The days a record stays New.
     private static let newDays = 14
 
-    /// The records of `sessions` (any order; the rows are newest first), as of `today`.
+    /// The records of `sessions`, the newest first as History reads them (two workouts on a day by their start), as
+    /// of `today`.
     package init(of sessions: [ExerciseSession], today: Day) {
         let counts = PersonalRecord.trackedReps.sorted()
         var best: [Int: Double] = [:]
         var set: [Setting] = []
-        for session in sessions.sorted(by: { $0.day < $1.day }) {
+        for session in sessions.reversed() {
             var heaviest: [Int: Double] = [:]
             for values in session.sets {
                 guard let pounds = values.pounds, let reps = values.reps, pounds > 0,
@@ -113,7 +114,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
             }
             for (count, pounds) in heaviest { best[count] = max(best[count] ?? 0, pounds) }
         }
-        history = set.enumerated().map { index, record in
+        let records = set.enumerated().map { index, record in
             let beatenLater = set[(index + 1)...].contains { $0.reps >= record.reps && $0.pounds > record.pounds }
             let higher = best.filter { $0.key > record.reps }.values.max() ?? 0
             return Record(
@@ -126,6 +127,12 @@ public nonisolated struct RepRecords: Equatable, Sendable {
                 isStanding: !beatenLater && record.pounds > higher
             )
         }
-        .sorted { $0.day != $1.day ? $0.day > $1.day : $0.reps < $1.reps }
+        // Newest first, and on one day the lower count first, then the later workout's.
+        history = records.indices.sorted { lhs, rhs in
+            let (left, right) = (records[lhs], records[rhs])
+            if left.day != right.day { return left.day > right.day }
+            return left.reps != right.reps ? left.reps < right.reps : lhs > rhs
+        }
+        .map { records[$0] }
     }
 }

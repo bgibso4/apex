@@ -129,4 +129,12 @@ struct RepRecordsTests {
         #expect(records.years(reps: nil).map { $0.records.count } == [1, 2])
         #expect(records.years(reps: 3).flatMap { $0.records.map(\.pounds) } == [300, 270])
     }
+
+    /// Two workouts on one day are walked in the order they were done: the later one beats the earlier.
+    @Test func twoWorkoutsOnOneDayKeepTheirOrder() {
+        let records = records(session("2026-06-01", (290, 5)), session("2026-06-01", (270, 5)))
+
+        #expect(records.history.map(\.pounds) == [290, 270])
+        #expect(records.history.map(\.gain) == [20, nil])
+    }
 }

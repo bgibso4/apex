@@ -58,7 +58,7 @@ struct EstimatedMaxCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 label("Now")
                 HStack(alignment: .firstTextBaseline, spacing: Metric.valueToUnit) {
-                    Text(page.now ?? "—")
+                    Text(page.now)
                         .font(Tokens.Typography.readout)
                         .tracking(Tokens.Typography.readoutTracking)
                         .foregroundStyle(Tokens.Color.text)

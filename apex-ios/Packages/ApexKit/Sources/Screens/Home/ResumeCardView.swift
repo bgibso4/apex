@@ -19,11 +19,8 @@ struct ResumeCardView: View {
         static let barToButton: CGFloat = 16
     }
 
-    /// 10a's `padding:16px`, as the other cards in Today's place.
-    private static let padding = EdgeInsets.card(top: 16, bottom: 16)
-
     var body: some View {
-        Card(padding: Self.padding) {
+        Card(padding: ActionCardView.padding) {
             VStack(alignment: .leading, spacing: 0) {
                 TimelineView(.periodic(from: card.startedAt, by: 1)) { context in
                     CardHeading(eyebrow: card.eyebrow, title: card.title, line: card.line(at: context.date))

@@ -22,19 +22,21 @@ public nonisolated struct ResumeCard: Equatable, Sendable {
     public let startedAt: Date
 
     /// The open `record` of `session` in `program`. Every member of a superset is an exercise, as the live workout
-    /// counts them; done is every set logged (`LiveWorkout.Entry.isFinished`), and the current one is the first
-    /// that is not.
+    /// counts them; done is every set logged (`LiveWorkout.Entry.isFinished`), and the current one is the one the
+    /// live workout opens (`LiveWorkout.firstUnfinished`: in a superset, its open member), so Home names what
+    /// Resume opens.
     init(_ record: WorkoutRecord, of session: Program.Session, in program: Program) {
-        let exercises = LiveWorkout(program: program, session: session, record: record, maxes: [:]).exercises
-        let current = exercises.firstIndex { !$0.isFinished }
+        let workout = LiveWorkout(program: program, session: session, record: record, maxes: [:])
+        let exercises = workout.exercises
+        let current = workout.firstUnfinished
         eyebrow = "In progress · started \(Self.startTime(of: record))"
         title = session.name
         progress =
-            current.map { "Exercise \($0 + 1) of \(exercises.count) · \(exercises[$0].exercise.name)" }
+            exercises.firstIndex { $0.exercise.id == current }
+            .map { "Exercise \($0 + 1) of \(exercises.count) · \(exercises[$0].exercise.name)" }
             ?? "All \(exercises.count) exercises logged"
-        segments = exercises.indices.map { index in
-            guard let current else { return .done }
-            return index < current ? .done : index == current ? .current : .ahead
+        segments = exercises.map { entry in
+            entry.isFinished ? .done : entry.exercise.id == current ? .current : .ahead
         }
         startedAt = record.startedAt
     }

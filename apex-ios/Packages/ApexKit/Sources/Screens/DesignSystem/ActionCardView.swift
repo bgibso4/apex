@@ -19,8 +19,8 @@ struct ActionCardView: View {
     }
 
     /// The Home demo's 16 all round (`padding:16px`), on every tab: Ben, 2026-12-01, the card sits alike on Home and
-    /// the Workout tab (design/README.md, "Decided by Ben").
-    private static let padding = EdgeInsets.card(top: 16, bottom: 16)
+    /// the Workout tab (design/README.md, "Decided by Ben"). Every card in Today's place takes it.
+    static let padding = EdgeInsets.card(top: 16, bottom: 16)
 
     var body: some View {
         Card(padding: Self.padding) {

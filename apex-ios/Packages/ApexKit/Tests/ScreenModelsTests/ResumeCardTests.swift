@@ -55,6 +55,29 @@ struct ResumeCardTests {
         #expect(card.segments.first == .current)
     }
 
+    /// In a superset the current one is the member the live workout opens: the one with fewest sets logged.
+    @Test func inASupersetItIsTheMemberThatOpens() throws {
+        try store.startWorkout(week: 3, sessionID: Self.session, at: started, in: .gmt)
+        try logEverySet(of: ["weighted-pull-up", "barbell-row", "overhead-press"])
+        try store.logSet(
+            exerciseID: "plyo-push-up", number: 1, values: SetValues(reps: 8), at: started, in: .gmt)
+
+        let card = try resume(on: home())
+
+        #expect(card.progress == "Exercise 5 of 6 · Copenhagen Plank")
+        #expect(card.segments == [.done, .done, .done, .ahead, .current, .ahead])
+    }
+
+    /// A segment is grey because its exercise is done, wherever it is: done out of order is done.
+    @Test func anExerciseDoneOutOfOrderIsDone() throws {
+        try store.startWorkout(week: 3, sessionID: Self.session, at: started, in: .gmt)
+        try logEverySet(of: ["hammer-curl"])
+
+        let card = try resume(on: home())
+
+        #expect(card.segments == [.current, .ahead, .ahead, .ahead, .ahead, .done])
+    }
+
     @Test func everySetLoggedSaysSo() throws {
         try store.startWorkout(week: 3, sessionID: Self.session, at: started, in: .gmt)
         try logEverySet(of: Self.exercises)
@@ -63,6 +86,16 @@ struct ResumeCardTests {
 
         #expect(card.progress == "All 6 exercises logged")
         #expect(card.segments == Array(repeating: .done, count: 6))
+    }
+
+    /// Rule taken 1: Resume wins over the day's own session when the workout open is another day's.
+    @Test func itWinsOverTheDaysOwnSession() throws {
+        clock.iso = "2026-08-21"
+        try store.startWorkout(week: 3, sessionID: Self.session, at: started, in: .gmt)
+
+        let card = try resume(on: home())
+
+        #expect(card.title == "Upper Strength · Heavy Pull")
     }
 
     /// Rule taken 1: Resume wins Today's place whatever the run otherwise says.
@@ -88,6 +121,9 @@ struct ResumeCardTests {
         try store.startWorkout(week: 3, sessionID: Self.session, at: started, in: .gmt)
         let app = AppModel(home: home())
         app.selectedTab = .home
+
+        app.home.secondary(of: try today(on: app.home))
+        #expect(app.selectedTab == .home)
 
         app.home.primary(of: try today(on: app.home))
 

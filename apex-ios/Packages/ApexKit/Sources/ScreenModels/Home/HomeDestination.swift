@@ -8,6 +8,8 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     /// A session's preview, opened from a session's row in either of those.
     case session(SessionPreview)
     case history(HistoryModel)
+    /// A finished workout, from a History row.
+    case sessionDetail(SessionDetailModel)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

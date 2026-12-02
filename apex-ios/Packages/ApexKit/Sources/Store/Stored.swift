@@ -35,6 +35,12 @@ enum Stored {
 
     static func id(_ uuid: UUID) -> String { uuid.uuidString.lowercased() }
 
+    /// The id a column holds. What a table's check cannot see is reported, never guessed.
+    static func uuid(_ text: String) throws -> UUID {
+        guard let uuid = UUID(uuidString: text) else { throw StoreError.notAnID(text) }
+        return uuid
+    }
+
     /// To the nearest millisecond. The format itself cuts a moment short, and a moment a hair under its
     /// millisecond (as one read back from this text is) would then be written a millisecond early.
     static func instant(_ date: Date) -> String { date.addingTimeInterval(halfAMillisecond).formatted(instantStyle) }

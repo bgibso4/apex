@@ -1,0 +1,133 @@
+import Core
+import Foundation
+import ScreenModels
+import Store
+import TestSupport
+import Testing
+import Training
+
+/// The three ways into Session detail (session-decisions, Inherited: History rows, the day's card, Workout
+/// complete), each opening the workout it shows, and what a delete there leaves behind.
+struct SessionDetailWiringTests {
+    private let fixture: LiveFixture
+
+    init() throws {
+        fixture = try LiveFixture()
+    }
+
+    /// Today's session started and finished through the tab, Workout complete showing.
+    private func finished() throws -> (AppModel, UUID) {
+        let (app, live) = try fixture.started()
+        let row = SetValues(pounds: 165, reps: 8)
+        try fixture.store.logSet(exerciseID: "barbell-row", number: 1, values: row, at: fixture.clock.now, in: .gmt)
+        let id = try #require(try fixture.store.openWorkout()?.id)
+        live.confirmFinish()
+        return (app, id)
+    }
+
+    @Test func workoutCompletesViewSessionOpensTheWorkoutJustFinished() throws {
+        let (app, id) = try finished()
+
+        app.workout.viewCompletedSession()
+
+        #expect(app.workout.details.map(\.id) == [id])
+    }
+
+    /// Deleted from Workout complete's View session: nothing is left to show there, so the tab is on today.
+    @Test func deletingFromWorkoutCompleteBringsTheTabBackOnToday() throws {
+        let (app, _) = try finished()
+        app.workout.viewCompletedSession()
+
+        try #require(app.workout.details.last).confirmDelete()
+
+        #expect(app.workout.path.isEmpty)
+        #expect(app.workout.complete == nil)
+    }
+
+    @Test func theDoneCardsViewSessionOpensItsWorkout() throws {
+        let (app, id) = try finished()
+        app.workout.done()
+
+        app.workout.viewShownSession()
+
+        #expect(app.workout.details.map(\.id) == [id])
+    }
+
+    @Test func aHistoryRowOpensItsWorkoutAndADeleteTakesItOff() throws {
+        let (app, id) = try finished()
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content else {
+            Issue.record("no History")
+            return
+        }
+        let row = try #require(groups.first?.cards.first?.rows.first)
+
+        history.open(row)
+        guard case .sessionDetail(let detail) = app.home.path.last else {
+            Issue.record("no Session detail")
+            return
+        }
+        #expect(detail.id == id)
+        detail.confirmDelete()
+
+        #expect(app.home.path.count == 1)
+        history.appear()
+        #expect(history.content == .noHistory)
+    }
+
+    /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off.
+    @Test func aWorkoutDeletedElsewhereTakesItsPageOff() throws {
+        let (app, id) = try finished()
+        app.workout.viewCompletedSession()
+
+        try fixture.store.deleteWorkout(id)
+
+        #expect(app.workout.path.isEmpty)
+    }
+
+    /// Deleted from History while Workout complete still shows it: its View session pushes no empty page, and the
+    /// tab comes back on today, with nothing left to show.
+    @Test func viewingAWorkoutDeletedElsewherePushesNothing() throws {
+        let (app, id) = try finished()
+        try fixture.store.deleteWorkout(id)
+
+        app.workout.viewCompletedSession()
+
+        #expect(app.workout.path.isEmpty)
+        #expect(app.workout.complete == nil)
+    }
+
+    @Test func aHistoryRowOfAWorkoutGonePushesNothing() throws {
+        let (app, id) = try finished()
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content else {
+            Issue.record("no History")
+            return
+        }
+        let row = try #require(groups.first?.cards.first?.rows.first)
+        try fixture.store.deleteWorkout(id)
+
+        history.open(row)
+
+        #expect(app.home.path.count == 1)
+    }
+
+    /// The tab's own History: a row pushes its Session detail over it, and a delete there leaves History open.
+    @Test func theWorkoutTabsHistoryRowPushesOverIt() throws {
+        let (app, id) = try finished()
+        app.workout.done()
+        app.workout.openHistory()
+        let history = try #require(app.workout.history)
+        guard case .groups(let groups) = history.content else {
+            Issue.record("no rows")
+            return
+        }
+
+        history.open(try #require(groups.first?.cards.first?.rows.first))
+        #expect(app.workout.details.map(\.id) == [id])
+        try #require(app.workout.details.last).confirmDelete()
+
+        #expect(app.workout.details.isEmpty)
+        #expect(app.workout.history === history)
+    }
+}

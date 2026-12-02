@@ -79,7 +79,7 @@ struct WorkoutSkipReasonStoreTests {
         let store = try open()
         try store.skip([Self.row], because: .itHurt)
         try store.finishWorkout(at: Self.started.addingTimeInterval(1800))
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
         #expect(try store.finishedWorkouts().isEmpty)
     }
 }

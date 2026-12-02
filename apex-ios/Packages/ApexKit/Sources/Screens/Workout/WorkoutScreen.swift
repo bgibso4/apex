@@ -33,9 +33,6 @@ struct WorkoutScreen: View {
         static let hairlineToDay: CGFloat = 14
         /// The demo pads the day card 16 at its foot, more than a card's own padding (`padding:14px 16px 16px`).
         static let dayCard = EdgeInsets.card(bottom: 16)
-        /// The demo pads its one card 20 above (`padding:20px 16px 16px`, No Active Program); the paused card and
-        /// Up next stand in the same place and take the same.
-        static let actionCard = EdgeInsets.card(top: 20, bottom: 16)
         static let textToButton: CGFloat = 16
         /// Between View session and the done card's ••• (no mock draws the menu: the gap of the set columns).
         static let buttonGap: CGFloat = 12
@@ -128,15 +125,16 @@ struct WorkoutScreen: View {
 
     @ViewBuilder
     private func page(_ content: WorkoutContent) -> some View {
-        Group {
-            switch content.body {
-            case .card(let card, let action):
-                ActionCardView(card: card, primary: { model.act(action) }, padding: Metric.actionCard)
-            case .week(let week):
-                self.week(week)
-            }
+        switch content.body {
+        case .card(let card, let action):
+            // Where Home draws the same card, and as Home pads it: switching tabs moves nothing (Ben, 2026-12-01:
+            // design/README.md, "Decided by Ben"). The Workout demo's 17 above and 20 at the top are not taken.
+            ActionCardView(card: card, primary: { model.act(action) })
+                .padding(.top, Tokens.Spacing.cardGap)
+        case .week(let week):
+            self.week(week)
+                .padding(.top, Metric.headerToCard)
         }
-        .padding(.top, Metric.headerToCard)
     }
 
     /// The day card, and under it the picked day's session laid out. What changes with the day comes in from the

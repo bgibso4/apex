@@ -55,4 +55,22 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let done = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH '· Done'")).firstMatch
         XCTAssertTrue(done.appears(within: 5), failure(in: app, "The tab does not say today is done"))
     }
+
+    /// Ben's recording from the phone (2026-12-01): the set editor on 123, ✓ kept the numbers and closed the sheet,
+    /// and the sheet came straight back on the same set, again and again. The typed field, ending its editing as
+    /// the sheet left, wrote the editor back after ✓ had closed it. On the live demo: Barbell Row's set 1, 165 lb.
+    func testTheEditorClosedByItsCheckStaysClosed() {
+        let app = launchApp(["-State", "live.exercises"])
+        let numbers = app.buttons["live.numbers.barbell-row.1"]
+        XCTAssertTrue(numbers.appears(within: 10), failure(in: app, "The workout did not open"))
+        numbers.tap()
+        let check = app.buttons["Done"]
+        XCTAssertTrue(check.appears(within: 5), failure(in: app, "The set editor did not open"))
+        app.buttons["123"].tap()
+        app.typeText("0")
+        check.tap()
+
+        XCTAssertTrue(check.disappears(within: 5), failure(in: app, "✓ did not close the editor"))
+        XCTAssertFalse(check.appears(within: 2), failure(in: app, "The editor opened again by itself"))
+    }
 }

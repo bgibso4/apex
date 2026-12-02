@@ -87,7 +87,7 @@ struct LiveWorkoutView: View {
         .sheet(isPresented: isEditing) {
             if let editor = model.editor {
                 SetEditorSheet(
-                    editor: Binding(get: { model.editor ?? editor }, set: { model.editor = $0 }),
+                    editor: Binding(get: { model.editor ?? editor }, set: model.change),
                     save: model.saveEdit
                 )
             }

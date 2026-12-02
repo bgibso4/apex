@@ -1,8 +1,9 @@
 #!/usr/bin/env bats
 bats_require_minimum_version 1.5.0
 
-# scripts/mac-turn.sh: one simulator test run at a time on this Mac (`hold`), and a calm Mac before the timed part
-# (`calm`). The lock is a file of the test's own, so nothing here waits for a real run. The Mac is never measured:
+# scripts/mac-turn.sh: one simulator test run at a time on this Mac (`hold`), builds and the Mac tests waiting for it
+# (`wait`), and a calm Mac before the timed part (`calm`).
+# The lock is a file of the test's own, so nothing here waits for a real run. The Mac is never measured:
 # APEX_MAC_READING is a stand-in that gives the lines of $READINGS one call after another, and its last line for good.
 # Nothing here waits a fixed time for another process: a holder keeps the lock until the test makes the file
 # `release`, and the test goes on when the lock file names the holder, or when a waiter has said it waits.
@@ -123,6 +124,29 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
   [[ "$stderr" != *"waiting"* ]] || false
 }
 
+# Issue 180 (Ben, option 1): a build or the Mac tests started in another checkout while a run times its tests made
+# them slower. They wait for that run first, and hold nothing while they work.
+@test "wait goes on at once when no run holds the Mac, and leaves the lock free" {
+  turn wait "build in a"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  [ -z "$stderr" ]
+  lock_is_free
+}
+
+@test "wait waits for the run that holds the Mac, saying whom it waits for, and holds nothing after" {
+  holder "gate in first"
+  "$TURN" wait "fast in second" 2>waiting 3>&- && echo second >>order &
+  until_in "waiting" waiting
+  [ ! -e order ] # the wait has not ended
+  first="$(named_pid)"
+  : >release
+  wait
+  [ "$(tr '\n' ' ' <order)" = "first second " ]
+  [[ "$(sed -n 1p waiting)" == "mac-turn: waiting for another simulator test run to end (gate in first, pid $first since "*") · "*" s so far" ]] || false
+  lock_is_free
+}
+
 @test "the Mac itself gives a reading: the real measuring command, once" {
   unset APEX_MAC_READING
   APEX_CALM_CAP=0 turn calm
@@ -194,6 +218,8 @@ named_pid() { sed -n 's/.*, pid \([0-9]*\) since .*/\1/p' "$APEX_TURN_LOCK"; }
   turn hold "only a name"
   [ "$status" -eq 64 ]
   turn wait
+  [ "$status" -eq 64 ]
+  turn wait "build in a" extra
   [ "$status" -eq 64 ]
   [[ "$stderr" == "usage: mac-turn.sh "* ]] || false
 }

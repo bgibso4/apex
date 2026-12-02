@@ -145,8 +145,8 @@ import Training
         path.append(.history(history))
     }
 
-    /// A History row: the workout's Session detail, which leaves the path once it is deleted or found gone. A
-    /// workout already gone pushes nothing.
+    /// A History row, or a done session's row in the overview: the workout's Session detail, which leaves the path
+    /// once it is deleted or found gone. A workout already gone pushes nothing.
     func openSession(_ id: UUID) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }

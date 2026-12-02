@@ -20,8 +20,8 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     /// "Mon" for a program with no run; "Mon 17" in a run; "—" while a pause leaves the session undated.
     public let day: String
     public let name: String
-    /// "Today", on the day itself. No length is shown on a row of a week's list (Ben, 2026-11-30, issue 138),
-    /// whatever a program states.
+    /// "Today", on the day itself, while its session is not done: a row has "✓ or Today" (APEX README). No length
+    /// is shown on a row of a week's list (Ben, 2026-11-30, issue 138), whatever a program states.
     public let note: String?
     /// Its day is behind: the name is drawn grey.
     public let isPast: Bool
@@ -62,7 +62,7 @@ nonisolated extension SessionLine {
                 id: id,
                 day: day.weekdayAndDay,
                 name: scheduled.session.name,
-                note: day == progress.today ? "Today" : nil,
+                note: day == progress.today && workout == nil ? "Today" : nil,
                 isPast: day < progress.today,
                 workout: workout
             )

@@ -112,7 +112,7 @@ struct SessionDetailWiringTests {
         #expect(app.home.path.count == 1)
     }
 
-    /// The overview's session row of a workout done: it has its ✓, and opens that workout's Session detail, not the
+    /// The overview's session row of a workout done: it has its ✓ (and no "Today"), and opens that workout's Session detail, not the
     /// session's preview (Ben, 2026-12-01). A row of a session not done still opens its preview.
     @Test func theOverviewsRowOfADoneSessionOpensItsWorkout() throws {
         let (app, id) = try finished()
@@ -127,7 +127,8 @@ struct SessionDetailWiringTests {
         let undone = try #require(lines.first { $0.workout == nil })
 
         #expect(done.workout == id)
-        #expect(done.note == "Today")
+        // Done today: its ✓ stands where "Today" would (APEX README: "✓ or Today").
+        #expect(done.note == nil)
         overview.content.open(session: done.id)
         guard case .sessionDetail(let detail) = app.home.path.last else {
             Issue.record("no Session detail")

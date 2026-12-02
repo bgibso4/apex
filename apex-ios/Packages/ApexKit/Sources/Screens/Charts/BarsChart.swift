@@ -16,7 +16,8 @@ struct BarsChart: View {
         static let corner: CGFloat = 1.5
         /// A week ahead: the demo's stub of a track, a tenth of the chart.
         static let ahead: CGFloat = 0.1
-        /// The most bars a page draws: a year of weeks and the one under way.
+        /// Room for more bars than a page draws by week (6M is 26 weeks and the one under way; 1Y and All go by
+        /// month), so a program's run longer than 6M still fits.
         static let slots = 54
     }
 
@@ -48,8 +49,8 @@ struct BarsChart: View {
                                 view.opacity(bar == nil ? 0 : 1)
                             }
                             // The bars grow once, on arrival (motion 23a).
-                            .animation(Tokens.Motion.chartRange) { bar in
-                                bar.scaleEffect(y: hasArrived ? 1 : 0, anchor: .bottom)
+                            .animation(Tokens.Motion.chartRange) { growing in
+                                growing.scaleEffect(y: hasArrived ? 1 : 0, anchor: .bottom)
                             }
                             .offset(x: bar == nil ? size.width : slot * CGFloat(index) + (slot - width) / 2)
                     }

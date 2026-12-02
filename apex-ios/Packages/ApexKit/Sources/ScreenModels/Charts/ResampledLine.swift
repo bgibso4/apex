@@ -10,7 +10,9 @@ public nonisolated struct ResampledLine: Equatable, Sendable {
     /// `count` heights, or none when there is no line.
     public let heights: [Double]
 
-    /// `points` from left to right. One point, or points all at one place across, is a level line; none is no line.
+    /// `points` from left to right; none is no line. Points all at one place across are a level line of no width there:
+    /// a chart that shows a lone point widens it first, each in its own way (`SparkChart` across its slot,
+    /// `TileLineChart` across the tile).
     public init(_ points: [(across: Double, height: Double)]) {
         start = points.first?.across ?? 0
         end = points.last?.across ?? 1

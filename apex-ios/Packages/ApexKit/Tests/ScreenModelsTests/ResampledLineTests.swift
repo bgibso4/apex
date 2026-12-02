@@ -17,8 +17,8 @@ struct ResampledLineTests {
         #expect(rounded([line.heights[1]]) == rounded([1 / Double(ResampledLine.count - 1)]))
     }
 
-    /// One point is a level line at its height, starting and ending where it is.
-    @Test func onePointIsALevelLine() {
+    /// One point is a level line of no width at its height: a chart widens a lone point before it gets here.
+    @Test func onePointIsALevelLineOfNoWidth() {
         let line = ResampledLine([(across: 0.5, height: 0.3)])
 
         #expect(line.start == 0.5)

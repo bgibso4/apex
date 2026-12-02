@@ -11,7 +11,7 @@
 - **Restore (the default on the page):** one copy is put back whole, never merged. The steps are: pick a copy, download it, check it (it must not be newer than the build; an older copy is migrated), set the current database aside so the restore can be undone, then swap the file and reopen. There is no merge because a discarded or deleted workout leaves no trace, so a merge by id and `updated_at` would bring it back.
 - **Gateway:** `BackupDestination` (save, list, fetch, remove) in `Training`. `Store` takes the copy with GRDB's backup API. iCloud is named in one folder only. Its folder code runs on the Mac against a temporary directory.
 
-**Decided:** asked; not answered.
+**Decided:** Ben, 2026-12-02: on the back burner, not skipped; the phone's iCloud Backup is the net until then (issue 224).
 
 **Left for whoever builds segment 16, once Ben answers:**
 - **Ben sets up:** the iCloud capability (iCloud Documents) and the two containers on the developer site, then new profiles. This is an entitlements change, so it is his.

@@ -90,6 +90,17 @@ import Training
         }
     }
 
+    /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
+    /// reads; its weeks open as Calendar's do.
+    package func progress() -> ProgressModel {
+        ProgressModel(storage: storage, programs: programs) {
+            let active = self.activeProgress
+            let ended = self.lastEnded?.progress
+            let opens = active?.weekOpens ?? ended?.weekOpens ?? .sunday
+            return ProgressModel.Source(today: self.today(), active: active, lastEnded: ended, weekOpens: opens)
+        }
+    }
+
     /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
     /// else of the run that ended last (Home's ended card, and End program). Nil mid-program (NEEDS BEN 1), and with
     /// no run to report. Its Recovery card is read from `recovery`.

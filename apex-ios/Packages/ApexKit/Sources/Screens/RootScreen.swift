@@ -36,8 +36,9 @@ public struct RootScreen: View {
         switch tab {
         case .home: HomeScreen(model: model.home)
         case .workout: WorkoutScreen(model: model.workout)
+        case .progress: ProgressScreen(model: model.progress)
         // Not built yet: the bare field.
-        case .progress, .run: ScreenField()
+        case .run: ScreenField()
         }
     }
 }

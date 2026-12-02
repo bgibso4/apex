@@ -6,10 +6,11 @@ import SwiftUI
 struct SegmentSwitch<Value: Hashable>: View {
     let segments: [(title: String, value: Value)]
     @Binding var selection: Value
+    /// A segment's height: the preview demo's 30, unless the screen's own demo draws another.
+    var segmentHeight: CGFloat = 30
 
-    /// Instance constants: a generic type cannot hold static ones.
+    /// An instance constant: a generic type cannot hold a static one.
     private let trackInset: CGFloat = 3
-    private let segmentHeight: CGFloat = 30
 
     var body: some View {
         HStack(spacing: 0) {

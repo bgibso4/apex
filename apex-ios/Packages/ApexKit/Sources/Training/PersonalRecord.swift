@@ -26,7 +26,7 @@ public struct PersonalRecord: Equatable, Sendable {
     /// Epley's est. 1RM, weight × (1 + reps ÷ 30) (plan rule 2: the old app's; the design names no formula), times
     /// 30: weight × (30 + reps). Compared this way, never divided: two equal est. 1RMs (175 × 2 and 160 × 5) are
     /// equal here, where a `Double` rounds the divided ones apart (the review of #166).
-    static func estimatedMaxScore(pounds: Double, reps: Int) -> Double {
+    package static func estimatedMaxScore(pounds: Double, reps: Int) -> Double {
         pounds * Double(30 + reps)
     }
 

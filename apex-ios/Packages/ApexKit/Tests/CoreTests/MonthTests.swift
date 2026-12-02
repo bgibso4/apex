@@ -11,6 +11,13 @@ struct MonthTests {
         #expect(Month(containing: day("2026-08-20")).first == day("2026-08-01"))
     }
 
+    @Test func monthsAreCountedAcrossAYearsEnd() {
+        let november = Month(containing: day("2025-11-11"))
+        #expect(Month(containing: day("2026-02-01")).months(since: november) == 3)
+        #expect(november.months(since: Month(containing: day("2026-02-01"))) == -3)
+        #expect(november.months(since: november) == 0)
+    }
+
     @Test func aMonthHoldsEachOfItsDaysInOrder() {
         let august = Month(containing: day("2026-08-20"))
         #expect(august.days.count == 31)

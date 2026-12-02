@@ -52,7 +52,7 @@ None of these is chosen by a session. Each is brought to Ben with its options lo
 |---|---|---|
 | Segment 5, the live workout | The rest timer on the lock screen and in the background: a Live Activity (`ActivityKit`) | In scope (Ben, 2026-11-29). How it is built, and what it shows, goes to Ben first |
 | Segment 5 | Haptics | Apple's own. Which haptic for which moment is tried in the device lab first |
-| Before segment 12, Progress | Charts: an investigation of the options against Ben's chart designs (Apple's Swift Charts is the one July's spec expected) | Asked for by Ben, 2026-11-29. Not started |
+| Before segment 12, Progress | Charts: an investigation of the options against Ben's chart designs (Apple's Swift Charts is the one July's spec expected) | Asked for by Ben, 2026-11-29. **Decided 2026-12-02: drawn in SwiftUI behind our own components** (option B; `docs/decisions/2026-12-02-charts/decisions.md`). No package, so `scripts/gateways.txt` keeps `-`; the values are ours (`ScreenModels/Charts/`), one component per chart in `Screens/Charts/` |
 | Segment 16, backup | Where the copy goes and how it is restored: iCloud first, Cloudflare possibly second | Decided in outline (Ben, 2026-11-29). Which iCloud mechanism (a file in iCloud Drive, CloudKit), and the restore, go to Ben first. No restore exists today |
 | Segment 16, Whoop | Sign-in and where the token is kept | July's spec: Apple's web sign-in sheet, the token in the Keychain, through the existing Worker. To confirm |
 | First real use, at the latest segment 17 | Crash reports: Apple's MetricKit | Yes (Ben, 2026-11-29). How the reports get off the phone goes to Ben first |

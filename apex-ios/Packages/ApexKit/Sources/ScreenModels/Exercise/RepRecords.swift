@@ -1,0 +1,78 @@
+import Core
+import Foundation
+import Training
+
+/// An exercise's rep records, worked out from its sessions and never stored (exercise-detail-notes, "Rep records").
+/// Judged as the live workout judges a PR (`PersonalRecord`; plan 2026-12-02-exercise-detail, rule 1): the record
+/// for N reps is the heaviest weight of any set of N reps or more; a set belongs to the largest tracked count at or
+/// under its reps; a count's record stands while nothing heavier was lifted for a higher count.
+public nonisolated struct RepRecords: Equatable, Sendable {
+    public struct Record: Equatable, Sendable {
+        public let reps: Int
+        public let pounds: Double
+        /// Pounds over the record it beat; nil for the first of its count ("First").
+        public let gain: Double?
+        public let day: Day
+        public let workoutID: UUID
+        /// Set within the 14 days up to today.
+        public let isNew: Bool
+        /// Still the record for its count: not beaten since, by its count or a higher one.
+        public let isStanding: Bool
+    }
+
+    /// Every record set, the newest first; on one day, the lower count first.
+    public let history: [Record]
+
+    /// The records that stand, by count: the card's rows.
+    public var standing: [Record] { history.filter(\.isStanding).sorted { $0.reps < $1.reps } }
+
+    /// The newest standing record: the Rep records page's top card.
+    public var latest: Record? { history.first(where: \.isStanding) }
+
+    /// A record as it was set, before what came after it is known.
+    private struct Setting {
+        let reps: Int
+        let pounds: Double
+        let gain: Double?
+        let session: ExerciseSession
+    }
+
+    /// The days a record stays New.
+    private static let newDays = 14
+
+    /// The records of `sessions` (any order; the rows are newest first), as of `today`.
+    package init(of sessions: [ExerciseSession], today: Day) {
+        let counts = PersonalRecord.trackedReps.sorted()
+        var best: [Int: Double] = [:]
+        var set: [Setting] = []
+        for session in sessions.sorted(by: { $0.day < $1.day }) {
+            var heaviest: [Int: Double] = [:]
+            for values in session.sets {
+                guard let pounds = values.pounds, let reps = values.reps, pounds > 0,
+                    let count = counts.last(where: { $0 <= reps })
+                else { continue }
+                heaviest[count] = max(heaviest[count] ?? 0, pounds)
+            }
+            for (count, pounds) in heaviest.sorted(by: { $0.key < $1.key }) {
+                let prior = best.filter { $0.key >= count }.values.max()
+                if let prior, pounds <= prior { continue }
+                set.append(Setting(reps: count, pounds: pounds, gain: prior.map { pounds - $0 }, session: session))
+            }
+            for (count, pounds) in heaviest { best[count] = max(best[count] ?? 0, pounds) }
+        }
+        history = set.enumerated().map { index, record in
+            let beatenLater = set[(index + 1)...].contains { $0.reps >= record.reps && $0.pounds > record.pounds }
+            let higher = best.filter { $0.key > record.reps }.values.max() ?? 0
+            return Record(
+                reps: record.reps,
+                pounds: record.pounds,
+                gain: record.gain,
+                day: record.session.day,
+                workoutID: record.session.workoutID,
+                isNew: today.days(since: record.session.day) < Self.newDays,
+                isStanding: !beatenLater && record.pounds > higher
+            )
+        }
+        .sorted { $0.day != $1.day ? $0.day > $1.day : $0.reps < $1.reps }
+    }
+}

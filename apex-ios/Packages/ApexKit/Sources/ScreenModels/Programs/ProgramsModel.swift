@@ -23,15 +23,13 @@ import Training
         return ProgramOverviewModel(
             program: active.program,
             run: active.run,
+            workouts: active.workouts,
             storage: storage,
             today: today,
             browse: browse,
             changed: changed
         )
     }
-
-    /// The run the app is on, as the last read found it. Nil when none is active, and when that read failed.
-    var activeRun: ProgramRun? { activeProgress?.run }
 
     /// The run the app is on with its program, on the day of the last read: Home's cards are made from it, so
     /// they and the active program's card here are of one read and one day. Nil when none is active, and when

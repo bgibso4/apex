@@ -2,9 +2,10 @@ import ScreenModels
 import SwiftUI
 
 /// One session in a week's list: its day, its name, and "Today" at its right on the day itself. A session whose
-/// day is behind is drawn grey. The whole row opens the session's preview (overview-decisions turn 6: "a session
-/// previews"), with no chevron: a row that opens something has none. Design: APEX README, Program overview ("a
-/// row per session: day and date, name, length or ✓ or Today"). The measurements are the overview demo's
+/// day is behind is drawn grey; one done has the demo's moss ✓ at its right as well (Ben, 2026-12-01). The whole row
+/// opens the session's preview (overview-decisions turn 6: "a session previews"), or a done session's Session
+/// detail (Ben, 2026-12-01), with no chevron: a row that opens something has none. Design: APEX README, Program
+/// overview ("a row per session: day and date, name, length or ✓ or Today"). The measurements are the overview demo's
 /// (design/export/app/program.dc.html). A tap shows the card press, as everything that opens a screen does (the lead's
 /// default, 2026-12-01: the demo draws no press on a row).
 struct SessionRow: View {
@@ -40,6 +41,13 @@ struct SessionRow: View {
                 Text(note)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.accent)
+            }
+            if line.workout != nil {
+                // The demo's 16 px check, as a protocol's done circle draws it: a 14 pt glyph as heavy, smaller.
+                Image(systemName: "checkmark")
+                    .font(Tokens.Typography.cardName)
+                    .imageScale(.small)
+                    .foregroundStyle(Tokens.Color.moss)
             }
         }
         .frame(minHeight: Tokens.Size.tapTarget)

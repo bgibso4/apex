@@ -71,7 +71,8 @@ import Training
             case .upNext(let card):
                 return .loaded(WorkoutContent(subheader: progress.subheader, body: .card(card, .choosePrograms)))
             // Built with no open workout, Today is never Resume here: while one runs the tab is the live workout.
-            case .workout, .rest, .resume:
+            // Nor evening, built with no finished workouts: the tab shows the day done on its own card.
+            case .workout, .rest, .resume, .evening:
                 return maxes.map { maxes in
                     let week = WorkoutWeek(progress, planned: planned, picked: pickedDay(in: progress), maxes: maxes)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))

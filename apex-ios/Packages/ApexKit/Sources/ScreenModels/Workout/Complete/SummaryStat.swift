@@ -13,4 +13,15 @@ public nonisolated struct SummaryStat: Equatable, Sendable {
         self.parts = parts
         self.label = label
     }
+
+    /// Time: "54 min", "1 h 23 m". One spelling wherever a finished workout's length is said (segment 7's plan,
+    /// rule taken 6).
+    static func time(minutes: Int) -> Self {
+        let (hours, minutes) = minutes.quotientAndRemainder(dividingBy: 60)
+        let parts: [Part] =
+            hours > 0
+            ? [.number("\(hours)"), .unit(" h "), .number("\(minutes)"), .unit(" m")]
+            : [.number("\(minutes)"), .unit(" min")]
+        return Self(parts, label: "Time")
+    }
 }

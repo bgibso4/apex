@@ -68,6 +68,9 @@ import Training
 
     /// The workout in progress, from the same read. Nil when none is, and when the read failed.
     private(set) var openWorkout: WorkoutRecord?
+    /// The run's finished workouts with their numbers, newest first, on a day one of them was finished; else empty
+    /// (`readRunHistory()`).
+    private(set) var runHistory: [HistoryEntry] = []
 
     private let programs: [Program]
     /// History over the same storage and the same programs (`HistoryModel`).
@@ -140,6 +143,7 @@ import Training
         activeProgress = nil
         lastEnded = nil
         openWorkout = nil
+        runHistory = []
         do {
             let run = try storage.currentRun()
             // What ended is said only while no program is active, so it is read only then.
@@ -148,11 +152,36 @@ import Training
             openWorkout = run == nil ? nil : try storage.openWorkout()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)
+            runHistory = try readRunHistory()
         } catch {
+            // Nothing of a read that failed is left to act on: the run, the open workout, what ended.
+            activeProgress = nil
+            openWorkout = nil
+            lastEnded = nil
             content = .failed(StorageFailure(reason: String(describing: error)))
         }
         if case .failed(let failure) = content {
             logger.error("Programs could not be read: \(failure.reason, privacy: .public)")
+        }
+    }
+
+    /// The run's finished workouts as History knows them (`HistoryEntry`: their numbers, PRs judged against every
+    /// workout before each), newest first. Read only on a day a workout of the run was finished, for Home's evening
+    /// card: History reads every workout there is, and no other day needs it. Not while a workout is open, when
+    /// Resume holds Today's place: every set's write would read it all again. A workout of a program or session this
+    /// build lacks, in any run, costs the card and is logged, never Home: the card is context, as the ended run's
+    /// line is (`named`).
+    private func readRunHistory() throws -> [HistoryEntry] {
+        guard openWorkout == nil, let progress = activeProgress, progress.hasWorkout(on: progress.today) else {
+            return []
+        }
+        let ids = Set(progress.workouts.compactMap(\.id))
+        do {
+            return try HistoryEntry.entries(of: storage.history(), programs: programs)
+                .filter { $0.record.id.map(ids.contains) ?? false }
+        } catch let lacking as HistoryEntry.NotInThisBuild {
+            logger.error("Today's finished workout has no card: \(lacking.description, privacy: .public)")
+            return []
         }
     }
 

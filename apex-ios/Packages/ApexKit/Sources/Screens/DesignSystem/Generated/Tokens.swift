@@ -89,6 +89,10 @@ enum Tokens {
         static let cardName = Font.system(size: 14, weight: .bold).monospacedDigit()
         static let cardTitle = Font.system(size: 20, weight: .heavy).monospacedDigit()
         static let cardTitleTracking: CGFloat = -0.3
+        static let earnedStat = Font.system(size: 17, weight: .semibold).monospacedDigit()
+        static let earnedStatTracking: CGFloat = -0.2
+        static let earnedTitle = Font.system(size: 24, weight: .heavy).monospacedDigit()
+        static let earnedTitleTracking: CGFloat = -0.4
         static let eyebrow = Font.system(size: 11, weight: .bold).monospacedDigit()
         static let eyebrowTracking: CGFloat = 0.6
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()

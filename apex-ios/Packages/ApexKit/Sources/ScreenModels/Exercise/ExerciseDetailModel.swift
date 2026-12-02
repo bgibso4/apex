@@ -21,6 +21,15 @@ import Training
     public var explanationOpen = false
     /// Whoever pushed the page opens a workout's Session detail.
     package var openSession: (UUID) -> Void = { _ in }
+    /// The Rep records page's History, narrowed to one count by its menu; nil is All reps.
+    public var recordsReps: Int?
+    /// Whoever pushed the page pushes its Rep records or Sessions page over it.
+    package var openSubpage: (Subpage) -> Void = { _ in }
+
+    /// A page of the exercise's own, behind a card's Show all (exercise turn 9: never expanded in place).
+    public nonisolated enum Subpage: Hashable, Sendable {
+        case records, sessions
+    }
 
     private let exercise: Exercise
     private let storage: any HistoryStorage
@@ -77,6 +86,12 @@ import Training
 
     /// A rep record: the workout that set it.
     public func open(_ record: RepRecords.Record) { openSession(record.workoutID) }
+
+    /// Rep records' Show all.
+    public func showAllRecords() { openSubpage(.records) }
+
+    /// Sessions' Show all.
+    public func showAllSessions() { openSubpage(.sessions) }
 
     /// Storage changed (the bell), or the day may have: read again when next shown.
     public func storageChanged() { isStale = true }

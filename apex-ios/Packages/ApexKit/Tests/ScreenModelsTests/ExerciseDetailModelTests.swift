@@ -69,6 +69,17 @@ struct ExerciseDetailModelTests: ProgressTesting {
         #expect(page.records.standing.map(\.pounds) == [320])
     }
 
+    /// The Sessions page: a card a month, the newest first.
+    @Test func theSessionsPageIsByMonth() throws {
+        // Week 4's session, dated a week before the run began: only its day matters here, and a week is done once.
+        try squat(week: 4, on: "2026-07-27", 300)
+        try threeWeeks()
+        let page = try page(detail(try squat()))
+
+        #expect(page.months.map(\.title) == ["August 2026", "July 2026"])
+        #expect(page.months.map { $0.sessions.count } == [3, 1])
+    }
+
     /// A chip tapped shows its latest page.
     @Test func aChipShowsItsLatestPage() throws {
         try threeWeeks()
@@ -89,6 +100,23 @@ struct ExerciseDetailModelTests: ProgressTesting {
             program.sessions.flatMap(\.exercises).map(\.exercise).first { !mains.contains($0.id) && $0.takesWeight })
 
         #expect(try page(detail(accessory)).isMainLift == false)
+    }
+
+    /// Progress's lift tile pushes its Exercise detail on the tab (rule 6).
+    @Test func aLiftTileOpensItsExerciseDetail() throws {
+        try threeWeeks()
+        let progress = home().programs.progress()
+        guard case .loaded(let page) = progress.page else { throw NoPage(page: "\(progress.page)") }
+        let squat = try squat()
+        let tile = try #require(page.lifts.first { $0.id == squat.id })
+
+        progress.open(tile)
+
+        guard case .exercise(let detail, nil) = progress.path.last else {
+            Issue.record("Nothing was pushed")
+            return
+        }
+        #expect(detail.title == "Back Squat")
     }
 
     /// A row opens its workout's Session detail.

@@ -107,4 +107,26 @@ struct RepRecordsTests {
         #expect(RepRecords(of: [bodyweight], today: today).standing.isEmpty)
         #expect(RepRecords(of: [], today: today).latest == nil)
     }
+
+    /// The Rep records page: under the latest, every other tracked count with its standing weight, "–" with none
+    /// (turn 18a).
+    @Test func theOtherCountsAreEveryTrackedOne() {
+        let records = records(session("2026-08-01", (300, 3)), session("2026-07-01", (280, 8)))
+
+        #expect(records.others.map(\.reps) == [1, 5, 8, 12, 15])
+        #expect(records.others.map(\.weight) == [nil, nil, "280", nil, nil])
+    }
+
+    /// History by year, the newest first, narrowed to one count by the menu.
+    @Test func historyIsByYearAndCanBeNarrowed() {
+        let records = records(
+            session("2026-02-01", (300, 3)),
+            session("2025-12-01", (280, 8)),
+            session("2025-11-01", (270, 3))
+        )
+
+        #expect(records.years(reps: nil).map(\.year) == ["2026", "2025"])
+        #expect(records.years(reps: nil).map { $0.records.count } == [1, 2])
+        #expect(records.years(reps: 3).flatMap { $0.records.map(\.pounds) } == [300, 270])
+    }
 }

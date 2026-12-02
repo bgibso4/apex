@@ -20,6 +20,28 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     /// Its graph is est. 1RM, its sessions' number est. 1RM; else Weight and RPE (rule 3).
     public let isMainLift: Bool
 
+    /// The Sessions page's month cards: "November 2026" and its sessions, the newest first (turn 21: "month
+    /// cards").
+    public struct SessionMonth: Equatable, Sendable, Identifiable {
+        public let title: String
+        public let sessions: [ExerciseSession]
+        public var id: String { title }
+    }
+
+    /// Every session by month, the newest first.
+    public var months: [SessionMonth] {
+        var months: [(month: Month, sessions: [ExerciseSession])] = []
+        for session in sessions {
+            let month = Month(containing: session.day)
+            if months.last?.month == month {
+                months[months.count - 1].sessions.append(session)
+            } else {
+                months.append((month, [session]))
+            }
+        }
+        return months.map { SessionMonth(title: $0.month.title, sessions: $0.sessions) }
+    }
+
     /// Page `index` of `chip` for `exercise`, 0 the latest; an index past the last page is the last.
     init(of exercise: Exercise, isMainLift: Bool, in history: ProgressHistory, chip: ProgressChip, index: Int) {
         let periods = ProgressPeriod.periods(

@@ -29,6 +29,8 @@ struct ExerciseCardView: View {
         /// ✓ (true) or ✕ (false) on the progression prompt.
         let answer: (Bool) -> Void
         let undoAnswer: () -> Void
+        /// Detail, at the open card's foot: the exercise's Exercise detail.
+        let detail: () -> Void
     }
 
     /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
@@ -38,6 +40,10 @@ struct ExerciseCardView: View {
         /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
         static let closedHeight: CGFloat = 36
+        /// Detail · Swap · Note: `margin-top:10px`, `gap:8px`, 34 tall.
+        static let footTop: CGFloat = 10
+        static let footGap: CGFloat = 8
+        static let footPill: CGFloat = 34
         static let tallyGap: CGFloat = 8
         static let nameToTarget: CGFloat = 5
         static let targetToHeadings: CGFloat = 10
@@ -137,7 +143,28 @@ struct ExerciseCardView: View {
                 ProgressionPromptView(line: line, answer: actions.answer, undo: actions.undoAnswer)
                     .transition(.opacity.animation(Tokens.Motion.quick))
             }
+            foot
         }
+    }
+
+    /// Detail · Swap · Note at the open card's foot, three tonal pills in a row (workout-decisions, the locked
+    /// controls: "34pt tonal pills (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap
+    /// and Note are not built, so Detail stands alone in the first of the three places (NEEDS BEN).
+    /// Design: design/export/app/live.dc.html (`display:flex;gap:8px;margin-top:10px`, each `flex:1`).
+    private var foot: some View {
+        HStack(spacing: Metric.footGap) {
+            Button("Detail", action: actions.detail)
+                .buttonStyle(.plain)
+                .font(Tokens.Typography.value)
+                .foregroundStyle(Tokens.Color.text)
+                .frame(maxWidth: .infinity, minHeight: Metric.footPill)
+                .background(Tokens.Color.tonalFill, in: Capsule())
+                .frame(minHeight: Tokens.Size.tapTarget)
+                .contentShape(.rect)
+                .accessibilityIdentifier("live.detail.\(card.id)")
+            ForEach(0..<2, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
+        }
+        .padding(.top, Metric.footTop)
     }
 
     /// "RPE ≤ 8 · Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": the target, then what was done the last time, lighter.

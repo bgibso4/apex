@@ -18,6 +18,15 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         public let isNew: Bool
         /// Still the record for its count: not beaten since, by its count or a higher one.
         public let isStanding: Bool
+
+        /// "1 rep", "8 reps".
+        public var repsText: String { RepRecords.repsText(reps) }
+        /// "345": the weight without its unit.
+        public var weightText: String { ExerciseCard.pounds(pounds) }
+        /// "+20" over the record it beat, or "First".
+        public var gainText: String { gain.map { "+\(ExerciseCard.pounds($0))" } ?? "First" }
+        /// "Oct 15".
+        public var dayText: String { day.monthAndDay }
     }
 
     /// Every record set, the newest first; on one day, the lower count first.
@@ -28,6 +37,50 @@ public nonisolated struct RepRecords: Equatable, Sendable {
 
     /// The newest standing record: the Rep records page's top card.
     public var latest: Record? { history.first(where: \.isStanding) }
+
+    /// A tracked count under the latest record on the Rep records page: its standing weight, nil with none ("–").
+    public struct Count: Equatable, Sendable {
+        public let reps: Int
+        public let weight: String?
+
+        /// "1 rep", "8 reps".
+        public var repsText: String { RepRecords.repsText(reps) }
+    }
+
+    /// A year of History on the Rep records page.
+    public struct Year: Equatable, Sendable {
+        /// "2026".
+        public let year: String
+        /// The newest first.
+        public let records: [Record]
+    }
+
+    /// "1 rep", "8 reps".
+    public static func repsText(_ reps: Int) -> String { reps == 1 ? "1 rep" : "\(reps) reps" }
+
+    /// Every count a record is kept for, the fewest reps first: the Rep records page's menu.
+    public static var trackedCounts: [Int] { PersonalRecord.trackedReps.sorted() }
+
+    /// Every tracked count but the latest record's, by count (turn 18a: "others centred under it").
+    public var others: [Count] {
+        Self.trackedCounts.filter { $0 != latest?.reps }.map { count in
+            Count(reps: count, weight: standing.first { $0.reps == count }?.weightText)
+        }
+    }
+
+    /// History by year, the newest first; with `reps`, only that count's records (the All reps menu).
+    public func years(reps: Int?) -> [Year] {
+        var years: [Year] = []
+        for record in history where reps.map({ $0 == record.reps }) ?? true {
+            let year = record.day.year
+            if years.last?.year == year {
+                years[years.count - 1] = Year(year: year, records: years[years.count - 1].records + [record])
+            } else {
+                years.append(Year(year: year, records: [record]))
+            }
+        }
+        return years
+    }
 
     /// A record as it was set, before what came after it is known.
     private struct Setting {

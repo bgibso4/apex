@@ -1,4 +1,3 @@
-import ScreenModels
 import SwiftUI
 
 /// A number in Edit session: a 40 pt field on the number pad (the decimal pad for pounds), its unit small and grey
@@ -10,8 +9,11 @@ import SwiftUI
 struct SessionEditField: View {
     /// Where the keyboard bar's arrows move: an exercise, a set (0 for its RPE) and a column.
     struct Key: Hashable {
+        // periphery:ignore - read through Hashable alone: what tells one field from another
         let exercise: String
+        // periphery:ignore - read through Hashable alone: what tells one field from another
         let set: Int
+        // periphery:ignore - read through Hashable alone: what tells one field from another
         let column: Int
     }
 

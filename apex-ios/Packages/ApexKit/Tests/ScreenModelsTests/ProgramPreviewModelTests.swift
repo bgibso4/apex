@@ -54,8 +54,10 @@ struct ProgramPreviewModelTests {
         #expect(weeks.map(\.number) == Array(1...12))
         #expect(weeks.map(\.title).prefix(2) == ["Week 1", "Week 2"])
         #expect(weeks[0].note == "4 sessions")
-        #expect(weeks[3].note == "Deload · 4 sessions")
-        #expect(weeks.filter { $0.note.hasPrefix("Deload") }.map(\.number) == [4, 8])
+        // A deload week says so in its tag, beside its title, as a lift's sheet does (Ben, 2026-12-01), so its
+        // note is the count alone.
+        #expect(weeks[3].note == "4 sessions")
+        #expect(weeks.filter(\.isDeload).map(\.number) == [4, 8])
     }
 
     @Test func aWeekListsItsSessions() throws {

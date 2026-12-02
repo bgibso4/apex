@@ -20,6 +20,17 @@ struct WeeksBlockTests {
         #expect(weeks.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
     }
 
+    /// In a run a deload week is tagged as in the preview: the tag says what kind of week, the note when it opens
+    /// (Ben, 2026-12-01: "like we have in the exercise detail within progression tab").
+    @Test func aDeloadWeekIsTaggedInARunToo() throws {
+        let program = try Program.sample("pillars")
+        let weeks = WeeksBlock.all(of: program, progress: try .pillars()).flatMap(\.weeks)
+        let deloads = program.blocks.flatMap(\.weeks).enumerated().filter(\.element.isDeload).map { $0.offset + 1 }
+
+        #expect(!deloads.isEmpty)
+        #expect(weeks.filter(\.isDeload).map(\.number) == deloads)
+    }
+
     @Test func aWeeksSessionsHaveTheirDatesAndTodayIsSaid() throws {
         let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars()).flatMap(\.weeks)
 

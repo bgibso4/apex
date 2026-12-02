@@ -2,7 +2,8 @@ import XCTest
 
 /// History: a program started, today's session started and finished from the Workout tab through the skip sheet,
 /// then Home's This week card opens History, which lists it under its run; a search that matches nothing says so,
-/// and clearing it brings the row back; the filter sheet narrows it to nothing and Reset brings it back. Nothing
+/// and clearing it brings the row back; the filter sheet narrows it to nothing and Reset brings it back. The row
+/// opens its Session detail, whose ••• deletes it through the system's dialog, back onto an empty History. Nothing
 /// depends on the weekday: a program started today has a session today (its first), and the row is found by what
 /// it says of its sets, never by a session's name.
 @MainActor
@@ -42,6 +43,24 @@ final class HistoryJourneyTests: XCTestCase {
 
         filterByWhatItDidNotTrain(in: app)
         XCTAssertTrue(row.appears(within: 5), failure(in: app, "Reset and Show did not bring the row back"))
+
+        deleteFromSessionDetail(row, in: app)
+    }
+
+    /// Opens the row's Session detail and deletes the workout from its •••, through the system's dialog: the page
+    /// leaves, and History has nothing left to list.
+    private func deleteFromSessionDetail(_ row: XCUIElement, in app: XCUIApplication) {
+        row.tap()
+        let more = app.buttons["session.more"]
+        XCTAssertTrue(more.appears(within: 5), failure(in: app, "The row did not open Session detail"))
+        more.tap()
+        app.buttons["Delete session"].tap()
+        let confirm = app.buttons["Delete Session"]
+        XCTAssertTrue(confirm.appears(within: 5), failure(in: app, "Delete session did not ask"))
+        confirm.tap()
+        XCTAssertTrue(
+            app.staticTexts["Your finished workouts show here."].appears(within: 5),
+            failure(in: app, "The deleted workout did not leave History"))
     }
 
     /// Opens the filter, picks a body part the workout trained none of (it logged no set), finds the list empty

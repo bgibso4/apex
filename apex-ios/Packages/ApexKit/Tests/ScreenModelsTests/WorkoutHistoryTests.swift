@@ -39,6 +39,17 @@ struct WorkoutHistoryTests {
         #expect(try count(history) == 0)
     }
 
+    /// Home's Start Workout and Preview session land on today, past History left open on the tab (home-decisions
+    /// 4c), as they land past Workout complete.
+    @Test func homeSendingTheTabToTodayClosesHistory() throws {
+        let workout = try app().workout
+        workout.openHistory()
+
+        workout.showToday()
+
+        #expect(workout.history == nil)
+    }
+
     /// A write while History is open on the tab is read when it is next shown, as Home's History does.
     @Test func historyOpenOnTheTabReadsAgainAfterAWrite() throws {
         let app = try app()

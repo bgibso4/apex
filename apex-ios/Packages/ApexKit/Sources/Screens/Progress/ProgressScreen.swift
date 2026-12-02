@@ -4,8 +4,7 @@ import TestSupport
 
 /// The Progress tab's landing: the period under the title, its chips, then Strength · Consistency · Protocols, the
 /// main lifts, All exercises, Recent PRs and Training (progress-decisions, the Locked table; plan
-/// 2026-12-02-progress). The charts' places are kept and nothing is drawn in them until Ben has said how charts
-/// are drawn (issue 221). A tile and All exercises open nothing until Exercise detail exists (segment 13).
+/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile and All exercises open nothing until Exercise detail exists (segment 13).
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {

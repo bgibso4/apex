@@ -1,3 +1,5 @@
+import Core
+import Foundation
 import Training
 
 /// A card under Calendar's month for the day picked (calendar-decisions, the Locked table: "Single day" 1a as
@@ -17,6 +19,18 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
     /// The day's Recovery · Sleep · Strain, as Session detail's That day says them: on a done card and today's
     /// only (Locked "Rest days": none on a rest day). Nil with no source or nothing that day.
     public let recovery: SessionDetailPage.ThatDay?
+    /// What a tap on the card opens: nil for a missed day and a rest day, which have no press (Task 6, 10c).
+    let target: Target?
+
+    /// Whether the card is a button.
+    public var opens: Bool { target != nil }
+
+    /// A done card opens its workout's Session detail; today's and an upcoming card the preview of the session
+    /// the run puts on `day` (calendar-decisions 8a).
+    enum Target: Equatable, Sendable {
+        case workout(UUID)
+        case session(RunSession, day: Day)
+    }
 
     /// The card of `entry`, done that day: `showsTime` on a day of more than one.
     init(done entry: HistoryEntry, eyebrow: String, showsTime: Bool, recovery: SessionDetailPage.ThatDay?) {
@@ -30,15 +44,24 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
             title: entry.session.name,
             isMoved: entry.isMoved,
             line: parts.compactMap(\.self).joined(separator: " · "),
-            recovery: recovery
+            recovery: recovery,
+            target: entry.record.id.map(Target.workout)
         )
     }
 
-    init(eyebrow: String, title: String, isMoved: Bool = false, line: String?, recovery: SessionDetailPage.ThatDay?) {
+    init(
+        eyebrow: String,
+        title: String,
+        isMoved: Bool = false,
+        line: String?,
+        recovery: SessionDetailPage.ThatDay?,
+        target: Target? = nil
+    ) {
         self.eyebrow = eyebrow
         self.title = title
         self.isMoved = isMoved
         self.line = line
         self.recovery = recovery
+        self.target = target
     }
 }

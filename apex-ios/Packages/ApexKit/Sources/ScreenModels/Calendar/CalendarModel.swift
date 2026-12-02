@@ -24,8 +24,12 @@ import Training
 
     /// History's button. Whoever pushed Calendar sets it.
     var showHistory: () -> Void = {}
+    /// A done card: opens the workout's Session detail. Whoever pushed Calendar sets it.
+    var showWorkout: (UUID) -> Void = { _ in }
+    /// Today's card and an upcoming one: open the session's preview. Whoever pushed Calendar sets it.
+    var showSession: (SessionPreview) -> Void = { _ in }
 
-    private let storage: HistoryStorage
+    private let storage: any HistoryStorage & ProgramsStorage
     private let programs: [Program]
     private let recovery: (any RecoverySource)?
     private let source: () -> Source
@@ -41,7 +45,7 @@ import Training
 
     /// `recovery` is where a card's Recovery · Sleep · Strain are read from; nil for none.
     init(
-        storage: HistoryStorage,
+        storage: any HistoryStorage & ProgramsStorage,
         programs: [Program],
         recovery: (any RecoverySource)?,
         source: @escaping () -> Source
@@ -91,6 +95,29 @@ import Training
     public func pick(_ day: Day) {
         selected = day
         cards = cards(on: day)
+    }
+
+    /// A card tapped: a done one opens its workout's Session detail, today's and an upcoming one the preview of
+    /// its session, the est. 1RMs read as it opens (a failed read is said on the preview). A missed or rest
+    /// card opens nothing.
+    public func open(_ card: CalendarDayCard) {
+        switch card.target {
+        case .workout(let id):
+            showWorkout(id)
+        case .session(let planned, let day):
+            guard let program = progress?.program else { return }
+            showSession(
+                SessionPreview(
+                    of: planned.session,
+                    inWeek: planned.week,
+                    of: program,
+                    day: day,
+                    today: today,
+                    maxes: storage.readEstimatedMaxes(logger: logger)
+                ))
+        case nil:
+            break
+        }
     }
 
     /// The History button: the session list on its own page.
@@ -182,15 +209,19 @@ import Training
         }
         let week = progress.flatMap { $0.run.week(on: day, of: $0.program) }
         let eyebrow = eyebrow(on: day, week: week)
-        guard let progress, let sessions = planned[day]?.map(\.session), !sessions.isEmpty else {
+        guard let progress, let runSessions = planned[day], let first = runSessions.first else {
             return [CalendarDayCard(eyebrow: eyebrow, title: "Rest day", line: nil, recovery: nil)]
         }
+        let sessions = runSessions.map(\.session)
+        let missed = progress.isNotLogged(plannedOn: day)
+        // Two sessions planned on one day share a card; it opens the first's preview (a default: not designed).
         return [
             CalendarDayCard(
                 eyebrow: eyebrow,
                 title: SessionCard.title(of: sessions),
-                line: progress.isNotLogged(plannedOn: day) ? "Not logged" : SessionPlan.count(of: sessions),
-                recovery: day == today ? recovery(on: day) : nil
+                line: missed ? "Not logged" : SessionPlan.count(of: sessions),
+                recovery: day == today ? recovery(on: day) : nil,
+                target: missed ? nil : .session(first, day: day)
             )
         ]
     }

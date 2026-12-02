@@ -25,7 +25,7 @@ struct HistoryScreen: View {
                 QuickPillsRow(pill: $model.pill)
                 switch model.content {
                 case .groups(let groups):
-                    ForEach(groups) { HistoryGroupView(group: $0) }
+                    ForEach(groups) { HistoryGroupView(group: $0, open: model.open) }
                 case .noHistory: emptyLine("Your finished workouts show here.")
                 case .nothingMatches: emptyLine("Nothing matches this filter.")
                 case .failed(let failure): StorageFailedView(failure: failure)

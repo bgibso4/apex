@@ -7,6 +7,8 @@ import Training
 public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
     /// When it started, and its session: no two workouts share both.
     public let id: String
+    /// The workout's stored id: what a tap opens (Session detail).
+    public let workoutID: UUID?
     public let title: String
     /// "17 of 17 sets".
     public let sets: String
@@ -23,6 +25,7 @@ public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
         let summary = entry.summary
         let records = summary.records.count
         id = "\(entry.record.startedAt.timeIntervalSince1970) \(entry.session.id)"
+        workoutID = entry.record.id
         title = entry.session.name
         sets = "\(summary.setsLogged) of \(summary.setsPlanned) sets"
         self.records = records == 0 ? nil : records == 1 ? "1 PR" : "\(records) PRs"

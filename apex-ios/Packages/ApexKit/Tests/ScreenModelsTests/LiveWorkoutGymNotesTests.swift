@@ -2,8 +2,8 @@ import ScreenModels
 import Testing
 import Training
 
-/// What Ben asked for after his first workout in the gym (2026-12-01): the open card's name row closes it, and Delete
-/// workout on the done card, a stopgap until Session detail (segment 9).
+/// What Ben asked for after his first workout in the gym (2026-12-01): the open card's name row closes it, and a way
+/// to delete a workout, which moved from the done card to Session detail's ••• (segment 9).
 struct LiveWorkoutGymNotesTests {
     private let fixture: LiveFixture
 
@@ -26,12 +26,15 @@ struct LiveWorkoutGymNotesTests {
         #expect(live.openExercise == "weighted-pull-up")
     }
 
-    /// Deleted, the session is not done again: its card offers Start Workout, and Home's day is no longer done.
+    /// Deleted from the done card's Session detail, the session is not done again: its card offers Start Workout,
+    /// Home's day is no longer done, and the page has left the tab's path.
     @Test func deletingTheDoneWorkoutTakesTheSessionBack() throws {
         let (app, live) = try fixture.started()
         live.confirmFinish()
+        app.workout.done()
 
-        app.workout.deleteShownWorkout()
+        app.workout.viewShownSession()
+        try #require(app.workout.details.last).confirmDelete()
 
         guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body,
             case .loaded(.active(let run)) = app.home.program
@@ -41,20 +44,23 @@ struct LiveWorkoutGymNotesTests {
         guard case .session(_, .start) = week.card else { throw NotAWeek() }
         #expect(run.week.first { $0.day == today }?.mark != .done)
         #expect(try fixture.store.finishedWorkouts().isEmpty)
-        #expect(app.workout.failure == nil)
+        #expect(app.workout.path.isEmpty)
     }
 
-    /// A delete that fails is said, and the session stays done.
+    /// A delete that fails is said on Session detail, which stays, and the session stays done.
     @Test func aDeleteThatFailsIsSaid() throws {
         let failing = FailingStorage(fixture.store)
         let (app, live) = try fixture.started(failing)
         live.confirmFinish()
+        app.workout.done()
+        app.workout.viewShownSession()
         failing.failsWrites = true
 
-        app.workout.deleteShownWorkout()
+        let detail = try #require(app.workout.details.last)
+        detail.confirmDelete()
 
-        #expect(app.workout.failure != nil)
-        #expect(app.workout.failureTitle == "Could not delete the workout")
+        #expect(detail.failure != nil)
+        #expect(app.workout.path.count == 1)
         #expect(try fixture.store.finishedWorkouts().count == 1)
     }
 }

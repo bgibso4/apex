@@ -42,9 +42,13 @@ struct WorkoutStoreTests {
     @Test func startingWritesTheSessionTheMomentAndTheZone() throws {
         let store = try started(Store(.inMemory))
 
+        let open = try #require(try store.openWorkout())
+
+        #expect(open.id != nil)
         #expect(
-            try store.openWorkout()
-                == WorkoutRecord(week: 1, sessionID: "upper", startedAt: Self.started, zone: Self.honolulu))
+            open
+                == WorkoutRecord(week: 1, sessionID: "upper", startedAt: Self.started, zone: Self.honolulu, id: open.id)
+        )
     }
 
     /// A start that writes nothing says so: it is never passed off as done.
@@ -194,7 +198,7 @@ struct WorkoutStoreTests {
         #expect(try store.openWorkout()?.sets == [])
     }
 
-    /// Delete workout on the done card (Ben, 2026-12-01): the finished workout of that session and week goes, with
+    /// Delete session on Session detail: the finished workout of that session and week goes, with
     /// every row of its own; another finished workout and the one in progress stay; the session can be done again.
     @Test func deletingAFinishedWorkoutRemovesItAndAllItHoldsAlone() throws {
         let store = try started(Store(.inMemory))
@@ -207,7 +211,7 @@ struct WorkoutStoreTests {
         try store.finishWorkout(at: Self.moment(90))
         try store.startWorkout(week: 2, sessionID: "upper", at: Self.moment(120), in: Self.honolulu)
 
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
 
         #expect(try store.finishedWorkouts().map(\.sessionID) == ["lower"])
         #expect(try store.openWorkout()?.week == 2)
@@ -218,7 +222,7 @@ struct WorkoutStoreTests {
         #expect(try rows(in: "workout_exercise", of: store) == 0)
     }
 
-    /// Only the run the app is on: the same session of the same week, done in a run that ended, stays.
+    /// By its id: the same session of the same week, done in a run that ended, stays.
     @Test func deletingLeavesAnEndedRunsWorkout() throws {
         let store = try started(Store(.inMemory))
         try log(store, "row", 1, SetValues(reps: 8), at: 0)
@@ -227,7 +231,7 @@ struct WorkoutStoreTests {
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(1440), in: Self.honolulu)
         try store.finishWorkout(at: Self.moment(1470))
 
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
 
         #expect(try store.finishedWorkouts().isEmpty)
         #expect(try rows(in: "workout", of: store) == 1)
@@ -243,7 +247,7 @@ struct WorkoutStoreTests {
     @Test func deletingLeavesTheWorkoutInProgress() throws {
         let store = try started(Store(.inMemory))
 
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteWorkout(try #require(try store.openWorkout()?.id))
 
         #expect(try store.openWorkout()?.sessionID == "upper")
     }

@@ -13,6 +13,8 @@ import UIKit
 struct WorkoutCompleteView: View {
     let complete: WorkoutComplete
     let done: () -> Void
+    /// Opens the workout's Session detail.
+    let viewSession: () -> Void
 
     /// A tap skipped the story: everything is shown at once, where it ends.
     @State private var skipped = false
@@ -28,14 +30,6 @@ struct WorkoutCompleteView: View {
     private enum Metric {
         /// The demo's 12 between the page's rows and the card's 8 above it.
         static let titleToCard: CGFloat = 20
-        /// The card's padding: 16 all round (`padding:16px`).
-        static let card = EdgeInsets.card(top: 16, bottom: 16)
-        static let eyebrowToTitle: CGFloat = 4
-        static let titleToWhen: CGFloat = 6
-        static let clockToWhen: CGFloat = 6
-        /// The hairline over the stats, 14 under the line and 14 over the stats.
-        static let whenToStats: CGFloat = 14
-        static let valueToLabel: CGFloat = 4
         /// From the card to a section's label (12 and `margin-top:6px`), and from the label to its card (12 less 4).
         static let cardToSection: CGFloat = 18
         static let labelToCard: CGFloat = 8
@@ -109,8 +103,7 @@ struct WorkoutCompleteView: View {
                     skipped: skipped
                 )
                 .padding(.top, Metric.cardToDone)
-            // Session detail is segment 9: until then View session does nothing, as on the done card.
-            Button("View session") {}
+            Button("View session", action: viewSession)
                 .buttonStyle(.secondary)
                 .story(
                     Tokens.Motion.Duration.storyRestDelay + 2 * Tokens.Motion.Duration.riseStagger,
@@ -122,49 +115,7 @@ struct WorkoutCompleteView: View {
     }
 
     private var card: some View {
-        Card(padding: Metric.card, isEarned: true) {
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: complete.eyebrow)
-                Text(complete.title)
-                    .font(Tokens.Typography.cardTitle)
-                    .tracking(Tokens.Typography.cardTitleTracking)
-                    .foregroundStyle(Tokens.Color.text)
-                    .padding(.top, Metric.eyebrowToTitle)
-                HStack(spacing: Metric.clockToWhen) {
-                    // The demo's 13 px clock, the line's own size.
-                    Image(systemName: "clock")
-                    Text(complete.when)
-                }
-                .font(Tokens.Typography.meta)
-                .foregroundStyle(Tokens.Color.textSecondary)
-                .padding(.top, Metric.titleToWhen)
-                Hairline()
-                    .padding(.vertical, Metric.whenToStats)
-                HStack(spacing: 0) {
-                    ForEach(complete.stats, id: \.label) { stat in
-                        VStack(spacing: Metric.valueToLabel) {
-                            value(of: stat)
-                            Eyebrow(text: stat.label)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-            }
-        }
-    }
-
-    /// The numbers large, the units small and grey: "1 h 23 m", "21 / 21".
-    private func value(of stat: SummaryStat) -> Text {
-        stat.parts.reduce(Text(verbatim: "")) { text, part in
-            let next =
-                switch part {
-                case .number(let number):
-                    Text(number).font(Tokens.Typography.statValue).foregroundStyle(Tokens.Color.text)
-                case .unit(let unit):
-                    Text(unit).font(Tokens.Typography.metricLabel).foregroundStyle(Tokens.Color.textSecondary)
-                }
-            return Text("\(text)\(next)")
-        }
+        SessionHeadingCard(heading: complete, isEarned: true)
     }
 
     /// PRs, with how many at the label's right; each row rises in on its own, 240 ms after the one before.

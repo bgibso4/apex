@@ -19,8 +19,7 @@ public nonisolated enum WorkoutDayCard: Equatable, Sendable {
 
     case session(SessionCard, Action)
     /// A session done, on whatever day: "· Done", or the day it was done when that is another
-    /// ("Done Tue, Aug 18"), and when and how long. View session is drawn, inert until Session detail
-    /// (segment 9); Delete workout sits beside it until then.
+    /// ("Done Tue, Aug 18"), and when and how long. View session opens its Session detail.
     case done(SessionCard)
     case rest(RestDayCard)
 }

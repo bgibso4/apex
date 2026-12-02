@@ -93,7 +93,7 @@ struct HistoryStoreTests {
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
         try workout(store, week: 1, "upper", days: 0)
         try workout(store, week: 1, "lower", days: 1)
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
 
         #expect(try store.history().flatMap(\.workouts).map(\.sessionID) == ["lower"])
     }

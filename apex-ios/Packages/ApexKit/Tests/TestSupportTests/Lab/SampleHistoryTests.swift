@@ -88,7 +88,12 @@
             try history(store).fill()
 
             #expect(try store.currentRun()?.programID == "pillars")
-            #expect(try store.finishedWorkouts() == first)
+            // The same workouts, written again: new rows, so new ids.
+            let again = try store.finishedWorkouts()
+            #expect(again.map(\.sessionID) == first.map(\.sessionID))
+            #expect(again.map(\.startedAt) == first.map(\.startedAt))
+            #expect(again.map(\.finishedAt) == first.map(\.finishedAt))
+            #expect(Set(again.map(\.id)).isDisjoint(with: first.map(\.id)))
         }
 
         // MARK: The program the app is on (Ben, 2026-12-01: he expected the sample data to save him typing weights)

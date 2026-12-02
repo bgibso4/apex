@@ -30,6 +30,8 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         }
     }
 
+    /// The workout's stored id: what View session opens. Nil only for a record never read from storage.
+    public let workoutID: UUID?
     /// "Pillars · Week 3 · Hypertrophy".
     public let eyebrow: String
     /// The session's name.
@@ -51,6 +53,7 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             let finishedAt = record.finishedAt,
             let summary = WorkoutSummary(program: program, session: session, record: record, histories: histories)
         else { return nil }
+        workoutID = record.id
         eyebrow = [program.name, "Week \(record.week)", program.blockName(ofWeek: record.week)]
             .compactMap(\.self).joined(separator: " · ")
         title = session.name

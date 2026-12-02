@@ -157,7 +157,7 @@ import Training
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
     /// History over it.
     public func openCalendar() {
-        let calendar = programs.calendar()
+        let calendar = programs.calendar(recovery: recoverySource)
         calendar.showHistory = { [weak self] in self?.openHistory() }
         path.append(.calendar(calendar))
     }

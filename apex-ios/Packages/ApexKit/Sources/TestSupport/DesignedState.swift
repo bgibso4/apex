@@ -43,6 +43,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case historyList = "history.list"
     case calendarToday = "calendar.today"
     case calendarOtherMonth = "calendar.otherMonth"
+    case calendarDone = "calendar.done"
+    case calendarTwoSessions = "calendar.twoSessions"
+    case calendarMissed = "calendar.missed"
+    case calendarUpcoming = "calendar.upcoming"
+    case calendarRest = "calendar.rest"
     case historyFilter = "history.filter"
 
     /// The screen the state belongs to: the part of its name before the dot.
@@ -78,7 +83,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
             return liveWorkout()
-        case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth: return fromHistorySample()
+        case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
+            .calendarMissed, .calendarUpcoming, .calendarRest:
+            return fromHistorySample()
         }
     }
 
@@ -339,18 +346,6 @@ extension DesignedState {
         arrange(preview)
         return AppModel(home: home)
     }
-}
-
-extension ProgramRun {
-    /// The demos' run: Pillars from Monday 2026-08-03.
-    static let pillars = ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03"))
-}
-
-extension Day {
-    /// The day the mocks are drawn on: Thursday 2026-08-20.
-    static let mockToday = Day.fixture("2026-08-20")
-    /// The day the Workout demo's rest day is drawn on: Wednesday 2026-08-19.
-    fileprivate static let mockRestDay = Day.fixture("2026-08-19")
 }
 
 extension DesignedState {

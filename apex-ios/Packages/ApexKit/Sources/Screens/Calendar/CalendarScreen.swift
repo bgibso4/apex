@@ -4,7 +4,8 @@ import SwiftUI
 /// Calendar, pushed from Home's This week card: the month row (its name, Today while off today's month, ‹ ›), the
 /// weekday letters from the day the run's week opens on, then the weeks with the program and block rows between
 /// them. History is the glass button at the top right (Locked "History list"). A swipe or an arrow flips the month,
-/// which slides in from the side it lies on (Locked "Month flip motion").
+/// which slides in from the side it lies on (Locked "Month flip motion"). A day tapped is picked, and its cards
+/// stand under the month (Locked "Day placement").
 /// Design: Calendar Demo (design/export/app/calendar.dc.html, option 2f), calendar-decisions (the Locked table).
 /// The month row's measurements are the demo's (`gap:4px;padding-left:6px`, 44 px targets, `margin-right:-6px`),
 /// and so is the letters' gap under them (`padding-bottom:4px`) and a swipe's 40 px.
@@ -30,16 +31,25 @@ struct CalendarScreen: View {
             Group {
                 switch model.rows {
                 case .loaded(let rows):
-                    // The month and its weeks on one card (2f).
-                    Card {
-                        VStack(alignment: .leading, spacing: 0) {
-                            monthRow
-                            grid(rows)
-                                .slidesIn(from: edge, on: model.month)
+                    VStack(spacing: Tokens.Spacing.cardGap) {
+                        // The month and its weeks on one card (2f).
+                        Card {
+                            VStack(alignment: .leading, spacing: 0) {
+                                monthRow
+                                grid(rows)
+                                    .slidesIn(from: edge, on: model.month)
+                            }
                         }
+                        .contentShape(Rectangle())
+                        .gesture(swipe)
+                        // The picked day's cards, fading in when another day is picked (Locked "Day card motion").
+                        VStack(spacing: Tokens.Spacing.cardGap) {
+                            ForEach(Array(model.cards.enumerated()), id: \.offset) { _, card in
+                                CalendarDayCardView(card: card)
+                            }
+                        }
+                        .fadesIn(on: model.selected)
                     }
-                    .contentShape(Rectangle())
-                    .gesture(swipe)
                 case .failed(let failure):
                     StorageFailedView(failure: failure)
                 }
@@ -110,7 +120,12 @@ struct CalendarScreen: View {
                     HStack(spacing: 0) {
                         ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                             if let day {
-                                CalendarDayCell(day: day)
+                                Button {
+                                    model.pick(day.day)
+                                } label: {
+                                    CalendarDayCell(day: day, isSelected: day.day == model.selected)
+                                }
+                                .buttonStyle(.plain)
                             } else {
                                 Color.clear.frame(maxWidth: .infinity)
                             }

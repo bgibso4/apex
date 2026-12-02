@@ -119,7 +119,7 @@ enum HistoryFixture {
 extension DesignedState {
     /// A state drawn from the History demo's sample: History's, or Calendar's.
     @MainActor func fromHistorySample() -> AppModel {
-        self == .calendarToday || self == .calendarOtherMonth ? calendar() : history()
+        self == .historyList || self == .historyFilter ? history() : calendar()
     }
 
     /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample
@@ -138,9 +138,9 @@ extension DesignedState {
     /// The Calendar demo as it opens (design/export/app/calendar.dc.html): pushed over Home on its Thursday, Aug 20,
     /// over the History sample through the day before, with the Calendar demo's missed days (Fri Aug 7 and Mon Aug 17)
     /// and its two-session day (Tue Aug 18: Monday's squat that morning, Tuesday's own that evening); for
-    /// `calendar.otherMonth`, after ›.
+    /// `calendar.otherMonth`, after ›; for a day state, the demo's day chip picked (`pickedInCalendar`).
     @MainActor private func calendar() -> AppModel {
-        let today = Day.fixture("2026-08-20")
+        let today = Day.mockToday
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
             try HistoryFixture.write(
                 into: $0,
@@ -152,7 +152,25 @@ extension DesignedState {
         }
         let home = HomeModel(programs: programs, recovery: SampleRecovery())
         home.openCalendar()
-        if self == .calendarOtherMonth, case .calendar(let calendar) = home.path.last { calendar.next() }
+        if case .calendar(let calendar) = home.path.last {
+            if self == .calendarOtherMonth { calendar.next() }
+            if let picked = pickedInCalendar { calendar.pick(.fixture(picked)) }
+        }
         return AppModel(home: home)
+    }
+}
+
+extension DesignedState {
+    /// The day the Calendar demo's chip picks for a day state: Done Thu Aug 13, Two sessions Tue Aug 18, Missed Mon
+    /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19. Nil for any other state.
+    var pickedInCalendar: String? {
+        switch self {
+        case .calendarDone: "2026-08-13"
+        case .calendarTwoSessions: "2026-08-18"
+        case .calendarMissed: "2026-08-17"
+        case .calendarUpcoming: "2026-08-24"
+        case .calendarRest: "2026-08-19"
+        default: nil
+        }
     }
 }

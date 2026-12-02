@@ -95,6 +95,7 @@ enum Tokens {
         static let cardTitleTracking: CGFloat = -0.3
         static let celebrationTitle = Font.system(size: 32, weight: .heavy).monospacedDigit()
         static let celebrationTitleTracking: CGFloat = -0.6
+        static let dayTitle = Font.system(size: 16, weight: .bold).monospacedDigit()
         static let earnedStat = Font.system(size: 17, weight: .semibold).monospacedDigit()
         static let earnedStatTracking: CGFloat = -0.2
         static let earnedTitle = Font.system(size: 24, weight: .heavy).monospacedDigit()

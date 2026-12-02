@@ -6,9 +6,11 @@ import SwiftUI
 /// nothing logged the dashed ring, any other the bare date (calendar-decisions, "Day states" and "Previous-program
 /// days"). The measurements are the demo's 2f (design/export/app/calendar.dc.html: 50 px rows, 36 px circles,
 /// 14 px dates, the 7 px row under the circle that holds the cardio dot). The circles are `DayRing`'s, as This
-/// week's.
+/// week's. The day picked wears a bright ring outside its circle, a gap of the card between
+/// (`box-shadow:0 0 0 2px #111317, 0 0 0 3.5px #EDEEF0`).
 struct CalendarDayCell: View {
     let day: CalendarDay
+    let isSelected: Bool
 
     private enum Metric {
         static let row: CGFloat = 50
@@ -17,6 +19,9 @@ struct CalendarDayCell: View {
         /// where the demo draws it, though no dot is drawn until cardio is logged.
         static let dotGap: CGFloat = 3
         static let dotRow: CGFloat = 7
+        /// The picked day's ring: 1.5 pt wide, 2 pt outside the circle.
+        static let selectionGap: CGFloat = 2
+        static let selectionWidth: CGFloat = 1.5
     }
 
     var body: some View {
@@ -26,6 +31,13 @@ struct CalendarDayCell: View {
                 .foregroundStyle(numberColor)
                 .frame(width: Metric.circle, height: Metric.circle)
                 .background { circle }
+                .overlay {
+                    if isSelected {
+                        Circle()
+                            .strokeBorder(Tokens.Color.text, lineWidth: Metric.selectionWidth)
+                            .padding(-(Metric.selectionGap + Metric.selectionWidth))
+                    }
+                }
             Color.clear.frame(height: Metric.dotRow)
         }
         .frame(maxWidth: .infinity)

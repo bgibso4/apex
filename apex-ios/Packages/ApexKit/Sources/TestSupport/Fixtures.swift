@@ -44,3 +44,15 @@ extension ProgramsModel {
         }
     }
 }
+
+extension ProgramRun {
+    /// The demos' run: Pillars from Monday 2026-08-03.
+    static let pillars = ProgramRun(programID: "pillars", startedOn: .fixture("2026-08-03"))
+}
+
+extension Day {
+    /// The day the mocks are drawn on: Thursday 2026-08-20.
+    static let mockToday = Day.fixture("2026-08-20")
+    /// The day the Workout demo's rest day is drawn on: Wednesday 2026-08-19.
+    static let mockRestDay = Day.fixture("2026-08-19")
+}

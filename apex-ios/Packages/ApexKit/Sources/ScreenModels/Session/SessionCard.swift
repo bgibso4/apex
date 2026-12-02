@@ -1,3 +1,4 @@
+import Core
 import Training
 
 /// What stands above a session laid out: when it is, its name, and how many exercises it has. The top of the
@@ -17,6 +18,14 @@ public nonisolated struct SessionCard: Hashable, Sendable {
     /// say it this way.
     static func title(of sessions: [Program.Session]) -> String {
         sessions.map(\.name).joined(separator: ", ")
+    }
+
+    /// How a day's card is headed: "Today · Thu, Aug 20" on the day, else the day and then `after`, "Fri, Aug 21 ·
+    /// Week 3 · Hypertrophy" (a preview, a day of Calendar), each part left out when it is nil. A session's preview
+    /// and Calendar's day card both say it this way.
+    static func eyebrow(on day: Day?, today: Day?, after: [String?]) -> String {
+        if let day, day == today { return "Today · \(day.weekdayMonthAndDay)" }
+        return ([day?.weekdayMonthAndDay] + after).compactMap(\.self).joined(separator: " · ")
     }
 
     package init(eyebrow: String, title: String, line: String?) {

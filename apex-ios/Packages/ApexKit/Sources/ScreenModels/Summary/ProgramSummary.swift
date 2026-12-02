@@ -43,6 +43,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     public let protocols: [ProtocolGroup]
     /// Sets, Avg RPE, Training time, Missed and, when a weekday was missed more than once, Most missed (turn 5).
     public let adherence: [Line]
+    /// The run's working sets by group, then by muscle under each (15d).
+    public let bodyParts: [BodyPartRow]
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
@@ -66,6 +68,7 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         records = RunRecords(of: oldestFirst, earlier: earlier)
         protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
+        bodyParts = BodyPartRow.rows(of: oldestFirst)
     }
 
     // MARK: - Main lifts

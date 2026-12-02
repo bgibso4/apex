@@ -29,20 +29,22 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// Its timed sets run on the card's clock (▶, ■). Nil for one that is not clocked: a run inside a workout is
     /// a planned time and a tick until Ben decides it (the Easy Run).
     public let timing: Timing?
-    /// The parts of the body it trains, its primary movers (History's Body part filter). A run trains none.
-    public let bodyParts: Set<BodyPart>
+    /// The muscles it moves as a primary mover (the summary's Body part balance). A run moves none.
+    public let muscles: Set<Muscle>
+    /// The parts of the body it trains, its muscles' groups (History's Body part filter).
+    public var bodyParts: Set<BodyPart> { Set(muscles.map(\.bodyPart)) }
 
     /// What the progression prompt adds when a session felt easy and takes off when two felt hard: 5 lb, the
     /// design's default (APEX README, "Editing an exercise", Progression step). Edit exercise is not built.
     public var progressionStep: Double { 5 }
 
     public init(
-        id: String, name: String, takesWeight: Bool = false, timing: Timing? = nil, trains bodyParts: Set<BodyPart> = []
+        id: String, name: String, takesWeight: Bool = false, timing: Timing? = nil, trains muscles: Set<Muscle> = []
     ) {
         self.id = id
         self.name = name
         self.takesWeight = takesWeight
         self.timing = timing
-        self.bodyParts = bodyParts
+        self.muscles = muscles
     }
 }

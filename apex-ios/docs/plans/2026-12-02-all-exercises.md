@@ -75,8 +75,8 @@ CREATE TABLE exercise_archive (
 - [x] **1b** `Exercise.equipment`, `Exercise.progressionStep` stored; built-ins' equipment; `ExerciseCatalog` (built-ins ∪ added, archives) with Mac tests.
 - [x] **1c** `AllExercisesModel`: sections, rows' figures, search, filter, `.failed`; Mac tests.
 - [x] **1d** (the floating + comes with PR 2, so `exercises.list` has none yet) `AllExercisesScreen` on `PushedPage`, letter index, filter sheet; `ProgressDestination`; states `exercises.list`, `exercises.filter`, picture class.
-- [ ] **2** New exercise.
-- [ ] **3** Archive and restore.
+- [x] **2** New exercise (seg14b): `NewExerciseModel`, `ExerciseMatches`, `ExerciseDuplicate`, `NewExerciseSheet`, the floating +; `exercises.newMatches` recorded.
+- [x] **3** Archive and restore (seg14b): the Archived row and screen, the swipe's Unarchive. Archive in Exercise detail's ••• waits for its menu (seg13c, its PR B): the store's `archive(_:on:)` is ready.
 
 ## Where it stands (seg14a, 2026-12-02, handing off at its context limit)
 
@@ -84,3 +84,10 @@ CREATE TABLE exercise_archive (
 - **Why no pull request yet:** `make unused` fails on what only PR 2 and 3 use (`add`, `NewExercise`, `Exercise.note`, `archive`, `unarchive`, `ExerciseCatalog.archivedOn`, `AllExercisesPage.archivedCount`). Fold task 2 (New exercise, which uses `add` and `note`) and task 3 (Archived row and screen, which use the rest) into this branch, then open one pull request, as the lead asks (fewer, larger).
 - **Migration name:** v14 is registered after v12; `seg11a` takes v13. Merge after theirs, or settle with the lead first (Data: "Two branches that each add the next migration settle the name before either merges").
 - Not run yet: `make affected`, `make gate`.
+
+## Where it stands (seg14b, 2026-12-02)
+
+- v14 runs after main's v13. Exercise detail landed (#238): a row of the list or of the Archived screen pushes it on Progress's path; the duplicate alert's Open and Unarchive, and a tapped match, open it too.
+- One pull request for the whole segment (the lead's call: fewer, larger). The journey (`ExercisesJourneyTests`) walks list, add, find, the duplicate alert: there is no Archive in the app until Exercise detail's menu, so archive and restore are held by Mac tests, not the journey.
+- No mock for the Archived screen, the empty form or the alerts (the renderer cannot reach them): built from the demo's markup read by eye.
+

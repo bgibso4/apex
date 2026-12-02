@@ -14,8 +14,8 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         /// `report`'s numbers for `day`. Calendar's day card says them too.
         init(_ report: RecoveryReport, on day: Day) {
             let score = report.days.last { $0.day == day }?.percent
-            recovery = score.map { "\($0)%" } ?? RunProgress.undated
-            sleep = report.sleep.map { "\($0)%" } ?? RunProgress.undated
+            recovery = score.map(RecoveryReport.shown(percent:)) ?? RunProgress.undated
+            sleep = report.sleep.map(RecoveryReport.shown(percent:)) ?? RunProgress.undated
             strain = report.strain.map(RecoveryReport.shown(strain:)) ?? RunProgress.undated
         }
     }

@@ -102,7 +102,17 @@ struct HomeRecoveryTests {
         #expect(card.bars.map(\.fill) == [0, 0, 1])
     }
 
-    enum Gap: Sendable { case nothing, noScoreToday, endsYesterday, sparse }
+    /// Sleep and the 30-day average are held to 0 to 100 as the score is: every percentage of a source is shown one
+    /// way (`RecoveryReport.shown(percent:)`).
+    @Test func sleepAndTheAverageAreHeldAsTheScoreIs() throws {
+        let card = try #require(home(recovery: Partial(gap: .outOfRange)).recovery)
+
+        #expect(card.score == "100%")
+        #expect(card.sleep == "100%")
+        #expect(card.average == "30-day avg 0%")
+    }
+
+    enum Gap: Sendable { case nothing, noScoreToday, endsYesterday, sparse, outOfRange }
 
     /// The sample on the mocks' Thursday, nothing on the Friday, and a failure on the Saturday.
     private struct ByDay: RecoverySource {
@@ -140,6 +150,9 @@ struct HomeRecoveryTests {
                     .init(day: day.adding(days: -1), percent: nil), .init(day: day, percent: 120),
                 ]
                 return RecoveryReport(days: days, thirtyDayAverage: nil, sleep: nil, strain: nil)
+            case .outOfRange:
+                return RecoveryReport(
+                    days: [.init(day: day, percent: 120)], thirtyDayAverage: -4, sleep: 130, strain: nil)
             }
         }
 

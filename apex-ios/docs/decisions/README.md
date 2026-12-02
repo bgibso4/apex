@@ -19,3 +19,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-01 | [Distances in a workout](2026-12-01-distances/decisions.md) | Meters and a tick; Lb then Meters; a wheel by size; Remaining sets; the run still open |
 | 2026-12-01 | [APEX Dev's icon](2026-12-01-dev-icon/decisions.md) | C, the accent band: Ben's pick, in place of B, the worker's default |
 | 2026-12-02 | [How APEX draws its charts](2026-12-02-charts/decisions.md) | Waiting on Ben |
+| 2026-12-02 | [Where the backup goes and how it comes back](2026-12-02-backup/decisions.md) | Waiting on Ben |

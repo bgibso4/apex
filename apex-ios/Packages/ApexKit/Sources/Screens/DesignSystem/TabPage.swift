@@ -63,7 +63,8 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         let shown = TabTitleReveal(
             scrolled: scrolled,
             titleHeight: titleRow,
-            headerHeight: headerHeight
+            headerHeight: headerHeight,
+            startsUnderBar: intoBar
         )
         if shown != reveal {
             reveal = shown
@@ -83,14 +84,18 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: titleToLine) {
+                    // Each goes as its copy in the bar comes, so it is never read twice and never shows blurred
+                    // at the bar's left beside the one at its centre (Ben, 2026-12-01: "weirdly not centered").
                     large
                         .frame(height: titleRow)
+                        .opacity(1 - reveal.small)
                     if let subheader {
                         // Closer to the title than a card is.
                         Text(subheader)
                             .font(Tokens.Typography.value)
                             .foregroundStyle(Tokens.Color.textSecondary)
                             .lineLimit(1)
+                            .opacity(1 - reveal.line)
                     }
                 }
                 .onGeometryChange(for: Double.self) { proxy in

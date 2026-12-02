@@ -20,14 +20,18 @@ public struct TabTitleReveal: Equatable, Sendable {
     ///   - titleHeight: the height of the large title's row. Nothing shows while it is 0.
     ///   - headerHeight: the height of that row and the line under it, as measured. Nothing shows until it has
     ///     been.
-    public init(scrolled: Double, titleHeight: Double, headerHeight: Double) {
+    ///   - startsUnderBar: how far under the bar's foot the page's top is at rest (`TabPage` starts 12 pt into
+    ///     the bar). The distances are counted from the bar's foot, so the small title comes in as the large one
+    ///     goes under the bar and never after: counted from the page's top, the large title and its line sat
+    ///     blurred at the bar's left with nothing at its centre (Ben, 2026-12-01: "weirdly not centered").
+    public init(scrolled: Double, titleHeight: Double, headerHeight: Double, startsUnderBar: Double = 0) {
         guard titleHeight > 0, headerHeight > 0 else {
             small = 0
             line = 0
             return
         }
-        small = Self.shown(scrolled: scrolled, past: titleHeight)
-        line = Self.shown(scrolled: scrolled, past: headerHeight)
+        small = Self.shown(scrolled: scrolled, past: titleHeight - startsUnderBar)
+        line = Self.shown(scrolled: scrolled, past: headerHeight - startsUnderBar)
     }
 
     /// How much shows in the bar of something whose foot is `height` down the page.

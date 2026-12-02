@@ -109,10 +109,12 @@ Steps (TDD: each test written and seen failing first):
 7. The live card's foot has Detail alone in the first of its three places: Swap and Note are not built.
 8. A section with nothing in it (no rep records, no sessions) is left out; no demo draws one empty.
 9. The Sessions card shows three rows, then Show all (turn 9); the Rep records card shows every standing record, then Show all.
+10. A rep record is set for the set's own count, while the PR tag names the largest count it beat: 5 × 190 then 8 × 200 tags "5-rep record · 200 lb" in Workout complete but Rep records says "8 reps · 200 · First" (the review of PR 1). Which should both say?
+11. A set of no reps or no weight scores no est. 1RM, on this page and on Progress's tile (one home, `LiftSessions.estimatedMax(ofSets:)`); a sets line leaves sets of no reps out ("3 sets · 270 lb").
 
 ## What did not go as planned
 
-(Filled as each PR merges.)
+- PR 1: the review found Now, the change and a session's est. 1RM worked out a second time beside Progress's (`LiftTile`, `LiftSessions`); they are now read from there, and the wiring of both tabs is one method (`ExerciseDetailModel.push(onto:openingSessions:)`).
 
 ### Hand-off (seg13a, 2026-12-02, stopped on a usage limit)
 

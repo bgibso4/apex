@@ -144,7 +144,8 @@ enum HistoryFixture {
 
         private func values(of exercise: PlannedExercise) -> SetValues {
             switch exercise.amount {
-            // A drill that takes no weight (the sample's Hip CARs) is logged with none, as the app never asks it for one.
+            // An exercise that takes no weight (Hip CARs, Pull-up, Leg Curl, … as the sample defines them) is logged
+            // with none, as the app never asks it for one.
             case .reps where !exercise.exercise.takesWeight: SetValues(reps: 5)
             case .reps: SetValues(pounds: weights[exercise.exercise.id, default: 100], reps: 5)
             case .seconds(let seconds): SetValues(seconds: seconds)

@@ -46,12 +46,14 @@ import Training
         return SessionLine.week(week, of: progress)
     }
 
-    /// Weeks: at the right of This week while the run is paused and a session of the week has no day yet (APEX
-    /// README, Program actions: "the week’s undone sessions are undated (“Dated when you resume”)"). Nil otherwise.
+    /// Weeks: at the right of This week, how many of its sessions are done, "2 of 5 done" (the overview demo); in
+    /// its place, while the run is paused and a session of the week has no day yet, "Dated when you resume" (APEX
+    /// README, Program actions: "the week’s undone sessions are undated (“Dated when you resume”)"). Nil with no
+    /// run, and outside its weeks.
     public var thisWeekNote: String? {
         guard let progress, let week = progress.week else { return nil }
         let isUndated = progress.run.sessions(inWeek: week, of: program).contains { $0.day == nil }
-        return isUndated ? "Dated when you resume" : nil
+        return isUndated ? "Dated when you resume" : "\(SessionLine.week(week, of: progress).doneOfAll) done"
     }
 
     /// Weeks: every week of the program, under its block.

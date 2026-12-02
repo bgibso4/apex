@@ -34,7 +34,9 @@ struct SessionDetailScreen: View {
             }
         }
         .background { ScreenField() }
-        .failureAlert("Could not delete the session", failure: $model.failure)
+        // Read again when shown after storage rang (the model's stale flag), as History is.
+        .onAppear(perform: model.appear)
+        .failureAlert("Could not change the session", failure: $model.failure)
     }
 
     private func content(_ page: SessionDetailPage) -> some View {

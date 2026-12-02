@@ -166,6 +166,7 @@ enum Tokens {
 
     enum Motion {
         static let chartBars = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.5)
+        static let chartRange = Animation.timingCurve(0.42, 0, 0.58, 1, duration: 0.6)
         static let checkInCollapse = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.32)
         static let checkInOpen = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.44)
         static let checkInPulse = Animation.easeOut(duration: 0.9)

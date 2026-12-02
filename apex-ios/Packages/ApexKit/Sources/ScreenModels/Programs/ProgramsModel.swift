@@ -90,6 +90,11 @@ import Training
         }
     }
 
+    /// All exercises over History's storage and programs (Progress's All exercises card).
+    package func allExercises() -> AllExercisesModel {
+        AllExercisesModel(storage: storage, programs: programs, today: today)
+    }
+
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {

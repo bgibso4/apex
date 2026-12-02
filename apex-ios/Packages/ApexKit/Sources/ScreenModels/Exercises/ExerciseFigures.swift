@@ -1,0 +1,50 @@
+import Core
+import Training
+
+/// What History's one read says of each exercise: the last day it was logged and its best set (plan
+/// 2026-12-02-all-exercises, rule 3). Worked out once a read, for every exercise.
+public struct ExerciseFigures: Sendable {
+    private var last: [Exercise.ID: Day] = [:]
+    private var sets: [Exercise.ID: [SetValues]] = [:]
+
+    /// `entries` newest first, as History reads them.
+    init(_ entries: [HistoryEntry]) {
+        for entry in entries {
+            for set in entry.record.sets where set.isLogged {
+                if last[set.exerciseID] == nil { last[set.exerciseID] = entry.day }
+                sets[set.exerciseID, default: []].append(set.values)
+            }
+        }
+    }
+
+    func row(of exercise: Exercise, today: Day) -> ExerciseRow {
+        ExerciseRow(
+            id: exercise.id,
+            name: exercise.name,
+            line: last[exercise.id].map { Self.written($0, today: today) } ?? "Not logged yet",
+            best: Self.best(of: sets[exercise.id] ?? [])
+        )
+    }
+
+    /// The heaviest weight; with none, the most reps; then the longest time; then the longest distance.
+    public static func best(of sets: [SetValues]) -> ExerciseRow.Best? {
+        if let pounds = sets.compactMap(\.pounds).max() {
+            return .init(value: ExerciseCard.pounds(pounds), unit: "lb")
+        }
+        if let reps = sets.compactMap(\.reps).max() { return .init(value: "\(reps)", unit: "reps") }
+        if let seconds = sets.compactMap(\.seconds).max() {
+            return .init(value: LiveWorkoutModel.clock(Double(seconds)), unit: nil)
+        }
+        if let meters = sets.compactMap(\.meters).max() { return .init(value: "\(meters)", unit: "m") }
+        return nil
+    }
+
+    /// Recent PRs' spelling: "Today", the weekday within the six days before today ("Mon"), else "Oct 29".
+    public static func written(_ day: Day, today: Day) -> String {
+        switch today.days(since: day) {
+        case 0: "Today"
+        case 1...6: day.weekday.short
+        default: day.monthAndDay
+        }
+    }
+}

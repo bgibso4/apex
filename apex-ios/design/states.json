@@ -45,6 +45,8 @@
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",
       "taps": ["Upper Strength · Heavy Pull"]
-    }
+    },
+    { "name": "history.list", "page": "design/export/app/history.dc.html" },
+    { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] }
   ]
 }

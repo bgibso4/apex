@@ -50,7 +50,7 @@ public struct WorkoutSummary: Equatable, Sendable {
         setsPlanned = rows.count
         let ratings = workout.exercises.filter(\.isFinished).compactMap(\.rpe)
         averageRPE = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
-        skipped = workout.exercises.filter { !$0.isStarted }.map {
+        skipped = workout.untouched.map {
             Skip(exercise: $0.exercise, reason: record.skipReasons[$0.exercise.id])
         }
     }

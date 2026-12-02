@@ -62,6 +62,8 @@ enum Tokens {
             .sRGB, red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, opacity: 0x1F / 255)
         static let supersetRail = SwiftUI.Color(
             .sRGB, red: 0x4A / 255, green: 0x4D / 255, blue: 0x56 / 255, opacity: 1)
+        static let tagFill = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let text = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 1)
         static let textDim = SwiftUI.Color(
@@ -79,6 +81,8 @@ enum Tokens {
     }
 
     enum Typography {
+        static let blockLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
+        static let blockLabelTracking: CGFloat = 0.6
         static let body = Font.system(size: 11, weight: .regular).monospacedDigit()
         static let button = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let buttonSecondary = Font.system(size: 14, weight: .semibold).monospacedDigit()
@@ -87,6 +91,7 @@ enum Tokens {
         static let cardTitleTracking: CGFloat = -0.3
         static let eyebrow = Font.system(size: 11, weight: .bold).monospacedDigit()
         static let eyebrowTracking: CGFloat = 0.6
+        static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .regular).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .regular).monospacedDigit()
@@ -99,6 +104,7 @@ enum Tokens {
         static let lockNumeralTracking: CGFloat = -1
         static let meta = Font.system(size: 13, weight: .medium).monospacedDigit()
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
+        static let note = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let promptStrong = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()

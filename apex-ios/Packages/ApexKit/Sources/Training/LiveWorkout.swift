@@ -91,9 +91,18 @@ public struct LiveWorkout: Equatable, Sendable {
         /// What ■ logs at `moment`: the whole seconds done, at least 1 (the live demo's `Math.max(1, …)`), never
         /// more than its set time (workout-notes: "Stopped early, it logs the time actually done").
         public func secondsDone(at moment: Date) -> Int {
-            let started = endsAt.addingTimeInterval(-TimeInterval(seconds))
-            return min(seconds, max(1, Int(moment.timeIntervalSince(started))))
+            min(seconds, max(1, Int(moment.timeIntervalSince(startedAt))))
         }
+
+        /// The workout ended at `moment` while it ran (Finish, the run's end): it is logged then, never before ▶ and
+        /// never after it ran out, with the seconds done by that moment (issue 152, item 17: Ben, "a half-done set
+        /// should be saved"). The store writes it, and Workout complete reads it, from this.
+        public func stopped(at moment: Date) -> (moment: Date, seconds: Int) {
+            let logged = min(max(moment, startedAt), endsAt)
+            return (logged, secondsDone(at: logged))
+        }
+
+        private var startedAt: Date { endsAt.addingTimeInterval(-TimeInterval(seconds)) }
     }
 
     /// Finish workout's state (APEX README, "end buttons").
@@ -178,8 +187,14 @@ public struct LiveWorkout: Equatable, Sendable {
     /// How many exercises have every set logged: the header's count.
     public var finishedCount: Int { exercises.filter(\.isFinished).count }
 
-    /// How many exercises have nothing logged.
-    public var notStarted: Int { exercises.filter { !$0.isStarted }.count }
+    /// The exercises with nothing logged and no set running: those Finish records as skipped (the set running is
+    /// logged by Finish).
+    public var untouched: [Entry] {
+        exercises.filter { !$0.isStarted && $0.exercise.id != running?.exerciseID }
+    }
+
+    /// How many exercises are untouched.
+    public var notStarted: Int { untouched.count }
 
     public var finish: Finish {
         if exercises.allSatisfy(\.isFinished) { return .everySetLogged }

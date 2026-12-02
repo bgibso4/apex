@@ -17,6 +17,8 @@ final class FailingStorage: AppStorage {
     /// Fails the read of what was done in each exercise the last time, alone.
     var failsLastTimesRead = false
     var failsHistoriesRead = false
+    /// Fails History's read, alone.
+    var failsHistoryRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -83,9 +85,11 @@ final class FailingStorage: AppStorage {
         try store.logSet(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
     }
 
-    func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws {
+    func startTimer(
+        exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone
+    ) throws {
         if failsWrites { throw Failed() }
-        try store.startTimer(exerciseID: exerciseID, number: number, at: moment, in: zone)
+        try store.startTimer(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
     }
 
     func saveSets(exerciseID: Exercise.ID, _ values: [Int: SetValues]) throws {
@@ -156,5 +160,10 @@ final class FailingStorage: AppStorage {
     func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
         if failsReads || failsHistoriesRead { throw Failed() }
         return try store.liftHistories(of: exerciseIDs)
+    }
+
+    func history() throws -> [RunHistory] {
+        if failsReads || failsHistoryRead { throw Failed() }
+        return try store.history()
     }
 }

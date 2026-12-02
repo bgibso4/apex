@@ -17,11 +17,17 @@ extension LiveWorkoutModel {
     }
 
     /// Starts set `number` when ▶ may (`LiveWorkout.canStart`); else nothing. Never logs and never opens the
-    /// editor, so the editor's ✓ can call it.
+    /// editor, so the editor's ✓ can call it. Its numbers are kept with it, so Finish or the run's end can log the
+    /// time done (issue 152, item 17).
     func start(_ exerciseID: Exercise.ID, set number: Int) {
-        guard workout.canStart(exerciseID, number) else { return }
+        guard
+            workout.canStart(exerciseID, number),
+            let row = workout.exercises.first(where: { $0.exercise.id == exerciseID })?
+                .rows.first(where: { $0.number == number })
+        else { return }
         let done = write("Could not start the set") {
-            try storage.startTimer(exerciseID: exerciseID, number: number, at: now(), in: zone())
+            try storage.startTimer(
+                exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
         }
         if done { felt(.timedSet) }
     }

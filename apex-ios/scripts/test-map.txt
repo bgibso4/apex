@@ -51,11 +51,11 @@ SnapshotTests/CPUImageMatch.swift ALL CPUImageMatchTests
 # One screen each.
 # Programs, a program's preview and the active program's overview are pushed over Home, inside Home's stack: a
 # change to Home can change their pictures, and Home's model owns theirs.
-Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests
-Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests
+Packages/ApexKit/Sources/Screens/Home/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests HistoryPictureTests HistoryJourneyTests
 # Home's Program card is drawn from the active program's Programs card, Home's cards from the run Programs' model
 # read, and that model makes a preview's and the overview's.
-Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests
+Packages/ApexKit/Sources/ScreenModels/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests
 Packages/ApexKit/Sources/Screens/Programs/ AppJourneyTests HomePictureTests ProgramsPictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests
 Packages/ApexKit/Sources/ScreenModels/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests
 Packages/ApexKit/Sources/Screens/ProgramPreview/ AppJourneyTests PreviewPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests
@@ -69,7 +69,7 @@ Packages/ApexKit/Sources/ScreenModels/ProgramOverview/ HomePictureTests Overview
 Packages/ApexKit/Sources/Screens/ProgramOverview/ OverviewPictureTests SessionPictureTests StartProgramJourneyTests ProgramOverviewJourneyTests EndProgramJourneyTests PauseProgramJourneyTests
 # The names a weekday and a day are shown by: Home's This week and its Today card use both.
 Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift HomePictureTests PreviewPictureTests OverviewPictureTests SessionPictureTests WorkoutPictureTests LivePictureTests
-Packages/ApexKit/Sources/ScreenModels/DayNames.swift HomePictureTests OverviewPictureTests SessionPictureTests WorkoutPictureTests LivePictureTests
+Packages/ApexKit/Sources/ScreenModels/DayNames.swift HomePictureTests OverviewPictureTests SessionPictureTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests
 # A session laid out, and its preview: pushed over the overview or a program's preview, inside Home's stack. Home's
 # Today card takes its line of exercises from it.
 Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests
@@ -80,3 +80,6 @@ Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTe
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
 Packages/ApexKit/Sources/Screens/RestBanner/ NONE
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests
+# History: pushed over Home from This week's card.
+Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests
+Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests

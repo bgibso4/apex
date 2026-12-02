@@ -4,7 +4,8 @@ import Training
 
 /// The `workout`, `workout_set`, `workout_protocol`, `workout_exercise` and `workout_timer` tables (and, for a
 /// change to an exercise's sets or rating, its answer in `workout_progression`: `Store+Progressions.swift`; for a set
-/// logged, its reason in `workout_skip_reason`: `Store+SkipReasons.swift`): every statement that reads or writes them. Each
+/// logged, its reason in `workout_skip_reason`: `Store+SkipReasons.swift`; the set running stopped at the end:
+/// `Store+Timers.swift`): every statement that reads or writes them. Each
 /// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
 /// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
 extension Store: WorkoutStorage {
@@ -93,8 +94,11 @@ extension Store: WorkoutStorage {
     }
 
     /// With no workout in progress, or a set already running, nothing starts, and it throws: a ▶ that started
-    /// nothing is never passed off as running.
-    public func startTimer(exerciseID: Exercise.ID, number: Int, at moment: Date, in zone: TimeZone) throws {
+    /// nothing is never passed off as running. The set's numbers are kept in the same write, so a Finish before
+    /// it is logged knows its set time (`stopTimers`).
+    public func startTimer(
+        exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone
+    ) throws {
         let made = Stored.instant(now())
         try write { database in
             guard
@@ -113,6 +117,7 @@ extension Store: WorkoutStorage {
                 ]
             )
             guard database.changesCount == 1 else { throw StoreError.timerRunning }
+            try put(exerciseID, number, values, logged: nil, in: database)
         }
     }
 
@@ -184,17 +189,18 @@ extension Store: WorkoutStorage {
 
     /// Never before it started: a phone whose clock went back finishes it at its start. Moments are written in
     /// one width, so the greater text is the later moment.
-    /// A set still running stops with it, logging nothing.
+    /// A set still running is logged with it, with the seconds done by `moment` (`stopTimers`).
     public func finishWorkout(at moment: Date) throws {
         let changed = Stored.instant(now())
         try write { database in
-            try Self.stopTimers(in: database)
+            // Never before the set it logs: Finish as it is ends at the last set logged, which may come before ▶.
+            let stopped = try Self.stopTimers(at: moment, changed: changed, in: database)
             try database.execute(
                 sql: """
                     UPDATE workout SET finished_at = MAX(?, started_at), updated_at = MAX(?, created_at)
                     WHERE finished_at IS NULL
                     """,
-                arguments: [Stored.instant(moment), changed]
+                arguments: [Stored.instant(max(moment, stopped ?? moment)), changed]
             )
         }
     }
@@ -232,12 +238,6 @@ extension Store: WorkoutStorage {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }
         try database.execute(sql: "DELETE FROM workout WHERE id IN (\(picked))", arguments: arguments)
-    }
-
-    /// Removes the timer of the workout in progress, in the caller's transaction: it is finished, as it is.
-    static func stopTimers(in database: Database) throws {
-        try database.execute(
-            sql: "DELETE FROM workout_timer WHERE workout_id IN (SELECT id FROM workout WHERE finished_at IS NULL)")
     }
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {
@@ -284,7 +284,7 @@ extension Store: WorkoutStorage {
         )
     }
 
-    private static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
+    static func workout(_ row: Row, in database: Database, withWhatItHolds: Bool) throws -> WorkoutRecord {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }
         let id: String = row["id"]
@@ -326,16 +326,7 @@ extension Store: WorkoutStorage {
                 """,
             arguments: [id]
         )
-        return try rows.map { row in
-            LoggedSet(
-                exerciseID: row["exercise_id"],
-                number: row["set_number"],
-                values: SetValues(
-                    pounds: row["pounds"], reps: row["reps"], seconds: row["seconds"], meters: row["meters"]),
-                loggedAt: try (row["logged_at"] as String?).map(Stored.date),
-                restSkipped: row["rest_skipped"] as Int == 1
-            )
-        }
+        return try rows.map(loggedSet)
     }
 
     private static func ticks(ofWorkout id: String, in database: Database) throws -> Set<ProtocolTick> {

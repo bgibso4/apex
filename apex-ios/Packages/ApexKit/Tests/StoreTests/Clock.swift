@@ -15,3 +15,14 @@ final class Clock: Sendable {
         instants.withLock { $0.count > 1 ? $0.removeFirst() : $0[0] }
     }
 }
+
+/// A clock a test moves on: it reads the instant last set.
+final class SetClock: Sendable {
+    private let instant: Mutex<Date>
+
+    init(_ start: Date) { instant = Mutex(start) }
+
+    func now() -> Date { instant.withLock { $0 } }
+
+    func set(_ moment: Date) { instant.withLock { $0 = moment } }
+}

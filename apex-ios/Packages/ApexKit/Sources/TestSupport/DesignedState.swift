@@ -37,6 +37,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveTimeEditor = "live.timeEditor"
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
+    case historyList = "history.list"
+    case historyFilter = "history.filter"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -86,6 +88,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip:
             return liveWorkout()
+        case .historyList, .historyFilter: return history()
         }
     }
 
@@ -191,7 +194,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
         try store.rate(exerciseID: "plyo-push-up", rpe: 7)
         try store.finishWorkout(at: then.addingTimeInterval(3600))
     }
+}
 
+// The other screens' states: the Workout tab at rest, and a program's two screens.
+extension DesignedState {
     /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,
     /// so a main lift's row plans its weight.
     @MainActor private func workoutTab() -> AppModel {

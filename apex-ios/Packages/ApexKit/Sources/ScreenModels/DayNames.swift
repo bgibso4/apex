@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Training
 
 /// How a screen writes a day. English only, as the app is.
 nonisolated extension Locale {
@@ -29,5 +30,15 @@ nonisolated extension Day {
     /// "17": the day in a week's strip.
     var dayOfMonth: String {
         formatted(Date.FormatStyle(locale: .english).day())
+    }
+}
+
+nonisolated extension WorkoutRecord {
+    /// "7:02 AM": when it started, where he was. The done card's line and a History row on a day with two.
+    var timeOfDay: String {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = zone
+        style.locale = .english
+        return startedAt.formatted(style)
     }
 }

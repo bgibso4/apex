@@ -8,6 +8,23 @@ public struct LiftHistory: Equatable, Sendable {
         self.heaviest = heaviest
     }
 
+    /// The history of `sets` alone (one exercise's). Nil when none of them is a logged set of weight and reps.
+    public static func of(_ sets: [LoggedSet]) -> Self? {
+        let grown = Self(heaviest: [:]).adding(sets)
+        return grown.heaviest.isEmpty ? nil : grown
+    }
+
+    /// This history and `sets` (one exercise's): History judges each workout against the ones before it, one at a
+    /// time. Counts the sets the store's read counts: logged, with weight and reps above nothing.
+    public func adding(_ sets: [LoggedSet]) -> Self {
+        var heaviest = self.heaviest
+        for set in sets where set.isLogged {
+            guard let pounds = set.values.pounds, let reps = set.values.reps, pounds > 0, reps > 0 else { continue }
+            heaviest[reps] = max(heaviest[reps] ?? 0, pounds)
+        }
+        return Self(heaviest: heaviest)
+    }
+
     /// The best est. 1RM before, times 30 (`PersonalRecord.estimatedMaxScore`). Nil with no set.
     var estimatedMaxScore: Double? {
         heaviest.map { PersonalRecord.estimatedMaxScore(pounds: $0.value, reps: $0.key) }.max()

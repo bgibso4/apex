@@ -63,20 +63,32 @@ public struct WorkoutRecord: Equatable, Sendable {
         finishedAt.map { max(1, Int(($0.timeIntervalSince(startedAt) / 60).rounded())) }
     }
 
-    /// The workout as Finish leaves it at `moment`: finished then, never before it started (as the store writes it).
-    public func finished(at moment: Date) -> Self {
-        Self(
+    /// The workout as Finish leaves it at `moment`: finished then, never before it started, and the set `running`,
+    /// if one is, logged as it stopped (`LiveWorkout.Running.stopped(at:)`) with its timer gone: as the store writes
+    /// it.
+    public func finished(at moment: Date, running: LiveWorkout.Running? = nil) -> Self {
+        let stopped = running.map { ($0, $0.stopped(at: moment)) }
+        return Self(
             week: week,
             sessionID: sessionID,
             startedAt: startedAt,
             zone: zone,
-            finishedAt: max(moment, startedAt),
-            sets: sets,
+            // Never before the set it logs (Finish as it is ends at the last set logged, which may come before ▶).
+            finishedAt: max(moment, startedAt, stopped?.1.moment ?? moment),
+            sets: sets.map { set in
+                guard let (running, stop) = stopped, set.exerciseID == running.exerciseID, set.number == running.number,
+                    !set.isLogged
+                else { return set }
+                var values = set.values
+                values.seconds = stop.seconds
+                return LoggedSet(exerciseID: set.exerciseID, number: set.number, values: values, loggedAt: stop.moment)
+            },
             ticked: ticked,
             ratings: ratings,
-            timer: timer,
-            answers: answers,
-            skipReasons: skipReasons
+            timer: running == nil ? timer : nil,
+            // The set logged is its exercise's start, as with ■: its answer and skip reason go.
+            answers: answers.filter { $0.key != running?.exerciseID },
+            skipReasons: skipReasons.filter { $0.key != running?.exerciseID }
         )
     }
 }

@@ -11,15 +11,10 @@ extension Store: ProgramsStorage {
     public func currentRun() throws -> ProgramRun? {
         // One read: the run, its pauses and its choices are of one moment.
         try queue.read { database in
-            let run = try Row.fetchOne(
+            let row = try Row.fetchOne(
                 database, sql: "SELECT id, program_id, started_on FROM program_run WHERE ended_on IS NULL")
-            guard let run else { return nil }
-            return ProgramRun(
-                programID: run["program_id"],
-                startedOn: try Self.day(run["started_on"]),
-                pauses: try Self.pauses(ofRun: run["id"], in: database),
-                weekStarts: try Self.weekStarts(ofRun: run["id"], in: database)
-            )
+            guard let row else { return nil }
+            return try Self.run(row, in: database)
         }
     }
 
@@ -49,19 +44,35 @@ extension Store: ProgramsStorage {
     }
 
     /// The run that ended last: by the day it ended, then by when it was made, then by id, so the answer is the
-    /// same every time. Nil when none has ended.
+    /// same every time. With its pauses, its chosen week days and its finished workouts, in one read. Nil when none
+    /// has ended.
     public func lastEndedRun() throws -> EndedRun? {
-        let row = try queue.read { database in
-            try Row.fetchOne(
+        try queue.read { database in
+            let row = try Row.fetchOne(
                 database,
                 sql: """
-                    SELECT program_id, ended_on FROM program_run WHERE ended_on IS NOT NULL
+                    SELECT id, program_id, started_on, ended_on FROM program_run WHERE ended_on IS NOT NULL
                     ORDER BY ended_on DESC, created_at DESC, id DESC LIMIT 1
                     """
             )
+            guard let row else { return nil }
+            return EndedRun(
+                run: try Self.run(row, in: database),
+                endedOn: try Self.day(row["ended_on"]),
+                workouts: try Self.finishedWorkouts(ofRun: row["id"], in: database)
+            )
         }
-        guard let row else { return nil }
-        return EndedRun(programID: row["program_id"], endedOn: try Self.day(row["ended_on"]))
+    }
+
+    /// A `program_run` row (its `id`, `program_id` and `started_on`) as the run it is, with its pauses and its
+    /// chosen week days: the one place a run is built from the table.
+    private static func run(_ row: Row, in database: Database) throws -> ProgramRun {
+        ProgramRun(
+            programID: row["program_id"],
+            startedOn: try day(row["started_on"]),
+            pauses: try pauses(ofRun: row["id"], in: database),
+            weekStarts: try weekStarts(ofRun: row["id"], in: database)
+        )
     }
 
     /// The day a column holds. What a table's check cannot see (a day no calendar has) is reported, never

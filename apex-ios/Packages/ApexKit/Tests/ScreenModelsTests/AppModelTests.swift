@@ -13,7 +13,7 @@ struct AppModelTests {
         let today = try #require(Day(iso: "2026-08-20"))
         let programs = ProgramsModel(programs: Program.samples, storage: store) { today }
         let app = AppModel(home: HomeModel(programs: programs))
-        #expect(app.home.program == .loaded(.none(eyebrow: nil)))
+        #expect(app.home.program == .loaded(.none))
 
         try store.startRun(of: "summit", on: today)
         app.refresh()

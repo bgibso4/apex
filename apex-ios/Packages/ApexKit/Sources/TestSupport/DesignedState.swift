@@ -64,11 +64,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     programs: .samples(run: .pillars, pausedOn: .mockToday, today: .mockToday),
                     recovery: SampleRecovery()))
         case .homeNoProgram:
-            // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on.
-            return AppModel(
-                home: HomeModel(
-                    programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday),
-                    recovery: SampleRecovery()))
+            // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on, with its record.
+            let programs = ProgramsModel.samples(run: .pillars, today: .mockToday) { store in
+                try Self.endedRecord(in: store)
+                try store.endRun(on: .mockToday)
+            }
+            return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
             return AppModel(
@@ -174,6 +175,23 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private static func rateAsTheDemo(in store: Store) throws {
         for (id, rpe) in [("weighted-pull-up", 9), ("overhead-press", 8), ("hammer-curl", 8)] {
             try store.rate(exerciseID: id, rpe: rpe)
+        }
+    }
+
+    /// The Home demo's `Ended` record: every session of Pillars done on its own day, at 5:30 pm, before the day the
+    /// mocks are drawn on, but two: a Friday of week 2, as the demo's columns miss one there, and this week's
+    /// Monday, which its This week draws dashed beside Tuesday's moss.
+    private static func endedRecord(in store: Store) throws {
+        // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
+        let program = Program.samples[0]
+        let missed: Set<Day> = [.fixture("2026-08-14"), .fixture("2026-08-17")]
+        for week in 1...3 {
+            for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
+                guard let day = scheduled.day, day < .mockToday, !missed.contains(day) else { continue }
+                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else { continue }
+                try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
+                try store.finishWorkout(at: start.addingTimeInterval(3600))
+            }
         }
     }
 

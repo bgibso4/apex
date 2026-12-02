@@ -24,7 +24,7 @@ struct HomeEndProgramTests {
         overview.confirmEnd()
 
         #expect(model.path.isEmpty)
-        #expect(model.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     /// Review focus: End with Programs pushed over the overview, through the menu's Browse programs.
@@ -40,7 +40,7 @@ struct HomeEndProgramTests {
         overview.confirmEnd()
 
         #expect(model.path.isEmpty)
-        #expect(model.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     /// Review focus: the run ended, and the read after it fails. The overview still goes, and Home shows the
@@ -94,7 +94,7 @@ struct HomeEndProgramTests {
 
         #expect(model.path.isEmpty)
         #expect(try activeTag(of: model) == "Week 1 of 11")
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-20")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-20")
     }
 
     /// The overview on Home's path.

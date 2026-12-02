@@ -40,8 +40,8 @@ import Training
     public var program: Loaded<HomeProgram> {
         programs.activeCard.map { card in
             guard let card, let progress = programs.activeProgress else {
-                // The program whose run ended last, and that run's last day. Nil when no program has ever ended.
-                return .none(eyebrow: programs.lastEnded?.line)
+                // The run that ended last, as it ran. None when no program has ever ended.
+                return programs.lastEnded.map { .ended(HomeEndedRun($0)) } ?? .none
             }
             return .active(HomeRun(card: card, progress: progress))
         }
@@ -56,7 +56,7 @@ import Training
             case .paused: .paused(home.programID)
             case .upNext: .upNext(home.programID)
             }
-        case .loaded(.none): .noProgram
+        case .loaded(.none), .loaded(.ended): .noProgram
         case .failed: .failed
         }
     }

@@ -29,7 +29,38 @@ struct EndedRunTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         try store.endRun(on: try day("2026-08-20"))
 
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-20")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-20")
+    }
+
+    /// Home draws the run that ended as it ran (This week, its card): the run comes whole, with its pauses and the
+    /// days chosen for its week to open on, as `currentRun()` gives the run the app is on.
+    @Test func theRunThatEndedLastComesWithItsPausesAndChosenWeekDays() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-02"))
+        try store.pauseRun(on: try day("2026-08-05"))
+        try store.resumeRun(on: try day("2026-08-12"))
+        try store.chooseWeekStart(.wednesday, on: try day("2026-08-13"))
+        let ran = try #require(try store.currentRun())
+
+        try store.endRun(on: try day("2026-08-20"))
+
+        #expect(try store.lastEndedRun()?.run == ran)
+    }
+
+    /// Its finished workouts come with it, oldest first: never another run's.
+    @Test func theRunThatEndedLastComesWithItsFinishedWorkoutsAlone() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "summit", on: try day("2026-07-05"))
+        try workout(week: 1, session: "lower-strength", on: "2026-07-06", in: store)
+        try store.startRun(of: "pillars", on: try day("2026-08-02"))
+        try workout(week: 1, session: "upper-strength-heavy-pull", on: "2026-08-04", in: store)
+        try workout(week: 1, session: "lower-strength", on: "2026-08-03", in: store)
+
+        try store.endRun(on: try day("2026-08-20"))
+
+        let workouts = try #require(try store.lastEndedRun()).workouts
+        #expect(workouts.map(\.sessionID) == ["lower-strength", "upper-strength-heavy-pull"])
+        #expect(workouts.allSatisfy { $0.finishedAt != nil })
     }
 
     @Test func aNewStoreHasNoEndedRun() throws {
@@ -49,7 +80,7 @@ struct EndedRunTests {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         try store.startRun(of: "summit", on: try day("2026-08-20"))
 
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-20")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-20")
     }
 
     /// The run that ended last is by the day it ended: not the first row in the file, and not the row made last.
@@ -91,7 +122,7 @@ struct EndedRunTests {
 
         try store.endRun(on: try day("2026-08-02"))
 
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-03")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-03")
     }
 
     /// The same when it is the next program starting that ends it.
@@ -101,7 +132,7 @@ struct EndedRunTests {
 
         try store.startRun(of: "summit", on: try day("2026-08-02"))
 
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-03")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-03")
         #expect(try store.currentRun() == ProgramRun(programID: "summit", startedOn: try day("2026-08-02")))
     }
 
@@ -112,7 +143,7 @@ struct EndedRunTests {
 
         try store.endRun(on: try day("2026-08-03"))
 
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-03")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-03")
     }
 
     /// Asked twice, or with no program active: nothing to end, and the run that ended keeps its day.
@@ -146,7 +177,7 @@ struct EndedRunTests {
         try store.startRun(of: "pillars", on: try day("2026-08-24"))
 
         #expect(try store.currentRun() == ProgramRun(programID: "pillars", startedOn: try day("2026-08-24")))
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-20")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-20")
     }
 
     /// The table's check is on the shape, for the day a run ended as for the day it started.
@@ -190,6 +221,13 @@ struct EndedRunTests {
         try DatabaseQueue(path: folder.database.path).read { database in
             try Row.fetchAll(database, sql: "SELECT * FROM program_run ORDER BY created_at, rowid")
         }
+    }
+
+    /// Starts and finishes a workout of the run the app is on, at 5:30 pm UTC on `iso`.
+    private func workout(week: Int, session: String, on iso: String, in store: Store) throws {
+        let moment = try #require(ISO8601DateFormatter().date(from: "\(iso)T17:30:00Z"))
+        try store.startWorkout(week: week, sessionID: session, at: moment, in: .gmt)
+        try store.finishWorkout(at: moment.addingTimeInterval(3_600))
     }
 
     private func day(_ iso: String) throws -> Day {

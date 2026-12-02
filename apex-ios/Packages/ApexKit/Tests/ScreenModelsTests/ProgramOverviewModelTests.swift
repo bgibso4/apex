@@ -119,7 +119,7 @@ struct ProgramOverviewModelTests {
         overview.confirmEnd()
 
         #expect(try store.currentRun() == nil)
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-21")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-21")
         #expect(overview.endQuestion == nil)
         #expect(overview.failure == nil)
         #expect(ended == 1)

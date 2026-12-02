@@ -1,0 +1,26 @@
+import Core
+
+/// Home with no program active, after one has ended: the Home demo's `Ended` (design/export/app/home.dc.html,
+/// `psEnded`; home-decisions turns 14, 15 and 19a). No Active Program names what ended, This week keeps what was
+/// done, and the ended program's card closes the page. Ben, 2026-12-01: "if you've never done a program maybe you
+/// wouldn't see that card, but if you have a historical program you should."
+public nonisolated struct HomeEndedRun: Equatable, Sendable {
+    /// Above "No Active Program": "Pillars ended Aug 20".
+    public let eyebrow: String
+    /// This week: seven days of the calendar's week, as with the run active, but nothing after its last day is
+    /// planned, so nothing there is ringed.
+    public let week: [WeekStripDay]
+    /// The ended program's card: its name, and each week's bar filled by the share of its sessions done.
+    public let card: ProgramCard
+    /// At the card's right: "Ended Aug 20".
+    public let note: String
+
+    init(_ ended: EndedProgram) {
+        let progress = ended.progress
+        let last = ended.endedOn
+        eyebrow = ended.line
+        week = WeekStripDay.week(of: progress, planned: progress.planned.filter { $0.key <= last }, meaning: .date)
+        card = ProgramCard(ended: progress, on: last)
+        note = "Ended \(last.monthAndDay)"
+    }
+}

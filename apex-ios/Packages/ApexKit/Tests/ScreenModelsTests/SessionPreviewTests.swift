@@ -201,7 +201,7 @@ struct SessionPreviewTests {
         home.refresh()
 
         #expect(home.path.isEmpty)
-        #expect(home.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        #expect(home.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     /// A preview is a value: the overview under it is shown the new day, and the preview still says the day it

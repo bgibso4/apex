@@ -35,7 +35,7 @@
             Card {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
                     Text(
-                        "Pick the old app's database (apex.db, or an Export Backup) and its runs, sessions, sets "
+                        "Pick an Export Backup of the old app (Settings, Export Backup, saved to Files): its runs, sessions, sets "
                             + "and est. 1RMs come over, in this phone's time zone. The old file is only read. "
                             + "APEX Dev must be empty first: empty it in Sample history."
                     )

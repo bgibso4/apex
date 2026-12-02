@@ -8,7 +8,7 @@ The old schema is `apex-rn/src/db/schema.ts` and `database.ts` (v17), read only.
 
 - `Training`: `OldRecords` (what was read from the old file, as plain values), `OldIDs` (the table, written out, of old program and exercise ids to this build's), `CarryOver` (the fit: old records in, the rows to write and the report out; pure, Mac-tested), `CarryOverReport`, and the protocol `OldRecordsImport` (`bringOver(from:zone:)`).
 - `Store`: `Store+OldRecords.swift`, the only code that knows either schema's SQL. It copies the old file into a folder of its own and opens the copy on a second GRDB connection (the file is in WAL mode, and a file picked in Files has no folder SQLite may write to), refuses a file whose `schema_info` is not version 17, reads `OldRecords`, fits them, and writes everything in **one transaction**, refusing (`StoreError.notEmpty`) when any table holds a row. The bell rings once.
-- Device lab (Debug, APEX Dev): exhibit **Old records** beside Sample history: the system's file importer picks the file, the import runs, the report shows. The database must be empty first (Sample history's Empty).
+- Device lab (Debug, APEX Dev): exhibit **Old records** beside Sample history: the system's file importer picks an Export Backup (not the live `apex.db`: its last changes may still be in its WAL file, which is not copied), the import runs, the report shows. The database must be empty first (Sample history's Empty).
 
 ## Mapping, table by table
 

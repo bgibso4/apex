@@ -152,9 +152,9 @@ struct ExerciseCardView: View {
         }
     }
 
-    /// Ben's note, above the foot: ✎ and the note in grey on a row under a hairline; a tap opens the Note sheet on
-    /// it. Design: design/export/app/live.dc.html (`hasNote`: `min-height:40px; gap:8px; 12/500; #7C7E86`, the note
-    /// `#8F9098`, `border-top:1px solid #20232A`).
+    /// Ben's note, above the foot: ✎ and the note in grey on its own row; a tap opens the Note sheet on it. The
+    /// last set's hairline is the demo's `border-top` above it. Design: design/export/app/live.dc.html (`hasNote`:
+    /// `min-height:40px; gap:8px; 12/500; #7C7E86`, the note `#8F9098`).
     private func noteLine(_ note: String) -> some View {
         Button(action: actions.note) {
             HStack(spacing: Metric.footGap) {
@@ -164,11 +164,9 @@ struct ExerciseCardView: View {
             }
             .font(Tokens.Typography.helper)
             .frame(minHeight: Metric.noteLine)
-            .overlay(alignment: .top) { Hairline() }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.top, Metric.footTop)
         .accessibilityIdentifier("live.noteLine.\(card.id)")
     }
 

@@ -61,8 +61,8 @@ once that is on `main`.
 
 ## Where it stands
 
-- [ ] A: Note on a card
-- [ ] A: To failure
+- [x] A: Note on a card (code, not merged)
+- [x] A: To failure (code, not merged)
 - [ ] B: Reorder
 - [ ] C: Swap, Add exercise (waits on #242)
 
@@ -88,3 +88,23 @@ Context ran out reading the docs. Pointers for the next worker, so the reading i
 - **Reorder:** demo logic `live.dc.html` lines 966-1000; Locked in workout-decisions lines 403-417 (no undo toast).
   Migration name v15 must be settled with the lead (v14 is #242's).
 - **Est. 1RM entry:** not built, see section 4. NEEDS BEN: where it is asked (issue 111 says his mocks).
+
+## Hand-off (seg5y, 2026-12-02 night): PR A coded, not pushed
+
+Usage limit reached. Branch `feat/ios-live-card-actions`, commits 0fbcb3a and the hairline fix after it, NOT pushed.
+Done: `Store.note` / `WorkoutStorage.note`, `NoteSheet` + `NoteSheetView`, the note line and the Note pill
+(Detail · Note, Swap's place empty until C), `SetWork.Amount.toFailure` (counts up, logs time held, Finish logs it,
+no prompt or PR), designed state `live.failure` with mock and picture; live.exercises/rpe/prompt re-recorded (the
+Note pill). `make fast` and `make lint` green before the hairline fix. Images: `~/projects/apex/apex-ios/build/seg5y/`.
+
+Next for PR A:
+1. Merge origin/main (#243 is merged, 67f1b11), `make fast`, `make lint`, `make retest ONLY=ApexSnapshotTests/LivePictureTests`.
+2. Not seen: the Plank card in the app below the fold (picture is the page top; add `.defaultScrollAnchor(.bottom)`
+   to `LiveWorkoutView`'s ScrollView as a throwaway, `make run STATE=live.failure`, screenshot, revert).
+3. Docs: Store+Notes comment done; AGENTS.md "Data" v11 sentence and "The Workout tab" (Note, to failure) not yet.
+4. `make unused`, `make affected`, push, PR, review by a second agent, `make gate`. No journey (lead: never extend
+   LiveWorkoutJourneyTests; Note's rules are Mac-tested).
+
+NEEDS BEN: Note pill in the second place until Swap exists; a to-failure target drops the RPE cap; plan rows say
+"3 × to failure"; the Note sheet and the saved-note card have no mock (the renderer finds two tappable "Note"s and
+cannot tap the demo's ✓ svg), so they were checked by eye only.

@@ -39,8 +39,6 @@ struct ExerciseCardView: View {
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
         static let closedHeight: CGFloat = 36
         static let tallyGap: CGFloat = 8
-        /// The demo's PR tag, 10 after the reps (`margin-left:10px`).
-        static let recordGap: CGFloat = 10
         static let nameToTarget: CGFloat = 5
         static let targetToHeadings: CGFloat = 10
         static let headingsBelow: CGFloat = 6
@@ -199,7 +197,7 @@ struct ExerciseCardView: View {
                 .font(Tokens.Typography.recordValue)
                 .foregroundStyle(color)
                 .frame(width: Metric.loadColumn, alignment: .leading)
-            HStack(spacing: Metric.recordGap) {
+            HStack(spacing: RecordTag.gap) {
                 Text(row.value)
                     .font(Tokens.Typography.recordValue)
                     .foregroundStyle(color)

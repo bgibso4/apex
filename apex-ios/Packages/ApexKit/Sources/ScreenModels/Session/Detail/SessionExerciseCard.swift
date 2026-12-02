@@ -75,14 +75,13 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             }
         valueUnit = if case .seconds = planned.amount { "s" } else { nil }
         let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
-        let recordSet = entry.record?.set
         rows = entry.rows.filter(\.isLogged).map { row in
             Self.row(
                 row,
                 takesWeight: takesWeight,
                 isDistanceAlone: isDistanceAlone,
                 target: targetReps,
-                isRecord: recordSet == row.number
+                isRecord: entry.isRecord(row.number)
             )
         }
     }

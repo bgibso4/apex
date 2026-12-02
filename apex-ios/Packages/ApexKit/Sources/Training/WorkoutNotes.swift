@@ -15,4 +15,11 @@ public nonisolated struct WorkoutNotes: Equatable, Sendable {
         get { texts[exerciseID] ?? "" }
         set { texts[exerciseID] = newValue.allSatisfy(\.isWhitespace) ? nil : newValue }
     }
+
+    /// The note on `exerciseID` as it reads: up to its last character, so the blank lines typed after it show
+    /// nothing. What is stored stays as typed. Nil when there is none.
+    public func read(_ exerciseID: Exercise.ID?) -> String? {
+        guard let text = texts[exerciseID], let last = text.lastIndex(where: { !$0.isWhitespace }) else { return nil }
+        return String(text[...last])
+    }
 }

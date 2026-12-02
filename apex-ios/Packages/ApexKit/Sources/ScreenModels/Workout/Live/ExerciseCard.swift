@@ -76,7 +76,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
                 load: columns.load(row.values),
                 value: columns.value(row.values),
                 look: Self.look(row, next: next, running: running?.exerciseID == entry.exercise.id ? running : nil),
-                isRecord: entry.record?.set == row.number
+                isRecord: entry.isRecord(row.number)
             )
         }
         isFinished = entry.isFinished

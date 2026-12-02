@@ -266,6 +266,26 @@ struct LiveWorkoutTests {
         #expect(live.exercises[0].rpe == nil)
     }
 
+    /// One answer to "is this set the PR", for the live card, its haptic and Session detail alike.
+    @Test func onlyTheRecordSetIsTheRecord() {
+        let sets = [
+            logged("row", 1, SetValues(pounds: 60, reps: 8), minutes: 0),
+            logged("row", 2, SetValues(pounds: 70, reps: 8), minutes: 4),
+        ]
+        let live = LiveWorkout(
+            program: Self.program,
+            session: Self.session,
+            record: WorkoutRecord(week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, sets: sets),
+            maxes: ["squat": 300],
+            histories: ["row": LiftHistory(heaviest: [8: 65])]
+        )
+
+        #expect(live.exercises[1].isRecord(2))
+        #expect(!live.exercises[1].isRecord(1))
+        #expect(!live.exercises[1].isRecord(3))
+        #expect(!live.exercises[0].isRecord(1))
+    }
+
     /// A rest reaches zero once, as it runs out: never for a skipped rest, and never when the latest rest becomes
     /// another (a set un-logged makes an older rest, long over, the latest).
     @Test func aRestReachesZeroOnlyAsItRunsOut() {

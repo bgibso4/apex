@@ -51,6 +51,8 @@ public struct LiveWorkout: Equatable, Sendable {
         /// Its timed sets run on the card's clock: ▶ starts one, ■ stops it, a set time logs itself at zero (APEX
         /// README, "Workout session, timed sets"). A time on an exercise with no timing is a tick (the Easy Run).
         public var isClocked: Bool { takesSeconds && exercise.timing != nil }
+        /// Set `number` is its PR: the one answer for the live card, its haptic and Session detail.
+        public func isRecord(_ number: Int) -> Bool { record?.set == number }
         /// The earliest set not logged: always the next to log (workout-notes). Nil once every set is.
         public var nextSet: Int? { rows.first { !$0.isLogged }?.number }
     }

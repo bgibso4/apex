@@ -126,8 +126,15 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
         ratings[exerciseID] = nil
     }
 
-    /// The RPE field: nil clears it.
-    public mutating func rate(_ exerciseID: Exercise.ID, _ rpe: Int?) { ratings[exerciseID] = rpe }
+    /// The RPE field: nil clears it; a rating outside 6 to 10, which the live workout's slider never gives and the
+    /// table refuses, changes nothing.
+    public mutating func rate(_ exerciseID: Exercise.ID, _ rpe: Int?) {
+        guard rpe.map(Self.ratings.contains) ?? true else { return }
+        ratings[exerciseID] = rpe
+    }
+
+    /// The ratings an exercise can have.
+    private static let ratings = 6...10
 
     /// A protocol's circle.
     public mutating func toggle(_ tick: ProtocolTick) {

@@ -21,8 +21,8 @@ struct SessionWhenCard: View {
         static let pill = EdgeInsets(top: 6, leading: 11, bottom: 6, trailing: 11)
         static let pillRadius: CGFloat = 8
         static let wheel: CGFloat = 180
-        /// Duration's wheels: hours up to nine, every minute.
-        static let hours = 0...9
+        /// Duration's wheels: a day's hours (a workout left running overnight is put right here), every minute.
+        static let hours = 0...23
         static let minutes = 0...59
     }
 
@@ -76,12 +76,15 @@ struct SessionWhenCard: View {
                 .frame(height: Metric.wheel)
         case .duration:
             HStack(spacing: 0) {
-                wheel("Hours", selection: $draft.durationHours, range: Metric.hours, unit: "h")
+                wheel("Hours", selection: $draft.durationHours, range: hours, unit: "h")
                 wheel("Minutes", selection: $draft.durationRestMinutes, range: Metric.minutes, unit: "m")
             }
             .frame(height: Metric.wheel)
         }
     }
+
+    /// A day's hours, or more for a workout already longer, so the wheel always holds its value.
+    private var hours: ClosedRange<Int> { Metric.hours.lowerBound...max(Metric.hours.upperBound, draft.durationHours) }
 
     private func wheel(_ title: String, selection: Binding<Int>, range: ClosedRange<Int>, unit: String) -> some View {
         Picker(title, selection: selection) {

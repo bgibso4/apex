@@ -80,6 +80,16 @@ struct SessionEditTests {
         #expect(edit.finishedAt.timeIntervalSince(edit.startedAt) == 60)
     }
 
+    /// An RPE outside 6 to 10, which the table refuses, changes nothing; nil clears it.
+    @Test func aRatingOutsideSixToTenChangesNothing() throws {
+        let model = try editing(try done())
+        model.draft?.rate("barbell-row", 5)
+        model.draft?.rate("barbell-row", 11)
+        #expect(model.draft?.ratings["barbell-row"] == 8)
+        model.draft?.rate("barbell-row", nil)
+        #expect(model.draft?.ratings["barbell-row"] == nil)
+    }
+
     /// Add set copies the last; it is logged at the workout's end and drawn as a row past the plan.
     @Test func aSetAddedCopiesTheLastAndIsARowOnceSaved() throws {
         let model = try editing(try done())
@@ -184,6 +194,8 @@ struct SessionEditTests {
         SetField.pounds.write("170", to: &values)
         SetField.reps.write("x", to: &values)
         #expect(values == SetValues(pounds: 170, reps: 8))
+        SetField.pounds.write("10000", to: &values)
+        #expect(values.pounds == 170)
         SetField.reps.write("", to: &values)
         SetField.seconds.write("45", to: &values)
         #expect(values == SetValues(pounds: 170, seconds: 45))

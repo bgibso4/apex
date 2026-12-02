@@ -7,6 +7,8 @@ public nonisolated enum HomeTopCard: Hashable, Sendable {
     case noProgram
     /// Today, in the program the app is on.
     case program(Program.ID)
+    /// Resume, while a workout is open.
+    case resume(Program.ID)
     /// The paused card, in Today's place.
     case paused(Program.ID)
     /// Up next, once the run is past its last week.

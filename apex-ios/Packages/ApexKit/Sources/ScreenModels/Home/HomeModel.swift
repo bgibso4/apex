@@ -43,7 +43,7 @@ import Training
                 // The run that ended last, as it ran. None when no program has ever ended.
                 return programs.lastEnded.map { .ended(HomeEndedRun($0)) } ?? .none
             }
-            return .active(HomeRun(card: card, progress: progress))
+            return .active(HomeRun(card: card, progress: progress, open: programs.openWorkout))
         }
     }
 
@@ -53,6 +53,7 @@ import Training
         case .loaded(.active(let home)):
             switch home.today {
             case .workout, .rest: .program(home.programID)
+            case .resume: .resume(home.programID)
             case .paused: .paused(home.programID)
             case .upNext: .upNext(home.programID)
             }
@@ -62,11 +63,11 @@ import Training
     }
 
     /// The button of the card in Today's place. Start Workout opens the Workout tab, as the Home demo wires it and
-    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. A rest day has
-    /// no button.
+    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. Resume Workout
+    /// opens it too, where the workout runs. A rest day has no button.
     public func primary(of today: TodayCard) {
         switch today {
-        case .workout: showWorkout()
+        case .workout, .resume: showWorkout()
         case .paused: resume()
         case .upNext: openPrograms()
         case .rest: break
@@ -78,7 +79,7 @@ import Training
     public func secondary(of today: TodayCard) {
         switch today {
         case .workout: showWorkout()
-        case .paused, .upNext, .rest: break
+        case .paused, .upNext, .rest, .resume: break
         }
     }
 

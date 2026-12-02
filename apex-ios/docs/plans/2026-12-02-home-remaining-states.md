@@ -47,7 +47,7 @@ Where they meet what is built:
 
 ## Pull requests
 
-- [ ] **7a-1 · Resume.** `TodayCard.resume(ResumeCard)`; `ResumeCard` (eyebrow, title, progress line, segments, start moment); `ResumeCardView` on `Card`, its bar, `Resume Workout` through `HomeModel.primary(of:)`; `HomeTopCard` gains its case so the card fades in. Mac tests: `ResumeCardTests` (each line, the count rule, all done, the segments), `HomeModelTests` (resume wins over paused and rest; the button opens the Workout tab).
+- [x] **7a-1 · Resume.** `TodayCard.resume(ResumeCard)`; `ResumeCard` (eyebrow, title, progress line, segments, start moment); `ResumeCardView` on `Card`, its bar, `Resume Workout` through `HomeModel.primary(of:)`; `HomeTopCard` gains its case so the card fades in. Mac tests: `ResumeCardTests` (each line, the count rule, all done, the segments), `HomeModelTests` (resume wins over paused and rest; the button opens the Workout tab).
 - [ ] **7a-2 · Evening.** `TodayCard.evening(EveningCard)`; `EveningCardView` (the earned grammar, shared with the celebration card as `EarnedCard`); tap → `HomeDestination.sessionDetail`. Mac tests: shown/not shown by rule 5; stats; tap.
 - [ ] **7b · Program complete.** `HomeRun.celebration: ProgramComplete?`; the 19b bar (reuse `BlockBars`/`WeekBar` with `share(ofWeek:endingOn:)`); the three stats. Mac tests: adherence, streak, PRs; the card only past the last week.
 

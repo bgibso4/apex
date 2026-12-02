@@ -175,7 +175,7 @@ import Training
     }
 
     /// "4:22", "1:04:22".
-    public static func clock(_ interval: TimeInterval) -> String {
+    public nonisolated static func clock(_ interval: TimeInterval) -> String {
         let seconds = max(0, Int(interval))
         let (hours, rest) = seconds.quotientAndRemainder(dividingBy: 3600)
         let (minutes, secs) = rest.quotientAndRemainder(dividingBy: 60)

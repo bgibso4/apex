@@ -70,7 +70,7 @@ import Training
                 return .loaded(WorkoutContent(subheader: progress.subheader, body: .card(card, .resume)))
             case .upNext(let card):
                 return .loaded(WorkoutContent(subheader: progress.subheader, body: .card(card, .choosePrograms)))
-            case .workout, .rest:
+            case .workout, .rest, .resume:
                 return maxes.map { maxes in
                     let week = WorkoutWeek(progress, planned: planned, picked: pickedDay(in: progress), maxes: maxes)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))

@@ -64,9 +64,11 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         let raised = records.filter { $0.reps == nil }
         let rises = raised.compactMap { record -> (EstimatedMax, Int)? in
             let lift = record.exercise.id
-            let before = Self.sets(of: lift, in: earlier)
-            let first = workouts.lazy.map { Self.sets(of: lift, in: [$0]) }.first { !$0.isEmpty } ?? []
-            guard let start = LiftHistory.of(before.isEmpty ? first : before)?.estimatedMax else { return nil }
+            // Sets with no weight are no est. 1RM: the first history with one, before the run, else in it.
+            let first = workouts.lazy.compactMap { LiftHistory.of(Self.sets(of: lift, in: [$0])) }.first
+            guard let start = (LiftHistory.of(Self.sets(of: lift, in: earlier)) ?? first)?.estimatedMax else {
+                return nil
+            }
             let rise = Int(record.pounds.rounded()) - Int(start.rounded())
             let value = "\(Int(record.pounds.rounded())) lb"
             return (EstimatedMax(name: record.exercise.name, value: value, rise: "+\(rise)"), rise)

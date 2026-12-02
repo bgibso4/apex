@@ -55,6 +55,29 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
         #expect(records.estimatedMaxes == [RunRecords.EstimatedMax(name: "Back Squat", value: "292 lb", rise: "+12")])
     }
 
+    /// Sets with no weight are no est. 1RM to rise from: a lift done unweighted before the run rises from its first
+    /// weighted workout in it, and its row is never left out while the PRs count it (the review of #226).
+    @Test func unweightedSetsAreNoBaseline() throws {
+        fixture.today.iso = "2026-08-20"
+        let bodyweight = ["weighted-pull-up": [1: SetValues(reps: 5)]]
+        try done(week: 1, session: "upper-strength-heavy-pull", sets: bodyweight)
+        try fixture.store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-24")))
+        try done(week: 1, session: "upper-strength-heavy-pull", sets: bodyweight)
+        try done(week: 2, session: "upper-strength-heavy-pull", sets: ["weighted-pull-up": [1: lift(35, 5)]])
+        try done(week: 3, session: "upper-strength-heavy-pull", sets: ["weighted-pull-up": [1: lift(45, 5)]])
+        fixture.today.iso = "2026-09-10"
+        try fixture.store.endRun(on: fixture.today.day)
+
+        let summary = try summary(on: home())
+
+        // 41 lb (35 × 5), then 53 (45 × 5).
+        #expect(
+            summary.records.estimatedMaxes == [
+                RunRecords.EstimatedMax(name: "Weighted Pull-up", value: "53 lb", rise: "+12")
+            ])
+        #expect(summary.top.stats[1] == SummaryStat([.number("1")], label: "PR"))
+    }
+
     /// Rep records: the latest for each lift and rep count, newest first; three shown, the rest behind "Show N
     /// more", then "Show fewer" once open (turn 5).
     @Test func repRecordsAreTheLatestPerLiftAndCountNewestFirstThreeShown() throws {

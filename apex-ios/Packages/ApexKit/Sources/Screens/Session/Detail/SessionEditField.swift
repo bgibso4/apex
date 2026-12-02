@@ -9,6 +9,9 @@ import SwiftUI
 struct SessionEditField: View {
     /// Where the keyboard bar's arrows move: an exercise, a set (0 for its RPE) and a column.
     struct Key: Hashable {
+        /// A note's field: the workout's own for nil.
+        static func note(_ exerciseID: String?) -> Self { Self(exercise: exerciseID ?? "", set: -1, column: 0) }
+
         // periphery:ignore - read through Hashable alone: what tells one field from another
         let exercise: String
         // periphery:ignore - read through Hashable alone: what tells one field from another
@@ -29,7 +32,6 @@ struct SessionEditField: View {
     private enum Metric {
         static let height: CGFloat = 40
         static let inset: CGFloat = 12
-        static let ring: CGFloat = 1.5
     }
 
     private var isFocused: Bool { focus.wrappedValue == id }
@@ -49,16 +51,7 @@ struct SessionEditField: View {
         }
         .padding(.horizontal, Metric.inset)
         .frame(height: Metric.height)
-        .background(
-            isFocused ? Tokens.Color.accentTint : Tokens.Color.tonalFill,
-            in: RoundedRectangle(cornerRadius: Tokens.Radius.card)
-        )
-        .overlay {
-            if isFocused {
-                RoundedRectangle(cornerRadius: Tokens.Radius.card)
-                    .strokeBorder(Tokens.Color.accent, lineWidth: Metric.ring)
-            }
-        }
+        .editFieldLook(isFocused: isFocused)
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = id }
         .onAppear { text = value }
@@ -70,4 +63,25 @@ struct SessionEditField: View {
             if !isFocused { text = value }
         }
     }
+}
+
+extension View {
+    /// An edit field's look: tonal at rest; while typed in, the accent tint ringed in the accent (the demo's
+    /// rgba(237,238,240,0.06), and the accent tint with a 1.5 ring while focused).
+    func editFieldLook(isFocused: Bool) -> some View {
+        background(
+            isFocused ? Tokens.Color.accentTint : Tokens.Color.tonalFill,
+            in: RoundedRectangle(cornerRadius: Tokens.Radius.card)
+        )
+        .overlay {
+            if isFocused {
+                RoundedRectangle(cornerRadius: Tokens.Radius.card)
+                    .strokeBorder(Tokens.Color.accent, lineWidth: EditFieldRing.width)
+            }
+        }
+    }
+}
+
+private enum EditFieldRing {
+    static let width: CGFloat = 1.5
 }

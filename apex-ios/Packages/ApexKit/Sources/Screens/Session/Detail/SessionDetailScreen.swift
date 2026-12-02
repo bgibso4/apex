@@ -3,7 +3,7 @@ import SwiftUI
 import TestSupport
 
 /// Session detail: a finished workout read whole. The date is the title (turn 1), then the top card, That day,
-/// the PRs (Workout complete's: Ben, 2026-12-01), the exercises and the protocols. ••• holds Delete session, asked
+/// the PRs (Workout complete's: Ben, 2026-12-01), the workout's note, the exercises and the protocols. ••• holds Delete session, asked
 /// in the system's dialog (turn 9: "••• › Delete session › standard iOS confirmation"). Pushed from History's row,
 /// the done card and Workout complete.
 /// Design: Session Detail Demo (design/export/app/session.dc.html), session-decisions (the Locked table). The
@@ -20,6 +20,8 @@ struct SessionDetailScreen: View {
         static let labelToCard: CGFloat = 8
         /// Cards in one section: the column's gap and a later card's `margin-top:2px`.
         static let cardToCard: CGFloat = 12
+        /// The Notes card's `padding:12px 16px`.
+        static let note = EdgeInsets.card(top: 12, bottom: 12)
     }
 
     var body: some View {
@@ -52,6 +54,12 @@ struct SessionDetailScreen: View {
                 if !page.heading.records.isEmpty {
                     section("PRs", note: "\(page.heading.records.count)") {
                         RecordsCard(records: page.heading.records)
+                    }
+                }
+                // The workout's note after the PRs (a default: the demo puts it right after That day, Ben the PRs).
+                if let note = page.note {
+                    section("Notes") {
+                        Card(padding: Metric.note) { SessionNoteLine(note) }
                     }
                 }
                 if !page.exercises.isEmpty {

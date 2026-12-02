@@ -17,6 +17,8 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
     public let zone: TimeZone
     public private(set) var ratings: [Exercise.ID: Int]
     public private(set) var ticked: Set<ProtocolTick>
+    /// The Note field and each exercise's: text of only spaces is no note.
+    public var notes: WorkoutNotes
     private var minutes: Int
     /// Each set logged, by exercise, numbered from 1. A set added in edit has no moment until it is saved.
     private var sets: [LoggedSet]
@@ -32,6 +34,7 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
         sets = saved.sets
         ratings = saved.ratings
         ticked = saved.ticked
+        notes = saved.notes
     }
 
     /// Date's pill: "Thu, Aug 20", the start's day where he was.
@@ -87,6 +90,7 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
         edit.sets = sets.map { $0.with(loggedAt: $0.loggedAt ?? edit.finishedAt) }
         edit.ratings = ratings
         edit.ticked = ticked
+        edit.notes = notes
         return edit
     }
 
@@ -109,7 +113,7 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
     }
 
     /// A set swiped to its trash: the sets after it move up a number. The last set of an exercise takes its card,
-    /// and its rating, with it.
+    /// its rating and its note with it.
     public mutating func removeSet(of exerciseID: Exercise.ID, number: Int) {
         guard let index = index(of: exerciseID, number) else { return }
         sets.remove(at: index)
@@ -117,13 +121,15 @@ public nonisolated struct SessionDraft: Equatable, Sendable {
             guard set.exerciseID == exerciseID, set.number > number else { return set }
             return set.with(number: set.number - 1)
         }
-        if !sets.contains(where: { $0.exerciseID == exerciseID }) { ratings[exerciseID] = nil }
+        if !sets.contains(where: { $0.exerciseID == exerciseID }) { removeExercise(exerciseID) }
     }
 
-    /// The remove-exercise trash, confirmed: every set of it goes, and its rating.
+    /// The remove-exercise trash, confirmed: every set of it goes, its rating and its note ("Its sets and note go
+    /// with it").
     public mutating func removeExercise(_ exerciseID: Exercise.ID) {
         sets.removeAll { $0.exerciseID == exerciseID }
         ratings[exerciseID] = nil
+        notes[exerciseID] = ""
     }
 
     /// The RPE field: nil clears it; a rating outside 6 to 10, which the live workout's slider never gives and the

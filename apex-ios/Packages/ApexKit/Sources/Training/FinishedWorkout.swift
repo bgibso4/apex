@@ -5,7 +5,7 @@ import Foundation
 /// judged against.
 public struct FinishedWorkout: Equatable, Sendable {
     public let run: ProgramRun
-    /// With its id, sets, ratings, ticks, answers and skip reasons.
+    /// With its id, sets, ratings, ticks, answers, skip reasons and notes.
     public let record: WorkoutRecord
     /// The heaviest weight for each count of reps over the logged sets of the finished workouts that started
     /// before this one, of any run: the history this workout's PRs are judged against, as History judges them.

@@ -30,6 +30,18 @@ extension LiveFixture {
         return id
     }
 
+    /// The demo's sample notes (`app/session.dc.html`).
+    static let workoutNote = "Left shoulder a bit tight on pull-ups. Gym was busy, rested longer between rows."
+    static let pullUpNote = "Grip gave out on the last set. Chalk next time."
+
+    /// Writes notes on a finished workout the way Edit session does, through its one write.
+    func writeNotes(_ id: UUID, _ texts: [Exercise.ID?: String]) throws {
+        let workout = try #require(try store.finishedWorkout(id))
+        var edit = try #require(SessionEdit(workout.record))
+        edit.notes = WorkoutNotes(texts)
+        try store.saveWorkout(id, edit)
+    }
+
     private func log(_ id: String, _ number: Int, _ values: SetValues, at moment: Date) throws {
         try store.logSet(exerciseID: id, number: number, values: values, at: moment, in: .gmt)
     }

@@ -235,4 +235,52 @@ struct SessionEditTests {
         #expect(model.draft?.sets(of: "barbell-row").isEmpty == true)
         #expect(model.draft?.isChanged == true)
     }
+
+    // MARK: Notes (9c)
+
+    /// A note is on the page only when one is written: the workout's under Notes, an exercise's at its card's foot.
+    @Test func notesAreOnThePageOnlyWhenWritten() throws {
+        let id = try done()
+        #expect(try page(model(id)).note == nil)
+        #expect(try page(model(id)).exercises.map(\.note) == [nil, nil, nil])
+
+        try fixture.writeNotes(id, [nil: LiveFixture.workoutNote, "weighted-pull-up": LiveFixture.pullUpNote])
+
+        let page = try page(model(id))
+        #expect(page.note == LiveFixture.workoutNote)
+        #expect(page.exercises.map(\.note) == [LiveFixture.pullUpNote, nil, nil])
+    }
+
+    /// A note typed is a change until it is typed back, and ✓ saves it once, read back on the page.
+    @Test func anEditedNoteIsAChangeAndIsSaved() throws {
+        let id = try done()
+        let model = try editing(id)
+
+        model.draft?.notes["barbell-row"] = "Straps on the last two."
+        #expect(model.draft?.isChanged == true)
+        model.draft?.notes["barbell-row"] = ""
+        #expect(model.draft?.isChanged == false)
+
+        model.draft?.notes[nil] = "Busy gym."
+        model.draft?.notes["barbell-row"] = "Straps on the last two."
+        model.save()
+
+        let page = try page(model)
+        #expect(page.note == "Busy gym.")
+        #expect(page.exercises.map(\.note) == [nil, "Straps on the last two.", nil])
+        #expect(try fixture.store.finishedWorkout(id)?.record.notes[nil] == "Busy gym.")
+    }
+
+    /// The remove-exercise dialog says "Its sets and note go with it": removing it, or swiping its last set away,
+    /// takes its note.
+    @Test func removingAnExerciseTakesItsNote() throws {
+        let id = try done()
+        try fixture.writeNotes(id, ["weighted-pull-up": LiveFixture.pullUpNote, "copenhagen-plank": "Easy."])
+        let model = try editing(id)
+
+        model.draft?.removeExercise("weighted-pull-up")
+        model.draft?.removeSet(of: "copenhagen-plank", number: 1)
+
+        #expect(model.draft?.notes.texts.isEmpty == true)
+    }
 }

@@ -262,6 +262,27 @@ enum Migrations {
                     """
             )
         }
+        migrator.registerMigration("v11") { database in
+            // What Ben wrote about a finished workout (segment 9c, the Session Detail Demo's notes): the workout's
+            // own note (`exercise_id` NULL) and a note on any of its exercises, changed in place, never empty (no
+            // text is no row). One a workout and exercise: `UNIQUE (workout_id, exercise_id)` would let two NULLs
+            // in, so the index is on the exercise with the workout's own as '', which no exercise id can be. It
+            // starts with `workout_id`, so it is that column's index too. Discard and Delete remove the rows.
+            try database.execute(
+                sql: """
+                    CREATE TABLE workout_note (
+                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+                        workout_id TEXT NOT NULL REFERENCES workout (id),
+                        exercise_id TEXT CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),
+                        text TEXT NOT NULL CHECK (trim(text) <> ''),
+                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+                        CHECK (updated_at >= created_at)
+                    ) STRICT;
+                    CREATE UNIQUE INDEX workout_note_one ON workout_note (workout_id, COALESCE(exercise_id, ''));
+                    """
+            )
+        }
         return migrator
     }()
 }

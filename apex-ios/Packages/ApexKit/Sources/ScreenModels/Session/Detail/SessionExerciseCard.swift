@@ -41,12 +41,15 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     public let loadField: SetField?
     /// The number its value column edits. Nil for a round and a distance alone.
     public let valueField: SetField?
+    /// Its note, at the card's foot; nil draws no foot.
+    public let note: String?
 
     /// The remove-exercise trash's question (the demo's).
     public var removeMessage: String { "Remove \(name) from this session? Its sets and note go with it." }
 
-    init(_ entry: LiveWorkout.Entry) {
+    init(_ entry: LiveWorkout.Entry, note: String?) {
         let planned = entry.planned
+        self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
         target = Self.target(planned)

@@ -3,7 +3,7 @@ import SwiftUI
 import Training
 
 /// Edit session, in place of the read page (session-decisions, Locked: "Edit in place"): the eyebrow and name with
-/// no card, When and the line saying when it ends, each exercise still holding a set as fields, and the protocols
+/// no card, When and the line saying when it ends, the workout's note, each exercise still holding a set as fields, and the protocols
 /// as circles to tick. The number pad's bar steps between the fields with ↑ and ↓ and closes it with Done (turn 9;
 /// the field's name between them is dropped, as the owner allowed). Nothing is written until ✓.
 /// Design: the Session Detail Demo's edit page (the heading's `margin:0 2px 2px`, the name 6 under the eyebrow;
@@ -53,6 +53,9 @@ struct SessionEditForm: View {
                 .font(Tokens.Typography.helper)
                 .foregroundStyle(Tokens.Color.textMuted)
                 .padding(.horizontal, Metric.headingInset)
+            section("Note") {
+                SessionNoteField(id: .note(nil), text: $draft.notes[nil], focus: $focus)
+            }
             if !cards.isEmpty {
                 section("Exercises", note: "Swipe a set to delete") {
                     VStack(spacing: Metric.cardToCard) {
@@ -79,15 +82,17 @@ struct SessionEditForm: View {
         }
     }
 
-    /// Every field in the order the arrows walk them: each card's RPE, then its sets row by row.
+    /// Every field in the order the arrows walk them: the workout's note, then each card's RPE, its sets row by
+    /// row and its note.
     private var order: [SessionEditField.Key] {
-        cards.flatMap { card in
-            let columns = [card.loadField == nil ? nil : 1, card.valueField == nil ? nil : 2].compactMap(\.self)
-            let sets = draft.sets(of: card.id).indices.flatMap { index in
-                columns.map { SessionEditField.Key(exercise: card.id, set: index + 1, column: $0) }
+        [.note(nil)]
+            + cards.flatMap { card in
+                let columns = [card.loadField == nil ? nil : 1, card.valueField == nil ? nil : 2].compactMap(\.self)
+                let sets = draft.sets(of: card.id).indices.flatMap { index in
+                    columns.map { SessionEditField.Key(exercise: card.id, set: index + 1, column: $0) }
+                }
+                return [SessionEditField.Key(exercise: card.id, set: 0, column: 0)] + sets + [.note(card.id)]
             }
-            return [SessionEditField.Key(exercise: card.id, set: 0, column: 0)] + sets
-        }
     }
 
     private func step(by offset: Int) {

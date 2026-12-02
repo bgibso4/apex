@@ -30,6 +30,16 @@
             try store.tick(ProtocolTick(.warmUp, "Dynamic Warm-Up"), at: Self.started, in: .gmt)
             try store.startTimer(
                 exerciseID: "plank", number: 1, values: SetValues(seconds: 30), at: Self.started, in: .gmt)
+            // A note is written only to a finished workout (Edit session), which would end the timer above: this
+            // one goes in as SQL, on the workout in progress.
+            try store.queue.write { database in
+                try database.execute(
+                    sql: """
+                        INSERT INTO workout_note (id, workout_id, text, created_at, updated_at)
+                        SELECT ?, id, 'Gym was busy.', created_at, created_at FROM workout
+                        """,
+                    arguments: [Stored.id(UUID())])
+            }
             return store
         }
 

@@ -41,20 +41,32 @@ struct SessionDetailModelTests {
         #expect(page.deleteMessage == "Delete Upper Strength · Heavy Pull on Thu, Aug 20? This can’t be undone.")
     }
 
-    /// Each exercise with a set logged, in the session's order, with its target, its RPE and its PR line.
-    @Test func theExercisesAreThoseLoggedWithTheirTargetsRPEsAndPRs() throws {
+    /// Each exercise with a set logged, in the session's order, with its target and its RPE. A PR is the tag on the
+    /// set that earned it, and no line on the card (Ben, 2026-12-01).
+    @Test func theExercisesAreThoseLoggedWithTheirTargetsRPEsAndPRTags() throws {
         let page = try page(model(try done()))
 
         #expect(page.exercises.map(\.name) == ["Weighted Pull-up", "Barbell Row", "Copenhagen Plank"])
         let pullUp = page.exercises[0]
         #expect(pullUp.rpe == "9")
-        #expect(pullUp.record == "5-rep record · 45 lb")
+        #expect(pullUp.rows.map(\.isRecord) == [true, false, false, false])
         let row = page.exercises[1]
         #expect(row.target == "Target 4 × 8 · RPE 8")
-        // 165 × 8 is 209 lb; 160 × 8 was 202.7, 203.
-        #expect(row.record == "Est. 1RM 209 lb · +6")
+        #expect(row.rows.map(\.isRecord) == [true, false, false, false])
         #expect(page.exercises[2].rpe == "—")
-        #expect(page.exercises[2].record == nil)
+        #expect(page.exercises[2].rows.map(\.isRecord) == [false])
+    }
+
+    /// The PRs section after That day is Workout complete's: one row an exercise, in the session's order.
+    @Test func thePRsAreWorkoutCompletesRows() throws {
+        let page = try page(model(try done()))
+
+        // 165 × 8 is an est. 1RM of 209 lb.
+        #expect(
+            page.heading.records == [
+                WorkoutComplete.Row(name: "Weighted Pull-up", kind: "5-rep record", value: "45 lb"),
+                WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "209 lb"),
+            ])
     }
 
     /// 7b: Set, Weight with "lb", Reps; a short set in grey; 8b: a lift with no weight drops the column, and a

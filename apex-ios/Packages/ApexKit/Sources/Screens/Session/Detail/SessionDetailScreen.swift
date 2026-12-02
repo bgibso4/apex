@@ -3,8 +3,9 @@ import SwiftUI
 import TestSupport
 
 /// Session detail: a finished workout read whole. The date is the title (turn 1), then the top card, That day,
-/// the exercises and the protocols. ••• holds Delete session, asked in the system's dialog (turn 9: "••• › Delete
-/// session › standard iOS confirmation"). Pushed from History's row, the done card and Workout complete.
+/// the PRs (Workout complete's: Ben, 2026-12-01), the exercises and the protocols. ••• holds Delete session, asked
+/// in the system's dialog (turn 9: "••• › Delete session › standard iOS confirmation"). Pushed from History's row,
+/// the done card and Workout complete.
 /// Design: Session Detail Demo (design/export/app/session.dc.html), session-decisions (the Locked table). The
 /// page's column is the demo's (`gap:10px`), a section's label 14 above it (`margin:14px 2px -2px`).
 struct SessionDetailScreen: View {
@@ -46,6 +47,12 @@ struct SessionDetailScreen: View {
                 SessionHeadingCard(heading: page.heading)
                 if let thatDay = page.thatDay {
                     section("That day") { ThatDayCard(thatDay: thatDay) }
+                }
+                // Workout complete's PRs, after That day (Ben, 2026-12-01).
+                if !page.heading.records.isEmpty {
+                    section("PRs", note: "\(page.heading.records.count)") {
+                        RecordsCard(records: page.heading.records)
+                    }
                 }
                 if !page.exercises.isEmpty {
                     section("Exercises", note: "\(page.exercises.count)") {

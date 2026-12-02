@@ -14,7 +14,8 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     /// "Thu, Aug 20": the bar's title and the page's large one (turn 1).
     public let title: String
     /// The top card: eyebrow, session name, the time range and Time · PRs · Sets · Avg RPE, from the same value
-    /// Workout complete draws (APEX README, "Workout complete": "Session detail's top card").
+    /// Workout complete draws (APEX README, "Workout complete": "Session detail's top card"); its `records` are the
+    /// PRs section after That day, Workout complete's own (Ben, 2026-12-01).
     public let heading: WorkoutComplete
     /// Nil when there is nothing to show (no recovery that day and, until cardio is logged, no cardio).
     public let thatDay: ThatDay?
@@ -48,9 +49,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         }
         let live = LiveWorkout(
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
-        exercises = live.exercises.filter(\.isStarted).map {
-            SessionExerciseCard($0, history: workout.histories[$0.exercise.id])
-        }
+        exercises = live.exercises.filter(\.isStarted).map(SessionExerciseCard.init)
         let groups: [(ProtocolPart, [TrainingProtocol])] = [
             (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),
         ]

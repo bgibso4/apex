@@ -9,6 +9,9 @@ import SwiftUI
 struct RecordTag: View {
     let isShown: Bool
 
+    /// Between a set's value and the tag beside it (the live demo's `gap:10px`).
+    static let gap: CGFloat = 10
+
     private enum Metric {
         /// The demo's `padding:0 5px`.
         static let sidePadding: CGFloat = 5

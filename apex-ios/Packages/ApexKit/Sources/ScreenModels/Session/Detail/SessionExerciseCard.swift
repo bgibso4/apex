@@ -1,9 +1,10 @@
 import Foundation
 import Training
 
-/// An exercise's card on Session detail, as words: its name, its target and RPE, the PR line, the column headings
-/// and a row for each set logged. Design: session-decisions, Locked ("Exercise header", "Exercise sets", "PR line",
-/// "Set columns" 7b and 8b, "Missed set"); the demo's `d_rex`.
+/// An exercise's card on Session detail, as words: its name, its target and RPE, the column headings and a row for
+/// each set logged, the set that earned a PR tagged. Design: session-decisions, Locked ("Exercise header",
+/// "Exercise sets", "Set columns" 7b and 8b, "Missed set"); the demo's `d_rex`. The PR is the live workout's tag on
+/// its set and not the demo's line under the target (Ben, 2026-12-01: "It should be on the row that earns the PR").
 public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable {
     /// A set logged.
     public struct Row: Identifiable, Equatable, Sendable {
@@ -14,6 +15,8 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         public let value: String
         /// Fewer reps than its target: the number alone, in grey ("Missed set").
         public let isShort: Bool
+        /// The set that earned the exercise's PR in this workout: it carries the PR tag, as in the live workout.
+        public let isRecord: Bool
 
         public var id: Int { number }
     }
@@ -24,8 +27,6 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     public let target: String
     /// "9", or the dash when it was not rated: at the card's top right, after "RPE".
     public let rpe: String
-    /// "5-rep record · 45 lb", "Est. 1RM 209 lb · +6". Nil when it set no PR in this workout.
-    public let record: String?
     /// "Weight", a carry's "Lb", a distance alone's "Meters". Nil drops the column, and the value sits beside the
     /// set's number (8b).
     public let loadHeading: String?
@@ -44,14 +45,12 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     /// The remove-exercise trash's question (the demo's).
     public var removeMessage: String { "Remove \(name) from this session? Its sets and note go with it." }
 
-    /// `history` is what the exercise had done before this workout: an est. 1RM PR's gain is counted from it.
-    init(_ entry: LiveWorkout.Entry, history: LiftHistory?) {
+    init(_ entry: LiveWorkout.Entry) {
         let planned = entry.planned
         id = planned.exercise.id
         name = planned.exercise.name
         target = Self.target(planned)
         rpe = entry.rpe.map(String.init) ?? RunProgress.undated
-        record = entry.record.map { Self.line(of: $0.kind, history: history) }
         let takesWeight = planned.exercise.takesWeight
         let isDistanceAlone = entry.takesMeters && !takesWeight
         loadHeading = entry.takesMeters ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
@@ -73,8 +72,15 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             }
         valueUnit = if case .seconds = planned.amount { "s" } else { nil }
         let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
+        let recordSet = entry.record?.set
         rows = entry.rows.filter(\.isLogged).map { row in
-            Self.row(row, takesWeight: takesWeight, isDistanceAlone: isDistanceAlone, target: targetReps)
+            Self.row(
+                row,
+                takesWeight: takesWeight,
+                isDistanceAlone: isDistanceAlone,
+                target: targetReps,
+                isRecord: recordSet == row.number
+            )
         }
     }
 
@@ -90,7 +96,9 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         return (["Target \(work)"] + (planned.rpeCap.map { ["RPE \($0)"] } ?? [])).joined(separator: " · ")
     }
 
-    private static func row(_ row: LiveWorkout.Row, takesWeight: Bool, isDistanceAlone: Bool, target: Int?) -> Row {
+    private static func row(
+        _ row: LiveWorkout.Row, takesWeight: Bool, isDistanceAlone: Bool, target: Int?, isRecord: Bool
+    ) -> Row {
         let values = row.values
         let load: String? =
             if isDistanceAlone {
@@ -104,19 +112,8 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             number: row.number,
             load: load,
             value: isDistanceAlone ? "" : (values.reps ?? values.seconds ?? values.meters).map(String.init) ?? "",
-            isShort: target.map { (values.reps ?? 0) < $0 } ?? false
+            isShort: target.map { (values.reps ?? 0) < $0 } ?? false,
+            isRecord: isRecord
         )
-    }
-
-    /// "5-rep record · 45 lb"; "Est. 1RM 209 lb · +6", the gain over the est. 1RM before, both in whole pounds.
-    private static func line(of kind: PersonalRecord.Kind, history: LiftHistory?) -> String {
-        switch kind {
-        case .estimatedMax(let pounds):
-            let now = Int(pounds.rounded())
-            let gain = history?.estimatedMax.map { now - Int($0.rounded()) }
-            return "Est. 1RM \(now) lb" + (gain.map { " · +\($0)" } ?? "")
-        case .reps(let count, let pounds):
-            return "\(count)-rep record · \(ExerciseCard.pounds(pounds)) lb"
-        }
     }
 }

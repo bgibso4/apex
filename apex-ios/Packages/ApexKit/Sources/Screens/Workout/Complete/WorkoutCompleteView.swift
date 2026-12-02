@@ -35,7 +35,6 @@ struct WorkoutCompleteView: View {
         static let labelToCard: CGFloat = 8
         static let rowHeight: CGFloat = 56
         static let nameToKind: CGFloat = 2
-        static let rowGap: CGFloat = 12
         /// Done 18 under the last card (12 and `margin-top:6px`), View session 4 under Done (12 less 8).
         static let cardToDone: CGFloat = 18
         static let doneToView: CGFloat = 4
@@ -122,14 +121,8 @@ struct WorkoutCompleteView: View {
     private func records(_ hasArrived: Bool) -> some View {
         VStack(alignment: .leading, spacing: Metric.labelToCard) {
             SectionLabel(text: "PRs", note: "\(complete.records.count)")
-            Card(padding: .cardRows) {
-                VStack(spacing: 0) {
-                    ForEach(Array(complete.records.enumerated()), id: \.offset) { index, row in
-                        if index > 0 { Hairline() }
-                        record(row)
-                            .storyRow(index, when: hasArrived, skipped: skipped)
-                    }
-                }
+            RecordsCard(records: complete.records) { index, row in
+                row.storyRow(index, when: hasArrived, skipped: skipped)
             }
         }
         .story(Tokens.Motion.Duration.storyRecordsDelay, when: hasArrived, skipped: skipped)
@@ -159,24 +152,6 @@ struct WorkoutCompleteView: View {
                 }
             }
         }
-    }
-
-    private func record(_ row: WorkoutComplete.Row) -> some View {
-        HStack(spacing: Metric.rowGap) {
-            VStack(alignment: .leading, spacing: Metric.nameToKind) {
-                Text(row.name)
-                    .font(Tokens.Typography.lead)
-                    .foregroundStyle(Tokens.Color.text)
-                Text(row.kind)
-                    .font(Tokens.Typography.footnote)
-                    .foregroundStyle(Tokens.Color.moss)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(row.value)
-                .font(Tokens.Typography.recordValue)
-                .foregroundStyle(Tokens.Color.text)
-        }
-        .frame(minHeight: Metric.rowHeight)
     }
 }
 

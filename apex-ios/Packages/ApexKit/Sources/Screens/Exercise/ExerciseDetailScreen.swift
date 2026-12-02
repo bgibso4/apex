@@ -43,6 +43,9 @@ struct ExerciseDetailScreen: View {
             label: page.label,
             canGoBack: page.canGoBack,
             canGoForward: page.canGoForward,
+            // Its label does not slide yet: Exercise detail's motion is its own segment's (13).
+            turns: 0,
+            lastTurnWentBack: false,
             back: model.back,
             forward: model.forward
         )

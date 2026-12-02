@@ -8,6 +8,7 @@
             #expect(LabExhibit.press.stateName == "lab.press")
             #expect(LabExhibit.haptics.stateName == "lab.haptics")
             #expect(LabExhibit.history.stateName == "lab.history")
+            #expect(LabExhibit.charts.stateName == "lab.charts")
         }
 
         @Test func anExhibitIsFoundByItsStateName() {

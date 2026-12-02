@@ -47,12 +47,21 @@ struct ProgressModelTests: ProgressTesting {
 
         model.forward()
         #expect(try page(model).label == "Feb 19 – Aug 20")
+        // An arrow with nowhere to go turns nothing: the page slides in only on a turn (motion 23a).
+        #expect(model.turns == 0)
         model.back()
         #expect(try page(model).label == "Jan 5 – Feb 18")
         #expect(try page(model).canGoBack == false)
         #expect(try page(model).canGoForward)
+        #expect(model.turns == 1)
+        #expect(model.lastTurnWentBack)
         model.back()
         #expect(try page(model).label == "Jan 5 – Feb 18")
+        #expect(model.turns == 1)
+        model.forward()
+        #expect(model.turns == 2)
+        #expect(model.lastTurnWentBack == false)
+        model.back()
 
         model.pick(.program)
         #expect(try page(model).label == "Pillars")

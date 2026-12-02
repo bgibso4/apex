@@ -105,6 +105,10 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
         return corners + [Step(along: 1, pounds: last.pounds)]
     }
 
+    /// While the line joins the sessions as they are, each has a dot (the demo's Program chip draws them; its 6M
+    /// does not).
+    public var marksSessions: Bool { sessions.count < TrendLine.smoothingThreshold }
+
     /// `pounds` from 0 at the low line to 1 at the high.
     public func level(_ pounds: Double) -> Double {
         guard let low = scale.first, let high = scale.last, high > low else { return 0.5 }

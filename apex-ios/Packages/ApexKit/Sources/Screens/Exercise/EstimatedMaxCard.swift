@@ -2,13 +2,15 @@ import ScreenModels
 import SwiftUI
 
 /// The est. 1RM card: the change at its right, Now and Best, the graph, and "What is est. 1RM?" opening in place
-/// (exercise-detail-notes, "Main-lift graph"; turns 6b, 7a, 8a).
+/// (exercise-detail-notes, "Main-lift graph"; turns 6b, 7a, 8a). While the graph is pressed, the numbers are its
+/// readout and the line under them names program · block · top set.
 /// Design: design/export/app/exercise.dc.html (`padding:14px 16px 12px`; the numbers' row `min-height:44px;
 /// margin:2px 0 10px;gap:10px`, Now's value and lb `gap:5px`; the explanation's row `min-height:44px;margin:10px 0
-/// -12px` over a hairline, its text `padding:14px 0 6px`, its paragraphs 13 at `line-height:1.5`, 10 apart).
+/// -12px` over a hairline; the readout's line `font-size:11px;margin:-6px 0 10px;min-height:14px`, its text `padding:14px 0 6px`, its paragraphs 13 at `line-height:1.5`, 10 apart).
 struct EstimatedMaxCard: View {
     let page: ExerciseDetailPage
     @Binding var explanationOpen: Bool
+    @State private var pick: TrendPick?
 
     private enum Metric {
         static let padding = EdgeInsets.card(top: 14, bottom: 12)
@@ -16,6 +18,9 @@ struct EstimatedMaxCard: View {
         static let numbersBottom: CGFloat = 10
         static let numbers: CGFloat = 44
         static let valueToUnit: CGFloat = 5
+        static let contextTop: CGFloat = -6
+        static let contextBottom: CGFloat = 10
+        static let context: CGFloat = 14
         static let explanationTop: CGFloat = 10
         /// The row ends on the card's foot: `margin-bottom:-12px` over its padding.
         static let explanationBottom: CGFloat = -12
@@ -46,6 +51,15 @@ struct EstimatedMaxCard: View {
                 numbers
                     .padding(.top, Metric.numbersTop)
                     .padding(.bottom, Metric.numbersBottom)
+                if let trend = page.trend {
+                    Text(readout(of: trend)?.context ?? "")
+                        .font(Tokens.Typography.body)
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: Metric.context, alignment: .leading)
+                        .padding(.top, Metric.contextTop)
+                        .padding(.bottom, Metric.contextBottom)
+                    TrendChart(series: trend, pick: $pick)
+                }
                 explanation
                     .padding(.top, Metric.explanationTop)
                     .padding(.bottom, explanationOpen ? 0 : Metric.explanationBottom)
@@ -53,12 +67,17 @@ struct EstimatedMaxCard: View {
         }
     }
 
+    private func readout(of trend: TrendSeries) -> TrendReadout? { pick.map(trend.readout) }
+
     private var numbers: some View {
-        HStack(alignment: .firstTextBaseline) {
+        let readout = page.trend.flatMap(readout)
+        let best =
+            readout.map { (label: $0.cornerLabel, value: $0.corner) } ?? page.best.map { (label: "Best", value: $0) }
+        return HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
-                label("Now")
+                label(readout?.label ?? "Now")
                 HStack(alignment: .firstTextBaseline, spacing: Metric.valueToUnit) {
-                    Text(page.now)
+                    Text(readout?.value ?? page.now)
                         .font(Tokens.Typography.readout)
                         .tracking(Tokens.Typography.readoutTracking)
                         .foregroundStyle(Tokens.Color.text)
@@ -68,10 +87,10 @@ struct EstimatedMaxCard: View {
                 }
             }
             Spacer(minLength: 0)
-            if let best = page.best {
+            if let best {
                 VStack(alignment: .trailing, spacing: 0) {
-                    label("Best")
-                    Text(best)
+                    label(best.label)
+                    Text(best.value)
                         .font(Tokens.Typography.recordValue)
                         .foregroundStyle(Tokens.Color.textSecondary)
                 }

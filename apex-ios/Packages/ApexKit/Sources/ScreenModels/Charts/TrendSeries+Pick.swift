@@ -3,6 +3,9 @@ import Core
 /// Pressing the graph (exercise-detail-notes, "Main-lift graph"): PR dots closer than `mergeDistance` merge, a drag
 /// snaps to a PR within `snapDistance`, else it picks the nearest session. Widths and places are in points.
 extension TrendSeries {
+    /// The one tap of any chart, as a drag snaps to a PR: "subtle", its strength to settle on a device (the notes).
+    public static let snapTap = HapticTap.selection
+
     /// PR dots closer than this merge into one (the notes: 7pt).
     static let mergeDistance = 7.0
     /// A drag this close to a PR dot snaps to it (the mocks' 6pt, "still to settle on device").
@@ -43,6 +46,9 @@ extension TrendSeries {
         case .records(let group): group[group.count - 1]
         }
     }
+
+    /// The strip's segment a pick lights, and the column over the plot: its marked session's.
+    public func segment(of pick: TrendPick) -> Int? { strip.segment(on: sessions[marked(by: pick)].day) }
 
     public func readout(of pick: TrendPick) -> TrendReadout {
         let session = sessions[marked(by: pick)]

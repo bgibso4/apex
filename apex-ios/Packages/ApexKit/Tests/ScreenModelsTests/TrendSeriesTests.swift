@@ -69,7 +69,8 @@ struct TrendSeriesTests {
         #expect(trend.steps.first == .init(along: 0.5, pounds: 300))
     }
 
-    /// The line is `TrendLine`'s: joined as they are under eight sessions, a median of three from eight.
+    /// The line is `TrendLine`'s: joined as they are under eight sessions, each with its dot (the demo's Program
+    /// chip; NEEDS BEN), a median of three from eight.
     @Test func theLineIsSmoothedAsTheTilesLine() {
         let few = series([session("2026-10-01", 300), session("2026-10-02", 400), session("2026-10-03", 300)])
         let days = (1...8).map { String(format: "2026-10-%02d", $0) }
@@ -77,6 +78,8 @@ struct TrendSeriesTests {
 
         #expect(few.sessions.map(\.line) == [300, 400, 300])
         #expect(many.sessions[1].line == 300)
+        #expect(few.marksSessions)
+        #expect(!many.marksSessions)
     }
 
     /// Three lines at round values, the smallest even step that leaves the most under the top.

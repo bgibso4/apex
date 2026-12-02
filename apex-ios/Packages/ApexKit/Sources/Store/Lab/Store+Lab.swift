@@ -12,13 +12,7 @@
             try write { database in
                 // Every table goes, so the order of the deletes cannot leave a reference pointing at nothing.
                 try database.execute(sql: "PRAGMA defer_foreign_keys = ON")
-                let tables = try String.fetchAll(
-                    database,
-                    sql: """
-                        SELECT name FROM sqlite_master
-                        WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'grdb_%'
-                        """)
-                for table in tables {
+                for table in try Self.tables(in: database) {
                     try database.execute(sql: "DELETE FROM \(table.quotedDatabaseIdentifier)")
                 }
             }

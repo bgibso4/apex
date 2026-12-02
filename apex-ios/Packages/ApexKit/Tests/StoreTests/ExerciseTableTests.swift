@@ -121,7 +121,7 @@ struct ExerciseTableTests {
 
     @Test func migratingKeepsWhatWasThereAndStartsWithNothingAddedOrArchived() throws {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v12")
+        try Migrations.migrator.migrate(queue, upTo: "v13")
         try insert(
             sql: """
                 INSERT INTO estimated_max (id, lift_id, pounds, created_at, updated_at)

@@ -66,7 +66,7 @@ extension Store: SessionDetailStorage {
 
     /// Each set kept is changed in place, keeping its zone; a new one is in the workout's zone. Every other set
     /// goes, and an exercise with a set logged loses its skip reason.
-    private static func replaceSets(
+    static func replaceSets(
         of workout: String, with sets: [LoggedSet], changed: String, in database: Database
     ) throws {
         for set in sets {
@@ -100,7 +100,7 @@ extension Store: SessionDetailStorage {
             arguments: StatementArguments([workout] + sets.map(\.exerciseID)))
     }
 
-    private static func replaceRatings(
+    static func replaceRatings(
         of workout: String, with ratings: [Exercise.ID: Int], changed: String, in database: Database
     ) throws {
         try database.execute(
@@ -122,7 +122,7 @@ extension Store: SessionDetailStorage {
     }
 
     /// A protocol ticked in edit is ticked at the workout's end, in its zone; one ticked before keeps its moment.
-    private static func replaceTicks(
+    static func replaceTicks(
         of workout: String, with ticked: Set<ProtocolTick>, at end: Date, changed: String, in database: Database
     ) throws {
         let kept = ticked.sorted { ($0.part.rawValue, $0.name) < ($1.part.rawValue, $1.name) }

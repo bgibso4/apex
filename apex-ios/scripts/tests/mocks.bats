@@ -128,6 +128,13 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$status" -eq 1 ]
 }
 
+@test "a tap waits for the page to finish loading: what answers it may arrive after the screen is drawn" {
+  render_mocks fixture.late fixture.lateHandedOver
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.late.png out/fixture.lateHandedOver.png
+  [ "$status" -eq 1 ]
+}
+
 @test "a tap handed over that asks for another screen is left unanswered" {
   render_mocks fixture.grey fixture.elsewhere
   [ "$status" -eq 0 ]

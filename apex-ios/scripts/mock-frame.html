@@ -37,10 +37,13 @@
     return null;
   }
 
-  // The demo's screen, once it is laid out. The demos keep an unrendered copy in a hidden template from the start,
-  // so being in the document is not enough: a demo whose scripts never loaded has that copy and nothing else.
+  // The demo's screen, once it is laid out in a page that has finished loading. The demos keep an unrendered copy in
+  // a hidden template from the start, so being in the document is not enough: a demo whose scripts never loaded has
+  // that copy and nothing else. And a screen can be laid out before the page's scripts have run, so before what
+  // answers its taps exists: a tap then changes nothing and the picture is of the state before it (issue 178).
   function screen() {
-    return [...(frame.contentDocument?.querySelectorAll("[data-screen-label]") ?? [])].find(
+    if (frame.contentDocument?.readyState !== "complete") return undefined;
+    return [...frame.contentDocument.querySelectorAll("[data-screen-label]")].find(
       (element) => element.getClientRects().length > 0
     );
   }

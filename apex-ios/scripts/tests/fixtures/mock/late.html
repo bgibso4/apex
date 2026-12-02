@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A stand-in demo whose screen is drawn a second before the page has finished loading</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  div { height: 100%; background: #808080; }
+  section { cursor: pointer; }
+  iframe { display: none; }
+</style>
+<!--
+  The screen is laid out while the page is still loading, and what answers its tap arrives only when it has
+  loaded, as a page's scripts can arrive after its markup (issue 178: once in CI the hand-over row was tapped
+  before the page's script had run, and the picture was of the screen untouched). Nothing is fetched meanwhile:
+  an inner frame left open holds the page's load back for a second of page time, as the parser can.
+  Hand over is handed to the page around this one, as in page.html, and turns the screen orange when the state
+  "paused" is sent back.
+-->
+<div data-screen-label="x"><section data-nav="state:paused"><p>Hand over</p></section></div>
+<iframe></iframe>
+<script>
+  const inner = document.querySelector("iframe").contentDocument;
+  inner.open();
+  setTimeout(() => inner.close(), 1000);
+
+  addEventListener("load", () => {
+    const screen = document.querySelector("div");
+    document.addEventListener("click", (event) => {
+      const row = event.target.closest("[data-nav]");
+      if (!row) return;
+      event.stopPropagation();
+      parent.postMessage({ apexNav: row.dataset.nav }, "*");
+    }, true);
+    addEventListener("message", (event) => {
+      if (event.data?.apexCmd !== "programState") return;
+      screen.style.background = event.data.ps === "paused" ? "#ff8000" : "#000000";
+    });
+  });
+</script>

@@ -17,6 +17,9 @@ package struct ExerciseFigures: Sendable {
         }
     }
 
+    /// The last day `id` was logged; nil when never.
+    func lastDay(of id: Exercise.ID) -> Day? { last[id] }
+
     func row(of exercise: Exercise, today: Day) -> ExerciseRow {
         ExerciseRow(
             id: exercise.id,

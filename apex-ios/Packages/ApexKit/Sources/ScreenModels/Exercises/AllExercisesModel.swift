@@ -14,6 +14,10 @@ import Training
     public var filter = ExerciseFilter()
     /// The filter's sheet is open.
     public var isFiltering = false
+    /// New exercise, while its sheet is open.
+    public var newExercise: NewExerciseModel?
+    /// A write the Archived screen asked for that failed, while it is said.
+    public var writeFailure: StorageFailure?
 
     private let storage: any HistoryStorage & ExercisesStorage
     private let programs: [Program]
@@ -34,12 +38,38 @@ import Training
         return page.sections(matching: search, filter: filter)
     }
 
+    /// The Archived screen's rows, A–Z.
+    public var archived: [ExerciseRow] {
+        guard case .loaded(let page) = page else { return [] }
+        return page.archived
+    }
+
+    /// The floating +: New exercise, empty.
+    public func openNewExercise() {
+        guard case .loaded(let page) = page else { return }
+        newExercise = NewExerciseModel(page: page, storage: storage) { [weak self] in
+            self?.newExercise = nil
+            self?.reload()
+        }
+    }
+
+    /// The Archived screen's swipe (13b, 15b): back in the list, with its history.
+    public func unarchive(_ id: Exercise.ID) {
+        writeFailure = .writing("Unarchive exercise", logger: Self.logger) { try storage.unarchive(id) }
+        if writeFailure == nil { reload() }
+    }
+
     /// Storage changed (the bell): read again when next shown.
     public func storageChanged() { isStale = true }
 
     /// Shown again: read if storage changed since.
     public func appear() {
         guard isStale else { return }
+        reload()
+    }
+
+    /// Reads again now: after its own writes, which a shown page does not wait to be shown again for.
+    private func reload() {
         isStale = false
         page = Self.read(storage, programs, today())
     }

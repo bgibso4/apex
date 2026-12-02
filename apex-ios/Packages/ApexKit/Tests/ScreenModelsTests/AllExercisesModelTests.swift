@@ -139,4 +139,34 @@ struct AllExercisesModelTests: ProgressTesting {
         model.appear()
         #expect(rows(model).contains { $0.id == id })
     }
+
+    @Test func theArchivedPageListsEachArchivedOneAToZWithTheDayAndItsBest() throws {
+        try squat(week: 1, on: "2026-08-05", 300)
+        try fixture.store.archive("back-squat", on: day("2026-07-02"))
+        try fixture.store.archive(try fixture.store.add(NewExercise(name: "Deadlift")), on: day("2026-08-19"))
+        let model = model()
+
+        #expect(model.archived.map(\.name) == ["Back Squat", "Deadlift"])
+        #expect(model.archived.map(\.line) == ["Archived Jul 2", "Archived Aug 19"])
+        #expect(model.archived.first?.best == ExerciseRow.Best(value: "300", unit: "lb"))
+    }
+
+    @Test func unarchiveBringsItBackToTheListAtOnce() throws {
+        try fixture.store.archive("back-squat", on: day("2026-08-19"))
+        let model = model()
+        model.unarchive("back-squat")
+
+        #expect(model.archived.isEmpty)
+        #expect(rows(model).contains { $0.id == "back-squat" })
+        #expect(try fixture.store.exercises().archived.isEmpty)
+    }
+
+    @Test func aFailedUnarchiveIsSaidAndTheRowStays() throws {
+        try fixture.store.archive("back-squat", on: day("2026-08-19"))
+        let model = model(FailingStorage(fixture.store, failsWrites: true))
+        model.unarchive("back-squat")
+
+        #expect(model.writeFailure != nil)
+        #expect(model.archived.map(\.id) == ["back-squat"])
+    }
 }

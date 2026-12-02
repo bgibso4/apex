@@ -74,7 +74,6 @@ struct ProgressScreen: View {
                     canGoBack: page.canGoBack,
                     canGoForward: page.canGoForward,
                     turns: model.turns,
-                    lastTurnWentBack: model.lastTurnWentBack,
                     // An arrow morphs the charts and counts the numbers as the page slides in (motion 23a).
                     back: { withAnimation(Tokens.Motion.periodSlide) { model.back() } },
                     forward: { withAnimation(Tokens.Motion.periodSlide) { model.forward() } }
@@ -94,7 +93,7 @@ struct ProgressScreen: View {
                 )
             }
             sections(page)
-                .turnsIn(model.turns, wentBack: model.lastTurnWentBack)
+                .turnsIn(model.turns)
         }
     }
 

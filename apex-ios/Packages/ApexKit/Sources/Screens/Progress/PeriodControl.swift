@@ -1,3 +1,4 @@
+import ScreenModels
 import SwiftUI
 
 /// The period between its arrows, under the tab's title at the right: the page's dates, or on Program the program's
@@ -7,10 +8,8 @@ struct PeriodControl: View {
     let label: String
     let canGoBack: Bool
     let canGoForward: Bool
-    /// How many times an arrow has turned the page, and whether the last went back: the label slides in from
-    /// that side on each turn (motion 23a).
-    let turns: Int
-    let lastTurnWentBack: Bool
+    /// The label slides in from the side an arrow moved toward, on each turn (motion 23a).
+    let turns: PeriodTurns
     let back: () -> Void
     let forward: () -> Void
 
@@ -27,7 +26,7 @@ struct PeriodControl: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(Tokens.Color.textSecondary)
                 .lineLimit(1)
-                .turnsIn(turns, wentBack: lastTurnWentBack)
+                .turnsIn(turns)
             arrow("chevron.right", "Later", isLit: canGoForward, action: forward)
         }
     }
@@ -49,10 +48,10 @@ struct PeriodControl: View {
 extension View {
     /// Brings the view in from the side an arrow moved toward, each time one turns the page: 40 pt over 420 ms
     /// (progress-decisions, motion 23a).
-    func turnsIn(_ turns: Int, wentBack: Bool) -> some View {
+    func turnsIn(_ turns: PeriodTurns) -> some View {
         slidesIn(
-            from: wentBack ? .leading : .trailing,
-            on: turns,
+            from: turns.lastWentBack ? .leading : .trailing,
+            on: turns.count,
             by: Tokens.Motion.Distance.periodSlide,
             animation: Tokens.Motion.periodSlide
         )

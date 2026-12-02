@@ -1,5 +1,4 @@
 import Core
-import Training
 
 /// A main lift's est. 1RM over a period, as Exercise detail's graph draws it (exercise-detail-notes, "Main-lift
 /// graph"; APEX README, "Est. 1RM graph"; plan 2026-12-02-exercise-detail, PR 2): the smoothed line, the best-so-far

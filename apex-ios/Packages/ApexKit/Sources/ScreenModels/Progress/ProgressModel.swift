@@ -12,10 +12,8 @@ import Training
     public private(set) var page: Loaded<ProgressPage>?
     /// 6M is the chip first shown (turn 7).
     public private(set) var chip = ProgressChip.sixMonths
-    /// How many times an arrow has turned the page, and whether the last turn went back: what the page slides in
-    /// on, and from which side (motion 23a).
-    public private(set) var turns = 0
-    public private(set) var lastTurnWentBack = false
+    /// What the page slides in on, and from which side (motion 23a).
+    public private(set) var turns = PeriodTurns()
     /// Recent PRs shows every row (17c, 28a).
     public private(set) var recordsOpen = false
     /// What is pushed over the tab.
@@ -78,20 +76,15 @@ import Training
     /// ‹: the period before this one.
     public func back() {
         guard case .loaded(let page) = page, page.canGoBack else { return }
-        turned(back: true)
+        turns.turn(back: true)
         show(index + 1)
     }
 
     /// ›: the period after this one.
     public func forward() {
         guard case .loaded(let page) = page, page.canGoForward else { return }
-        turned(back: false)
+        turns.turn(back: false)
         show(index - 1)
-    }
-
-    private func turned(back: Bool) {
-        lastTurnWentBack = back
-        turns += 1
     }
 
     /// Show all N, and Show fewer.

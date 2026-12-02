@@ -103,3 +103,12 @@ struct ProgressStrengthTests {
         #expect(lift.change(on: .program, over: pages[1], runs: runs) == nil)
     }
 }
+
+extension LiftSessions {
+    /// The change with a run's sessions told by its days: these tests' runs have no workouts behind them.
+    fileprivate func change(on chip: ProgressChip, over period: ProgressPeriod, runs: [ProgressRun]) -> Double? {
+        change(on: chip, over: period, runs: runs) { run in
+            LiftSessions(sessions.filter { run.days.contains($0.day) })
+        }
+    }
+}

@@ -33,11 +33,14 @@ extension ProgressTesting {
     }
 
     func model(_ storage: (any AppStorage)? = nil) -> ProgressModel {
-        home(storage).programs.progress()
+        let model = home(storage).programs.progress()
+        // The tab reads when it is first shown.
+        model.appear()
+        return model
     }
 
     func page(_ model: ProgressModel) throws -> ProgressPage {
-        guard case .loaded(let page) = model.page else { throw NoPage(page: "\(model.page)") }
+        guard case .loaded(let page)? = model.page else { throw NoPage(page: "\(String(describing: model.page))") }
         return page
     }
 }

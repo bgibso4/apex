@@ -62,24 +62,25 @@ nonisolated struct TrainingWeek: Equatable, Sendable {
     }
 
     /// A week for each week of `run`'s program, its workouts by the week they were of; for the run the app is on,
-    /// the week it is in under way and those after it ahead.
+    /// the week it is in under way and those after it ahead; for one that ended, the weeks up to its last day.
     static func ofProgram(_ run: ProgressRun, in history: ProgressHistory) -> [Self] {
         let progress = run.progress
-        let ids = Set(progress.workouts.compactMap(\.id))
-        let entries = history.entries.filter { $0.record.id.map(ids.contains) ?? false }
+        let entries = history.entries(of: run)
         let isOn = run.endedOn == nil
         let hasBegun = progress.today >= progress.run.startedOn
         let weeks = progress.program.blocks.flatMap(\.weeks)
-        return weeks.enumerated().map { index, week in
+        return weeks.enumerated().compactMap { index, week in
             let number = index + 1
             let done = entries.filter { $0.record.week == number }
+            let opens = progress.run.firstDay(ofWeek: number, of: progress.program)
+            // A run that ended early has the weeks it reached, and any it did a workout of.
+            if !isOn, done.isEmpty, opens.map({ $0 > run.lastDay }) ?? true { return nil }
             let isAhead = isOn && (progress.week.map { number > $0 } ?? !hasBegun)
             let kind: WeeklyBars.Kind =
                 isOn && progress.week == number
                 ? .underWay
                 : isAhead ? .ahead : done.isEmpty ? .empty : week.isDeload ? .deload : .training
-            let first = progress.run.firstDay(ofWeek: number, of: progress.program) ?? progress.run.startedOn
-            return Self(first: first, kind: kind, entries: done)
+            return Self(first: opens ?? progress.run.startedOn, kind: kind, entries: done)
         }
     }
 

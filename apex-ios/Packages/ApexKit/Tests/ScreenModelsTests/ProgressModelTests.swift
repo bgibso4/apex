@@ -138,6 +138,31 @@ struct ProgressModelTests: ProgressTesting {
         #expect(try page(model).canGoBack == false)
     }
 
+    /// A run ends on the day the next starts, so that day is in both runs' days: a program's page is its own
+    /// run's workouts, told by what they are. Pillars from Aug 3 with a squat that day, then again from Aug 10
+    /// with a heavier one that day.
+    @Test func aProgramsPageIsItsOwnRunsWorkouts() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        fixture.today.iso = "2026-08-10"
+        try fixture.store.startRun(of: "pillars", on: day("2026-08-10"))
+        try squat(week: 1, on: "2026-08-10", 350)
+        fixture.today.iso = "2026-08-20"
+        let model = model()
+        model.pick(.program)
+
+        // The run the app is on: its own squat, against the same block of the run before, through as many days.
+        #expect(try page(model).lifts[0].value == "408")
+        #expect(try page(model).lifts[0].change?.text == "+17%")
+        #expect(try page(model).records.count == 1)
+        model.back()
+        // The run before: Aug 3 to Aug 10, without the squat of the run that started on its last day.
+        #expect(try page(model).dates == "Aug 3 – Aug 10")
+        #expect(try page(model).lifts[0].value == "350")
+        // A lift's first workout sets no record, and the later run's is not this page's.
+        #expect(try page(model).records.isEmpty)
+        #expect(try page(model).hero[1] == Stat(value: "17%", label: "Consistency"))
+    }
+
     // MARK: - Recent PRs
 
     /// Every PR of the page's workouts, the newest first, by the day it was set: today, a weekday within the week,
@@ -158,11 +183,13 @@ struct ProgressModelTests: ProgressTesting {
         #expect(try page(model).records.first?.value == "397 lb")
         #expect(model.shownRecords.count == 3)
         #expect(model.recordsFoot == "Show all 4")
+        #expect(model.recordsHeader == nil)
         #expect(model.recordsOpen == false)
 
         model.toggleRecords()
         #expect(model.shownRecords.count == 4)
         #expect(model.recordsFoot == "Show fewer")
+        #expect(model.recordsHeader == "Show fewer")
 
         model.pick(.year)
         #expect(model.recordsOpen == false)
@@ -209,8 +236,8 @@ struct ProgressModelTests: ProgressTesting {
 
         app.refresh()
 
-        guard case .loaded(let page) = app.progress.page else {
-            Issue.record("No page: \(app.progress.page)")
+        guard case .loaded(let page)? = app.progress.page else {
+            Issue.record("No page: \(String(describing: app.progress.page))")
             return
         }
         #expect(page.lifts.first?.value == "350")

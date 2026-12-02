@@ -34,8 +34,6 @@ struct RecentRecordsCard: View {
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: Metric.foot)
                         .contentShape(.rect)
-                        // For the journeys.
-                        .accessibilityIdentifier("progress.records.foot")
                 }
             }
         }

@@ -5,7 +5,7 @@ import Training
 /// 1RM among those sets (plan 2026-12-02-progress, rules 5 and 6).
 package nonisolated struct LiftSessions: Equatable, Sendable {
     package struct Session: Equatable, Sendable {
-        let day: Day
+        package let day: Day
         /// The session's best est. 1RM, unrounded.
         let pounds: Double
 
@@ -16,7 +16,7 @@ package nonisolated struct LiftSessions: Equatable, Sendable {
     }
 
     /// The oldest first.
-    let sessions: [Session]
+    package let sessions: [Session]
 
     // periphery:ignore - the Mac tests' way in: a lift's sessions from days and pounds, with no store behind them
     package init(_ sessions: [Session]) {

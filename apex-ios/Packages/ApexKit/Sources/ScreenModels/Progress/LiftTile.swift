@@ -15,8 +15,11 @@ public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
     static func tile(
         of lift: Exercise, on chip: ProgressChip, over period: ProgressPeriod, in history: ProgressHistory
     ) -> (tile: Self, change: Double?) {
-        let sessions = LiftSessions(of: lift.id, in: history.entries)
-        let change = sessions.change(on: chip, over: period, runs: history.runs)
+        let every = LiftSessions(of: lift.id, in: history.entries)
+        let own = { LiftSessions(of: lift.id, in: history.entries(of: $0)) }
+        let change = every.change(on: chip, over: period, runs: history.runs, own: own)
+        // A program's page is its run's sessions alone.
+        let sessions = period.run.map(own) ?? every
         // All plots the best of each month, or longer (Locked "Training charts").
         let drawn = sessions.inside(
             period.days, bestOfEach: chip == .all ? ProgressBucket.of(chip, over: period.days) : nil)

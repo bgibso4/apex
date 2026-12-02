@@ -30,7 +30,7 @@ struct ProgressTrainingTests: ProgressTesting {
 
         let training = try page(model).training
 
-        #expect(training.note == "week 3 of 11")
+        #expect(training.note == "Week 3 of 11")
         #expect(training.tiles.map(\.title) == ["Sets / week", "Sessions / week", "Avg RPE", "Time / week"])
         #expect(training.tiles.map(\.value) == ["\(Int(((sets[0] + sets[1]) / 2).rounded()))", "1.0", "7.5", "0 h 54"])
         #expect(training.tiles.map(\.unit) == ["avg", "avg of 5", "avg", "avg"])
@@ -109,6 +109,24 @@ struct ProgressTrainingTests: ProgressTesting {
         #expect(try page(model).training.tiles[0].line == "Last week 0")
     }
 
+    /// A run ended early has the weeks it reached, not its program's eleven: ended Wednesday Aug 12, in week 2.
+    @Test func aRunEndedEarlyHasTheWeeksItReached() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        try fixture.store.endRun(on: day("2026-08-12"))
+        let model = model()
+        model.pick(.program)
+
+        let training = try page(model).training
+
+        #expect(training.note == "2 weeks")
+        guard case .bars(let bars) = training.tiles[0].chart else {
+            Issue.record("Sets is drawn as bars")
+            return
+        }
+        #expect(bars.bars.map(\.kind) == [.training, .empty])
+        #expect(training.tiles[1].line == "Last week 0 of 5")
+    }
+
     /// Review focus 5: All is by month up to two years, by quarter to six, by half-year past that.
     @Test(arguments: [("2025-01-06", "by month"), ("2024-01-01", "by quarter"), ("2020-01-06", "by half-year")])
     func allsBarsGrowWithItsLength(first: String, grain: String) throws {
@@ -120,6 +138,6 @@ struct ProgressTrainingTests: ProgressTesting {
         let model = model()
         model.pick(.all)
 
-        #expect(try page(model).training.note.hasSuffix(" · \(grain)"))
+        #expect(try page(model).training.note?.hasSuffix(" · \(grain)") == true)
     }
 }

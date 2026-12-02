@@ -6,8 +6,9 @@ import Training
 /// The Progress tab's model: one read, History's and the run as Home has it, and the page of it the chip and the
 /// arrows pick (plan 2026-12-02-progress). It stores nothing and changes nothing.
 @Observable public final class ProgressModel {
-    /// The page, or the failure of the read it comes from: never an empty page.
-    public private(set) var page: Loaded<ProgressPage>
+    /// The page, or the failure of the read it comes from: never an empty page. Nil until the tab is first shown:
+    /// launching the app does not pay for History's read.
+    public private(set) var page: Loaded<ProgressPage>?
     /// 6M is the chip first shown (turn 7).
     public private(set) var chip = ProgressChip.sixMonths
     /// Recent PRs shows every row (17c, 28a).
@@ -26,10 +27,10 @@ import Training
     private let storage: any HistoryStorage
     private let programs: [Program]
     private let source: () -> Source
-    private var history: Loaded<ProgressHistory>
+    private var history: Loaded<ProgressHistory>?
     /// Which of the chip's pages, 0 the latest.
     private var index = 0
-    private var isStale = false
+    private var isStale = true
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// The rows of Recent PRs shown at first (Locked "Recent PRs": "Three rows, then expand in place").
@@ -39,9 +40,6 @@ import Training
         self.storage = storage
         self.programs = programs
         self.source = source
-        let history = Self.read(storage, programs, source())
-        self.history = history
-        page = history.map { ProgressPage($0, chip: .sixMonths, index: 0) }
     }
 
     /// The rows of Recent PRs on the screen: three, or every one once open.
@@ -55,6 +53,9 @@ import Training
         guard case .loaded(let page) = page, page.records.count > Self.recordsAtRest else { return nil }
         return recordsOpen ? "Show fewer" : "Show all \(page.records.count)"
     }
+
+    /// At the right of Recent PRs' label once open: Show fewer (28a).
+    public var recordsHeader: String? { recordsOpen ? recordsFoot : nil }
 
     /// A chip tapped: its latest page (turn 14: "Switching chips returns to the latest period").
     public func pick(_ chip: ProgressChip) {
@@ -79,7 +80,7 @@ import Training
     /// Storage changed (the bell), or the day may have: read again when next shown.
     public func storageChanged() { isStale = true }
 
-    /// The tab is shown: read again if storage changed since the last read.
+    /// The tab is shown: read if it never was, and again if storage changed since.
     public func appear() {
         guard isStale else { return }
         isStale = false
@@ -89,9 +90,10 @@ import Training
 
     /// A new page closes Recent PRs, as the demo does.
     private func show(_ index: Int) {
-        self.index = index
         recordsOpen = false
-        page = history.map { ProgressPage($0, chip: chip, index: index) }
+        page = history?.map { ProgressPage($0, chip: chip, index: index) }
+        // The page asked for may be gone after a read: the arrows count from the one shown.
+        if case .loaded(let page) = page { self.index = page.index } else { self.index = index }
     }
 
     private static func read(

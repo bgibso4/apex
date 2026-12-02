@@ -8,7 +8,7 @@ import TestSupport
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
-    @Bindable var model: ProgressModel
+    let model: ProgressModel
 
     private static let title = "Progress"
 
@@ -46,10 +46,12 @@ struct ProgressScreen: View {
                     .foregroundStyle(Tokens.Color.text)
             } content: {
                 switch model.page {
-                case .loaded(let page): content(page)
-                case .failed(let failure):
+                case .loaded(let page)?: content(page)
+                case .failed(let failure)?:
                     StorageFailedView(failure: failure)
                         .padding(.top, Tokens.Spacing.cardGap)
+                // Not read until the tab is first shown.
+                case nil: EmptyView()
                 }
             }
             .background { ScreenField() }
@@ -81,9 +83,6 @@ struct ProgressScreen: View {
                 )
             }
             Card(padding: Metric.hero) { StatCells(stats: page.hero) }
-                // For the journeys.
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("progress.hero")
             if !page.lifts.isEmpty {
                 section("Main lifts", note: page.dates) {
                     grid(page.lifts) { LiftTileView(tile: $0) }
@@ -92,7 +91,7 @@ struct ProgressScreen: View {
             exercises(page.exercises)
                 .padding(.top, page.lifts.isEmpty ? 0 : Metric.exercisesTop)
             if !page.records.isEmpty {
-                section("Recent PRs", action: model.recordsOpen ? model.recordsFoot : nil) {
+                section("Recent PRs", action: model.recordsHeader) {
                     RecentRecordsCard(records: model.shownRecords, foot: model.recordsFoot, toggle: toggleRecords)
                 }
             }

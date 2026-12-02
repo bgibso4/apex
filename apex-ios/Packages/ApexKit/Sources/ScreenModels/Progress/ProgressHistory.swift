@@ -49,6 +49,13 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
     func entries(in days: ClosedRange<Day>) -> [HistoryEntry] {
         entries.filter { days.contains($0.day) }
     }
+
+    /// The workouts of `run`, told by what they are and never by their day: a run ends on the day the next starts,
+    /// so that day is in both runs' days.
+    func entries(of run: ProgressRun) -> [HistoryEntry] {
+        let ids = Set(run.progress.workouts.compactMap(\.id))
+        return entries.filter { $0.record.id.map(ids.contains) ?? false }
+    }
 }
 
 nonisolated extension HistoryEntry {

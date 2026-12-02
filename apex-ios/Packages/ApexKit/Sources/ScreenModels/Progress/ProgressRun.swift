@@ -15,5 +15,5 @@ package nonisolated struct ProgressRun: Equatable, Sendable {
     var lastDay: Day { endedOn.map { min($0, progress.today) } ?? progress.today }
 
     /// Its first day to its last; a run not yet begun is its first day alone.
-    var days: ClosedRange<Day> { progress.run.startedOn...max(progress.run.startedOn, lastDay) }
+    package var days: ClosedRange<Day> { progress.run.startedOn...max(progress.run.startedOn, lastDay) }
 }

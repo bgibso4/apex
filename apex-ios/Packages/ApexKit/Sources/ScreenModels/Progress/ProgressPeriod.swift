@@ -24,16 +24,13 @@ package nonisolated struct ProgressPeriod: Equatable, Sendable {
             return runs.map {
                 Self(days: $0.days, label: $0.progress.program.name, dates: written($0.days, today: today), run: $0)
             }
-        case .all:
-            return [Self(first...today, today: today)]
-        case .sixMonths, .year:
-            guard let span = chip.span else { return [] }
-            // A page back ends the day before the one after it begins.
-            let ends = sequence(first: today) { $0.adding(days: -(span + 1)) }
-            let pages = ends.prefix { $0 >= first }.map { end in
-                Self(max(end.adding(days: -span), first)...end, today: today)
-            }
-            return pages.isEmpty ? [Self(today...today, today: today)] : pages
+        case .all, .sixMonths, .year:
+            // All has no span and one page. A page back ends the day before the one after it begins; today is
+            // never before `first`, so there is always the latest.
+            guard let span = chip.span else { return [Self(first...today, today: today)] }
+            return sequence(first: today) { $0.adding(days: -(span + 1)) }
+                .prefix { $0 >= first }
+                .map { end in Self(max(end.adding(days: -span), first)...end, today: today) }
         }
     }
 

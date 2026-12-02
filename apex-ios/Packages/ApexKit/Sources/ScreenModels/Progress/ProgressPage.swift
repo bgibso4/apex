@@ -9,6 +9,8 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
     /// At the right of Main lifts: Program's dates (16a). Nil on the other chips.
     public let dates: String?
     /// An earlier page exists.
+    /// Which of its chip's pages it is, 0 the latest: the index asked for, held to the pages there are.
+    let index: Int
     public let canGoBack: Bool
     public let canGoForward: Bool
     /// Strength · Consistency · Protocols.
@@ -27,6 +29,7 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
             of: chip, today: history.today, since: history.firstDay, runs: history.runs)
         let index = min(max(index, 0), periods.count - 1)
         let period = periods[index]
+        self.index = index
         label = period.label
         dates = period.dates
         canGoBack = index < periods.count - 1
@@ -37,7 +40,8 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
         lifts = tiles.map(\.tile)
         let changes = tiles.compactMap(\.change)
         let strength = changes.isEmpty ? nil : changes.reduce(0, +) / Double(changes.count)
-        let entries = history.entries(in: period.days)
+        // A program's page is its run's workouts; a page of dates, the workouts of those days.
+        let entries = period.run.map(history.entries(of:)) ?? history.entries(in: period.days)
         hero = [
             Stat(value: strength.map { PercentChange($0).text } ?? TrainingTile.none, label: "Strength"),
             Stat(value: Self.consistency(over: period, in: history), label: "Consistency"),
@@ -51,7 +55,9 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
     /// Of the sessions due in the page, every run's, each up to its own last day, the share done; a session counts
     /// where it was done (rule 12).
     private static func consistency(over period: ProgressPeriod, in history: ProgressHistory) -> String {
-        let tallies = history.runs.map { $0.progress.tally(in: period.days, endingOn: $0.lastDay) }
+        let tallies = (period.run.map { [$0] } ?? history.runs).map {
+            $0.progress.tally(in: period.days, endingOn: $0.lastDay)
+        }
         return percent(done: tallies.map(\.done).reduce(0, +), of: tallies.map(\.due).reduce(0, +))
     }
 

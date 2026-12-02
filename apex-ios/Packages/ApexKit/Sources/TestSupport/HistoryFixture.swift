@@ -234,6 +234,8 @@ extension DesignedState {
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, forSummary: true)
         }
         let app = AppModel(selectedTab: .progress, home: HomeModel(programs: programs))
+        // The tab reads when first shown: shown here, so the demo's taps land on a page.
+        app.progress.appear()
         switch self {
         case .progressProgram: app.progress.pick(.program)
         case .progressYear: app.progress.pick(.year)

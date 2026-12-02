@@ -183,7 +183,7 @@ struct ProgramPauseTests {
         try store.endRun(on: try day("2026-08-25"))
 
         #expect(try store.currentRun() == nil)
-        #expect(try store.lastEndedRun() == EndedRun(programID: "pillars", endedOn: try day("2026-08-25")))
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-25")
         #expect(try pauses(in: folder).map { $0["resumed_on"] as String? } == [nil])
 
         try store.startRun(of: "pillars", on: try day("2026-08-26"))

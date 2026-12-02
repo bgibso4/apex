@@ -34,7 +34,7 @@ struct DesignedStateTests {
         let model = DesignedState.homeNoProgram.appModel()
 
         #expect(model.selectedTab == .home)
-        #expect(model.home.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        #expect(model.home.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     @Test func homeWorkoutDayIsTheMocksThursday() {
@@ -100,7 +100,7 @@ struct DesignedStateTests {
         #expect(preview.content.openWeeks == [1])
         #expect(preview.content.blocks.flatMap(\.weeks).count == 12)
         // The demo shows the preview with no program active.
-        #expect(model.home.program == .loaded(.none(eyebrow: nil)))
+        #expect(model.home.program == .loaded(.none))
     }
 
     /// Summit's preview, as the three Progression states open it. Nil when it is not on top of Programs.

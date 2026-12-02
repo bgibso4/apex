@@ -9,8 +9,9 @@ import SwiftUI
 /// Design: home-decisions turns 24 and 26 (24a: "one column per week … deload = half height"). The measurements
 /// are the Home demo's (design/export/app/home.dc.html, `isFill` and `vNamesUnder`).
 ///
-/// A column is its week's colour whole (`WeekBar.Fill.color`): behind the run, the week it is in, ahead. The
-/// design fills a column by the share of the week's sessions done, in moss; nothing records a session yet. The
+/// A column is its week's colour whole (`WeekBar.Fill.color`): behind the run, the week it is in, ahead. A week of
+/// a run that has ended is filled from its foot, in moss, by the share of its sessions done (`WeekBar.Fill.logged`,
+/// the Home demo's ended card); the active run's columns are not filled that way yet. The
 /// columns are in place from the start: bars grow only on a program's own screen (design/README.md, "Decided on
 /// the phone"). The design puts the names of five blocks or more in a row below (turn 19b): not built. No program
 /// has five, and a name that does not fit under its block is not drawn (issue 131).
@@ -33,9 +34,18 @@ struct BlockColumns: View {
         let isNamed = blocks.count > 1
         BlockColumnsLayout(weeks: blocks.map(\.bars.count), forms: isNamed ? blocks.map(\.names.count) : nil) {
             ForEach(blocks.flatMap(\.bars), id: \.week) { bar in
+                let height = bar.isDeload ? Metric.deloadHeight : Metric.height
                 RoundedRectangle(cornerRadius: Metric.radius)
                     .fill(bar.fill.color)
-                    .frame(height: bar.isDeload ? Metric.deloadHeight : Metric.height)
+                    .overlay(alignment: .bottom) {
+                        if case .logged(let share) = bar.fill {
+                            Rectangle()
+                                .fill(Tokens.Color.moss)
+                                .frame(height: height * share)
+                        }
+                    }
+                    .clipShape(.rect(cornerRadius: Metric.radius))
+                    .frame(height: height)
             }
             if isNamed {
                 ForEach(blocks.indices, id: \.self) { _ in

@@ -40,7 +40,8 @@ struct HomeScreen: View {
 
 extension HomeScreen {
     /// The page: the wordmark, the line under it, then the cards in their order (home-decisions turn 34): Today,
-    /// Recovery, This week, Program. With no program active, its one card and Recovery.
+    /// Recovery, This week, Program. With no program active, No Active Program and Recovery, then, once a program
+    /// has ended, This week and the ended program's card.
     private func page(of program: Loaded<HomeProgram>, hasArrived: Bool) -> some View {
         TabPage(subheader: subheader(of: program), hasArrived: hasArrived) {
             Wordmark()
@@ -60,24 +61,38 @@ extension HomeScreen {
                     RecoveryCardView(card: recovery)
                         .rises(order: 2, when: hasArrived)
                 }
-                if case .loaded(.active(let home)) = program {
-                    // Opens History until Calendar (segment 10) takes this tap (turn 35a: it opens Calendar).
-                    Button(action: model.openHistory) {
-                        ThisWeekCard(days: home.week)
-                    }
-                    .buttonStyle(.cardPress)
-                    .accessibilityIdentifier("home.thisWeek")
-                    .rises(order: 3, when: hasArrived)
+                switch program {
+                case .loaded(.active(let home)):
+                    thisWeek(home.week, hasArrived: hasArrived)
                     Button(action: model.openOverview) {
                         HomeProgramCard(card: home.card, note: home.programNote)
                     }
                     .buttonStyle(.cardPress)
                     .accessibilityIdentifier("home.program")
                     .rises(order: 4, when: hasArrived)
+                case .loaded(.ended(let ended)):
+                    thisWeek(ended.week, hasArrived: hasArrived)
+                    // Its tap opens the Program summary (segment 15), not built: until then it is no button, so
+                    // nothing looks tappable that does nothing.
+                    HomeProgramCard(card: ended.card, note: ended.note)
+                        .accessibilityIdentifier("home.endedProgram")
+                        .rises(order: 4, when: hasArrived)
+                case .loaded(.none), .failed:
+                    EmptyView()
                 }
             }
             .padding(.top, Tokens.Spacing.cardGap)
         }
+    }
+
+    /// This week: opens History until Calendar (segment 10) takes this tap (turn 35a: it opens Calendar).
+    private func thisWeek(_ days: [WeekStripDay], hasArrived: Bool) -> some View {
+        Button(action: model.openHistory) {
+            ThisWeekCard(days: days)
+        }
+        .buttonStyle(.cardPress)
+        .accessibilityIdentifier("home.thisWeek")
+        .rises(order: 3, when: hasArrived)
     }
 
     /// The line under the wordmark, where the run is. Nil with no program active.
@@ -90,13 +105,13 @@ extension HomeScreen {
     @ViewBuilder
     private func topCard(of program: Loaded<HomeProgram>) -> some View {
         switch program {
-        case .loaded(.none(let eyebrow)):
-            ActionCardView(card: .noProgram(eyebrow: eyebrow), primary: model.openPrograms)
         case .loaded(.active(let home)):
             today(home.today)
                 // For the journeys: the card is there whatever the day makes it.
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("home.today")
+        case .loaded(let none):
+            ActionCardView(card: .noProgram(eyebrow: none.endedLine), primary: model.openPrograms)
         case .failed(let failure):
             StorageFailedView(failure: failure)
         }

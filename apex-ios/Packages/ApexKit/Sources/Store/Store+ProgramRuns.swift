@@ -49,19 +49,29 @@ extension Store: ProgramsStorage {
     }
 
     /// The run that ended last: by the day it ended, then by when it was made, then by id, so the answer is the
-    /// same every time. Nil when none has ended.
+    /// same every time. With its pauses, its chosen week days and its finished workouts, in one read. Nil when none
+    /// has ended.
     public func lastEndedRun() throws -> EndedRun? {
-        let row = try queue.read { database in
-            try Row.fetchOne(
+        try queue.read { database in
+            let row = try Row.fetchOne(
                 database,
                 sql: """
-                    SELECT program_id, ended_on FROM program_run WHERE ended_on IS NOT NULL
+                    SELECT id, program_id, started_on, ended_on FROM program_run WHERE ended_on IS NOT NULL
                     ORDER BY ended_on DESC, created_at DESC, id DESC LIMIT 1
                     """
             )
+            guard let row else { return nil }
+            return EndedRun(
+                run: ProgramRun(
+                    programID: row["program_id"],
+                    startedOn: try Self.day(row["started_on"]),
+                    pauses: try Self.pauses(ofRun: row["id"], in: database),
+                    weekStarts: try Self.weekStarts(ofRun: row["id"], in: database)
+                ),
+                endedOn: try Self.day(row["ended_on"]),
+                workouts: try Self.finishedWorkouts(where: "run.id = ?", arguments: [row["id"] as String], in: database)
+            )
         }
-        guard let row else { return nil }
-        return EndedRun(programID: row["program_id"], endedOn: try Self.day(row["ended_on"]))
     }
 
     /// The day a column holds. What a table's check cannot see (a day no calendar has) is reported, never

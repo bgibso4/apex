@@ -1,11 +1,12 @@
 import Core
 
-/// A program whose run has ended: what Home names when no program is active.
+/// The run that ended last, of a program this build has: what Home shows when no program is active.
 nonisolated struct EndedProgram: Equatable, Sendable {
-    let name: String
+    /// The run on today, with its finished workouts.
+    let progress: RunProgress
     /// The run's last day.
     let endedOn: Day
 
     /// The line above the "No Active Program" card (home-decisions 13d): "Pillars ended Aug 20".
-    var line: String { "\(name) ended \(endedOn.monthAndDay)" }
+    var line: String { "\(progress.program.name) ended \(endedOn.monthAndDay)" }
 }

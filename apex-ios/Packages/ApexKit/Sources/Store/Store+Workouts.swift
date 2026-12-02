@@ -242,16 +242,25 @@ extension Store: WorkoutStorage {
 
     public func finishedWorkouts() throws -> [WorkoutRecord] {
         try queue.read { database in
-            let rows = try Row.fetchAll(
-                database,
-                sql: """
-                    SELECT workout.id, week, session_id, started_at, started_zone, finished_at FROM workout
-                    JOIN program_run AS run ON run.id = workout.run_id
-                    WHERE run.ended_on IS NULL AND finished_at IS NOT NULL
-                    ORDER BY started_at, workout.id
-                    """)
-            return try rows.map { try Self.workout($0, in: database, withWhatItHolds: false) }
+            try Self.finishedWorkouts(where: "run.ended_on IS NULL", in: database)
         }
+    }
+
+    /// The finished workouts of the run `condition` picks out (`run` is its row), oldest first, without their
+    /// sets: of the run the app is on, and of the run that ended last.
+    static func finishedWorkouts(
+        where condition: String, arguments: StatementArguments = [], in database: Database
+    ) throws -> [WorkoutRecord] {
+        let rows = try Row.fetchAll(
+            database,
+            sql: """
+                SELECT workout.id, week, session_id, started_at, started_zone, finished_at FROM workout
+                JOIN program_run AS run ON run.id = workout.run_id
+                WHERE \(condition) AND finished_at IS NOT NULL
+                ORDER BY started_at, workout.id
+                """,
+            arguments: arguments)
+        return try rows.map { try workout($0, in: database, withWhatItHolds: false) }
     }
 
     /// Writes a set's numbers, and, when `logged` is given, its moment and zone; nil leaves whether it is logged

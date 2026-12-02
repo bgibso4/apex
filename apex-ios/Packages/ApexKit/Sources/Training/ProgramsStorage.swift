@@ -33,8 +33,9 @@ public protocol ProgramsStorage {
     func chooseWeekStart(_ weekday: Weekday, on day: Day) throws
 
     /// The run that ended last, whether a tap ended it or the next program starting: by its last day, and of two
-    /// that ended on one day the one made later. Nil when no run has ended. It names what ended and nothing rests
-    /// on it: a clock is not an order.
+    /// that ended on one day the one made later. Nil when no run has ended. It comes as it ran (its pauses, its
+    /// chosen week days, its finished workouts) for Home to draw while no program is active; nothing else rests on
+    /// which run it is: a clock is not an order.
     func lastEndedRun() throws -> EndedRun?
 
     /// The est. 1RM of every lift that has one, in pounds, by the lift's id. A lift that is not there has none.

@@ -26,18 +26,39 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     /// The card of `program`. With `run`, a run of it, the card shows how far that run is on `today`.
     init(_ program: Program, run: ProgramRun? = nil, today: Day) {
         let progress = run.map { RunProgress(run: $0, of: program, on: today) }
+        let week = progress?.weekOfProgram
+        self.init(
+            program,
+            isActive: run != nil,
+            tag: progress?.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · "),
+            blocks: Block.all(of: program, progress: progress)
+        )
+    }
+
+    /// The card of a run of `progress`'s program that ended on `last`: each week's bar filled by the share of its
+    /// sessions done (Home's card for the program that ended, the Home demo's `psEnded`).
+    init(ended progress: RunProgress, on last: Day) {
+        let program = progress.program
+        self.init(
+            program,
+            isActive: false,
+            tag: nil,
+            blocks: Block.all(of: program) { .logged(share: progress.share(ofWeek: $0, endingOn: last)) }
+        )
+    }
+
+    private init(_ program: Program, isActive: Bool, tag: String?, blocks: [Block]) {
         id = program.id
-        isActive = run != nil
+        self.isActive = isActive
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
-        let week = progress?.weekOfProgram
-        tag = progress?.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · ")
+        self.tag = tag
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),
             Stat(value: String(program.daysAWeek), label: "Days a week"),
         ]
-        blocks = Block.all(of: program, progress: progress)
+        self.blocks = blocks
     }
 }
 
@@ -46,12 +67,16 @@ nonisolated extension ProgramCard.Block {
     /// stands, and the week a paused run stands in is not the current one but the paused one; with none every bar
     /// is plain.
     static func all(of program: Program, progress: RunProgress?) -> [Self] {
-        var number = 0
-        let fill = { (week: Int) -> WeekBar.Fill in
+        all(of: program) { week in
             guard let progress else { return .plain }
             let fill = progress.fill(ofWeek: week)
             return fill == .current && progress.pausedSince != nil ? .paused : fill
         }
+    }
+
+    /// A bar per week of `program`, in its blocks, each filled as `fill` says of its week's number.
+    static func all(of program: Program, fill: (Int) -> WeekBar.Fill) -> [Self] {
+        var number = 0
         return program.blocks.map { block in
             Self(
                 names: [block.name, block.shortName].compactMap(\.self),

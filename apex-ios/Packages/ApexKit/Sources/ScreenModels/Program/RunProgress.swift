@@ -89,6 +89,20 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         day < today && planned[day] != nil && !isDone(plannedOn: day, planned: planned)
     }
 
+    /// The share of week `number`'s sessions done, from 0 to 1, of a run whose last day is `last`: of the sessions
+    /// due, those it dates on or before that day and any done anyway (a session done ahead of its day counts). 0
+    /// for a week with none due. "Adherence counts up to the day it ended" (the Home demo's `Ended`).
+    package func share(ofWeek number: Int, endingOn last: Day) -> Double {
+        let sessions = run.sessions(inWeek: number, of: program)
+        let done = sessions.filter { workout(doing: $0.session, inWeek: number) != nil }.count
+        let dueUndone = sessions.filter { scheduled in
+            guard let day = scheduled.day else { return false }
+            return day <= last && workout(doing: scheduled.session, inWeek: number) == nil
+        }.count
+        let due = done + dueUndone
+        return due == 0 ? 0 : Double(done) / Double(due)
+    }
+
     /// Whether every session the run plans on `day` is done, on whatever day: the Workout tab's tick.
     func isDone(plannedOn day: Day, planned: [Day: [RunSession]]) -> Bool {
         guard let sessions = planned[day], !sessions.isEmpty else { return false }

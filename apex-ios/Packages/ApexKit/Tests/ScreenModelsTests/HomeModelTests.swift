@@ -21,11 +21,11 @@ struct HomeModelTests {
 
         let model = try home(today: "2026-08-20")
 
-        #expect(model.program == .loaded(.none(eyebrow: "Pillars ended Aug 20")))
+        #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     @Test func thereIsNoEyebrowWhenNoProgramHasEnded() throws {
-        #expect(try home(today: "2026-08-20").program == .loaded(.none(eyebrow: nil)))
+        #expect(try home(today: "2026-08-20").program == .loaded(.none))
     }
 
     /// What ended is said only while no program is active, so it is read only then: a read of it that would
@@ -46,7 +46,7 @@ struct HomeModelTests {
         try store.startRun(of: "retired", on: try day("2026-08-03"))
         try store.endRun(on: try day("2026-08-20"))
 
-        #expect(try home(today: "2026-08-20").program == .loaded(.none(eyebrow: nil)))
+        #expect(try home(today: "2026-08-20").program == .loaded(.none))
     }
 
     /// Not "no program has ever ended": the read that would say which did not work.

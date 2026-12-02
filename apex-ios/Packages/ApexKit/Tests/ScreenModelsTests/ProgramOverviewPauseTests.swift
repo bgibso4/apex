@@ -274,7 +274,7 @@ struct ProgramOverviewPauseTests {
         overview.confirmEnd()
 
         #expect(home.path.isEmpty)
-        #expect(home.program == .loaded(.none(eyebrow: "Pillars ended Sep 1")))
+        #expect(home.program.map(\.endedLine) == .loaded("Pillars ended Sep 1"))
         #expect(try store.currentRun() == nil)
     }
 

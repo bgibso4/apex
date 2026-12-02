@@ -7,7 +7,9 @@ import SwiftUI
 /// its block is drawn in its short form, or not at all (`Core.BarGroups`, `BlockNames`; Ben, 2026-11-30:
 /// design/README.md, "Decided by Ben"). Design: APEX README, Programs and Program overview ("a bar per week grouped
 /// by block (done grey, this week blue, deload weeks half height)"). The measurements are the Library demo's
-/// (design/export/app/library.dc.html); a week's colour is `WeekBar.Fill.color`.
+/// (design/export/app/library.dc.html); a week's colour is `WeekBar.Fill.color`, and a week of a finished run is
+/// filled from the left in moss by its share done (`WeekBar.Fill.logged`; Home Explorations 15a, 17a: Home's
+/// celebration card).
 ///
 /// On a program's own screen the bars grow from the left when the screen arrives, one after another in week order;
 /// on a card in a list they are in place from the start (Ben, 2026-11-30: design/README.md, "Decided on the
@@ -34,6 +36,15 @@ struct BlockBars: View {
                 ForEach(blocks.flatMap(\.bars), id: \.week) { bar in
                     RoundedRectangle(cornerRadius: Metric.barRadius)
                         .fill(bar.fill.color)
+                        .overlay(alignment: .leading) {
+                            // A week of a finished run, filled from the left in moss by its share done.
+                            if case .logged(let share) = bar.fill {
+                                Rectangle()
+                                    .fill(Tokens.Color.moss)
+                                    .scaleEffect(x: share, anchor: .leading)
+                            }
+                        }
+                        .clipShape(.rect(cornerRadius: Metric.barRadius))
                         .frame(height: bar.isDeload ? Metric.deloadHeight : Metric.barHeight)
                         .animation(Tokens.Motion.chartBars.delay(delay(of: bar))) { bar in
                             bar.scaleEffect(x: hasArrived || !growsIn ? 1 : 0, anchor: .leading)

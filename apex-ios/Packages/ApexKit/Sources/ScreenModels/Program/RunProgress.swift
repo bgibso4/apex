@@ -58,8 +58,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// pause) is on none. What a screen that shows days reads: Home's Today and This week, and the Workout tab.
     var planned: [Day: [RunSession]] {
         var planned: [Day: [RunSession]] = [:]
-        // A stride, since a closed range from 1 traps for a program with no weeks.
-        for number in stride(from: 1, through: program.weekCount, by: 1) {
+        for number in weekNumbers {
             for scheduled in run.sessions(inWeek: number, of: program) {
                 guard let day = scheduled.day else { continue }
                 planned[day, default: []].append(RunSession(session: scheduled.session, week: number))
@@ -90,18 +89,48 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     }
 
     /// The share of week `number`'s sessions done, from 0 to 1, of a run whose last day is `last`: of the sessions
-    /// due, those it dates on or before that day and any done anyway (a session done ahead of its day counts). 0
-    /// for a week with none due. "Adherence counts up to the day it ended" (the Home demo's `Ended`).
+    /// due, those done (`tally(ofWeek:endingOn:)`). 0 for a week with none due. "Adherence counts up to the day it
+    /// ended" (the Home demo's `Ended`).
     package func share(ofWeek number: Int, endingOn last: Day) -> Double {
+        let tally = tally(ofWeek: number, endingOn: last)
+        return tally.due == 0 ? 0 : Double(tally.done) / Double(tally.due)
+    }
+
+    /// The share of the whole run's sessions done, from 0 to 1, of a run whose last day is `last`: every week's
+    /// tally added up (Program complete's Adherence, segment 7's plan, rule taken 7). 0 with none due.
+    package func adherence(endingOn last: Day) -> Double {
+        let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }
+        let due = tallies.map(\.due).reduce(0, +)
+        return due == 0 ? 0 : Double(tallies.map(\.done).reduce(0, +)) / Double(due)
+    }
+
+    /// The most weeks in a row with every session due done, of a run whose last day is `last` (Program complete's
+    /// Best streak, segment 7's plan, rule taken 7). A week with none due breaks it.
+    package func bestStreak(endingOn last: Day) -> Int {
+        var best = 0
+        var streak = 0
+        for number in weekNumbers {
+            let tally = tally(ofWeek: number, endingOn: last)
+            streak = tally.due > 0 && tally.done == tally.due ? streak + 1 : 0
+            best = max(best, streak)
+        }
+        return best
+    }
+
+    /// Week `number`'s sessions done, on whatever day, and those due: the done ones and those it dates on or before
+    /// `last` still undone (a session done ahead of its day counts).
+    private func tally(ofWeek number: Int, endingOn last: Day) -> (done: Int, due: Int) {
         let sessions = run.sessions(inWeek: number, of: program)
         let done = sessions.filter { workout(doing: $0.session, inWeek: number) != nil }.count
         let dueUndone = sessions.filter { scheduled in
             guard let day = scheduled.day else { return false }
             return day <= last && workout(doing: scheduled.session, inWeek: number) == nil
         }.count
-        let due = done + dueUndone
-        return due == 0 ? 0 : Double(done) / Double(due)
+        return (done, done + dueUndone)
     }
+
+    /// The program's week numbers, from 1. A stride, since a closed range from 1 traps for a program with no weeks.
+    private var weekNumbers: StrideThrough<Int> { stride(from: 1, through: program.weekCount, by: 1) }
 
     /// Whether every session the run plans on `day` is done, on whatever day: the Workout tab's tick.
     func isDone(plannedOn day: Day, planned: [Day: [RunSession]]) -> Bool {

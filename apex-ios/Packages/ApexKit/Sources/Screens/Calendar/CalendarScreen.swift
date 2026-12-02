@@ -38,13 +38,13 @@ struct CalendarScreen: View {
                                 .slidesIn(from: edge, on: model.month)
                         }
                     }
+                    .contentShape(Rectangle())
+                    .gesture(swipe)
                 case .failed(let failure):
                     StorageFailedView(failure: failure)
                 }
             }
             .padding(.horizontal, Tokens.Spacing.screenPadding)
-            .contentShape(Rectangle())
-            .gesture(swipe)
         }
         .background { ScreenField() }
         .onAppear(perform: model.appear)

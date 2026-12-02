@@ -7,8 +7,4 @@ public nonisolated enum CalendarRow: Equatable, Sendable {
     case block(String)
     /// Seven places from the day the week opens on; nil where the day is not of the month.
     case week([CalendarDay?])
-
-    public var isWeek: Bool {
-        if case .week = self { true } else { false }
-    }
 }

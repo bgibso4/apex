@@ -28,11 +28,6 @@ struct WeekDayCell: View {
     private enum Metric {
         static let letterToCircle: CGFloat = 6
         static let circle: CGFloat = 32
-        static let todayRing: CGFloat = 2
-        static let plannedRing: CGFloat = 1.5
-        static let notLoggedRing: CGFloat = 1
-        /// A dash and the gap after it: what the demo's `1px dashed` comes to in its picture.
-        static let notLoggedDash: [CGFloat] = [2.5, 2.5]
     }
 
     var body: some View {
@@ -50,18 +45,9 @@ struct WeekDayCell: View {
 
     @ViewBuilder private var circle: some View {
         switch mark {
-        case .today:
-            Circle()
-                .fill(Tokens.Color.accentTint)
-                .strokeBorder(Tokens.Color.accent, lineWidth: Metric.todayRing)
-        case .planned:
-            Circle()
-                .strokeBorder(Tokens.Color.ringPlanned, lineWidth: Metric.plannedRing)
-        case .notLogged:
-            Circle()
-                .strokeBorder(
-                    Tokens.Color.textMuted,
-                    style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
+        case .today: DayRing.today.circle
+        case .planned: DayRing.planned.circle
+        case .notLogged: DayRing.notLogged.circle
         case .done:
             if popsIn {
                 doneCircle.modifier(PopsIn())
@@ -75,9 +61,7 @@ struct WeekDayCell: View {
 
     /// The moss circle with its check, its date gone (the Workout demo's "Today done").
     private var doneCircle: some View {
-        Circle()
-            .fill(Tokens.Color.moss)
-            .strokeBorder(day.isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
+        DayRing.done(isToday: day.isToday).circle
             .overlay {
                 Image(systemName: "checkmark")
                     .font(Tokens.Typography.cardName)

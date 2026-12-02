@@ -5,8 +5,8 @@ import SwiftUI
 /// program's done day a moss ring, today the blue ring, a planned day ahead the hollow ring, one behind with
 /// nothing logged the dashed ring, any other the bare date (calendar-decisions, "Day states" and "Previous-program
 /// days"). The measurements are the demo's 2f (design/export/app/calendar.dc.html: 50 px rows, 36 px circles,
-/// 14 px dates, the 7 px row under the circle that holds the cardio dot). The rings are This week's
-/// (`WeekDayCell`); today's fill is the system's 10% tint, as there.
+/// 14 px dates, the 7 px row under the circle that holds the cardio dot). The circles are `DayRing`'s, as This
+/// week's.
 struct CalendarDayCell: View {
     let day: CalendarDay
 
@@ -17,10 +17,6 @@ struct CalendarDayCell: View {
         /// where the demo draws it, though no dot is drawn until cardio is logged.
         static let dotGap: CGFloat = 3
         static let dotRow: CGFloat = 7
-        static let todayRing: CGFloat = 2
-        static let ring: CGFloat = 1.5
-        static let notLoggedRing: CGFloat = 1
-        static let notLoggedDash: [CGFloat] = [2.5, 2.5]
     }
 
     var body: some View {
@@ -38,25 +34,12 @@ struct CalendarDayCell: View {
 
     @ViewBuilder private var circle: some View {
         switch day.mark {
-        case .done:
-            Circle()
-                .fill(Tokens.Color.moss)
-                .strokeBorder(day.isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
-        case .doneEarlier:
-            Circle().strokeBorder(Tokens.Color.moss, lineWidth: Metric.ring)
-        case .today:
-            Circle()
-                .fill(Tokens.Color.accentTint)
-                .strokeBorder(Tokens.Color.accent, lineWidth: Metric.todayRing)
-        case .planned:
-            Circle().strokeBorder(Tokens.Color.ringPlanned, lineWidth: Metric.ring)
-        case .notLogged:
-            Circle()
-                .strokeBorder(
-                    Tokens.Color.textMuted,
-                    style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
-        case .none:
-            EmptyView()
+        case .done: DayRing.done(isToday: day.isToday).circle
+        case .doneEarlier: DayRing.doneEarlier.circle
+        case .today: DayRing.today.circle
+        case .planned: DayRing.planned.circle
+        case .notLogged: DayRing.notLogged.circle
+        case .none: EmptyView()
         }
     }
 

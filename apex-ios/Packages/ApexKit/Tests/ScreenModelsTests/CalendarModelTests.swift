@@ -83,7 +83,10 @@ struct CalendarModelTests {
         try fill()
         let model = try calendar()
         #expect(model.letters == ["S", "M", "T", "W", "T", "F", "S"])
-        guard case .week(let first) = try #require(try rows(model).first(where: \.isWeek)) else { throw Unexpected() }
+        let weeks = try rows(model).compactMap { row -> [CalendarDay?]? in
+            if case .week(let days) = row { days } else { nil }
+        }
+        let first = try #require(weeks.first)
         #expect(first.count == 7)
         #expect(first[..<6].allSatisfy { $0 == nil })
         #expect(first[6]?.day == (try Self.day("2026-08-01")))
@@ -211,5 +214,57 @@ struct CalendarModelTests {
         #expect(try mark("2026-08-10", in: model) != .done)
         model.appear()
         #expect(try mark("2026-08-10", in: model) == .done)
+    }
+
+    /// A program started mid-week: its row sits above the whole week it starts in (Locked "Boundary placement").
+    @Test func aMidWeekStartNeverSplitsAWeek() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-08-05"))
+        let rows = try rows(try calendar())
+        let label = try #require(rows.firstIndex(of: .program("Pillars · Hypertrophy · Aug 5")))
+        guard case .week(let week) = rows[label + 1] else { throw Unexpected() }
+        #expect(week.first??.day == (try Self.day("2026-08-02")))
+    }
+
+    /// A session a pause leaves undated is on no day: bare, never dashed or ringed.
+    @Test func aPausedRunsUndatedDaysAreBare() throws {
+        try fill()
+        try store.pauseRun(on: try Self.day("2026-08-18"))
+        let model = try calendar()
+        #expect(try mark("2026-08-19", in: model) == .none)
+        #expect(try mark("2026-08-24", in: model) == .none)
+    }
+
+    /// With no program active, the weeks open on the day the run that ended last opened them on.
+    @Test func withNoProgramTheEndedRunsWeekDayHolds() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-08-02"))
+        try store.chooseWeekStart(.wednesday, on: try Self.day("2026-08-03"))
+        try store.endRun(on: try Self.day("2026-08-18"))
+        #expect(try calendar().letters.first == "W")
+    }
+
+    /// An earlier run names a block only once it trained in it: one ended before its Strength block has no row.
+    @Test func anEarlierRunNamesOnlyTheBlocksItReached() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-07-05"))
+        try done(Self.power, week: 1, on: "2026-07-05")
+        try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-08-02"))
+        let model = try calendar()
+        #expect(!(try rows(model).contains(.block("Strength · Week 6"))))
+        model.previous()
+        #expect(try rows(model).contains(.program("Pillars · Hypertrophy · Jul 5")))
+    }
+
+    /// A month past the range once the run ends is brought back inside it at the next read.
+    @Test func aReadBringsTheMonthBackInsideTheRange() throws {
+        try fill()
+        let today = try Self.day("2026-08-20")
+        let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: { today })
+        let model = programs.calendar()
+        model.next()
+        model.next()
+        try store.endRun(on: today)
+        programs.refresh()
+        model.storageChanged()
+        model.appear()
+        #expect(model.title == "August 2026")
     }
 }

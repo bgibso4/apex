@@ -19,6 +19,8 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     public let heading: WorkoutComplete
     /// Nil when there is nothing to show (no recovery that day and, until cardio is logged, no cardio).
     public let thatDay: ThatDay?
+    /// The workout's own note, under Notes; nil hides the section (the demo's `d_hasWnote`).
+    public let note: String?
     /// Each exercise with a set logged, in the session's order.
     public let exercises: [SessionExerciseCard]
     /// Empty for a session with none: the section is hidden (10b).
@@ -49,7 +51,10 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         }
         let live = LiveWorkout(
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
-        exercises = live.exercises.filter(\.isStarted).map(SessionExerciseCard.init)
+        note = record.notes.texts[nil]
+        exercises = live.exercises.filter(\.isStarted).map { entry in
+            SessionExerciseCard(entry, note: record.notes.texts[entry.planned.exercise.id])
+        }
         let groups: [(ProtocolPart, [TrainingProtocol])] = [
             (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),
         ]

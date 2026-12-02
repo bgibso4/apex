@@ -5,7 +5,7 @@ import SwiftUI
 /// logged under the column headings (session-decisions, Locked: 7b's Set · Weight · Reps, 8b's Set · value with no
 /// weight; a short set's number in grey), the set that earned a PR carrying the live workout's PR tag beside its
 /// value (Ben, 2026-12-01: "use our PR label that we have mid-workout. It should be on the row that earns the PR").
-/// Read only.
+/// Its note, when it has one, at its foot under a hairline. Read only.
 /// Design: the demo's card (`padding:14px 16px 6px`; the target's `margin-top:2px`; headings
 /// `margin:12px 0 4px`; the columns `48px 1fr 104px`, or `48px 104px`, 12 apart; rows 42 high under a hairline).
 struct SessionExerciseCardView: View {
@@ -22,6 +22,9 @@ struct SessionExerciseCardView: View {
         static let setColumn: CGFloat = 48
         static let valueColumn: CGFloat = 104
         static let row: CGFloat = 42
+        /// The note's foot: `padding:10px 0 4px` under a hairline.
+        static let noteTop: CGFloat = 10
+        static let noteBottom: CGFloat = 4
     }
 
     var body: some View {
@@ -39,6 +42,12 @@ struct SessionExerciseCardView: View {
                     // The demo's row line is a shade under the hairline's (#1A1D22, no token): the hairline's.
                     Hairline()
                     setRow(row)
+                }
+                if let note = card.note {
+                    Hairline()
+                    SessionNoteLine(note)
+                        .padding(.top, Metric.noteTop)
+                        .padding(.bottom, Metric.noteBottom)
                 }
             }
         }

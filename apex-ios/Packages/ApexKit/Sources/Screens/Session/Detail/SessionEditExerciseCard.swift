@@ -4,11 +4,11 @@ import Training
 
 /// An exercise in Edit session: its name and target, its RPE as a field at the top right, a row of fields for each
 /// set under the read page's column headings, each swiped to its trash, then Add set (tonal, full width) beside
-/// the remove-exercise trash (session-decisions, turns 9a and 10a, Locked).
+/// the remove-exercise trash, then its note (session-decisions, turns 9a and 10a, Locked).
 /// Design: the demo's edit card (`padding:14px 16px 4px`; the RPE label 8 from its 52-wide field; headings
 /// `margin:12px 0 2px`; columns `48px 1fr 104px`, or `48px 104px`, 12 apart; Add set's row `margin:6px 0 0`,
-/// `gap:8px`, 40 high, the accent at a tenth; the trash 40 square, `tonalFill`, `textSecondary`). The note's
-/// `margin:10px 0` closes the card until notes arrive (9c).
+/// `gap:8px`, 40 high, the accent at a tenth; the trash 40 square, `tonalFill`, `textSecondary`); its note field
+/// closes the card (`margin:10px 0; padding-top:10px` under a hairline).
 struct SessionEditExerciseCard: View {
     let card: SessionExerciseCard
     @Binding var draft: SessionDraft
@@ -52,6 +52,9 @@ struct SessionEditExerciseCard: View {
                 actions
                     .padding(.top, Metric.actionsTop)
                     .padding(.bottom, Metric.foot)
+                Hairline()
+                SessionNoteField(id: .note(card.id), text: $draft.notes[card.id], focus: focus)
+                    .padding(.vertical, Metric.foot)
             }
         }
     }

@@ -96,13 +96,13 @@ Packages/ApexKit/Sources/ScreenModels/Summary/ SummaryPictureTests EndProgramJou
 Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyTests
 
 # Progress (the tab the app walks to; its numbers come from History's read and the run, so the rows above name it).
-Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests
+Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests
 Packages/ApexKit/Sources/ScreenModels/Charts/ ProgressPictureTests ExercisePictureTests
-Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests
+Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests
 Packages/ApexKit/Sources/Screens/Charts/ ProgressPictureTests ExercisePictureTests
 # Exercise detail (pushed from Progress's tiles and the live card's Detail).
 Packages/ApexKit/Sources/ScreenModels/Exercise/ ExercisePictureTests
 Packages/ApexKit/Sources/Screens/Exercise/ ExercisePictureTests
 # All exercises, pushed from Progress's card (its figures from History's read); a row opens Exercise detail.
-Packages/ApexKit/Sources/ScreenModels/Exercises/ ExercisesPictureTests
-Packages/ApexKit/Sources/Screens/Exercises/ ExercisesPictureTests
+Packages/ApexKit/Sources/ScreenModels/Exercises/ ExercisesPictureTests ExercisesJourneyTests
+Packages/ApexKit/Sources/Screens/Exercises/ ExercisesPictureTests ExercisesJourneyTests

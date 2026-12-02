@@ -101,7 +101,6 @@ struct NewExerciseSheet: View {
             prompt: Text("Exercise name").foregroundStyle(Tokens.Color.textMuted)
         )
         .focused($focus, equals: .name)
-        .submitLabel(.done)
         .font(Tokens.Typography.lead)
         .foregroundStyle(Tokens.Color.text)
         .padding(.horizontal, Metric.nameInset)

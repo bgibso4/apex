@@ -47,7 +47,7 @@ struct LiftSheet: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(row.fill == .current ? Tokens.Color.accent : color(of: row))
                 .frame(width: Metric.weekColumn, alignment: .leading)
-            HStack(spacing: DeloadTag.gap) {
+            HStack(alignment: .firstTextBaseline, spacing: DeloadTag.gap) {
                 Text(row.scheme)
                     .font(Tokens.Typography.helper)
                 if row.isDeload {

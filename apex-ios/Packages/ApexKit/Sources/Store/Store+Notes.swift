@@ -17,13 +17,13 @@ extension Store {
     static func replaceNotes(
         of workout: String, with notes: WorkoutNotes, changed: String, in database: Database
     ) throws {
-        let kept = notes.texts.sorted { ($0.key ?? "") < ($1.key ?? "") }
+        let kept = notes.texts
         try database.execute(
             sql: """
                 DELETE FROM workout_note WHERE workout_id = ?
                     AND COALESCE(exercise_id, '') NOT IN (\(databaseQuestionMarks(count: kept.count)))
                 """,
-            arguments: StatementArguments([workout] + kept.map { $0.key ?? "" }))
+            arguments: StatementArguments([workout] + kept.keys.map { $0 ?? "" }))
         for (exerciseID, text) in kept {
             try database.execute(
                 sql: """

@@ -230,7 +230,7 @@ import Training
             try storage.logSet(exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
         }
         guard done else { return }
-        let isRecord = workout.exercises.first { $0.exercise.id == exerciseID }?.record?.set == number
+        let isRecord = workout.exercises.first { $0.exercise.id == exerciseID }?.isRecord(number) == true
         felt(isRecord ? .personalRecord : .setLogged)
         handOn(from: exerciseID)
     }

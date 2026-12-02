@@ -180,6 +180,22 @@ struct SessionEditStoreTests {
         #expect(rows.first.map { $0.updatedAt > $0.createdAt } == true)
     }
 
+    /// Every note emptied: none is held, and the delete keeps nothing (its `NOT IN` list is empty).
+    @Test func emptyingEveryNoteRemovesThemAll() throws {
+        let store = try Store(.inMemory)
+        let id = try finished(store)
+        var edit = try edit(of: store, id)
+        edit.notes = WorkoutNotes([nil: "Busy.", "back-squat": "Belt."])
+        try store.saveWorkout(id, edit)
+
+        edit.notes[nil] = ""
+        edit.notes["back-squat"] = " \n"
+        try store.saveWorkout(id, edit)
+
+        #expect(try noteRows(store).isEmpty)
+        #expect(try #require(try store.finishedWorkout(id)).record.notes == WorkoutNotes())
+    }
+
     @Test func deletingTheWorkoutRemovesItsNotes() throws {
         let store = try Store(.inMemory)
         let id = try finished(store)

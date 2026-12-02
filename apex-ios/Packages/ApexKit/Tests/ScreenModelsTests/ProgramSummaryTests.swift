@@ -155,6 +155,40 @@ struct ProgramSummaryTests {
         #expect(lines.last == ProgramSummary.Line(label: "Missed", strong: "0", rest: " sessions"))
     }
 
+    /// The report is of its own run: an earlier run's workouts, of the same program, count for nothing in it.
+    @Test func onlyTheRunsOwnWorkoutsAreCounted() throws {
+        fixture.today.iso = "2026-08-20"
+        try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: lift(245, 5)]])
+        try fixture.store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-24")))
+        try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: lift(300, 5)]])
+        fixture.today.iso = "2026-08-26"
+        try fixture.store.endRun(on: fixture.today.day)
+
+        let summary = try summary(on: home())
+
+        #expect(summary.top.dates == "Aug 24 – Aug 26 · Ended")
+        #expect(summary.top.done == 1)
+        #expect(summary.adherence.first?.strong == "1")
+        #expect(
+            summary.mainLifts == [LiftChange(name: "Back Squat", start: "300", end: "300", change: .same)])
+    }
+
+    /// Ended while paused: no last planned day, so it ended early, and what the pause left undated is neither done
+    /// nor missed. Paused Wednesday Aug 12 with nothing done: the seven sessions dated before it are missed.
+    @Test func aRunEndedWhilePausedIsCountedToItsEnd() throws {
+        try fixture.store.pauseRun(on: try #require(Day(iso: "2026-08-12")))
+        fixture.today.iso = "2026-08-20"
+        try fixture.store.endRun(on: fixture.today.day)
+
+        let summary = try summary(on: home())
+
+        #expect(summary.top.dates == "Aug 3 – Aug 20 · Ended")
+        #expect(summary.top.planned == 55)
+        #expect(
+            summary.adherence.dropFirst(3).first == ProgramSummary.Line(label: "Missed", strong: "7", rest: " sessions")
+        )
+    }
+
     // MARK: - Reads and ways in
 
     /// The report needs the run's workouts: a read that fails is a failure, never an empty report.

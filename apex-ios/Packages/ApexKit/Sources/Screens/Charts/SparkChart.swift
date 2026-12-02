@@ -2,7 +2,7 @@ import ScreenModels
 import SwiftUI
 
 /// A Training tile's line, Avg RPE: a point per week or month that has a rating, each over its slot's middle, and
-/// the dashed average (progress-decisions 20b). Drawn in SwiftUI, standing still (`BarsChart` says why).
+/// the dashed average (progress-decisions 20b). Drawn in SwiftUI; a change of range morphs the line (`PlottedLine`).
 /// Design: design/export/app/progress.dc.html (`height:40px`, `stroke-width="1.8"`).
 struct SparkChart: View {
     let series: SparkSeries
@@ -12,27 +12,18 @@ struct SparkChart: View {
     private static let lineWidth: CGFloat = 1.8
 
     var body: some View {
-        Line(series: series)
+        PlottedLine(points)
             .stroke(Tokens.Color.chartSeries, style: StrokeStyle(lineWidth: Self.lineWidth, lineJoin: .round))
             .averaged(at: series.average)
             .frame(height: Self.height)
     }
 
-    private nonisolated struct Line: Shape {
-        let series: SparkSeries
-
-        func path(in rect: CGRect) -> Path {
-            let slot = rect.width / CGFloat(max(series.slots, 1))
-            let points = series.points.map {
-                CGPoint(x: (CGFloat($0.slot) + 0.5) * slot, y: rect.height * (1 - $0.level))
-            }
-            return Path { path in
-                guard let first = points.first else { return }
-                // One rated week alone is a short level stroke across its slot: a point has no line.
-                path.move(to: points.count == 1 ? CGPoint(x: first.x - slot / 2, y: first.y) : first)
-                path.addLines(
-                    points.count == 1 ? [CGPoint(x: first.x + slot / 2, y: first.y)] : Array(points.dropFirst()))
-            }
-        }
+    /// Each point over its slot's middle. One rated week alone is a short level stroke across its slot: a point
+    /// has no line.
+    private var points: [(across: Double, height: Double)] {
+        let slot = 1 / Double(max(series.slots, 1))
+        let points = series.points.map { (across: (Double($0.slot) + 0.5) * slot, height: $0.level) }
+        guard let only = points.first, points.count == 1 else { return points }
+        return [(only.across - slot / 2, only.height), (only.across + slot / 2, only.height)]
     }
 }

@@ -1,15 +1,20 @@
 import SwiftUI
 
-/// The dashed average across a Training tile's chart, 0 at the foot and 1 at the top (from the
-/// charts spike, docs/decisions/2026-12-02-charts; it glides once the charts move, plan 12c).
+/// The dashed average across a Training tile's chart, 0 at the foot and 1 at the top a level that
+/// glides when it changes (from the charts spike, docs/decisions/2026-12-02-charts).
 /// Design: design/export/app/progress.dc.html (`border-top:1px dashed rgba(237,238,240,.55)`).
 nonisolated struct AverageLine: Shape {
-    let level: Double
+    var level: Double
 
     /// The demo's dash, as a browser draws a 1 px dashed border: three on, three off.
     static let dash: [CGFloat] = [3, 3]
     /// The demo's `rgba(237,238,240,.55)`: the text's white at 55%.
     static let opacity = 0.55
+
+    var animatableData: Double {
+        get { level }
+        set { level = newValue }
+    }
 
     func path(in rect: CGRect) -> Path {
         let height = rect.height * (1 - level)

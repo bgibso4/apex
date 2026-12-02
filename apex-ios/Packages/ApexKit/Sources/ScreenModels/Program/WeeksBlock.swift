@@ -61,10 +61,9 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                     }
                     let fill = progress.fill(ofWeek: number)
                     let sessions = SessionLine.week(number, of: progress)
-                    let done = sessions.filter(\.isDone).count
                     let note: String =
                         switch fill {
-                        case .done: "\(done) of \(sessions.count)"
+                        case .done: sessions.doneOfAll
                         case .current: "This week"
                         case .upcoming, .paused, .plain, .logged:
                             progress.run.firstDay(ofWeek: number, of: program)?.monthAndDay ?? RunProgress.undated
@@ -73,7 +72,7 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                         number: number,
                         title: "Week \(number)",
                         note: note,
-                        isDone: fill == .done && !sessions.isEmpty && done == sessions.count,
+                        isDone: fill == .done && !sessions.isEmpty && sessions.allSatisfy(\.isDone),
                         isDeload: week.isDeload,
                         fill: fill,
                         sessions: sessions

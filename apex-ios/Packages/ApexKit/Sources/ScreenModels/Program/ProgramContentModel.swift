@@ -51,9 +51,9 @@ import Training
     /// README, Program actions: "the week’s undone sessions are undated (“Dated when you resume”)"). Nil with no
     /// run, and outside its weeks.
     public var thisWeekNote: String? {
-        guard let thisWeek else { return nil }
-        if thisWeek.contains(where: { $0.day == RunProgress.undated }) { return "Dated when you resume" }
-        return "\(thisWeek.filter(\.isDone).count) of \(thisWeek.count) done"
+        guard let progress, let week = progress.week else { return nil }
+        let isUndated = progress.run.sessions(inWeek: week, of: program).contains { $0.day == nil }
+        return isUndated ? "Dated when you resume" : "\(SessionLine.week(week, of: progress).doneOfAll) done"
     }
 
     /// Weeks: every week of the program, under its block.

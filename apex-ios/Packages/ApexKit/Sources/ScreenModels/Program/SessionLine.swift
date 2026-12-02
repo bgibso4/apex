@@ -44,6 +44,12 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     }
 }
 
+nonisolated extension [SessionLine] {
+    /// "3 of 5": of these sessions, those a finished workout did. A week's row, This week's header and the block's
+    /// row all count with it.
+    var doneOfAll: String { "\(filter(\.isDone).count) of \(count)" }
+}
+
 nonisolated extension SessionLine {
     /// The sessions of week `number` of the run, each on its day. One a pause leaves undated has no day to be
     /// behind or to be today: nothing is due while paused. A done one keeps its workout, and so its check, undated

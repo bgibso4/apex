@@ -1,5 +1,6 @@
 import Core
 import ScreenModels
+import Store
 import TestSupport
 import Testing
 import Training
@@ -31,6 +32,10 @@ struct PausedProgramTests {
         #expect(third.map(\.day) == ["Mon 17", "Tue 18", "—", "—", "—"])
         #expect(third.map { $0.workout != nil } == [false, false, false, true, false])
         #expect(third.allSatisfy { $0.note == nil })
+        // This week still says it will be dated, not its count.
+        let content = ProgramContentModel(
+            program: try .sample("pillars"), storage: try Store(.inMemory), progress: progress)
+        #expect(content.thisWeekNote == "Dated when you resume")
     }
 
     @Test func aWeekAheadHasNoDayToOpenOn() throws {

@@ -27,7 +27,6 @@ public nonisolated struct BlockRow: Equatable, Identifiable, Sendable {
 
     /// "12 of 25 sessions": of every session of the block's weeks, those a finished workout did.
     private static func sessionsDone(in block: WeeksBlock) -> String {
-        let sessions = block.weeks.flatMap(\.sessions)
-        return "\(sessions.filter(\.isDone).count) of \(sessions.count) sessions"
+        "\(block.weeks.flatMap(\.sessions).doneOfAll) sessions"
     }
 }

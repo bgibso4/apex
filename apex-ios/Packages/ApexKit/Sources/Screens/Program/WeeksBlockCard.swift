@@ -53,7 +53,6 @@ struct WeeksBlockCard: View {
                 Spacer(minLength: 0)
                 Text(week.note)
                     .font(Tokens.Typography.helper)
-                    .monospacedDigit()
                     .foregroundStyle(week.fill == .current ? Tokens.Color.accent : Tokens.Color.textMuted)
                 if week.isDone {
                     DoneCheck()

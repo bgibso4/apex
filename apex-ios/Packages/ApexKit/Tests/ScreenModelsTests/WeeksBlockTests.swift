@@ -34,6 +34,19 @@ struct WeeksBlockTests {
         #expect(weeks.map(\.isDone) == [true] + Array(repeating: false, count: 10))
     }
 
+    /// Past its last week every week is behind: each says its count, and the block rows none, no block being the
+    /// one the run is in.
+    @Test func aFinishedRunCountsEveryWeek() throws {
+        let done = (1...11).flatMap { week in (0..<5).map { (week: week, index: $0) } }.filter {
+            $0.week != 11 || $0.index != 4
+        }
+        let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(on: "2026-11-01", done: done))
+            .flatMap(\.weeks)
+
+        #expect(weeks.map(\.note) == Array(repeating: "5 of 5", count: 10) + ["4 of 5"])
+        #expect(weeks.map(\.isDone) == Array(repeating: true, count: 10) + [false])
+    }
+
     /// A week ahead keeps its date and no check, even with a session done ahead of its day.
     @Test func aWeekAheadKeepsItsDateWhateverIsDone() throws {
         let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(done: [(week: 4, index: 0)]))

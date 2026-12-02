@@ -26,7 +26,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                Weekday, and the week that opens on one), the launch options, and arithmetic a view
                                needs tested on the Mac (BarGroups, where the week bars go and which form of a
                                block's name fits; TitleReveal, how much of a pushed screen's two titles shows;
-                               TabTitleReveal, how much of a tab's small one and of the line under it; BarEdge,
+                               TabTitleReveal, how much of a tab's small one and of the line under it; MiniTitle, when the live
+                               workout's bar shows its name and progress bar; BarEdge,
                                when a page's bar shows its soft edge; PressHold, how
                                long a press goes on showing; PressShowing, whether a card shows its press and since
                                when).

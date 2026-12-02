@@ -26,14 +26,21 @@ package nonisolated struct LiftSessions: Equatable, Sendable {
     /// The sessions of `lift` among `entries`, History's read, which is newest first.
     init(of lift: Exercise.ID, in entries: [HistoryEntry]) {
         sessions = entries.reversed().compactMap { entry in
-            let scores = entry.record.sets.filter { $0.exerciseID == lift && $0.isLogged }.compactMap { set in
-                set.values.pounds.flatMap { pounds in
-                    set.values.reps.map { PersonalRecord.estimatedMaxScore(pounds: pounds, reps: $0) }
-                }
-            }
-            // The score is the est. 1RM times 30 (`PersonalRecord.estimatedMaxScore`).
-            return scores.max().flatMap { $0 > 0 ? Session(day: entry.day, pounds: $0 / 30) : nil }
+            Self.estimatedMax(ofSets: entry.record.sets.filter { $0.exerciseID == lift && $0.isLogged }.map(\.values))
+                .map { Session(day: entry.day, pounds: $0) }
         }
+    }
+
+    /// A session's est. 1RM in pounds, unrounded: the best of its sets of weight and reps (Epley,
+    /// `PersonalRecord.estimatedMaxScore`), so a set of no reps or no weight scores nothing. Nil with none. Its one
+    /// home: Progress's tiles, and Exercise detail's Now, Best and rows.
+    static func estimatedMax(ofSets sets: some Sequence<SetValues>) -> Double? {
+        let scores = sets.compactMap { set -> Double? in
+            guard let pounds = set.pounds, let reps = set.reps, pounds > 0, reps > 0 else { return nil }
+            return PersonalRecord.estimatedMaxScore(pounds: pounds, reps: reps)
+        }
+        // The score is the est. 1RM times 30 (`PersonalRecord.estimatedMaxScore`).
+        return scores.max().map { $0 / 30 }
     }
 
     /// The lift's est. 1RM over `days`: the mean of its best three sessions there. Nil with none.

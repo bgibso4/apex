@@ -10,6 +10,9 @@ import SwiftUI
 /// (design/export/app/preview.dc.html, `data-h1big` and the script at its foot).
 struct PushedPage<Content: View>: View {
     let title: String
+    /// The line under the large title, which goes with it ("Quads · Glutes · Barbell": exercise turn 48a). Nil on
+    /// most pages.
+    var subtitle: String?
     @ViewBuilder let content: Content
 
     @State private var position = ScrollPosition()
@@ -26,25 +29,34 @@ struct PushedPage<Content: View>: View {
     private let barToTitle: CGFloat = 11
     /// The demo's 9 pt under the title and its page's 8 pt gap.
     private let titleToContent: CGFloat = 17
+    /// The exercise demo's subtitle: 3 under the title's 9 (`margin:-6px 0 0`).
+    private let titleToSubtitle: CGFloat = 3
     /// The small title: "at most two lines, then …".
     private let smallTitleLines = 2
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(Tokens.Typography.tabTitle)
-                    .foregroundStyle(Tokens.Color.text)
-                    .opacity(reveal.large)
-                    .padding(.top, barToTitle)
-                    // The content keeps its content-top at rest, so the title ends that much inside it.
-                    .padding(.bottom, titleToContent - Tokens.Spacing.contentTop)
-                    .padding(.horizontal, Tokens.Spacing.screenPadding)
-                    .onGeometryChange(for: Double.self) { proxy in
-                        proxy.size.height
-                    } action: { height in
-                        rest = height
+                VStack(alignment: .leading, spacing: titleToSubtitle) {
+                    Text(title)
+                        .font(Tokens.Typography.tabTitle)
+                        .foregroundStyle(Tokens.Color.text)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(Tokens.Typography.value)
+                            .foregroundStyle(Tokens.Color.textSecondary)
                     }
+                }
+                .opacity(reveal.large)
+                .padding(.top, barToTitle)
+                // The content keeps its content-top at rest, so the title ends that much inside it.
+                .padding(.bottom, titleToContent - Tokens.Spacing.contentTop)
+                .padding(.horizontal, Tokens.Spacing.screenPadding)
+                .onGeometryChange(for: Double.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    rest = height
+                }
                 ZStack(alignment: .top) {
                     // The page can rest on its content only when the content fills the screen under the title.
                     Color.clear.containerRelativeFrame(.vertical)

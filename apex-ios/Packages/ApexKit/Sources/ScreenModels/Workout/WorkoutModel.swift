@@ -149,6 +149,14 @@ import Training
         path.append(.sessionDetail(detail))
     }
 
+    /// A live card's Detail: the exercise's Exercise detail, on the tab's path, its rows opening Session detail
+    /// and its Show all rows its own pages.
+    private func openExercise(_ exercise: Exercise) {
+        programs.exerciseDetail(of: exercise).push(
+            onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
+            openingSessions: { [weak self] in self?.openSession($0) })
+    }
+
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
     /// which shows it done.
     public func done() {
@@ -166,6 +174,7 @@ import Training
         history?.storageChanged()
         follow()
         for case .sessionDetail(let detail) in path { detail.storageChanged() }
+        for case .exercise(let detail, nil) in path { detail.storageChanged() }
     }
 
     /// The bar button: pushes History, read as Home's is (`ProgramsModel.history()`).
@@ -193,6 +202,7 @@ import Training
                 self?.complete = complete
                 self?.readAgain()
             }
+            live?.openDetail = { [weak self] in self?.openExercise($0) }
         }
     }
 

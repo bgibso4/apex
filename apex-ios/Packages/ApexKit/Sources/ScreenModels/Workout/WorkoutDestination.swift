@@ -4,4 +4,6 @@
 public nonisolated enum WorkoutDestination: Hashable, Sendable {
     case history(HistoryModel)
     case sessionDetail(SessionDetailModel)
+    /// A live card's Detail, and its Show all pages over it (nil is the page itself).
+    case exercise(ExerciseDetailModel, ExerciseDetailModel.Subpage?)
 }

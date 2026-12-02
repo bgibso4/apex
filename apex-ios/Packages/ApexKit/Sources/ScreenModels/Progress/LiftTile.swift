@@ -3,8 +3,10 @@ import Training
 /// A main lift's tile: its est. 1RM over the page, how that compares, and its line (progress-decisions 11c;
 /// plan 2026-12-02-progress, rules 6 to 9 and 21).
 public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
-    public let id: Exercise.ID
-    public let name: String
+    /// The lift: what its tile opens (Exercise detail).
+    public let exercise: Exercise
+    public var id: Exercise.ID { exercise.id }
+    public var name: String { exercise.name }
     /// The mean of the best three sessions on the page, in pounds: "413". "–" with none.
     public let value: String
     /// Nil with nothing to compare.
@@ -24,8 +26,7 @@ public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
         let drawn = sessions.inside(
             period.days, bestOfEach: chip == .all ? ProgressBucket.of(chip, over: period.days) : nil)
         let tile = Self(
-            id: lift.id,
-            name: lift.name,
+            exercise: lift,
             value: sessions.estimatedMax(in: period.days).map { "\(Int($0.rounded()))" } ?? TrainingTile.none,
             change: change.map(PercentChange.init),
             line: TrendLine(drawn.map { ($0.day, $0.pounds) }, over: period.days)

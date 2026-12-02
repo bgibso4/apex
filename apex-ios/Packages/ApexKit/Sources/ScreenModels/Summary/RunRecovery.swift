@@ -5,7 +5,7 @@ import Training
 /// the run's averages of recovery, sleep and strain, then a row per block with its recovery and sleep on 0 to 100 and
 /// its strain as a number. Read day by day from Home's `RecoverySource`, so whatever source is plugged in behind it
 /// answers here too.
-public struct RunRecovery: Equatable, Sendable {
+public nonisolated struct RunRecovery: Equatable, Sendable {
     /// A block's row: its averages over its days, nil for a metric it has no day of.
     public struct Block: Equatable, Sendable, Identifiable {
         public let name: String
@@ -57,8 +57,8 @@ public struct RunRecovery: Equatable, Sendable {
             }
         }
         guard !all.isEmpty else { return nil }
-        recovery = Days.mean(all.recovery).map { "\($0)%" } ?? RunProgress.undated
-        sleep = Days.mean(all.sleep).map { "\($0)%" } ?? RunProgress.undated
+        recovery = Days.mean(all.recovery).map(RecoveryReport.shown(percent:)) ?? RunProgress.undated
+        sleep = Days.mean(all.sleep).map(RecoveryReport.shown(percent:)) ?? RunProgress.undated
         strain = Days.mean(all.strain).map(RecoveryReport.shown(strain:)) ?? RunProgress.undated
         self.blocks = rows
     }

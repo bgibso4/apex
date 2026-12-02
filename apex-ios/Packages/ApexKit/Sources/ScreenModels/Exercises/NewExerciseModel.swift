@@ -24,13 +24,20 @@ import Training
     private let page: AllExercisesPage
     private let storage: any ExercisesStorage
     private let finish: () -> Void
+    private let open: (Exercise.ID) -> Void
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    /// `finish` closes the form once a write went through.
-    init(page: AllExercisesPage, storage: any ExercisesStorage, finish: @escaping () -> Void) {
+    /// `finish` closes the form once a write went through; `open` opens an exercise's Exercise detail.
+    init(
+        page: AllExercisesPage,
+        storage: any ExercisesStorage,
+        finish: @escaping () -> Void,
+        open: @escaping (Exercise.ID) -> Void
+    ) {
         self.page = page
         self.storage = storage
         self.finish = finish
+        self.open = open
     }
 
     /// ✓ is blue: the name holds more than spaces.
@@ -66,15 +73,21 @@ import Training
         write("Add exercise") { _ = try storage.add(exercise) }
     }
 
-    /// The alert's first button: Unarchive brings the archived one back; Open closes the form, since Exercise
-    /// detail is not built yet (segment 13), and the exercise is in the list behind it.
-    public func keepDuplicate() {
-        guard let duplicate else { return }
+    /// The alert's first button: Open closes the form and opens its Exercise detail (r10b); Unarchive brings the
+    /// archived one back, then does the same (19a).
+    public func keepDuplicate(_ duplicate: ExerciseDuplicate) {
         if duplicate.isArchived {
             write("Unarchive exercise") { try storage.unarchive(duplicate.id) }
+            if failure == nil { open(duplicate.id) }
         } else {
-            finish()
+            openMatch(duplicate.id)
         }
+    }
+
+    /// A match tapped (r10a): the form closes and its Exercise detail opens.
+    public func openMatch(_ id: Exercise.ID) {
+        finish()
+        open(id)
     }
 
     private func write(_ title: String, _ write: () throws -> Void) {

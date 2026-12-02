@@ -1,0 +1,94 @@
+import Core
+import Foundation
+import Training
+
+/// One finished workout's sets of one exercise: a row of Exercise detail's Sessions (APEX README, "Exercise
+/// session rows"; exercise turn 21a), and what its records and graph are worked out from. Logged sets only.
+public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
+    public let workoutID: UUID
+    public let day: Day
+    /// Its logged sets, in their order.
+    let sets: [SetValues]
+    let rpe: Int?
+    /// The program's name.
+    let program: String
+    let isDeload: Bool
+    /// The workout set a PR of the exercise (`WorkoutSummary.records`): the row's PR tag.
+    public let hasRecord: Bool
+
+    public var id: UUID { workoutID }
+
+    package init(
+        workoutID: UUID, day: Day, sets: [SetValues], rpe: Int?, program: String, isDeload: Bool, hasRecord: Bool
+    ) {
+        self.workoutID = workoutID
+        self.day = day
+        self.sets = sets
+        self.rpe = rpe
+        self.program = program
+        self.isDeload = isDeload
+        self.hasRecord = hasRecord
+    }
+
+    /// `exercise`'s sets in `entry`, History's workout. Nil when it logged none of them, or the workout has no id.
+    init?(of exercise: Exercise.ID, in entry: HistoryEntry) {
+        let logged = entry.record.sets.filter { $0.exerciseID == exercise && $0.isLogged }
+            .sorted { $0.number < $1.number }
+        guard let id = entry.record.id, !logged.isEmpty else { return nil }
+        self.init(
+            workoutID: id,
+            day: entry.day,
+            sets: logged.map(\.values),
+            rpe: entry.record.ratings[exercise],
+            program: entry.program.name,
+            isDeload: entry.isDeload,
+            hasRecord: entry.summary.records.contains { $0.exercise.id == exercise }
+        )
+    }
+
+    /// Its est. 1RM in pounds, unrounded: `LiftSessions`', so a row says what Progress says. Nil with no set of
+    /// weight and reps.
+    var estimatedMax: Double? { LiftSessions.estimatedMax(ofSets: sets) }
+
+    /// "4 × 8 · 270 lb" when every set is alike, else each set's reps, "8, 8, 8, 7 · 270 lb", so a missed rep is
+    /// not hidden; weights that differ are a range, "270–285 lb". A set of no weight is no other weight, so it
+    /// splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to write:
+    /// with none of reps, the sets are counted, "3 sets · 270 lb".
+    public var setsLine: String {
+        let reps = sets.compactMap(\.reps)
+        let weights = sets.compactMap(\.pounds).filter { $0 > 0 }
+        let lightest = weights.min()
+        let heaviest = weights.max()
+        let counted =
+            if reps.isEmpty {
+                sets.count == 1 ? "1 set" : "\(sets.count) sets"
+            } else if Set(reps).count == 1 && lightest == heaviest {
+                "\(reps.count) × \(reps[0])"
+            } else {
+                reps.map(String.init).joined(separator: ", ")
+            }
+        guard let lightest, let heaviest else { return counted }
+        let written =
+            lightest == heaviest
+            ? ExerciseCard.pounds(lightest) : "\(ExerciseCard.pounds(lightest))–\(ExerciseCard.pounds(heaviest))"
+        return "\(counted) · \(written) lb"
+    }
+
+    /// "RPE 8 · Pillars · Deload": an accessory's RPE is its number at the right, so its line is the program.
+    public func meta(isMainLift: Bool) -> String {
+        let rating = isMainLift ? rpe.map { "RPE \($0)" } : nil
+        return [rating, program, isDeload ? "Deload" : nil].compactMap(\.self).joined(separator: " · ")
+    }
+
+    /// The number at the right: a main lift's est. 1RM, an accessory's RPE (the no-value mark with none).
+    public func number(isMainLift: Bool) -> String {
+        let value = isMainLift ? estimatedMax.map { Int($0.rounded()) } : rpe
+        return value.map(String.init) ?? TrainingTile.none
+    }
+
+    /// "Tue": the date tile's top line.
+    public var weekday: String { day.weekday.short }
+
+    /// "10": the date tile's day.
+    public var dayOfMonth: String { day.dayOfMonth }
+}

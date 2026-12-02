@@ -16,6 +16,10 @@ import Training
     public var isFiltering = false
     /// New exercise, while its sheet is open.
     public var newExercise: NewExerciseModel?
+    /// Opens an exercise's Exercise detail, given by whoever pushed the screen (Progress).
+    var opens: ((Exercise) -> Void)?
+    /// Pushes the Archived screen, given by whoever pushed this one.
+    var opensArchived: (() -> Void)?
     /// A write the Archived screen asked for that failed, while it is said.
     public var writeFailure: StorageFailure?
 
@@ -44,13 +48,27 @@ import Training
         return page.archived
     }
 
+    /// A row, of the list or of the Archived screen: its Exercise detail (turn 13: an archived one's too).
+    public func open(_ id: Exercise.ID) {
+        guard case .loaded(let page) = page, let exercise = page.exercise(id) else { return }
+        opens?(exercise)
+    }
+
+    /// The Archived row at the list's foot (16a).
+    public func openArchived() { opensArchived?() }
+
     /// The floating +: New exercise, empty.
     public func openNewExercise() {
         guard case .loaded(let page) = page else { return }
-        newExercise = NewExerciseModel(page: page, storage: storage) { [weak self] in
-            self?.newExercise = nil
-            self?.reload()
-        }
+        newExercise = NewExerciseModel(
+            page: page,
+            storage: storage,
+            finish: { [weak self] in
+                self?.newExercise = nil
+                self?.reload()
+            },
+            open: { [weak self] in self?.open($0) }
+        )
     }
 
     /// The Archived screen's swipe (13b, 15b): back in the list, with its history.

@@ -27,6 +27,11 @@ nonisolated extension Day {
     /// "Mon 17": the day beside a session in a week's list.
     var weekdayAndDay: String { "\(weekday.short) \(dayOfMonth)" }
 
+    /// "2026": a year of the Rep records page's History.
+    var year: String {
+        formatted(Date.FormatStyle(locale: .english).year())
+    }
+
     /// "17": the day in a week's strip.
     var dayOfMonth: String {
         formatted(Date.FormatStyle(locale: .english).day())

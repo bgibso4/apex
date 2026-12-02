@@ -138,7 +138,7 @@ struct NewExerciseModelTests: ProgressTesting {
         let form = try opened(list)
         form.name = "Deadlift"
         form.save()
-        form.keepDuplicate()
+        form.keepDuplicate(try #require(form.duplicate))
         #expect(list.newExercise == nil)
         #expect(try fixture.store.exercises().added.count == 1)
     }
@@ -156,7 +156,7 @@ struct NewExerciseModelTests: ProgressTesting {
         #expect(duplicate.message == "Archived Jul 2. Bring it back with its history, or add a new Pallof Press.")
         #expect(duplicate.keep == "Unarchive Pallof Press")
 
-        form.keepDuplicate()
+        form.keepDuplicate(try #require(form.duplicate))
         #expect(list.newExercise == nil)
         #expect(try fixture.store.exercises().archived.isEmpty)
         #expect(try fixture.store.exercises().added.count == 1)
@@ -174,5 +174,33 @@ struct NewExerciseModelTests: ProgressTesting {
         #expect(form.failure != nil)
         #expect(list.newExercise === form)
         #expect(form.name == "Pec Deck")
+    }
+
+    @Test func openAndAMatchTappedOpenTheExerciseDetailOverTheList() throws {
+        let progress = home().programs.progress()
+        progress.openAllExercises()
+        guard case .allExercises(let list)? = progress.path.first else {
+            Issue.record("nothing pushed: \(progress.path)")
+            return
+        }
+        let form = try opened(list)
+        form.name = "Back Squat"
+        form.save()
+        form.keepDuplicate(try #require(form.duplicate))
+        #expect(list.newExercise == nil)
+        guard case .exercise(_, nil)? = progress.path.last else {
+            Issue.record("Open opened nothing: \(progress.path)")
+            return
+        }
+
+        progress.path = [.allExercises(list)]
+        let again = try opened(list)
+        again.name = "Squat"
+        again.openMatch(try #require(again.matches.shown.first).id)
+        #expect(list.newExercise == nil)
+        guard case .exercise(_, nil)? = progress.path.last else {
+            Issue.record("the match opened nothing: \(progress.path)")
+            return
+        }
     }
 }

@@ -4,8 +4,8 @@ import TestSupport
 
 /// The Progress tab's landing: the period under the title, its chips, then Strength · Consistency · Protocols, the
 /// main lifts, All exercises, Recent PRs and Training (progress-decisions, the Locked table; plan
-/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile opens nothing until Exercise detail exists (segment 13); All exercises pushes its screen
-/// (segment 14).
+/// 2026-12-02-progress). The charts stand still until their motion is built (plan, 12c). A tile opens its Exercise
+/// detail; All exercises pushes its screen (segment 14).
 /// Design: design/export/app/progress.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14
 /// above it and 8 over its card (`margin:14px 2px -2px`).
 struct ProgressScreen: View {
@@ -60,6 +60,9 @@ struct ProgressScreen: View {
             .navigationDestination(for: ProgressDestination.self) { destination in
                 switch destination {
                 case .allExercises(let exercises): AllExercisesScreen(model: exercises)
+                case .archivedExercises(let exercises): ArchivedExercisesScreen(model: exercises)
+                case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
+                case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 }
             }
         }
@@ -91,7 +94,14 @@ struct ProgressScreen: View {
             Card(padding: Metric.hero) { StatCells(stats: page.hero) }
             if !page.lifts.isEmpty {
                 section("Main lifts", note: page.dates) {
-                    grid(page.lifts) { LiftTileView(tile: $0) }
+                    grid(page.lifts) { tile in
+                        Button {
+                            model.open(tile)
+                        } label: {
+                            LiftTileView(tile: tile)
+                        }
+                        .buttonStyle(.cardPress)
+                    }
                 }
             }
             exercises(page.exercises)

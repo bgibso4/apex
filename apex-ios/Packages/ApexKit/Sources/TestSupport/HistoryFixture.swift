@@ -241,12 +241,17 @@ extension DesignedState {
         case .progressYear: app.progress.pick(.year)
         case .progressAll: app.progress.pick(.all)
         case .progressRecordsOpen: app.progress.toggleRecords()
-        // All exercises, pushed from the card (plan 2026-12-02-all-exercises); its filter open on All.
-        case .exercisesList, .exercisesFilter:
+        // All exercises, pushed from the card (plan 2026-12-02-all-exercises); its filter open on All; New exercise
+        // with "Press" typed (the demo's switch).
+        case .exercisesList, .exercisesFilter, .exercisesNewMatches:
             app.progress.openAllExercises()
-            if self == .exercisesFilter, case .allExercises(let exercises)? = app.progress.path.first {
-                exercises.isFiltering = true
+            guard case .allExercises(let exercises)? = app.progress.path.first else { break }
+            if self == .exercisesFilter { exercises.isFiltering = true }
+            if self == .exercisesNewMatches {
+                exercises.openNewExercise()
+                exercises.newExercise?.name = "Press"
             }
+        case .exerciseMain, .exerciseWhatIs: openSquat(on: app.progress)
         default: break
         }
         return app
@@ -254,6 +259,17 @@ extension DesignedState {
 }
 
 extension DesignedState {
+    /// Exercise detail's demo: Back Squat's tile tapped on Progress, its explanation open for What is.
+    @MainActor private func openSquat(on progress: ProgressModel) {
+        progress.appear()
+        guard case .loaded(let page)? = progress.page, let tile = page.lifts.first(where: { $0.id == "back-squat" })
+        else { return }
+        progress.open(tile)
+        if self == .exerciseWhatIs, case .exercise(let detail, nil) = progress.path.last {
+            detail.explanationOpen = true
+        }
+    }
+
     /// The day the Calendar demo's chip picks for a day state: Done Thu Aug 13, Two sessions Tue Aug 18, Missed Mon
     /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19. Nil for any other state.
     var pickedInCalendar: String? {

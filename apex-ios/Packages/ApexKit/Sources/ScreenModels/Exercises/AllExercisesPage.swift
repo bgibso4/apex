@@ -42,6 +42,9 @@ public struct AllExercisesPage: Hashable, Sendable {
         }
     }
 
+    /// The exercise `id`, archived or not.
+    func exercise(_ id: Exercise.ID) -> Exercise? { everything.first { $0.exercise.id == id }?.exercise }
+
     /// New exercise's "Already in your list" for `name` (r10a, r12a, 17a; plan rule 9).
     func matches(for name: String) -> ExerciseMatches {
         ExerciseMatches(name, among: everything.map(\.match))

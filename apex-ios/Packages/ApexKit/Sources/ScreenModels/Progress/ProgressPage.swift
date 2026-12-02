@@ -25,15 +25,13 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
 
     /// Page `index` of `chip`, 0 the latest; an index past the last page is the last.
     init(_ history: ProgressHistory, chip: ProgressChip, index: Int) {
-        let periods = ProgressPeriod.periods(
-            of: chip, today: history.today, since: history.firstDay, runs: history.runs)
-        let index = min(max(index, 0), periods.count - 1)
-        let period = periods[index]
-        self.index = index
+        let page = ProgressPeriod.Page(index, of: chip, in: history)
+        let period = page.period
+        self.index = page.index
         label = period.label
         dates = period.dates
-        canGoBack = index < periods.count - 1
-        canGoForward = index > 0
+        canGoBack = page.canGoBack
+        canGoForward = page.canGoForward
         let tiles = (history.program?.mainLifts ?? []).map {
             LiftTile.tile(of: $0.lift, on: chip, over: period, in: history)
         }

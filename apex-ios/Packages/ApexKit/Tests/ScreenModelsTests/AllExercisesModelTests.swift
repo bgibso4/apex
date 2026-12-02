@@ -169,4 +169,25 @@ struct AllExercisesModelTests: ProgressTesting {
         #expect(model.writeFailure != nil)
         #expect(model.archived.map(\.id) == ["back-squat"])
     }
+
+    @Test func aRowOpensItsExerciseDetailOnProgressAndTheArchivedRowItsScreen() throws {
+        let progress = home().programs.progress()
+        progress.openAllExercises()
+        guard case .allExercises(let model)? = progress.path.first else {
+            Issue.record("nothing pushed: \(progress.path)")
+            return
+        }
+        model.open("back-squat")
+        guard case .exercise(_, nil)? = progress.path.last else {
+            Issue.record("no Exercise detail: \(progress.path)")
+            return
+        }
+        progress.path = [.allExercises(model)]
+        model.openArchived()
+        guard case .archivedExercises(let archived)? = progress.path.last else {
+            Issue.record("no Archived screen: \(progress.path)")
+            return
+        }
+        #expect(archived === model)
+    }
 }

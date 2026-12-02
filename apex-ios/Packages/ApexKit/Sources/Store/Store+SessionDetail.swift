@@ -21,7 +21,6 @@ extension Store: SessionDetailStorage {
             let runID: String = row["run_id"]
             let record = try Self.workout(row, in: database, withWhatItHolds: true)
             return FinishedWorkout(
-                id: id,
                 run: ProgramRun(
                     programID: row["program_id"],
                     startedOn: try Self.day(row["started_on"]),

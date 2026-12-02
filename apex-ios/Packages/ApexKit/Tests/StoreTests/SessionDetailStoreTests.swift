@@ -52,7 +52,6 @@ struct SessionDetailStoreTests {
 
         let found = try #require(try store.finishedWorkout(id))
 
-        #expect(found.id == id)
         #expect(found.record.id == id)
         #expect(found.run.programID == "pillars")
         #expect(found.run.startedOn == (try Self.day("2026-08-16")))

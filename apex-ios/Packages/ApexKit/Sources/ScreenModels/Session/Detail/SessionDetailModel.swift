@@ -5,7 +5,8 @@ import Training
 
 /// Session detail (Session Detail Demo; session-decisions): one finished workout, read whole, from History's row,
 /// the Workout tab's done card or Workout complete's View session. Its ••• deletes it, asked first in the
-/// system's dialog. Read when made and again when storage rings while it is shown.
+/// system's dialog, and Edit session changes it in place, held in a draft until ✓ saves it in one write. Read when
+/// made, and again when next shown once storage has rung (as History is).
 @Observable public final class SessionDetailModel: Identifiable {
     /// The workout's stored id.
     public let id: UUID
@@ -13,8 +14,16 @@ import Training
     public private(set) var page: Loaded<SessionDetailPage?> = .loaded(nil)
     /// Delete session was picked: the system's dialog asks.
     public var isAskingToDelete = false
-    /// A delete that failed: the alert says it, and the page stays.
+    /// A delete or a save that failed: the alert says it, and the page stays.
     public var failure: StorageFailure?
+    /// Edit session's changes, while it is open; nil on the read page.
+    public var draft: SessionDraft?
+    /// Close was tapped with changes made: the system's dialog asks to discard them.
+    public var isAskingToDiscard = false
+    /// Storage changed since the last read: it is read again when next shown, never at each write.
+    private var isStale = false
+    /// The workout as last read: what Edit session starts from.
+    private var record: WorkoutRecord?
 
     /// Takes the page off the path: once it is deleted, or found gone. Whoever pushed it sets it.
     public var leave: () -> Void = {}
@@ -40,8 +49,11 @@ import Training
 
     /// Reads it again. A workout no longer there takes the page off the path.
     public func read() {
+        isStale = false
+        record = nil
         page = .reading("The session", logger: logger) {
             guard let workout = try storage.finishedWorkout(id) else { return nil }
+            record = workout.record
             guard let program = programs.first(where: { $0.id == workout.run.programID }),
                 let session = program.sessions.first(where: { $0.id == workout.record.sessionID })
             else {
@@ -52,6 +64,42 @@ import Training
                 program: program, session: session, workout: workout, recovery: recovery(on: workout.record.day))
         }
         if case .loaded(nil) = page { leave() }
+    }
+
+    /// Storage changed (the bell): read again when next shown.
+    public func storageChanged() { isStale = true }
+
+    /// The page is shown: read again if storage changed since the last read.
+    public func appear() {
+        if isStale { read() }
+    }
+
+    /// ••• › Edit session: the page turns to its edit form, on the workout as last read.
+    public func startEditing() {
+        draft = record.flatMap(SessionDraft.init)
+    }
+
+    /// Close: with changes made the dialog asks first; with none the page is read again as it was.
+    public func close() {
+        if draft?.isChanged == true { isAskingToDiscard = true } else { draft = nil }
+    }
+
+    /// Discard Changes, confirmed: the draft goes, nothing is written.
+    public func discard() {
+        isAskingToDiscard = false
+        draft = nil
+    }
+
+    /// ✓: the draft saved in one write, then the page read again, its PRs, Sets and Avg RPE worked out from what is
+    /// stored. A write that fails is said, and the form stays with its changes.
+    public func save() {
+        guard let draft, draft.isChanged else { return }
+        failure = StorageFailure.writing("Could not save the session", logger: logger) {
+            try storage.saveWorkout(id, draft.edit)
+        }
+        guard failure == nil else { return }
+        self.draft = nil
+        read()
     }
 
     /// ••• › Delete session: the dialog asks.

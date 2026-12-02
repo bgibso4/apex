@@ -163,7 +163,7 @@ import Training
         maxes = programs.estimatedMaxes()
         history?.storageChanged()
         follow()
-        for case .sessionDetail(let detail) in path { detail.read() }
+        for case .sessionDetail(let detail) in path { detail.storageChanged() }
     }
 
     /// The bar button: pushes History, read as Home's is (`ProgramsModel.history()`).

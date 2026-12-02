@@ -105,16 +105,10 @@ import Training
         case .workout(let id):
             showWorkout(id)
         case .session(let planned, let day):
-            guard let program = progress?.program else { return }
-            showSession(
-                SessionPreview(
-                    of: planned.session,
-                    inWeek: planned.week,
-                    of: program,
-                    day: day,
-                    today: today,
-                    maxes: storage.readEstimatedMaxes(logger: logger)
-                ))
+            // A card has a session to open only from the run read with it.
+            guard let progress else { return }
+            let maxes = storage.readEstimatedMaxes(logger: logger)
+            showSession(SessionPreview(of: planned.session, inWeek: planned.week, day: day, in: progress, maxes: maxes))
         case nil:
             break
         }

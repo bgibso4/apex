@@ -164,8 +164,8 @@ import Training
         path.append(.history(history))
     }
 
-    /// A History row, a done session's row in the overview, or Calendar's done card: the workout's Session detail, which leaves the path
-    /// once it is deleted or found gone. A workout already gone pushes nothing.
+    /// A History row, a done session's row in the overview, or Calendar's done card: the workout's Session detail,
+    /// which leaves the path once it is deleted or found gone. A workout already gone pushes nothing.
     func openSession(_ id: UUID) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }
@@ -216,7 +216,8 @@ import Training
         }
     }
 
-    /// A session's row, in the overview or a program's preview, or Calendar's planned card: pushes the session's preview over that screen.
+    /// A session's row, in the overview or a program's preview, or Calendar's planned card: pushes the session's
+    /// preview over that screen.
     private func show(_ preview: SessionPreview) {
         path.append(.session(preview))
     }

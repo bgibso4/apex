@@ -57,4 +57,29 @@ struct WorkoutTwoSessionsTests {
                 [.rows([PlanRow(name: "Squat", amount: "3 × 5"), PlanRow(name: "Jog", amount: "20 min")])],
             ])
     }
+
+    /// Calendar's card for such a day is one card, as the tab's; its tap opens the first session's preview (a
+    /// default: more than one session a day is not designed).
+    @Test func calendarsCardForTwoSessionsOpensTheFirstsPreview() throws {
+        let store = try Store(.inMemory)
+        let today = try #require(Day(iso: "2026-08-03"))
+        try store.startRun(of: "twice", on: today)
+        let home = HomeModel(programs: ProgramsModel(programs: [Self.twice], storage: store) { today })
+        home.openCalendar()
+        guard case .calendar(let calendar) = try #require(home.path.last) else {
+            Issue.record("This week did not open Calendar")
+            return
+        }
+        let card = try #require(calendar.cards.first)
+        #expect(calendar.cards.count == 1)
+        #expect(card.title == "Lift, Run")
+
+        calendar.open(card)
+
+        guard case .session(let preview) = try #require(home.path.last) else {
+            Issue.record("The card did not open a preview")
+            return
+        }
+        #expect(preview.card.title == "Lift")
+    }
 }

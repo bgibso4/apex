@@ -86,20 +86,25 @@ struct HomeCalendarTests {
         let home = try app().home
         try finishAWorkout()
         home.openCalendar()
+        let finished = try #require(store.history().first?.workouts.first?.id)
         let (calendar, card) = try card("2026-08-17", on: home)
         #expect(card.opens)
 
         calendar.open(card)
 
         #expect(home.path.count == 2)
-        guard case .sessionDetail = try #require(home.path.last) else { throw Unexpected() }
+        guard case .sessionDetail(let detail) = try #require(home.path.last) else { throw Unexpected() }
+        #expect(detail.id == finished)
     }
 
     /// Today's card and an upcoming one open the session's preview, titled by the date (calendar-decisions 8a).
     @Test func todaysAndAnUpcomingCardPushTheirSessionsPreview() throws {
         let home = try app().home
         home.openCalendar()
-        for (iso, title) in [("2026-08-20", "Thu, Aug 20"), ("2026-08-24", "Mon, Aug 24")] {
+        for (iso, title, eyebrow) in [
+            ("2026-08-20", "Thu, Aug 20", "Today · Thu, Aug 20"),
+            ("2026-08-24", "Mon, Aug 24", "Mon, Aug 24 · Week 4 · Hypertrophy"),
+        ] {
             let (calendar, card) = try card(iso, on: home)
             #expect(card.opens)
 
@@ -108,8 +113,9 @@ struct HomeCalendarTests {
             guard case .session(let preview) = try #require(home.path.last) else { throw Unexpected() }
             #expect(preview.title == title)
             #expect(preview.card.title == card.title)
-            // The same day, week and block as the card ("Mon, Aug 24 · Week 4 · Hypertrophy"; today's "Today · …").
-            #expect(preview.card.eyebrow == card.eyebrow)
+            // The same day, week and block as the card.
+            #expect(card.eyebrow == eyebrow)
+            #expect(preview.card.eyebrow == eyebrow)
             guard case .loaded = preview.plan else { throw Unexpected() }
             home.path.removeLast()
         }
@@ -119,8 +125,10 @@ struct HomeCalendarTests {
     @Test func aMissedAndARestCardOpenNothing() throws {
         let home = try app().home
         home.openCalendar()
-        for iso in ["2026-08-10", "2026-08-09"] {
+        for (iso, title, line) in [("2026-08-10", nil, "Not logged"), ("2026-08-09", "Rest day", nil)] {
             let (calendar, card) = try card(iso, on: home)
+            #expect(card.line == line)
+            if let title { #expect(card.title == title) }
             #expect(!card.opens)
 
             calendar.open(card)

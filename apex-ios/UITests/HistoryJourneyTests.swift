@@ -2,11 +2,11 @@ import XCTest
 
 /// History: a program started, today's session started and finished from the Workout tab through the skip sheet,
 /// then Home's This week card opens Calendar, whose day card (today's, done) opens its Session detail and whose
-/// month flips with a swipe begun on a date; Calendar's History button opens History, which lists it under its run; a search that matches nothing says so,
-/// and clearing it brings the row back; the filter sheet narrows it to nothing and Reset brings it back. The row
-/// opens its Session detail, whose ••• deletes it through the system's dialog, back onto an empty History. Nothing
-/// depends on the weekday: a program started today has a session today (its first), and the row is found by what
-/// it says of its sets, never by a session's name.
+/// month flips with a swipe begun on a date; Calendar's History button opens History, which lists it under its
+/// run; a search that matches nothing says so, and clearing it brings the row back; the filter sheet narrows it to
+/// nothing and Reset brings it back. The row opens its Session detail, whose ••• deletes it through the system's
+/// dialog, back onto an empty History. Nothing depends on the weekday: a program started today has a session today
+/// (its first), and the row is found by what it says of its sets, never by a session's name.
 @MainActor
 final class HistoryJourneyTests: XCTestCase {
     override func setUp() {

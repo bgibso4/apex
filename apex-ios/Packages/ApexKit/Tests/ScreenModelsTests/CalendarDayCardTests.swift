@@ -186,4 +186,42 @@ struct CalendarDayCardTests {
         #expect(model.selected == (try Self.day("2026-08-20")))
         #expect(model.cards.first?.eyebrow == "Today · Thu, Aug 20")
     }
+
+    @Test func aSessionMovedIntoTheNextWeekIsHeadedByItsDatesWeek() throws {
+        try fill()
+        // Week 2's Wednesday session, done Monday Aug 17 in week 3.
+        let wednesday = try Self.session(on: .wednesday)
+        try done(wednesday.id, week: 2, on: "2026-08-17")
+        let card = try card("2026-08-17", in: try calendar())
+        #expect(card.eyebrow == "Mon, Aug 17 · Week 3 · Hypertrophy")
+        #expect(card.isMoved)
+    }
+
+    @Test func aWorkoutDoneTodayIsHeadedToday() throws {
+        try fill()
+        try done((try Self.session(on: .thursday)).id, week: 3, on: "2026-08-20")
+        let model = try calendar()
+        #expect(model.cards.first?.eyebrow == "Today · Thu, Aug 20")
+        #expect(model.cards.first?.line?.hasPrefix("60 min · ") == true)
+    }
+
+    @Test func aWorkoutWrittenWhileOpenIsCardedWhenNextShown() throws {
+        try fill()
+        let model = try calendar()
+        model.pick(try Self.day("2026-08-17"))
+        try done((try Self.session(on: .wednesday)).id, week: 3, on: "2026-08-17")
+        model.storageChanged()
+        model.appear()
+        #expect(model.cards.first?.line?.hasPrefix("60 min · ") == true)
+    }
+
+    @Test func aFailedReadHasNoCards() throws {
+        try fill()
+        let today = try Self.day("2026-08-20")
+        let storage = FailingStorage(store)
+        storage.failsHistoryRead = true
+        let model = ProgramsModel(programs: Program.builtIn, storage: storage, today: { today })
+            .calendar(recovery: SampleRecovery())
+        #expect(model.cards.isEmpty)
+    }
 }

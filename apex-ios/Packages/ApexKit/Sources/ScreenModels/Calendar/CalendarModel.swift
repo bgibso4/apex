@@ -195,13 +195,14 @@ import Training
         ]
     }
 
-    /// A done card's eyebrow: the day, its week and block in the run the app is on, its program's name in an
-    /// earlier one (the demo's "Thu, Jul 16 · Foundations").
+    /// A done card's eyebrow: the day, the week and block its date falls in (a session moved into the next week
+    /// is headed by that week, as the grid's rows are) in the run the app is on, its program's name in an earlier
+    /// one (the demo's "Thu, Jul 16 · Foundations").
     private func eyebrow(of entry: HistoryEntry) -> String {
         guard let progress, entry.run.isSameRun(as: progress.run) else {
             return SessionCard.eyebrow(on: entry.day, today: today, after: [entry.program.name])
         }
-        return eyebrow(on: entry.day, week: entry.record.week)
+        return eyebrow(on: entry.day, week: progress.run.week(on: entry.day, of: progress.program))
     }
 
     /// "Thu, Aug 13 · Week 2 · Hypertrophy", or the day alone outside the run.

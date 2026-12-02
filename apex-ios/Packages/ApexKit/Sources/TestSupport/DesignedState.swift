@@ -40,6 +40,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case sessionRead = "session.read"
     case sessionEdit = "session.edit"
     case historyList = "history.list"
+    case calendarToday = "calendar.today"
+    case calendarOtherMonth = "calendar.otherMonth"
     case historyFilter = "history.filter"
 
     /// The screen the state belongs to: the part of its name before the dot.
@@ -91,7 +93,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
             return liveWorkout()
-        case .historyList, .historyFilter: return history()
+        case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth: return fromHistorySample()
         }
     }
 

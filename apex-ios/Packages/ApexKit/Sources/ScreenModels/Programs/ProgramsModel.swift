@@ -78,6 +78,17 @@ import Training
         HistoryModel(storage: storage, programs: programs)
     }
 
+    /// Calendar over History's storage and programs, shown the run this model read last at each of its reads. With
+    /// no run its weeks open on the ended run's day, else on Sunday, the day all of Ben's programs open on.
+    package func calendar() -> CalendarModel {
+        // Programs holds no Calendar, so holding Programs here makes no cycle.
+        CalendarModel(storage: storage, programs: programs) {
+            let progress = self.activeProgress
+            let opens = progress?.weekOpens ?? self.lastEnded?.progress.weekOpens ?? .sunday
+            return CalendarModel.Source(today: self.today(), progress: progress, weekOpens: opens)
+        }
+    }
+
     /// Session detail of the finished workout `id`, its That day read from `recovery`.
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
         SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: programs)

@@ -25,6 +25,9 @@ final class HistoryJourneyTests: XCTestCase {
 
         app.tabBars.buttons["Home"].tap()
         app.buttons["home.thisWeek"].tap()
+        let calendarsHistory = app.buttons["calendar.history"]
+        XCTAssertTrue(calendarsHistory.appears(within: 5), failure(in: app, "This week did not open Calendar"))
+        calendarsHistory.tap()
         let group = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pillars Hypertrophy · '"))
             .firstMatch
         XCTAssertTrue(group.appears(within: 5), failure(in: app, "History did not open on the run"))

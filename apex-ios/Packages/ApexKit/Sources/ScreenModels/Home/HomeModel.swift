@@ -110,6 +110,9 @@ import Training
         for case .history(let history) in path {
             history.storageChanged()
         }
+        for case .calendar(let calendar) in path {
+            calendar.storageChanged()
+        }
         for case .sessionDetail(let detail) in path {
             detail.storageChanged()
         }
@@ -144,7 +147,15 @@ import Training
         }
     }
 
-    /// This week's card: opens History, until Calendar (segment 10) takes the tap back (the lead, 2026-12-01).
+    /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
+    /// History over it.
+    public func openCalendar() {
+        let calendar = programs.calendar()
+        calendar.showHistory = { [weak self] in self?.openHistory() }
+        path.append(.calendar(calendar))
+    }
+
+    /// History, from Calendar's History button.
     public func openHistory() {
         let history = programs.history()
         history.openSession = { [weak self] in self?.openSession($0) }

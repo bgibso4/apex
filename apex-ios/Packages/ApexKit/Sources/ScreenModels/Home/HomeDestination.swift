@@ -7,6 +7,9 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case overview(ProgramOverviewModel)
     /// A session's preview, opened from a session's row in either of those.
     case session(SessionPreview)
+    /// Calendar, from This week.
+    case calendar(CalendarModel)
+    /// History, from Calendar's History button.
     case history(HistoryModel)
     /// A finished workout, from a History row.
     case sessionDetail(SessionDetailModel)

@@ -1,0 +1,64 @@
+import Foundation
+import Training
+
+/// Session detail's read page, as words: the date for the bar, the top card, That day, the exercises and the
+/// protocols. Design: session-decisions, Locked; the Session Detail Demo's read page.
+public nonisolated struct SessionDetailPage: Equatable, Sendable {
+    /// Recovery · Sleep · Strain on the workout's day, each "—" when the source has none (10b: dashes).
+    public struct ThatDay: Equatable, Sendable {
+        public let recovery: String
+        public let sleep: String
+        public let strain: String
+    }
+
+    /// "Thu, Aug 20": the bar's title and the page's large one (turn 1).
+    public let title: String
+    /// The top card: eyebrow, session name, the time range and Time · PRs · Sets · Avg RPE, from the same value
+    /// Workout complete draws (APEX README, "Workout complete": "Session detail's top card").
+    public let heading: WorkoutComplete
+    /// Nil when there is nothing to show (no recovery that day and, until cardio is logged, no cardio).
+    public let thatDay: ThatDay?
+    /// Each exercise with a set logged, in the session's order.
+    public let exercises: [SessionExerciseCard]
+    /// Empty for a session with none: the section is hidden (10b).
+    public let protocols: [SessionProtocolGroup]
+    /// "4 of 5": the protocols done, at the section's right.
+    public let protocolCount: String
+    /// "Delete Upper Strength · Heavy Pull on Thu, Aug 20? This can’t be undone."
+    public let deleteMessage: String
+
+    init?(
+        program: Program, session: Program.Session, workout: FinishedWorkout, recovery: RecoveryReport?
+    ) {
+        let record = workout.record
+        guard
+            let heading = WorkoutComplete(
+                program: program, session: session, record: record, histories: workout.histories)
+        else { return nil }
+        title = record.day.weekdayMonthAndDay
+        self.heading = heading
+        thatDay = recovery.map { report in
+            let score = report.days.last { $0.day == record.day }?.percent
+            return ThatDay(
+                recovery: score.map { "\($0)%" } ?? RunProgress.undated,
+                sleep: report.sleep.map { "\($0)%" } ?? RunProgress.undated,
+                strain: report.strain.map { $0.formatted(.number.precision(.fractionLength(1)).locale(.english)) }
+                    ?? RunProgress.undated
+            )
+        }
+        let live = LiveWorkout(
+            program: program, session: session, record: record, maxes: [:], histories: workout.histories)
+        exercises = live.exercises.filter(\.isStarted).map {
+            SessionExerciseCard($0, history: workout.histories[$0.exercise.id])
+        }
+        let groups: [(ProtocolPart, [TrainingProtocol])] = [
+            (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),
+        ]
+        protocols = groups.filter { !$0.1.isEmpty }.map { part, list in
+            SessionProtocolGroup(part, list, ticked: record.ticked)
+        }
+        let items = protocols.flatMap(\.items)
+        protocolCount = "\(items.filter(\.isDone).count) of \(items.count)"
+        deleteMessage = "Delete \(session.name) on \(title)? This can’t be undone."
+    }
+}

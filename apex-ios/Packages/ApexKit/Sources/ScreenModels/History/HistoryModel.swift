@@ -26,6 +26,9 @@ import Training
     /// set logged on the Workout tab with History open under Home would otherwise read it all at every tick.
     private var isStale = false
 
+    /// Opens a workout's Session detail. Whoever pushed History sets it.
+    var openSession: (UUID) -> Void = { _ in }
+
     private let storage: HistoryStorage
     private let programs: [Program]
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
@@ -42,6 +45,11 @@ import Training
         entries = .reading("History", logger: logger) {
             try HistoryEntry.entries(of: storage.history(), programs: programs)
         }
+    }
+
+    /// A row's tap: its Session detail.
+    public func open(_ row: HistoryRow) {
+        if let id = row.workoutID { openSession(id) }
     }
 
     /// Storage changed (the bell): read again when next shown.

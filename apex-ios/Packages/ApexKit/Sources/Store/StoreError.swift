@@ -21,6 +21,8 @@ package enum StoreError: Error, Equatable {
     case notADirection(String)
     /// A column that holds why an exercise was skipped holds this instead.
     case notASkipReason(String)
+    /// A column that holds a record's id holds this instead.
+    case notAnID(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -37,6 +39,7 @@ extension StoreError: CustomStringConvertible {
         case .notATimeZone(let text): "The database holds a time zone this phone does not know: \(text)"
         case .notADirection(let text): "The database holds a progression that is neither up nor down: \(text)"
         case .notASkipReason(let text): "The database holds a reason for a skip that the menu does not have: \(text)"
+        case .notAnID(let text): "The database holds a record's id that is no id: \(text)"
         }
     }
 }

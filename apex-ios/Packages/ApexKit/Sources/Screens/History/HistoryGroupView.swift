@@ -7,6 +7,8 @@ import SwiftUI
 /// `padding:0 4px`; a block label's `padding:6px 4px 0`; a later card's `margin-top:4px`).
 struct HistoryGroupView: View {
     let group: HistoryGroup
+    /// A row's tap: its Session detail.
+    let open: (HistoryRow) -> Void
 
     private enum Metric {
         static let gap: CGFloat = 8
@@ -44,7 +46,14 @@ struct HistoryGroupView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(card.rows.enumerated()), id: \.element.id) { index, row in
                             if index > 0 { Hairline() }
-                            HistoryRowView(row: row)
+                            // The system's plain press (a dim while held): the demo draws none, and a tap
+                            // shows that it was taken (Ben's first review: "there's no feedback on that").
+                            Button {
+                                open(row)
+                            } label: {
+                                HistoryRowView(row: row).contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }

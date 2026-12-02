@@ -72,14 +72,14 @@ Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift HomePictureTests Previe
 Packages/ApexKit/Sources/ScreenModels/DayNames.swift HomePictureTests OverviewPictureTests SessionPictureTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests
 # A session laid out, and its preview: pushed over the overview or a program's preview, inside Home's stack. Home's
 # Today card takes its line of exercises from it.
-Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests
-Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests
+Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests
+Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests
 # The Workout tab: it shows the run Programs' model read (Home's cards for no program, a paused run and one past
 # its last week among them), and the start journey walks it.
-Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests SessionPictureTests
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
 Packages/ApexKit/Sources/Screens/RestBanner/ NONE
-Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests
+Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests StartProgramJourneyTests LiveWorkoutJourneyTests SessionPictureTests
 # History: pushed over Home from This week's card.
-Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests
-Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests
+Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests
+Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests

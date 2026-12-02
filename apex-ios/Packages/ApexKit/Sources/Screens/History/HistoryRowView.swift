@@ -4,7 +4,7 @@ import SwiftUI
 /// A workout's row in History: its session's name (and Moved), its sets with its PRs in moss, and its date on the
 /// right, with the time under it on a day with two. Design: history-decisions, "Rows" and turn 9b; the History
 /// demo's row (design/export/app/history.dc.html: `padding:12px 0`, `gap:12px`, the columns' `gap:3px`).
-/// A tap does nothing until Session detail (segment 9), so it shows no press.
+/// A tap opens its Session detail (`HistoryGroupView`).
 struct HistoryRowView: View {
     let row: HistoryRow
 

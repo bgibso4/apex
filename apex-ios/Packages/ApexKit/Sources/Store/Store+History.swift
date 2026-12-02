@@ -64,7 +64,8 @@ extension Store: HistoryStorage {
                     zone: bare.zone,
                     finishedAt: bare.finishedAt,
                     sets: sets[id] ?? [],
-                    ratings: ratings[id] ?? [:]
+                    ratings: ratings[id] ?? [:],
+                    id: bare.id
                 ))
         }
         return workouts

@@ -1,0 +1,103 @@
+# Session detail (segment 9) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans (the worker carries it out itself, as the hand-off says). Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Session detail, a finished workout read and edited in place, as the Session Detail Demo draws it: opened from History's rows, the Workout tab's done card and Workout complete; its ••• holds Edit session and Delete session, and Delete workout leaves the done card.
+
+**Architecture:** A finished workout is known by its stored id (`workout.id`), which `WorkoutRecord` now carries (`id: UUID?`, nil only for a record built in memory). One storage contract for the screen, `SessionDetailStorage` (`Training`): read one finished workout with its run and its protocols, the lift histories of everything finished before it, save an edit as one write, delete it. `SessionDetailModel` (`ScreenModels/Session/Detail/`) makes the page as values from that read, Mac-tested; PRs, Sets and Avg RPE are `WorkoutSummary`'s, so they are worked out again from whatever is stored after an edit (no table holds a PR). The edit is a draft value (`SessionDraft`) the model holds until ✓, so ✓'s grey and blue is `draft != saved`. `SessionDetailScreen` (`Screens/Session/Detail/`) is a pushed page on `PushedPage` with the date as its title.
+
+**Tech Stack:** Swift 6, SwiftUI, GRDB behind `Store`. No package, no framework. One migration (`v11`, notes), in the third pull request only.
+
+**Spec:** `apex-ios/design/export/Session Detail Demo.dc.html` and `app/session.dc.html` (the reference build); `design/export/session-decisions.md` (Locked table, turns 1 to 14); `APEX README.md` (Pickers, Deletes, Menus, Workout complete's View session, pushed screens).
+
+## Global Constraints
+
+- Tokens only; a measurement with none is a named private constant citing the demo's CSS. No lint, hook, tolerance, limit, package or framework change.
+- Copy uses middots, never em dashes. Title "Thu, Aug 20"; eyebrow "Pillars · Week 3 · Hypertrophy"; "7:02 am – 8:25 am"; stats Time · PRs · Sets · Avg RPE, time "54 min" under an hour, "1 h 23 m" from one (Workout complete's `SummaryStat`s, reused); "Target 4 × 5 · RPE 8"; "RPE 9"; PR lines "5-rep record · 45 lb" and "Est. 1RM 209 lb · +6"; a missed set's reps alone, grey ("4"); "Edit session", "Delete session"; dialog "Delete Upper Strength · Heavy Pull on Thu, Aug 20? This can’t be undone." with "Delete Session".
+- A failed read shows `StorageFailedView`; a failed write is said in `failureAlert` and nothing is passed off as done (`AGENTS.md`, "Data").
+- Ben's history is not brought over: every state is drawn from fixtures written through the real store.
+- Stay out of `livefix`'s files (the live workout: `ScreenModels/Workout/Live/`, `Screens/Workout/Live/`) and `homefix`'s (Home, the tabs, menus, the overview's Weeks). The done card (`WorkoutScreen.swift`, `WorkoutModel.swift`) and Workout complete's View session are touched only where the wiring needs it.
+- Every rule of `AGENTS.md`, "Data", for `v11`: the next free number on main (v10 is the last; tell the lead if another branch holds v11).
+
+## Pull requests
+
+- **9a · read and delete.** The storage read and delete by id, the read page, the three ways in, ••• with Delete session (Edit session drawn, inert until 9b), Delete workout gone from the done card. Designed state `session.read`, its picture, a journey step.
+- **9b · edit in place.** Edit session: When (Date, Start, Duration as grey pills with inline pickers, Ends), every set's numbers as fields, swipe a set to its trash, Add set, the remove-exercise trash with its dialog, RPE, protocol circles, grey ✓ until changed, Discard Changes on close; one write on ✓, then the read page with PRs, Sets and Avg RPE worked out again. Designed state `session.edit`.
+- **9c · notes.** Migration `v11`: a workout's note and an exercise's note. Read: the Notes section after That day, an exercise's note at its card's foot, each only when there is one. Edit: the Note field under When, an exercise's note field closing its card.
+
+## Decisions taken (NEEDS BEN, each a default)
+
+1. **That day.** Recovery, Sleep and Strain come from `RecoverySource` for the workout's day, as Home's card: the sample in a Debug build, nothing in Release. Cardio is not logged anywhere yet, so there are no cardio rows; with no recovery and no cardio the card is not drawn (10b: "no Whoop and no cardio hides the card").
+2. **Which exercises are listed:** those of the session with a set logged, in the session's order; an exercise skipped (nothing logged) has no card. The section's count is that number. Sets listed are the logged ones; a set with numbers never ticked is not shown.
+3. **A planned set never done** is not drawn as a row (the demo shows only sets done); a short set is its reps in grey, judged against its week's target reps.
+4. **The PR line's gain** ("+6") is the new est. 1RM less the est. 1RM before this workout, both rounded to whole pounds; a rep record names its weight. The kind is `WorkoutSummary`'s, judged against every finished workout that started before this one, of any run (as History).
+5. **Add exercise** is not built: the logging screen's Add exercise sheet, which the lock says to reuse, does not exist yet. The button is left out until it does.
+6. **Editing keeps the progression answer** of an exercise whose sets change: the prompt cannot be asked again on a finished workout, and the next session's weight follows it. Its skip reason goes once a set of it is logged, as in the live workout.
+7. **A set added in edit** is logged at the workout's end, in its zone. Moving the start or the date leaves the sets' own moments as they were.
+8. **A Delete from Workout complete's View session** brings the tab back on today (`WorkoutModel.done()`), as Done.
+9. **The Workout tab gains a path** (`WorkoutModel.path`) for Session detail, which the done card and Workout complete push onto.
+
+## Review Focus
+
+- A workout of an ended run opened from History: it reads and deletes by its id, never by "the run the app is on". (9a, store test.)
+- An edit that lowers a set below a PR: the PR goes, and a later workout's PR judged against it comes back (History reads again through the bell). (9b, model test.)
+- An edit moving the start past another workout: PRs are judged in the new order. (9b, model test.)
+- Duration edited so the end is before the start cannot be saved: Duration is minutes from the start, at least 1. (9b, model test.)
+- Session detail open when the workout is deleted elsewhere: the page leaves the path, not a failure. (9a, model test.)
+
+---
+
+## 9a · read and delete
+
+### Task 1: The store reads and deletes a finished workout by its id
+
+**Files:**
+- Create: `Packages/ApexKit/Sources/Training/SessionDetailStorage.swift`, `Packages/ApexKit/Sources/Training/FinishedWorkout.swift`, `Packages/ApexKit/Sources/Store/Store+SessionDetail.swift`
+- Modify: `Training/WorkoutRecord.swift` (add `public let id: UUID?`, last init parameter `id: UUID? = nil`, carried by `finished(at:running:)`), `Store/Store+History.swift` and `Store/Store+Workouts.swift` (records read carry their id), `Training/AppStorage.swift` (add `SessionDetailStorage`)
+- Test: `Packages/ApexKit/Tests/StoreTests/SessionDetailStoreTests.swift`
+
+**Interfaces — produces:**
+- `public struct FinishedWorkout: Equatable, Sendable { let id: UUID; let run: ProgramRun; let record: WorkoutRecord /* with ticked */; let histories: [Exercise.ID: LiftHistory] }`
+- `public protocol SessionDetailStorage { func finishedWorkout(_ id: UUID) throws -> FinishedWorkout?; func deleteWorkout(_ id: UUID) throws }`
+
+- [ ] Tests: a finished workout of the current run reads back with its sets, ratings, ticks and run; one of an ended run reads back the same; an unknown id and a workout in progress read nil; `histories` hold only sets of workouts finished and started before it (a heavier set the day after is not in them); `deleteWorkout` removes it and every row that points at it (sets, ratings, ticks, answers, reasons) and leaves others; deleting an unknown id changes nothing; History's records carry their id.
+- [ ] Run `make -C apex-ios fast`: they fail. Implement, run again: pass. Commit.
+
+### Task 2: `SessionDetailModel` makes the read page
+
+**Files:**
+- Create: `Sources/ScreenModels/Session/Detail/SessionDetailModel.swift`, `SessionDetailPage.swift` (the page as values), `SessionExerciseCard.swift` (an exercise's card)
+- Test: `Tests/ScreenModelsTests/SessionDetailModelTests.swift`
+
+**Interfaces — produces:** `@Observable public final class SessionDetailModel: Identifiable` with `init(id: UUID, storage: any SessionDetailStorage & ProgramsStorage, recovery: (any RecoverySource)?, programs: [Program])`, `page: Loaded<SessionDetailPage?>` (nil: the workout is gone), `read()`, `askToDelete()`, `confirmDelete()`, `isAskingToDelete`, `failure: StorageFailure?`, `deleted: () -> Void` (set by whoever pushed it).
+`SessionDetailPage`: `title` ("Thu, Aug 20"), `eyebrow`, `name`, `when`, `stats: [SummaryStat]`, `thatDay: [ThatDayStat]?` (nil: not drawn), `exercises: [SessionExerciseCard]`, `protocols: [ProtocolGroup]` (empty: hidden), `deleteMessage`.
+`SessionExerciseCard`: `name`, `target` ("Target 4 × 5 · RPE 8"), `rpe: String?`, `record: String?`, `columns` (`.weightAndReps`, `.weightAndTime`, `.reps`, `.time`, `.weightAndMeters`, `.meters`), `rows: [(number, weight: String?, value: String, isShort: Bool)]` as a struct.
+
+- [ ] Tests (each with the demo's values from fixtures): the eyebrow, title, time range, the four stats equal Workout complete's for the same record; PR lines "5-rep record · 45 lb" and "Est. 1RM 209 lb · +6"; a short set is grey; a bodyweight exercise has no weight column; That day present with the sample source and absent with none or a failing one; protocols in warm-up and post-workout groups with each ticked or not, empty for a session without; a failing read is `.failed`; a deleted id reads nil; `confirmDelete` deletes and calls `deleted`; a failing delete sets `failure` and calls nothing.
+- [ ] Fail, implement, pass, commit.
+
+### Task 3: The screen, the three ways in, Delete leaves the done card
+
+**Files:**
+- Create: `Sources/Screens/Session/Detail/SessionDetailScreen.swift` (+ a view per card as needed), `SnapshotTests/SessionDetailPictureTests.swift`
+- Modify: `HomeDestination` (`.sessionDetail(SessionDetailModel)`), `HistoryScreen`/`HistoryRowView` (rows open it, with the card press), `HistoryRow` (carries the workout id), `WorkoutModel` (`path`, `openSession(_:)`; `deleteShownWorkout` goes), `WorkoutScreen` (the done card's View session opens it, its ••• and dialog go), `WorkoutCompleteView` (View session opens it), `TestSupport` `DesignedState.sessionRead`, `design/states.json`, `scripts/test-map.txt`, `UITests/HistoryJourneyTests.swift` (open the row, find Session detail, delete it through ••• and the dialog, find History saying it has none)
+- [ ] Mac tests for the wiring in `WorkoutModel` and `HomeModel`; the picture recorded and compared with `make compare STATE=session.read`; `make affected` green; `make steady ONLY=ApexUITests/HistoryJourneyTests` ten in a row. Commit, review, gate, merge.
+
+## 9b · edit in place
+
+### Task 4: `SessionDraft` and the one write
+
+- `Training/SessionEdit.swift`: `public struct SessionEdit: Equatable, Sendable { startedAt, finishedAt, sets: [LoggedSet], ratings, ticked }`; `SessionDetailStorage.saveWorkout(_ id: UUID, _ edit: SessionEdit) throws`: one transaction, replaces sets, ratings and ticks, writes the start and end, removes a skip reason for an exercise with a logged set, keeps answers; refuses an end before the start.
+- `ScreenModels/Session/Detail/SessionDraft.swift`: `date`, `start`, `durationMinutes` (≥ 1), sets by exercise, ratings, ticks; `edit(of:)`; `ends` ("Ends 8:25 am"); `addSet(to:)` copies the last set's numbers; `removeSet`, `removeExercise`; `isChanged`.
+- Tests: the Review Focus lines above; a set added copies the last; removing the last set of an exercise removes its card; undoing every change turns `isChanged` false; ✓ writes once and the page reads again.
+
+### Task 5: The edit page
+
+- Edit mode in place on `SessionDetailScreen`: close top left (Discard Changes dialog when changed), ✓ top right (grey glass until changed, then blue), When with pills and inline pickers (the graphical calendar, wheels for Start and Duration), number-pad fields with the keyboard bar (↑ ↓ Done), swipe a set to its trash (slide out 180 ms, close 300 ms: tokens), full-width tonal Add set beside the remove-exercise trash (dialog), RPE field, protocol circles. Designed state `session.edit`, its picture and compare.
+
+## 9c · notes
+
+### Task 6: `v11`, notes read and edited
+
+- `v11`: `workout.note TEXT` is not added to a table that exists (a rebuild): a table `workout_note` (`id`, `workout_id` REFERENCES, `exercise_id` NULL for the workout's own, `text` non-empty, `created_at`, `updated_at`; unique per workout and exercise). `schema.sql`, the migration test from v10, the refusals. Delete removes them.
+- Read: Notes card after That day; an exercise's note at its card's foot. Edit: the Note field under When; each exercise's note field closing its card. Empty text removes the row.

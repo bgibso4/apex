@@ -100,7 +100,7 @@ struct WorkoutProgressionStoreTests {
         let store = try open()
         try store.answer(exerciseID: Self.row, ProgressionAnswer(Self.offer, taken: true))
         try store.finishWorkout(at: Self.moment(30))
-        try store.deleteWorkout(week: 1, sessionID: "upper")
+        try store.deleteFinished("upper")
         #expect(try store.lastTimes(of: [Self.row])[Self.row] == nil)
     }
 

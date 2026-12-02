@@ -4,6 +4,8 @@ import Foundation
 /// A workout as stored: which session of which week of the run, when and where it started, when it finished, and
 /// what was logged in it.
 public struct WorkoutRecord: Equatable, Sendable {
+    /// Its stored id. Nil only for a record made in memory that was never read from storage.
+    public let id: UUID?
     /// The week of the program, from 1.
     public let week: Int
     /// `Program.Session.id`.
@@ -38,8 +40,10 @@ public struct WorkoutRecord: Equatable, Sendable {
         ratings: [Exercise.ID: Int] = [:],
         timer: WorkoutTimer? = nil,
         answers: [Exercise.ID: ProgressionAnswer] = [:],
-        skipReasons: [Exercise.ID: SkipReason] = [:]
+        skipReasons: [Exercise.ID: SkipReason] = [:],
+        id: UUID? = nil
     ) {
+        self.id = id
         self.week = week
         self.sessionID = sessionID
         self.startedAt = startedAt
@@ -88,7 +92,8 @@ public struct WorkoutRecord: Equatable, Sendable {
             timer: running == nil ? timer : nil,
             // The set logged is its exercise's start, as with ■: its answer and skip reason go.
             answers: answers.filter { $0.key != running?.exerciseID },
-            skipReasons: skipReasons.filter { $0.key != running?.exerciseID }
+            skipReasons: skipReasons.filter { $0.key != running?.exerciseID },
+            id: id
         )
     }
 }

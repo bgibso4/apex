@@ -1,3 +1,4 @@
+import Foundation
 import OSLog
 import Observation
 import Training
@@ -103,6 +104,9 @@ import Training
         for case .history(let history) in path {
             history.storageChanged()
         }
+        for case .sessionDetail(let detail) in path {
+            detail.read()
+        }
         for case .overview(let overview) in path {
             guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
@@ -136,7 +140,26 @@ import Training
 
     /// This week's card: opens History, until Calendar (segment 10) takes the tap back (the lead, 2026-12-01).
     public func openHistory() {
-        path.append(.history(programs.history()))
+        let history = programs.history()
+        history.openSession = { [weak self] in self?.openSession($0) }
+        path.append(.history(history))
+    }
+
+    /// A History row: the workout's Session detail, which leaves the path once it is deleted or found gone. A
+    /// workout already gone pushes nothing.
+    func openSession(_ id: UUID) {
+        let detail = sessionDetail(id)
+        guard detail.page != .loaded(nil) else { return }
+        detail.leave = { [weak self, weak detail] in
+            self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
+        }
+        path.append(.sessionDetail(detail))
+    }
+
+    /// Session detail of the finished workout `id`, with That day read from Home's recovery source. The Workout
+    /// tab's are made here too.
+    func sessionDetail(_ id: UUID) -> SessionDetailModel {
+        programs.sessionDetail(id, recovery: recoverySource)
     }
 
     /// "Choose a program", and Up next's "Choose next program": opens Programs.

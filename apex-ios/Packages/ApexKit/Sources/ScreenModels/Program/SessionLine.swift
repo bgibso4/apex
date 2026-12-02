@@ -1,3 +1,4 @@
+import Foundation
 import Training
 
 /// One session in a list of a week's sessions: its day, its name, and what stands at its right.
@@ -19,18 +20,24 @@ public nonisolated struct SessionLine: Equatable, Identifiable, Sendable {
     /// "Mon" for a program with no run; "Mon 17" in a run; "—" while a pause leaves the session undated.
     public let day: String
     public let name: String
-    /// "Today", on the day itself. Its ✓ comes when a session is recorded as done. No length is shown on a row
-    /// of a week's list (Ben, 2026-11-30, issue 138), whatever a program states.
+    /// "Today", on the day itself, while its session is not done: a row has "✓ or Today" (APEX README). No length
+    /// is shown on a row of a week's list (Ben, 2026-11-30, issue 138), whatever a program states.
     public let note: String?
     /// Its day is behind: the name is drawn grey.
     public let isPast: Bool
+    /// The finished workout that did it, whatever day it was done on. Nil while it is not done. A done session has
+    /// the demo's ✓ at its right and opens that workout's Session detail, not its preview (Ben, 2026-12-01: "the
+    /// green check marks ... for all the ones that we actually completed"; "that click should ... go to the
+    /// session detail only for the completed workouts").
+    public let workout: UUID?
 
-    package init(id: Place, day: String, name: String, note: String?, isPast: Bool) {
+    package init(id: Place, day: String, name: String, note: String?, isPast: Bool, workout: UUID? = nil) {
         self.id = id
         self.day = day
         self.name = name
         self.note = note
         self.isPast = isPast
+        self.workout = workout
     }
 }
 
@@ -40,15 +47,24 @@ nonisolated extension SessionLine {
     static func week(_ number: Int, of progress: RunProgress) -> [Self] {
         progress.run.sessions(inWeek: number, of: progress.program).enumerated().map { index, scheduled in
             let id = Place(week: number, index: index)
+            let workout = progress.workout(doing: scheduled.session, inWeek: number)?.id
             guard let day = scheduled.day else {
-                return Self(id: id, day: RunProgress.undated, name: scheduled.session.name, note: nil, isPast: false)
+                return Self(
+                    id: id,
+                    day: RunProgress.undated,
+                    name: scheduled.session.name,
+                    note: nil,
+                    isPast: false,
+                    workout: workout
+                )
             }
             return Self(
                 id: id,
                 day: day.weekdayAndDay,
                 name: scheduled.session.name,
-                note: day == progress.today ? "Today" : nil,
-                isPast: day < progress.today
+                note: day == progress.today && workout == nil ? "Today" : nil,
+                isPast: day < progress.today,
+                workout: workout
             )
         }
     }

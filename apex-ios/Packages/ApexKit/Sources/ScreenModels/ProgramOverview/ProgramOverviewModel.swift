@@ -40,6 +40,8 @@ import Training
     /// The run this overview is of, as the last read found it. Home takes the overview off its path when the app
     /// is no longer on that run.
     private(set) var run: ProgramRun
+    /// The run's finished workouts, as the last read found them: a done session's row reads them.
+    private var workouts: [WorkoutRecord]
     private let program: Program
     private let storage: any ProgramsStorage
     private let today: () -> Day
@@ -55,6 +57,7 @@ import Training
     init(
         program: Program,
         run: ProgramRun,
+        workouts: [WorkoutRecord],
         storage: any ProgramsStorage,
         today: @escaping () -> Day,
         browse: @escaping () -> Void,
@@ -62,12 +65,13 @@ import Training
     ) {
         self.program = program
         self.run = run
+        self.workouts = workouts
         self.storage = storage
         self.today = today
         self.browse = browse
         self.changed = changed
         title = program.name
-        let progress = RunProgress(run: run, of: program, on: today())
+        let progress = RunProgress(run: run, of: program, on: today(), workouts: workouts)
         self.progress = progress
         content = ProgramContentModel(program: program, storage: storage, progress: progress)
     }
@@ -75,7 +79,7 @@ import Training
     /// Shows the run on the day it is now. The app calls it when it comes back from the background: the day
     /// changes under an app left open.
     public func refresh() {
-        progress = RunProgress(run: run, of: program, on: today())
+        progress = RunProgress(run: run, of: program, on: today(), workouts: workouts)
         content.show(progress)
         // A choice starts next week: once no week follows the one the run is in, an open sheet has nothing to offer.
         if progress.hasWeekAhead {
@@ -85,10 +89,11 @@ import Training
         }
     }
 
-    /// Shows the run as a read just found it, on the day it is now: its pauses and the day its week opens on
-    /// change while the overview is open.
-    func show(_ run: ProgramRun) {
+    /// Shows the run as a read just found it, with its finished workouts, on the day it is now: its pauses, the day
+    /// its week opens on and what is done change while the overview is open.
+    func show(_ run: ProgramRun, workouts: [WorkoutRecord]) {
         self.run = run
+        self.workouts = workouts
         refresh()
     }
 

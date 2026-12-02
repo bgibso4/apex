@@ -66,7 +66,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .homeNoProgram:
             // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on, with its record.
             let programs = ProgramsModel.samples(run: .pillars, today: .mockToday) { store in
-                try Self.endedRecord(in: store)
+                try Self.done(in: store, except: [.fixture("2026-08-14"), .fixture("2026-08-17")])
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
@@ -178,13 +178,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
         }
     }
 
-    /// The Home demo's `Ended` record: every session of Pillars done on its own day, at 5:30 pm, before the day the
-    /// mocks are drawn on, but two: a Friday of week 2, as the demo's columns miss one there, and this week's
-    /// Monday, which its This week draws dashed beside Tuesday's moss.
-    private static func endedRecord(in store: Store) throws {
+    /// Every session of Pillars done on its own day, at 5:30 pm, before the day the mocks are drawn on, but those
+    /// on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as the demo's columns
+    /// miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's moss.
+    private static func done(in store: Store, except missed: Set<Day> = []) throws {
         // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
         let program = Program.samples[0]
-        let missed: Set<Day> = [.fixture("2026-08-14"), .fixture("2026-08-17")]
         for week in 1...3 {
             for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
                 guard let day = scheduled.day, day < .mockToday, !missed.contains(day) else { continue }
@@ -308,7 +307,12 @@ extension DesignedState {
     ) -> AppModel {
         let home = HomeModel(
             programs: .samples(
-                run: .pillars, pausedOn: pausedOn, maxes: Program.overviewSampleMaxes, today: .mockToday))
+                run: .pillars, pausedOn: pausedOn, maxes: Program.overviewSampleMaxes, today: .mockToday
+            ) { store in
+                // Every session before today done, as the demo checks each one (Ben, 2026-12-01: the check is
+                // for a session done).
+                try Self.done(in: store)
+            })
         home.openOverview()
         guard case .overview(let overview) = home.path.last else {
             fatalError("The fixture overview of Pillars did not open: \(home.path)")

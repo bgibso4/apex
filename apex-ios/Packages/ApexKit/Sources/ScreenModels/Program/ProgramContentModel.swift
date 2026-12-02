@@ -1,3 +1,4 @@
+import Foundation
 import OSLog
 import Observation
 import Training
@@ -18,6 +19,9 @@ import Training
 
     /// Shows a session's preview. Whoever holds the screens pushed over this one sets it.
     package var showSession: (SessionPreview) -> Void = { _ in }
+    /// Shows the Session detail of the finished workout with this id. Whoever holds the screens pushed over this
+    /// one sets it.
+    package var showWorkout: (UUID) -> Void = { _ in }
 
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
@@ -86,11 +90,22 @@ import Training
         sheet = BlockPlan(ofBlock: id, in: program, progress: progress).map(ProgramSheet.block)
     }
 
-    /// A session's row: opens its preview. An id that is no session's opens nothing. When the est. 1RMs could not
+    /// A session's row: opens its preview, or, for a session done, its workout's Session detail (Ben, 2026-12-01:
+    /// "only for the completed workouts"). An id that is no session's opens nothing. When the est. 1RMs could not
     /// be read the preview still opens, and says the failure where the session would be laid out.
     public func open(session id: SessionLine.ID) {
+        if let workout = workout(of: id) {
+            showWorkout(workout)
+            return
+        }
         guard let preview = preview(of: id) else { return }
         showSession(preview)
+    }
+
+    /// The finished workout that did the session `id` names, as its row reads it. Nil with no run.
+    private func workout(of id: SessionLine.ID) -> UUID? {
+        guard let progress else { return nil }
+        return SessionLine.week(id.week, of: progress).first { $0.id == id }?.workout
     }
 
     /// The preview of the session `id` names: with a run, on the day the run puts it; with none, of that week.

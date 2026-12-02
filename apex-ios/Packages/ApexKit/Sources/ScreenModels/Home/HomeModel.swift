@@ -108,14 +108,14 @@ import Training
             detail.read()
         }
         for case .overview(let overview) in path {
-            guard let run = programs.activeRun, run.isSameRun(as: overview.run) else {
+            guard let active = programs.activeProgress, active.run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
                 // the app is on another) the overview goes, and Home says what the read found: left on top it
                 // would go on showing what could no longer be read.
                 path = []
                 return
             }
-            overview.show(run)
+            overview.show(active.run, workouts: active.workouts)
         }
     }
 
@@ -145,8 +145,8 @@ import Training
         path.append(.history(history))
     }
 
-    /// A History row: the workout's Session detail, which leaves the path once it is deleted or found gone. A
-    /// workout already gone pushes nothing.
+    /// A History row, or a done session's row in the overview: the workout's Session detail, which leaves the path
+    /// once it is deleted or found gone. A workout already gone pushes nothing.
     func openSession(_ id: UUID) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }
@@ -182,6 +182,7 @@ import Training
             browse: { [weak self] in self?.path.append(.programs) }, changed: { [weak self] in self?.refresh() })
         guard let overview else { return }
         overview.content.showSession = { [weak self] in self?.show($0) }
+        overview.content.showWorkout = { [weak self] in self?.openSession($0) }
         path.append(.overview(overview))
     }
 

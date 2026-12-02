@@ -112,6 +112,38 @@ struct SessionDetailWiringTests {
         #expect(app.home.path.count == 1)
     }
 
+    /// The overview's session row of a workout done: it has its ✓ (and no "Today"), and opens that workout's Session detail, not the
+    /// session's preview (Ben, 2026-12-01). A row of a session not done still opens its preview.
+    @Test func theOverviewsRowOfADoneSessionOpensItsWorkout() throws {
+        let (app, id) = try finished()
+        app.home.refresh()
+        app.home.openOverview()
+        guard case .overview(let overview) = app.home.path.last else {
+            Issue.record("no overview")
+            return
+        }
+        let lines = try #require(overview.content.thisWeek)
+        let done = try #require(lines.first { $0.workout != nil })
+        let undone = try #require(lines.first { $0.workout == nil })
+
+        #expect(done.workout == id)
+        // Done today: its ✓ stands where "Today" would (APEX README: "✓ or Today").
+        #expect(done.note == nil)
+        overview.content.open(session: done.id)
+        guard case .sessionDetail(let detail) = app.home.path.last else {
+            Issue.record("no Session detail")
+            return
+        }
+        #expect(detail.id == id)
+
+        app.home.path.removeLast()
+        overview.content.open(session: undone.id)
+        guard case .session = app.home.path.last else {
+            Issue.record("no session preview")
+            return
+        }
+    }
+
     /// The tab's own History: a row pushes its Session detail over it, and a delete there leaves History open.
     @Test func theWorkoutTabsHistoryRowPushesOverIt() throws {
         let (app, id) = try finished()

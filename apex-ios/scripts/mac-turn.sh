@@ -5,6 +5,13 @@
 #                                      whom it waits for every 15 s. It never gives up: the lock is held only by
 #                                      a run that is alive, and the line names its pid. Killing that pid frees
 #                                      the lock.
+#   mac-turn.sh wait <who>             waits while a simulator test run holds the Mac, saying on stderr whom it
+#                                      waits for every 15 s as hold does, then returns holding nothing. Every
+#                                      xcodebuild outside a simulator test run calls it first (`make build`,
+#                                      `make fast`, the unused-code scan, `make device`): one started while a run
+#                                      timed its tests made them slower, and the wait for calm cannot see a build
+#                                      that starts after it (issue 180, Ben's option 1). It waits through the run's
+#                                      build and boot too, which are seconds beside its tests.
 #   mac-turn.sh calm                   waits until the Mac is calm, saying on stderr what it read at each check,
 #                                      and prints the last reading: "CPU 85% idle, load 2.10 · calm". After
 #                                      CALM_CAP seconds it stops waiting and the reading says BUSY. Always exit 0:
@@ -94,9 +101,11 @@ calm() {
 if [ "${1:-}" = hold ] && [ $# -ge 3 ]; then
 	shift
 	hold "$@"
+elif [ "${1:-}" = wait ] && [ $# -eq 2 ]; then
+	hold "$2" true
 elif [ "${1:-}" = calm ] && [ $# -eq 1 ]; then
 	calm
 else
-	echo "usage: mac-turn.sh hold <who> <command…> | mac-turn.sh calm" >&2
+	echo "usage: mac-turn.sh hold <who> <command…> | mac-turn.sh wait <who> | mac-turn.sh calm" >&2
 	exit 64
 fi

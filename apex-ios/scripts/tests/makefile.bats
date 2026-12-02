@@ -13,6 +13,19 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" == *"periphery scan --skip-build --index-store-path $checkout/.build/unused/DerivedData/Index.noindex/DataStore"* ]] || false
 }
 
+# Issue 180 (Ben, option 1): every xcodebuild outside a simulator test run waits for the run that holds the Mac
+# (scripts/mac-turn.sh wait), before it starts. Run and frames build through `build`.
+@test "build, fast, the unused-code scan and device wait for a simulator test run before xcodebuild" {
+  checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
+  for target in build fast unused-run device; do
+    DEVICE=phone run make -n -C "$APEX_IOS" "$target"
+    [ "$status" -eq 0 ]
+    waits="$(grep -n "^scripts/mac-turn.sh wait '$target in $checkout'\$" <<<"$output" | cut -d: -f1)"
+    builds="$(grep -n 'xcodebuild ' <<<"$output" | head -1 | cut -d: -f1)"
+    [ -n "$waits" ] && [ -n "$builds" ] && [ "$waits" -lt "$builds" ] || { echo "$target: $output"; false; }
+  done
+}
+
 # Issue 107: the gate's result is posted by the gate alone, so `make gate` must go through the script that posts it,
 # and hand it nothing: the script runs `gate-tests` through a make of its own (scripts/tests/mac-gate.bats).
 @test "the gate goes through the script that posts its result, and gate-tests is every simulator test" {

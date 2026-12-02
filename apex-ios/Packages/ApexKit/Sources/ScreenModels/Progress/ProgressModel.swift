@@ -1,0 +1,113 @@
+import Core
+import OSLog
+import Observation
+import Training
+
+/// The Progress tab's model: one read, History's and the run as Home has it, and the page of it the chip and the
+/// arrows pick (plan 2026-12-02-progress). It stores nothing and changes nothing.
+@Observable public final class ProgressModel {
+    /// The page, or the failure of the read it comes from: never an empty page.
+    public private(set) var page: Loaded<ProgressPage>
+    /// 6M is the chip first shown (turn 7).
+    public private(set) var chip = ProgressChip.sixMonths
+    /// Recent PRs shows every row (17c, 28a).
+    public private(set) var recordsOpen = false
+
+    /// What Home's read knows that History's does not.
+    struct Source {
+        let today: Day
+        /// The run the app is on.
+        let active: RunProgress?
+        /// The run that ended last, while none is on.
+        let lastEnded: RunProgress?
+        let weekOpens: Weekday
+    }
+
+    private let storage: any HistoryStorage
+    private let programs: [Program]
+    private let source: () -> Source
+    private var history: Loaded<ProgressHistory>
+    /// Which of the chip's pages, 0 the latest.
+    private var index = 0
+    private var isStale = false
+    private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+
+    /// The rows of Recent PRs shown at first (Locked "Recent PRs": "Three rows, then expand in place").
+    private static let recordsAtRest = 3
+
+    init(storage: any HistoryStorage, programs: [Program], source: @escaping () -> Source) {
+        self.storage = storage
+        self.programs = programs
+        self.source = source
+        let history = Self.read(storage, programs, source())
+        self.history = history
+        page = history.map { ProgressPage($0, chip: .sixMonths, index: 0) }
+    }
+
+    /// The rows of Recent PRs on the screen: three, or every one once open.
+    public var shownRecords: [RecentRecord] {
+        guard case .loaded(let page) = page else { return [] }
+        return recordsOpen ? page.records : Array(page.records.prefix(Self.recordsAtRest))
+    }
+
+    /// The card's foot: "Show all 14", "Show fewer" once open; nil with three rows or fewer (27a).
+    public var recordsFoot: String? {
+        guard case .loaded(let page) = page, page.records.count > Self.recordsAtRest else { return nil }
+        return recordsOpen ? "Show fewer" : "Show all \(page.records.count)"
+    }
+
+    /// A chip tapped: its latest page (turn 14: "Switching chips returns to the latest period").
+    public func pick(_ chip: ProgressChip) {
+        guard chip != self.chip else { return }
+        self.chip = chip
+        show(0)
+    }
+
+    /// ‹: the period before this one.
+    public func back() {
+        if case .loaded(let page) = page, page.canGoBack { show(index + 1) }
+    }
+
+    /// ›: the period after this one.
+    public func forward() {
+        if case .loaded(let page) = page, page.canGoForward { show(index - 1) }
+    }
+
+    /// Show all N, and Show fewer.
+    public func toggleRecords() { recordsOpen.toggle() }
+
+    /// Storage changed (the bell), or the day may have: read again when next shown.
+    public func storageChanged() { isStale = true }
+
+    /// The tab is shown: read again if storage changed since the last read.
+    public func appear() {
+        guard isStale else { return }
+        isStale = false
+        history = Self.read(storage, programs, source())
+        show(index)
+    }
+
+    /// A new page closes Recent PRs, as the demo does.
+    private func show(_ index: Int) {
+        self.index = index
+        recordsOpen = false
+        page = history.map { ProgressPage($0, chip: chip, index: index) }
+    }
+
+    private static func read(
+        _ storage: any HistoryStorage, _ programs: [Program], _ source: Source
+    ) -> Loaded<ProgressHistory> {
+        .reading("Progress", logger: logger) {
+            let history = try storage.history()
+            return ProgressHistory(
+                entries: try HistoryEntry.entries(of: history, programs: programs),
+                history: history,
+                programs: programs,
+                today: source.today,
+                active: source.active,
+                lastEnded: source.lastEnded,
+                weekOpens: source.weekOpens
+            )
+        }
+    }
+}

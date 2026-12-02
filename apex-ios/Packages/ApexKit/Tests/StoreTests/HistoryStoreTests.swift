@@ -42,6 +42,21 @@ struct HistoryStoreTests {
         #expect(try store.history().isEmpty)
     }
 
+    /// A run says the day it ended, and the run the app is on that it has not: Progress counts no session of a run
+    /// as due after its last day.
+    @Test func aRunSaysTheDayItEnded() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "foundations", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "a", days: 0)
+        try store.endRun(on: Self.day("2026-08-22"))
+        try store.startRun(of: "pillars", on: Self.day("2026-08-23"))
+        try workout(store, week: 1, "upper", days: 4)
+
+        let history = try store.history()
+
+        #expect(history.map(\.endedOn) == [try Self.day("2026-08-22"), nil])
+    }
+
     /// Every run with a finished workout, oldest first, each with its own workouts and what they hold; a run with
     /// none is left out.
     @Test func everyRunComesWithItsFinishedWorkouts() throws {

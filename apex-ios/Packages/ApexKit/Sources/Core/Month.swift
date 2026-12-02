@@ -22,6 +22,13 @@ public struct Month: Hashable, Comparable, Sendable {
         return Self(first: Self.firstDay(year: newYear, month: newMonth + 1))
     }
 
+    /// How many months after `other` this month is. Negative when it is earlier.
+    public func months(since other: Self) -> Int {
+        let (year, month) = Self.parts(of: first)
+        let (otherYear, otherMonth) = Self.parts(of: other.first)
+        return (year - otherYear) * 12 + month - otherMonth
+    }
+
     public static func < (earlier: Self, later: Self) -> Bool { earlier.first < later.first }
 
     private init(first: Day) {

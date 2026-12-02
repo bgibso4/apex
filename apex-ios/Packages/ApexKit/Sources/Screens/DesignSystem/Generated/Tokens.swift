@@ -117,6 +117,7 @@ enum Tokens {
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let statNote = Font.system(size: 11.5, weight: .semibold).monospacedDigit()
         static let statValue = Font.system(size: 18, weight: .heavy).monospacedDigit()
+        static let supersetRest = Font.system(size: 13, weight: .heavy).monospacedDigit()
         static let tabTitle = Font.system(size: 28, weight: .heavy).monospacedDigit()
         static let tileDay = Font.system(size: 18, weight: .bold).monospacedDigit()
         static let value = Font.system(size: 13, weight: .semibold).monospacedDigit()

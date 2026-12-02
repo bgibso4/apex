@@ -94,4 +94,32 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertEqual(after[0], before[0], accuracy: 0.5, "The card's name moved as the clock showed")
         XCTAssertEqual(after[1], before[1], accuracy: 0.5, "The card's rows moved as the clock showed")
     }
+
+    /// The review of #193: the rest after a superset's round showed in place of its round, larger, and the members
+    /// moved down. Its room is always laid out beside the round, as the live demo draws it. On the live demo's
+    /// superset: Plyo Push-up's set 1, then Copenhagen Plank's, which ends the round and starts its rest.
+    func testASupersetsRestMovesNothing() {
+        let app = launchApp(["-State", "live.exercises"])
+        let superset = app.descendants(matching: .any)["live.superset"]
+        let plyo = app.descendants(matching: .any)["live.exercise.plyo-push-up"]
+        XCTAssertTrue(plyo.appears(within: 10), failure(in: app, "The workout did not open"))
+        plyo.tap()
+        app.buttons["live.set.plyo-push-up.1"].tap()
+        let plank = app.buttons["live.set.copenhagen-plank.1"]
+        XCTAssertTrue(plank.appears(within: 5), failure(in: app, "Copenhagen Plank did not open"))
+        let before = plyo.frame.minY - superset.frame.minY
+
+        // ▶ then ■: the round's last set, logged.
+        plank.tap()
+        XCTAssertTrue(plank.satisfies("value == 'running'", within: 5), failure(in: app, "▶ did not start the set"))
+        plank.tap()
+
+        XCTAssertTrue(
+            app.buttons["live.set.plyo-push-up.2"].appears(within: 5),
+            failure(in: app, "The round did not end on Plyo Push-up"))
+        XCTAssertTrue(
+            app.buttons["live.superset.rest"].isEnabled, failure(in: app, "The round's rest did not show"))
+        XCTAssertEqual(
+            plyo.frame.minY - superset.frame.minY, before, accuracy: 0.5, "The members moved as the rest showed")
+    }
 }

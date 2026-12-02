@@ -13,7 +13,8 @@ struct HomeEndProgramTests {
         store = try Store(.inMemory)
     }
 
-    /// End program lands on Home until the Program summary exists: the overview goes, and Home says what ended.
+    /// End program lands on the ended run's Program summary in the overview's place: Back goes to Home, which says
+    /// what ended.
     @Test func endingFromTheOverviewLeavesItForHomeWhichSaysWhatEnded() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         let model = try home(today: "2026-08-20")
@@ -23,12 +24,13 @@ struct HomeEndProgramTests {
         overview.askToEnd()
         overview.confirmEnd()
 
-        #expect(model.path.isEmpty)
+        #expect(model.path.count == 1)
+        if case .summary = model.path.first {} else { Issue.record("The summary is not in its place: \(model.path)") }
         #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
     /// Review focus: End with Programs pushed over the overview, through the menu's Browse programs.
-    @Test func endingUnderProgramsLeavesNothingOnThePath() throws {
+    @Test func endingUnderProgramsLeavesOnlyTheSummaryOnThePath() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         let model = try home(today: "2026-08-20")
         model.openOverview()
@@ -39,7 +41,8 @@ struct HomeEndProgramTests {
         overview.askToEnd()
         overview.confirmEnd()
 
-        #expect(model.path.isEmpty)
+        #expect(model.path.count == 1)
+        if case .summary = model.path.first {} else { Issue.record("The summary is not in its place: \(model.path)") }
         #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 

@@ -13,6 +13,9 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case history(HistoryModel)
     /// A finished workout, from a History row.
     case sessionDetail(SessionDetailModel)
+    /// A run's report: from Home's program-complete card and ended card, and in the overview's place once End
+    /// program has ended its run.
+    case summary(ProgramSummaryModel)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

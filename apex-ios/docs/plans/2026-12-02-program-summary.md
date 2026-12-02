@@ -62,11 +62,18 @@ Each from a fixture (`TestSupport/Fixtures.swift`): a finished Pillars run with 
 2. Cardio left out until cardio is logged.
 3. Main lifts' start → end is the heaviest working set of the first and last workout that trained the lift in the run.
 4. Est. 1RM rise is measured against the lift's est. 1RM before the run's first workout; a lift with no earlier history rises from its first workout in the run.
+5. (15a) Most missed shows only when a weekday was missed more than once; on a tie, the weekday missed first.
+6. (15a) A weighted bodyweight lift's weight is written as logged ("35 → 55"), not as added load ("+35 → +55" in the demo): nothing in an exercise says its weight is added to the body.
+7. (15a) Best streak is Home's celebration card's, in weeks ("5 wks"); the demo writes "24" with no unit.
+8. (15a) A run ended on or after its last planned day reads as finished (no "· Ended").
+9. (15a) Main lifts are the program's own (`Program.mainLifts`): the sample Pillars has four, the demo lists seven (it counts Barbell Row, Romanian Deadlift and Overhead Press).
 
 ## Where it stands
 
-2026-12-02, worker `seg15a`, handing off at its context limit: this plan only, no code. Next: 15a from its first step (the model's Mac tests: top card, Main lifts, Adherence from a fixture run; then the page, the states, the three ways in). Read before starting: `ScreenModels/Home/ProgramComplete.swift` (the top card's numbers already exist there), `RunProgress` (`adherence`, `bestStreak`, `days(ofBlock:)`), `HistoryEntry`, `WorkoutSummary`, `Training/BodyPart.swift` (six groups only: no muscles yet, hence 15d), and the two `segment 15` comments in `Screens/Home/HomeScreen.swift`.
+- 2026-12-02, `seg15a`: this plan only.
+- 2026-12-02, `seg15b`: **15a built** on `feat/ios-program-summary`: `ProgramSummaryModel`/`ProgramSummary`/`LiftChange` (`ScreenModels/Summary/`), the page (`Screens/Summary/`: top card, Main lifts, Adherence), the three ways in, `summary.finished` and `summary.ended` with pictures, the End journey landing on the summary and going Back to Home. Hand-drawn: the phase bar is `BlockBars`, reused; no new chart. Next: 15b (Personal records with the in-place expand, Protocols, `summary.recordsExpanded`), branched from main.
 
 ## What did not go as planned
 
-(filled per PR)
+- 15a: the top card reuses Home's `BlockBars` (Locked: "reuses Home's phase bar"), so its bars are Home's 8 pt with block gaps and thin deloads, not the demo's flat 6 pt row. The stat row is the demo's (values 15/700, labels left-aligned), not `EarnedCard`'s centred one.
+- 15a: End program lands on the summary through `HomeModel.refresh()` (an overview whose run is the one that ended last gives its place to that run's summary), so a run ended under an open overview by any means lands there too; no new callback.

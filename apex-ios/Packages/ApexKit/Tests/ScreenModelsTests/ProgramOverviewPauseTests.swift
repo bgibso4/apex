@@ -274,7 +274,9 @@ struct ProgramOverviewPauseTests {
         #expect(overview.endQuestion?.message == "You’re in week 3 of 11. Your workouts stay in History.")
         overview.confirmEnd()
 
-        #expect(home.path.isEmpty)
+        // The ended run's summary stands in the overview's place.
+        #expect(home.path.count == 1)
+        if case .summary = home.path.first {} else { Issue.record("The summary is not in its place: \(home.path)") }
         #expect(home.program.map(\.endedLine) == .loaded("Pillars ended Sep 1"))
         #expect(try store.currentRun() == nil)
     }

@@ -51,6 +51,8 @@
     { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
+    { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
+    { "name": "summary.ended", "page": "design/export/app/summaryEnded.dc.html" },
     { "name": "calendar.today", "page": "design/export/app/calendar.dc.html" },
     { "name": "calendar.otherMonth", "page": "design/export/app/calendar.dc.html", "taps": ["›"] },
     { "name": "calendar.done", "page": "design/export/app/calendar.dc.html", "clicks": ["Done"] },

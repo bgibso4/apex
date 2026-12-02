@@ -38,6 +38,7 @@ struct HomeScreen: View {
                 case .calendar(let calendar): CalendarScreen(model: calendar)
                 case .history(let history): HistoryScreen(model: history)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
+                case .summary(let summary): ProgramSummaryScreen(model: summary)
                 }
             }
             .toolbar {
@@ -135,13 +136,13 @@ extension HomeScreen {
                 .rises(order: Self.programRise, when: hasArrived)
             case .loaded(.ended(let ended)):
                 thisWeek(ended.week, hasArrived: hasArrived)
-                // Its tap opens the Program summary (segment 15), not built: until then it is no button, so
-                // nothing looks tappable that does nothing.
-                HomeProgramCard(card: ended.card, note: ended.note)
-                    // For the journeys.
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("home.endedProgram")
-                    .rises(order: Self.programRise, when: hasArrived)
+                // Its tap opens the ended run's Program summary (summaryEnded's note: "Home's ended card opens it").
+                Button(action: model.openSummary) {
+                    HomeProgramCard(card: ended.card, note: ended.note)
+                }
+                .buttonStyle(.cardPress)
+                .accessibilityIdentifier("home.endedProgram")
+                .rises(order: Self.programRise, when: hasArrived)
             case .loaded(.none), .failed:
                 EmptyView()
             }
@@ -171,12 +172,14 @@ extension HomeScreen {
         switch program {
         case .loaded(.active(let home)):
             VStack(spacing: Tokens.Spacing.cardGap) {
-                // Above Up next once the run is past its last week (13f). No button until the Program summary
-                // (segment 15) is built: nothing looks tappable that does nothing.
+                // Above Up next once the run is past its last week (13f). The whole card opens the Program summary
+                // (summary-decisions, inherited: 20e).
                 if let celebration = home.celebration {
-                    ProgramCompleteView(card: celebration)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("home.programComplete")
+                    Button(action: model.openSummary) {
+                        ProgramCompleteView(card: celebration)
+                    }
+                    .buttonStyle(.cardPress)
+                    .accessibilityIdentifier("home.programComplete")
                 }
                 today(home.today)
                     // For the journeys: the card is there whatever the day makes it.

@@ -82,10 +82,9 @@
 
         @Test func fillingAgainReplacesWhatWasThere() throws {
             let store = try Store(.inMemory)
-            try store.startRun(of: "functional-athlete", on: Self.today.adding(days: -2))
-
             try history(store).fill()
             let first = try store.finishedWorkouts()
+
             try history(store).fill()
 
             #expect(try store.currentRun()?.programID == "pillars")
@@ -95,6 +94,82 @@
             #expect(again.map(\.startedAt) == first.map(\.startedAt))
             #expect(again.map(\.finishedAt) == first.map(\.finishedAt))
             #expect(Set(again.map(\.id)).isDisjoint(with: first.map(\.id)))
+        }
+
+        // MARK: The program the app is on (Ben, 2026-12-01: he expected the sample data to save him typing weights)
+
+        /// Sunday 2026-08-16, the Sunday of today's week: Functional Athlete started on it.
+        private static let sunday = Day.fixture("2026-08-16")
+
+        private func functionalAthlete() throws -> (Store, Program) {
+            let store = try Store(.inMemory)
+            try store.startRun(of: "functional-athlete", on: Self.sunday)
+            return (store, try #require(Program.builtIn.first { $0.id == "functional-athlete" }))
+        }
+
+        /// Fill keeps the program the app is on, and the day its run started.
+        @Test func fillKeepsTheProgramTheAppIsOnAndItsStartDay() throws {
+            let (store, _) = try functionalAthlete()
+
+            let summary = try history(store).fill()
+
+            let run = try #require(try store.currentRun())
+            #expect(run.programID == "functional-athlete")
+            #expect(run.startedOn == Self.sunday)
+            #expect(summary.program == "Functional Athlete")
+        }
+
+        /// Every exercise of the program that takes a weight has a last time with a weight in every set, though
+        /// the run started this week: the sessions it has not reached yet are done once the week before it.
+        @Test func everyWeightedExerciseOfTheProgramHasALastWeight() throws {
+            let (store, program) = try functionalAthlete()
+
+            try history(store).fill()
+
+            let weighted = program.sessions.flatMap(\.exercises).map(\.exercise).filter(\.takesWeight)
+            let last = try store.lastTimes(of: weighted.map(\.id))
+            #expect(!weighted.isEmpty)
+            for exercise in weighted {
+                let time = try #require(last[exercise.id], "\(exercise.id) has no last time")
+                #expect(time.inOrder.allSatisfy { ($0.pounds ?? 0) > 0 }, "\(exercise.id) has a set with no weight")
+            }
+        }
+
+        /// Nothing is dated today or after, and today's session is left to do.
+        @Test func nothingIsDoneTodayOrAfter() throws {
+            let (store, _) = try functionalAthlete()
+
+            try history(store).fill()
+
+            #expect(try store.finishedWorkouts().allSatisfy { $0.day < Self.today })
+            #expect(try store.openWorkout() == nil)
+        }
+
+        /// Every main lift of every program the app has gets a sample est. 1RM, so no main lift's weight is empty.
+        @Test(arguments: Program.builtIn.map(\.id))
+        func everyMainLiftHasASampleMax(of programID: Program.ID) throws {
+            let store = try Store(.inMemory)
+            try store.startRun(of: programID, on: Self.sunday)
+            let program = try #require(Program.builtIn.first { $0.id == programID })
+
+            try history(store).fill()
+
+            let maxes = try store.estimatedMaxes()
+            for lift in program.mainLifts {
+                #expect((maxes[lift.lift.id] ?? 0) > 0, "\(lift.lift.id) has no est. 1RM")
+            }
+        }
+
+        /// A run of a program this build does not have is replaced by Pillars, as with none.
+        @Test func aRunOfAnUnknownProgramFillsPillars() throws {
+            let store = try Store(.inMemory)
+            try store.startRun(of: "gone", on: Self.sunday)
+
+            try history(store).fill()
+
+            let run = try #require(try store.currentRun())
+            #expect(run.programID == "pillars")
+            #expect(run.startedOn == Day.fixture("2026-07-26"))
         }
 
         /// A fill that fails part way leaves nothing behind it: no half history, and no workout left open weeks
@@ -114,7 +189,7 @@
                 sessions: pillars.sessions + [Program.Session(monday.name, on: .saturday, slots: monday.slots)],
                 mainLifts: pillars.mainLifts
             )
-            let history = SampleHistory(store: store, program: twice, today: { Self.today }, zone: { Self.zone })
+            let history = SampleHistory(store: store, pillars: twice, today: { Self.today }, zone: { Self.zone })
 
             #expect(throws: (any Error).self) { try history.fill() }
 

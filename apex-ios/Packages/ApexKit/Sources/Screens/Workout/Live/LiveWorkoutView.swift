@@ -59,8 +59,8 @@ struct LiveWorkoutView: View {
                 // The demo's glyph is white, not the accent.
                 Menu("More", systemImage: "ellipsis") {
                     Section {
-                        Button("Finish workout", action: model.askToFinish)
-                        Button("Discard workout", role: .destructive, action: model.askToDiscard)
+                        Button("Finish workout", systemImage: "flag.checkered", action: model.askToFinish)
+                        Button("Discard workout", systemImage: "trash", role: .destructive, action: model.askToDiscard)
                     }
                 }
                 .tint(Tokens.Color.text)

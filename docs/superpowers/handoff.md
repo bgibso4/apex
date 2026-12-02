@@ -16,9 +16,9 @@ Last updated: 2026-12-01, by the session that finished segment 6 (worker `seg6d`
 ## Where things stand
 
 - **Segments 1 to 4 are done** (pull requests #102 to #137, and Ben's reviews through #150). Each segment's plan is in `apex-ios/docs/plans/` and its rules are in `AGENTS.md`. What this note said about them is in `git show 20b85c5:docs/superpowers/handoff.md`.
-- **Segment 5, the live workout: logging, is built** (#151, #154, #158 to #162, #164 and the rest-over banner): the live workout, the set editor, RPE, last times, supersets, distances, timed sets and the time editor, the lock-screen card and the banner. Its pull requests, one by one, are in this note as it stood before this rewrite: `git show 02968f5:docs/superpowers/handoff.md`, "Where things stand".
+- **Segment 5, the live workout: logging, is built** (#151, #154, #158 to #162, #164 and #165, the rest-over banner): the live workout, the set editor, RPE, last times, supersets, distances, timed sets and the time editor, the lock-screen card and the banner. Its pull requests one by one, and the detail of what was open with Ben for it (issue 153's defaults, what only the phone can judge of the card and banner: the stale date, the timer text's width, the banner with the app closed, the permission prompt), are in this note as it stood before this rewrite: `git show 02968f5:docs/superpowers/handoff.md`, "Where things stand" and "Open with Ben for segment 5".
 - **Segment 6, the live workout: finishing, is built** (2026-12-01; each pull request merged with `checks` and `mac-gate` green and a second agent's review):
-  - **#166, 6a · PRs in the moment** (worker `seg6`). The PR rule in `Training` (`PersonalRecord`: Epley est. 1RM, or the heaviest for 1, 3, 5, 8, 12, 15 reps, compared exactly as weight × (30 + reps)), lift histories read once as a workout opens, the tag on the set and on a closed card, the success haptic in place of the tap.
+  - **#166, 6a · PRs in the moment** (worker `seg6`). The PR rule in `Training` (`PersonalRecord`: an Epley est. 1RM above the history's, compared exactly as weight × (30 + reps), or the heaviest weight for 1, 3, 5, 8, 12 or 15 reps), lift histories read once as a workout opens, the tag on the set and on a closed card, the success haptic in place of the tap.
   - **#168, 6b · Workout complete** (worker `seg6b`). The screen Finish lands on: the title, the earned card (Time · PRs · Sets · Avg RPE), PRs, Done and View session (inert until segment 9), w19's story and w20's tick. Picture `live.complete`.
   - **#169, 6c · the progression prompt** (worker `seg6c`). Migration `v9`, `workout_progression`: his answer, never what follows. Up and down rules, ✓ ✕ and Undo under the RPE row, next session's weight from his answer. Picture `live.prompt`.
   - **#172, 6d · the skip sheet** (worker `seg6d`; issue 152, item 6: "follow the mock"). Finish with exercises not logged opens the sheet in place of the system dialog: "N exercises not logged", a reason pill per row on Apple's menu (Ran out of time · No equipment · Machine busy · It hurt; picked again clears), "Use <reason> for the rest", Finish workout, Keep going. Migration `v10`, `workout_skip_reason`: the reason as picked; that an exercise was skipped is never stored. Workout complete gains Skipped. Picture `live.skip`; `LiveWorkoutJourneyTests` walks the sheet.
@@ -30,19 +30,19 @@ Last updated: 2026-12-01, by the session that finished segment 6 (worker `seg6d`
 
 ## Open with Ben for segments 5 and 6
 
-- **Issue 167 holds segment 6's defaults.** Those from `seg6d`, as reported to the lead:
+- **Issue 167 holds segment 6's defaults** from 6a to 6c. Those from `seg6d` are not on it yet (reported to the lead, who files them there):
   - The skip sheet: the reason picked last (for "Use … for the rest") is kept in memory, so a kill forgets it (the reasons stay); the pill fill is the README's tonal 6% where the demo draws 8%; reasons on Apple's menu, not the demo's drawn one; a finish without the sheet (Finish as it is, ending the program) lists Skipped with no reason; a little more room under Keep going, as every content-height sheet has.
   - The half-done set: logged in the zone ▶ was pressed in; ▶ fixes the running set's weight, so an edit to an earlier set's weight no longer carries onto it while it runs.
   - APEX Dev's icon: the mark drawn at 82% and raised over the band, which on the real icon would meet its feet.
 - **Issue 152:** 1 to 14 answered and built; 6 (the skip sheet) and 17 (the half-done set) built. Still his: 15, 16, 18 to 20 (only the next set starts; the minutes wheel 0 to 59 and typed digits; a time edited before its set runs; the Hip Mobility Flow as a 6:30 countdown; no rest started by reps while a timed set runs).
-- **Issue 153, the lock-screen card and the banner:** built, with defaults for him; 1b, the log-set button, designed and deferred.
+- **Issue 153, the lock-screen card and the banner:** built (#164, #165), with defaults for him; 1b, the log-set button, designed and deferred.
 - **The run inside a workout** (the Easy Run): still a planned time and a tick (decision 7).
 - **Bringing his old data over** (segment 11): his weights and est. 1RMs, once; how goes to him as options first.
 - **What only the phone can judge:** the card on the lock screen, the island and the banner (nothing has started a Live Activity or a banner on any device); the PR tag's fade, Workout complete's story, the prompt's motion; the skip sheet's menu and motion; APEX Dev's icon on the home screen. Ben has been away from the Mac: no `make device` since segment 5.
 
 ## Do now
 
-- **Every build here is APEX Dev** (`AGENTS.md`, "Two apps"): `make run` and `make device` install the Debug build, `com.cadre.apex.dev`, with a database of its own; APEX is the Release build.
+- **Every build here is APEX Dev** (`AGENTS.md`, "Two apps"): `make run` and `make device` install the Debug build, `com.cadre.apex.dev`, with a database of its own; APEX (`com.cadre.apex`) is the Release build, where Ben's real data will live from segment 17. To give APEX Dev something to show, open the device lab (hold the wordmark on Home, or `make device STATE=lab.history`) › Sample history › Fill. Never write `com.cadre.apex` into a recipe, a test or the app: `Signing.xcconfig` is the one place.
 - **Next, by the roadmap:** segment 7 (Home's other states) or segment 9 (Session detail, which takes Delete workout from the done card and makes View session live), as the lead chooses. Segment 6's "motion and haptics of the flow" wait for a pass on the phone.
 - **Left from segments 5 and 6, for whoever reaches it:**
   - **Not built:** Detail, Swap and Note on a card (Detail is segment 13); Add exercise and Reorder, so Workout complete's Added and Swapped never show; to failure; est. 1RM entry.
@@ -53,7 +53,7 @@ Last updated: 2026-12-01, by the session that finished segment 6 (worker `seg6d`
 - **You are in your own Herdr worktree**; the lead (Herdr agent `lead`) sits in the main checkout at `~/projects/apex`. First command: `make -C apex-ios setup`. If you find changes in your working tree that you did not make, stop and say so.
 - **A technology choice goes to Ben before it is built on** (Ben, 2026-11-28). **He reviews a screen only when it is handed to him finished against its mock** (2026-11-29).
 - **Simulator runs queue on this Mac by themselves** and wait for it to be calm (`AGENTS.md`, "Keeping it fast"). Quote each run's `mac before the run: …` line beside every time you report. A gate is posted only if HEAD stays put during the run: don't commit while it runs.
-- **How a segment is run:** write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, and carry it out yourself with `superpowers:executing-plans`; the design export is the approved brief for a screen.
+- **How a segment is run:** write the plan with `superpowers:writing-plans` at `apex-ios/docs/plans/`, commit it, and carry it out yourself with `superpowers:executing-plans`; the design export is the approved brief for a screen. Use one `ios-verifier` agent for build and test evidence. Run `make -C apex-ios gate-tests` twice before taking a baseline in a new checkout (its first run is slow). When the segment merges, tick it in the roadmap, rewrite this note and report to the lead.
 - Before a merge: a second agent's review; push, then `make -C apex-ios gate`. Run `make -C apex-ios unused` after every round of review fixes. A merge needs `checks` and `mac-gate` green on the head commit (`AGENTS.md`, "Merging"). Prove each review fix with a test that fails without it.
 
 ## Numbers when segment 6 merged

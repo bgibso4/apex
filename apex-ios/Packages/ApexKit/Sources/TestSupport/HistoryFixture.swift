@@ -1,0 +1,123 @@
+import Core
+import Foundation
+import ScreenModels
+import Store
+import Training
+
+/// The History demo's sample, written through the real store (`design/export/app/history.dc.html`, its `gen`):
+/// Foundations from Mon, Jul 6, then Pillars from Mon, Aug 3, every session done on its day up to Wed, Sep 23,
+/// but Aug 7, Sep 15 and Sep 21; Monday Sep 21's squat done Tuesday at 6:10 AM and Tuesday's own session at
+/// 6:40 PM (9b); a PR on each of the demo's PR days (its `PRD`); two sets short on a day whose date divides by 4.
+/// Every set of reps is 5 at one weight an exercise, raised 5 lb on its PR day, so a record is set then and only
+/// then (`HistoryFixtureTests` holds the days). The demo's runs logged apart from a session are not in it: the app
+/// logs none yet.
+enum HistoryFixture {
+    private static let foundationsStart = Day.fixture("2026-07-06")
+    private static let pillarsStart = Day.fixture("2026-08-03")
+    private static let last = Day.fixture("2026-09-23")
+    private static let missed = Set(["2026-08-07", "2026-09-15", "2026-09-21"].map(Day.fixture))
+    /// The demo's `PRD`: on that day, the session's first and second exercise of reps that set a record.
+    private static let records: [String: [Int]] = [
+        "2026-07-29": [0], "2026-08-11": [0], "2026-08-13": [1], "2026-08-15": [0], "2026-08-17": [0, 1],
+        "2026-08-27": [1], "2026-09-10": [0, 1], "2026-09-14": [0], "2026-09-18": [0], "2026-09-21": [0],
+    ]
+    private static let twoADay = Day.fixture("2026-09-22")
+
+    /// Writes the sample into `store`, on `programs` (`Program.samplesForHistory`).
+    static func write(into store: Store, programs: [Program]) throws {
+        var writer = Writer(store: store)
+        for (id, first, end) in [
+            ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, last),
+        ] {
+            guard let program = programs.first(where: { $0.id == id }) else { fatalError("No sample \(id)") }
+            try store.startRun(of: id, on: first)
+            var day = first
+            while day <= end {
+                let week = day.days(since: first) / 7 + 1
+                if day == twoADay, let squat = program.sessions(on: .monday).first {
+                    // Monday's session, done the next morning, then the day's own in the evening (9b).
+                    try writer.done(squat, week: week, of: program, on: day, at: 6 * 60 + 10, records: "2026-09-21")
+                    for session in program.sessions(on: day.weekday) {
+                        try writer.done(session, week: week, of: program, on: day, at: 18 * 60 + 40)
+                    }
+                } else if !missed.contains(day) {
+                    for session in program.sessions(on: day.weekday) {
+                        let short = (Int(day.iso.suffix(2)) ?? 1).isMultiple(of: 4)
+                        try writer.done(session, week: week, of: program, on: day, short: short)
+                    }
+                }
+                day = day.adding(days: 1)
+            }
+        }
+    }
+
+    /// Logs workouts, keeping each exercise's weight from one to the next.
+    private struct Writer {
+        let store: Store
+        var weights: [Exercise.ID: Double] = [:]
+
+        /// Does `session` of `week` on `day` at `minutes` past midnight (7:00 by default), every planned set
+        /// logged but the last two when `short`, finished 55 minutes later.
+        mutating func done(
+            _ session: Program.Session,
+            week: Int,
+            of program: Program,
+            on day: Day,
+            at minutes: Int = 7 * 60,
+            short: Bool = false,
+            records: String? = nil
+        ) throws {
+            let midnight = try Date("\(day.iso)T00:00:00Z", strategy: .iso8601)
+            let start = midnight.addingTimeInterval(Double(minutes) * 60)
+            try store.startWorkout(week: week, sessionID: session.id, at: start, in: .gmt)
+            let planned = program.planned(session, inWeek: week).flatMap(\.members)
+            let raised = HistoryFixture.records[records ?? day.iso] ?? []
+            var sets: [LoggedSet] = []
+            var ofReps = 0
+            for exercise in planned {
+                let id = exercise.exercise.id
+                if case .reps = exercise.amount {
+                    if raised.contains(ofReps) { weights[id, default: 100] += 5 }
+                    ofReps += 1
+                }
+                for number in 1...exercise.sets {
+                    sets.append(LoggedSet(exerciseID: id, number: number, values: values(of: exercise), loggedAt: nil))
+                }
+            }
+            for (index, set) in sets.dropLast(short ? 2 : 0).enumerated() {
+                try store.logSet(
+                    exerciseID: set.exerciseID,
+                    number: set.number,
+                    values: set.values,
+                    at: start.addingTimeInterval(Double(index) * 60),
+                    in: .gmt
+                )
+            }
+            try store.finishWorkout(at: start.addingTimeInterval(55 * 60))
+        }
+
+        private func values(of exercise: PlannedExercise) -> SetValues {
+            switch exercise.amount {
+            case .reps: SetValues(pounds: weights[exercise.exercise.id, default: 100], reps: 5)
+            case .seconds(let seconds): SetValues(seconds: seconds)
+            case .meters(let meters): SetValues(meters: meters)
+            case .round: SetValues(reps: 1)
+            }
+        }
+    }
+}
+
+extension DesignedState {
+    /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample
+    /// is drawn on, Sep 24, with every workout of that sample (`HistoryFixture`); for `history.filter`, with its filter
+    /// sheet open.
+    @MainActor func history() -> AppModel {
+        let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
+            try HistoryFixture.write(into: $0, programs: Program.samplesForHistory)
+        }
+        let history = programs.history()
+        // The demo's filter button: the sheet open, Body part open, nothing picked.
+        history.isFiltering = self == .historyFilter
+        return AppModel(home: HomeModel(programs: programs, path: [.history(history)]))
+    }
+}

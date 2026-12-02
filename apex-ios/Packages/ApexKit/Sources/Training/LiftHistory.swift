@@ -30,10 +30,6 @@ public struct LiftHistory: Equatable, Sendable {
         heaviest.map { PersonalRecord.estimatedMaxScore(pounds: $0.value, reps: $0.key) }.max()
     }
 
-    /// The best est. 1RM before (Epley's), in pounds, unrounded: what an est. 1RM PR's gain is counted from. Nil
-    /// with no set.
-    public var estimatedMax: Double? { estimatedMaxScore.map { $0 / 30 } }
-
     /// The record to beat for `count` reps: the heaviest weight of any set of `count` reps or more (a set counts
     /// for every count at or below its reps). Nil when no set reached that many.
     func heaviest(forAtLeast count: Int) -> Double? {

@@ -89,12 +89,40 @@ struct LiveWorkoutSwapTests {
         #expect(live.workout.exercises.last?.exercise.id == "lat-pulldown")
     }
 
+    /// Add keeps its plan from last time with the exercise, so Home's resume card, read without last time, counts
+    /// it done only after as many sets as the live screen plans.
+    @Test func addKeepsThePlanFromLastTime() throws {
+        try fixture.lastWeek([
+            "lat-pulldown": [1: SetValues(pounds: 100, reps: 10), 2: SetValues(pounds: 100, reps: 9)]
+        ])
+        let (_, live) = try fixture.started()
+        live.openAdd()
+        live.pickRow("lat-pulldown")
+        live.addPicked(next: false)
+        let change = try #require(try fixture.store.openWorkout()?.changes.first)
+        #expect(change.plan == WorkoutChange.Plan(sets: 2, kind: .reps, amount: 10))
+        #expect(live.workout.exercises.last?.rows.count == 2)
+    }
+
     @Test func aTappedRowTappedAgainIsLetGo() throws {
         let (_, live) = try fixture.started()
         live.openAdd()
         live.pickRow("lat-pulldown")
         live.pickRow("lat-pulldown")
         #expect(live.picker?.picked == nil)
+    }
+
+    /// A plan from a failed read of last time would be kept for good: nothing is added, the picker stays open.
+    @Test func addWhoseLastTimeCannotBeReadAddsNothing() throws {
+        let failing = FailingStorage(fixture.store)
+        let (_, live) = try fixture.started(failing)
+        live.openAdd()
+        live.pickRow("lat-pulldown")
+        failing.failsLastTimesRead = true
+        live.addPicked(next: false)
+        #expect(live.failure != nil)
+        #expect(live.picker?.picked == "lat-pulldown")
+        #expect(try fixture.store.openWorkout()?.changes.isEmpty == true)
     }
 
     @Test func aSwapThatFailsIsSaidAndChangesNothing() throws {

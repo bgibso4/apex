@@ -2,27 +2,66 @@ import Core
 import Foundation
 import Training
 
-/// The weeks a Run trend is drawn over: the ones shown, ending on today, and the three before them that the
-/// 4-week average reaches back into (26a). The tab's tiles use it over 12 weeks; Trends over its range.
+/// The weeks a Run trend is drawn over: the ones shown, the last ending on today or a whole number of weeks before
+/// it, and the three before them that the 4-week average reaches back into (26a). The tab's tiles use it over the
+/// 12 weeks ending today; Trends over its page's. Its values and scales are the tiles' and Trends' both.
 nonisolated struct RunTrend {
     /// Every week counted, oldest first: the three before the shown ones, then the shown.
     let all: [RunWeek]
     let measures: Measures
-    private let weeks: Int
+    /// The weeks shown, the last of `all`.
+    let weeks: Int
 
     /// A 4-week average needs the three weeks before the first shown.
     private static let before = 3
     /// The pace every pace scale reaches: 10:00 a unit (the demo's 600 s).
     static let paceAnchor: Double = 600
 
-    init(runs: [LoggedRun], weeks: Int, today: Day, measures: Measures) {
-        all = RunWeek.weeks(of: runs, count: weeks + Self.before, endingOn: today)
+    init(runs: [LoggedRun], weeks: Int, endingOn last: Day, measures: Measures) {
+        all = RunWeek.weeks(of: runs, count: weeks + Self.before, endingOn: last)
         self.measures = measures
         self.weeks = weeks
     }
 
-    /// The week ending today.
+    /// The last week shown.
     var lastWeek: RunWeek { all.last ?? RunWeek() }
+
+    /// Distance a week, in the Distance setting's unit.
+    var distances: [Double?] { all.map { measures.distanceValue($0.meters) } }
+    /// Runs a week.
+    var counts: [Double?] { all.map { Double($0.runs) } }
+    /// Pace a week, in seconds a unit of the Distance setting; nil with no run.
+    var paces: [Double?] {
+        let perUnit = self.perUnit
+        return all.map { $0.secondsPerMeter.map { $0 * perUnit } }
+    }
+    var painsDuring: [Double?] { all.map(\.painDuring) }
+    var painsAfter: [Double?] { all.map(\.painAfter) }
+
+    /// A unit of the Distance setting, in meters.
+    var perUnit: Double { Measures.meters(1, in: measures.units.distance) }
+
+    /// Distance's scale top: the most in a shown week, up to a multiple of 3, and at least 3.
+    var distanceTop: Double { Self.top(of: shown(distances).compactMap(\.self), step: 3, least: 3) }
+    /// Runs' scale top: the most in a shown week, at least 2.
+    var countTop: Double { max(2, shown(counts).compactMap(\.self).max() ?? 0) }
+    /// Pace's scale, fastest to slowest: whole minutes, at least two apart, reaching 10:00 (the demo's).
+    var paceScale: ClosedRange<Double> {
+        let shown = shown(paces).compactMap(\.self) + [Self.paceAnchor]
+        let low = ((shown.min() ?? Self.paceAnchor) / 60).rounded(.down) * 60
+        let high = max(low + 120, ((shown.max() ?? Self.paceAnchor) / 60).rounded(.up) * 60)
+        return low...high
+    }
+    /// Pain's scale top, During's and After's: even, at least 6.
+    var painTop: Double {
+        Self.top(of: (shown(painsDuring) + shown(painsAfter)).compactMap(\.self), step: 2, least: 6)
+    }
+
+    /// Where `pace` sits on `paceScale`: faster is higher.
+    func paceLevel(_ pace: Double) -> Double {
+        let scale = paceScale
+        return (scale.upperBound - pace) / (scale.upperBound - scale.lowerBound)
+    }
 
     /// The shown weeks' part of `values`, a value a week of `all`.
     func shown(_ values: [Double?]) -> [Double?] { Array(values.suffix(weeks)) }

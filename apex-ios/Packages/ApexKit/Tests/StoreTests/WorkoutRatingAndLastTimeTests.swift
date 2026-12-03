@@ -1,8 +1,9 @@
 import Core
 import Foundation
-import Store
 import Testing
 import Training
+
+@testable import Store
 
 /// What the live workout's second part writes and reads: the set editor's changes to several sets at once, an
 /// exercise's RPE, and what was done in an exercise the last time (5A: the weight it starts from, and the card's
@@ -71,6 +72,33 @@ struct WorkoutRatingAndLastTimeTests {
         #expect(try store.openWorkout()?.ratings == ["barbell-row": 9, "plank": 8])
     }
 
+    /// The card's Note (live demo, `saveNote`): made, changed in place, and gone when blank; the workout's own note
+    /// and the other exercises' stay.
+    @Test func anExercisesNoteIsKeptChangedAndTakenAwayWhenBlank() throws {
+        let store = try runStarted()
+        try Done(finishes: false).write(to: store)
+
+        try store.note(exerciseID: "barbell-row", "felt heavy")
+        try store.note(exerciseID: "plank", "form cue")
+        #expect(try store.openWorkout()?.notes == WorkoutNotes(["barbell-row": "felt heavy", "plank": "form cue"]))
+        // The workout's own note, as Edit session writes it.
+        try store.queue.write { database in
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_note (id, workout_id, exercise_id, text, created_at, updated_at)
+                    SELECT '00000000-0000-4000-8000-000000000009', id, NULL, 'good day', started_at, started_at
+                    FROM workout
+                    """)
+        }
+
+        try store.note(exerciseID: "barbell-row", "felt heavy, machine busy")
+        try store.note(exerciseID: "plank", "  ")
+        #expect(
+            try store.openWorkout()?.notes
+                == WorkoutNotes([nil: "good day", "barbell-row": "felt heavy, machine busy"]))
+        #expect(throws: Never.self) { try store.note(exerciseID: "plank", "") }
+    }
+
     @Test func discardingTakesTheRatingsWithIt() throws {
         let store = try runStarted()
         try Done(sets: [SetValues(pounds: 60, reps: 8)], rpe: 8, finishes: false).write(to: store)
@@ -85,6 +113,7 @@ struct WorkoutRatingAndLastTimeTests {
     @Test func withNoWorkoutInProgressARatingOrASetThrows() throws {
         let store = try runStarted()
         #expect(throws: StoreError.noWorkout) { try store.rate(exerciseID: "barbell-row", rpe: 8) }
+        #expect(throws: StoreError.noWorkout) { try store.note(exerciseID: "barbell-row", "felt heavy") }
         #expect(throws: StoreError.noWorkout) {
             try store.saveSets(exerciseID: "barbell-row", [1: SetValues(pounds: 60, reps: 8)])
         }

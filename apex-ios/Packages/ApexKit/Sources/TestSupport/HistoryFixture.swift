@@ -149,6 +149,8 @@ enum HistoryFixture {
             case .reps where !exercise.exercise.takesWeight: SetValues(reps: 5)
             case .reps: SetValues(pounds: weights[exercise.exercise.id, default: 100], reps: 5)
             case .seconds(let seconds): SetValues(seconds: seconds)
+            // The History sample holds no set to failure; a hold of 45 s would stand for one.
+            case .toFailure: SetValues(seconds: 45)
             case .meters(let meters): SetValues(meters: meters)
             case .round: SetValues(reps: 1)
             }

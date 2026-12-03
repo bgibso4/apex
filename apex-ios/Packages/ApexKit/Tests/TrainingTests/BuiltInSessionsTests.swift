@@ -19,6 +19,7 @@ struct BuiltInSessionsTests {
                 switch planned.amount {
                 case .reps(let reps): "\(reps)"
                 case .seconds(let seconds): "\(seconds)s"
+                case .toFailure: "failure"
                 case .meters(let meters): "\(meters)m"
                 case .round: "round"
                 }

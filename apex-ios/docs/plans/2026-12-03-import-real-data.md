@@ -77,6 +77,9 @@ exercise_resources (seg13e's Resources), run_logs (the Run tab), daily_health (W
 - An added exercise has no equipment, and its name is the old library's as written ("Lat Pulldowns - Machine").
 - An old exercise whose name is a built-in's maps to the built-in.
 - Calendar draws an ended run's planned days up to its last day only.
+- An old exercise with no row in the old library is named from its id ("jump_lunges" → "Jump Lunges"), Automatic, no muscles; two old exercises of one name become one added exercise.
+- Old library rows no kept workout names are counted as "old library exercises not needed" (they were "exercises: no home").
+- A left-out run with no end date reads its last session's day.
 
 ## What Ben does to import again
 
@@ -84,6 +87,6 @@ In APEX Dev: Device lab › Sample history › Empty the database, then Device l
 
 ## Hand-off
 
-- Done: plan (73c9e87); item 1, Calendar draws ended runs' plans (5aa9607, tests in CalendarModelTests and CalendarDayCardTests; two older tests changed with the rule: `withNoProgramTheEndedRunsPlanShowsUpToItsLastDay`, `anEarlierProgramsDayIsAMossRing` now checks Jul 4); origin/main merged (#259, `NewExercise` is now `ExerciseFields`); item 2, the two-hour cap (a3e446e, `CarryOverRealDataTests`, `SessionEditTests.aWorkoutCappedAtTwoHoursIsCorrectedByHand`; the per-session fitting moved to `CarryOver+SessionRows.swift`).
-- In flight: item 3, unmapped old exercises as added exercises (through `ExerciseFields`, #259; `Store.add`'s insert shared with the import).
-- Next: item 4 (the report names the run and the never-started program), item 5 (lab model test), then tell the lead: simulator turn for affected, a designed state for Calendar's ended-run day (its data inside the state), gate. Mac tests only until then.
+- Done, all on Mac tests (`make fast` green, `make lint` clean): plan (73c9e87); item 1, Calendar draws ended runs' plans (5aa9607); origin/main merged (#259); item 2, the two-hour cap (a3e446e); item 3, added exercises (6d6d9c7: `OldExercises`, `OldIDs.muscles`, the shared `Store.insert(_:id:changed:in:)`; `.exerciseNotHere` is gone, every old id resolves; `.libraryNotNeeded` replaces `noHome("exercises")`); items 4 and 5, named left-out lines and the lab test (de4d637).
+- Not yet run: the simulator (lead's turn): `make affected`, a designed state for Calendar's ended-run day with its data inside the state, pictures, the gate. Then PR (NEEDS BEN: the defaults above), second-agent review, `make unused`, `make device`.
+- Items 3 to 5's tests were written before their code, but run once with it, so their red was not seen.

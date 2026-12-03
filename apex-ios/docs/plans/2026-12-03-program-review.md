@@ -1,3 +1,5 @@
+**Where I am (perf1, parked 2026-12-03 for the Mac's restart):** branch `feat/ios-program-review-motion`, head 1fa842b7 (origin/main merged locally, NOT pushed; pushed head is 7cdde499). PR #281 open: no gate yet, checks not looked at. Done: r1–r5 (d10ad56a), the journey (7cdde499, steady 10/10), second agent's review: nothing blocking. Exact next step: fix its three small findings (remove the unused `review-leave-delay` token and `make generate`; `Measures.weightValue` from `public` to internal; build Stronger's hero as `sign + measures.weight(…)` so "+" is written once), `make fast`, `lint`, `build` on the merged tree, push, `make gate` once at load < 20, merge #281 on green `checks` + `mac-gate`, `make device`, report to the lead.
+
 # The Program review (follow-up 6 of the final export; two pull requests)
 
 **Where this stands (design1, 2026-12-03):** plan written and committed on `feat/ios-program-review`; nothing built. Waiting for the lead's go. Whoever builds it: read this, `docs/areas/program-summary.md`, `docs/areas/workout-tab.md`, `docs/areas/pushed-screens-and-motion.md`, and for PR 2 `docs/areas/journeys.md`; nothing else is needed to start.

@@ -81,6 +81,18 @@ struct MeasuresTests {
         #expect(kilograms.wholeWeight(208.6) == "95")
     }
 
+    /// A plan's weight is a bar's: to 5 lb, or to 2.5 kg, a half step going up, and stored as the pounds of that
+    /// (units plan, NEEDS BEN 1). 70% of 368 lb is 257.6 lb: 260 lb, or 116.8 kg, which is 117.5 kg.
+    @Test func aPlannedWeightRoundsToABarsStepInTheShownUnit() {
+        #expect(pounds.plannedWeight(percent: 70, of: 368) == 260)
+        #expect(pounds.plannedWeight(percent: 70, of: 325) == 230)
+        #expect(kilograms.weightWithUnit(kilograms.plannedWeight(percent: 70, of: 368)) == "117.5 kg")
+        #expect(abs(kilograms.plannedWeight(percent: 70, of: 368) - 117.5 / 0.453_592_37) < 1e-9)
+        // 100% of 220.462… lb is 100 kg exactly; of 223.2 lb, 101.24 kg: 100 kg.
+        #expect(kilograms.weightWithUnit(kilograms.plannedWeight(percent: 100, of: 220.462_26)) == "100 kg")
+        #expect(kilograms.weightWithUnit(kilograms.plannedWeight(percent: 100, of: 223.2)) == "100 kg")
+    }
+
     @Test func aDistanceKeptAsTypedIsShownInTheSetting() {
         let typed = Measures.meters(3.4, in: .miles)
 

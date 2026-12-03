@@ -21,6 +21,13 @@ extension ExerciseDetailModel {
     /// The field left with nothing kept.
     public func cancelAddLink() { linkBeingAdded = nil }
 
+    /// The field's text: taken only while it is open. A field writes once more as it leaves; taken after ✓ or its
+    /// close, that late change opened the field again (`LiveWorkoutModel.changeNote`).
+    public func typeLink(_ text: String) {
+        guard linkBeingAdded != nil else { return }
+        linkBeingAdded = text
+    }
+
     /// Press and hold › Edit link: its title and address in the system's alert, as they are.
     public func openEdit(_ link: ExerciseLink) {
         linkBeingEdited = LinkDraft(link: link, title: link.title, address: link.address)

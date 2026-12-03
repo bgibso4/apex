@@ -74,4 +74,14 @@ struct LaunchOptionsTests {
     @Test func aReleaseBuildIgnoresTheUnitFlags() {
         #expect(LaunchOptions(arguments: ["Apex", "-Weight", "kg"], isDebugBuild: false).weightUnit == nil)
     }
+
+    /// `-Maxes`: a fresh UI test database starts with an est. 1RM for each main lift, so Start asks for none.
+    @Test func maxesIsReadOnlyWithAFreshUITestDatabase() {
+        #expect(LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", "-Maxes"], isDebugBuild: true).storesMaxes)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-Maxes"], isDebugBuild: true).storesMaxes)
+        #expect(!LaunchOptions(arguments: ["Apex", "-Maxes"], isDebugBuild: true).storesMaxes)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData"], isDebugBuild: true).storesMaxes)
+        #expect(
+            !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", "-Maxes"], isDebugBuild: false).storesMaxes)
+    }
 }

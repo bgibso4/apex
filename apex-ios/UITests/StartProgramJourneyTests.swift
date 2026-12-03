@@ -12,7 +12,7 @@ final class StartProgramJourneyTests: XCTestCase {
     }
 
     func testAProgramIsStartedSurvivesAKillAndAnotherAsksFirst() {
-        var app = launchApp(["-FreshData"])
+        var app = launchApp(["-FreshData", "-Maxes"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
 
         // Programs, then a program's preview, then Start. No program is active, so nothing is asked.

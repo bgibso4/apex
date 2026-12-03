@@ -11,10 +11,13 @@ extension LiveWorkout {
 
     /// `planned` with `changes` applied. A change of an exercise this build does not know is left out.
     static func changed(
-        _ planned: [ExerciseSlot<PlannedExercise>], by changes: [WorkoutChange], last: [Exercise.ID: LastTime]
+        _ planned: [ExerciseSlot<PlannedExercise>],
+        by changes: [WorkoutChange],
+        among programs: [Program],
+        last: [Exercise.ID: LastTime]
     ) -> Changed {
         let plannedExercises = planned.flatMap(\.members).map(\.exercise)
-        let builtIn = plannedExercises + Program.builtIn.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise) }
+        let builtIn = plannedExercises + programs.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise) }
         func known(_ id: Exercise.ID) -> Exercise? { builtIn.first { $0.id == id } }
         let resolved = changes.compactMap { change in (change.stored ?? known(change.exerciseID)).map { (change, $0) } }
         var swaps: [Exercise.ID: Exercise] = [:]

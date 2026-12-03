@@ -42,7 +42,7 @@ struct ReorderSheetView: View {
                     HStack {
                         name(row, color: Tokens.Color.text)
                         Spacer(minLength: 0)
-                        if row.isAdded {
+                        if row.canBin {
                             Button("Remove", systemImage: "trash") { model.binRow(row.id) }
                                 .labelStyle(.iconOnly)
                                 .foregroundStyle(Tokens.Color.textSecondary)

@@ -44,7 +44,7 @@ extension Store: HistoryStorage {
         let sets = try setsOfFinishedWorkouts(in: database)
         let ratings = try ratingsOfFinishedWorkouts(in: database)
         let ticks = try ticksOfFinishedWorkouts(in: database)
-        let changes = try changesOfFinishedWorkouts(in: database)
+        let changes = try changes(ofWorkouts: "workout_id IN (\(finished))", in: database)
         var workouts: [String: [WorkoutRecord]] = [:]
         for row in try Row.fetchAll(
             database,
@@ -70,29 +70,6 @@ extension Store: HistoryStorage {
                 ))
         }
         return workouts
-    }
-
-    /// The exercises swapped in and added in every finished workout, by the workout's id, each workout's by when
-    /// they were made; an exercise Ben made comes with its change.
-    private static func changesOfFinishedWorkouts(in database: Database) throws -> [String: [WorkoutChange]] {
-        let made = Dictionary(
-            uniqueKeysWithValues: try addedExercises(
-                in: database,
-                where: "id IN (SELECT exercise_id FROM workout_change WHERE workout_id IN (\(finished)))"
-            ).map { ($0.id, $0) })
-        var changes: [String: [WorkoutChange]] = [:]
-        for row in try Row.fetchAll(
-            database,
-            sql: """
-                SELECT workout_id, exercise_id, replaces FROM workout_change
-                WHERE workout_id IN (\(finished)) ORDER BY created_at, id
-                """)
-        {
-            changes[row["workout_id"], default: []].append(
-                WorkoutChange(
-                    exerciseID: row["exercise_id"], replaces: row["replaces"], stored: made[row["exercise_id"]]))
-        }
-        return changes
     }
 
     /// The sets of every finished workout, by the workout's id.

@@ -145,7 +145,8 @@ public struct LiveWorkout: Equatable, Sendable {
             session.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
         let programs = [program] + Program.builtIn
-        let changed = Self.changed(program.planned(session, inWeek: record.week), by: record.changes, last: last)
+        let changed = Self.changed(
+            program.planned(session, inWeek: record.week), by: record.changes, among: programs, last: last)
         let placed = WorkoutOrder.arranged(
             Array(changed.slots.enumerated()), by: record.order, id: { $0.element.id })
         exercises = placed.flatMap { place, slot in

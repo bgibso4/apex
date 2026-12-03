@@ -21,11 +21,9 @@ extension LiveWorkoutModel {
     /// kept in one write, and the Exercises part shows. A write that fails is said and the sheet stays open.
     public func keepReorder() {
         guard let reorderSheet else { return }
-        for id in reorderSheet.binned {
-            guard write("Could not remove the exercise", { try storage.removeFromWorkout(id) }) else { return }
-        }
-        let order = workout.order(remaining: reorderSheet.remaining.map(\.id))
-        guard write("Could not keep the order", { try storage.reorder(order) }) else { return }
+        let binned = reorderSheet.binned
+        let order = workout.order(remaining: reorderSheet.remaining.map(\.id)).filter { !binned.contains($0) }
+        guard write("Could not keep the order", { try storage.reorder(order, removing: binned) }) else { return }
         self.reorderSheet = nil
         show(.exercises)
     }

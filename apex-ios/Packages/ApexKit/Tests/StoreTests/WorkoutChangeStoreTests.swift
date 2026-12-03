@@ -53,6 +53,30 @@ struct WorkoutChangeStoreTests {
         #expect(throws: (any Error).self) { try store.swap("barbell-row", for: "lat-pulldown") }
     }
 
+    @Test func theExerciseASwapStoodInForIsRefusedUntilTheSwapIsUndone() throws {
+        let store = try open()
+        try store.swap("barbell-row", for: "dumbbell-row")
+        #expect(throws: StoreError.alreadyInWorkout("barbell-row")) {
+            try store.addToWorkout("barbell-row", order: nil)
+        }
+        #expect(throws: StoreError.alreadyInWorkout("barbell-row")) {
+            try store.swap("hammer-curl", for: "barbell-row")
+        }
+        try store.undoSwap(of: "barbell-row")
+        try store.swap("barbell-row", for: "dumbbell-row")
+    }
+
+    @Test func reorderTakesWhatTheBinTookInTheSameWrite() throws {
+        let store = try open()
+        try store.addToWorkout("lat-pulldown", order: ["barbell-row", "lat-pulldown"])
+        try store.swap("bench-press", for: "dumbbell-row")
+        try store.reorder(["barbell-row"], removing: ["lat-pulldown", "dumbbell-row"])
+        let record = try record(store)
+        // The bin takes an added exercise only: a swap stays until Undo swap.
+        #expect(record.changes == [WorkoutChange(exerciseID: "dumbbell-row", replaces: "bench-press")])
+        #expect(record.order == ["barbell-row"])
+    }
+
     @Test func anAddedExerciseIsKeptWithItsPlaceInOneWrite() throws {
         let store = try open()
         try store.addToWorkout("lat-pulldown", order: ["barbell-row", "lat-pulldown", "bench-press"])

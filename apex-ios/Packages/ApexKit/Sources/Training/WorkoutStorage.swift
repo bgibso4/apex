@@ -35,8 +35,9 @@ public protocol WorkoutStorage {
     func note(exerciseID: Exercise.ID, _ text: String) throws
 
     /// Keeps `slotIDs` as the order of the workout's slots (Reorder's ✓), each slot known by its first exercise
-    /// (`LiveWorkout.Slot.id`). Kept again, it changes.
-    func reorder(_ slotIDs: [Exercise.ID]) throws
+    /// (`LiveWorkout.Slot.id`), and takes `removing`, exercises Ben added that the bin took, out of the workout, in
+    /// one write. Kept again, it changes.
+    func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID]) throws
 
     /// Swap: `exerciseID` stands in for the planned `planned`, taking its place in the chosen order in the same
     /// write. An exercise already in the workout is refused.
@@ -48,9 +49,6 @@ public protocol WorkoutStorage {
     /// Add exercise: `exerciseID` joins the workout, and `order`, when given, is kept as the slots' order in the same
     /// write. An exercise already in the workout is refused.
     func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws
-
-    /// The bin on an added exercise: it leaves the workout and the chosen order.
-    func removeFromWorkout(_ exerciseID: Exercise.ID) throws
 
     /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
@@ -89,4 +87,9 @@ public protocol WorkoutStorage {
     /// The history each of `exerciseIDs`' PRs are judged against: the heaviest weight for each count of reps over
     /// the logged sets of finished workouts, of any run. An exercise with no such set is not in it.
     func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory]
+}
+
+extension WorkoutStorage {
+    /// Reorder's ✓ with nothing binned.
+    public func reorder(_ slotIDs: [Exercise.ID]) throws { try reorder(slotIDs, removing: []) }
 }

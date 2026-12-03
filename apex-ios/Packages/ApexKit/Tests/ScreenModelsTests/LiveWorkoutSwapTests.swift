@@ -141,8 +141,8 @@ struct LiveWorkoutSwapTests {
         live.pickRow("lat-pulldown")
         live.addPicked(next: false)
         live.openReorder()
-        #expect(live.reorderSheet?.remaining.last?.isAdded == true)
-        #expect(live.reorderSheet?.remaining.first?.isAdded == false)
+        #expect(live.reorderSheet?.remaining.last?.canBin == true)
+        #expect(live.reorderSheet?.remaining.first?.canBin == false)
 
         live.binRow("weighted-pull-up")
         live.binRow("lat-pulldown")
@@ -151,5 +151,39 @@ struct LiveWorkoutSwapTests {
         live.keepReorder()
         #expect(!live.workout.exercises.contains { $0.exercise.id == "lat-pulldown" })
         #expect(live.workout.exercises.first?.exercise.id == "weighted-pull-up")
+    }
+
+    @Test func thePlannedExerciseStoodInForIsNeverOfferedAgain() throws {
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        live.pickRow("lat-pulldown")
+        live.openAdd()
+        #expect(!rowIDs(live.picker).contains("barbell-row"))
+        #expect(!rowIDs(live.picker).contains("lat-pulldown"))
+    }
+
+    @Test func theBinIsNotOfferedOnceASetOfItIsLogged() throws {
+        let (_, live) = try fixture.started()
+        live.openAdd()
+        live.pickRow("face-pulls")
+        live.addPicked(next: false)
+        try fixture.store.logSet(
+            exerciseID: "face-pulls",
+            number: 1,
+            values: SetValues(pounds: 30, reps: 12),
+            at: fixture.clock.now,
+            in: .gmt
+        )
+        live.openReorder()
+        #expect(live.reorderSheet?.remaining.last?.id == "face-pulls")
+        #expect(live.reorderSheet?.remaining.last?.canBin == false)
+    }
+
+    @Test func swapIsNotOfferedWhileASetOfItRuns() throws {
+        let (_, live) = try fixture.started()
+        #expect(card(live, "copenhagen-plank")?.swap == "Swap")
+        try fixture.store.startTimer(
+            exerciseID: "copenhagen-plank", number: 1, values: SetValues(seconds: 30), at: fixture.clock.now, in: .gmt)
+        #expect(card(live, "copenhagen-plank")?.swap == nil)
     }
 }

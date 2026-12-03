@@ -24,8 +24,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// "for Barbell Row" under the name of an exercise swapped in, beside its Swapped tag (the live demo's
     /// `swapLine`). Nil for the plan's own and an added one.
     public let standsFor: String?
-    /// The foot's middle pill: "Swap", "Undo swap" once swapped, nil once a set is logged (a default: a swap
-    /// would strand logged sets) and for an added exercise, which the bin in Reorder takes away.
+    /// The foot's middle pill: "Swap", "Undo swap" once swapped, nil once a set is logged or runs (a default: a
+    /// swap would strand them) and for an added exercise, which the bin in Reorder takes away.
     public let swap: String?
     /// "RPE ≤ 8", "75% · RPE ≤ 7", "RPE ≤ 8 · then 1 box jump", "per side". Nil when the program states none.
     public let target: String?
@@ -69,8 +69,9 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         id = planned.exercise.id
         name = planned.exercise.name
         standsFor = entry.replaced.map { "for \($0.name)" }
-        swap =
-            if entry.isStarted || entry.isAdded { nil } else { entry.replaced == nil ? "Swap" : "Undo swap" }
+        // A set running is the exercise's start, as one logged is (`LiveWorkout.untouched`).
+        let isStarted = entry.isStarted || running?.exerciseID == entry.exercise.id
+        swap = isStarted || entry.isAdded ? nil : (entry.replaced == nil ? "Swap" : "Undo swap")
         let toFailure = planned.amount == .toFailure
         // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [

@@ -11,6 +11,7 @@ extension Store {
         let changed = Stored.instant(now())
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)
+            try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
             try database.execute(
                 sql: """
                     INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
@@ -46,6 +47,7 @@ extension Store {
         let changed = Stored.instant(now())
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)
+            try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
             try database.execute(
                 sql: """
                     INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
@@ -56,42 +58,46 @@ extension Store {
         }
     }
 
-    /// The bin on an added exercise in Reorder: it leaves the workout, and its place in the order with it. An
-    /// exercise not added changes nothing. With no workout in progress it throws.
-    public func removeFromWorkout(_ exerciseID: Exercise.ID) throws {
-        try write { database in
-            let workoutID = try Self.openWorkoutID(in: database)
-            try database.execute(
-                sql: "DELETE FROM workout_change WHERE workout_id = ? AND exercise_id = ? AND replaces IS NULL",
-                arguments: [workoutID, exerciseID])
-            guard database.changesCount == 1 else { return }
-            try database.execute(
-                sql: "DELETE FROM workout_order WHERE workout_id = ? AND slot_id = ?",
-                arguments: [workoutID, exerciseID])
-        }
-    }
-
-    /// The workout's changes by when each was made, then id; an exercise Ben made comes with it.
-    static func changes(ofWorkout id: String, in database: Database) throws -> [WorkoutChange] {
+    /// The changes of the workouts `condition` picks (a statement on `workout_id`), by workout id, each workout's by
+    /// when they were made, then id; an exercise Ben made comes with its change. Two statements, however many
+    /// workouts: the workout in progress, and History's every finished workout.
+    static func changes(
+        ofWorkouts condition: String, arguments: StatementArguments = [], in database: Database
+    ) throws -> [String: [WorkoutChange]] {
         let made = Dictionary(
             uniqueKeysWithValues: try addedExercises(
                 in: database,
-                where: "id IN (SELECT exercise_id FROM workout_change WHERE workout_id = ?)",
-                arguments: [id]
+                where: "id IN (SELECT exercise_id FROM workout_change WHERE \(condition))",
+                arguments: arguments
             ).map { ($0.id, $0) })
-        return try Row.fetchAll(
+        var changes: [String: [WorkoutChange]] = [:]
+        for row in try Row.fetchAll(
             database,
-            sql: "SELECT exercise_id, replaces FROM workout_change WHERE workout_id = ? ORDER BY created_at, id",
-            arguments: [id]
-        ).map { row in
-            WorkoutChange(exerciseID: row["exercise_id"], replaces: row["replaces"], stored: made[row["exercise_id"]])
+            sql: """
+                SELECT workout_id, exercise_id, replaces FROM workout_change WHERE \(condition)
+                ORDER BY created_at, id
+                """,
+            arguments: arguments)
+        {
+            changes[row["workout_id"], default: []].append(
+                WorkoutChange(
+                    exerciseID: row["exercise_id"], replaces: row["replaces"], stored: made[row["exercise_id"]]))
         }
+        return changes
     }
 
-    private static func openWorkoutID(in database: Database) throws -> String {
-        guard let id = try String.fetchOne(database, sql: "SELECT id FROM workout WHERE finished_at IS NULL")
-        else { throw StoreError.noWorkout }
-        return id
+    static func changes(ofWorkout id: String, in database: Database) throws -> [WorkoutChange] {
+        try changes(ofWorkouts: "workout_id = ?", arguments: [id], in: database)[id] ?? []
+    }
+
+    /// An exercise a swap stood in for is in the workout still (Undo swap brings it back): refused, as the unique
+    /// index refuses one already swapped in or added.
+    private static func refuseStoodInFor(_ exerciseID: Exercise.ID, in workoutID: String, _ database: Database) throws {
+        let stoodInFor = try Bool.fetchOne(
+            database,
+            sql: "SELECT EXISTS (SELECT 1 FROM workout_change WHERE workout_id = ? AND replaces = ?)",
+            arguments: [workoutID, exerciseID])
+        if stoodInFor == true { throw StoreError.alreadyInWorkout(exerciseID) }
     }
 
     /// A slot known by its first exercise takes the name of the one that now stands first in it.

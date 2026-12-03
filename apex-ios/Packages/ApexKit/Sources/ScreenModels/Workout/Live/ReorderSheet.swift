@@ -14,8 +14,9 @@ public struct ReorderSheet: Equatable, Sendable {
         public let members: String?
         /// What a finished row says at its right: "4/4 ✓", "✓ 3 rounds". Nil while it has sets to log.
         public let tally: String?
-        /// Ben added it (Add exercise): the bin takes it out of the workout at ✓.
-        public let isAdded: Bool
+        /// Ben added it (Add exercise) and nothing of it is logged or running: the bin takes it out of the workout
+        /// at ✓, never a set he logged.
+        public let canBin: Bool
     }
 
     /// Done: grey, not movable.
@@ -42,7 +43,8 @@ public struct ReorderSheet: Equatable, Sendable {
                     name: slot.superset == nil ? members.first?.exercise.name ?? "" : "Superset",
                     members: slot.superset == nil ? nil : members.map(\.exercise.name).joined(separator: " · "),
                     tally: tally,
-                    isAdded: slot.superset == nil && members.first?.isAdded == true)
+                    canBin: slot.superset == nil && members.first.map(\.isAdded) == true
+                        && members.first?.isStarted == false && workout.running?.exerciseID != slot.id)
             )
         }
         done = rows.filter(\.0).map(\.1)
@@ -51,7 +53,7 @@ public struct ReorderSheet: Equatable, Sendable {
 
     /// The bin on an added row: it leaves Remaining, and the workout at ✓.
     public mutating func bin(_ id: Exercise.ID) {
-        guard let index = remaining.firstIndex(where: { $0.id == id && $0.isAdded }) else { return }
+        guard let index = remaining.firstIndex(where: { $0.id == id && $0.canBin }) else { return }
         remaining.remove(at: index)
         binned.append(id)
     }

@@ -169,6 +169,25 @@ struct HistoryModelTests {
         #expect(model.content == .nothingMatches)
     }
 
+    /// An exercise swapped in or added and logged is the workout's as much as a planned one: the search finds it.
+    @Test func theSearchFindsWhatWasSwappedInAndAdded() throws {
+        try start("pillars", on: "2026-08-16")
+        let start = try Self.moment("2026-08-17", 7)
+        try store.startWorkout(week: 1, sessionID: Self.heavyPull, at: start, in: Self.zone)
+        try store.swap("barbell-row", for: "lat-pulldown")
+        try store.addToWorkout("face-pulls", order: nil)
+        for exercise in ["lat-pulldown", "face-pulls"] {
+            try store.logSet(exerciseID: exercise, number: 1, values: Self.squat, at: start, in: Self.zone)
+        }
+        try store.finishWorkout(at: start.addingTimeInterval(3_600))
+        let model = HistoryModel(storage: store)
+
+        model.query = "pulldown"
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
+        model.query = "face pulls"
+        #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
+    }
+
     /// The search matches the session's name or an exercise logged in it, ignoring case.
     @Test func theSearchMatchesSessionsAndLifts() throws {
         try start("pillars", on: "2026-08-16")

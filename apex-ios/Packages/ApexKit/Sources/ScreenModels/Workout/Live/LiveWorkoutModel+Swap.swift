@@ -8,7 +8,9 @@ import Training
 extension LiveWorkoutModel {
     /// The card's middle foot pill (`ExerciseCard.swap`).
     func swapLabel(of exerciseID: Exercise.ID) -> String? {
-        workout.exercises.first { $0.exercise.id == exerciseID }.flatMap { ExerciseCard($0).swap }
+        workout.exercises.first { $0.exercise.id == exerciseID }.flatMap {
+            ExerciseCard($0, running: workout.running).swap
+        }
     }
 
     /// The card's Swap: the sheet opens on every exercise not in the workout; Undo swap brings the planned one back.
@@ -17,7 +19,7 @@ extension LiveWorkoutModel {
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID })
         else { return }
         if let planned = entry.replaced {
-            _ = write("Could not undo the swap", { try storage.undoSwap(of: planned.id) })
+            guard write("Could not undo the swap", { try storage.undoSwap(of: planned.id) }) else { return }
             openExercise = planned.id
             return
         }
@@ -63,7 +65,9 @@ extension LiveWorkoutModel {
     private func openPicker(_ purpose: ExercisePicker.Purpose) {
         do {
             let page = try AllExercisesModel.page(storage, [program] + Program.builtIn, Day(now(), in: zone()))
-            picker = ExercisePicker(purpose, page: page, excluding: Set(workout.exercises.map(\.exercise.id)))
+            // The planned exercises stood in for are the workout's still: Undo swap brings them back.
+            let held = workout.exercises.flatMap { [$0.exercise.id] + ($0.replaced.map { [$0.id] } ?? []) }
+            picker = ExercisePicker(purpose, page: page, excluding: Set(held))
         } catch {
             failureTitle = "Could not read your exercises"
             failure = StorageFailure(reason: String(describing: error))

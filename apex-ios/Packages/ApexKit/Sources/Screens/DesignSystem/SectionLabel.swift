@@ -15,7 +15,9 @@ struct SectionLabel: View {
             Eyebrow(text: text)
             Spacer(minLength: 0)
             if let note {
+                // Training's "12 weeks · by month" changes with a chip: the new words fade in, never over the old.
                 Eyebrow(text: note)
+                    .fadesIn(on: note)
             }
         }
         .padding(.horizontal, Self.inset)

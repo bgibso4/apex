@@ -8,6 +8,8 @@ struct SegmentSwitch<Value: Hashable>: View {
     @Binding var selection: Value
     /// A segment's height: the preview demo's 30, unless the screen's own demo draws another.
     var segmentHeight: CGFloat = 30
+    /// The picked segment's fill: Progress's chips take the demo's 13% (Ben, 2026-12-03: decisions page, card 26).
+    var lit = Tokens.Color.segmentLit
 
     /// An instance constant: a generic type cannot hold a static one.
     private let trackInset: CGFloat = 3
@@ -25,7 +27,7 @@ struct SegmentSwitch<Value: Hashable>: View {
                         .frame(maxWidth: .infinity, minHeight: segmentHeight)
                         .background {
                             if isChosen {
-                                Capsule().fill(Tokens.Color.segmentLit)
+                                Capsule().fill(lit)
                             }
                         }
                         .contentShape(.capsule)

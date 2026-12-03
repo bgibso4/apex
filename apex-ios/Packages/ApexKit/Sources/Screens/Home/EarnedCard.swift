@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Home's earned card: centred on `Card(isEarned:)`, the eyebrow in moss, a title, a line under it, then what the
 /// card draws of its own and its stats in neutral ink, so they sit under the title and do not compete with the
-/// recovery number. No chevron and no button: Home makes the card a button when it opens something. Design: Home
+/// recovery number. The eyebrow is 10 pt and the stats' labels 9 pt, as 13c and 15a draw them, smaller than the app's
+/// 11 pt eyebrow (Ben, 2026-12-03: decisions page, card 4, the mock by default). No chevron and no button: Home makes the card a button when it opens something. Design: Home
 /// Explorations 13c (the evening card, "lighter stats") and 15a (the celebration card), whose CSS the constants cite.
 struct EarnedCard<Content: View>: View {
     /// How large the title is: a session's (13c) or a program's (15a).
@@ -46,8 +47,8 @@ struct EarnedCard<Content: View>: View {
         Card(padding: EarnedCardMetric.card, kind: .earned) {
             VStack(spacing: 0) {
                 Text(eyebrow)
-                    .font(Tokens.Typography.eyebrow)
-                    .tracking(Tokens.Typography.eyebrowTracking)
+                    .font(Tokens.Typography.earnedEyebrow)
+                    .tracking(Tokens.Typography.earnedEyebrowTracking)
                     .textCase(.uppercase)
                     .foregroundStyle(Tokens.Color.moss)
                 Text(title)
@@ -82,7 +83,11 @@ struct EarnedCard<Content: View>: View {
                 }
                 VStack(spacing: EarnedCardMetric.valueToLabel) {
                     value(of: stat)
-                    Eyebrow(text: stat.label)
+                    Text(stat.label)
+                        .font(Tokens.Typography.earnedLabel)
+                        .tracking(Tokens.Typography.earnedLabelTracking)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Tokens.Color.textMuted)
                 }
                 .frame(maxWidth: .infinity)
             }

@@ -26,6 +26,8 @@ struct PeriodControl: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(Tokens.Color.textSecondary)
                 .lineLimit(1)
+                // The outgoing words clear and the new ones fade in, never the two at once (decisions page, phone).
+                .fadesIn(on: label)
                 .turnsIn(turns)
             arrow("chevron.right", "Later", isLit: canGoForward, action: forward)
         }

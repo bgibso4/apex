@@ -86,7 +86,8 @@ struct SkipSheetView: View {
                     .foregroundStyle(row.reason == nil ? Tokens.Color.textSecondary : Tokens.Color.text)
                     .padding(.horizontal, Metric.pillInset)
                     .frame(height: Metric.pillHeight)
-                    .background(Tokens.Color.tonalFill, in: .capsule)
+                    // The demo's 8%, not the README's tonal 6% (Ben, 2026-12-03: decisions page, card 11).
+                    .background(Tokens.Color.reasonFill, in: .capsule)
             }
             // In the demo's order whichever way the menu opens: the rows sit low, where it opens upward.
             .menuOrder(.fixed)

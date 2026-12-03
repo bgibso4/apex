@@ -4,8 +4,8 @@ import SwiftUI
 /// The Program summary's Recovery card (summary-decisions, "Recovery chart" and "Recovery reference", 10a locked):
 /// the run's averages, the legend, the 0–50–100 scale with Strain at its right, then a row per block, its name above
 /// its recovery bar (light) and sleep bar (dark), its strain at the row's end. No green: the bars are greys, always
-/// (turn 9). Drawn by hand: the charts technology is Ben's (issue 221). The bars stand in place, as every bar off a
-/// program's own screen does (issue 117).
+/// (turn 9). Drawn by hand: the charts technology is Ben's (issue 221). The bars grow from the 0 line as the card
+/// arrives, over 500 ms, as the demo does (Ben, 2026-12-03: decisions page, card 21, "Grow").
 /// Design: design/export/app/summary.dc.html, the Recovery card; each measurement below cites its CSS.
 struct SummaryRecoveryCard: View {
     let recovery: RunRecovery
@@ -119,6 +119,12 @@ struct SummaryRecoveryCard: View {
     }
 
     private var rows: some View {
+        Arrives { hasArrived in
+            rows(grown: hasArrived)
+        }
+    }
+
+    private func rows(grown: Bool) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(recovery.blocks.enumerated()), id: \.element.id) { index, block in
                 VStack(alignment: .leading, spacing: Metric.nameBelow) {
@@ -129,8 +135,8 @@ struct SummaryRecoveryCard: View {
                         .padding(.trailing, Metric.strainWidth + Metric.columnGap)
                     HStack(spacing: Metric.columnGap) {
                         VStack(spacing: Metric.barGap) {
-                            bar(block.recovery, Tokens.Color.chartSeries)
-                            bar(block.sleep, Tokens.Color.chartSeriesDark)
+                            bar(block.recovery, Tokens.Color.chartSeries, grown: grown)
+                            bar(block.sleep, Tokens.Color.chartSeriesDark, grown: grown)
                         }
                         Text(block.strain ?? "")
                             .font(Tokens.Typography.helper)
@@ -143,12 +149,14 @@ struct SummaryRecoveryCard: View {
         }
     }
 
-    /// A bar from the 0 line, as long as its percent's share of 100: true to scale. None for no number.
-    private func bar(_ percent: Int?, _ color: Color) -> some View {
+    /// A bar from the 0 line, as long as its percent's share of 100: true to scale. None for no number. Until
+    /// `grown` it is drawn at no length, and grows to it from the 0 line.
+    private func bar(_ percent: Int?, _ color: Color, grown: Bool) -> some View {
         GeometryReader { proxy in
             UnevenRoundedRectangle(bottomTrailingRadius: Metric.barRadius, topTrailingRadius: Metric.barRadius)
                 .fill(color)
                 .frame(width: proxy.size.width * Double(percent ?? 0) / 100)
+                .animation(Tokens.Motion.chartBars) { $0.scaleEffect(x: grown ? 1 : 0, anchor: .leading) }
         }
         .frame(height: Metric.barHeight)
     }

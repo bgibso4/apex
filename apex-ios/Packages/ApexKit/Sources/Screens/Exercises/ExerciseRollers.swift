@@ -15,6 +15,9 @@ struct ExerciseRollers: UIViewRepresentable {
     private static let shares: [CGFloat] = [1, 1.2, 1.05]
     private static let rowHeight: CGFloat = 30
 
+    /// The demo's row sizes by distance from the pick: 19, 16, then 14.
+    private static let rowSizes: [CGFloat] = [19, 16, 14]
+
     func makeUIView(context: Context) -> UIPickerView {
         let picker = UIPickerView()
         picker.dataSource = context.coordinator
@@ -27,6 +30,7 @@ struct ExerciseRollers: UIViewRepresentable {
         for (component, row) in Self.rows(of: filter).enumerated()
         where picker.selectedRow(inComponent: component) != row {
             picker.selectRow(row, inComponent: component, animated: false)
+            picker.reloadComponent(component)
         }
     }
 
@@ -55,8 +59,24 @@ struct ExerciseRollers: UIViewRepresentable {
             columns[component].count
         }
 
-        func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-            columns[component][row]
+        /// The demo's type: the picked row 19/700 in the text colour, the next 16 and the rest 14, both regular and
+        /// muted (Ben, 2026-12-03: decisions page, card 32). A row's size follows the pick once the wheel settles.
+        func pickerView(
+            _ pickerView: UIPickerView,
+            viewForRow row: Int,
+            forComponent component: Int,
+            reusing view: UIView?
+        ) -> UIView {
+            let label = view as? UILabel ?? UILabel()
+            let distance = abs(row - pickerView.selectedRow(inComponent: component))
+            label.text = columns[component][row]
+            label.textAlignment = .center
+            label.adjustsFontSizeToFitWidth = true
+            label.font = .systemFont(
+                ofSize: ExerciseRollers.rowSizes[min(distance, ExerciseRollers.rowSizes.count - 1)],
+                weight: distance == 0 ? .bold : .regular)
+            label.textColor = UIColor(distance == 0 ? Tokens.Color.text : Tokens.Color.textSecondary)
+            return label
         }
 
         func pickerView(_ pickerView: UIPickerView, rowHeightForComponent component: Int) -> CGFloat {
@@ -75,6 +95,7 @@ struct ExerciseRollers: UIViewRepresentable {
             default: picked.kind = row == 0 ? nil : ExerciseFilter.Kind.allCases[row - 1]
             }
             filter.wrappedValue = picked
+            pickerView.reloadComponent(component)
         }
     }
 }

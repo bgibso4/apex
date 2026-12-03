@@ -71,6 +71,15 @@ public struct CarryOverReport: Equatable, Sendable {
         case workedOut
         /// A table this app has no home for, by its old name.
         case noHome(String)
+        /// A field of rows that came over with no home here, by its old table and column (`run_logs.session_id`):
+        /// counted for the rows that had one.
+        case fieldNoHome(String)
+        /// A resource with no title or no address.
+        case blankResource
+        /// A run with no distance: the Run tab needs one.
+        case noDistance
+        /// A pain outside 0 to 10 (its run came over without it).
+        case painOutside
 
         /// A reason that names its row, written once with no count.
         var isNamed: Bool {
@@ -103,6 +112,10 @@ public struct CarryOverReport: Equatable, Sendable {
             case .maxNotHere: "est. 1RMs of no main lift here, or of no weight"
             case .workedOut: "PRs (worked out from the sets here)"
             case .noHome(let table): "\(table): no home in this app"
+            case .fieldNoHome(let field): "\(field): no home in this app"
+            case .blankResource: "resources with no title or address"
+            case .noDistance: "runs with no distance (the Run tab needs one)"
+            case .painOutside: "pains outside 0 to 10 (their runs came over)"
             }
         }
     }
@@ -143,6 +156,11 @@ public struct CarryOverReport: Equatable, Sendable {
                 + " · \(made.exercises) exercises added",
             "\(made.ratings) RPEs · \(made.protocols) protocols · \(made.notes) notes · \(made.answers) progressions",
         ]
+        if made.loggedRuns + made.links > 0 {
+            lines.append(
+                "\(made.loggedRuns) \(made.loggedRuns == 1 ? "run" : "runs") for the Run tab · \(made.links) "
+                    + (made.links == 1 ? "resource" : "resources"))
+        }
         if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }
         if capped > 0 { lines.append("\(capped) \(capped == 1 ? "workout" : "workouts") capped at two hours") }
         lines += leftOut.sorted { ($1.value, $0.key.description) < ($0.value, $1.key.description) }

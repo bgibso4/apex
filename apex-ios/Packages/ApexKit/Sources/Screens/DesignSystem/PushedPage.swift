@@ -13,8 +13,9 @@ struct PushedPage<Content: View>: View {
     /// The line under the large title, which goes with it ("Quads · Glutes · Barbell": exercise turn 48a). Nil on
     /// most pages.
     var subtitle: String?
-    /// The line under the small title, in the bar ("Archived Nov 11": the exercise demo's). Nil on most pages.
-    var barSubtitle: String?
+    /// Exercise detail's small title (the exercise demo's): two lines, centred, then …, with a line under it
+    /// ("Archived Nov 11") when there is one. Nil on every other page, whose small title is one line high.
+    var bar: Bar?
     @ViewBuilder let content: Content
 
     @State private var position = ScrollPosition()
@@ -26,6 +27,11 @@ struct PushedPage<Content: View>: View {
     @State private var isMoved = false
     /// Whether the bar shows its soft edge (`BarEdge`).
     @State private var showsEdge = false
+
+    /// Exercise detail's bar title.
+    struct Bar {
+        var line: String?
+    }
 
     /// Instance constants: a generic type cannot hold static ones.
     private let barToTitle: CGFloat = 11
@@ -91,19 +97,30 @@ struct PushedPage<Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                VStack(spacing: 0) {
+                if let bar {
+                    VStack(spacing: 0) {
+                        Text(title)
+                            .font(Tokens.Typography.screenTitle)
+                            .foregroundStyle(Tokens.Color.text)
+                            .lineLimit(smallTitleLines)
+                            .multilineTextAlignment(.center)
+                            // The bar offers one line's height: a long name takes its second (46a, 47a).
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let line = bar.line {
+                            Text(line)
+                                .font(Tokens.Typography.helper)
+                                .foregroundStyle(Tokens.Color.textSecondary)
+                        }
+                    }
+                    .opacity(reveal.small)
+                } else {
                     Text(title)
                         .font(Tokens.Typography.screenTitle)
                         .foregroundStyle(Tokens.Color.text)
                         .lineLimit(smallTitleLines)
                         .multilineTextAlignment(.center)
-                    if let barSubtitle {
-                        Text(barSubtitle)
-                            .font(Tokens.Typography.helper)
-                            .foregroundStyle(Tokens.Color.textSecondary)
-                    }
+                        .opacity(reveal.small)
                 }
-                .opacity(reveal.small)
             }
         }
     }

@@ -61,8 +61,8 @@ once that is on `main`.
 
 ## Where it stands
 
-- [x] A: Note on a card (code, not merged)
-- [x] A: To failure (code, not merged)
+- [x] A: Note on a card (#246, merged 979500e)
+- [x] A: To failure (#246, merged 979500e)
 - [ ] B: Reorder
 - [ ] C: Swap, Add exercise (waits on #242)
 
@@ -108,3 +108,23 @@ Next for PR A:
 NEEDS BEN: Note pill in the second place until Swap exists; a to-failure target drops the RPE cap; plan rows say
 "3 × to failure"; the Note sheet and the saved-note card have no mock (the renderer finds two tappable "Note"s and
 cannot tap the demo's ✓ svg), so they were checked by eye only.
+
+## Hand-off (seg5y, 2026-12-02 late): A merged, B not started
+
+PR A merged as #246 (979500e). The hand-off above is done. This branch, `feat/ios-live-reorder` (off main), holds
+only this note.
+
+For B (Reorder), read only these:
+- The demo's ✓ (`reDone`, `live.dc.html` ~line 992): finished slots keep their places in the order, and the
+  remaining slots fill the other places in the new order. The sheet opens on the slots not finished
+  (`openReorder`). A superset is one slot. Drag pitch is 60 and the drop index is `round(dy / 60)`. There is no
+  undo toast (Locked, workout-decisions lines 403-417). Swiping to the bin applies only to added rows, which C
+  brings.
+- Migration `v15` (`Store/Migrations.swift`): `workout_order` (workout, slot id, position). With no rows, the
+  session's order holds. The live order is read where `LiveWorkout` builds `exercises` from `session` (its init).
+  Card order is `LiveWorkoutModel.cards` (now in `LiveWorkoutModel+Cards.swift`).
+- `LiveWorkoutJourneyTests` is at 19.2 of 20 s: never add steps to it (the lead). Reorder's rules are Mac tests,
+  plus the designed state `live.reorder` if the renderer can reach it (••• › Reorder: the "•••" name exists).
+- Lessons from A: the renderer cannot tap a sheet's ✓ (an unnamed svg); `DesignedState.swift` is at the 400-line
+  lint limit (move code into `DesignedState+*.swift`); `LiveWorkoutModel` is at the 250-line type-body limit (add
+  through extensions).

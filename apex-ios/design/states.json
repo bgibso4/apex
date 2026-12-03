@@ -9,6 +9,7 @@
     { "name": "preview.progression", "page": "design/export/app/preview.dc.html", "taps": ["Progression"] },
     { "name": "preview.lift", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Back Squat"] },
     { "name": "preview.block", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Base"] },
+    { "name": "preview.startAsks", "picture": "shots/exercise-t54-e4a.png" },
     { "name": "overview.weeks", "page": "design/export/app/program.dc.html" },
     { "name": "overview.progression", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
     { "name": "overview.lift", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Back Squat"] },

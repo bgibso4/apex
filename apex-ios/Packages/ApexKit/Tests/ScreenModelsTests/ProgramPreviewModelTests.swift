@@ -14,6 +14,8 @@ struct ProgramPreviewModelTests {
     init() throws {
         store = try Store(.inMemory)
         today = try #require(Day(iso: "2026-08-20"))
+        // Start's own question here; what it asks for a main lift with no est. 1RM is ProgramStartAsksTests'.
+        try store.stateEveryMainLift(of: "summit")
     }
 
     // MARK: What the program is

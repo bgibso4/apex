@@ -21,14 +21,21 @@ struct ApexApp: App {
 
     /// The app, or why its database could not be opened.
     private let launch: Loaded<AppModel>
+    /// What the state `-State` names does once its screen is shown (the system's dialog it opens), or nothing.
+    private let afterShown: @MainActor () -> Void
 
     init() {
         let options = LaunchOptions(arguments: CommandLine.arguments, isDebugBuild: Self.isDebugBuild)
         if options.isUITest {
             UIView.setAnimationsEnabled(false)
         }
+        var afterShown: @MainActor () -> Void = {}
         do {
-            launch = .loaded(try Self.model(for: options))
+            let app = try Self.model(for: options)
+            launch = .loaded(app)
+            if let state = options.stateName.flatMap(DesignedState.init(rawValue:)) {
+                afterShown = { _ = state.openSystemDialog(in: app) }
+            }
         } catch {
             // Shown, not only logged, and the app does not stop: the phone has no console, and a launch that
             // ends at once says nothing.
@@ -36,13 +43,14 @@ struct ApexApp: App {
             Self.logger.fault("\(failure.reason, privacy: .public)")
             launch = .failed(failure)
         }
+        self.afterShown = afterShown
     }
 
     var body: some Scene {
         WindowGroup {
             Group {
                 switch launch {
-                case .loaded(let model): RootScreen(model: model)
+                case .loaded(let model): RootScreen(model: model).task { afterShown() }
                 case .failed(let failure): StorageFailedScreen(failure: failure)
                 }
             }

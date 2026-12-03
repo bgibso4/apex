@@ -220,7 +220,7 @@ extension Store: WorkoutStorage {
         let picked = "SELECT id FROM workout WHERE \(condition)"
         for table in [
             "workout_set", "workout_protocol", "workout_exercise", "workout_timer", "workout_progression",
-            "workout_skip_reason", "workout_note", "workout_pain",
+            "workout_skip_reason", "workout_note", "workout_pain", "workout_order",
         ] {
             try database.execute(sql: "DELETE FROM \(table) WHERE workout_id IN (\(picked))", arguments: arguments)
         }
@@ -295,6 +295,7 @@ extension Store: WorkoutStorage {
             answers: withWhatItHolds ? try answers(ofWorkout: id, in: database) : [:],
             skipReasons: withWhatItHolds ? try skipReasons(ofWorkout: id, in: database) : [:],
             notes: withWhatItHolds ? try notes(ofWorkout: id, in: database) : WorkoutNotes(),
+            order: withWhatItHolds ? try order(ofWorkout: id, in: database) : [],
             id: try Stored.uuid(id)
         )
     }

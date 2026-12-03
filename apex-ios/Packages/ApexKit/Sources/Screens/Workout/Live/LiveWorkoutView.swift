@@ -7,8 +7,9 @@ import Training
 /// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar.
 /// Once the page has scrolled past the header, the bar shows the session's name fitted between its buttons and the
 /// progress bar under them (`Core.MiniTitle`: the demo's header "large title · fit mini title").
-/// ••• holds Finish workout and Discard workout (Add exercise and Reorder come with the later part of the
-/// segment). A set's numbers open the set editor's sheet; Finish workout with an exercise not logged, the skip sheet.
+/// ••• holds Reorder, then Finish workout and Discard workout (Add exercise comes with Swap: pull request C of
+/// docs/plans/2026-12-02-live-card-actions.md). A set's numbers open the set editor's sheet; Finish workout with an
+/// exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
 /// menu", "end buttons".
 struct LiveWorkoutView: View {
@@ -104,6 +105,9 @@ struct LiveWorkoutView: View {
                 // The demo's glyph is white, not the accent.
                 Menu("More", systemImage: "ellipsis") {
                     Section {
+                        Button("Reorder", systemImage: "line.3.horizontal", action: model.openReorder)
+                    }
+                    Section {
                         Button("Finish workout", systemImage: "flag.checkered", action: model.askToFinish)
                         Button("Discard workout", systemImage: "trash", role: .destructive, action: model.askToDiscard)
                     }
@@ -145,6 +149,9 @@ struct LiveWorkoutView: View {
                 )
             }
         }
+        .sheet(isPresented: isReordering) {
+            if let sheet = model.reorderSheet { ReorderSheetView(model: model, sheet: sheet) }
+        }
         // Finish workout while an exercise has nothing logged (issue 152, item 6). Its close button and a swipe
         // down keep going.
         .sheet(isPresented: $model.isSkipping) {
@@ -161,6 +168,11 @@ struct LiveWorkoutView: View {
     /// The set editor's sheet: a swipe down or a tap outside closes it, keeping nothing.
     private var isEditing: Binding<Bool> {
         Binding(get: { model.editor != nil }, set: { if !$0 { model.cancelEdit() } })
+    }
+
+    /// Reorder's sheet: a swipe down or a tap outside closes it, keeping nothing.
+    private var isReordering: Binding<Bool> {
+        Binding(get: { model.reorderSheet != nil }, set: { if !$0 { model.cancelReorder() } })
     }
 
     /// The Note sheet: a swipe down or a tap outside closes it, keeping nothing.

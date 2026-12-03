@@ -63,7 +63,7 @@ once that is on `main`.
 
 - [x] A: Note on a card (#246, merged 979500e)
 - [x] A: To failure (#246, merged 979500e)
-- [ ] B: Reorder
+- [x] B: Reorder (coded by seg5z; see its hand-off)
 - [ ] C: Swap, Add exercise (waits on #242)
 
 ## Hand-off (seg5x, 2026-12-02 evening): plan written, no code yet

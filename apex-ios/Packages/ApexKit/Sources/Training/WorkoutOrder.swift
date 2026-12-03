@@ -1,0 +1,15 @@
+/// The order Ben chose for a workout's slots in Reorder (live demo, `reDone`; workout-decisions turn 416, Locked).
+enum WorkoutOrder {
+    /// `slots` in the places `order` names, then any it does not name in their own order. An id in `order` that no
+    /// slot has is passed over.
+    static func arranged<Slot>(_ slots: [Slot], by order: [Exercise.ID], id: (Slot) -> Exercise.ID) -> [Slot] {
+        let place = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let key = { (offset: Int, slot: Slot) in (place[id(slot)] ?? order.count + offset, offset) }
+        return slots.enumerated().sorted { key($0.offset, $0.element) < key($1.offset, $1.element) }.map(\.element)
+    }
+}
+
+extension ExerciseSlot where Member == PlannedExercise {
+    /// A slot is known by its first exercise: a superset by its first member.
+    var id: Exercise.ID { members[0].exercise.id }
+}

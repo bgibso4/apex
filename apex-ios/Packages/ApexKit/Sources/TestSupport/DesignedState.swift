@@ -39,6 +39,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveFailure = "live.failure"
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
+    case liveReorder = "live.reorder"
     case sessionRead = "session.read"
     case sessionEdit = "session.edit"
     case historyList = "history.list"
@@ -95,7 +96,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
+            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .liveReorder, .sessionRead,
+            .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:
@@ -341,40 +343,5 @@ extension DesignedState {
         }
         arrange(preview)
         return AppModel(home: home)
-    }
-}
-
-extension DesignedState {
-    /// What the state's mock shows of the live workout: its part, and the card or sheet it has open; for Workout
-    /// complete, Finish.
-    @MainActor private func show(on live: LiveWorkoutModel) {
-        switch self {
-        case .liveExercises, .liveAllLogged: live.show(.exercises)
-        case .livePostWorkout: live.show(.postWorkout)
-        case .liveSetEditor:
-            live.show(.exercises)
-            live.edit("barbell-row", set: 1)
-        case .liveTimed:
-            live.show(.exercises)
-            live.open("suitcase-carry")
-        case .liveFailure:
-            live.show(.exercises)
-            live.open("plank")
-        case .liveTimeEditor:
-            live.show(.exercises)
-            live.open("suitcase-carry")
-            live.edit("suitcase-carry", set: 1)
-        case .liveRPE, .livePrompt:
-            // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go; its prompt
-            // jump, rated 6 and asking.
-            live.show(.exercises)
-            live.open("barbell-row")
-        case .liveComplete, .sessionRead, .sessionEdit: live.confirmFinish()
-        case .liveSkip:
-            // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
-            live.show(.postWorkout)
-            live.askToFinish()
-        default: break
-        }
     }
 }

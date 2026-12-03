@@ -43,6 +43,7 @@
     { "name": "live.failure", "page": "design/export/app/live.dc.html", "clicks": ["Plank, to failure", "Timed sets"] },
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
+    { "name": "live.reorder", "page": "design/export/app/live.dc.html", "taps": ["•••", "Reorder"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

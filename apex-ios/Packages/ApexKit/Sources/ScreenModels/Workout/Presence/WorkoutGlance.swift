@@ -91,14 +91,14 @@ extension WorkoutGlance {
         guard let next = entry.nextSet, let row = entry.rows.first(where: { $0.number == next }) else { return nil }
         let values = row.values
         let amount = amountWords(values, alone: !entry.exercise.takesWeight || values.pounds == nil)
-        let weight = entry.exercise.takesWeight ? values.pounds.map(measures.weight) : nil
-        let words = weight.map { "\($0) \(measures.weightUnit) × \(amount)" } ?? amount
+        let pounds = entry.exercise.takesWeight ? values.pounds : nil
+        let words = pounds.map { "\(measures.weightWithUnit($0)) × \(amount)" } ?? amount
         return Current(
             name: entry.exercise.name,
             set: next,
             sets: entry.rows.count,
             words: words,
-            big: weight ?? amount,
+            big: pounds.map(measures.weight) ?? amount,
             dots: entry.rows.map { $0.isLogged ? .done : $0.number == next ? .next : .toCome }
         )
     }

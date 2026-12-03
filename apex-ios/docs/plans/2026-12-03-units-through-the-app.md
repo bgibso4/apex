@@ -1,5 +1,11 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
+**Where this stands (rev1, 2026-12-03):** U1 merged (#278). U2 is PR #287. U3 is docs1's, on a branch from main. U4
+after perf1's review PR 1, which already draws its weights through `Measures`. U5 is unblocked (Ben on issue 262, 4:
+a weight typed in kg is kept exactly in its own column). Sources: `docs/decisions/2026-12-02-design-export/changes.md`
+(follow-ups 7 and 11, the README's **Units** rule), issue 262 (the defaults taken), PR 260 (the foundation: `Measures`,
+`Units`, `UnitsStorage`), PR 268 (Settings). File:line is `main` at f2e7ae34, paths under `Packages/ApexKit/Sources/`
+unless they start with `apex-ios/`.
 
 ## The rule and what is already done
 

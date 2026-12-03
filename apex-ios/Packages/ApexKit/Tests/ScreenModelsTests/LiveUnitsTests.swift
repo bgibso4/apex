@@ -112,4 +112,39 @@ struct LiveUnitsTests {
         #expect(live.failureTitle == "Could not read your Weight setting")
         #expect(try card(live).lastLine == "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8")
     }
+
+    /// A read that fails after one in kilograms keeps kilograms, and is said once: dismissed, the next read (each set
+    /// logged reads again) does not bring it back. A read that works again shows the setting.
+    @Test func aSettingThatStopsBeingReadIsSaidOnceAndKeepsTheUnit() throws {
+        try store.setWeightUnit(.kilograms)
+        let storage = FailingStorage(store)
+        let (app, live) = try fixture.started(storage)
+
+        storage.failsUnitsRead = true
+        try log("barbell-row", 1, SetValues(pounds: 160, reps: 8))
+        app.refresh()
+        #expect(live.failureTitle == "Could not read your Weight setting")
+        #expect(try card(live).lastLine == "Last 72.6 kg × 8 · 8 · 8 · 8 · RPE 8")
+
+        live.failure = nil
+        try log("barbell-row", 2, SetValues(pounds: 160, reps: 8))
+        app.refresh()
+        #expect(live.failure == nil)
+
+        storage.failsUnitsRead = false
+        try store.setWeightUnit(.pounds)
+        app.refresh()
+        #expect(try card(live).lastLine == "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8")
+    }
+
+    /// A failed read of the last sets, said as the workout opens, is not replaced by a failed read of the setting.
+    @Test func aFailedReadOfTheSettingDoesNotHideAnEarlierFailure() throws {
+        let storage = FailingStorage(store)
+        storage.failsLastTimesRead = true
+        storage.failsUnitsRead = true
+
+        let (_, live) = try fixture.started(storage)
+
+        #expect(live.failureTitle == "Could not read your last sets")
+    }
 }

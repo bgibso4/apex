@@ -11,23 +11,27 @@ extension LiveWorkoutModel {
             (self.program, self.session) = (program, session)
         }
         self.record = record
-        if let units = readUnits() { measures = Measures(units) }
+        readMeasures()
         readHistories(of: record.changes.map(\.exerciseID).filter { !historiesRead.contains($0) })
         workout = LiveWorkout(
             program: self.program, session: session, record: record, maxes: maxes, last: last, histories: histories)
         askIfOld()
     }
 
-    /// The Weight setting; nil when its read failed, which the alert says, the weights then staying in the unit
-    /// they were shown in: a workout in progress is never closed over it.
-    func readUnits() -> Units? {
+    /// Reads the Weight setting into `measures`. A failed read keeps the unit the weights were shown in (a workout
+    /// in progress is never closed over it) and is said once, when it starts failing: every write reads again, so
+    /// saying it on each read would bring the alert back on every set. An alert already up is not replaced.
+    func readMeasures() {
         do {
-            return try storage.units()
+            measures = Measures(try storage.units())
+            unitsUnread = false
         } catch {
             logger.error("Could not read the units: \(String(describing: error), privacy: .public)")
+            guard !unitsUnread else { return }
+            unitsUnread = true
+            guard failure == nil else { return }
             failureTitle = "Could not read your Weight setting"
             failure = StorageFailure(reason: String(describing: error))
-            return nil
         }
     }
 

@@ -61,6 +61,9 @@ import Training
     /// Every weight the workout shows goes through it: the Weight setting, read as the workout opens and on every
     /// read after (`show(_:of:)`), so a change in Settings shows on the next read.
     var measures: Measures = .standard
+    /// The last read of the Weight setting failed: its alert has been raised, and is not raised again until a read
+    /// works.
+    var unitsUnread = false
     let now: () -> Date
     let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished, with what Workout complete shows of it, or
@@ -116,7 +119,7 @@ import Training
         }
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
-        if let units = readUnits() { measures = Measures(units) }
+        readMeasures()
         askIfOld()
     }
 

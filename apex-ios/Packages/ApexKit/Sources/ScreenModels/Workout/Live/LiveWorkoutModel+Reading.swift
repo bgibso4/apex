@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Training
 
@@ -10,10 +11,28 @@ extension LiveWorkoutModel {
             (self.program, self.session) = (program, session)
         }
         self.record = record
+        readMeasures()
         readHistories(of: record.changes.map(\.exerciseID).filter { !historiesRead.contains($0) })
         workout = LiveWorkout(
             program: self.program, session: session, record: record, maxes: maxes, last: last, histories: histories)
         askIfOld()
+    }
+
+    /// Reads the Weight setting into `measures`. A failed read keeps the unit the weights were shown in (a workout
+    /// in progress is never closed over it) and is said once, when it starts failing: every write reads again, so
+    /// saying it on each read would bring the alert back on every set. An alert already up is not replaced.
+    func readMeasures() {
+        do {
+            measures = Measures(try storage.units())
+            unitsUnread = false
+        } catch {
+            logger.error("Could not read the units: \(String(describing: error), privacy: .public)")
+            // Not while another alert is up: it is said on the first read after that one is dismissed.
+            guard !unitsUnread, failure == nil else { return }
+            unitsUnread = true
+            failureTitle = "Could not read your Weight setting"
+            failure = StorageFailure(reason: String(describing: error))
+        }
     }
 
     /// Asks the four-hour question when the workout is that old and nothing else is being asked: on opening, and

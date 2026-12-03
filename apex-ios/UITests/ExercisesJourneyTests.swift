@@ -22,7 +22,7 @@ final class ExercisesJourneyTests: XCTestCase {
 
         add("Zq Press", in: app)
         XCTAssertTrue(
-            app.buttons["Done"].disappears(within: 5), failure(in: app, "✓ did not keep the exercise and close"))
+            app.buttons["sheet.done"].disappears(within: 5), failure(in: app, "✓ did not keep the exercise and close"))
         search.tap()
         search.typeText("Zq")
         XCTAssertTrue(
@@ -58,7 +58,7 @@ final class ExercisesJourneyTests: XCTestCase {
         XCTAssertTrue(field.appears(within: 5), failure(in: app, "+ did not open New exercise"))
         if !field.hasFocus { field.tap() }
         field.typeText(name)
-        app.buttons["Done"].tap()
+        app.buttons["sheet.done"].tap()
     }
 }
 

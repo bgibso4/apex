@@ -123,7 +123,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are twelve; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are thirteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -146,7 +146,7 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 3. A new screen adds `SnapshotTests/<Screen>PictureTests.swift`, one test that calls `SnapshotHost.assertStates(ofScreen:)`, and its rows in `scripts/test-map.txt`. A new state on an existing screen needs no test change.
 4. `make snapshots-record`, then `make retest ONLY=ApexSnapshotTests/<Screen>PictureTests`, then `make compare STATE=<name>` and open the image.
 
-A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion (`docs/areas/pushed-screens-and-motion.md`). The picture is of the whole window, so a sheet the state has open is in it.
+A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.975 (delta E 2.5: Ben, 2026-12-03, issue 256, `docs/decisions/2026-12-03-picture-limit/`), through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion (`docs/areas/pushed-screens-and-motion.md`). The picture is of the whole window, so a sheet the state has open is in it.
 
 ## Keeping it fast
 

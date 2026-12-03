@@ -16,6 +16,8 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
     let program: Program?
     /// How many exercises the app's programs hold: All exercises' line.
     let exerciseCount: Int
+    /// Every weight on the page is shown through it: the Weight setting, read with History.
+    let measures: Measures
 
     init(
         entries: [HistoryEntry],
@@ -24,9 +26,11 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
         today: Day,
         active: RunProgress?,
         lastEnded: RunProgress?,
-        weekOpens: Weekday
+        weekOpens: Weekday,
+        measures: Measures
     ) {
         self.entries = entries
+        self.measures = measures
         self.today = today
         self.weekOpens = weekOpens
         program = active?.program ?? lastEnded?.program

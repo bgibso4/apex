@@ -28,6 +28,8 @@ struct ReviewHeader: View {
                         .frame(height: Self.barHeight)
                 }
             }
+            // A bar turns white or faint at once, its colour fading (the demo's .2 s).
+            .animation(Tokens.Motion.revealFadeOut, value: frame)
             .padding(.top, Self.barsTop)
             .padding(.horizontal, Self.barsSides)
             HStack(spacing: 0) {

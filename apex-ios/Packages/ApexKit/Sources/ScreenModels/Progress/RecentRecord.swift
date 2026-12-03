@@ -13,8 +13,8 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
     public let workout: UUID?
 
     /// Every PR of `entries` as History judged it (`WorkoutSummary.records`), the newest workout first, a
-    /// workout's in its session's order.
-    static func records(of entries: [HistoryEntry], today: Day) -> [Self] {
+    /// workout's in its session's order; the values through `measures`.
+    static func records(of entries: [HistoryEntry], today: Day, measures: Measures) -> [Self] {
         let records = entries.flatMap { entry in entry.summary.records.map { (entry, $0) } }
         return records.enumerated().map { index, pair in
             let (entry, record) = pair
@@ -27,8 +27,7 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
                 id: index,
                 name: record.exercise.name,
                 line: "\(kind) · \(written(entry.day, today: today))",
-                // Every screen's weights but Session detail's follow the setting in follow-up 7.
-                value: record.kind.value(in: .standard),
+                value: record.kind.value(in: measures),
                 workout: entry.record.id
             )
         }

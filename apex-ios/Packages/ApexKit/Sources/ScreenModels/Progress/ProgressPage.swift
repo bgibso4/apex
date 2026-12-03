@@ -46,7 +46,7 @@ public nonisolated struct ProgressPage: Equatable, Sendable {
             Stat(value: Self.protocols(of: entries), label: "Protocols"),
         ]
         exercises = "\(history.exerciseCount) exercises · history, records, how-to"
-        records = RecentRecord.records(of: entries, today: history.today)
+        records = RecentRecord.records(of: entries, today: history.today, measures: history.measures)
         training = TrainingSection(on: chip, over: period, in: history)
     }
 

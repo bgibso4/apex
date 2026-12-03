@@ -67,7 +67,7 @@ struct TrendChart: View {
                 .fill(Tokens.Color.border)
                 .frame(width: map.width, height: TrendStyle.gridWidth)
                 .offset(y: map.y(pounds) - TrendStyle.gridWidth / 2)
-            Text(pounds, format: .number.precision(.fractionLength(0)).grouping(.never))
+            Text(series.label(ofLine: pounds))
                 .font(Tokens.Typography.graphLabel)
                 .foregroundStyle(Tokens.Color.textMuted)
                 .fixedSize()

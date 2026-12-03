@@ -24,23 +24,27 @@ struct ReviewStory: View {
                 .padding(.top, Self.heroTop)
             ReviewLine(text: story.line)
                 .padding(.top, Self.lineTop)
-            ReviewRows(rows: recordsOpen ? story.rows + story.more : story.rows)
+            ReviewRows(rows: story.rows, more: recordsOpen ? story.more : [])
                 .padding(.top, rowsTop)
             if !story.more.isEmpty, !recordsOpen {
-                Button("and \(story.more.count) more", action: openRecords)
-                    .buttonStyle(.plain)
-                    .font(Tokens.Typography.buttonSecondary)
-                    .foregroundStyle(Tokens.Color.accent)
-                    .padding(.vertical, Self.moreVertical)
-                    .padding(.trailing, Self.moreTrailing)
-                    .contentShape(Rectangle())
+                // r4: the list grows to its real height and the frame recentres with it; the link folds away.
+                Button("and \(story.more.count) more") {
+                    withAnimation(Tokens.Motion.reviewMoreOpen) { openRecords() }
+                }
+                .buttonStyle(.plain)
+                .font(Tokens.Typography.buttonSecondary)
+                .foregroundStyle(Tokens.Color.accent)
+                .padding(.vertical, Self.moreVertical)
+                .padding(.trailing, Self.moreTrailing)
+                .contentShape(Rectangle())
+                .transition(.opacity.animation(Tokens.Motion.reviewMoreLinkOut))
             }
         }
     }
 
     private var hero: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(story.hero)
+            ReviewCount(story: story)
                 .font(Tokens.Typography.reviewHero)
                 .tracking(Tokens.Typography.reviewHeroTracking)
                 .foregroundStyle(Tokens.Color.text)

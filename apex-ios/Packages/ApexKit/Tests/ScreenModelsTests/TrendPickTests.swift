@@ -19,7 +19,8 @@ struct TrendPickTests {
             rpe: 8,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false)
+            hasRecord: false,
+            measures: .standard)
     }
 
     /// Records at days 30, 35 and 40, a plain session at 60, a record at 80.
@@ -30,7 +31,8 @@ struct TrendPickTests {
                 session(60, 300), session(80, 340),
             ].reversed(),
             runs: [],
-            over: days)
+            over: days,
+            measures: .standard)
     }
 
     @Test func recordDotsCloserThanSevenPointsMergeIntoOne() {

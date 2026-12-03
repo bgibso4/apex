@@ -23,13 +23,14 @@ import Training
     /// A write the Archived screen asked for that failed, while it is said.
     public var writeFailure: StorageFailure?
 
-    private let storage: any HistoryStorage & ExercisesStorage
+    private let storage: any HistoryStorage & ExercisesStorage & UnitsStorage
     private let programs: [Program]
     private let today: () -> Day
     private var isStale = false
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(storage: any HistoryStorage & ExercisesStorage, programs: [Program], today: @escaping () -> Day) {
+    init(storage: any HistoryStorage & ExercisesStorage & UnitsStorage, programs: [Program], today: @escaping () -> Day)
+    {
         self.storage = storage
         self.programs = programs
         self.today = today
@@ -93,18 +94,19 @@ import Training
     }
 
     private static func read(
-        _ storage: any HistoryStorage & ExercisesStorage, _ programs: [Program], _ today: Day
+        _ storage: any HistoryStorage & ExercisesStorage & UnitsStorage, _ programs: [Program], _ today: Day
     ) -> Loaded<AllExercisesPage> {
         .reading("All exercises", logger: logger) { try page(storage, programs, today) }
     }
 
     /// The page as read: All exercises', and the live workout's picker (Swap, Add exercise).
     static func page(
-        _ storage: any HistoryStorage & ExercisesStorage, _ programs: [Program], _ today: Day
+        _ storage: any HistoryStorage & ExercisesStorage & UnitsStorage, _ programs: [Program], _ today: Day
     ) throws -> AllExercisesPage {
         let catalog = ExerciseCatalog(programs: programs, stored: try storage.exercises())
         let entries = try HistoryEntry.entries(of: try storage.history(), programs: programs)
-        return AllExercisesPage(catalog: catalog, figures: ExerciseFigures(entries), today: today)
+        let figures = ExerciseFigures(entries, measures: Measures(try storage.units()))
+        return AllExercisesPage(catalog: catalog, figures: figures, today: today)
     }
 }
 

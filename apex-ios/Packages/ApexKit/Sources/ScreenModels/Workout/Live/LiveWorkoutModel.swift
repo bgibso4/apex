@@ -48,7 +48,7 @@ import Training
     public var failure: StorageFailure?
     public internal(set) var failureTitle = ""
 
-    let storage: any WorkoutStorage & HistoryStorage & ExercisesStorage
+    let storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage
     let maxes: [Exercise.ID: Double]
     /// What was done in each exercise the last time: read as the workout opens, and for an exercise swapped in or
     /// added as it comes in.
@@ -58,6 +58,11 @@ import Training
     var histories: [Exercise.ID: LiftHistory]
     /// The exercises `last` and `histories` have been read for, found or not.
     var historiesRead: Set<Exercise.ID>
+    /// Every weight the workout shows goes through it: the Weight setting, read as the workout opens and on every
+    /// read after (`show(_:of:)`), so a change in Settings shows on the next read.
+    var measures: Measures = .standard
+    /// The Weight setting's read is failing and its alert has been raised: it is not raised again until a read works.
+    var unitsUnread = false
     let now: () -> Date
     let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished, with what Workout complete shows of it, or
@@ -65,7 +70,7 @@ import Training
     private let ended: (WorkoutComplete?) -> Void
     /// The four-hour question was answered Resume: it is not asked again for this workout.
     var resumedOld = false
-    private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+    let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// How old an unfinished workout may be before opening it asks what to do (the old app's four hours).
     static let staleAfter: TimeInterval = 4 * 60 * 60
@@ -74,7 +79,7 @@ import Training
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
-        storage: any WorkoutStorage & HistoryStorage & ExercisesStorage,
+        storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage,
         maxes: [Exercise.ID: Double],
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone,
@@ -113,6 +118,7 @@ import Training
         }
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
+        readMeasures()
         askIfOld()
     }
 
@@ -164,9 +170,6 @@ import Training
         let round = (members.map { $0.rows.filter(\.isLogged).count }.min() ?? 0) + 1
         return RoundNote(text: "Round \(min(round, rounds)) of \(rounds)", isDone: false)
     }
-
-    /// What the lock-screen card and the rest-over banner say (`WorkoutPresence`).
-    public var glance: WorkoutGlance { WorkoutGlance(session: session, record: record, workout: workout) }
 
     /// The moment it is now, for the clock and the countdown a screen draws: the model's own clock, so a picture
     /// of a designed state is of one moment.
@@ -326,7 +329,8 @@ import Training
                 program: program,
                 session: session,
                 record: record.finished(at: moment, running: workout.running),
-                histories: histories))
+                histories: histories,
+                measures: measures))
         return true
     }
 

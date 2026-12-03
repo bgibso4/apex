@@ -195,3 +195,7 @@ struct ProgressScreen: View {
 #Preview("progress.sixMonths") {
     RootScreen(model: DesignedState.progressSixMonths.appModel())
 }
+
+#Preview("progress.kilograms") {
+    RootScreen(model: DesignedState.progressKilograms.appModel())
+}

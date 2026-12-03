@@ -9,10 +9,16 @@ extension LiveWorkoutModel {
     /// "1 of 6 exercises": finished of all, each member of a superset one.
     public var count: String { "\(workout.finishedCount) of \(workout.exercises.count) exercises" }
 
+    /// What the lock-screen card and the rest-over banner say (`WorkoutPresence`).
+    public var glance: WorkoutGlance {
+        WorkoutGlance(session: session, record: record, workout: workout, measures: measures)
+    }
+
     /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
     public var cards: [(card: ExerciseCard, superset: Int?)] {
         workout.exercises.map {
-            (ExerciseCard($0, running: workout.running, note: record.notes.read($0.exercise.id)), $0.superset)
+            let note = record.notes.read($0.exercise.id)
+            return (ExerciseCard($0, running: workout.running, note: note, measures: measures), $0.superset)
         }
     }
 

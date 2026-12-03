@@ -31,6 +31,19 @@ struct DayTests {
         #expect(Day(instant, in: try #require(TimeZone(identifier: "Asia/Tokyo"))).iso == "2027-01-01")
     }
 
+    /// A system date picker reads the phone's zone: the day's midnight there is that day there, west or east of GMT.
+    @Test(arguments: ["America/New_York", "GMT", "Asia/Tokyo", "Pacific/Kiritimati"])
+    func itsMidnightInAZoneIsTheSameDayReadThere(zone: String) throws {
+        let day = try #require(Day(iso: "2026-08-18"))
+        let there = try #require(TimeZone(identifier: zone))
+        let midnight = day.midnight(in: there)
+
+        #expect(Day(midnight, in: there) == day)
+        #expect(
+            try calendar(in: zone).dateComponents([.day, .hour, .minute], from: midnight)
+                == DateComponents(day: 18, hour: 0, minute: 0))
+    }
+
     @Test func isoRoundTrips() {
         #expect(Day(iso: "2026-08-03")?.iso == "2026-08-03")
     }

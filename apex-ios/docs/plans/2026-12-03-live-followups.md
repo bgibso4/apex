@@ -1,5 +1,33 @@
 # Live follow-ups: an added exercise's plan everywhere, and the keyboard rule
 
+## Where I am (resumed after the restart, seg5v)
+
+- PR 1 (#276, the added-exercise plan, v20): MERGED (e555eb0). Device: installed; launch refused (phone locked).
+- PR 2 (the keyboard rule): branch `fix/ios-keyboard-rule`. a0ea355 (the rule) and e7837d9 (the review taken: one
+  `keyboardForm` modifier, height rounded up, `SetField.name` tested). Eight sheet pictures re-recorded at a0ea355
+  (sub-pixel text edges): exercise.edit, exercise.setMax, live.setEditor, live.timeEditor, live.skip,
+  overview.block, overview.schedule, preview.block.
+- e7837d9 built for iOS (green). Ben's phone report of 2026-12-03 ("The resources text box doesnt move the keyboard
+  properly when clicking it. It was still half covered.") is the exercise page's Add link field (`ResourcesCard`,
+  the only Resources field): this PR covers it. Simulator pictures after the review fixes:
+  `apex-ios/build/seg5v/keyboard/11-add-link-after-review.png` (Add link tapped at the page's foot) and
+  `12-link-field-tapped-again.png` (typed, Done, page scrolled back, field tapped again): the field about 25 pt
+  above the bar both times, the "Link" bar shown.
+- PR 2 is pushed with origin/main merged (Start's ask journey taps `sheet.done`; preview.startAsks and the eight
+  sheets re-recorded for the rounding).
+- **Ben's second case, Session detail's notes (2026-12-03): NOT fixed by PR 2, next small PR.** Picture
+  `apex-ios/build/seg5v/keyboard/14-session-exercise-note.png`: Plyo Push-up's note ends about 4 pt under the bar's
+  top; `15-…-typed.png`: a note grown by typing is not checked again. A throwaway log showed, per tap, three
+  keyboardDidShow reports: top 498 pt twice (keys and bar), then 546 pt (keys only; the bar floats above the frame
+  iOS reports), and the field's recorded frame (640) unchanged through them while the scroll ran. So the clearance
+  compares against the keys, not the bar, and scrolls on a stale frame. Next PR: measure the bar's top (the
+  toolbar's own geometry or the larger report), check again once the scroll settles and when the focused field's
+  frame grows, with a throwaway picture per note and the Resources field again.
+
+- Review points not taken in PR 2: a journey assertion for the bar (my simulator pictures show it); PushedPage
+  snapping back (pictures show Edit session's Next ×6 kept clear on an untouched page).
+
+
 Worker seg5v, 2026-12-03. Branch `fix/ios-live-followups` from origin/main (a8aa3c2). PLAN ONLY until the lead says go.
 Paths are under `apex-ios/Packages/ApexKit/Sources/` unless they say otherwise.
 

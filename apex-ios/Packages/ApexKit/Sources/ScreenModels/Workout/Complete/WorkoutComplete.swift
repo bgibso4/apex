@@ -53,14 +53,13 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// Every exercise swapped in: its name and "for Barbell Row" (the live demo's Swapped). Shown when it has rows.
     public let swapped: [NameRow]
 
-    /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress. Workout complete
-    /// takes the standard units until it follows the Weight setting (follow-up 7 of the 2026-12-02 export).
+    /// Of `record`, finished, its PRs' weights through `measures`, the Weight setting. Nil for a workout in progress.
     init?(
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
         histories: [Exercise.ID: LiftHistory],
-        measures: Measures = .standard
+        measures: Measures
     ) {
         guard
             let finishedAt = record.finishedAt,

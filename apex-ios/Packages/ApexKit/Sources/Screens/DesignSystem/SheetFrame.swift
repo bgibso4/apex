@@ -8,9 +8,9 @@ import SwiftUI
 /// Design: APEX README, Actions › Sheets. The header's measurements are the preview demo's
 /// (design/export/app/preview.dc.html); the line under the title is the type scale's 12/500, where the demo draws
 /// 13 (overview-decisions, turn 5).
-struct SheetFrame<Content: View>: View {
+struct SheetFrame<Content: View, Trailing: View>: View {
     enum Height {
-        /// The large sheet, which stops under the status bar. Its content scrolls.
+        /// The large sheet, which stops under the status bar.
         case large
         /// As tall as what it holds.
         case content
@@ -27,10 +27,15 @@ struct SheetFrame<Content: View>: View {
     var done: (() -> Void)?
     /// The ✓ is greyed and does nothing while what the sheet holds cannot be kept.
     var canBeDone = true
-    @ViewBuilder let content: Content
+    /// A sheet's own glass button at the top right in the ✓'s place: a run's detail sheet's ••• menu (the Run demo's
+    /// `ddOpen`). Drawn as the close button is.
+    let trailing: Trailing?
+    let content: Content
 
     @Environment(\.dismiss) private var dismiss
-    /// The height of everything in the sheet, once it is laid out. Only a sheet as tall as its content asks.
+    /// The height of the grabber's room, the title and the line, and of the content under them, once laid out.
+    /// Only a sheet as tall as its content asks.
+    @State private var headerHeight: CGFloat?
     @State private var contentHeight: CGFloat?
 
     /// Instance constants: a generic type cannot hold static ones.
@@ -42,28 +47,30 @@ struct SheetFrame<Content: View>: View {
     private let contentBottom: CGFloat = 24
     private let rimWidth: CGFloat = 1
 
+    init(
+        title: String?,
+        line: String?,
+        height: Height = .large,
+        done: (() -> Void)? = nil,
+        canBeDone: Bool = true,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.line = line
+        self.height = height
+        self.done = done
+        self.canBeDone = canBeDone
+        self.trailing = trailing()
+        self.content = content()
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            if let title { header(title) }
-            if let line {
-                Text(line)
-                    .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textSecondary)
-                    .monospacedDigit()
-                    .padding(.top, titleToLine)
-                    .padding(.horizontal, Tokens.Spacing.screenPadding)
-            }
-            switch height {
-            case .large: ScrollView { padded }
-            case .content: padded
-            }
-        }
-        .padding(.top, headerTop)
-        .frame(maxHeight: height == .large ? .infinity : nil, alignment: .top)
-        // Its own height, whatever the sheet offers it: content taller than the first offer is still measured whole.
-        .fixedSize(horizontal: false, vertical: height == .content)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { measured in
-            if height == .content { contentHeight = measured }
+        // A navigation container with no bar: SwiftUI shows the keyboard's bar (`KeyboardBar`) only inside one.
+        NavigationStack {
+            sheet
+                .toolbar(.hidden, for: .navigationBar)
+                .containerBackground(.clear, for: .navigation)
         }
         .presentationDetents(detents)
         .presentationBackground {
@@ -73,6 +80,32 @@ struct SheetFrame<Content: View>: View {
         .presentationDragIndicator(.visible)
     }
 
+    private var sheet: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                if let title { header(title) }
+                if let line {
+                    Text(line)
+                        .font(Tokens.Typography.helper)
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                        .monospacedDigit()
+                        .padding(.top, titleToLine)
+                        .padding(.horizontal, Tokens.Spacing.screenPadding)
+                }
+            }
+            .padding(.top, headerTop)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
+            // Both heights scroll: with the keyboard up, the scrolling area ends at its bar and what is under it can
+            // be scrolled up into view (APEX README, "Forms and editing" › Keyboard). A short sheet as tall as its
+            // content does not move until then.
+            ScrollView {
+                padded.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
     private func header(_ title: String) -> some View {
         Text(title)
             .font(Tokens.Typography.screenTitle)
@@ -80,25 +113,36 @@ struct SheetFrame<Content: View>: View {
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget)
             .overlay(alignment: .leading) {
                 // The system's glass, so the phone's transparency setting applies to it.
-                Button("Close", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .font(Tokens.Typography.cardName)
-                    .foregroundStyle(Tokens.Color.text)
-                    .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                glassButton(Button("Close", systemImage: "xmark") { dismiss() })
             }
             .overlay(alignment: .trailing) {
-                if let done {
+                if let trailing {
+                    glassButton(trailing)
+                } else if let done {
                     Button("Done", systemImage: "checkmark", action: done)
                         .labelStyle(.iconOnly)
                         .font(Tokens.Typography.cardName)
-                        .foregroundStyle(Tokens.Color.onAccent)
+                        // Greyed while nothing can be kept: the run demo's ✓ (`okBg`, `okFg`).
+                        .foregroundStyle(canBeDone ? Tokens.Color.onAccent : Tokens.Color.textMuted)
                         .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-                        .glassEffect(.regular.tint(Tokens.Color.accent).interactive(), in: .circle)
+                        .glassEffect(
+                            canBeDone ? .regular.tint(Tokens.Color.accent).interactive() : .regular, in: .circle
+                        )
                         .disabled(!canBeDone)
+                        // Its own name: the keyboard's bar has a Done of its own.
+                        .accessibilityIdentifier("sheet.done")
                 }
             }
             .padding(.horizontal, headerInset)
+    }
+
+    private func glassButton(_ button: some View) -> some View {
+        button
+            .labelStyle(.iconOnly)
+            .font(Tokens.Typography.cardName)
+            .foregroundStyle(Tokens.Color.text)
+            .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
     private var padded: some View {
@@ -112,7 +156,29 @@ struct SheetFrame<Content: View>: View {
         switch height {
         case .large: [.large]
         // Until the content has been measured, the system's own half sheet.
-        case .content: [contentHeight.map(PresentationDetent.height) ?? .medium]
+        case .content:
+            // Rounded up: a fraction of a point short would let a sheet at rest scroll by it.
+            [headerHeight.flatMap { header in contentHeight.map { .height((header + $0).rounded(.up)) } } ?? .medium]
         }
+    }
+}
+
+extension SheetFrame where Trailing == Never {
+    /// A sheet with its close button and, where it keeps a change, the ✓.
+    init(
+        title: String?,
+        line: String?,
+        height: Height = .large,
+        done: (() -> Void)? = nil,
+        canBeDone: Bool = true,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.line = line
+        self.height = height
+        self.done = done
+        self.canBeDone = canBeDone
+        trailing = nil
+        self.content = content()
     }
 }

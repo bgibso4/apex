@@ -301,6 +301,11 @@ final class FailingStorage: AppStorage {
         try store.saveRun(run)
     }
 
+    func deleteRun(_ id: UUID) throws {
+        if failsWrites { throw Failed() }
+        try store.deleteRun(id)
+    }
+
     func setWeightUnit(_ unit: WeightUnit) throws {
         if failsWrites { throw Failed() }
         try store.setWeightUnit(unit)

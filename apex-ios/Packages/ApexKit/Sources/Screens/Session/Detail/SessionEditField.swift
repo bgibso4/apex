@@ -12,11 +12,8 @@ struct SessionEditField: View {
         /// A note's field: the workout's own for nil.
         static func note(_ exerciseID: String?) -> Self { Self(exercise: exerciseID ?? "", set: -1, column: 0) }
 
-        // periphery:ignore - read through Hashable alone: what tells one field from another
         let exercise: String
-        // periphery:ignore - read through Hashable alone: what tells one field from another
         let set: Int
-        // periphery:ignore - read through Hashable alone: what tells one field from another
         let column: Int
     }
 
@@ -52,6 +49,7 @@ struct SessionEditField: View {
         .padding(.horizontal, Metric.inset)
         .frame(height: Metric.height)
         .editFieldLook(isFocused: isFocused)
+        .keyboardClearField(id)
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = id }
         .onAppear { text = value }

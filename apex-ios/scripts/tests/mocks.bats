@@ -106,6 +106,13 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ ! -e out/fixture.twice.png ]
 }
 
+@test "a tap skips a row of that name on a page beside the screen" {
+  render_mocks fixture.grey fixture.once
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.once.png
+  [ "$status" -eq 1 ]
+}
+
 @test "a tap on a control that shows no text lands on it by what it draws" {
   render_mocks fixture.grey fixture.dots
   [ "$status" -eq 0 ]

@@ -9,7 +9,7 @@ extension LiveWorkoutModel {
     /// The card's middle foot pill (`ExerciseCard.swap`).
     func swapLabel(of exerciseID: Exercise.ID) -> String? {
         workout.exercises.first { $0.exercise.id == exerciseID }.flatMap {
-            ExerciseCard($0, running: workout.running).swap
+            ExerciseCard($0, running: workout.running, measures: measures).swap
         }
     }
 

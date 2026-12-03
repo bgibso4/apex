@@ -59,6 +59,7 @@
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
     { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.ended", "page": "design/export/app/summaryEnded.dc.html" },
+    { "name": "summary.kilograms", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.recordsExpanded", "page": "design/export/app/summary.dc.html", "taps": ["Show 2 more"] },
     { "name": "review.program", "page": "design/export/app/review.dc.html" },
     { "name": "review.showedUp", "page": "design/export/app/review.dc.html", "taps": ["right half"] },

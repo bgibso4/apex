@@ -68,8 +68,8 @@ public nonisolated struct RunRecords: Equatable, Sendable {
 
     /// The records of `workouts`, a run's, oldest first, with `earlier` every workout before the run's first, of any
     /// run: what a rise is measured from (NEEDS BEN 4). A lift with no earlier history rises from its first workout
-    /// in the run.
-    init(of workouts: [HistoryEntry], earlier: [HistoryEntry]) {
+    /// in the run. Weights through `measures`; a rise is of the whole pounds or kilograms shown.
+    init(of workouts: [HistoryEntry], earlier: [HistoryEntry], measures: Measures) {
         let records = Self.records(of: workouts)
         let raised = records.filter { $0.reps == nil }
         let rises = raised.compactMap { record -> (EstimatedMax, Int)? in
@@ -79,8 +79,8 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             guard let start = (LiftHistory.of(Self.sets(of: lift, in: earlier)) ?? first)?.estimatedMax else {
                 return nil
             }
-            let rise = Int(record.pounds.rounded()) - Int(start.rounded())
-            let value = "\(Int(record.pounds.rounded())) lb"
+            let rise = Int(measures.weightValue(record.pounds).rounded()) - Int(measures.weightValue(start).rounded())
+            let value = measures.wholeWeightWithUnit(record.pounds)
             return (
                 EstimatedMax(exercise: record.exercise, value: value, rise: "+\(rise)", pounds: record.pounds), rise
             )
@@ -100,7 +100,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
                     RepRecord(
                         exercise: record.exercise,
                         reps: count == 1 ? "1 rep · " : "\(count) reps · ",
-                        weight: ExerciseCard.pounds(record.pounds),
+                        weight: measures.weight(record.pounds),
                         day: record.day.monthAndDay,
                         count: count,
                         pounds: record.pounds

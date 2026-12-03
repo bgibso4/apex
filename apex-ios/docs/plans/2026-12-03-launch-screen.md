@@ -26,6 +26,7 @@ So the launch mark is the old app's large mark (`apex-rn/assets/logo-mark.png`),
 
 - **`App/Assets.xcassets/LaunchMark.imageset`**: one PNG at 3x, with alpha: the mark in #E6E2E1. The launch screen draws an image at its own size in points, centred.
 - **Its size: the mock is silent**, since 1b's shot is not in the export. Default: the mark as wide on the screen as on the icon, 544 / 1024 of the width. On the iPhone 17's 402 pt that is **214 × 231 pt (642 × 693 px)**. Then iOS's launch zoom, which grows the icon to the screen, carries the mark at the size it already has. This follows 1b's own line: "The mark carries on from the icon you just tapped". **NEEDS BEN** (a smaller mark is one number in the script).
+- **Copied into apex-ios** (the lead, 2026-12-03): the processed PNG is `App/Assets.xcassets/LaunchMark.imageset/launch-mark.png`; nothing in the build reads `apex-rn/`, and the pull request touches apex-ios only.
 - Made once by a short Core Graphics script, not kept, as the icons were:
   1. Draw `logo-mark.png` scaled into 642 × 693 px.
   2. Fill #E6E2E1 with `sourceIn`, keeping the mark's alpha.
@@ -70,6 +71,6 @@ So the launch mark is the old app's large mark (`apex-rn/assets/logo-mark.png`),
 
 ## Hand-off
 
-- Done: this plan (committed on `feat/ios-launch-screen`, not pushed).
-- In flight: nothing. Held by the lead: no build, no simulator, no make target until the lead's go.
-- Next, on the go: the asset script, the colour set and its test, `App/Info.plist` and `project.yml`, the docs, the proof above.
+- Done: the mark (`LaunchMark.imageset/launch-mark.png`, 642 × 693 px), `LaunchBackground` and its Mac test (watched failing on 0x0D, passing on 0x0C), `App/Info.plist`, `project.yml`, the docs; `make fast`, `make lint`, `make build` green; the built Info.plist holds `UILaunchScreen` beside every generated key and `Assets.car` both assets.
+- In flight: the cold-launch frames.
+- Next: frames to `~/projects/apex/apex-ios/build/launch/` with the icon beside them, `make affected`, `make unused`, push, PR, review, a fresh boot and `make gate`, merge, `make device`.

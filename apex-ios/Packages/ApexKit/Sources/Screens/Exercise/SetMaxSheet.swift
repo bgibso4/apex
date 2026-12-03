@@ -27,7 +27,7 @@ struct SetMaxSheet: View {
                 if let heading = model.heading {
                     VStack(spacing: Metric.headingToLine) {
                         Text(heading)
-                            .font(Tokens.Typography.dayTitle)
+                            .font(Tokens.Typography.lead)
                             .foregroundStyle(Tokens.Color.text)
                         line
                     }

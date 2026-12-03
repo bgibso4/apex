@@ -1,0 +1,82 @@
+import Core
+import Foundation
+import ScreenModels
+import Store
+import TestSupport
+import Testing
+import Training
+
+/// The block sheet's So far, for the block the run is in (design/export/app/program.dc.html, the Hypertrophy
+/// sheet: "12 / 25" Sessions · "7.6" Avg RPE · "3" PRs, "Week 3 of 5" at the label's right; overview-decisions,
+/// turn 12a), on the sample Pillars run from Monday 2026-08-03, seen on Thursday 2026-08-20, in its week 3.
+struct BlockSoFarTests: SummaryTesting {
+    let fixture: LiveFixture
+
+    init() throws {
+        fixture = try LiveFixture()
+        try fixture.store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
+        fixture.today.iso = "2026-08-20"
+    }
+
+    /// Sessions done of the block's; the mean of its workouts' average RPEs, as the Program summary takes it; its
+    /// workouts' PRs, each judged against every workout before it. The week moves from The plan to So far.
+    @Test func theBlockTheRunIsInSaysItsSessionsRPEAndPRs() throws {
+        // 200 × 5 sets the first est. 1RM: no PR. 210 × 5 beats it: one.
+        let squat = "lower-strength-squat"
+        try done(
+            week: 1,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 1, session: squat, lift(200, 5))],
+            ratings: ["back-squat": 8]
+        )
+        try done(week: 1, session: "upper-strength-heavy-pull")
+        try done(
+            week: 2,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 2, session: squat, lift(210, 5))],
+            ratings: ["back-squat": 7]
+        )
+
+        let plan = try block(0)
+
+        #expect(plan.soFar == BlockSoFar(note: "Week 3 of 5", sessions: "3 / 25", averageRPE: "7.5", records: "1"))
+        #expect(plan.note == nil)
+    }
+
+    /// Nothing rated says so as Workout complete does, and nothing done counts none.
+    @Test func withNothingDoneItCountsNone() throws {
+        let plan = try block(0)
+
+        #expect(plan.soFar == BlockSoFar(note: "Week 3 of 5", sessions: "0 / 25", averageRPE: "—", records: "0"))
+    }
+
+    /// A block ahead has no So far: its plan says when it starts.
+    @Test func aBlockAheadHasNone() throws {
+        let plan = try block(1)
+
+        #expect(plan.soFar == nil)
+        #expect(plan.note == "Starts Sep 7")
+    }
+
+    /// A read of the history that fails leaves So far out and the plan open: the plan is not made from it.
+    @Test func aHistoryReadThatFailsLeavesThePlan() throws {
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+
+        let plan = try block(0, home(storage))
+
+        #expect(plan.soFar == nil)
+        #expect(plan.rows.first?.label == "Weeks")
+    }
+
+    private func block(_ index: Int, _ home: HomeModel? = nil) throws -> BlockPlan {
+        let home = home ?? self.home()
+        home.openOverview()
+        guard case .overview(let overview) = home.path.last else { throw NoOverview() }
+        overview.content.open(block: index)
+        guard case .block(let plan) = overview.content.sheet else { throw NoOverview() }
+        return plan
+    }
+}
+
+private struct NoOverview: Error {}

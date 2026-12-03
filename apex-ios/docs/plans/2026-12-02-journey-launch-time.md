@@ -88,3 +88,9 @@ What a gate spends on it: 14 tests, 18 launches (four journeys launch twice), so
 3. **The slow gates of the evening** (about 300 s against 213 – 217 s) were not the app, nor the simulator's age: on a quiet Mac at 21:11 every launch measured as above. If gates slow again with the Mac reading calm, read `ps -o pcpu= -p $(pgrep DisplayLinkUserAgent)` and what else draws on the CPU or GPU before suspecting the app.
 
 The rest of the app's 0.43 s first render could be looked at with a Time Profiler trace of a `-UITest` launch (`xctrace` was not allowed in this session); at best it saves a few tenths of a second a launch, and it is product code.
+
+## Where perf1 is (2026-12-02, 22:35)
+
+- Done: the measurement above; #253 merged (exercise.archiveAsk's picture waits for its dialog), make device after it.
+- In flight: this PR (#251), main merged in locally, not pushed; held by the lead while the Mac is short of memory.
+- Next, on the lead's go: push, `make gate`, merge on green.

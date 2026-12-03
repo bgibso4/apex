@@ -105,6 +105,6 @@ Where building met something the plan did not foresee, the plainest reading, not
 
 ## Hand-off
 
-- Done (804f4428): the model, the wiring, the views, the tokens, the renderer's halves and frame loops (which corrected three progress mocks), the seven states with mocks, `ReviewPictureTests`, the area file. `make fast` and `make lint` green.
-- In flight: `make build`, `unused`, `affected`; pictures recorded and compared.
-- Next: push, PR, review, gate; then PR 2.
+- Done: PR 1 built and checked: `make fast`, `lint`, `build`, `unused` green; `affected` green but for the then-missing review references and `overview.block`, which passed when run again on a calm Mac (a sheet the state opens is not waited for: told the lead); the seven references recorded on a fresh boot and compared (`~/projects/apex/apex-ios/build/review/`).
+- In flight: push, PR, second agent's review, gate.
+- Next: merge, `make device`, report; then PR 2 (motion r1–r5, a short journey, `make steady RUNS=10`).

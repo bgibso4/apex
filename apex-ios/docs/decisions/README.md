@@ -22,3 +22,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-02 | [Where the backup goes and how it comes back](2026-12-02-backup/decisions.md) | Waiting on Ben |
 | 2026-12-02 | [The design export: Run, Settings, the program review, the launch screen; then the final pass and the design system](2026-12-02-design-export/changes.md) | Received and diffed twice: what each changes, the follow-up work against the final export, the checklist and the audit |
 | 2026-12-03 | [The picture limit](2026-12-03-picture-limit/decisions.md) | A: delta E 2.0 to 2.5, for the glass's two ways of drawing (issue 256) |
+| 2026-12-03 | [What needs you: 33 decisions and the phone checks](2026-12-03-decisions-page/decisions.md) | Mostly the mock; 15 stand as built (card 1's check failed); Evening and Program complete's bar to see again |

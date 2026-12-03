@@ -22,12 +22,13 @@ extension DesignedState {
             live.show(.exercises)
             live.open("suitcase-carry")
             live.edit("suitcase-carry", set: 1)
-        case .liveRPE, .livePrompt:
+        case .liveRPE, .livePrompt, .liveKilograms:
             // The demo's Effort slider: Barbell Row rated and still open, before the slider is let go; its prompt
             // jump, rated 6 and asking.
             live.show(.exercises)
             live.open("barbell-row")
-        case .liveComplete, .sessionRead, .sessionReadKilograms, .sessionEdit: live.confirmFinish()
+        case .liveComplete, .liveCompleteKilograms, .sessionRead, .sessionReadKilograms, .sessionEdit:
+            live.confirmFinish()
         case .liveSkip:
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
             live.show(.postWorkout)

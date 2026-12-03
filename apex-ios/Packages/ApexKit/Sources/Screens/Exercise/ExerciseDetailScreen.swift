@@ -56,8 +56,8 @@ struct ExerciseDetailScreen: View {
             Button("Edit exercise", systemImage: "pencil", action: model.openEdit)
             if model.canSetMax {
                 Button("Set est. 1RM", systemImage: "gauge.with.dots.needle.33percent", action: model.openSetMax)
+                Divider()
             }
-            Divider()
             if model.isArchived {
                 Button("Unarchive", systemImage: "tray.and.arrow.up", action: model.unarchive)
             } else {

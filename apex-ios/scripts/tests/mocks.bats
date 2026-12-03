@@ -56,6 +56,12 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ "$(cat out/fixture.picture.png)" = picture ]
 }
 
+@test "a picture state with no copy fails and names the picture" {
+  render_mocks fixture.picture
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.picture: no out/fixture.picture.png: copy shots/fixture.png there" ]
+}
+
 @test "a missing switch fails, names the state and keeps the old image" {
   mkdir out
   printf old >out/fixture.broken.png

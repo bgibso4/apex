@@ -58,7 +58,7 @@ struct ExerciseSetMaxTests: ProgressTesting {
         #expect(model.settingMax == nil)
         #expect(try fixture.store.statedMax(of: "back-squat")?.pounds == 322.5)
         let page = try pageOf(model)
-        #expect(page.now == "322.5" && page.nowLabel == "Now · set by hand")
+        #expect(page.now == "323" && page.nowLabel == "Now · set by hand")
         model.openSetMax()
         #expect(model.settingMax?.draft == "322.5")
     }
@@ -78,6 +78,20 @@ struct ExerciseSetMaxTests: ProgressTesting {
 
         let page = try pageOf(try detail())
         #expect(page.now == "350" && page.nowLabel == "Now")
+    }
+
+    /// Now set by hand is shown whole, as every est. 1RM; the sheet opened on another chip says 6M's today.
+    @Test func anotherChipsSheetSaysTodaysAndHisNumberIsWhole() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        try fixture.store.setEstimatedMax(322.5, for: "back-squat")
+        let model = try detail()
+        #expect(try pageOf(model).now == "323")
+        model.pick(.program)
+
+        model.openSetMax()
+
+        #expect(model.settingMax?.draft == "322.5")
+        #expect(model.settingMax?.line.hasPrefix("From your sets it's 350 lb.") == true)
     }
 
     @Test func withNoSetsTheSheetOpensEmptyAndTakesOnlyAWeight() throws {

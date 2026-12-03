@@ -9,7 +9,6 @@ import SwiftUI
 /// box's padding the card's).
 struct SetMaxSheet: View {
     @Bindable var model: SetMaxModel
-    var title = "Set est. 1RM"
     @FocusState private var typing: Bool
 
     private enum Metric {
@@ -20,7 +19,7 @@ struct SetMaxSheet: View {
     }
 
     var body: some View {
-        SheetFrame(title: title, line: nil, height: .content, done: model.save, canBeDone: model.canSave) {
+        SheetFrame(title: "Set est. 1RM", line: nil, height: .content, done: model.save, canBeDone: model.canSave) {
             VStack(spacing: Metric.boxToLine) {
                 box
                 Text(model.line)

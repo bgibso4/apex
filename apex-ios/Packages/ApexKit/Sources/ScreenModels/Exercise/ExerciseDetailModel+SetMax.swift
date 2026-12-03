@@ -7,13 +7,14 @@ extension ExerciseDetailModel {
     /// The menu has Set est. 1RM for a main lift: only a main lift's page has an est. 1RM (NEEDS BEN).
     public var canSetMax: Bool { isMainLift }
 
-    /// Opens the sheet on his number while it is his, else the sets' Now, else nothing.
+    /// Opens the sheet on his number while it is his, else the sets' Now, else nothing: today's, whatever page or
+    /// chip is shown.
     public func openSetMax() {
         guard canSetMax else { return }
-        let setsNow: Double? = if case .loaded(let page) = page { page.setsNow } else { nil }
-        let mine: Double? = if case .loaded(let page) = page, page.nowLabel != "Now" { stated?.pounds } else { nil }
+        let today = todaysPage()
         let lift = exercise
-        settingMax = SetMaxModel(lift: lift, stated: mine, sets: setsNow) { [weak self] pounds in
+        let mine = today?.isStated == true ? stated?.pounds : nil
+        settingMax = SetMaxModel(lift: lift, stated: mine, sets: today?.setsNow) { [weak self] pounds in
             guard let self else { return nil }
             let failure = StorageFailure.writing("Set est. 1RM", logger: Self.logger) {
                 try storage.setEstimatedMax(pounds, for: lift.id)

@@ -107,6 +107,8 @@ def main(states_path, out_dir, names):
         try:
             for name in names or states:
                 if "picture" in states[name]:
+                    if not Path(out_dir, f"{name}.png").is_file():
+                        sys.exit(f"error: {name}: no {out_dir}/{name}.png: copy {states[name]['picture']} there")
                     print(f"kept {out_dir}/{name}.png: {states[name]['picture']}, a picture, not rendered")
                     continue
                 render(states[name], server.server_address[1], out_dir)

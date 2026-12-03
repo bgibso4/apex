@@ -245,6 +245,13 @@ import Training
         )
     }
 
+    /// Today's page of 6M: what Set est. 1RM says, whatever page is on screen. Nil while the read failed.
+    func todaysPage() -> ExerciseDetailPage? {
+        guard case .loaded(let history) = history else { return nil }
+        return ExerciseDetailPage(
+            of: exercise, isMainLift: isMainLift, stated: stated, in: history, chip: .sixMonths, index: 0)
+    }
+
     private func show(_ index: Int) {
         self.index = index
         page = history.map {

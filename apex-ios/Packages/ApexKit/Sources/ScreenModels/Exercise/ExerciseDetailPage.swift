@@ -12,8 +12,10 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     /// there. On the page holding today, Ben's stated number while it is his (`StatedMax`).
     public let now: String
     /// "Now", or "Now · set by hand" while `now` is his stated number (e3c).
-    public let nowLabel: String
-    /// The sets' own Now, as the tile shows it: Set est. 1RM's line and its first number. Nil with none.
+    public var nowLabel: String { isStated ? "Now · set by hand" : "Now" }
+    /// `now` is his stated number.
+    let isStated: Bool
+    /// The sets' own Now, unrounded: Set est. 1RM's line and its first number. Nil with none.
     let setsNow: Double?
     /// "370 · Oct 15": the best session's est. 1RM on or before the period's last day, and its day (rule 4).
     public let best: String?
@@ -72,15 +74,15 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         // Now and the change are Progress's tile's for the lift: never worked out twice.
         let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history)
         change = tile.tile.change
-        setsNow = Double(tile.tile.value)
+        setsNow = tile.tile.pounds
         if let stated, page.period.days.contains(history.today),
             stated.isInUse(of: exercise.id, after: history.entries.flatMap(\.record.sets))
         {
-            now = ExerciseCard.pounds(stated.pounds)
-            nowLabel = "Now · set by hand"
+            now = LiftTile.whole(stated.pounds)
+            isStated = true
         } else {
             now = tile.tile.value
-            nowLabel = "Now"
+            isStated = false
         }
         // The earliest of the best on a tie: the day it was first lifted.
         let best = sessions.reversed().filter { $0.day <= page.period.days.upperBound }

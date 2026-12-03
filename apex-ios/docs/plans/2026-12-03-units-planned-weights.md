@@ -6,7 +6,7 @@ Branch `feat/ios-units-planned`, one pull request. Source: U3 of `docs/plans/202
 
 ## What changes
 
-| Screen | Where (main, 8ec1fff7) | In kg |
+| Screen | Where (main, 6ef896bb) | In kg |
 |---|---|---|
 | Workout tab plan, Session preview (Calendar, Program preview, overview) | `ScreenModels/Session/SessionPlan.swift:87`, built at `Workout/WorkoutWeek.swift:43`, `Session/SessionPreview.swift:30` | "4 × 8 · 117.5 kg" |
 | Progression tab | `ScreenModels/Program/ProgressionText.swift:43-45` (`span`), `:57-59` (`thisWeek`); `ProgramProgression.swift:47-48` | "5×5 · 117.5 kg → 3×2 · 155 kg" |
@@ -20,7 +20,7 @@ Branch `feat/ios-units-planned`, one pull request. Source: U3 of `docs/plans/202
 
 A plan's weight rounds in the shown unit: 5 lb, or 2.5 kg. Unrounded, 260 lb is 117.9 kg, a weight no one loads.
 
-- **`Measures` (ScreenModels):** gains `pounds(ofWeight:)` and `weightValue(_:)`, copied word for word from `feat/ios-units-exercise` (c831aa84) so the merge with U1 (#278) is identical text. That includes `shown(_:)` becoming `weightValue(_:)` at its three callers.
+- **`Measures` (ScreenModels):** gains `pounds(ofWeight:)` and `weightValue(_:)`, copied word for word from `feat/ios-units-exercise` (c831aa84) so the merge with U1 (#278) is identical text. That includes `shown(_:)` becoming `weightValue(_:)` at its three callers. Only the weight hunks are copied: main's #271 has since dropped the distance functions' `periphery:ignore` lines, which c831aa84 still carries, so those stay as main has them (rev1's merge, not U3's).
 - **`Measures.plannedWeight(percent:of:) -> Double`:** the pounds of the rounded weight. It works through `weightValue` of the unrounded weight, rounds to the unit's step with `PlannedWeight`'s half-up rule, and comes back through `pounds(ofWeight:)`. 117.5 kg is 259.04 lb. In pounds the result is exactly today's `PlannedWeight.pounds`, so no picture in lb changes.
 - **The steps:** stay in `PlannedWeight` (Training), next to today's 5 lb, as `step(for: WeightUnit)`: 5 lb, 2.5 kg. The half-up rounding becomes one function there that both use.
 - **Mac tests:**

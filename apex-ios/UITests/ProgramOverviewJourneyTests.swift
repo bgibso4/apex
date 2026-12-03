@@ -40,8 +40,8 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         previewFridaysSession(session.element(boundBy: 1), in: app)
         XCTAssertTrue(overview.exists, "Back from the preview did not return to the overview")
 
-        // Progression, in the week the run is in. The database holds no est. 1RM, so the lift reads in
-        // percentages; its sheet says it is planned in this program.
+        // Progression, in the week the run is in. The launch's `-Maxes` stored 200 lb for each lift, so the lift
+        // reads in pounds; its sheet says it is planned in this program, from that est. 1RM.
         app.buttons["Progression"].tap()
         let backSquat = app.buttons["lift.back-squat"]
         XCTAssertTrue(backSquat.appears(within: 5), "Progression does not list the main lifts")
@@ -49,7 +49,7 @@ final class ProgramOverviewJourneyTests: XCTestCase {
             backSquat.satisfies("label CONTAINS 'This week 4×8 · 150 lb'", within: 5),
             "Back Squat does not say this week's work: \(backSquat.label)")
         backSquat.tap()
-        let sheetLine = app.staticTexts["Planned in Pillars · no est. 1RM yet"]
+        let sheetLine = app.staticTexts["Planned in Pillars · from your est. 1RM 200 lb"]
         XCTAssertTrue(sheetLine.appears(within: 5), "The lift's sheet did not open")
         app.buttons["Close"].tap()
         XCTAssertTrue(sheetLine.disappears(within: 5), "The lift's sheet did not close")

@@ -7,8 +7,8 @@ extension DesignedState {
     public var presentsOverScreen: Bool {
         switch self {
         case .homeCheckIn, .previewLift, .previewBlock, .previewStartAsks, .overviewLift, .overviewBlock,
-            .overviewSchedule, .historyFilter, .exercisesFilter, .exercisesNewMatches, .exerciseEdit, .exerciseSetMax,
-            .liveSetEditor, .liveTimeEditor, .liveSkip:
+            .overviewSchedule, .overviewAccessories, .historyFilter, .exercisesFilter, .exercisesNewMatches,
+            .exerciseEdit, .exerciseSetMax, .liveSetEditor, .liveTimeEditor, .liveSkip:
             true
         default:
             false

@@ -7,7 +7,7 @@ extension Store {
     /// Reorder's ✓: the workout in progress takes `slotIDs` as its order, each slot's place changed in place or made,
     /// and a slot the order no longer names removed; each of `removing`, an exercise Ben added that the bin took, leaves
     /// the workout in the same write. With no workout in progress it throws.
-    public func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID]) throws {
+    public func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID] = []) throws {
         let changed = Stored.instant(now())
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)

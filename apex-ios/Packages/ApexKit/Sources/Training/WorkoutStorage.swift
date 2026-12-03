@@ -88,8 +88,3 @@ public protocol WorkoutStorage {
     /// the logged sets of finished workouts, of any run. An exercise with no such set is not in it.
     func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory]
 }
-
-extension WorkoutStorage {
-    /// Reorder's ✓ with nothing binned.
-    public func reorder(_ slotIDs: [Exercise.ID]) throws { try reorder(slotIDs, removing: []) }
-}

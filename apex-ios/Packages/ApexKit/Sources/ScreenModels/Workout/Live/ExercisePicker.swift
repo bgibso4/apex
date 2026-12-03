@@ -43,7 +43,4 @@ public struct ExercisePicker: Equatable, Sendable {
     public var sections: [ExerciseSection] {
         page.sections(matching: search, filter: ExerciseFilter(), excluding: excluded)
     }
-
-    /// The exercise of a row.
-    func exercise(_ id: Exercise.ID) -> Exercise? { page.exercise(id) }
 }

@@ -89,6 +89,23 @@ struct HomeCheckInTests {
         #expect(card.notNow == "Not now")
     }
 
+    /// Settings' Pain check-in switched off: Home never shows the check-in (the notifications brief, 2026-12-03).
+    @Test func withPainCheckInOffThereIsNoCard() throws {
+        try logRun()
+        try store.setPainCheckIn(false)
+
+        #expect(home().checkIn.card == .loaded(nil))
+    }
+
+    /// Switched on again, the run still waiting is asked.
+    @Test func switchedOnAgainTheRunIsAsked() throws {
+        let run = try logRun()
+        try store.setPainCheckIn(false)
+        try store.setPainCheckIn(true)
+
+        #expect(try card(home()).runID == run.id)
+    }
+
     @Test func withNoRunThereIsNoCard() {
         #expect(home().checkIn.card == .loaded(nil))
     }

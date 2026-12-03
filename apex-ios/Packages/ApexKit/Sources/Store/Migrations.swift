@@ -317,6 +317,8 @@ enum Migrations {
         migrator.registerMigration("v19") { database in try database.execute(sql: loggedRunsV19) }
         // v20 needs only v17; a database migrated by a build without v19 takes v19 after v20 (separate tables).
         migrator.registerMigration("v20") { database in try database.execute(sql: workoutChangePlanV20) }
+        // A working name: at merge it takes the next number main lacks (lead-durable RULES.md).
+        migrator.registerMigration("v22") { database in try database.execute(sql: settingsNamesV22) }
         return migrator
     }()
 }

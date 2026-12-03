@@ -16,4 +16,25 @@ extension Migrations {
         ) STRICT;
         CREATE UNIQUE INDEX setting_one ON setting (name);
         """
+
+    /// Settings' Notifications switches join the table (`docs/plans/2026-12-03-notifications.md`). `v18` wrote every
+    /// name and value into the `CHECK`, so each new setting was a rebuild of the table. The store's typed setters are
+    /// its only writer and a read takes the default for a value it does not know, so the list guarded nothing those
+    /// do not: this rebuild keeps the row's shape (an id, a name and a value, the times) and drops the list, the last
+    /// rebuild a new setting costs. The rows are copied as they are.
+    static let settingsNamesV22 = """
+        CREATE TABLE setting_new (
+            id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
+            name TEXT NOT NULL CHECK (name <> ''),
+            value TEXT NOT NULL CHECK (value <> ''),
+            created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
+            updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
+            CHECK (updated_at >= created_at)
+        ) STRICT;
+        INSERT INTO setting_new (id, name, value, created_at, updated_at)
+        SELECT id, name, value, created_at, updated_at FROM setting;
+        DROP TABLE setting;
+        ALTER TABLE setting_new RENAME TO setting;
+        CREATE UNIQUE INDEX setting_one ON setting (name);
+        """
 }

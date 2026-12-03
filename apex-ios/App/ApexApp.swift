@@ -127,15 +127,19 @@ struct ApexApp: App {
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
-        // A workout in progress is shown on the lock screen, and a rest's end in a banner (issue 153); a UI test's app
-        // shows neither.
+        // A workout in progress is shown on the lock screen, and a rest's end in a banner while Settings' Rest timer
+        // is on (issue 153); a UI test's app shows neither.
         let app = AppModel(
             home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
             bell: bell,
             presence: options.isUITest
                 ? NoPresence()
-                : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
+                : PresenceGroup([
+                    LiveActivityPresence(), RestTimerSwitch(banner: RestBannerPresence(), settings: store),
+                ]))
         app.home.version = Self.version
+        // Settings asks iOS's notification permission through its gateway; a UI test's app asks nothing.
+        if !options.isUITest { app.home.notifications = SystemNotifications() }
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.

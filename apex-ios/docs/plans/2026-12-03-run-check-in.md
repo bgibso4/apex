@@ -5,6 +5,7 @@ Follow-up 10 of `docs/decisions/2026-12-02-design-export/changes.md` (and 8 of i
 ## Where I am
 
 - 2026-12-03: plan written on `plan/ios-run-check-in` (from origin/main 5850f7d). No code. The build starts when Run PR 2 (`feat/ios-run-log`, design1) is merged and the lead gives a build slot.
+- 2026-12-03: PR 1 built on `feat/ios-run-check-in` after Run PR 2 merged (#289): the rule, the card's words, Save writing the run's Pain after, the designed states, `-RunTwoDaysAgo` and `CheckInJourneyTests` (10/10 under `make steady`), the four Home pictures re-recorded. PR 2 (the 8:00 notification and its Settings switch) waits for the lead's word.
 
 ## What the design says, and what it leaves open
 
@@ -62,7 +63,7 @@ Follow-up 10 of `docs/decisions/2026-12-02-design-export/changes.md` (and 8 of i
 
 1. **The window by calendar days**: a run is asked about on the day after its day and the day after that (the demo asks on Thu about Tue's run); "18 to 48 h" cannot be counted from a run that has no time of day.
 2. **Only the newest run**: a run logged today hides yesterday's unanswered check-in (as a newer workout did). The other choice: ask about the newest run that is due.
-3. **Workouts are no longer asked about at all**, the design's "run pain only"; the ratings already given to workouts are kept in their table and shown nowhere.
+3. **Answered by Ben, 2026-12-03: "runs only, starting now".** Workouts are no longer asked about at all, the design's "run pain only"; the ratings already given to workouts are kept in their table and shown nowhere.
 4. **A run done inside a program session** (the "Run + Hips" sessions, logged as a workout in the Workout tab) is not a logged run and is not asked about until such runs are logged as runs (the Run plan's "a run inside a workout", not built).
 5. **The notification at 8:00** the morning after; the switch on by default, the system's permission asked the first time it would be scheduled.
 6. **Minutes rounded down** in the card's "32 min", as Workout complete spells a time.

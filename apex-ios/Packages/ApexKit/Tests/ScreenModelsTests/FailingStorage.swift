@@ -281,4 +281,13 @@ final class FailingStorage: AppStorage {
         return try store.units()
     }
 
+    func setWeightUnit(_ unit: WeightUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setWeightUnit(unit)
+    }
+
+    func setDistanceUnit(_ unit: DistanceUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setDistanceUnit(unit)
+    }
 }

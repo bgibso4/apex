@@ -81,6 +81,9 @@ Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTe
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
 Packages/ApexKit/Sources/Screens/RestBanner/ NONE
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests
+# Settings: pushed over Home from its gear; the History journey changes Weight there.
+Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests HistoryJourneyTests
+Packages/ApexKit/Sources/Screens/Settings/ SettingsPictureTests HistoryJourneyTests
 # Calendar: pushed over Home from This week's card; History from its button.
 Packages/ApexKit/Sources/ScreenModels/Calendar/ CalendarPictureTests CalendarJourneyTests
 Packages/ApexKit/Sources/Screens/Calendar/ CalendarPictureTests CalendarJourneyTests

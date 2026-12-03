@@ -19,6 +19,15 @@ struct ApexApp: App {
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "App")
 
+    /// The version and build Settings shows, "0.1.0 (1)": `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`
+    /// (project.yml), which the build writes into the bundle's Info.plist.
+    private static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? ""
+        let build = info["CFBundleVersion"] as? String ?? ""
+        return "\(version) (\(build))"
+    }
+
     /// The app, or why its database could not be opened.
     private let launch: Loaded<AppModel>
     /// What the state `-State` names does once its screen is shown (the system's dialog it opens), or nothing.
@@ -111,6 +120,7 @@ struct ApexApp: App {
             presence: options.isUITest
                 ? NoPresence()
                 : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
+        app.home.version = Self.version
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.

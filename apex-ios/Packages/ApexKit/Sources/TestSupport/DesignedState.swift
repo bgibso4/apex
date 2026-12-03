@@ -51,6 +51,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarMissed = "calendar.missed"
     case calendarUpcoming = "calendar.upcoming"
     case calendarRest = "calendar.rest"
+    case settingsGeneral = "settings.general"
+    case settingsKilograms = "settings.kilograms"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
@@ -82,7 +84,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
-        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn:
+        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .settingsGeneral, .settingsKilograms:
+            // Settings is pushed over Home.
             return home()
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.

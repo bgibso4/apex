@@ -155,13 +155,13 @@ import Training
 
     private func rows(of entries: [HistoryEntry]) -> [CalendarRow] {
         let days = month.days
-        let byDay = Dictionary(grouping: entries, by: \.day)
+        let doneDays = Set(entries.map(\.day))
         let labels = Dictionary(grouping: labels(of: entries), by: \.day)
         var rows: [CalendarRow] = []
         var start = month.first.adding(days: -weekOpens.days(until: month.first.weekday))
         while let lastDay = days.last, start <= lastDay {
             let week = (0..<7).map { start.adding(days: $0) }.map { day in
-                days.contains(day) ? cell(day, done: byDay[day] ?? []) : nil
+                days.contains(day) ? cell(day, isDone: doneDays.contains(day)) : nil
             }
             rows += week.compactMap { $0?.day }.flatMap { labels[$0]?.map(\.row) ?? [] }
             rows.append(.week(week))
@@ -170,9 +170,9 @@ import Training
         return rows
     }
 
-    private func cell(_ day: Day, done: [HistoryEntry]) -> CalendarDay {
+    private func cell(_ day: Day, isDone: Bool) -> CalendarDay {
         let mark: CalendarDay.Mark =
-            if !done.isEmpty {
+            if isDone {
                 .done
             } else if day == today {
                 .today

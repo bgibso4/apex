@@ -1,10 +1,9 @@
 import ScreenModels
 import SwiftUI
 
-/// A day of Calendar's month: its date in a circle. Done is the moss circle with its date dark on it, an earlier
-/// program's done day a moss ring, today the blue ring, a planned day ahead the hollow ring, one behind with
-/// nothing logged the dashed ring, any other the bare date (calendar-decisions, "Day states" and "Previous-program
-/// days"). The measurements are the demo's 2f (design/export/app/calendar.dc.html: 50 px rows, 36 px circles,
+/// A day of Calendar's month: its date in a circle. Done, of any program, is the moss circle with its date dark on it
+/// (Ben, 2026-12-02; design/README.md, "Decided by Ben"), today the blue ring, a planned day ahead the hollow ring,
+/// one behind with nothing logged the dashed ring, any other the bare date (calendar-decisions, "Day states"). The measurements are the demo's 2f (design/export/app/calendar.dc.html: 50 px rows, 36 px circles,
 /// 14 px dates, the 7 px row under the circle that holds the cardio dot). The circles are `DayRing`'s, as This
 /// week's. The day picked wears a bright ring outside its circle, a gap of the card between
 /// (`box-shadow:0 0 0 2px #111317, 0 0 0 3.5px #EDEEF0`).

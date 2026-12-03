@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The circle a day of the calendar is drawn in, wherever days are drawn: This week, the Workout tab's strip and
-/// Calendar (home-decisions, "Day states"; calendar-decisions, "Day states" and "Previous-program days"). Its view
+/// Calendar (home-decisions, "Day states"; calendar-decisions, "Day states"). Its view
 /// sets the size. The dashed ring is the Home demo's (one point, in the muted grey of its date).
 enum DayRing {
     case today

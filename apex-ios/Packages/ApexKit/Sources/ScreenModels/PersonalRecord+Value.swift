@@ -9,11 +9,12 @@ nonisolated extension PersonalRecord.Kind {
         }
     }
 
-    /// How much it beat `beaten` by, in the shown numbers: "+6" between est. 1RMs as written (209 over 203 lb), "+2.5"
-    /// between weights as entered.
+    /// How much it beat `beaten` by, in the shown numbers: "+6" between est. 1RMs as written (209 over 203 lb), "+<1"
+    /// for one up less than a pound (204.2 over 204.0, both 204 lb), "+2.5" between weights as entered.
     func gain(over beaten: Double) -> String {
         switch self {
-        case .estimatedMax(let pounds): PersonalRecord.gainText(pounds.rounded() - beaten.rounded())
+        case .estimatedMax(let pounds):
+            pounds.rounded() > beaten.rounded() ? PersonalRecord.gainText(pounds.rounded() - beaten.rounded()) : "+<1"
         case .reps(_, let pounds): PersonalRecord.gainText(pounds - beaten)
         }
     }

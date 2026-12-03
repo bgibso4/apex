@@ -93,6 +93,19 @@ struct WorkoutCompleteTests {
                 == [WorkoutComplete.Row(name: "Weighted Pull-up", kind: "3-rep record", value: "47.5 lb", gain: "+5")])
     }
 
+    /// An est. 1RM PR under a pound is no "+0": 175 × 5 (204.2 lb) beats 180 × 4 (204.0 lb), both written 204 lb.
+    @Test func aGainUnderAPoundSaysSo() throws {
+        try fixture.lastWeek(["barbell-row": [1: SetValues(pounds: 180, reps: 4)]])
+        let (app, live) = try fixture.started()
+        try log("barbell-row", 1, SetValues(pounds: 175, reps: 5))
+
+        live.confirmFinish()
+
+        #expect(
+            app.workout.complete?.records
+                == [WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "204 lb", gain: "+<1")])
+    }
+
     /// Done saves nothing and returns to the Workout tab, on today, which shows the session done.
     @Test func doneReturnsToTodayDone() throws {
         let (app, live) = try fixture.started()

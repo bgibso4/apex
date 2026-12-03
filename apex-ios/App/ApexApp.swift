@@ -107,8 +107,8 @@ struct ApexApp: App {
         if let unit = options.weightUnit { try store.setWeightUnit(unit) }
         if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
         // `-Maxes` (a fresh UI test database only): 200 lb for every main lift, so Start begins at once.
-        if options.statesMaxes {
-            for lift in Set(Program.builtIn.flatMap { $0.mainLifts.map(\.lift.id) }) {
+        if options.storesMaxes {
+            for lift in Program.mainLiftIDs(of: Program.builtIn) {
                 try store.setEstimatedMax(200, for: lift)
             }
         }

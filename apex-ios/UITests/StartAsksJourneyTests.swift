@@ -22,6 +22,10 @@ final class StartAsksJourneyTests: XCTestCase {
 
         let backSquat = app.staticTexts["Back Squat has no est. 1RM yet"]
         XCTAssertTrue(backSquat.appears(within: 5), failure(in: app, "Start did not ask for Back Squat"))
+        // The field takes focus as the sheet appears, a moment after its heading: typed only once it has.
+        let pounds = app.textFields["setMax.pounds"]
+        XCTAssertTrue(
+            pounds.satisfies("hasKeyboardFocus == true", within: 5), failure(in: app, "The ask's field has no focus"))
         app.typeText("200")
         app.buttons["Done"].firstMatch.tap()
         let incline = app.staticTexts["Incline Bench Press has no est. 1RM yet"]
@@ -29,7 +33,6 @@ final class StartAsksJourneyTests: XCTestCase {
 
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(incline.disappears(within: 5), failure(in: app, "✕ did not close the ask"))
-        XCTAssertTrue(app.buttons["Start program"].exists, failure(in: app, "The preview is not showing after ✕"))
         app.buttons["Start program"].tap()
         XCTAssertTrue(
             incline.appears(within: 5), failure(in: app, "Start again did not ask from the first lift still missing"))

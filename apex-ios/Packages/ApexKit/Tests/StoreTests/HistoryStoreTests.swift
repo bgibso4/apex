@@ -86,7 +86,7 @@ struct HistoryStoreTests {
         let made = try store.add(ExerciseFields(name: "Sled Push", equipment: .other))
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(days: 0), in: Self.zone)
         try store.swap("barbell-row", for: "dumbbell-row")
-        try store.addToWorkout(made, order: nil)
+        try store.addToWorkout(made, plan: WorkoutChange.Plan(last: nil), order: nil)
         try store.finishWorkout(at: Self.moment(days: 0, minutes: 60))
 
         let changes = try #require(try store.history().first?.workouts.first).changes

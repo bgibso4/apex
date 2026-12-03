@@ -106,6 +106,12 @@ struct ApexApp: App {
         // `-Weight` and `-Distance` (Debug only) store a units setting at launch, as Settings would.
         if let unit = options.weightUnit { try store.setWeightUnit(unit) }
         if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
+        // `-Maxes` (a fresh UI test database only): 200 lb for every main lift, so Start begins at once.
+        if options.storesMaxes {
+            for lift in Program.mainLiftIDs(of: Program.builtIn) {
+                try store.setEstimatedMax(200, for: lift)
+            }
+        }
         // Autoupdating: the day follows the phone into another time zone while the app is open.
         let today = { Day(.now, in: .autoupdatingCurrent) }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)

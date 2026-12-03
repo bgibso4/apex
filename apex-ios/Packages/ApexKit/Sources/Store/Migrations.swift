@@ -314,6 +314,9 @@ enum Migrations {
         migrator.registerMigration("v16") { database in try database.execute(sql: exerciseEditsV16) }
         migrator.registerMigration("v17") { database in try database.execute(sql: workoutChangeV17) }
         migrator.registerMigration("v18") { database in try database.execute(sql: settingsV18) }
+        migrator.registerMigration("v19") { database in try database.execute(sql: loggedRunsV19) }
+        // v20 needs only v17; a database migrated by a build without v19 takes v19 after v20 (separate tables).
+        migrator.registerMigration("v20") { database in try database.execute(sql: workoutChangePlanV20) }
         return migrator
     }()
 }

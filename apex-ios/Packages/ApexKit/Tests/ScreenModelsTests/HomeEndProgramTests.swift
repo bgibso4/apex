@@ -109,6 +109,7 @@ struct HomeEndProgramTests {
 
         model.openPrograms()
         model.open(program: "pillars")
+        try store.stateEveryMainLift(of: "pillars")
         try preview(on: model).start()
 
         #expect(model.path.isEmpty)

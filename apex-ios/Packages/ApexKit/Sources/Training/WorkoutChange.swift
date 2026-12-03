@@ -9,10 +9,65 @@ public struct WorkoutChange: Equatable, Sendable {
     /// The exercise itself when Ben made it in New exercise (the `exercise` table); nil for a built-in one, which a
     /// program holds.
     public let stored: Exercise?
+    /// What Add exercise planned, kept with the change when it was made (migration `v20`) so every screen plans it
+    /// the same, whenever it is read; nil for a swap, which keeps the planned exercise's work, and for an add kept
+    /// before `v20`, which is worked out from last time as it was then (`LiveWorkout`).
+    public let plan: Plan?
 
-    public init(exerciseID: Exercise.ID, replaces: Exercise.ID?, stored: Exercise? = nil) {
+    public init(exerciseID: Exercise.ID, replaces: Exercise.ID?, stored: Exercise? = nil, plan: Plan? = nil) {
         self.exerciseID = exerciseID
         self.replaces = replaces
         self.stored = stored
+        self.plan = plan
+    }
+}
+
+extension WorkoutChange {
+    /// What each set of an added exercise counts.
+    public enum PlanKind: String, Sendable {
+        case reps
+        case seconds
+        case meters
+    }
+
+    /// An added exercise's sets and the kind of each: what its last time did, or three sets of reps to fill in when
+    /// never done (the live demo's "Never done, you fill in the first set", `0/3`).
+    public struct Plan: Equatable, Sendable {
+        public let sets: Int
+        public let kind: PlanKind
+        /// The first set's reps, seconds or meters last time; 0 when never done. The live screen's numbers come from
+        /// last time set by set; this is what Session detail's target reads.
+        public let amount: Int
+
+        public init(sets: Int, kind: PlanKind, amount: Int) {
+            self.sets = sets
+            self.kind = kind
+            self.amount = amount
+        }
+
+        static let setsWhenNeverDone = 3
+
+        /// The plan of an exercise added now, from `last`, its last time.
+        public init(last: LastTime?) {
+            let first = last?.inOrder.first
+            let (kind, amount): (PlanKind, Int) =
+                if let seconds = first?.seconds {
+                    (.seconds, seconds)
+                } else if let meters = first?.meters, first?.reps == nil {
+                    (.meters, meters)
+                } else {
+                    (.reps, first?.reps ?? 0)
+                }
+            self.init(sets: last?.sets.count ?? Self.setsWhenNeverDone, kind: kind, amount: amount)
+        }
+
+        /// The work each set plans.
+        var work: SetWork.Amount {
+            switch kind {
+            case .reps: .reps(amount)
+            case .seconds: .seconds(amount)
+            case .meters: .meters(amount)
+            }
+        }
     }
 }

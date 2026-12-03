@@ -175,7 +175,7 @@ struct HistoryModelTests {
         let start = try Self.moment("2026-08-17", 7)
         try store.startWorkout(week: 1, sessionID: Self.heavyPull, at: start, in: Self.zone)
         try store.swap("barbell-row", for: "lat-pulldown")
-        try store.addToWorkout("face-pulls", order: nil)
+        try store.addToWorkout("face-pulls", plan: WorkoutChange.Plan(last: nil), order: nil)
         for exercise in ["lat-pulldown", "face-pulls"] {
             try store.logSet(exerciseID: exercise, number: 1, values: Self.squat, at: start, in: Self.zone)
         }

@@ -2,8 +2,7 @@ import ScreenModels
 import SwiftUI
 
 /// A program's Progression: the main lifts, each with its plan across the program; the accessories; the blocks.
-/// A lift opens its sheet and a block its plan. The Accessories row opens nothing yet: its sheet lists each
-/// accessory, which no program holds yet, and for a program not started it is to design. Design: APEX README,
+/// A lift opens its sheet, the Accessories row theirs and a block its plan. Design: APEX README,
 /// Program preview and Program overview (overview-decisions 3a, 15a, 10b, 11a).
 struct ProgressionView: View {
     let content: ProgramContentModel
@@ -45,7 +44,12 @@ struct ProgressionView: View {
         }
         if let accessories = progression.accessories {
             section("Accessories") {
-                ProgressionRow(title: accessories.title, line: accessories.line) { chevron }
+                Button {
+                    content.openAccessories()
+                } label: {
+                    ProgressionRow(title: accessories.title, line: accessories.line) { chevron }
+                }
+                .buttonStyle(.plain)
             }
         }
     }

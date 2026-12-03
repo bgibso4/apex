@@ -21,6 +21,7 @@
             try store.resumeRun(on: try #require(Day(iso: "2026-08-19")))
             try store.setEstimatedMax(300, for: "back-squat")
             try store.setWeightUnit(.kilograms)
+            try store.saveRun(LoggedRun(day: try #require(Day(iso: "2026-08-18")), meters: 5_000, seconds: 1_500))
             try store.add(ExerciseFields(name: "Pec Deck", muscles: [.chest]))
             try store.archive("back-squat", on: try #require(Day(iso: "2026-08-19")))
             try store.edit("back-squat", to: ExerciseFields(name: "High-Bar Squat", muscles: [.quads]))
@@ -32,7 +33,7 @@
             try store.rate(exerciseID: "row", rpe: 8)
             try store.skip(["hammer-curl"], because: .itHurt)
             try store.reorder(["hammer-curl", "row"])
-            try store.addToWorkout("lat-pulldown", order: nil)
+            try store.addToWorkout("lat-pulldown", plan: WorkoutChange.Plan(last: nil), order: nil)
             try store.answer(
                 exerciseID: "row", ProgressionAnswer(Progression(direction: .stepUp, pounds: 65), taken: true))
             try store.tick(ProtocolTick(.warmUp, "Dynamic Warm-Up"), at: Self.started, in: .gmt)

@@ -76,6 +76,24 @@ CREATE TABLE hint_seen (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
+CREATE TABLE logged_run (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    ran_on TEXT NOT NULL CHECK (ran_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    meters REAL NOT NULL CHECK (meters > 0),
+    seconds INTEGER NOT NULL CHECK (seconds > 0),
+    place TEXT NOT NULL CHECK (place IN ('treadmill', 'outside')),
+    intervals INTEGER NOT NULL CHECK (intervals IN (0, 1)),
+    pain_during INTEGER CHECK (pain_during IS NULL OR pain_during BETWEEN 0 AND 10),
+    pain_after INTEGER CHECK (pain_after IS NULL OR pain_after BETWEEN 0 AND 10),
+    rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10),
+    note TEXT CHECK (note IS NULL OR trim(note) <> ''),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE INDEX logged_run_day ON logged_run (ran_on);
+
 CREATE TABLE program_pause (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
     run_id TEXT NOT NULL REFERENCES program_run (id),
@@ -144,16 +162,22 @@ CREATE TABLE workout (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
-CREATE TABLE workout_change (
+CREATE TABLE "workout_change" (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
     workout_id TEXT NOT NULL REFERENCES workout (id),
     exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
     replaces TEXT CHECK (
         replaces IS NULL OR (replaces <> '' AND replaces NOT GLOB '*[^a-z0-9-]*'
             AND replaces <> exercise_id)),
+    planned_sets INTEGER CHECK (planned_sets IS NULL OR planned_sets >= 1),
+    planned_kind TEXT CHECK (planned_kind IS NULL OR planned_kind IN ('reps', 'seconds', 'meters')),
+    planned_amount INTEGER CHECK (planned_amount IS NULL OR planned_amount >= 0),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    CHECK (updated_at >= created_at)
+    CHECK (updated_at >= created_at),
+    CHECK ((planned_sets IS NULL) = (planned_kind IS NULL)
+        AND (planned_kind IS NULL) = (planned_amount IS NULL)),
+    CHECK (planned_sets IS NULL OR replaces IS NULL)
 ) STRICT;
 
 CREATE UNIQUE INDEX workout_change_one ON workout_change (workout_id, exercise_id);

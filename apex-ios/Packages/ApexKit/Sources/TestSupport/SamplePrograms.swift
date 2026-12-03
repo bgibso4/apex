@@ -171,6 +171,13 @@ extension Program {
         [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
         + samples.dropFirst()
 
+    /// The sample programs with the live demo's Timed sets switch on "Plank, to failure": Pillars' Upper Strength ·
+    /// Heavy Pull ends with a Plank, 3 sets to failure (`design/export/app/live.dc.html`, its timed card). Every
+    /// other program is the same.
+    public static let samplesWithFailure: [Program] =
+        [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.plank, steady(3, .toFailure)))))]
+        + samples.dropFirst()
+
     /// The sample programs as the History demo lists them (`design/export/app/history.dc.html`, its `T`): Pillars'
     /// Upper Strength · Heavy Push and Full Body · Volume have the exercises it counts sets of. Every other program,
     /// and Pillars' other sessions, are the same.
@@ -322,6 +329,8 @@ extension Exercise {
     /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
     fileprivate static let suitcaseCarry = Exercise(
         id: "suitcase-carry", name: "Suitcase Carry", takesWeight: true, timing: .hold)
+    /// The live demo's timed card with its Timed sets switch on "Plank, to failure".
+    fileprivate static let plank = Exercise(id: "plank", name: "Plank", timing: .hold)
 }
 
 extension Program.Session {

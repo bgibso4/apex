@@ -15,6 +15,9 @@ extension DesignedState {
         case .liveTimed:
             live.show(.exercises)
             live.open("suitcase-carry")
+        case .liveFailure:
+            live.show(.exercises)
+            live.open("plank")
         case .liveTimeEditor:
             live.show(.exercises)
             live.open("suitcase-carry")

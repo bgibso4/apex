@@ -3,6 +3,13 @@ import Training
 /// Opening and closing an exercise's card, and the progression prompt under its RPE row (APEX README, "Workout
 /// session, progression prompt", "when the progression prompt shows"; plan 2026-12-01-workout-finishing, 6c).
 extension LiveWorkoutModel {
+    /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
+    public var cards: [(card: ExerciseCard, superset: Int?)] {
+        workout.exercises.map {
+            (ExerciseCard($0, running: workout.running, note: record.notes.read($0.exercise.id)), $0.superset)
+        }
+    }
+
     /// A closed exercise's row opens its card, and the card that was open closes. A finished one opens too: it is
     /// not locked (workout-notes).
     public func open(_ exerciseID: Exercise.ID) {

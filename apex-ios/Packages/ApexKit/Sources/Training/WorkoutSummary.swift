@@ -7,6 +7,8 @@ public struct WorkoutSummary: Equatable, Sendable {
     public struct Record: Equatable, Sendable {
         public let exercise: Exercise
         public let kind: PersonalRecord.Kind
+        /// The record it beat (`PersonalRecord.beaten`).
+        public let beaten: Double
     }
 
     /// An exercise with nothing logged, and why, if Ben said.
@@ -32,6 +34,23 @@ public struct WorkoutSummary: Equatable, Sendable {
     public let averageRPE: Double?
     /// Every exercise with nothing logged, in the session's order.
     public let skipped: [Skip]
+    /// Every exercise Ben added with a set logged, in the workout's order, with how many sets (Workout complete's
+    /// Added: the live demo's `addRows`).
+    public let added: [Added]
+    /// Every exercise swapped in, in the workout's order, with the planned one it stood in for (Swapped).
+    public let swapped: [Swapped]
+
+    public struct Added: Equatable, Sendable {
+        public let exercise: Exercise
+        /// The sets logged.
+        public let sets: Int
+    }
+
+    public struct Swapped: Equatable, Sendable {
+        public let exercise: Exercise
+        /// The planned exercise it stood in for.
+        public let replaced: Exercise
+    }
 
     /// The summary of `record`, finished, of `session` of `program`. Its PRs are judged against `histories`: what
     /// each exercise had done before this workout. Nil for a workout in progress.
@@ -44,12 +63,18 @@ public struct WorkoutSummary: Equatable, Sendable {
         let rows = workout.exercises.flatMap(\.rows)
         self.minutes = minutes
         records = workout.exercises.compactMap { entry in
-            entry.record.map { Record(exercise: entry.exercise, kind: $0.kind) }
+            entry.record.map { Record(exercise: entry.exercise, kind: $0.kind, beaten: $0.beaten) }
         }
         setsLogged = rows.filter(\.isLogged).count
         setsPlanned = rows.count
         let ratings = workout.exercises.filter(\.isFinished).compactMap(\.rpe)
         averageRPE = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
+        added = workout.exercises.filter { $0.isAdded && $0.isStarted }.map {
+            Added(exercise: $0.exercise, sets: $0.rows.filter(\.isLogged).count)
+        }
+        swapped = workout.exercises.compactMap { entry in
+            entry.replaced.map { Swapped(exercise: entry.exercise, replaced: $0) }
+        }
         skipped = workout.untouched.map {
             Skip(exercise: $0.exercise, reason: record.skipReasons[$0.exercise.id])
         }

@@ -37,6 +37,16 @@ public nonisolated struct Measures: Equatable, Sendable {
         "\(Int(shown(pounds).rounded())) \(weightUnit)"
     }
 
+    /// "+2.5", "+1.1": a weight gained, without the unit.
+    public func gain(_ pounds: Double) -> String { "+\(weight(pounds))" }
+
+    /// "+6": how much `pounds` is over `before`, both to the whole pound or kilogram as an est. 1RM is shown; "+<1"
+    /// when both are written the same.
+    public func wholeGain(_ pounds: Double, over before: Double) -> String {
+        let gain = Int(shown(pounds).rounded()) - Int(shown(before).rounded())
+        return gain > 0 ? "+\(gain)" : "+<1"
+    }
+
     // MARK: Distance
 
     /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.

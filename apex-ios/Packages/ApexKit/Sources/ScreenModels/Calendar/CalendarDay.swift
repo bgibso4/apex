@@ -5,10 +5,9 @@ import Core
 /// done that date.
 public nonisolated struct CalendarDay: Equatable, Sendable {
     public enum Mark: Sendable {
-        /// A workout of the run the app is on was done that date: the moss circle.
+        /// A workout was done that date, of any run: the moss circle (Ben, 2026-12-02: "just be green fill all the
+        /// time", the program's row above its week telling the runs apart; design/README.md, "Decided by Ben").
         case done
-        /// A workout of an earlier run was done that date: the moss ring (turn 1, owner confirmed).
-        case doneEarlier
         /// Today, with nothing done yet: the blue ring.
         case today
         /// A day ahead that the run dates a session on: the hollow ring.

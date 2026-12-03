@@ -1,7 +1,8 @@
 import ScreenModels
 import SwiftUI
 
-/// One PR of `RecordsCard`: the exercise and the kind of PR in moss at the left, the number at the right.
+/// One PR of `RecordsCard`: the exercise and, in moss under it, the kind of PR and how much it beat the record before
+/// by ("5-rep record · +5", as Exercise detail writes a gain), the number at the right.
 /// Design: the live demo's `sumPr` (rows 56 high, the kind 2 under the name, 12 between the columns).
 struct RecordRow: View {
     let record: WorkoutComplete.Row
@@ -18,7 +19,7 @@ struct RecordRow: View {
                 Text(record.name)
                     .font(Tokens.Typography.lead)
                     .foregroundStyle(Tokens.Color.text)
-                Text(record.kind)
+                Text("\(record.kind) · \(record.gain)")
                     .font(Tokens.Typography.footnote)
                     .foregroundStyle(Tokens.Color.moss)
             }

@@ -11,22 +11,26 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         public let name: String
         public let kind: String
         public let value: String
+        /// How much it beat the record before by: "+6" (Ben, 2026-12-02).
+        public let gain: String
 
-        public init(name: String, kind: String, value: String) {
+        public init(name: String, kind: String, value: String, gain: String) {
             self.name = name
             self.kind = kind
             self.value = value
+            self.gain = gain
         }
     }
 
-    /// An exercise skipped: its name, and the reason under it, if one was given.
-    public struct Skipped: Equatable, Sendable {
+    /// A row of Skipped, Added or Swapped: the exercise's name, and the grey line under it (a skip's reason, if one
+    /// was given; "3 sets"; "for Barbell Row").
+    public struct NameRow: Equatable, Sendable {
         public let name: String
-        public let reason: String?
+        public let line: String?
 
-        public init(name: String, reason: String?) {
+        public init(name: String, line: String?) {
             self.name = name
-            self.reason = reason
+            self.line = line
         }
     }
 
@@ -43,7 +47,11 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// One an exercise with a PR, in the session's order. The section shows only when it has rows.
     public let records: [Row]
     /// Every exercise with nothing logged, in the session's order. The section shows only when it has rows.
-    public let skipped: [Skipped]
+    public let skipped: [NameRow]
+    /// Every exercise added with a set logged: its name and "3 sets" (the live demo's Added). Shown when it has rows.
+    public let added: [NameRow]
+    /// Every exercise swapped in: its name and "for Barbell Row" (the live demo's Swapped). Shown when it has rows.
+    public let swapped: [NameRow]
 
     /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress. Workout complete
     /// takes the standard units until it follows the Weight setting (follow-up 7 of the 2026-12-02 export).
@@ -71,14 +79,21 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             SummaryStat([.number(rpe ?? RunProgress.undated)], label: "Avg RPE"),
         ]
         records = summary.records.map { record in
-            switch record.kind {
-            case .estimatedMax:
-                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value(in: measures))
-            case .reps(let count, _):
-                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value(in: measures))
-            }
+            let kind =
+                switch record.kind {
+                case .estimatedMax: "Est. 1RM PR"
+                case .reps(let count, _): "\(count)-rep record"
+                }
+            return Row(
+                name: record.exercise.name,
+                kind: kind,
+                value: record.kind.value(in: measures),
+                gain: record.kind.gain(over: record.beaten, in: measures)
+            )
         }
-        skipped = summary.skipped.map { Skipped(name: $0.exercise.name, reason: $0.reason?.title) }
+        skipped = summary.skipped.map { NameRow(name: $0.exercise.name, line: $0.reason?.title) }
+        added = summary.added.map { NameRow(name: $0.exercise.name, line: $0.sets == 1 ? "1 set" : "\($0.sets) sets") }
+        swapped = summary.swapped.map { NameRow(name: $0.exercise.name, line: "for \($0.replaced.name)") }
     }
 
     /// "7:02 am", as the demo writes it (a plain space, where the system puts a narrow one), in the zone he was in.

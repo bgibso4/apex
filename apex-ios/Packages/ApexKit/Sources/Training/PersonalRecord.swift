@@ -14,10 +14,14 @@ public struct PersonalRecord: Equatable, Sendable {
     /// The set's number in its exercise.
     public let set: Int
     public let kind: Kind
+    /// The record it beat, in pounds: the est. 1RM before, unrounded, or the heaviest for the count. A record always
+    /// has one, as a first time sets none.
+    public let beaten: Double
 
-    public init(set: Int, kind: Kind) {
+    public init(set: Int, kind: Kind, beaten: Double) {
         self.set = set
         self.kind = kind
+        self.beaten = beaten
     }
 
     /// The rep counts a rep record is kept for.
@@ -45,13 +49,15 @@ public struct PersonalRecord: Equatable, Sendable {
             return nil
         }
         let score = estimatedMaxScore(pounds: pounds, reps: reps)
-        if history.estimatedMaxScore.map({ score > $0 }) == true {
-            return (Self(set: set.number, kind: .estimatedMax(pounds: score / 30)), score)
+        if let before = history.estimatedMaxScore, score > before {
+            return (Self(set: set.number, kind: .estimatedMax(pounds: score / 30), beaten: before / 30), score)
         }
         // `trackedReps` runs from the largest count down: the first beaten names the record.
-        let beaten = trackedReps.first { count in
-            count <= reps && history.heaviest(forAtLeast: count).map { pounds > $0 } == true
+        for count in trackedReps where count <= reps {
+            if let before = history.heaviest(forAtLeast: count), pounds > before {
+                return (Self(set: set.number, kind: .reps(count, pounds: pounds), beaten: before), score)
+            }
         }
-        return beaten.map { (Self(set: set.number, kind: .reps($0, pounds: pounds)), score) }
+        return nil
     }
 }

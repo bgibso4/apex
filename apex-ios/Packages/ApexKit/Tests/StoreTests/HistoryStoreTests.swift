@@ -79,6 +79,23 @@ struct HistoryStoreTests {
         #expect(history[1].workouts[0].finishedAt == Self.moment(days: 4, minutes: 60))
     }
 
+    /// A finished workout comes with what was swapped in and added (`WorkoutRecord.changes`).
+    @Test func aWorkoutComesWithWhatWasSwappedInAndAdded() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
+        let made = try store.add(ExerciseFields(name: "Sled Push", equipment: .other))
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(days: 0), in: Self.zone)
+        try store.swap("barbell-row", for: "dumbbell-row")
+        try store.addToWorkout(made, order: nil)
+        try store.finishWorkout(at: Self.moment(days: 0, minutes: 60))
+
+        let changes = try #require(try store.history().first?.workouts.first).changes
+        // Two changes made in one millisecond have no order of their own: each is looked for.
+        #expect(changes.count == 2)
+        #expect(changes.contains(WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row")))
+        #expect(changes.first { $0.exerciseID == made }?.stored?.name == "Sled Push")
+    }
+
     /// Each workout comes with its own sets, ratings and ticked protocols (the Program summary's Protocols), never
     /// another's.
     @Test func eachWorkoutHasItsOwnSetsAndRatings() throws {

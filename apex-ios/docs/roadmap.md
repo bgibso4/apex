@@ -73,7 +73,7 @@ Not buildable yet. Each joins the list above when its reference build is locked 
 | A program scheduled but not begun | What Home, Programs and the Workout tab show between starting a program and its first day. Ben: "kind of a weird state... we probably need to mock that one up as well" |
 | A testing week for a lift whose 1RM is unknown | Later (Ben, 2026-11-29): flag a lift as "I don't know my 1RM" and make its first week a testing week while the rest of the program starts normally |
 | An estimated session length | Open (Ben, 2026-11-30, issue 138): "6 exercises · about 55 min" on the Workout tab's and Home's Today cards, as their mocks draw it, "might make sense"; never beside a session in a week's list. It needs each program to state or estimate a session's length, which none does: how a program says it comes first. Nothing is built |
-| Launch | Small; the wordmark is locked |
+| Launch | Done 2026-12-03: Apple's launch screen, the icon's A mark on #090A0C (launch-decisions 1b; plan `docs/plans/2026-12-03-launch-screen.md`). Its size waits on Ben |
 | Calendar, Home and History follow-ups | More than one session on a day; a session done on another day (inventory, "Follow-ups on finished screens"). Calendar's preview of an upcoming session is the shared one (turn 8a, `SessionPreview`), opened from its card since 10c |
 | Consistency pass | Every finished design checked against the rules added since. Ben has not said when |
 

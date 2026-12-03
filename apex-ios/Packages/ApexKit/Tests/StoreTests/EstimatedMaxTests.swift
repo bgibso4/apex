@@ -163,6 +163,21 @@ struct EstimatedMaxTests {
         #expect(rows.map { $0["updated_at"] as String } == ["2026-08-03T10:00:00.000Z"])
     }
 
+    /// A lift's stated est. 1RM comes with when it was last stated, for Exercise detail's "set by hand".
+    @Test func aStatedMaxComesWithWhenItWasLastStated() throws {
+        let clock = try Clock(["2026-08-03T09:00:00.000Z", "2026-08-20T10:00:00.000Z"])
+        let store = try Store(.inMemory, now: clock.now)
+        #expect(try store.statedMax(of: "back-squat") == nil)
+
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setEstimatedMax(320, for: "back-squat")
+
+        let stated = try #require(try store.statedMax(of: "back-squat"))
+        #expect(stated.pounds == 320)
+        #expect(stated.stated == Date(timeIntervalSince1970: 1_787_220_000))
+        #expect(try store.statedMax(of: "bench-press") == nil)
+    }
+
     @Test func aMaxTheTableRefusesIsAnErrorAndChangesNothing() throws {
         let store = try Store(.inMemory)
         try store.setEstimatedMax(368, for: "back-squat")

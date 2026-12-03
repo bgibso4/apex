@@ -14,7 +14,7 @@ writes by habit. It errs on the loud side: a line shaped like an import inside a
 too, and the fix is to reword that line. It cannot see: a dependency's type handed on through its gateway's own
 public API; anything a free module holds (Foundation has URLSession, UserDefaults and iCloud's key-value store),
 so a system reached through one has no import to hold; an import written to hide (behind a block comment, in
-backticks); a folder that is a symbolic link. AGENTS.md, "Hard rules", leaves those to review.
+backticks); a folder that is a symbolic link. docs/areas/gateways.md leaves those to review.
 
 Exit: 0 clean, 1 an import out of place, 2 the table cannot be read.
 """

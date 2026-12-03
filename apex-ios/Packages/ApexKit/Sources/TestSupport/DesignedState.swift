@@ -65,6 +65,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case summaryKilograms = "summary.kilograms"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -136,7 +137,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
+            .reviewShowedUp,
             .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
             return reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,

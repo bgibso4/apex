@@ -103,7 +103,11 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let field = app.descendants(matching: .any)["live.note.field"]
         XCTAssertTrue(field.appears(within: 5), failure(in: app, "The Note sheet did not open"))
         app.typeText("Grip")
-        app.buttons["Done"].tap()
+        // Ben's "Done" is the sheet's ✓ (its name is Done), tapped as he typed, with the keyboard up. The keyboard
+        // bar has a Done of its own, which only puts the keyboard away and leaves the sheet open: the ✓ is found by
+        // its identifier, never by that word.
+        XCTAssertTrue(app.keyboards.firstMatch.exists, failure(in: app, "The keyboard was not up as he typed"))
+        app.buttons["sheet.done"].tap()
 
         XCTAssertTrue(field.disappears(within: 5), failure(in: app, "✓ did not close the Note sheet"))
         XCTAssertFalse(field.appears(within: 2), failure(in: app, "The Note sheet opened again by itself"))

@@ -28,6 +28,7 @@
             try store.rate(exerciseID: "row", rpe: 8)
             try store.skip(["hammer-curl"], because: .itHurt)
             try store.reorder(["hammer-curl", "row"])
+            try store.addToWorkout("lat-pulldown", order: nil)
             try store.answer(
                 exerciseID: "row", ProgressionAnswer(Progression(direction: .stepUp, pounds: 65), taken: true))
             try store.tick(ProtocolTick(.warmUp, "Dynamic Warm-Up"), at: Self.started, in: .gmt)

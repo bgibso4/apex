@@ -114,6 +114,26 @@ final class FailingStorage: AppStorage {
         try store.reorder(slotIDs)
     }
 
+    func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.swap(planned, for: exerciseID)
+    }
+
+    func undoSwap(of planned: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.undoSwap(of: planned)
+    }
+
+    func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws {
+        if failsWrites { throw Failed() }
+        try store.addToWorkout(exerciseID, order: order)
+    }
+
+    func removeFromWorkout(_ exerciseID: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.removeFromWorkout(exerciseID)
+    }
+
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
         if failsWrites { throw Failed() }
         try store.answer(exerciseID: exerciseID, answer)

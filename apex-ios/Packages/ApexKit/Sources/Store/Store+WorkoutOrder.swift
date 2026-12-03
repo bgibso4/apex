@@ -12,27 +12,35 @@ extension Store {
             guard
                 let workoutID = try String.fetchOne(database, sql: "SELECT id FROM workout WHERE finished_at IS NULL")
             else { throw StoreError.noWorkout }
+            try Self.keepOrder(slotIDs, of: workoutID, at: changed, in: database)
+        }
+    }
+
+    /// Keeps `slotIDs` as the order of the workout `workoutID`: each slot's place changed in place or made, a slot
+    /// the order no longer names removed. Reorder's ✓, and Add exercise's in the write that adds.
+    static func keepOrder(
+        _ slotIDs: [Exercise.ID], of workoutID: String, at changed: String, in database: Database
+    ) throws {
+        try database.execute(
+            sql: """
+                DELETE FROM workout_order WHERE workout_id = ?
+                    AND slot_id NOT IN (\(databaseQuestionMarks(count: slotIDs.count)))
+                """,
+            arguments: StatementArguments([workoutID] + slotIDs))
+        for (position, slotID) in slotIDs.enumerated() {
             try database.execute(
                 sql: """
-                    DELETE FROM workout_order WHERE workout_id = ?
-                        AND slot_id NOT IN (\(databaseQuestionMarks(count: slotIDs.count)))
+                    UPDATE workout_order SET position = ?, updated_at = MAX(?, created_at)
+                    WHERE workout_id = ? AND slot_id = ? AND position <> ?
                     """,
-                arguments: StatementArguments([workoutID] + slotIDs))
-            for (position, slotID) in slotIDs.enumerated() {
-                try database.execute(
-                    sql: """
-                        UPDATE workout_order SET position = ?, updated_at = MAX(?, created_at)
-                        WHERE workout_id = ? AND slot_id = ? AND position <> ?
-                        """,
-                    arguments: [position, changed, workoutID, slotID, position])
-                try database.execute(
-                    sql: """
-                        INSERT INTO workout_order (id, workout_id, slot_id, position, created_at, updated_at)
-                        SELECT ?, ?, ?, ?, ?, ?
-                        WHERE NOT EXISTS (SELECT 1 FROM workout_order WHERE workout_id = ? AND slot_id = ?)
-                        """,
-                    arguments: [Stored.id(UUID()), workoutID, slotID, position, changed, changed, workoutID, slotID])
-            }
+                arguments: [position, changed, workoutID, slotID, position])
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_order (id, workout_id, slot_id, position, created_at, updated_at)
+                    SELECT ?, ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (SELECT 1 FROM workout_order WHERE workout_id = ? AND slot_id = ?)
+                    """,
+                arguments: [Stored.id(UUID()), workoutID, slotID, position, changed, changed, workoutID, slotID])
         }
     }
 

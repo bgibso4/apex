@@ -8,35 +8,51 @@ import Training
 extension Store: ExercisesStorage {
     public func exercises() throws -> StoredExercises {
         try queue.read { database in
-            var muscles: [String: Set<Muscle>] = [:]
-            for row in try Row.fetchAll(database, sql: "SELECT exercise_id, muscle FROM exercise_muscle") {
-                muscles[row["exercise_id"], default: []].insert(try Self.muscle(row["muscle"]))
-            }
-            let added = try Row.fetchAll(
-                database,
-                sql: """
-                    SELECT id, name, equipment, lift_type, progression_step, note FROM exercise
-                    ORDER BY name COLLATE NOCASE, id
-                    """
-            ).map { row in
-                let id: String = row["id"]
-                let equipment = try (row["equipment"] as String?).map(Self.equipment)
-                return Exercise(
-                    id: id,
-                    name: row["name"],
-                    takesWeight: equipment != .bodyweight,
-                    trains: muscles[id] ?? [],
-                    equipment: equipment,
-                    liftType: try Self.liftType(row["lift_type"]),
-                    progressionStep: row["progression_step"],
-                    note: row["note"]
-                )
-            }
+            let added = try Self.addedExercises(in: database)
             var archived: [Exercise.ID: Day] = [:]
             for row in try Row.fetchAll(database, sql: "SELECT exercise_id, archived_on FROM exercise_archive") {
                 archived[row["exercise_id"]] = try Self.day(row["archived_on"])
             }
             return StoredExercises(added: added, archived: archived)
+        }
+    }
+
+    /// The exercises Ben added that `condition` picks (all of them by default), with their muscles, by name then
+    /// id: All exercises' list, and a workout's changes (`Store+WorkoutChanges.swift`).
+    static func addedExercises(
+        in database: Database, where condition: String = "1", arguments: StatementArguments = []
+    ) throws -> [Exercise] {
+        var muscles: [String: Set<Muscle>] = [:]
+        for row in try Row.fetchAll(
+            database,
+            sql: """
+                SELECT exercise_id, muscle FROM exercise_muscle
+                WHERE exercise_id IN (SELECT id FROM exercise WHERE \(condition))
+                """,
+            arguments: arguments)
+        {
+            muscles[row["exercise_id"], default: []].insert(try muscle(row["muscle"]))
+        }
+        return try Row.fetchAll(
+            database,
+            sql: """
+                SELECT id, name, equipment, lift_type, progression_step, note FROM exercise WHERE \(condition)
+                ORDER BY name COLLATE NOCASE, id
+                """,
+            arguments: arguments
+        ).map { row in
+            let id: String = row["id"]
+            let equipment = try (row["equipment"] as String?).map(Self.equipment)
+            return Exercise(
+                id: id,
+                name: row["name"],
+                takesWeight: equipment != .bodyweight,
+                trains: muscles[id] ?? [],
+                equipment: equipment,
+                liftType: try liftType(row["lift_type"]),
+                progressionStep: row["progression_step"],
+                note: row["note"]
+            )
         }
     }
 

@@ -23,6 +23,8 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
 
     public let id: Exercise.ID
     public let name: String
+    /// The exercise, whose Exercise detail the card opens on the read page.
+    public let exercise: Exercise
     /// "Target 4 × 5 · RPE 8", "Target 3 × 45 s", "Target 3 rounds".
     public let target: String
     /// "9", or the dash when it was not rated: at the card's top right, after "RPE".
@@ -53,6 +55,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
+        exercise = planned.exercise
         target = Self.target(planned)
         rpe = entry.rpe.map(String.init) ?? RunProgress.undated
         let takesWeight = planned.exercise.takesWeight

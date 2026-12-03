@@ -3,7 +3,8 @@ import Foundation
 
 /// The old app's records fitted to this app's (segment 11, `docs/plans/2026-12-02-old-records.md`): its program rows
 /// as runs, its sessions as finished workouts, its est. 1RMs, and a report of every row left out with why. Only
-/// what this build can read comes over: a program, session or exercise it does not have never does.
+/// what this build can read comes over: a program or session it does not have never does. An exercise it does not
+/// have comes over as an added one (`added`).
 public struct CarryOver: Sendable {
     /// A run of one of this build's programs, with its workouts, oldest first.
     public struct Run: Equatable, Sendable {
@@ -12,6 +13,12 @@ public struct CarryOver: Sendable {
         /// None for the run the old app was on.
         public let endedOn: Day?
         public let workouts: [WorkoutRecord]
+    }
+
+    /// An exercise the import adds for an old one this build does not have.
+    public struct AddedExercise: Equatable, Sendable {
+        public let id: Exercise.ID
+        public let fields: ExerciseFields
     }
 
     /// How many records of each kind came over.
@@ -24,6 +31,7 @@ public struct CarryOver: Sendable {
         public var notes = 0
         public var answers = 0
         public var estimatedMaxes = 0
+        public var exercises = 0
 
         public init(
             runs: Int = 0,
@@ -33,7 +41,8 @@ public struct CarryOver: Sendable {
             protocols: Int = 0,
             notes: Int = 0,
             answers: Int = 0,
-            estimatedMaxes: Int = 0
+            estimatedMaxes: Int = 0,
+            exercises: Int = 0
         ) {
             self.runs = runs
             self.workouts = workouts
@@ -43,23 +52,48 @@ public struct CarryOver: Sendable {
             self.notes = notes
             self.answers = answers
             self.estimatedMaxes = estimatedMaxes
+            self.exercises = exercises
         }
     }
+
+    /// The longest an imported workout lasts: one that ran longer ends this long after its start. The old app could
+    /// not change a workout's end, so a forgotten Finish left workouts days long (Ben, 2026-12-02 night: "any of
+    /// these sessions should never have gone over two hours ... just cap at 2. when we import into the actual app we
+    /// will do some more messaging"). The cutover import (segment 17) revisits it.
+    public static let longestWorkout: TimeInterval = 2 * 60 * 60
 
     /// Oldest first.
     public let runs: [Run]
     /// By main lift: the est. 1RM of the latest run that has one.
     public let estimatedMaxes: [Exercise.ID: Double]
+    /// The exercises the workouts name that this build does not have, to be written before them.
+    public let added: [AddedExercise]
     public let report: CarryOverReport
 
-    /// Every moment in `zone`: the old app kept none.
-    public init(_ old: OldRecords, programs: [Program] = Program.builtIn, zone: TimeZone) {
-        var fitting = Fitting(old: old, programs: programs, zone: zone)
+    /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id.
+    public init(
+        _ old: OldRecords,
+        programs: [Program] = Program.builtIn,
+        zone: TimeZone,
+        newID: @escaping () -> Exercise.ID = { UUID().uuidString.lowercased() }
+    ) {
+        var fitting = Fitting(old: old, programs: programs, zone: zone, newID: newID)
         let runs = fitting.runs()
         let maxes = fitting.maxes(of: runs)
         fitting.unhomed()
         let workouts = runs.flatMap(\.workouts)
+        // Only what a kept workout names: an exercise of a workout left out is not made.
+        let named = Set(
+            workouts.flatMap {
+                $0.sets.map(\.exerciseID) + $0.ratings.keys + $0.answers.keys + $0.notes.texts.keys.compactMap { $0 }
+            })
+        let added = fitting.exercises.made.filter { named.contains($0.id) }
+        let addedIDs = Set(added.map(\.id))
+        fitting.drop(
+            .libraryNotNeeded,
+            old.exercises.count { !addedIDs.contains(fitting.exercises.resolved[$0.id] ?? "") })
         self.runs = runs.map(\.run)
+        self.added = added
         estimatedMaxes = maxes
         report = CarryOverReport(
             read: old.read,
@@ -71,14 +105,16 @@ public struct CarryOver: Sendable {
                 protocols: workouts.map(\.ticked.count).reduce(0, +),
                 notes: workouts.map(\.notes.texts.count).reduce(0, +),
                 answers: workouts.map(\.answers.count).reduce(0, +),
-                estimatedMaxes: maxes.count),
+                estimatedMaxes: maxes.count,
+                exercises: added.count),
             leftOut: fitting.leftOut,
-            daysThatDisagree: fitting.daysThatDisagree)
+            daysThatDisagree: fitting.daysThatDisagree,
+            capped: fitting.capped)
     }
 }
 
 /// The fit's working state: the rows by session, and the count of what was left out so far.
-private struct Fitting {
+struct Fitting {
     typealias LeftOut = CarryOverReport.LeftOut
 
     /// A run as it is fitted: the old row's est. 1RMs ride along until they are read.
@@ -99,6 +135,8 @@ private struct Fitting {
     struct Candidate {
         let record: WorkoutRecord
         let oldDay: String
+        /// Whether it ran longer than `CarryOver.longestWorkout` and was cut to it.
+        let isCapped: Bool
         /// The rows it would write, which go with it when it is the one left out. Its own note is a column of the
         /// session's row, not a row.
         var rows: Int {
@@ -112,13 +150,16 @@ private struct Fitting {
     let zone: TimeZone
     private(set) var leftOut: [LeftOut: Int] = [:]
     private(set) var daysThatDisagree = 0
-    private let sets: [String: [OldRecords.SetLog]]
-    private let protocols: [String: [OldRecords.ProtocolRow]]
-    private let notes: [String: [OldRecords.ExerciseNote]]
-    private let adjustments: [String: [OldRecords.Adjustment]]
+    private(set) var capped = 0
+    let sets: [String: [OldRecords.SetLog]]
+    let protocols: [String: [OldRecords.ProtocolRow]]
+    let notes: [String: [OldRecords.ExerciseNote]]
+    let adjustments: [String: [OldRecords.Adjustment]]
+    var exercises: OldExercises
 
-    init(old: OldRecords, programs: [Program], zone: TimeZone) {
+    init(old: OldRecords, programs: [Program], zone: TimeZone, newID: @escaping () -> Exercise.ID) {
         self.old = old
+        exercises = OldExercises(library: old.exercises, programs: programs, newID: newID)
         self.programs = programs
         self.zone = zone
         let samples =
@@ -154,20 +195,25 @@ private struct Fitting {
 
     mutating func runs() -> [FittedRun] {
         var started: [Started] = []
+        let sessions = Dictionary(grouping: old.sessions.filter { !$0.isSample }, by: \.programID)
         for row in old.programs where !row.isSample {
             guard let day = row.activatedOn.flatMap(Day.init(iso:)) else {
-                drop(.neverStarted)
+                drop(.neverStarted(name: row.name))
                 continue
             }
             guard let id = OldIDs.program(bundledID: row.bundledID, name: row.name),
                 let program = programs.first(where: { $0.id == id })
             else {
-                drop(.programNotHere)
+                let held = sessions[row.id] ?? []
+                let last = row.completedOn.flatMap(Day.init(iso:)) ?? held.compactMap { Day(iso: $0.date) }.max()
+                drop(
+                    .programNotHere(
+                        CarryOverReport.LeftOutRun(
+                            name: row.name, firstDay: day, lastDay: max(last ?? day, day), sessions: held.count)))
                 continue
             }
             started.append(Started(row: row, program: program, day: day))
         }
-        let sessions = Dictionary(grouping: old.sessions.filter { !$0.isSample }, by: \.programID)
         let runIDs = Set(started.map(\.row.id))
         for session in sessions.filter({ !runIDs.contains($0.key) }).values.joined() {
             drop(.withWhatHeldIt, 1 + held(by: session.id))
@@ -200,6 +246,7 @@ private struct Fitting {
             }
             kept.append(ranked[0].record)
             if ranked[0].record.day.iso != ranked[0].oldDay { daysThatDisagree += 1 }
+            if ranked[0].isCapped { capped += 1 }
             for other in ranked.dropFirst() {
                 drop(.doneTwice)
                 drop(.withWhatHeldIt, other.rows)
@@ -228,6 +275,8 @@ private struct Fitting {
             drop(.withWhatHeldIt, held(by: session.id) - (sets[session.id]?.count ?? 0))
             return nil
         }
+        let longest = start.addingTimeInterval(CarryOver.longestWorkout)
+        let end = min(max(finish, start), longest)
         var ratings: [Exercise.ID: Int] = [:]
         for (exercise, rpe) in rpes {
             let rounded = Int(rpe.rounded())
@@ -239,13 +288,14 @@ private struct Fitting {
                 sessionID: planned[0].id,
                 startedAt: start,
                 zone: zone,
-                finishedAt: max(finish, start),
+                finishedAt: end,
                 sets: logged,
                 ticked: ticks(of: session.id, in: planned[0]),
                 ratings: ratings,
                 answers: answers(of: session.id),
                 notes: workoutNotes(of: session)),
-            oldDay: session.date)
+            oldDay: session.date,
+            isCapped: finish > longest)
     }
 
     /// Each main lift's est. 1RM: the latest run's that has one.
@@ -278,11 +328,11 @@ private struct Fitting {
     }
 
     /// The heaviest weight the tables take, and more: `pounds < 10000` in each table's check.
-    private static let poundsLimit = 10_000.0
+    static let poundsLimit = 10_000.0
 
     /// Whether the tables take a set's numbers (`workout_set`'s checks): a weight from 0 to under 10,000 lb, and no
     /// count below 0. A row they refuse would stop the whole import, so it is left out and counted.
-    private static func fits(_ set: OldRecords.SetLog) -> Bool {
+    static func fits(_ set: OldRecords.SetLog) -> Bool {
         let countsFit = [set.seconds, set.meters].allSatisfy { value in
             value.map { $0.isFinite && $0 >= 0 && $0 < Double(Int32.max) } ?? true
         }
@@ -291,104 +341,9 @@ private struct Fitting {
     }
 
     /// A moment as JavaScript's `toISOString()` writes it; nil for text that is none.
-    private static func moment(_ text: String) -> Date? {
+    static func moment(_ text: String) -> Date? {
         // try?: text that is no moment is left out with its session, and the report counts it.
         (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
             ?? (try? Date(text, strategy: Date.ISO8601FormatStyle()))  // try?: the same, written without fractions.
-    }
-}
-
-/// What an old session holds, fitted row by row.
-extension Fitting {
-    /// The sets done, and each exercise's RPE: the old app wrote one to every set it rated, so the last set's.
-    private mutating func loggedSets(of sessionID: String, startedAt start: Date) -> (
-        [LoggedSet], [Exercise.ID: Double]
-    ) {
-        var logged: [LoggedSet] = []
-        var rpes: [Exercise.ID: Double] = [:]
-        for set in (sets[sessionID] ?? []).sorted(by: { $0.number < $1.number }) {
-            guard set.status == "completed" || set.status == "completed_below" else {
-                drop(.notDone)
-                continue
-            }
-            guard let exercise = OldIDs.exercises[set.exerciseID] else {
-                drop(.exerciseNotHere(set.exerciseID))
-                continue
-            }
-            guard !logged.contains(where: { $0.exerciseID == exercise && $0.number == set.number }) else {
-                drop(.setNumberTwice)
-                continue
-            }
-            guard Self.fits(set) else {
-                drop(.outsideTable)
-                continue
-            }
-            logged.append(
-                LoggedSet(
-                    exerciseID: exercise,
-                    number: set.number,
-                    values: SetValues(
-                        pounds: set.pounds,
-                        reps: set.reps,
-                        seconds: set.seconds.map { Int($0.rounded()) },
-                        meters: set.meters.map { Int($0.rounded()) }),
-                    loggedAt: set.loggedAt.flatMap(Self.moment) ?? start))
-            if let rpe = set.rpe { rpes[exercise] = rpe }
-        }
-        return (logged, rpes)
-    }
-
-    private mutating func ticks(of sessionID: String, in session: Program.Session) -> Set<ProtocolTick> {
-        var ticked: Set<ProtocolTick> = []
-        for row in protocols[sessionID] ?? [] {
-            guard row.completed else {
-                drop(.notDone)
-                continue
-            }
-            let part: ProtocolPart? = ["warmup": .warmUp, "conditioning": .postWorkout][row.type]
-            let listed = part.map { $0 == .warmUp ? session.warmUp : session.postWorkout } ?? []
-            guard let part, listed.contains(where: { $0.name == row.name }) else {
-                drop(.protocolNotInSession)
-                continue
-            }
-            if !ticked.insert(ProtocolTick(part, row.name)).inserted { drop(.repeated) }
-        }
-        return ticked
-    }
-
-    private mutating func workoutNotes(of session: OldRecords.Session) -> WorkoutNotes {
-        var written = WorkoutNotes()
-        written[nil] = session.notes ?? ""
-        for note in notes[session.id] ?? [] {
-            guard let exercise = OldIDs.exercises[note.exerciseID] else {
-                drop(.exerciseNotHere(note.exerciseID))
-                continue
-            }
-            guard !note.text.allSatisfy(\.isWhitespace) else {
-                drop(.blank)
-                continue
-            }
-            written[exercise] = note.text
-        }
-        return written
-    }
-
-    /// Each exercise's accepted progression: the latest, when one was accepted twice.
-    private mutating func answers(of sessionID: String) -> [Exercise.ID: ProgressionAnswer] {
-        var answers: [Exercise.ID: ProgressionAnswer] = [:]
-        for row in (adjustments[sessionID] ?? []).sorted(by: { $0.createdAt < $1.createdAt }) {
-            guard let exercise = OldIDs.exercises[row.exerciseID] else {
-                drop(.exerciseNotHere(row.exerciseID))
-                continue
-            }
-            guard row.newPounds > 0, row.newPounds < Self.poundsLimit else {
-                drop(.outsideTable)
-                continue
-            }
-            if answers[exercise] != nil { drop(.repeated) }
-            let direction: Progression.Direction = row.reason == "easy" ? .stepUp : .stepDown
-            answers[exercise] = ProgressionAnswer(Progression(direction: direction, pounds: row.newPounds), taken: true)
-        }
-        return answers
     }
 }

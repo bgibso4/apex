@@ -14,7 +14,7 @@ final class PauseProgramJourneyTests: XCTestCase {
     }
 
     func testAProgramIsPausedStaysPausedAfterAKillAndResumes() {
-        var app = launchApp(["-FreshData"])
+        var app = launchApp(["-FreshData", "-Maxes"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
 
         // Pausing needs a program the app is on: Pillars, started today.

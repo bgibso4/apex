@@ -300,7 +300,7 @@ struct Fitting {
 
     /// Each main lift's est. 1RM: the latest run's that has one.
     mutating func maxes(of runs: [FittedRun]) -> [Exercise.ID: Double] {
-        let mainLifts = Set(programs.flatMap { $0.mainLifts.map(\.lift.id) })
+        let mainLifts = Program.mainLiftIDs(of: programs)
         var maxes: [Exercise.ID: Double] = [:]
         for text in runs.compactMap(\.oneRepMaxes) {
             // try?: a value the old app could not have written is counted, and its reason is the text itself.

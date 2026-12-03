@@ -186,11 +186,10 @@ struct DesignedStateTests {
         #expect(overview.content.tab == .weeks)
         #expect(overview.content.thisWeek?.map(\.day) == ["Mon 17", "Tue 18", "Thu 20", "Fri 21", "Sat 22"])
         #expect(overview.content.openWeeks.isEmpty)
-        // The demo's done: "2 of 5 done", the weeks behind "5 of 5" with their checks, and "12 of 25 sessions".
+        // The demo's done: "2 of 5 done", the weeks behind "5 of 5" (no check on a closed week: Ben, 2026-12-03), and "12 of 25 sessions".
         #expect(overview.content.thisWeekNote == "2 of 5 done")
         let weeks = overview.content.blocks.flatMap(\.weeks)
         #expect(weeks.prefix(2).map(\.note) == ["5 of 5", "5 of 5"])
-        #expect(weeks.map(\.isDone) == [true, true] + Array(repeating: false, count: 9))
         #expect(overview.content.blockRows.first?.line == "Week 3 of 5 · 12 of 25 sessions")
     }
 

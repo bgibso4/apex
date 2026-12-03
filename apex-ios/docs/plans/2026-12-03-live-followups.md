@@ -28,7 +28,7 @@ would read this workout or a later one, and a deleted earlier session would chan
 
 What Add planned is a fact of that workout, like the order. So it is stored, not worked out again:
 
-- Migration **v19** (the lead gives the number if another branch holds it): `ALTER TABLE workout_change ADD COLUMN
+- Migration **v20** (the lead's number: the Run tab holds v19; merge main before the gate so v19 is under it): `ALTER TABLE workout_change ADD COLUMN
   planned_sets INTEGER` and `planned_kind TEXT`, with CHECKs: NULL for a swap (`replaces IS NOT NULL`); for an add,
   `planned_sets` 1 to 20 and `planned_kind` IN ('reps', 'seconds', 'meters'). Rows from before v19 stay NULL, and
   `LiveWorkout` falls back to today's `added(_:last:)` for them. `schema.sql`, `MigrationTests`, data.md.
@@ -117,7 +117,16 @@ Not built, so not listed: Set est. 1RM (decimal pad, short sheet) and Log a run.
 - Add link opening on the keyboard and drawn in place, where the README has a short sheet that opens without it: rebuild
   it to the mock now, or file it? [file it; this plan fixes only the keyboard]
 
+## Lead's decisions (2026-12-03)
+
+- Plan approved. Migration v20.
+- No keyboard bar on search fields.
+- Add link is not rebuilt to the mock here: NEEDS BEN in PR 2, with the demo's picture beside the app's.
+- Two PRs: PR 1 the gap (with its red test first); PR 2 the three shared DesignSystem pieces, then each sheet, saying
+  which pictures move.
+- HOLD until the lead says go (CI takes one PR at a time).
+
 ## Hand-off
 
-- 2026-12-03, seg5v: plan written, nothing built. Next on go: PR 1 (section 1, store + model, Mac tests first), then
-  PR 2 (section 2 shared fixes, after the simulator checks above). One PR each, or one if the lead prefers.
+- 2026-12-03, seg5v: plan written, nothing built. Approved; held. On go: PR 1 (section 1, v20, red test first), then
+  PR 2 (section 2: three shared pieces, then each sheet; name the pictures that move).

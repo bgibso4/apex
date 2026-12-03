@@ -1,10 +1,13 @@
+import Core
 import SwiftUI
 import UIKit
 
-/// Keeps the field being typed in at least `Tokens.Spacing.keyboardClear` above the keyboard's bar: when a field
-/// takes the keyboard, or the keyboard comes up, and the field would sit closer than that, its scroll
-/// view moves it up to there; a field already clear stays where it is. Put it on the content of a scroll view, and
-/// mark each field with `keyboardClearField(_:)`.
+/// Keeps the field being typed in at least `Tokens.Spacing.keyboardClear` above the keyboard's bar: while the keyboard
+/// is up, whenever the field would sit closer than that, its scroll view moves it up to there (`KeyboardClearing`
+/// decides when); a field already clear stays where it is. Put it on the content of a scroll view, and mark each
+/// field with `keyboardClearField(_:)`.
+/// The line is the bottom of what the scroll view shows, which with the keyboard up is the bar's top: the bar floats
+/// above the frame iOS reports for the keyboard (498 pt against 546 on the simulator), so that frame is not used.
 /// Design: APEX README, "Forms and editing" › Keyboard (owner 2026-11-28, Run Explorations turn 13): "With a
 /// keyboard up, a sheet's scrolling area ends at the top of the keyboard's bar, so the tapped field sits above it
 /// with at least 24pt clear and everything below can be scrolled up into view."
@@ -17,32 +20,57 @@ struct KeyboardClearance<Key: Hashable>: ViewModifier {
         ScrollViewReader { proxy in
             content
                 .environment(\.keyboardFields, fields)
-                .onChange(of: focus) { clear(proxy) }
-                // After the keyboard is up, so the scroll view's visible area already ends at its bar.
-                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) {
-                    fields.keyboardTop = ($0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.minY
+                .onChange(of: focus, initial: true) {
+                    fields.focus = focus.map(AnyHashable.init)
+                    fields.clearing.reset()
+                    fields.moved = { clear(proxy) }
+                    clear(proxy)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                    fields.keyboardUp = true
                     clear(proxy)
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
-                    fields.keyboardTop = nil
+                    fields.keyboardUp = false
+                    fields.clearing.reset()
                 }
         }
     }
 
     private func clear(_ proxy: ScrollViewProxy) {
-        guard let focus, let top = fields.keyboardTop, let frame = fields.frames[focus],
-            frame.maxY + Tokens.Spacing.keyboardClear > top
+        guard fields.keyboardUp, let focus, let place = fields.places[focus],
+            fields.clearing.scrolls(fieldBottom: place.bottom, visibleBottom: place.visibleBottom)
         else { return }
-        withAnimation(Tokens.Motion.quick) { proxy.scrollTo(focus, anchor: .bottom) }
+        withAnimation(Tokens.Motion.quick) {
+            proxy.scrollTo(focus, anchor: .bottom)
+        } completion: {
+            fields.clearing.scrollEnded()
+            clear(proxy)
+        }
     }
 }
 
-/// Where each marked field sits on screen, and where the keyboard's top is while it is up: what the clearance
-/// reads. Not observed: a field moving never redraws anything.
+/// Where each marked field sits, with the bottom of what its scroll view shows, and whether the keyboard is up: what
+/// the clearance reads. Not observed: a field moving never redraws anything; it calls `moved` when it is the focused
+/// one.
 @MainActor
 final class KeyboardFields {
-    var frames: [AnyHashable: CGRect] = [:]
-    var keyboardTop: CGFloat?
+    /// A field's bottom and the bottom of what its scroll view shows, on screen.
+    nonisolated struct Place: Equatable {
+        let bottom: Double
+        let visibleBottom: Double
+    }
+
+    var places: [AnyHashable: Place] = [:]
+    var focus: AnyHashable?
+    var keyboardUp = false
+    var clearing = KeyboardClearing(gap: Tokens.Spacing.keyboardClear)
+    var moved: () -> Void = {}
+
+    func place(_ key: AnyHashable, at place: Place) {
+        places[key] = place
+        if key == focus { moved() }
+    }
 }
 
 extension EnvironmentValues {
@@ -61,10 +89,14 @@ private struct KeyboardClearField<Key: Hashable>: ViewModifier {
             .background(alignment: .top) {
                 Color.clear.id(key).padding(.bottom, -Tokens.Spacing.keyboardClear)
             }
-            .onGeometryChange(for: CGRect.self) {
-                $0.frame(in: .global)
+            .onGeometryChange(for: KeyboardFields.Place.self) {
+                let frame = $0.frame(in: .global)
+                // What the scroll view shows, in the field's own space; none outside a scroll view.
+                let shown = $0.bounds(of: .scrollView)
+                return KeyboardFields.Place(
+                    bottom: frame.maxY, visibleBottom: shown.map { frame.minY + $0.maxY } ?? .infinity)
             } action: {
-                fields?.frames[key] = $0
+                fields?.place(key, at: $0)
             }
     }
 }

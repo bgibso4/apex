@@ -60,18 +60,20 @@
       svg.querySelectorAll(":scope > circle").length === 2,
   };
 
-  // Every element whose text is exactly `text` and whose children, if it has any, show no text: a word alone, or a
-  // word beside its icon, as a menu's row draws one ("Edit session" and a pencil in a span, Session detail's
-  // •••). For a name that is a drawing, the element around each such drawing: that is what answers the tap, and
+  // Every element whose text is exactly `text` and whose children, if it has any, show no text but a count: a word
+  // alone, a word beside its icon, as a menu's row draws one ("Edit session" and a pencil in a span, Session
+  // detail's •••), or a word beside its count (All exercises' "Archived 3 ›"). For a name that is a drawing, the element around each such drawing: that is what answers the tap, and
   // unlike an svg it can be clicked.
   function named(text) {
     if (Object.hasOwn(DRAWN, text)) {
       return [...frame.contentDocument.querySelectorAll("svg")].filter(DRAWN[text]).map((svg) => svg.parentElement);
     }
+    const own = (element) =>
+      [...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.data).join("");
     return [...frame.contentDocument.querySelectorAll("*")].filter(
       (element) =>
-        element.textContent.trim() === text &&
-        [...element.children].every((child) => child.textContent.trim() === "")
+        own(element).trim() === text &&
+        [...element.children].every((child) => /^\d*$/.test(child.textContent.trim()))
     );
   }
 

@@ -61,18 +61,10 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to write:
     /// with none of reps, the sets are counted, "3 sets · 270 lb".
     public var setsLine: String {
-        let reps = sets.compactMap(\.reps)
         let weights = sets.compactMap(\.pounds).filter { $0 > 0 }
         let lightest = weights.min()
         let heaviest = weights.max()
-        let counted =
-            if reps.isEmpty {
-                sets.count == 1 ? "1 set" : "\(sets.count) sets"
-            } else if Set(reps).count == 1 && lightest == heaviest {
-                "\(reps.count) × \(reps[0])"
-            } else {
-                reps.map(String.init).joined(separator: ", ")
-            }
+        let counted = repsLine(alike: lightest == heaviest)
         guard let lightest, let heaviest else { return counted }
         let written =
             lightest == heaviest
@@ -80,9 +72,28 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         return "\(counted) · \(written) lb"
     }
 
+    /// "3 × 12" when every set is alike, else each set's reps, "12, 12, 11"; with none of reps the sets counted,
+    /// "3 sets". `alike` is false when the weights differ, which makes alike reps each set's too. The sets line's
+    /// first part, and the Weight graph's readout's.
+    func repsLine(alike: Bool = true) -> String {
+        let reps = sets.compactMap(\.reps)
+        if reps.isEmpty { return sets.count == 1 ? "1 set" : "\(sets.count) sets" }
+        if Set(reps).count == 1 && alike { return "\(reps.count) × \(reps[0])" }
+        return reps.map(String.init).joined(separator: ", ")
+    }
+
+    /// The weight used: its heaviest set's, in pounds. Nil with no set of a weight.
+    var weight: Double? { sets.compactMap(\.pounds).filter { $0 > 0 }.max() }
+
+    /// Its sets' reps, those of no reps left out.
+    var reps: [Int] { sets.compactMap(\.reps) }
+
+    /// Its RPE as a readout writes it, "RPE 8". Nil with none.
+    var rpeText: String? { rpe.map { "RPE \($0)" } }
+
     /// "RPE 8 · Pillars · Deload": an accessory's RPE is its number at the right, so its line is the program.
     public func meta(isMainLift: Bool) -> String {
-        let rating = isMainLift ? rpe.map { "RPE \($0)" } : nil
+        let rating = isMainLift ? rpeText : nil
         return [rating, program, isDeload ? "Deload" : nil].compactMap(\.self).joined(separator: " · ")
     }
 

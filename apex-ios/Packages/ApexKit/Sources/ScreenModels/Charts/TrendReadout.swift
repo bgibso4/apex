@@ -6,4 +6,12 @@ public nonisolated struct TrendReadout: Equatable, Sendable {
     public let cornerLabel: String
     public let corner: String
     public let context: String
+
+    package init(label: String, value: String, cornerLabel: String, corner: String, context: String) {
+        self.label = label
+        self.value = value
+        self.cornerLabel = cornerLabel
+        self.corner = corner
+        self.context = context
+    }
 }

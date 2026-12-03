@@ -1,8 +1,8 @@
 import ScreenModels
 import SwiftUI
 
-/// The check-in's sheet, as tall as its content and with no title row (the demo draws none): "Check-in · Workout
-/// yesterday", the question, the workout it asks about, the value as the hero numeral ("–" dim until the scale is
+/// The check-in's sheet, as tall as its content and with no title row (the demo draws none): "Check-in · Run
+/// yesterday", the question, the run it asks about, the value as the hero numeral ("–" dim until the scale is
 /// touched) with "/ 10" beside it, the scale, Save in moss (an earned action, turn 20), at 35% and doing nothing until
 /// a value is picked, and Not now. The handle, the dimmed screen and a swipe close it as Not now does. A Save that
 /// fails is said over the sheet, which stays.

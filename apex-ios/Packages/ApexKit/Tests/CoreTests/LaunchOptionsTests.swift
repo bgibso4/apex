@@ -84,4 +84,17 @@ struct LaunchOptionsTests {
         #expect(
             !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", "-Maxes"], isDebugBuild: false).storesMaxes)
     }
+
+    /// `-RunTwoDaysAgo`: a fresh UI test database starts with a run dated two days back and no Pain after, so Home's
+    /// check-in asks about it (`CheckInJourneyTests`; plan 2026-12-03-run-check-in).
+    @Test func runTwoDaysAgoIsReadOnlyWithAFreshUITestDatabase() {
+        let flag = "-RunTwoDaysAgo"
+        #expect(
+            LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: true).logsRunTwoDaysAgo)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", flag], isDebugBuild: true).logsRunTwoDaysAgo)
+        #expect(!LaunchOptions(arguments: ["Apex", flag], isDebugBuild: true).logsRunTwoDaysAgo)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData"], isDebugBuild: true).logsRunTwoDaysAgo)
+        #expect(
+            !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: false).logsRunTwoDaysAgo)
+    }
 }

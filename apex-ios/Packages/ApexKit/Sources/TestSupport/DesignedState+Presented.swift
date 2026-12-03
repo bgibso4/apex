@@ -6,9 +6,9 @@ extension DesignedState {
     /// system's dialog is asked for after the screen is shown instead (`openSystemDialog(in:)`).
     public var presentsOverScreen: Bool {
         switch self {
-        case .homeCheckIn, .previewLift, .previewBlock, .overviewLift, .overviewBlock, .overviewSchedule,
-            .historyFilter, .exercisesFilter, .exercisesNewMatches, .exerciseEdit, .exerciseSetMax, .liveSetEditor,
-            .liveTimeEditor, .liveSkip:
+        case .homeCheckIn, .previewLift, .previewBlock, .previewStartAsks, .overviewLift, .overviewBlock,
+            .overviewSchedule, .historyFilter, .exercisesFilter, .exercisesNewMatches, .exerciseEdit, .exerciseSetMax,
+            .liveSetEditor, .liveTimeEditor, .liveSkip:
             true
         default:
             false

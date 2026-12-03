@@ -114,6 +114,16 @@ struct ApexApp: App {
         }
         // Autoupdating: the day follows the phone into another time zone while the app is open.
         let today = { Day(.now, in: .autoupdatingCurrent) }
+        // `-RunTwoDaysAgo` (a fresh UI test database only): the Home demo's run, 3.4 mi in 32 min, two days back
+        // with no Pain after, so the check-in asks about it.
+        if options.logsRunTwoDaysAgo {
+            try store.saveRun(
+                LoggedRun(
+                    day: today().adding(days: -2),
+                    meters: Measures.meters(3.4, in: .miles),
+                    seconds: 32 * 60
+                ))
+        }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.

@@ -42,6 +42,9 @@ struct PainScale: View {
             }
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget)
             .contentShape(.rect)
+            // One element, found by `CheckInJourneyTests`: the track the finger taps.
+            .accessibilityElement()
+            .accessibilityIdentifier("checkIn.scale")
             .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
             .gesture(
                 DragGesture(minimumDistance: 0).onChanged { drag in

@@ -11,12 +11,32 @@ public nonisolated struct RunChart: Equatable, Sendable {
         case none
     }
 
+    /// A line across the graph at a level of its scale, with its value at the right (Trends' y-axis).
+    public struct Tick: Equatable, Sendable {
+        /// 0 at the foot, 1 at the top.
+        public let level: Double
+        public let text: String
+    }
+
+    /// A month's name under the graph, centred on the week it begins in (Trends).
+    public struct MonthLabel: Equatable, Sendable {
+        /// The week's centre, 0 at the graph's left and 1 at its right.
+        public let along: Double
+        public let text: String
+    }
+
     public let marks: Marks
     /// A level a week, oldest first; nil for a week with nothing to mark.
     public let levels: [Double?]
     /// The 4-week average lines, a level a week, with no gap: a week with none carries the one before it, and the
     /// weeks before the first carry the first. The second, Pain's After, is drawn dotted.
     public let lines: [[Double]]
+    /// Trends' y-axis, bottom first; none on the tab's tiles.
+    public internal(set) var ticks: [Tick] = []
+    /// Trends' months; none on the tab's tiles.
+    public internal(set) var months: [MonthLabel] = []
+    /// The week a finger is on, Trends' drag (8a): drawn white, the rule through it.
+    public internal(set) var picked: Int?
 
     /// `values` a week placed by `level` (0 at the foot, 1 at the top, kept inside), with `averages` the 4-week
     /// average lines over the same weeks.

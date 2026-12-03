@@ -1,5 +1,7 @@
 # Launch screen (follow-up 1 of the final export)
 
+**Superseded in part (perf1, 2026-12-03):** Ben asked for no mark ("with how fast it loads i think maybe no logo"); the launch screen is now `LaunchBackground` alone and `LaunchMark` is deleted (`design/README.md`, issue 264). What follows is the history.
+
 Worker perf1, 2026-12-03. One small pull request, branch `feat/ios-launch-screen` from main.
 
 ## What is locked

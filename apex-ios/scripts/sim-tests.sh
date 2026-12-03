@@ -9,7 +9,7 @@
 #                          library reports a rewritten reference as a failure: run retest to confirm green
 #   sim-tests.sh steady    ONLY, RUNS times in a row (default 10), stopping at the first run that is not green, with
 #                          a line for each run: its test time, and passed or failed. What a new journey must pass
-#                          before it merges (AGENTS.md, "Where tests go")
+#                          before it merges (docs/areas/journeys.md)
 # affected, gate, record and steady build once (build-for-testing), record the build fingerprint (even when tests then fail, so
 # retest works next), then run test-without-building. The run's result bundle is .build/results/<mode>.xcresult;
 # steady keeps one for each of its runs, steady-1.xcresult to steady-<RUNS>.xcresult, until the next steady starts,

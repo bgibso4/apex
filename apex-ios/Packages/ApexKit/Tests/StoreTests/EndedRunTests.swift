@@ -136,10 +136,11 @@ struct EndedRunTests {
     }
 
     /// A phone whose date went back (the date line, a clock set back) since the run began: the run's last day is
-    /// never before its first.
+    /// never before its first. It trained, so it ran.
     @Test func aRunNeverEndsBeforeItsFirstDay() throws {
         let store = try Store(.inMemory)
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try workout(week: 1, session: "lower-strength", on: "2026-08-03", in: store)
 
         try store.endRun(on: try day("2026-08-02"))
 
@@ -150,11 +151,42 @@ struct EndedRunTests {
     @Test func aRunEndedByTheNextOneNeverEndsBeforeItsFirstDay() throws {
         let store = try Store(.inMemory)
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try workout(week: 1, session: "lower-strength", on: "2026-08-03", in: store)
 
         try store.startRun(of: "summit", on: try day("2026-08-02"))
 
         #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-03")
         #expect(try store.currentRun() == ProgramRun(programID: "summit", startedOn: try day("2026-08-02")))
+    }
+
+    /// Ben, 2026-12-03 (decisions page, card 1): a run scheduled ahead and ended before it begins is never run. With
+    /// no workout of its own it is removed, its pauses and chosen week days with it, so the run that ended before
+    /// it is still the last.
+    @Test func aRunEndedBeforeItBeginsIsNeverRun() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try store.startRun(of: "summit", on: try day("2026-07-05"))
+        try store.endRun(on: try day("2026-07-30"))
+        try store.startRun(of: "pillars", on: try day("2026-08-10"))
+        try store.chooseWeekStart(.wednesday, on: try day("2026-08-10"))
+        try store.pauseRun(on: try day("2026-08-10"))
+
+        try store.endRun(on: try day("2026-08-07"))
+
+        #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "summit 2026-07-30")
+        #expect(try store.currentRun() == nil)
+        #expect(try runs(in: folder).map { $0["program_id"] as String } == ["summit"])
+    }
+
+    /// The same when it is the next program starting, before the first one's day, that ends it.
+    @Test func aRunTheNextOneReplacesBeforeItBeginsIsNeverRun() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-10"))
+
+        try store.startRun(of: "summit", on: try day("2026-08-07"))
+
+        #expect(try store.lastEndedRun() == nil)
     }
 
     /// A run started and ended on one day ran that day.

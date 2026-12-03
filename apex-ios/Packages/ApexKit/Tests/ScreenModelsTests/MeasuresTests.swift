@@ -73,4 +73,27 @@ struct MeasuresTests {
     @Test func theStandardUnitsAreTheMocks() {
         #expect(Units.standard == Units(weight: .pounds, distance: .miles))
     }
+
+    @Test func aWholeWeightIsToTheNearestPoundOrKilogram() {
+        #expect(pounds.wholeWeightWithUnit(208.6) == "209 lb")
+        #expect(kilograms.wholeWeightWithUnit(208.6) == "95 kg")
+    }
+
+    @Test func aDistanceKeptAsTypedIsShownInTheSetting() {
+        let typed = Measures.meters(3.4, in: .miles)
+
+        #expect(pounds.distanceWithUnit(typed) == "3.4 mi")
+        #expect(kilograms.distanceWithUnit(typed) == "5.5 km")
+        #expect(kilograms.distanceWithUnit(Measures.meters(5, in: .kilometers)) == "5 km")
+    }
+
+    @Test func aChartsScaleTakesTheShownDistanceAsAPlainNumber() {
+        #expect(abs(pounds.distanceValue(Measures.meters(3.4, in: .miles)) - 3.4) < 1e-9)
+        #expect(abs(kilograms.distanceValue(5_000) - 5) < 1e-9)
+    }
+
+    @Test func paceOfADistanceKeptAsTyped() {
+        // 3.4 mi in 32:00: 9:25 a mile.
+        #expect(pounds.paceWithUnit(seconds: 1_920, meters: Measures.meters(3.4, in: .miles)) == "9:25 /mi")
+    }
 }

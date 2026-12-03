@@ -24,7 +24,8 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
                 id: index,
                 name: record.exercise.name,
                 line: "\(kind) · \(written(day, today: today))",
-                value: record.kind.value
+                // Every screen's weights but Session detail's follow the setting in follow-up 7.
+                value: record.kind.value(in: .standard)
             )
         }
     }

@@ -23,6 +23,18 @@ struct SessionDetailUnitsTests {
         #expect(row.rows.map(\.load) == ["74.8", "74.8", "74.8", "74.8"])
     }
 
+    @Test func inKilogramsThePRsAreInKilograms() throws {
+        let fixture = try LiveFixture()
+        let id = try fixture.finishedSession()
+        try fixture.store.setUnits(Units(weight: .kilograms, distance: .miles))
+
+        let page = try LiveFixture.page(of: fixture.sessionDetail(id))
+
+        // 45 lb, a 5-rep record; the row's est. 1RM of 165 × 8, to the whole kilogram.
+        #expect(page.heading.records.map(\.value).first == "20.4 kg")
+        #expect(page.heading.records.allSatisfy { $0.value.hasSuffix(" kg") })
+    }
+
     @Test func inPoundsTheReadPageIsAsStored() throws {
         let fixture = try LiveFixture()
         let id = try fixture.finishedSession()

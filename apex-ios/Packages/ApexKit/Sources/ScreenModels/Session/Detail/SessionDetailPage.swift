@@ -52,7 +52,11 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         let record = workout.record
         guard
             let heading = WorkoutComplete(
-                program: program, session: session, record: record, histories: workout.histories)
+                program: program,
+                session: session,
+                record: record,
+                histories: workout.histories,
+                measures: measures)
         else { return nil }
         title = record.day.weekdayMonthAndDay
         self.heading = heading

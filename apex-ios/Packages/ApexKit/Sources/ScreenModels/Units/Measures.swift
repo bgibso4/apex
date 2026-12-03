@@ -32,10 +32,26 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "225 lb", "102.1 kg".
     public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
 
+    /// "209 lb", "95 kg": to the nearest whole pound or kilogram, as an est. 1RM is shown.
+    public func wholeWeightWithUnit(_ pounds: Double) -> String {
+        let shown =
+            switch units.weight {
+            case .pounds: pounds
+            case .kilograms: pounds * Self.kilogramsPerPound
+            }
+        return "\(Int(shown.rounded())) \(weightUnit)"
+    }
+
     // MARK: Distance
 
     /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.
-    public func distance(_ meters: Double) -> String { Self.oneDecimal(meters / metersPerUnit) }
+    public func distance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
+
+    /// The shown distance as a plain number, unrounded: for a chart's scale.
+    public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
+
+    /// A distance kept as typed (a value and its own unit) in meters, for the calls here.
+    public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * metersPer(unit) }
 
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
@@ -66,9 +82,11 @@ public nonisolated struct Measures: Equatable, Sendable {
     private static let kilogramsPerPound = 0.453_592_37
     private static let metersPerMile = 1_609.344
 
-    private var metersPerUnit: Double {
-        switch units.distance {
-        case .miles: Self.metersPerMile
+    private var metersPerUnit: Double { Self.metersPer(units.distance) }
+
+    private static func metersPer(_ unit: DistanceUnit) -> Double {
+        switch unit {
+        case .miles: metersPerMile
         case .kilometers: 1_000
         }
     }

@@ -333,7 +333,9 @@ import Training
                 program: program,
                 session: session,
                 record: record.finished(at: moment, running: workout.running),
-                histories: histories))
+                histories: histories,
+                // Workout complete follows the Weight setting with follow-up 7 of the 2026-12-02 export.
+                measures: .standard))
         return true
     }
 

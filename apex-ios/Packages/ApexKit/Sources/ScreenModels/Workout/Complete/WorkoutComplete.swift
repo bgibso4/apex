@@ -45,9 +45,13 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// Every exercise with nothing logged, in the session's order. The section shows only when it has rows.
     public let skipped: [Skipped]
 
-    /// Of `record`, finished. Nil for a workout in progress.
+    /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress.
     init?(
-        program: Program, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
+        program: Program,
+        session: Program.Session,
+        record: WorkoutRecord,
+        histories: [Exercise.ID: LiftHistory],
+        measures: Measures
     ) {
         guard
             let finishedAt = record.finishedAt,
@@ -68,9 +72,9 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         records = summary.records.map { record in
             switch record.kind {
             case .estimatedMax:
-                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value)
+                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value(in: measures))
             case .reps(let count, _):
-                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value)
+                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value(in: measures))
             }
         }
         skipped = summary.skipped.map { Skipped(name: $0.exercise.name, reason: $0.reason?.title) }

@@ -79,11 +79,11 @@ struct LiveWorkoutOrderTests {
         #expect(live.order(remaining: ["curl", "squat", "jump"]) == ["curl", "row", "squat", "jump"])
     }
 
-    /// A remaining list that is not the slots not finished (a read since the sheet opened finished one) changes
-    /// nothing.
-    @Test func aRemainingListThatNoLongerFitsKeepsTheOrder() {
+    /// A slot finished since the sheet opened keeps its place and drops out of the list dragged; one the list does
+    /// not name comes after the rest. The order dragged is kept either way.
+    @Test func aRemainingListThatNoLongerFitsIsMergedNotThrownAway() {
         let live = workout(order: ["curl", "jump", "squat", "row"], logged: ["row"])
-        #expect(live.order(remaining: ["squat", "row", "curl", "jump"]) == ["curl", "jump", "squat", "row"])
-        #expect(live.order(remaining: ["squat"]) == ["curl", "jump", "squat", "row"])
+        #expect(live.order(remaining: ["squat", "row", "curl", "jump"]) == ["squat", "curl", "jump", "row"])
+        #expect(live.order(remaining: ["squat"]) == ["squat", "curl", "jump", "row"])
     }
 }

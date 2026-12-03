@@ -1,5 +1,8 @@
 /// The order Ben chose for a workout's slots in Reorder (live demo, `reDone`; workout-decisions turn 416, Locked).
 enum WorkoutOrder {
+    /// A slot is known by its first exercise: a superset by its first member. What `workout_order` stores.
+    static func slotID(of members: [Exercise.ID]) -> Exercise.ID { members[0] }
+
     /// `slots` in the places `order` names, then any it does not name in their own order. An id in `order` that no
     /// slot has is passed over.
     static func arranged<Slot>(_ slots: [Slot], by order: [Exercise.ID], id: (Slot) -> Exercise.ID) -> [Slot] {
@@ -10,6 +13,6 @@ enum WorkoutOrder {
 }
 
 extension ExerciseSlot where Member == PlannedExercise {
-    /// A slot is known by its first exercise: a superset by its first member.
-    var id: Exercise.ID { members[0].exercise.id }
+    /// Its id in the order (`WorkoutOrder.slotID`).
+    var id: Exercise.ID { WorkoutOrder.slotID(of: members.map(\.exercise.id)) }
 }

@@ -128,3 +128,17 @@ For B (Reorder), read only these:
 - Lessons from A: the renderer cannot tap a sheet's ✓ (an unnamed svg); `DesignedState.swift` is at the 400-line
   lint limit (move code into `DesignedState+*.swift`); `LiveWorkoutModel` is at the 250-line type-body limit (add
   through extensions).
+
+## Hand-off (seg5z, 2026-12-02 night): B in pull request #250
+
+B (Reorder) is built: `ReorderSheet` / `ReorderSheetView` / `ReorderList` (shared with the lab), `LiveWorkout.order(remaining:)`
+(the demo's `reDone`; a slot finished while the sheet is open keeps its place, and the drag is merged, never thrown
+away), migration v15 `workout_order` (`Store+WorkoutOrder.swift`). No designed state: the renderer meets two tappable
+"•••" on the live demo; the sheet was checked by eye (`~/projects/apex/apex-ios/build/seg5z/reorder-sheet.png`).
+
+For C (Swap, Add exercise), from #250's review:
+- A slot is keyed by its first exercise (`WorkoutOrder.slotID`). A Swap of a slot's first exercise (or a superset's
+  first member) changes that id: C must rewrite the matching `workout_order.slot_id` in the swap's own write, or the
+  slot falls to the end (`WorkoutOrder.arranged`). Added exercises are not in `program.planned`: C must lay them into
+  `LiveWorkout.exercises` before `arranged` runs, so Reorder sees them (and gives them the swipe-to-bin row).
+- Not verified on the phone: press-and-hold pick-up inside the scrolling sheet (the lab's pattern).

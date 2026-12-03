@@ -76,12 +76,21 @@ public struct CarryOverReport: Equatable, Sendable {
     public let leftOut: [LeftOut: Int]
     /// Workouts whose old day is not their start's day in the zone given: a sign the zone was wrong.
     public let daysThatDisagree: Int
+    /// Workouts that ran longer than `CarryOver.longestWorkout`, brought over ending that long after their start.
+    public let capped: Int
 
-    public init(read: [String: Int], written: CarryOver.Counts, leftOut: [LeftOut: Int], daysThatDisagree: Int) {
+    public init(
+        read: [String: Int],
+        written: CarryOver.Counts,
+        leftOut: [LeftOut: Int],
+        daysThatDisagree: Int,
+        capped: Int = 0
+    ) {
         self.read = read
         self.written = written
         self.leftOut = leftOut
         self.daysThatDisagree = daysThatDisagree
+        self.capped = capped
     }
 
     /// The report as lines, for the lab: what was read, what came over, then each reason with its count, most first.
@@ -95,6 +104,7 @@ public struct CarryOverReport: Equatable, Sendable {
             "\(made.ratings) RPEs · \(made.protocols) protocols · \(made.notes) notes · \(made.answers) progressions",
         ]
         if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }
+        if capped > 0 { lines.append("\(capped) \(capped == 1 ? "workout" : "workouts") capped at two hours") }
         lines += leftOut.sorted { ($1.value, $0.key.description) < ($0.value, $1.key.description) }
             .map { "Left out \($0.value) · \($0.key)" }
         return lines

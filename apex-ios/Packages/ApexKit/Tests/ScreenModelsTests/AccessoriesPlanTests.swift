@@ -56,6 +56,25 @@ struct AccessoriesPlanTests: SummaryTesting {
         #expect(try accessories().rows.first { $0.id == "barbell-row" }?.change == "No change")
     }
 
+    /// A weight that went down says so, with the minus sign.
+    @Test func aLighterWeightIsAFall() throws {
+        try row(week: 1, 45)
+        try row(week: 2, 40)
+
+        #expect(try accessories().rows.first { $0.id == "barbell-row" }?.change == "−5 lb")
+    }
+
+    /// The weights follow the Weight setting: 42.5 lb is 19.3 kg, 2.5 lb up is 1.1 kg up.
+    @Test func theWeightsFollowTheSetting() throws {
+        try row(week: 1, 40)
+        try row(week: 2, 42.5)
+        try fixture.store.setWeightUnit(.kilograms)
+
+        let row = try #require(try accessories().rows.first { $0.id == "barbell-row" })
+        #expect(row.line == "This week 4×8 · 19.3 kg")
+        #expect(row.change == "+1.1 kg")
+    }
+
     /// A program not started (its preview): the plainest sheet, without what needs a run. Its first block with
     /// accessory work, by name, and each accessory's first week of work.
     @Test func aPreviewSaysThePlanAlone() throws {

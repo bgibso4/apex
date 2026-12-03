@@ -25,9 +25,11 @@ public nonisolated struct AccessoriesPlan: Equatable, Sendable {
     public let note: String?
     public let rows: [Row]
 
-    /// `entries` are the app's finished workouts: only the run's own count. With no run, or outside its weeks, the
-    /// first block with accessory work stands in for the one the run is in.
-    init(of program: Program, progress: RunProgress?, entries: [HistoryEntry]) {
+    /// `entries` are the app's finished workouts: only the run's own count, by their ids, as the block's So far
+    /// takes them, and of those only a session that trains the exercise as an accessory (the same exercise as other
+    /// work weighs something else). With no run, or outside its weeks, the first block with accessory work stands in
+    /// for the one the run is in. Weights in `measures`.
+    init(of program: Program, progress: RunProgress?, entries: [HistoryEntry], measures: Measures) {
         let week =
             progress?.week ?? program.blocks.firstIndex { $0.accessories != nil }.map {
                 program.weeks(ofBlock: $0).lowerBound
@@ -37,29 +39,29 @@ public nonisolated struct AccessoriesPlan: Equatable, Sendable {
         label = progress?.week == nil ? block?.name ?? "" : "This block"
         let parts = [block?.accessories, block?.rpeCap.map { "RPE ≤ \($0)" }].compactMap(\.self)
         note = parts.isEmpty ? nil : parts.joined(separator: " · ")
-        let runs = progress.map { progress in entries.filter { $0.run.isSameRun(as: progress.run) } } ?? []
-        let workouts = runs.map(\.record).sorted { $0.startedAt < $1.startedAt }
+        let ids = Set(progress?.workouts.compactMap(\.id) ?? [])
+        let workouts = entries.filter { $0.record.id.map(ids.contains) == true }
+            .sorted { $0.record.startedAt < $1.record.startedAt }
         rows = program.accessories(inWeek: week).map { planned in
-            let lifted = workouts.compactMap { workout in
-                workout.sets.filter { $0.exerciseID == planned.exercise.id && $0.isLogged }.compactMap(\.values.pounds)
-                    .max()
+            let id = planned.exercise.id
+            let lifted = workouts.filter { $0.session.plansAccessory(id) }.compactMap { entry in
+                entry.record.sets.filter { $0.exerciseID == id && $0.isLogged }.compactMap(\.values.pounds).max()
             }
             let work = progress?.week == nil ? planned.work(by: "×") : "This week \(planned.work(by: "×"))"
+            let weight = lifted.last.map { [measures.weightWithUnit($0)] } ?? []
             return Row(
-                id: planned.exercise.id,
+                id: id,
                 name: planned.exercise.name,
-                line: ([work] + (lifted.last.map { [Measures.standard.weightWithUnit($0)] } ?? [])).joined(
-                    separator: " · "),
-                change: Self.change(from: lifted.first, to: lifted.last)
+                line: ([work] + weight).joined(separator: " · "),
+                change: Self.change(from: lifted.first, to: lifted.last, in: measures)
             )
         }
     }
 
-    /// "+2.5 lb", "-5 lb", "No change". Nil with nothing lifted.
-    private static func change(from first: Double?, to last: Double?) -> String? {
+    /// "+2.5 lb", "−5 lb", "No change". Nil with nothing lifted.
+    private static func change(from first: Double?, to last: Double?, in measures: Measures) -> String? {
         guard let first, let last else { return nil }
         if last == first { return "No change" }
-        let measures = Measures.standard
         return last > first
             ? "\(measures.gain(last - first)) \(measures.weightUnit)"
             : "−\(measures.weightWithUnit(first - last))"

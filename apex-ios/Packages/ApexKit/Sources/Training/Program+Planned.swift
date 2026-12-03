@@ -19,8 +19,11 @@ extension Program {
         let week = block.weeks[number - weeks(ofBlock: blockIndex).lowerBound]
         var seen = Set<Exercise.ID>()
         return sessionsInOrder.flatMap(\.exercises).filter(\.isAccessory).compactMap { item in
-            guard seen.insert(item.exercise.id).inserted else { return nil }
-            return planned(item, inWeek: number, week, of: block)
+            guard !seen.contains(item.exercise.id), let work = planned(item, inWeek: number, week, of: block) else {
+                return nil
+            }
+            seen.insert(item.exercise.id)
+            return work
         }
     }
 

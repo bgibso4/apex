@@ -33,6 +33,7 @@ import Training
         overview.content.readHistory = { [storage] in
             try Self.historyEntries(of: storage, programs: self.programs)
         }
+        overview.content.readUnits = { [storage] in try storage.units() }
         return overview
     }
 

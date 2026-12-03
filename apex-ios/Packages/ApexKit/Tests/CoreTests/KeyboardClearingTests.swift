@@ -47,6 +47,14 @@ struct KeyboardClearingTests {
         #expect(!scrolls(&clearing, fieldBottom: 504, visibleBottom: Self.barTop))
     }
 
+    @Test func aFieldAScrollCouldNotMoveIsScrolledAgainOnceTheVisibleBottomMoves() {
+        var clearing = KeyboardClearing(gap: 24)
+        #expect(scrolls(&clearing, fieldBottom: 640, visibleBottom: 600))
+        clearing.scrollEnded()
+        #expect(!scrolls(&clearing, fieldBottom: 640, visibleBottom: 600))
+        #expect(scrolls(&clearing, fieldBottom: 640, visibleBottom: Self.barTop))
+    }
+
     /// Ben's phone, 2026-12-03: a note that grows line by line as he types sank under the bar.
     @Test func aFieldThatGrowsUnderTheBarScrollsAgain() {
         var clearing = KeyboardClearing(gap: 24)

@@ -21,38 +21,22 @@ struct KeyboardClearance<Key: Hashable>: ViewModifier {
             content
                 .environment(\.keyboardFields, fields)
                 .onChange(of: focus, initial: true) {
-                    fields.focus = focus.map(AnyHashable.init)
-                    fields.clearing.reset()
-                    fields.moved = { clear(proxy) }
-                    clear(proxy)
+                    fields.proxy = proxy
+                    fields.focus(on: focus.map(AnyHashable.init))
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                    fields.keyboardUp = true
-                    clear(proxy)
+                    fields.keyboardCameUp()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
-                    fields.keyboardUp = false
-                    fields.clearing.reset()
+                    fields.keyboardWentDown()
                 }
-        }
-    }
-
-    private func clear(_ proxy: ScrollViewProxy) {
-        guard fields.keyboardUp, let focus, let place = fields.places[focus],
-            fields.clearing.scrolls(fieldBottom: place.bottom, visibleBottom: place.visibleBottom)
-        else { return }
-        withAnimation(Tokens.Motion.quick) {
-            proxy.scrollTo(focus, anchor: .bottom)
-        } completion: {
-            fields.clearing.scrollEnded()
-            clear(proxy)
         }
     }
 }
 
-/// Where each marked field sits, with the bottom of what its scroll view shows, and whether the keyboard is up: what
-/// the clearance reads. Not observed: a field moving never redraws anything; it calls `moved` when it is the focused
-/// one.
+/// Where each marked field sits, with the bottom of what its scroll view shows, which field has the keyboard and
+/// whether it is up; it scrolls the focused field clear whenever `KeyboardClearing` says so. Not observed: a field
+/// moving never redraws anything.
 @MainActor
 final class KeyboardFields {
     /// A field's bottom and the bottom of what its scroll view shows, on screen.
@@ -61,15 +45,52 @@ final class KeyboardFields {
         let visibleBottom: Double
     }
 
-    var places: [AnyHashable: Place] = [:]
-    var focus: AnyHashable?
-    var keyboardUp = false
-    var clearing = KeyboardClearing(gap: Tokens.Spacing.keyboardClear)
-    var moved: () -> Void = {}
+    var proxy: ScrollViewProxy?
+    private var places: [AnyHashable: Place] = [:]
+    private var focus: AnyHashable?
+    private var keyboardUp = false
+    private var clearing = KeyboardClearing(gap: Tokens.Spacing.keyboardClear)
+    /// Counts focus changes and keyboards going away: a scroll's end counts only for the focus it was set off for.
+    private var round = 0
+
+    func focus(on key: AnyHashable?) {
+        focus = key
+        startAfresh()
+        clear()
+    }
+
+    func keyboardCameUp() {
+        keyboardUp = true
+        clear()
+    }
+
+    func keyboardWentDown() {
+        keyboardUp = false
+        startAfresh()
+    }
 
     func place(_ key: AnyHashable, at place: Place) {
         places[key] = place
-        if key == focus { moved() }
+        if key == focus { clear() }
+    }
+
+    private func startAfresh() {
+        clearing.reset()
+        round += 1
+    }
+
+    private func clear() {
+        guard keyboardUp, let focus, let proxy, let place = places[focus],
+            clearing.scrolls(fieldBottom: place.bottom, visibleBottom: place.visibleBottom)
+        else { return }
+        let round = round
+        withAnimation(Tokens.Motion.quick) {
+            proxy.scrollTo(focus, anchor: .bottom)
+        } completion: { [weak self] in
+            guard let self, self.round == round else { return }
+            clearing.scrollEnded()
+            clear()
+        }
     }
 }
 
@@ -92,7 +113,7 @@ private struct KeyboardClearField<Key: Hashable>: ViewModifier {
             .onGeometryChange(for: KeyboardFields.Place.self) {
                 let frame = $0.frame(in: .global)
                 // What the scroll view shows, in the field's own space; none outside a scroll view.
-                let shown = $0.bounds(of: .scrollView)
+                let shown = $0.bounds(of: .scrollView(axis: .vertical))
                 return KeyboardFields.Place(
                     bottom: frame.maxY, visibleBottom: shown.map { frame.minY + $0.maxY } ?? .infinity)
             } action: {

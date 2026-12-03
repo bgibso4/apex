@@ -1,7 +1,8 @@
 /// When the field being typed in is scrolled up clear of the keyboard's bar: whenever it sits closer than `gap` above
 /// the bottom of what its scroll view shows, which with the keyboard up is the bar's top. Asked each time the field
 /// or that bottom moves, and again when a scroll ends: one scroll at a time, a scroll that ends short is followed by
-/// another, and a field a scroll could not move (the content's end) is left where it is.
+/// another, and a field a scroll could not move (the content's end) is left where it is until it or that bottom
+/// moves.
 /// Design: APEX README, "Forms and editing" › Keyboard: "the tapped field sits above it with at least 24pt clear".
 /// Ben's phone, 2026-12-03: a note left under the bar by a scroll set off while the keyboard was still arriving, and
 /// a note that grew under it as he typed.
@@ -12,8 +13,9 @@ public struct KeyboardClearing: Sendable {
     /// How far above the bar the field's bottom is kept.
     public let gap: Double
     private var scrolling = false
-    /// The field's bottom when the last scroll set off, while the field is still not clear.
-    private var triedFrom: Double?
+    /// Where the field's bottom and the visible bottom were when the last scroll set off, while the field is still
+    /// not clear.
+    private var triedFrom: (fieldBottom: Double, visibleBottom: Double)?
 
     public init(gap: Double) {
         self.gap = gap
@@ -26,9 +28,13 @@ public struct KeyboardClearing: Sendable {
             triedFrom = nil
             return false
         }
-        if let triedFrom, abs(triedFrom - fieldBottom) <= Self.tolerance { return false }
+        if let triedFrom, abs(triedFrom.fieldBottom - fieldBottom) <= Self.tolerance,
+            abs(triedFrom.visibleBottom - visibleBottom) <= Self.tolerance
+        {
+            return false
+        }
         scrolling = true
-        triedFrom = fieldBottom
+        triedFrom = (fieldBottom, visibleBottom)
         return true
     }
 

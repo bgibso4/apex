@@ -153,7 +153,7 @@ public struct LiveWorkout: Equatable, Sendable {
                     planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id])
                 let offer = Progression.offer(
                     planned,
-                    isAccessory: kind == .accessory,
+                    isAccessory: planned.exercise.isAccessory(writtenAsOne: kind == .accessory),
                     rows: rows,
                     rpe: record.ratings[id],
                     lastWasHard: Progression.wasHard(last[id], of: id, among: programs)

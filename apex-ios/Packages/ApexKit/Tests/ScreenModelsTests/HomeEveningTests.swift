@@ -119,26 +119,20 @@ struct HomeEveningTests {
         }
     }
 
-    /// With nothing finished today the history is not read at all.
-    @Test func withNothingFinishedTodayTheHistoryIsNotRead() throws {
-        try fixture.lastWeek([:])
-        let storage = FailingStorage(fixture.store)
-        storage.failsHistoryRead = true
-
-        guard case .workout = try today(on: home(storage)) else {
-            Issue.record("Today is not its workout: \(home(storage).program)")
-            return
-        }
-    }
-
-    /// A failed read takes the run off the model too, not only off the screen: nothing acts on what could not be read
-    /// (the review of #211).
-    @Test func aHistoryReadThatFailsLeavesNoRunToActOn() throws {
+    /// A failed read of History is Home's failure alone: the run was read, and the overview, which does not read
+    /// History for its run, still opens on it (History is now read every day, for the Program card's PRs, so the
+    /// review of #211's "no run to act on" would take the overview away for a count it does not show).
+    @Test func aHistoryReadThatFailsIsHomesAlone() throws {
         _ = try fixture.finishedSession()
         let storage = FailingStorage(fixture.store)
         storage.failsHistoryRead = true
+        let home = home(storage)
 
-        #expect(home(storage).programs.overview(browse: {}, changed: {}) == nil)
+        guard case .failed = home.program else {
+            Issue.record("A failed read showed a card")
+            return
+        }
+        #expect(home.programs.overview(browse: {}, changed: {}) != nil)
     }
 
     /// An old run of a program this build lacks costs the card, never Home: the card is context, as the ended run's

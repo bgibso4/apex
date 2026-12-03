@@ -57,7 +57,7 @@ struct ProgramSummaryTests: SummaryTesting {
         #expect(top.planned == 55)
         // One of the 13 sessions dated up to Thursday Aug 20.
         #expect(top.stats.first == SummaryStat([.number("8"), .unit("%")], label: "Adherence"))
-        #expect(top.blocks.flatMap(\.bars).first?.fill == .logged(share: 0.2))
+        #expect(top.blocks.flatMap(\.bars).first?.fill == .logged(share: 0.2, ink: .earned))
     }
 
     /// A run ended on or after its last day ran in full: no "· Ended".

@@ -45,9 +45,9 @@ struct HomeEndedRunTests {
         #expect(week.map(\.mark) == [.none, .notLogged, .done, .done, .notLogged, .none, .today])
     }
 
-    /// A column per week, filled by the share of its sessions done of those due: dated on or before the last day,
-    /// or done anyway. Week 1: four of five. Week 3: Monday, Tuesday and Thursday were due, Friday's was done on
-    /// Wednesday, so two of four. Every other week: none.
+    /// A column per week, filled by the share of its sessions done of those it plans, whether or not the end came
+    /// first (Ben, 2026-12-02: "a full bar is you completed all the workouts"). Week 1: four of five. Week 3: two of
+    /// five, Friday's done on Wednesday. Every other week: none.
     @Test func eachColumnIsTheShareOfItsWeeksSessionsDoneUpToTheEnd() throws {
         for (session, day) in zip(0..<4, ["2026-08-03", "2026-08-04", "2026-08-06", "2026-08-07"]) {
             try workout(session: session, week: 1, on: day)
@@ -57,7 +57,7 @@ struct HomeEndedRunTests {
 
         let fills = try endedPillars().card.blocks.flatMap(\.bars).map(\.fill)
 
-        #expect(fills == [0.8, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0].map { WeekBar.Fill.logged(share: $0) })
+        #expect(fills == [0.8, 0, 0.4, 0, 0, 0, 0, 0, 0, 0, 0].map { WeekBar.Fill.logged(share: $0, ink: .earned) })
     }
 
     /// The run that ended is of a program this build lacks: Home names nothing, as it did before (AGENTS.md,

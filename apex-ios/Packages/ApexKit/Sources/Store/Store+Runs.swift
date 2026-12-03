@@ -20,24 +20,27 @@ extension Store: RunLogStorage {
 
     public func saveRun(_ run: LoggedRun) throws {
         let changed = Stored.instant(now())
-        try write { database in
-            try database.execute(
-                sql: """
-                    INSERT INTO logged_run (
-                        id, ran_on, meters, seconds, place, intervals, pain_during, pain_after, rpe, note,
-                        created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT (id) DO UPDATE SET
-                        ran_on = excluded.ran_on, meters = excluded.meters, seconds = excluded.seconds,
-                        place = excluded.place, intervals = excluded.intervals,
-                        pain_during = excluded.pain_during, pain_after = excluded.pain_after, rpe = excluded.rpe,
-                        note = excluded.note, updated_at = MAX(excluded.updated_at, created_at)
-                    """,
-                arguments: [
-                    Stored.id(run.id), run.day.iso, run.meters, run.seconds, run.place.rawValue, run.hasIntervals,
-                    run.painDuring, run.painAfter, run.rpe, run.note, changed, changed,
-                ])
-        }
+        try write { database in try Self.insert(run, changed: changed, in: database) }
+    }
+
+    /// Writes `run`, or changes the one kept with its id: what Log a run, Edit run and the import write.
+    static func insert(_ run: LoggedRun, changed: String, in database: Database) throws {
+        try database.execute(
+            sql: """
+                INSERT INTO logged_run (
+                    id, ran_on, meters, seconds, place, intervals, pain_during, pain_after, rpe, note,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET
+                    ran_on = excluded.ran_on, meters = excluded.meters, seconds = excluded.seconds,
+                    place = excluded.place, intervals = excluded.intervals,
+                    pain_during = excluded.pain_during, pain_after = excluded.pain_after, rpe = excluded.rpe,
+                    note = excluded.note, updated_at = MAX(excluded.updated_at, created_at)
+                """,
+            arguments: [
+                Stored.id(run.id), run.day.iso, run.meters, run.seconds, run.place.rawValue, run.hasIntervals,
+                run.painDuring, run.painAfter, run.rpe, run.note, changed, changed,
+            ])
     }
 
     private static func loggedRun(_ row: Row) throws -> LoggedRun {

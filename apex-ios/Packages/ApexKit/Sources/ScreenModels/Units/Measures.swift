@@ -57,7 +57,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
 
     /// A distance kept as typed (a value and its own unit) in meters, for the calls here.
-    public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * metersPer(unit) }
+    public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * unit.meters }
 
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
@@ -84,9 +84,8 @@ public nonisolated struct Measures: Equatable, Sendable {
 
     // MARK: -
 
-    /// Exact, by definition (the international pound and mile).
+    /// Exact, by definition (the international pound).
     private static let kilogramsPerPound = 0.453_592_37
-    private static let metersPerMile = 1_609.344
 
     /// A weight in the Weight setting's unit, unrounded.
     private func shown(_ pounds: Double) -> Double {
@@ -96,14 +95,7 @@ public nonisolated struct Measures: Equatable, Sendable {
         }
     }
 
-    private var metersPerUnit: Double { Self.metersPer(units.distance) }
-
-    private static func metersPer(_ unit: DistanceUnit) -> Double {
-        switch unit {
-        case .miles: metersPerMile
-        case .kilometers: 1_000
-        }
-    }
+    private var metersPerUnit: Double { units.distance.meters }
 
     /// "102.1", "100": to one decimal, a half going up, a trailing ".0" dropped.
     private static func oneDecimal(_ value: Double) -> String {

@@ -22,6 +22,9 @@ extension Store: OldRecordsImport {
                 try Self.insert(exercise.fields, id: exercise.id, changed: made, in: database)
             }
             for run in carried.runs { try Self.insert(run, made: made, in: database) }
+            for run in carried.loggedRuns { try Self.insert(run, changed: made, in: database) }
+            // After the added exercises, which a link may name.
+            for link in carried.links { try Self.insert(link, changed: made, in: database) }
             for (liftID, pounds) in carried.estimatedMaxes.sorted(by: { $0.key < $1.key }) {
                 try database.execute(
                     sql:
@@ -102,7 +105,7 @@ extension Store: OldRecordsImport {
 
     /// The old app's tables with no home here, counted.
     private static let unhomedTables = [
-        "run_logs", "weekly_checkins", "daily_health", "exercise_resources", "personal_records",
+        "weekly_checkins", "daily_health", "personal_records",
     ]
 
     /// Reads a copy of the old app's file on a connection of its own. A copy, in a folder of its own:
@@ -140,6 +143,8 @@ extension Store: OldRecordsImport {
                 exerciseNotes: try oldExerciseNotes(in: database),
                 adjustments: try oldAdjustments(in: database),
                 exercises: try oldExercises(in: database),
+                runLogs: try oldRunLogs(in: database),
+                resources: try oldResources(in: database),
                 unhomed: unhomed)
         }
     }
@@ -166,6 +171,35 @@ extension Store: OldRecordsImport {
                 type: $0["type"],
                 muscleGroups: $0["muscle_groups"],
                 weightIncrement: $0["weight_increment"])
+        }
+    }
+
+    private static func oldRunLogs(in database: Database) throws -> [OldRecords.RunLog] {
+        try Row.fetchAll(
+            database,
+            sql: """
+                SELECT date, duration_min, distance, pain_level, pain_level_24h, notes,
+                    COALESCE(included_pickups, 0) AS included_pickups, session_id, COALESCE(is_sample, 0) AS is_sample
+                FROM run_logs
+                """
+        ).map {
+            OldRecords.RunLog(
+                date: $0["date"],
+                minutes: $0["duration_min"],
+                miles: $0["distance"],
+                pain: $0["pain_level"],
+                painNextDay: $0["pain_level_24h"],
+                notes: $0["notes"],
+                pickups: $0["included_pickups"],
+                sessionID: $0["session_id"],
+                isSample: $0["is_sample"])
+        }
+    }
+
+    private static func oldResources(in database: Database) throws -> [OldRecords.Resource] {
+        try Row.fetchAll(database, sql: "SELECT exercise_id, label, url, created_at FROM exercise_resources").map {
+            OldRecords.Resource(
+                exerciseID: $0["exercise_id"], label: $0["label"], url: $0["url"], createdAt: $0["created_at"])
         }
     }
 

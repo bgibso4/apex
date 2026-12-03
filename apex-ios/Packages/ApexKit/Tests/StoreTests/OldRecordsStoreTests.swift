@@ -45,7 +45,12 @@ struct OldRecordsStoreTests {
                     INSERT INTO weight_adjustments (id, exercise_id, program_id, session_id, old_weight, new_weight,
                         reason)
                     VALUES ('w', 'back_squat', 'p1', 's1', 225, 230, 'easy');
-                    INSERT INTO run_logs (id, date, duration_min) VALUES ('r', '2026-08-11', 30);
+                    INSERT INTO run_logs (id, session_id, date, duration_min, distance, pain_level, pain_level_24h,
+                        notes, included_pickups)
+                    VALUES ('r', 's1', '2026-08-11', 30, 3, 2, 3, 'Easy', 1),
+                        ('r2', NULL, '2026-08-12', 20, NULL, 0, NULL, NULL, 0);
+                    INSERT INTO exercise_resources (id, exercise_id, label, url, created_at)
+                    VALUES ('l', 'back_squat', 'Cues', 'https://example.com/squat', '2026-08-01 10:00:00');
                     """, arguments: [String(version)])
         }
         try queue.close()
@@ -68,8 +73,20 @@ struct OldRecordsStoreTests {
         #expect(
             report.written
                 == CarryOver.Counts(
-                    runs: 1, workouts: 1, sets: 2, ratings: 1, protocols: 1, notes: 2, answers: 1, estimatedMaxes: 1))
-        #expect(report.leftOut == [.notDone: 1, .noHome("run_logs"): 1, .libraryNotNeeded: 1])
+                    runs: 1,
+                    workouts: 1,
+                    sets: 2,
+                    ratings: 1,
+                    protocols: 1,
+                    notes: 2,
+                    answers: 1,
+                    estimatedMaxes: 1,
+                    loggedRuns: 1,
+                    links: 1))
+        #expect(
+            report.leftOut == [
+                .notDone: 1, .noDistance: 1, .fieldNoHome("run_logs.session_id"): 1, .libraryNotNeeded: 1,
+            ])
         #expect(report.read["set_logs"] == 3)
         let history = try store.history()
         #expect(history.map(\.run.programID) == ["pillars"])
@@ -81,6 +98,14 @@ struct OldRecordsStoreTests {
         #expect(try store.estimatedMaxes() == ["back-squat": 315])
         #expect(try Self.count("workout_protocol", in: store) == 1)
         #expect(try Self.count("workout_progression", in: store) == 1)
+        let run = try #require(try store.loggedRuns().first)
+        #expect(run.day == Day(iso: "2026-08-11"))
+        #expect(abs(run.meters - 3 * 1_609.344) < 0.000_1)
+        #expect(run.seconds == 1_800)
+        #expect([run.painDuring, run.painAfter] == [2, 3])
+        #expect(run.note == "Easy")
+        #expect(run.hasIntervals)
+        #expect(try store.links(of: "back-squat").map(\.title) == ["Cues"])
         #expect(try Data(contentsOf: file) == before)
     }
 

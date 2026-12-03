@@ -32,6 +32,10 @@ public struct CarryOver: Sendable {
         public var answers = 0
         public var estimatedMaxes = 0
         public var exercises = 0
+        /// Runs for the Run tab, from the old Run screen.
+        public var loggedRuns = 0
+        /// Resources' links.
+        public var links = 0
 
         public init(
             runs: Int = 0,
@@ -42,7 +46,9 @@ public struct CarryOver: Sendable {
             notes: Int = 0,
             answers: Int = 0,
             estimatedMaxes: Int = 0,
-            exercises: Int = 0
+            exercises: Int = 0,
+            loggedRuns: Int = 0,
+            links: Int = 0
         ) {
             self.runs = runs
             self.workouts = workouts
@@ -53,6 +59,8 @@ public struct CarryOver: Sendable {
             self.answers = answers
             self.estimatedMaxes = estimatedMaxes
             self.exercises = exercises
+            self.loggedRuns = loggedRuns
+            self.links = links
         }
     }
 
@@ -68,6 +76,10 @@ public struct CarryOver: Sendable {
     public let estimatedMaxes: [Exercise.ID: Double]
     /// The exercises the workouts name that this build does not have, to be written before them.
     public let added: [AddedExercise]
+    /// The old Run screen's runs, for the Run tab.
+    public let loggedRuns: [LoggedRun]
+    /// The old exercises' resources, as Resources' links.
+    public let links: [ExerciseLink]
     public let report: CarryOverReport
 
     /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id.
@@ -81,12 +93,14 @@ public struct CarryOver: Sendable {
         let runs = fitting.runs()
         let maxes = fitting.maxes(of: runs)
         fitting.unhomed()
+        let loggedRuns = fitting.loggedRuns()
+        let links = fitting.links()
         let workouts = runs.flatMap(\.workouts)
-        // Only what a kept workout names: an exercise of a workout left out is not made.
+        // Only what a kept workout or link names: an exercise of a workout left out is not made.
         let named = Set(
             workouts.flatMap {
                 $0.sets.map(\.exerciseID) + $0.ratings.keys + $0.answers.keys + $0.notes.texts.keys.compactMap { $0 }
-            })
+            } + links.map(\.exerciseID))
         let added = fitting.exercises.made.filter { named.contains($0.id) }
         let addedIDs = Set(added.map(\.id))
         fitting.drop(
@@ -94,6 +108,8 @@ public struct CarryOver: Sendable {
             old.exercises.count { !addedIDs.contains(fitting.exercises.resolved[$0.id] ?? "") })
         self.runs = runs.map(\.run)
         self.added = added
+        self.loggedRuns = loggedRuns
+        self.links = links
         estimatedMaxes = maxes
         report = CarryOverReport(
             read: old.read,
@@ -106,7 +122,9 @@ public struct CarryOver: Sendable {
                 notes: workouts.map(\.notes.texts.count).reduce(0, +),
                 answers: workouts.map(\.answers.count).reduce(0, +),
                 estimatedMaxes: maxes.count,
-                exercises: added.count),
+                exercises: added.count,
+                loggedRuns: loggedRuns.count,
+                links: links.count),
             leftOut: fitting.leftOut,
             daysThatDisagree: fitting.daysThatDisagree,
             capped: fitting.capped)

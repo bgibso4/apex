@@ -2,7 +2,7 @@ import XCTest
 
 /// The wiring from the app's entry point to its tabs, through the Workout tab's card to Programs, a program's
 /// Progression and a lift's sheet: the real app on a real database file, with no designed state. The device lab's
-/// way in is `CalendarJourneyTests`', where today's done card is under the wordmark. The file is the UI tests' own,
+/// way in is `LabDoorJourneyTests`', where today's done card is under the wordmark. The file is the UI tests' own,
 /// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
 /// expects none.
 @MainActor

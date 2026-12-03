@@ -13,10 +13,12 @@ final class LabDoorJourneyTests: XCTestCase {
     func testTheWordmarkOverTheDoneCardOpensTheLab() {
         let app = launchWithTodaysWorkoutFinished()
         app.tabBars.buttons["Home"].tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["home.today"].appears(within: 5), failure(in: app, "Home has no Today"))
+        // The done card, which the bug needs under the wordmark.
+        let done = app.descendants(matching: .any)["home.today"].staticTexts
+            .matching(NSPredicate(format: "label CONTAINS[c] 'Session complete'")).firstMatch
+        XCTAssertTrue(done.appears(within: 5), failure(in: app, "Today is not the done card"))
         // The large wordmark, in the page: the bar holds the small one, unseen until the page is scrolled.
-        app.scrollViews.staticTexts["PEX"].press(forDuration: 0.6)
+        app.scrollViews.staticTexts["PEX"].press(forDuration: 1)
         XCTAssertTrue(
             app.staticTexts["Motion"].appears(within: 5), failure(in: app, "The lab did not open from the wordmark"))
     }

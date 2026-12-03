@@ -1,4 +1,6 @@
+import Foundation
 import ScreenModels
+import Training
 
 extension DesignedState {
     /// What the state's mock shows of the live workout: its part, and the card or sheet it has open; for Workout
@@ -10,9 +12,12 @@ extension DesignedState {
         case .liveSetEditor:
             live.show(.exercises)
             live.edit("barbell-row", set: 1)
-        case .liveTimed, .liveFailure:
+        case .liveTimed:
             live.show(.exercises)
-            live.open(self == .liveTimed ? "suitcase-carry" : "plank")
+            live.open("suitcase-carry")
+        case .liveFailure:
+            live.show(.exercises)
+            live.open("plank")
         case .liveTimeEditor:
             live.show(.exercises)
             live.open("suitcase-carry")

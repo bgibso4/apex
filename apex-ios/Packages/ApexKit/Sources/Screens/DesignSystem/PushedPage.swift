@@ -13,6 +13,11 @@ struct PushedPage<Content: View>: View {
     /// The line under the large title, which goes with it ("Quads · Glutes · Barbell": exercise turn 48a). Nil on
     /// most pages.
     var subtitle: String?
+    /// The small title takes two lines, centred, then … (Exercise detail's, the exercise demo's). Off on every other
+    /// page, whose small title is one line high.
+    var wrapsSmallTitle = false
+    /// The line under the small title ("Archived Nov 11": Exercise detail's). Nil on most pages.
+    var barLine: String?
     @ViewBuilder let content: Content
 
     @State private var position = ScrollPosition()
@@ -89,12 +94,22 @@ struct PushedPage<Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(title)
-                    .font(Tokens.Typography.screenTitle)
-                    .foregroundStyle(Tokens.Color.text)
-                    .lineLimit(smallTitleLines)
-                    .multilineTextAlignment(.center)
-                    .opacity(reveal.small)
+                VStack(spacing: 0) {
+                    Text(title)
+                        .font(Tokens.Typography.screenTitle)
+                        .foregroundStyle(Tokens.Color.text)
+                        .lineLimit(smallTitleLines)
+                        .multilineTextAlignment(.center)
+                        // The bar offers one line's height: Exercise detail's long name takes its second (46a, 47a).
+                        // Only it asks, so no other page's bar title moves.
+                        .fixedSize(horizontal: false, vertical: wrapsSmallTitle)
+                    if let barLine {
+                        Text(barLine)
+                            .font(Tokens.Typography.helper)
+                            .foregroundStyle(Tokens.Color.textSecondary)
+                    }
+                }
+                .opacity(reveal.small)
             }
         }
     }

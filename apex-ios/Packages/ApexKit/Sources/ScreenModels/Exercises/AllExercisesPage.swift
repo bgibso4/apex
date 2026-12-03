@@ -37,7 +37,7 @@ public struct AllExercisesPage: Hashable, Sendable {
         archived = everything.compactMap { item in
             item.archivedOn.map {
                 ExerciseRow(
-                    id: item.row.id, name: item.row.name, line: "Archived \($0.monthAndDay)", best: item.row.best)
+                    id: item.row.id, name: item.row.name, line: $0.archivedLine, best: item.row.best)
             }
         }
     }

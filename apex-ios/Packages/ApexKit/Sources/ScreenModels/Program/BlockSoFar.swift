@@ -32,10 +32,9 @@ public nonisolated struct BlockSoFar: Equatable, Sendable {
             weeks.contains(entry.record.week) && entry.record.id.map(ids.contains) == true
         }
         let sessions = WeeksBlock.all(of: program, progress: progress)[index].weeks.flatMap(\.sessions)
-        let rated = workouts.compactMap(\.summary.averageRPE)
         self.note = note
         self.sessions = "\(sessions.filter(\.isDone).count) / \(sessions.count)"
-        averageRPE = rated.isEmpty ? RunProgress.undated : SummaryStat.rpe(rated.reduce(0, +) / Double(rated.count))
+        averageRPE = workouts.averageRPE.map(SummaryStat.rpe) ?? RunProgress.undated
         records = "\(workouts.map(\.summary.records.count).reduce(0, +))"
     }
 }

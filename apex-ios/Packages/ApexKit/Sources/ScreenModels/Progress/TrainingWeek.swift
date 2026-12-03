@@ -20,7 +20,7 @@ nonisolated struct TrainingWeek: Equatable, Sendable {
         sets = Double(entries.map(\.summary.setsLogged).reduce(0, +))
         sessions = Double(entries.count)
         minutes = Double(entries.map(\.summary.minutes).reduce(0, +))
-        rpe = Self.mean(entries.compactMap(\.summary.averageRPE))
+        rpe = entries.averageRPE
     }
 
     /// The mean of `weeks`, as the slot from `first` of `kind`. Nil with none.

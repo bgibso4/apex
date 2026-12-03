@@ -20,8 +20,10 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     public let sessions: [ExerciseSession]
     /// Its graph is est. 1RM, its sessions' number est. 1RM; else Weight and RPE (rule 3).
     public let isMainLift: Bool
-    /// A main lift's est. 1RM graph over the period; nil for an accessory, whose Weight card is PR 3's.
+    /// A main lift's est. 1RM graph over the period; nil for an accessory.
     public let trend: TrendSeries?
+    /// An accessory's Weight graph over the period; nil for a main lift.
+    public let weight: WeightSeries?
 
     /// The Sessions page's month cards: "November 2026" and its sessions, the newest first (turn 21: "month
     /// cards").
@@ -55,6 +57,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0) }
         records = RepRecords(of: sessions, today: history.today)
         trend = isMainLift ? TrendSeries(of: sessions, runs: history.runs, over: page.period.days) : nil
+        weight = isMainLift ? nil : WeightSeries(of: sessions, runs: history.runs, over: page.period.days)
         // Now and the change are Progress's tile's for the lift: never worked out twice.
         let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history).tile
         now = tile.value

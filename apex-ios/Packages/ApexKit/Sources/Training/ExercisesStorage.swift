@@ -10,7 +10,6 @@ public protocol ExercisesStorage {
     @discardableResult
     func add(_ exercise: NewExercise) throws -> Exercise.ID
 
-    // periphery:ignore - Exercise detail's ••• Archive calls it (segment 13, its menu's pull request)
     /// Archives the exercise `id` on `day`. Archiving one already archived changes nothing.
     func archive(_ id: Exercise.ID, on day: Day) throws
 

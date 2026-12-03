@@ -2,8 +2,9 @@ import XCTest
 
 /// All exercises (plan 2026-12-02-all-exercises): Progress's card pushes the list; its + opens New exercise, whose ✓
 /// keeps an exercise the search then finds, never logged; the same name again asks in the system's alert, whose
-/// Open closes the form and pushes the exercise's Exercise detail. Archive waits for Exercise detail's menu, so the
-/// Archived screen and its Unarchive are held by Mac tests (`AllExercisesModelTests`), not walked here.
+/// Open closes the form and pushes the exercise's Exercise detail; its ••• Archive, confirmed in the dialog, says so
+/// under the small title, and back on the list it has gone to the Archived screen. Unarchive is held by Mac tests
+/// (`AllExercisesModelTests`, `ExerciseDetailArchiveTests`), not walked here.
 @MainActor
 final class ExercisesJourneyTests: XCTestCase {
     override func setUp() {
@@ -33,6 +34,20 @@ final class ExercisesJourneyTests: XCTestCase {
         XCTAssertTrue(alert.appears(within: 5), failure(in: app, "The same name did not ask"))
         alert.buttons["Open Zq Press"].tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "Open did not push its Exercise detail"))
+
+        app.buttons["exercise.more"].tap()
+        app.buttons["Archive"].tap()
+        let confirm = app.buttons["Archive Zq Press"]
+        XCTAssertTrue(confirm.appears(within: 5), failure(in: app, "Archive did not ask"))
+        confirm.tap()
+        let archived = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Archived '")).firstMatch
+        XCTAssertTrue(archived.appears(within: 5), failure(in: app, "The page does not say it is archived"))
+        app.navigationBars.buttons.firstMatch.tap()
+        let archivedRow = app.buttons["exercises.archived"]
+        XCTAssertTrue(archivedRow.appears(within: 5), failure(in: app, "All exercises has no Archived row"))
+        archivedRow.tap()
+        XCTAssertTrue(
+            app.staticTexts["Zq Press"].appears(within: 5), failure(in: app, "The Archived screen does not list it"))
         XCTAssertFalse(app.staticTexts["Could not read your data"].exists, failure(in: app, "A read failed"))
     }
 

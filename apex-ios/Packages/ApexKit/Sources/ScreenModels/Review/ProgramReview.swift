@@ -44,7 +44,6 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
         }
     }
 
-    /// Frames 2 to 5.
     /// Which of frames 2 to 5 a story is.
     public enum StoryKind: String, Sendable {
         case showedUp, stronger, records, extraWork
@@ -55,6 +54,7 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
         case text, moss, grey
     }
 
+    /// Frames 2 to 5: a number large, a line under it and its rows.
     public struct Story: Equatable, Sendable {
         public let kind: StoryKind
         public let eyebrow: String
@@ -105,7 +105,7 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
         title = "\(program.name) · program review"
         let opening = Opening(
             name: program.name,
-            line: "\(program.weekCount) \(program.weekCount == 1 ? "week" : "weeks") · \(summary.top.dates)",
+            line: "\(summary.weekCount) \(summary.weekCount == 1 ? "week" : "weeks") · \(summary.top.dates)",
             blocks: summary.top.blocks.map { Block(name: $0.names.first ?? "", weeks: $0.bars.count) }
         )
         let stories = [
@@ -122,8 +122,6 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
 
     /// Sessions done of planned; Adherence, Best streak in sessions, Missed and the weekday missed most.
     private static func showedUp(_ summary: ProgramSummary) -> Story {
-        let adherence = summary.top.stats.first?.text ?? ""
-        let missed = summary.adherence.first { $0.label == "Missed" }?.strong ?? "0"
         let streak = summary.bestSessionStreak
         return Story(
             kind: .showedUp,
@@ -132,12 +130,12 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             unit: "/\(summary.top.planned)",
             line: "sessions done",
             rows: [
-                Row(name: "Adherence", detail: "", value: adherence, ink: .text),
+                Row(name: "Adherence", detail: "", value: "\(summary.adherencePercent)%", ink: .text),
                 Row(name: "Best streak", detail: streak == 1 ? "session" : "sessions", value: "\(streak)", ink: .text),
                 Row(
                     name: "Missed",
                     detail: summary.mostMissedDay.map { "mostly \($0.name)s" } ?? "",
-                    value: missed,
+                    value: "\(summary.missedCount)",
                     ink: .text
                 ),
             ],

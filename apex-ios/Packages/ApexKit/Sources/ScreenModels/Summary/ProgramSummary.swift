@@ -51,6 +51,12 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     /// The longest run of sessions done one after another: the Program review's Best streak (NEEDS BEN 2 of its
     /// plan; this page's Best streak counts weeks).
     public let bestSessionStreak: Int
+    /// The weeks from the run's first day to its last (`RunProgress.weeks(endingOn:)`), pauses included: eleven for
+    /// Pillars run straight, twelve paused a week. The Program review's first frame.
+    public let weekCount: Int
+    /// The top card's Adherence and Adherence's Missed, as numbers: what the Program review's You showed up says.
+    public let adherencePercent: Int
+    public let missedCount: Int
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
@@ -77,6 +83,10 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         bodyParts = BodyPartRow.rows(of: oldestFirst)
         mostMissedDay = Self.mostMissed(progress.missed(endingOn: last))?.day
         bestSessionStreak = progress.bestSessionStreak(endingOn: last)
+        weekCount = progress.weeks(endingOn: last)
+        // A finished run with none due (none planned) says 0%, as the top card does.
+        adherencePercent = progress.adherencePercent(endingOn: last) ?? 0
+        missedCount = progress.missed(endingOn: last).count
     }
 
     // MARK: - Main lifts

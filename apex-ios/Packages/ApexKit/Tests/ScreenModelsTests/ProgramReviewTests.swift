@@ -256,6 +256,37 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(model.frameCount == 0)
     }
 
+    /// A units read that fails is the review's failure too: its weights cannot be worded.
+    @Test func aUnitsReadThatFailsIsAFailure() throws {
+        try doRun(but: [])
+        let id = try lastWorkout()
+        let storage = FailingStorage(fixture.store)
+        let home = home(storage)
+        storage.failsUnitsRead = true
+
+        let model = try #require(home.programs.review(after: id, recovery: nil))
+
+        guard case .failed = model.page else {
+            Issue.record("Not a failure: \(model.page)")
+            return
+        }
+    }
+
+    /// The weeks are the run's, pauses included, not the program's: a week paused makes twelve.
+    @Test func theFirstFramesWeeksAreTheRunsWithItsPauses() throws {
+        try fixture.store.pauseRun(on: try #require(Day(iso: "2026-08-05")))
+        try fixture.store.resumeRun(on: try #require(Day(iso: "2026-08-12")))
+        fixture.today.iso = "2026-10-24"
+        try doRun(but: [])
+
+        guard case .program(let opening) = try review().frames.first else {
+            Issue.record("No first frame")
+            return
+        }
+
+        #expect(opening.line == "12 weeks · Aug 3 – Oct 25")
+    }
+
     // MARK: -
 
     private func row(_ name: String, _ detail: String, _ value: String) -> ProgramReview.Row {

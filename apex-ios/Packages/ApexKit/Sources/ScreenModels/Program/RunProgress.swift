@@ -41,9 +41,14 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// that never stopped; twelve for one paused a week. Nil until the run is past its last week.
     package var ran: String? {
         guard isFinished, let last = run.lastDay(of: program) else { return nil }
+        return "\(weeks(endingOn: last)) weeks · \(run.startedOn.monthAndDay) – \(last.monthAndDay)"
+    }
+
+    /// The whole weeks from the run's first day to `last`, a part week counted: what `ran` and the Program review
+    /// say, so the number always says the time between the two dates.
+    package func weeks(endingOn last: Day) -> Int {
         let days = last.days(since: run.startedOn) + 1
-        let weeks = (days + Self.daysInAWeek - 1) / Self.daysInAWeek
-        return "\(weeks) weeks · \(run.startedOn.monthAndDay) – \(last.monthAndDay)"
+        return (days + Self.daysInAWeek - 1) / Self.daysInAWeek
     }
 
     /// Whether a week of the program follows the one the run is in. Not in its last week, nor outside its weeks.
@@ -152,7 +157,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
 
     /// Whether workout `id` did the run's last session, so its Done opens the Program review (3c; NEEDS BEN 1 of
     /// its plan): it did a session no workout did before it; after it no session is left (none undone dated today
-    /// or later, nor undated); and its session is dated today or later (done on its day, or early), or is the run's
+    /// or later, on the run's last day, nor undated); and its session is dated today or later (done on its day, or early), or is the run's
     /// last-dated one (done late). A missed session caught up after the end, or a session done again, is not it.
     package func didLastSession(_ id: UUID) -> Bool {
         guard let done = workouts.first(where: { $0.id == id }),
@@ -161,11 +166,15 @@ package nonisolated struct RunProgress: Equatable, Sendable {
             }),
             workout(doing: own.scheduled.session, inWeek: own.week)?.id == id
         else { return false }
+        let lastDated = scheduledSessions.compactMap(\.scheduled.day).max()
+        // Left: undone and dated today or later, undated, or on the run's last day (two sessions that day, done
+        // late: only the second is the last).
         let left = scheduledSessions.contains { week, scheduled in
-            (scheduled.day.map { $0 >= today } ?? true) && workout(doing: scheduled.session, inWeek: week) == nil
+            (scheduled.day.map { $0 >= today || $0 == lastDated } ?? true)
+                && workout(doing: scheduled.session, inWeek: week) == nil
         }
         guard !left, let day = own.scheduled.day else { return false }
-        return day >= today || day == scheduledSessions.compactMap(\.scheduled.day).max()
+        return day >= today || day == lastDated
     }
 
     /// Every session of the run with its week, week after week in the order they are trained.

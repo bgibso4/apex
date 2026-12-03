@@ -96,6 +96,45 @@ struct RunProgressReviewTests {
         #expect(try run.progress().didLastSession(UUID()) == false)
     }
 
+    /// Two sessions on the run's last day, both done late: the first is not the last, the second is (the review
+    /// opens once).
+    @Test func twoSessionsOnTheLastDayDoneLateOpenOnlyAtTheSecond() throws {
+        let program = Program(
+            id: "two",
+            name: "Two",
+            goal: "Strength",
+            level: "Advanced",
+            line: "Two on a Saturday.",
+            blocks: [.init("Only", weeks: 1)],
+            weekStart: .sunday,
+            sessions: [Program.Session("Morning", on: .saturday), Program.Session("Evening", on: .saturday)],
+            mainLifts: []
+        )
+        let run = ProgramRun(programID: "two", startedOn: try #require(Day(iso: "2026-08-02")))
+        let sunday = try #require(Day(iso: "2026-08-09"))
+        let morning = Self.workout(of: "morning", startingAt: 0)
+        let evening = Self.workout(of: "evening", startingAt: 3_600)
+
+        let afterMorning = RunProgress(run: run, of: program, on: sunday, workouts: [morning])
+        let afterEvening = RunProgress(run: run, of: program, on: sunday, workouts: [morning, evening])
+
+        #expect(afterMorning.didLastSession(try #require(morning.id)) == false)
+        #expect(afterEvening.didLastSession(try #require(evening.id)))
+    }
+
+    /// A run paused before its end has sessions with no day: what it did before the pause is not its last session.
+    @Test func aPausedRunsSessionIsNotTheLast() throws {
+        let last = try Self.lastSession()
+        let before = try Self.session(week: 5, index: 2)
+        var run = try Self.Run(on: before.day)
+        try run.done(before.week, before.index)
+        let paused = ProgramRun(
+            programID: "pillars", startedOn: try Self.run().startedOn, pauses: [ProgramPause(pausedOn: before.day)])
+        let progress = RunProgress(run: paused, of: try Program.sample("pillars"), on: last.day, workouts: run.workouts)
+
+        #expect(progress.didLastSession(try run.id(of: before.week, before.index)) == false)
+    }
+
     // MARK: - Best streak in sessions
 
     /// Every session due done: the streak is every one of them.
@@ -142,6 +181,18 @@ struct RunProgressReviewTests {
         let program = try Program.sample("pillars")
         let scheduled = try Self.run().sessions(inWeek: week, of: program)[index]
         return Session(week: week, index: index, id: scheduled.session.id, day: try #require(scheduled.day))
+    }
+
+    /// A finished workout of week 1's session `id`, an hour long from `start` seconds.
+    static func workout(of id: String, startingAt start: TimeInterval) -> WorkoutRecord {
+        WorkoutRecord(
+            week: 1,
+            sessionID: id,
+            startedAt: Date(timeIntervalSince1970: start),
+            zone: .gmt,
+            finishedAt: Date(timeIntervalSince1970: start + 3_000),
+            id: UUID()
+        )
     }
 
     static func lastSession() throws -> Session {

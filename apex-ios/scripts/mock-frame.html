@@ -135,6 +135,8 @@
     let frames = 0;
     page.requestAnimationFrame = (callback) =>
       page.setTimeout(() => callback(page.performance.now() + ++frames * LONG_AFTER_MS), 0);
+    // A frame's id is now a timer's, so a loop the demo cancels (to start another) is cancelled as a timer.
+    page.cancelAnimationFrame = (id) => page.clearTimeout(id);
   }
 
   // Draws the demo's text as a phone draws it. Chrome on a Mac thickens light text on a dark ground (font

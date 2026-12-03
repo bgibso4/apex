@@ -50,9 +50,14 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// Every exercise swapped in: its name and "for Barbell Row" (the live demo's Swapped). Shown when it has rows.
     public let swapped: [NameRow]
 
-    /// Of `record`, finished. Nil for a workout in progress.
+    /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress. Workout complete
+    /// takes the standard units until it follows the Weight setting (follow-up 7 of the 2026-12-02 export).
     init?(
-        program: Program, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
+        program: Program,
+        session: Program.Session,
+        record: WorkoutRecord,
+        histories: [Exercise.ID: LiftHistory],
+        measures: Measures = .standard
     ) {
         guard
             let finishedAt = record.finishedAt,
@@ -73,9 +78,9 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         records = summary.records.map { record in
             switch record.kind {
             case .estimatedMax:
-                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value)
+                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value(in: measures))
             case .reps(let count, _):
-                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value)
+                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value(in: measures))
             }
         }
         skipped = summary.skipped.map { NameRow(name: $0.exercise.name, line: $0.reason?.title) }

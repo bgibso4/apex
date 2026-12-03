@@ -1,4 +1,3 @@
-import Core
 import Foundation
 
 /// What an old session holds, fitted row by row.

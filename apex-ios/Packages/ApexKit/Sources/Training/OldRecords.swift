@@ -180,22 +180,19 @@ public struct OldRecords: Sendable {
         public var muscleGroups: String
         /// Pounds a step of its progression.
         public var weightIncrement: Double?
-        public var isSample: Bool
 
         public init(
             id: String,
             name: String,
             type: String,
             muscleGroups: String,
-            weightIncrement: Double? = nil,
-            isSample: Bool = false
+            weightIncrement: Double? = nil
         ) {
             self.id = id
             self.name = name
             self.type = type
             self.muscleGroups = muscleGroups
             self.weightIncrement = weightIncrement
-            self.isSample = isSample
         }
     }
 

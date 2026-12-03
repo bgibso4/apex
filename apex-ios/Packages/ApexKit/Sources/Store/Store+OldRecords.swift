@@ -156,8 +156,7 @@ extension Store: OldRecordsImport {
         try Row.fetchAll(
             database,
             sql: """
-                SELECT id, name, type, muscle_groups, weight_increment, COALESCE(is_sample, 0) AS is_sample
-                FROM exercises
+                SELECT id, name, type, muscle_groups, weight_increment FROM exercises
                 """
         ).map {
             OldRecords.LibraryExercise(
@@ -165,8 +164,7 @@ extension Store: OldRecordsImport {
                 name: $0["name"],
                 type: $0["type"],
                 muscleGroups: $0["muscle_groups"],
-                weightIncrement: $0["weight_increment"],
-                isSample: $0["is_sample"])
+                weightIncrement: $0["weight_increment"])
         }
     }
 

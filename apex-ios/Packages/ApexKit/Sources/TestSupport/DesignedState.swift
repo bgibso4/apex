@@ -55,6 +55,13 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case reviewProgram = "review.program"
+    case reviewShowedUp = "review.showedUp"
+    case reviewStronger = "review.stronger"
+    case reviewRecords = "review.records"
+    case reviewRecordsMore = "review.recordsMore"
+    case reviewExtraWork = "review.extraWork"
+    case reviewEnd = "review.end"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
@@ -108,8 +115,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
-            return summary()
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
+            return reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseArchiveAsk, .exercisesArchived:

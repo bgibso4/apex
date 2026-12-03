@@ -16,6 +16,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | Calendar | `docs/areas/calendar.md` | "Calendar" | 3.3 KB |
 | Session detail | `docs/areas/session-detail.md` | "Session detail" | 3.8 KB |
 | Program summary | `docs/areas/program-summary.md` | "Program summary" | 4.4 KB |
+| The Program review | `docs/areas/program-review.md` | new | 2.9 KB |
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
 | Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 4.0 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |

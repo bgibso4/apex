@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Training
 
 /// Where a run of a program stands on a day: what the screen of the active program knows beyond the program
@@ -130,6 +131,46 @@ package nonisolated struct RunProgress: Equatable, Sendable {
             best = max(best, streak)
         }
         return best
+    }
+
+    /// The longest run of the run's sessions done one after another, in the order they are trained, of a run whose
+    /// last day is `last` (the Program review's Best streak in sessions, NEEDS BEN 2 of its plan). A session due by
+    /// `last` and not done breaks it; one not due yet breaks nothing.
+    package func bestSessionStreak(endingOn last: Day) -> Int {
+        var best = 0
+        var streak = 0
+        for (week, scheduled) in scheduledSessions {
+            if workout(doing: scheduled.session, inWeek: week) != nil {
+                streak += 1
+                best = max(best, streak)
+            } else if let day = scheduled.day, day <= last {
+                streak = 0
+            }
+        }
+        return best
+    }
+
+    /// Whether workout `id` did the run's last session, so its Done opens the Program review (3c; NEEDS BEN 1 of
+    /// its plan): it did a session no workout did before it; after it no session is left (none undone dated today
+    /// or later, nor undated); and its session is dated today or later (done on its day, or early), or is the run's
+    /// last-dated one (done late). A missed session caught up after the end, or a session done again, is not it.
+    package func didLastSession(_ id: UUID) -> Bool {
+        guard let done = workouts.first(where: { $0.id == id }),
+            let own = scheduledSessions.first(where: {
+                $0.week == done.week && $0.scheduled.session.id == done.sessionID
+            }),
+            workout(doing: own.scheduled.session, inWeek: own.week)?.id == id
+        else { return false }
+        let left = scheduledSessions.contains { week, scheduled in
+            (scheduled.day.map { $0 >= today } ?? true) && workout(doing: scheduled.session, inWeek: week) == nil
+        }
+        guard !left, let day = own.scheduled.day else { return false }
+        return day >= today || day == scheduledSessions.compactMap(\.scheduled.day).max()
+    }
+
+    /// Every session of the run with its week, week after week in the order they are trained.
+    private var scheduledSessions: [(week: Int, scheduled: ScheduledSession)] {
+        weekNumbers.flatMap { week in run.sessions(inWeek: week, of: program).map { (week, $0) } }
     }
 
     /// Week `number`'s sessions done, on whatever day, and those due: the done ones and those it dates on or before

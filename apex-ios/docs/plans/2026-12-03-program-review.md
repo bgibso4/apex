@@ -105,6 +105,6 @@ Where building met something the plan did not foresee, the plainest reading, not
 
 ## Hand-off
 
-- Done: reading, this plan (committed); perf1 has the go for PR 1 (2026-12-03), main merged in.
-- In flight: PR 1, model first (RunProgress, the summary's additions, `ProgramReview`, its model), then the wiring, the views, tokens, the renderer and states.
-- Next: PR 1's pictures and gate; then PR 2.
+- Done: the model (`RunProgress` last session and streak, the summary's raw pounds, `mostMissedDay`, `bestSessionStreak`, `ProgramReview`, `ProgramReviewModel`), the wiring (Done → review, ✕, View program summary), the views (`Screens/Review/`), the tokens, the renderer's halves and frame loops, the seven states and their `DesignedState` cases, `ReviewPictureTests`, the area file. Every review Mac test passes.
+- In flight: `make mocks` (then check no existing mock changed), then `make generate`, `build`, `fast`, `lint`, `unused`, pictures recorded and compared.
+- Next: push, PR, review, gate; then PR 2.

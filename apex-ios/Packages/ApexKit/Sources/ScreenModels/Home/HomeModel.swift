@@ -197,6 +197,12 @@ import Training
         if let summary = programs.summary(recovery: recoverySource) { path.append(.summary(summary)) }
     }
 
+    /// The Program review after finished workout `id`, when it did the run's last session; its Program summary's
+    /// Recovery card from Home's source. Nil otherwise.
+    func review(after id: UUID) -> ProgramReviewModel? {
+        programs.review(after: id, recovery: recoverySource)
+    }
+
     /// "Choose a program", and Up next's "Choose next program": opens Programs.
     public func openPrograms() {
         path = [.programs]

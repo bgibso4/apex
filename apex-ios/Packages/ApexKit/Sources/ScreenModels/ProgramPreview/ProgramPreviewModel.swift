@@ -63,9 +63,11 @@ import Training
         failureTitle = "Could not start \(program.name)"
     }
 
-    /// "Start program". With no program active it starts this one. With one active it asks first, and writes
-    /// nothing until `confirmStart()`. Either way, each main lift with no est. 1RM is asked for before it begins.
+    /// "Start program". With another program active it asks first, and writes nothing until `confirmStart()`. Then,
+    /// or at once with none active, it asks for each main lift with no est. 1RM (`asking`), and begins after the
+    /// last. While a lift is being asked for it does nothing.
     public func start() {
+        guard asking == nil else { return }
         attempt {
             guard let run = try storage.currentRun() else { return try askOrBegin() }
             question = StartQuestion(
@@ -73,26 +75,26 @@ import Training
         }
     }
 
-    /// The alert's "Start": ends the program the app is on and starts this one.
+    /// The alert's "Start": asks for each main lift with no est. 1RM, then ends the program the app is on and starts
+    /// this one. Nothing ends until the last ✓.
     public func confirmStart() {
         question = nil
+        guard asking == nil else { return }
         attempt(askOrBegin)
     }
 
-    /// Asks for the first main lift with no est. 1RM, or, with none missing, begins.
+    /// Asks for the first main lift with no est. 1RM, or, with none missing, begins and closes the sheet. A failure
+    /// after a ✓ goes back to the sheet, which stays, never to an alert on a sheet that is closing.
     private func askOrBegin() throws {
         let maxes = try storage.estimatedMaxes()
-        guard let lift = program.mainLifts.map(\.lift).first(where: { maxes[$0.id] == nil }) else { return try begin() }
-        asking = SetMaxModel(asking: lift, for: program) { [weak self] pounds in
+        guard let lift = program.mainLifts.map(\.lift).first(where: { maxes[$0.id] == nil }) else {
+            try begin()
+            asking = nil
+            return
+        }
+        asking = SetMaxModel(asking: lift, for: program, storage: storage) { [weak self] in
             guard let self else { return nil }
-            let failure = StorageFailure.writing(failureTitle, logger: logger) {
-                try storage.setEstimatedMax(pounds, for: lift.id)
-            }
-            if failure == nil {
-                asking = nil
-                attempt(askOrBegin)
-            }
-            return failure
+            return StorageFailure.writing(failureTitle, logger: logger, askOrBegin)
         }
     }
 

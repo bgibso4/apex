@@ -110,4 +110,55 @@ struct ProgramStartAsksTests {
         #expect(model.asking?.liftName == "Back Squat")
         #expect(try store.currentRun()?.programID == "pillars")
     }
+
+    /// The last ✓ keeps its number and then begins; a begin that fails is said over the sheet, which stays, so ✓
+    /// again tries again.
+    @Test func aStartThatFailsAfterTheLastTickIsSaidOverTheSheet() throws {
+        for lift in ["back-squat", "bench-press", "deadlift"] {
+            try store.setEstimatedMax(200, for: lift)
+        }
+        let failing = FailingStorage(store)
+        let model = try preview(failing)
+        model.start()
+        model.asking?.draft = "135"
+        failing.failsMaxesRead = true
+
+        model.asking?.save()
+
+        let sheet = try #require(model.asking)
+        #expect(sheet.failure != nil && sheet.failureTitle == "Could not start Summit")
+        #expect(try store.estimatedMaxes()["overhead-press"] == 135)
+        #expect(try store.currentRun() == nil)
+
+        failing.failsMaxesRead = false
+        sheet.failure = nil
+        sheet.save()
+        #expect(model.asking == nil)
+        #expect(try store.currentRun()?.programID == "summit")
+    }
+
+    /// Start tapped again before the sheet covers it keeps the sheet and what is typed in it.
+    @Test func startTappedTwiceKeepsTheSheet() throws {
+        let model = try preview()
+        model.start()
+        let sheet = try #require(model.asking)
+        sheet.draft = "3"
+
+        model.start()
+
+        #expect(model.asking === sheet)
+        #expect(sheet.draft == "3")
+    }
+
+    @Test func aWriteThatFailsSaysTheEstimatedMaxWasNotKept() throws {
+        let failing = FailingStorage(store)
+        let model = try preview(failing)
+        model.start()
+        failing.failsWrites = true
+        model.asking?.draft = "315"
+
+        model.asking?.save()
+
+        #expect(model.asking?.failureTitle == "Could not keep the est. 1RM")
+    }
 }

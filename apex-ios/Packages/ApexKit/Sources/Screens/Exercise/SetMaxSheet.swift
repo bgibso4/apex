@@ -39,7 +39,7 @@ struct SetMaxSheet: View {
             }
         }
         .onAppear { typing = true }
-        .failureAlert("Could not keep the est. 1RM", failure: $model.failure)
+        .failureAlert(model.failureTitle, failure: $model.failure)
     }
 
     private var line: some View {

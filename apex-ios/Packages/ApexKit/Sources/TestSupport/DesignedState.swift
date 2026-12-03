@@ -317,7 +317,8 @@ extension DesignedState {
         let home = HomeModel(
             // e4a's Start asks for Overhead Press: its est. 1RM is left out.
             programs: .samples(
-                maxes: Program.sampleMaxes.filter { self != .previewStartAsks || $0.key != "overhead-press" },
+                maxes: self == .previewStartAsks
+                    ? Program.sampleMaxes.filter { $0.key != "overhead-press" } : Program.sampleMaxes,
                 today: .mockToday),
             path: [.programs]
         )

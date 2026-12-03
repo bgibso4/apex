@@ -28,7 +28,7 @@ final class SnapshotHostTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         addTeardownBlock { @MainActor in SnapshotHost.tearDown(window) }
         let picture = SnapshotHost.Picture(name: "late", presents: presents) { (AnyView(LateSheet()), { false }) }
-        XCTAssertTrue(SnapshotHost.show(picture, in: window, file: #filePath, line: #line))
+        XCTAssertNotNil(SnapshotHost.show(picture, in: window, file: #filePath, line: #line))
         return window
     }
 

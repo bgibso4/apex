@@ -108,15 +108,8 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         return pausedSince == nil ? .underway : .paused
     }
 
-    /// The share of the whole run's sessions done, from 0 to 1, of a run whose last day is `last`: every week's
-    /// tally added up (Program complete's Adherence, segment 7's plan, rule taken 7). 0 with none due.
-    package func adherence(endingOn last: Day) -> Double {
-        let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }
-        let due = tallies.map(\.due).reduce(0, +)
-        return due == 0 ? 0 : Double(tallies.map(\.done).reduce(0, +)) / Double(due)
-    }
-
-    /// `adherence(endingOn:)` as a whole percentage: rounded, but never to 100 with a session missed (199 of 200
+    /// The share of the whole run's sessions due by `last` that are done, every week's tally added up (Program
+    /// complete's Adherence, segment 7's plan, rule taken 7), as a whole percentage: rounded, but never to 100 with a session missed (199 of 200
     /// reads 99). Nil with no session due by `last`: there is nothing yet to keep up with.
     package func adherencePercent(endingOn last: Day) -> Int? {
         let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }

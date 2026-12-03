@@ -219,15 +219,18 @@ struct DesignedStateTests {
         #expect(plan.line == "Planned in Pillars · from your est. 1RM 368 lb")
     }
 
-    @Test func overviewBlockIsTheMocksStrengthPlan() throws {
+    /// The overview demo's Hypertrophy sheet: So far "12 / 25 · 7.6 · 3", "Week 3 of 5" at its right.
+    @Test func overviewBlockIsTheMocksHypertrophySoFar() throws {
         let overview = try #require(pillarsOverview(in: .overviewBlock))
 
         guard case .block(let plan) = overview.content.sheet else {
             Issue.record("No block's plan is open: \(String(describing: overview.content.sheet))")
             return
         }
-        #expect(plan.title == "Strength")
-        #expect(plan.note == "Starts Sep 7")
+        #expect(plan.title == "Hypertrophy")
+        #expect(plan.note == nil)
+        #expect(plan.soFar?.note == "Week 3 of 5")
+        #expect(plan.soFar?.stats.map(\.value) == ["12 / 25", "7.6", "3"])
     }
 
     @Test func overviewPausedIsTheMocksPausedPillars() throws {

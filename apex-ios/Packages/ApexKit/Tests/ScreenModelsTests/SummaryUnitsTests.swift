@@ -51,6 +51,18 @@ struct SummaryUnitsTests: SummaryTesting {
             ])
     }
 
+    /// A rise under one whole kilogram reads "+<1", as the Program review's does (`Measures.wholeGain`), never "+0".
+    @Test func aRiseUnderOneKilogramIsUnderOne() throws {
+        // 200 × 5 is 233.3 lb, 220 × 2 is 234.7 lb: both 106 kg.
+        try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: lift(200, 5)]])
+        try done(week: 2, session: "lower-strength-squat", sets: ["back-squat": [1: lift(220, 2)]])
+        try fixture.store.setWeightUnit(.kilograms)
+
+        let records = try summary(on: home()).records
+
+        #expect(records.estimatedMaxes.map(\.rise) == ["+<1"])
+    }
+
     /// A rep record's weight, to one decimal.
     @Test func repRecordsAreInKilograms() throws {
         try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: lift(200, 5)]])

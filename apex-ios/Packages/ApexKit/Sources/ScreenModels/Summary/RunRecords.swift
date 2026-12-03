@@ -31,7 +31,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         public let exercise: Exercise
         /// The count, in grey, before the weight.
         public let reps: String
-        /// As logged (`ExerciseCard.pounds`), in the text's ink.
+        /// As logged, in the Weight setting (`Measures.weight`), in the text's ink.
         public let weight: String
         /// The day it was set.
         public let day: String
@@ -68,7 +68,8 @@ public nonisolated struct RunRecords: Equatable, Sendable {
 
     /// The records of `workouts`, a run's, oldest first, with `earlier` every workout before the run's first, of any
     /// run: what a rise is measured from (NEEDS BEN 4). A lift with no earlier history rises from its first workout
-    /// in the run. Weights through `measures`; a rise is of the whole pounds or kilograms shown.
+    /// in the run. Weights through `measures`; a rise is of the whole pounds or kilograms shown, "+<1" when both are
+    /// written the same (`Measures.wholeGain`, as the Program review words it).
     init(of workouts: [HistoryEntry], earlier: [HistoryEntry], measures: Measures) {
         let records = Self.records(of: workouts)
         let raised = records.filter { $0.reps == nil }
@@ -79,11 +80,14 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             guard let start = (LiftHistory.of(Self.sets(of: lift, in: earlier)) ?? first)?.estimatedMax else {
                 return nil
             }
+            // The sort's key: the rise in the whole units shown.
             let rise = Int(measures.weightValue(record.pounds).rounded()) - Int(measures.weightValue(start).rounded())
-            let value = measures.wholeWeightWithUnit(record.pounds)
-            return (
-                EstimatedMax(exercise: record.exercise, value: value, rise: "+\(rise)", pounds: record.pounds), rise
-            )
+            let max = EstimatedMax(
+                exercise: record.exercise,
+                value: measures.wholeWeightWithUnit(record.pounds),
+                rise: measures.wholeGain(record.pounds, over: start),
+                pounds: record.pounds)
+            return (max, rise)
         }
         estimatedMaxes = rises.enumerated()
             .sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }

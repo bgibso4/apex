@@ -105,6 +105,6 @@ Where building met something the plan did not foresee, the plainest reading, not
 
 ## Hand-off
 
-- Done: the model (`RunProgress` last session and streak, the summary's raw pounds, `mostMissedDay`, `bestSessionStreak`, `ProgramReview`, `ProgramReviewModel`), the wiring (Done → review, ✕, View program summary), the views (`Screens/Review/`), the tokens, the renderer's halves and frame loops, the seven states and their `DesignedState` cases, `ReviewPictureTests`, the area file. Every review Mac test passes.
-- In flight: `make mocks` (then check no existing mock changed), then `make generate`, `build`, `fast`, `lint`, `unused`, pictures recorded and compared.
+- Done (804f4428): the model, the wiring, the views, the tokens, the renderer's halves and frame loops (which corrected three progress mocks), the seven states with mocks, `ReviewPictureTests`, the area file. `make fast` and `make lint` green.
+- In flight: `make build`, `unused`, `affected`; pictures recorded and compared.
 - Next: push, PR, review, gate; then PR 2.

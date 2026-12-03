@@ -5,7 +5,7 @@ import SwiftUI
 /// dark with a moss glow, the bars and ✕ at the top, one frame at a time, and View program summary at the foot. A
 /// tap on the right half of the frames goes on, on the left half back; "and N more" and the button take their own.
 /// The measurements are the demo's, its phone 390 × 844.
-public struct ProgramReviewScreen: View {
+struct ProgramReviewScreen: View {
     let model: ProgramReviewModel
 
     /// The frames' sides and foot (`padding:0 28px 48px`), the button's too.
@@ -16,11 +16,7 @@ public struct ProgramReviewScreen: View {
     /// The frames start under the header (`top:120px`, the header's row ending at 113).
     private static let underHeader: CGFloat = 7
 
-    public init(model: ProgramReviewModel) {
-        self.model = model
-    }
-
-    public var body: some View {
+    var body: some View {
         VStack(spacing: 0) {
             ReviewHeader(title: title, frame: model.frame, count: model.frameCount, close: model.close)
             frames

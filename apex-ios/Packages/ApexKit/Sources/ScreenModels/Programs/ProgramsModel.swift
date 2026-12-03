@@ -172,9 +172,9 @@ import Training
         return ProgramReviewModel(summary: summary, of: active.program, units: units)
     }
 
-    /// Home's check-in over the same storage and programs, on the same day and clock.
+    /// Home's check-in over the same storage, on the same day.
     package func checkIn() -> CheckInModel {
-        CheckInModel(storage: storage, programs: self.programs, today: today, now: now, zone: zone)
+        CheckInModel(storage: storage, today: today)
     }
 
     /// Session detail of the finished workout `id`, its That day read from `recovery`.

@@ -19,8 +19,8 @@ final class FailingStorage: AppStorage {
     var failsHistoriesRead = false
     /// Fails History's read, alone.
     var failsHistoryRead = false
-    /// Fails the check-in's read of the latest finished workout, alone.
-    var failsCheckInRead = false
+    /// Fails the read of the logged runs, alone.
+    var failsRunsRead = false
     /// Fails the read of the Weight and Distance settings, alone.
     var failsUnitsRead = false
     /// How many runs it has started.
@@ -276,23 +276,13 @@ final class FailingStorage: AppStorage {
         try store.saveWorkout(id, edit)
     }
 
-    func latestFinishedWorkout() throws -> PainCheckIn? {
-        if failsReads || failsCheckInRead { throw Failed() }
-        return try store.latestFinishedWorkout()
-    }
-
-    func ratePain(_ pain: Int, ofWorkout id: UUID, at moment: Date, in zone: TimeZone) throws {
-        if failsWrites { throw Failed() }
-        try store.ratePain(pain, ofWorkout: id, at: moment, in: zone)
-    }
-
     func units() throws -> Units {
         if failsReads || failsUnitsRead { throw Failed() }
         return try store.units()
     }
 
     func loggedRuns() throws -> [LoggedRun] {
-        if failsReads { throw Failed() }
+        if failsReads || failsRunsRead { throw Failed() }
         return try store.loggedRuns()
     }
 

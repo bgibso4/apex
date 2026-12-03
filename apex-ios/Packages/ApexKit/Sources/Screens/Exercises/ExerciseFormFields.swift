@@ -19,6 +19,10 @@ struct ExerciseFormFields<AfterName: View>: View {
     let focusesName: Bool
     @ViewBuilder let afterName: AfterName
     @FocusState private var focus: Field?
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
+
+    /// The name takes focus as the form opens: a new exercise with no name yet.
+    private var opensOnName: Bool { focusesName && draft.name.isEmpty }
 
     private enum Field { case name, note }
 
@@ -48,7 +52,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             ExerciseFormLabel(text: "Note")
             note
         }
-        .onAppear { if focusesName && draft.name.isEmpty { focus = .name } }
+        .onAppear { if opensOnName && takesFocusOnAppear { focus = .name } }
     }
 
     private var nameField: some View {
@@ -62,7 +66,7 @@ struct ExerciseFormFields<AfterName: View>: View {
         .foregroundStyle(Tokens.Color.text)
         .padding(.horizontal, FormMetric.nameInset)
         .frame(height: FormMetric.nameHeight)
-        .editFieldLook(isFocused: focus == .name)
+        .editFieldLook(isFocused: focus == .name || (opensOnName && !takesFocusOnAppear))
         .accessibilityIdentifier("newExercise.name")
     }
 

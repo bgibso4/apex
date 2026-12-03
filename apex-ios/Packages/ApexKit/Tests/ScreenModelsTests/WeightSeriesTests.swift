@@ -23,14 +23,15 @@ struct WeightSeriesTests {
             rpe: rpe,
             program: program,
             isDeload: false,
-            hasRecord: false)
+            hasRecord: false,
+            measures: .standard)
     }
 
     /// `sessions` the oldest first, given the newest first as the page holds them.
     private func series(
         _ sessions: [ExerciseSession], runs: [ProgressRun] = [], over days: ClosedRange<Day>? = nil
     ) -> WeightSeries {
-        WeightSeries(of: sessions.reversed(), runs: runs, over: days ?? start...end)
+        WeightSeries(of: sessions.reversed(), runs: runs, over: days ?? start...end, measures: .standard)
     }
 
     @Test func aBarPerSessionAlongThePeriodAndThoseOutsideItAreLeftOut() {
@@ -68,7 +69,8 @@ struct WeightSeriesTests {
             rpe: 8,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false)
+            hasRecord: false,
+            measures: .standard)
 
         #expect(series([mixed]).steps.first?.pounds == 35)
     }

@@ -8,7 +8,8 @@ extension DesignedState {
         switch self {
         case .homeCheckIn, .previewLift, .previewBlock, .previewStartAsks, .overviewLift, .overviewBlock,
             .overviewSchedule, .overviewAccessories, .historyFilter, .exercisesFilter, .exercisesNewMatches,
-            .exerciseEdit, .exerciseSetMax, .liveSetEditor, .liveTimeEditor, .liveSkip:
+            .exerciseEdit, .exerciseSetMax, .liveSetEditor, .liveTimeEditor, .liveSkip, .runDetail, .runLog,
+            .runLogPast, .runEdit:
             true
         default:
             false

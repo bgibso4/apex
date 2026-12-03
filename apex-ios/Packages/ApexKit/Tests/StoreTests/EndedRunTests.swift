@@ -187,6 +187,7 @@ struct EndedRunTests {
         try store.startRun(of: "summit", on: try day("2026-08-07"))
 
         #expect(try store.lastEndedRun() == nil)
+        #expect(try store.currentRun() == ProgramRun(programID: "summit", startedOn: try day("2026-08-07")))
     }
 
     /// A run started and ended on one day ran that day.

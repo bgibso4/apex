@@ -16,8 +16,8 @@ import TestSupport
 /// section index needs a `List`, and this page is a column of cards on `PushedPage`, so the drawn index answers.
 struct AllExercisesScreen: View {
     @Bindable var model: AllExercisesModel
-    /// The letter under a finger on the index; nil when none is.
-    @State private var touched: String?
+    /// The letter under a finger on the index; nil when none is, a drag the system cancels included.
+    @GestureState private var touched: String?
 
     private enum Metric {
         static let gap: CGFloat = 10
@@ -28,8 +28,8 @@ struct AllExercisesScreen: View {
         static let indexGap: CGFloat = 1
         static let indexEdge: CGFloat = 3
         /// How far left of its letters the index answers a finger: not in the demo (its index answers none), the
-        /// letters' own 8 pt being too narrow to find.
-        static let indexReach: CGFloat = 20
+        /// letters' own 8 pt being too narrow to find; about Contacts' width, so a scroll by the edge still scrolls.
+        static let indexReach: CGFloat = 12
         static let archivedRow: CGFloat = 56
         static let archivedTop: CGFloat = 4
         static let archivedGap: CGFloat = 8
@@ -163,18 +163,16 @@ struct AllExercisesScreen: View {
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { drag in
-                    let letter = AllExercisesPage.letter(
-                        at: drag.location.y, pitch: Metric.indexLine + Metric.indexGap)
-                    guard letter != touched else { return }
-                    touched = letter
-                    let letters = model.sections.map(\.letter)
-                    if let section = AllExercisesPage.section(for: letter, among: letters) {
-                        reader.scrollTo(section, anchor: .top)
-                    }
+                .updating($touched) { drag, letter, _ in
+                    letter = AllExercisesPage.letter(at: drag.location.y, pitch: Metric.indexLine + Metric.indexGap)
                 }
-                .onEnded { _ in touched = nil }
         )
+        .onChange(of: touched) { _, letter in
+            guard let letter else { return }
+            if let section = AllExercisesPage.section(for: letter, among: model.sections.map(\.letter)) {
+                reader.scrollTo(section, anchor: .top)
+            }
+        }
         .sensoryFeedback(.selection, trigger: touched) { _, letter in letter != nil }
     }
 }

@@ -117,7 +117,7 @@ The lead's go: 2026-12-03, after #297. The lead's choices before it: 19 by ids i
 - **Deleting a set** (`SessionEditExerciseCard.swift`): each set row ends in the form's own trash (40 square, grey on the tonal fill, as Remove exercise's), and the swipe stays. The headings row keeps the column empty. A picture of it beside the demo, for Ben (NEEDS BEN).
 - **30, the A–Z index** (`AllExercisesScreen.swift`, `AllExercisesPage`):
   - A touch jumps to the letter, and a drag follows the finger, with a selection tick on each new letter. A letter with no section goes to the next one down, as Contacts does.
-  - The system's section index needs a `List`, and the page is cards on `PushedPage`, so the drawn index answers. It reaches 20 pt left of its letters, a finger's room.
+  - The system's section index needs a `List`, and the page is cards on `PushedPage`, so the drawn index answers. It reaches 12 pt left of its letters, about Contacts' width.
   - The letter logic is Mac-tested (`AllExercisesIndexTests`).
 
 ## The picture for Ben (no code)

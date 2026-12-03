@@ -48,6 +48,9 @@ nonisolated extension [SessionLine] {
     /// "3 of 5": of these sessions, those a finished workout did. A week's row, This week's header and the block's
     /// row all count with it.
     var doneOfAll: String { "\(filter(\.isDone).count) of \(count)" }
+
+    /// The same count as a share, from 0 to 1: a week's column on Home's Program card. 0 with no sessions.
+    var doneShare: Double { isEmpty ? 0 : Double(filter(\.isDone).count) / Double(count) }
 }
 
 nonisolated extension SessionLine {

@@ -3,12 +3,16 @@ import Training
 
 /// Reading the workout again, and the four-hour question each read may ask.
 extension LiveWorkoutModel {
-    /// Reads the workout again after another screen changed the data (the bell).
-    func show(_ record: WorkoutRecord) {
+    /// Reads the workout again after another screen changed the data (the bell), with its program as that read
+    /// found it (Edit exercise may have renamed or retyped an exercise of it).
+    func show(_ record: WorkoutRecord, of program: Program? = nil) {
+        if let program, let session = program.sessions.first(where: { $0.id == session.id }) {
+            (self.program, self.session) = (program, session)
+        }
         self.record = record
         readHistories(of: record.changes.map(\.exerciseID).filter { !historiesRead.contains($0) })
         workout = LiveWorkout(
-            program: program, session: session, record: record, maxes: maxes, last: last, histories: histories)
+            program: self.program, session: session, record: record, maxes: maxes, last: last, histories: histories)
         askIfOld()
     }
 

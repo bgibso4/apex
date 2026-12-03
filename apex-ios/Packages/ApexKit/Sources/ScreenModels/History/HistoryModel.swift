@@ -30,10 +30,12 @@ import Training
     var openSession: (UUID) -> Void = { _ in }
 
     private let storage: HistoryStorage
-    private let programs: [Program]
+    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
+    /// made is named as edited (`ExerciseCatalog`).
+    private let programs: () -> [Program]
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    public init(storage: HistoryStorage, programs: [Program] = Program.builtIn) {
+    public init(storage: HistoryStorage, programs: @autoclosure @escaping () -> [Program] = Program.builtIn) {
         self.storage = storage
         self.programs = programs
         read()
@@ -43,7 +45,7 @@ import Training
     public func read() {
         isStale = false
         entries = .reading("History", logger: logger) {
-            try HistoryEntry.entries(of: storage.history(), programs: programs)
+            try HistoryEntry.entries(of: storage.history(), programs: programs())
         }
     }
 
@@ -103,7 +105,7 @@ import Training
                 }),
             section(
                 .program,
-                programs.filter { programIDs.contains($0.id) }.map {
+                programs().filter { programIDs.contains($0.id) }.map {
                     Option(id: $0.id, name: $0.name, isPicked: filter.programs.contains($0.id))
                 }),
             section(

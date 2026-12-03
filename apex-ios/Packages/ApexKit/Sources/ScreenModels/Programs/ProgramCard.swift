@@ -26,25 +26,44 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     /// The card of `program`. With `run`, a run of it, the card shows how far that run is on `today`.
     init(_ program: Program, run: ProgramRun? = nil, today: Day) {
         let progress = run.map { RunProgress(run: $0, of: program, on: today) }
-        let week = progress?.weekOfProgram
         self.init(
             program,
             isActive: run != nil,
-            tag: progress?.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · "),
+            tag: progress.flatMap(Self.tag),
             blocks: Block.all(of: program, progress: progress)
         )
     }
 
-    /// The card of a run of `progress`'s program that ended on `last`: each week's bar filled by the share of its
-    /// sessions done (Home's card for the program that ended, the Home demo's `psEnded`).
-    init(ended progress: RunProgress, on last: Day) {
-        let program = progress.program
+    /// Home's card of the run the app is on: its tag as Programs' active card says it, and each week's column
+    /// filled by the share of its sessions done, the week under way in the accent (grey while paused), the rest
+    /// in moss (home-decisions 24a, Locked in turn 26).
+    init(logging progress: RunProgress) {
         self.init(
-            program,
+            progress.program,
+            isActive: true,
+            tag: Self.tag(of: progress),
+            blocks: Block.all(of: progress.program) {
+                .logged(share: progress.share(ofWeek: $0), ink: progress.ink(ofWeek: $0))
+            }
+        )
+    }
+
+    /// The card of a run of `progress`'s program that has ended: each week's column filled in moss by the share of
+    /// its sessions done, by the same rule (Home's card for the program that ended, the Home demo's `psEnded`, and
+    /// the celebration card's bar).
+    init(ended progress: RunProgress) {
+        self.init(
+            progress.program,
             isActive: false,
             tag: nil,
-            blocks: Block.all(of: program) { .logged(share: progress.share(ofWeek: $0, endingOn: last)) }
+            blocks: Block.all(of: progress.program) { .logged(share: progress.share(ofWeek: $0), ink: .earned) }
         )
+    }
+
+    /// "Week 3 of 11", or "Paused · Week 3 of 11" while the run is paused. Nil outside the run's weeks.
+    private static func tag(of progress: RunProgress) -> String? {
+        let week = progress.weekOfProgram
+        return progress.pausedSince == nil ? week : ["Paused", week].compactMap(\.self).joined(separator: " · ")
     }
 
     private init(_ program: Program, isActive: Bool, tag: String?, blocks: [Block]) {

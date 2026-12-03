@@ -1,6 +1,112 @@
 # The design export of 2026-12-02: what was received and what it changes
 
-**Where this stands (design1, 2026-12-02 night):** imported, diffed and written up in pull request 254; a second agent checked this page against the raw diffs and its corrections are in.
+Two exports came that night. The second, final for now, is first below; the first follows it as it was written (pull request 254). **The follow-up list at the end of the second section is the one to brief from**: it is against the final export.
+
+# Second export, 22:45
+
+**Where this stands (design1):** imported, diffed against the first, pictures checked; in its pull request.
+
+**Received:** Ben, 2026-12-02: "I actually replaced the previous 2 zip folders, so they should be under the same name, but those most recent 4 files are everything. It also includes the design system and a checklist we were working on." Four files in Downloads (22:44–22:45): `Home screen redesign brief-project-1-of-2.zip` (199 MB) and `…-2-of-2.zip` (19 MB), the app export, replaced; `APEX Design System.zip` (1.2 MB), the design system project; `APEX Redesign Checklist.md` (313 bytes).
+
+## The import
+
+- Disjoint halves again (part 2: 58 `shots/` and its README). Merged into one zip and imported through `scripts/design-import.py`, unchanged: 207 files (517 `shots/` left out), 4 more than the first: `Final Pass.dc.html`, `final-decisions.md` and their two `_runtime/files` copies. Nothing removed or renamed: the three pages with a middle dot in their name (`Exercise Detail Demo · Accessory`, `· Long Name`, `Program Summary Demo · Ended`) are there under the same names (the importer reads names stored without the UTF-8 flag as UTF-8).
+- Every page changed its `_runtime` tag's key (one line each): that alone is the change on 30 pages, among them every page of All exercises, Library, Progress, Settings and the review.
+
+## What the final pass changed
+
+Ben's "one more consistency pass" is `Final Pass.dc.html` and `final-decisions.md` (checklist f20: "re-check every screen against every rule"). Turn 1 applied what locked rules already said; turn 2 locked four questions (c1a, c2a, c3a, c4a: Ben, "i cant even tell any of the differences so just go with what you think is best for each"). Separately, `exercise-decisions.md` turn 54 locked setting an est. 1RM by hand. Every change to a page, found by a token-level diff of each page against the first export:
+
+| Screen (page) | What changed | Does the app now differ? |
+|---|---|---|
+| **Every 12 px text** (Calendar ×6, Home ×2, History ×9: seven in turn 1 and the two filter chips in turn 2, Session detail ×1, Exercise detail ×2, Run ×4) | 12/600 → 12/500 (turn 1; c3a for History's filter chips). The README's rule "12px text is 12/500 in any colour" was there already; the demos now follow it | **Yes.** The app's `footnote` token is 12/600, taken from the demos (design/README.md's list), and is drawn in 9 views: Home's Recovery card, Calendar's day card, History's rows and pills, the live exercise card, the progression prompt, Reorder, the Note sheet, and the PR rows on Session detail, Workout complete, Program summary and Exercise detail. Not changed here: it moves up to 45 of the 64 app pictures (follow-up 1) |
+| **The line under a sheet's title** (Program overview ×9, Program preview ×8, the live workout's Swap ×1) | 13/400 → 12/500, the Helper style (c1a) | **Yes**, where the app's sheets have that line (the lift and block sheets, Change schedule): follow-up 1 |
+| **The day markers** (M T W … on Program overview ×14, Program preview ×7) | 12/600 → 12/500 (turn 2: not tappable, so the 12px rule) | **Yes**, the same `footnote` question (follow-up 1) |
+| **Uppercase tracking** (Exercise detail ×109, Accessory ×3, Run ×2: 0.5 → 0.6; Home's block names ×8: 0.8 → 0.6) | Every uppercase label at +0.6 | **No**: the app's `eyebrow` and `block-label` are already +0.6 |
+| **km → mi** (Home's check-in line and sheet, "32 min · 3.4 mi"; the Workout tab's run card and Logged today) | The sample run in miles (the Units rule) | No: the app's check-in names a workout, and has no run card |
+| **Program summary · ended** | Its sample takes Home's ended card's numbers (9 of 55, 90%, 1 PR) | No: sample numbers only |
+| **Session detail** (`app/session`) | An exercise's card now opens Exercise detail (`data-nav="exercise"`, a pointer cursor) | **Yes.** AGENTS.md: "Session detail's exercise name opens nothing, as its demo". Follow-up 2 |
+| **Program summary** (`app/summary`, `app/summaryEnded`) | Each Main lifts row, each est. 1RM row and each rep-record row now opens Exercise detail | **Yes**: they open nothing in the app. Follow-up 2 |
+| **APEX App Demo** | Its map: "Program summary › a lift (main lifts, PRs, rep records)" and Session detail's exercise now lead to Exercise detail ("Back Squat stands in for every lift"), ticked as wired | The two rows above |
+| **Exercise detail: Set est. 1RM** (`exercise-decisions.md` turn 54; drawn in Exercise Detail Explorations only, not in the demo) | Locked: e1a, ••• reads Edit exercise · Set est. 1RM · Archive; e2a, a short sheet with ✕ and a blue ✓, the lift's name over one number in lb on the decimal pad, the Helper line "From your sets it's 368 lb. Yours is used until you next log Back Squat; then your sets take over."; your number is used until you next log that lift; e3c, the graph untouched, the header's Now reads "Now · set by hand" while it is in use; e4a, Start program opens the same sheet, titled Start <program>, for each main lift with no est. 1RM, with a line saying the program works its weights out from it, and ✓ on the last starts the program. "This settles Program preview's 'a main lift with no est. 1RM'" | **Yes**: nothing in the app writes an est. 1RM (issue 111, roadmap "Waiting on design"). Follow-up 3 |
+| **APEX README.md** | The type scale names Helper for the sheet's title line (c1a), **Denominator 20/700 #7C7E86** (the " / 55" beside a 34px number, c2a), the 12px rule covers tappable chips (c3a), and one exception: **the review's moss eyebrows 12/700 +1.2px** (c4a). The Set est. 1RM rule (above). Settings' last line: "setting est. 1RM by hand is on Exercise detail (••• › Set est. 1RM)" | The review's eyebrow is a new type token, added with the review (follow-up 6). Denominator needs nothing: Program summary already draws " / 55" at 20/700 in `text-muted` (`SummaryTopCard`, through the `program-name` token, 20/700), as c2a says; only its name differs |
+
+The other changed text: `README-1-of-2.md` and `README-2-of-2.md`, the export's file listings (35 lines more each: the new pages and `shots/`). Exercise Detail Explorations' 383 changed lines (194 added, 189 removed) are turn 54's mocks. Turn 1's "Build note: Equipment and Lift type values come from one config list" is already true in the app: each is one type in `Training` (`Equipment.swift`, `LiftType.swift`).
+
+**No built screen's layout or behaviour changed but the two "opens Exercise detail" wirings and Set est. 1RM**, and no new screen's design changed but its type.
+
+## The design system
+
+- **What it is:** the design system project itself (`APEX Design System/`, 42 files): `README.md`, `tokens.json`, `tokens.css`, `api/tokens.md`, `foundations/` (colours, typography, spacing pages), `context/`, `references/`, `screens/`, `archived/`, `fonts/`, `uploads/`, a manifest and a migration report (`assets/notes/MIGRATION-REPORT.md`: the project was moved into the design tool's new Design System type, every file carried byte for byte).
+- **How it came in before:** in July, before the split, as `docs/design-system/` at the repo's root (the React Native redesign, issue 61); since the split the iOS side has read the design system from `design/export/APEX README.md` (AGENTS.md: it "is the design system and `_ds/` is stale"), and `tokens.json` is written from it. `docs/` at the root is "shared history from before the split", so this one is put at **`apex-ios/design/system/`**, exactly as received (`diff -r` against the zip: identical), beside the export; `docs/design-system/` is left as the history it is.
+- **Against what the repo holds:** its `README.md` is **byte-identical** to the final export's `APEX README.md`, so the app's design system did not change by arriving this way. Against `docs/design-system/`: the July README, `foundations/spacing.html` and `foundations/typography.html` differ (it is the newer system), and it adds `tokens.json`, `tokens.css`, `api/tokens.md`, `archived/`, `fonts/`, `uploads/`, the RPE brief; it lacks July's `drafts/`, `specimens/` and `templates/`.
+- **Against `tokens.json`, value by value** (its `tokens.json`: 18 colours, 15 type styles, 7 spacings, 3 radii):
+  - **Colours: all equal.** Its names differ from ours (`border-lt` = our `border-top`, `text-2` = `text-secondary`, `logged` = `moss`, `logged-tint` = `moss-tint`, `chart-series-light` = `chart-series`); `tonal` rgba(237,238,240,0.06) = our `tonal-fill` #EDEEF00F.
+  - **Spacing and radii: all equal** (`space-screen` 20, card 14 × 16, card gap 12, label 8, section 24, tap 44; radii 10, 6, 999).
+  - **Type: one differs.** `tab-title` is 28/800 **−0.4** there; ours is 28/800 with no tracking. Not new: the demos drew −0.4 on every 28 px title before tonight too, so it is a gap the app has had, not a value the design system changed. Listed as follow-up 1. Theirs alone: `index` 11/700, `chart-label` 10/600, `wordmark` 34/800 (our `size.wordmark`), none a change.
+  - **`tokens.json` is not changed in this pull request.** The one value the final pass changed (12 px at 500) waits for its own (follow-up 1).
+
+## The checklist and the audit
+
+- `checklist.md`, beside this page: Ben's "APEX Redesign Checklist", as received. It came empty: its items are stored on the design tool's page ("The items are stored with this page and will appear here in a moment"), not in the file.
+- `mismatches.md`, beside this page, unchanged: a read-only audit (written by a subagent of the lead's) of the final export's demos against the design system, about 42 mismatches (tint strengths, unnamed text styles, the 12px rule still broken 40 times, the old grey #55575F), which Ben fixes at the source in Claude Design.
+
+## States
+
+All 60 states rendered against the final export with no failure: **no state lost a switch or a tap target**, so `states.json` needs no fix.
+
+## The pictures
+
+`make mocks` on the final export (the Mac's turn taken; load under 20 when started): git showed 27 images changed. Each was compared with main's by pixel (pixels off by more than 16 in any channel, and the box they lie in), then the changed area of each opened old beside new (crops with `sips`):
+
+| Kept, a change in the design (23) | What is seen |
+|---|---|
+| `calendar.today`, `calendar.done`, `calendar.otherMonth`, `calendar.twoSessions` | The day card's "Recovery 78% · Sleep 84% · Strain 6.2" line at 12/500, lighter (one band, about 8,000 px) |
+| `home.workoutDay`, `home.paused`, `home.noProgram` | The Recovery card's 12 px line lighter; the block names' tracking; the check-in's line "Tue’s run · 32 min · 3.4 mi" (was 5.4 km) |
+| `home.checkIn` | The check-in sheet's run line in miles |
+| `history.list` | Every row's 12 px lines and the pills at 500 |
+| `overview.weeks`, `overview.progression`, `overview.paused`, `preview.weeks`, `preview.progression` | The day markers M T W … at 12/500 (one 25 px band, about 790 px) |
+| `overview.lift`, `preview.lift`, `overview.block`, `preview.block`, `overview.schedule` | The line under the sheet's title at 12/500 ("In Summit · from your est. 1RM 368 lb", 13/400 before), the content under it a hair higher |
+| `session.read` | The PR line "5-rep record · 45 lb" at 12/500 |
+| `summary.ended` | The ended sample's numbers: 9 / 55, 90%, 1 PR (were 12, 86%, 3) |
+| `workout.restDay` | The run card: 3.4 mi (was 5.4 km) |
+| `exercise.accessory` | The weekday label's tracking, 0.5 → 0.6 (94 px; barely visible) |
+
+| Left as on main, not a change (4) | Why |
+|---|---|
+| `history.filter`, `live.failure` | 0 pixels differ by more than 16: the same picture, encoded differently |
+| `progress.all`, `progress.year` | The chart band only (x 202–1034, y 728–1443), and Progress's page did not change but for its `_runtime` key: the renderer catching the charts at different moments. `progress.all` was found flaky in the first export; **`progress.year` is flaky too** |
+
+The app's own pictures do not move in this pull request: `tokens.json` is unchanged.
+
+## Where the final export differs from what Ben said this week
+
+The first section's four, as they now stand:
+
+1. **Backup in Settings vs the backup decision** (issue 224): unchanged, still manual Export / Import against the iCloud design put on the back burner.
+2. **Where an est. 1RM is entered: settled, and it agrees with him.** Turn 54 locks both: by hand on Exercise detail (••• › Set est. 1RM), and at Start for each main lift with none (e4a), which is what Ben asked for on 2026-11-29 ("you've never done this workout before. What do you think your 1 rep max is?"). Only one difference: he said "or in a small onboarding", and there is none.
+3. **The pain check-in's subject** (issue 208): unchanged; the final export's sample check-in is now "Tue’s run · 32 min · 3.4 mi", a run.
+4. **Units**: unchanged.
+
+And from "Decided by Ben" (`design/README.md`): every row still stands. The final pass touched none of what those rows correct (Monday-first tiles, bar widths, block names, sheet fill, the Program card's name, the rest-day card, the warm-up's "13 min", Remaining sets, the menus' icons, the deload tag, the done check): the export still draws each as its row's "The export says" column describes, and Ben's words still win.
+
+## Follow-up work, against the final export, in build order
+
+| # | Work | Size | Depends on |
+|---|---|---|---|
+| 1 | **Design consistency** (alone, when no other worker has pictures in flight; with the fixes Ben is settling from `mismatches.md`): `footnote` 12/600 → 12/500 in `tokens.json`, drawn in 9 views (Home's Recovery card, Calendar's day card, History's rows and pills, the live exercise card, the progression prompt, Reorder, the Note sheet, the PR rows on Session detail, Workout complete, Program summary and Exercise detail); it moves up to 45 of the 64 app pictures: Calendar 7, Exercise 5, History 2, Home 4, Live 12, Progress 5, Session 3, Summary 3, Workout 4. Beside it: the large title's **−0.4 tracking** (`tab-title`, a gap the app has had: every tab and every pushed page's large title), and the line under a sheet's title at Helper 12/500 (c1a) | one PR | the lead's word |
+| 2 | **Session detail and Program summary open Exercise detail**: an exercise's card on Session detail, and each Main lifts, est. 1RM and rep-record row on Program summary, push the lift's Exercise detail | one PR | segment 13 (Exercise detail) |
+| 3 | **Set est. 1RM**: Exercise detail's ••• item and its sheet (e1a, e2a), "Now · set by hand" (e3c), the rule "yours until you next log it", and Start program asking for each main lift with none (e4a). Writes `estimated_max` (the table exists) | one PR, maybe two (Exercise detail; then Start) | segment 13; settles issue 111's open part |
+| 4 | **Launch screen**: the icon's A mark on #090A0C as `UILaunchScreen`, no splash | small | nothing |
+| 5 | **Keyboard rule** in the built sheets (24 pt clear above the keyboard bar, nothing under it) | small, or one PR | nothing |
+| 6 | **Program review**: the six frames, taps, ✕ and View program summary, the creed, motion r1–r5; its eyebrows 12/700 +1.2px (c4a), its own type token | one PR, maybe two | segments 6 and 15 |
+| 7 | **Units, the foundation**: Weight and Distance settings, one formatter for every number with a unit | one PR | Ben, for where a setting is stored |
+| 8 | **Settings**: the screen from Home's gear, motion g1–g3; WHOOP waits on segment 16, Apple Health on Ben (HealthKit), Backup on Ben (conflict 1), the Pain check-in switch on 10 | one PR | 7 |
+| 9 | **Run tab**: storage, the tab, Log / Edit run, the detail sheet, Runs, Trends, motion u1–u5, states and a journey; its 12 px text at 500 and labels at +0.6 as the final pass drew them | a segment | 7; Progress's charts (done) |
+| 10 | **The check-in about a run** and its notification | one PR | 9, issue 208 |
+| 11 | **Units through the app** | a segment | 7 |
+
+# First export (pull request 254)
 
 **Received:** Ben, 2026-12-02: "the downloads folder now has the latest zip folders ... Claude split it up into two ... the run, settings, and a couple other screens are done now, but we also might have made some tweaks to the app itself since I last exported. I will also be doing one more consistency pass across the app. And that will come as an additional diff later on." Two zips, `Home screen redesign brief-project-1-of-2.zip` (199 MB) and `…-2-of-2.zip` (16 MB).
 

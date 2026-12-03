@@ -87,7 +87,7 @@ struct WorkoutChangeStoreTests {
 
     @Test func anExerciseBenMadeComesWithItsChange() throws {
         let store = try open()
-        let id = try store.add(NewExercise(name: "Sled Push", equipment: .other))
+        let id = try store.add(ExerciseFields(name: "Sled Push", equipment: .other))
         try store.addToWorkout(id, order: nil)
         let change = try #require(try record(store).changes.first)
         #expect(change.stored?.name == "Sled Push")

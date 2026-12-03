@@ -16,8 +16,9 @@ import Training
         case stale
     }
 
-    public let program: Program
-    public let session: Program.Session
+    /// As Home's last read found it: an exercise edited while the workout runs is named as edited.
+    public internal(set) var program: Program
+    public internal(set) var session: Program.Session
     public internal(set) var record: WorkoutRecord
     /// What the program plans with what was logged laid over it.
     public internal(set) var workout: LiveWorkout
@@ -115,9 +116,6 @@ import Training
         askIfOld()
     }
 
-    /// "Pillars · Week 3": the program and the week, over the session's name.
-    public var eyebrow: String { "\(program.name) · Week \(record.week)" }
-
     /// The tabs across the top: the parts the session has, or none when it has only exercises.
     public var parts: [WorkoutPart] {
         let parts: [WorkoutPart] =
@@ -125,9 +123,6 @@ import Training
             + (session.postWorkout.isEmpty ? [] : [.postWorkout])
         return parts.count == 1 ? [] : parts
     }
-
-    /// "1 of 6 exercises": finished of all, each member of a superset one.
-    public var count: String { "\(workout.finishedCount) of \(workout.exercises.count) exercises" }
 
     /// The protocols of a part, each with whether it is ticked.
     public func protocols(of part: WorkoutPart) -> [ProtocolRow] {

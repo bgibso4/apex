@@ -20,4 +20,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-01 | [APEX Dev's icon](2026-12-01-dev-icon/decisions.md) | C, the accent band: Ben's pick, in place of B, the worker's default |
 | 2026-12-02 | [How APEX draws its charts](2026-12-02-charts/decisions.md) | Waiting on Ben |
 | 2026-12-02 | [Where the backup goes and how it comes back](2026-12-02-backup/decisions.md) | Waiting on Ben |
-| 2026-12-02 | [The design export: Run, Settings, the program review, the launch screen](2026-12-02-design-export/changes.md) | Received and diffed: what it changes, the follow-up work |
+| 2026-12-02 | [The design export: Run, Settings, the program review, the launch screen; then the final pass and the design system](2026-12-02-design-export/changes.md) | Received and diffed twice: what each changes, the follow-up work against the final export, the checklist and the audit |

@@ -83,7 +83,7 @@ struct HistoryStoreTests {
     @Test func aWorkoutComesWithWhatWasSwappedInAndAdded() throws {
         let store = try Store(.inMemory)
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
-        let made = try store.add(NewExercise(name: "Sled Push", equipment: .other))
+        let made = try store.add(ExerciseFields(name: "Sled Push", equipment: .other))
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(days: 0), in: Self.zone)
         try store.swap("barbell-row", for: "dumbbell-row")
         try store.addToWorkout(made, order: nil)

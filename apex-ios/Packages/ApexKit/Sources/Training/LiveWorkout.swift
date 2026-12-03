@@ -166,7 +166,7 @@ public struct LiveWorkout: Equatable, Sendable {
                 )
                 let offer = Progression.offer(
                     planned,
-                    isAccessory: kind == .accessory,
+                    isAccessory: planned.exercise.isAccessory(writtenAsOne: kind == .accessory),
                     rows: rows,
                     rpe: record.ratings[id],
                     lastWasHard: Progression.wasHard(last[id], of: id, among: programs)

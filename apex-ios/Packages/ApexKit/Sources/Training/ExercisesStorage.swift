@@ -1,18 +1,45 @@
 import Core
+import Foundation
 
-/// What All exercises needs from storage: the exercises Ben added and the archived ones, in one read, and the
-/// writes of New exercise, Archive and Unarchive. The contract is the domain's: the app's database implements it.
+/// What All exercises and Exercise detail need from storage: the exercises Ben added, edited and archived, in one
+/// read, an exercise's links, and the writes of New exercise, Edit exercise, Archive, Unarchive and Resources. The contract is the domain's: the app's database implements it.
 public protocol ExercisesStorage {
     func exercises() throws -> StoredExercises
 
     /// Keeps `exercise` under a new id, which it returns. Throws, writing nothing, for a name of only spaces or a
     /// progression step other than 2.5, 5 or 10.
     @discardableResult
-    func add(_ exercise: NewExercise) throws -> Exercise.ID
+    func add(_ exercise: ExerciseFields) throws -> Exercise.ID
 
     /// Archives the exercise `id` on `day`. Archiving one already archived changes nothing.
     func archive(_ id: Exercise.ID, on day: Day) throws
 
     /// Brings the exercise `id` back. One not archived changes nothing.
     func unarchive(_ id: Exercise.ID) throws
+
+    /// Keeps `fields` as the exercise `id`: an added one's own row is changed, a built-in's edit replaced whole. The
+    /// store knows no built-in, so an id that is no added exercise is kept as a built-in's edit: callers pass only
+    /// an id the catalog holds (Exercise detail's own).
+    /// Throws, writing nothing, for a name of only spaces or a step other than 2.5, 5, 10 or 15.
+    func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws
+
+    /// The links kept with the exercise `id`, in the order they were added.
+    func links(of id: Exercise.ID) throws -> [ExerciseLink]
+
+    /// Keeps a link with the exercise `id`, its title trimmed.
+    func addLink(to id: Exercise.ID, address: String, title: String) throws
+
+    /// Changes the link `id`'s address and title, keeping its place.
+    func editLink(_ id: UUID, address: String, title: String) throws
+
+    func removeLink(_ id: UUID) throws
+
+    /// Puts a removed link back as it was, in its place (Remove's Undo).
+    func restoreLink(_ link: ExerciseLink) throws
+
+    /// Resources' one-time line ("Press and hold a link to edit or remove it.") has gone for good.
+    func hasSeenLinkHint() throws -> Bool
+
+    /// Keeps that the line has gone. Seen again, nothing changes.
+    func seeLinkHint() throws
 }

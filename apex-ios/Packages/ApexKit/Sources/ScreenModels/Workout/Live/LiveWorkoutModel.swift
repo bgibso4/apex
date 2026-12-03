@@ -38,6 +38,8 @@ import Training
     public var editor: SetEditor?
     /// The Note sheet while it is open: the draft is the screen's until ✓.
     public var noteSheet: NoteSheet?
+    /// Reorder's sheet while it is open: the order is the screen's until ✓.
+    public var reorderSheet: ReorderSheet?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.
@@ -108,9 +110,6 @@ import Training
             + (session.postWorkout.isEmpty ? [] : [.postWorkout])
         return parts.count == 1 ? [] : parts
     }
-
-    /// "1 of 6 exercises": finished of all, each member of a superset one.
-    public var count: String { "\(workout.finishedCount) of \(workout.exercises.count) exercises" }
 
     /// The protocols of a part, each with whether it is ticked.
     public func protocols(of part: WorkoutPart) -> [ProtocolRow] {

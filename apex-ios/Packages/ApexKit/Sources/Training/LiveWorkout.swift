@@ -141,7 +141,9 @@ public struct LiveWorkout: Equatable, Sendable {
             session.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
         let programs = [program] + Program.builtIn
-        exercises = program.planned(session, inWeek: record.week).enumerated().flatMap { place, slot in
+        let placed = WorkoutOrder.arranged(
+            Array(program.planned(session, inWeek: record.week).enumerated()), by: record.order, id: { $0.element.id })
+        exercises = placed.flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
             return slot.members.map { planned in

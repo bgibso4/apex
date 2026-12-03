@@ -269,16 +269,14 @@ extension DesignedState {
 
 extension DesignedState {
     /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
-    /// exercise, Back Squat with ••• Archive tapped (its question open); or the Archived screen.
+    /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
         if self == .exerciseMain || self == .exerciseWhatIs { return openSquat(on: progress) }
         progress.openAllExercises()
         guard case .allExercises(let exercises)? = progress.path.first else { return }
         switch self {
         case .exerciseAccessory: exercises.open("hammer-curl")
-        case .exerciseArchiveAsk:
-            exercises.open("back-squat")
-            if case .exercise(let detail, nil) = progress.path.last { detail.askToArchive() }
+        case .exerciseArchiveAsk: exercises.open("back-squat")
         case .exerciseLongName:
             guard let id = exercises.sections.flatMap(\.rows).first(where: { $0.name == Self.longName })?.id
             else { return }
@@ -322,5 +320,18 @@ extension DesignedState {
         case .calendarRest: "2026-08-19"
         default: nil
         }
+    }
+}
+
+extension DesignedState {
+    /// The state's last taps, done once its screen is shown, when they open the system's dialog: ••• Archive on
+    /// Exercise detail. Asked for while the page is first built, before the menu's button is in the window, the
+    /// dialog was at times never presented (1 picture in 7). Says whether it asked, so a picture waits for it.
+    @MainActor public func openSystemDialog(in app: AppModel) -> Bool {
+        guard self == .exerciseArchiveAsk, case .exercise(let detail, nil)? = app.progress.path.last else {
+            return false
+        }
+        detail.askToArchive()
+        return true
     }
 }

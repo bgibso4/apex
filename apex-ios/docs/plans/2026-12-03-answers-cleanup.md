@@ -79,6 +79,18 @@ Each card below is "stands" (check it, and note it in the record), "PR 1", "PR 2
    - Name each changed reference in the commit, with the reason.
 5. **Docs:** each touched area file. Where Ben chose against the mock (7, 13), say so, dated, with his words.
 
+## Where I am (docs1)
+
+- **Ownership:** PR 1 is docs1's. PR 2 and the RPE picture are fix1's (lead, 2026-12-03), and the PR 2 notes below are left as they were, for fix1.
+- **PR 1** (`feat/ios-answers-values`):
+  - Committed: bc047895 (the decision record and this plan), then e7e1caac (the values). Main is merged (#294).
+  - The values: Evening and Program complete (4, 5), Change schedule (9), Workout complete (10), the skip pill (11), Session detail (14), the Summary's growth (21), one 500 ms growth (25), the chip (26), the period label, History's press, Archive's wording (28), the rollers (32).
+  - Card 17 stands at 14 medium: the app's typed-text style, for "consistent with the app" (NEEDS BEN).
+- **Next:**
+  1. Record, retest, compare and open each changed picture.
+  2. Make the 4 and 5 compares for Ben.
+  3. affected, review, push, gate, merge, `make device`.
+
 ## PR 2 · data and behaviour (`feat/ios-answers-behaviour`)
 
 - **18, the missing movers** (`Training/BuiltInExercises.swift`, `Muscle.swift`, `BodyPart.swift`):

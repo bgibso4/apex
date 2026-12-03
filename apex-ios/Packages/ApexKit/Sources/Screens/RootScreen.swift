@@ -52,8 +52,7 @@ public struct RootScreen: View {
         case .home: HomeScreen(model: model.home)
         case .workout: WorkoutScreen(model: model.workout)
         case .progress: ProgressScreen(model: model.progress)
-        // Not built yet: the bare field.
-        case .run: ScreenField()
+        case .run: RunScreen(model: model.run)
         }
     }
 }

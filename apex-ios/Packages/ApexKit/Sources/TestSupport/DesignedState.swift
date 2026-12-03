@@ -84,6 +84,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
     case exercisesArchived = "exercises.archived"
+    case runTab = "run.tab"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -110,12 +111,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
             return summitPreview(arrange)
         case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
-            .overviewSchedule,
-            .sessionPreview:
-            return pillarsOverview(arrange)
-        case .overviewPaused:
-            // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.
-            return pillarsOverview(pausedOn: .mockToday, arrange)
+            .overviewSchedule, .sessionPreview, .overviewPaused:
+            // Paused: the overview demo after ••• › Pause program › Pause Program, on the day the mocks are drawn.
+            return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
@@ -133,6 +131,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:
             return progress()
+        case .runTab:
+            return runTab()
         }
     }
 

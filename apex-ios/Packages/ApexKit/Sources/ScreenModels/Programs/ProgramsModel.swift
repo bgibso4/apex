@@ -122,6 +122,9 @@ import Training
         return progress
     }
 
+    /// The Run tab over the same storage, on the same day.
+    package func runLog() -> RunModel { RunModel(storage: storage, today: today) }
+
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
         ExerciseDetailModel(exercise: exercise, storage: storage, programs: definitions) { self.progressSource() }

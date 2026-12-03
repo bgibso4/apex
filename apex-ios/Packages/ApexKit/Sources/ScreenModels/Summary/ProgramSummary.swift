@@ -127,20 +127,18 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     /// "7.9 · 7.2 → 8.6 across blocks": the mean of the workouts' average RPEs, then the first block's → the last
     /// block's, of the blocks with a rating. "—" with none rated, as Workout complete says it.
     private static func averageRPE(of workouts: [HistoryEntry], in program: Program) -> Line {
-        let rated = workouts.compactMap { entry in entry.summary.averageRPE.map { (entry.record.week, $0) } }
-        guard !rated.isEmpty else { return Line(label: "Avg RPE", strong: RunProgress.undated, rest: "") }
-        let byBlock = Dictionary(grouping: rated) { program.blockIndex(ofWeek: $0.0) ?? 0 }
-        let blocks = byBlock.keys.sorted()
+        guard let average = workouts.averageRPE else {
+            return Line(label: "Avg RPE", strong: RunProgress.undated, rest: "")
+        }
+        let byBlock = Dictionary(grouping: workouts) { program.blockIndex(ofWeek: $0.record.week) ?? 0 }
+        let rated = byBlock.compactMapValues(\.averageRPE)
+        let blocks = rated.keys.sorted()
         let across =
             blocks.count > 1
-            ? " · \(SummaryStat.rpe(mean(byBlock[blocks[0]] ?? []))) → "
-                + "\(SummaryStat.rpe(mean(byBlock[blocks[blocks.count - 1]] ?? []))) across blocks"
+            ? " · \(SummaryStat.rpe(rated[blocks[0]] ?? 0)) → "
+                + "\(SummaryStat.rpe(rated[blocks[blocks.count - 1]] ?? 0)) across blocks"
             : ""
-        return Line(label: "Avg RPE", strong: SummaryStat.rpe(mean(rated)), rest: across)
-    }
-
-    private static func mean(_ rated: [(Int, Double)]) -> Double {
-        rated.isEmpty ? 0 : rated.map(\.1).reduce(0, +) / Double(rated.count)
+        return Line(label: "Avg RPE", strong: SummaryStat.rpe(average), rest: across)
     }
 
     /// "Friday · 2 of the 3": the weekday missed most, when it was missed more than once (NEEDS BEN 5); on a tie,

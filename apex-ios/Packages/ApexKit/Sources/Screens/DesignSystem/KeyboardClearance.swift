@@ -6,8 +6,8 @@ import UIKit
 /// is up, whenever the field would sit closer than that, its scroll view moves it up to there (`KeyboardClearing`
 /// decides when); a field already clear stays where it is. Put it on the content of a scroll view, and mark each
 /// field with `keyboardClearField(_:)`.
-/// The line is the bottom of what the scroll view shows, which with the keyboard up is the bar's top: the bar floats
-/// above the frame iOS reports for the keyboard (498 pt against 546 on the simulator), so that frame is not used.
+/// The line is the bottom of what the scroll view shows, which with the keyboard up is the top of our bar
+/// (`KeyboardBar`, inset at the bottom of the page or sheet), so the frame iOS reports for the keyboard is not used.
 /// Design: APEX README, "Forms and editing" › Keyboard (owner 2026-11-28, Run Explorations turn 13): "With a
 /// keyboard up, a sheet's scrolling area ends at the top of the keyboard's bar, so the tapped field sits above it
 /// with at least 24pt clear and everything below can be scrolled up into view."
@@ -91,7 +91,7 @@ extension EnvironmentValues {
     @Entry var keyboardFields: KeyboardFields?
 }
 
-/// A field `KeyboardClearance` keeps clear: its scroll target reaches `keyboardClear` below it, so scrolling it to
+/// A field `KeyboardClearance` keeps clear, and a tap on it does not put the keyboard away: its scroll target reaches `keyboardClear` below it, so scrolling it to
 /// the bottom of the visible area leaves that much under it.
 private struct KeyboardClearField<Key: Hashable>: ViewModifier {
     let key: Key
@@ -99,6 +99,7 @@ private struct KeyboardClearField<Key: Hashable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .keepsTyping()
             .background(alignment: .top) {
                 Color.clear.id(key).padding(.bottom, -Tokens.Spacing.keyboardClear)
             }

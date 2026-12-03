@@ -8,13 +8,30 @@ public struct LaunchOptions: Sendable, Equatable {
     public private(set) var startsFresh = false
     /// `-State <name>`: the state the app opens in. A designed state, or the device lab at one exhibit.
     public private(set) var stateName: String?
+    /// `-Weight lb|kg`: the Weight setting the real app stores at launch, until a flag changes it again. There is
+    /// no Settings screen yet; a value that is no unit is ignored.
+    public private(set) var weightUnit: WeightUnit?
+    /// `-Distance mi|km`: the Distance setting, as `-Weight` is.
+    public private(set) var distanceUnit: DistanceUnit?
 
     public init(arguments: [String], isDebugBuild: Bool) {
         guard isDebugBuild else { return }
         isUITest = arguments.contains("-UITest")
         startsFresh = isUITest && arguments.contains("-FreshData")
-        if let flag = arguments.firstIndex(of: "-State"), arguments.indices.contains(flag + 1) {
-            stateName = arguments[flag + 1]
-        }
+        stateName = Self.value(after: "-State", in: arguments)
+        weightUnit = Self.value(after: "-Weight", in: arguments).flatMap(WeightUnit.init(rawValue:))
+        distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))
+    }
+
+    /// The units to store at launch: `stored` with each setting a flag names changed. Nil with no unit flag, so
+    /// nothing is written.
+    public func units(over stored: Units) -> Units? {
+        guard weightUnit != nil || distanceUnit != nil else { return nil }
+        return Units(weight: weightUnit ?? stored.weight, distance: distanceUnit ?? stored.distance)
+    }
+
+    private static func value(after flag: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
     }
 }

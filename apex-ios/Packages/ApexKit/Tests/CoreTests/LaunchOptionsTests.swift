@@ -49,4 +49,42 @@ struct LaunchOptionsTests {
     @Test func aReleaseBuildIgnoresFreshData() {
         #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData"], isDebugBuild: false).startsFresh)
     }
+
+    @Test func weightAndDistanceFlagsNameAUnit() {
+        let options = LaunchOptions(arguments: ["Apex", "-Weight", "kg", "-Distance", "km"], isDebugBuild: true)
+
+        #expect(options.weightUnit == .kilograms)
+        #expect(options.distanceUnit == .kilometers)
+    }
+
+    @Test func noUnitFlagsLeaveTheSettingsAlone() {
+        let options = LaunchOptions(arguments: ["Apex"], isDebugBuild: true)
+
+        #expect(options.weightUnit == nil)
+        #expect(options.distanceUnit == nil)
+    }
+
+    @Test func aUnitFlagWithAValueThatIsNoUnitIsIgnored() {
+        let options = LaunchOptions(arguments: ["Apex", "-Weight", "stone", "-Distance"], isDebugBuild: true)
+
+        #expect(options.weightUnit == nil)
+        #expect(options.distanceUnit == nil)
+    }
+
+    @Test func aReleaseBuildIgnoresTheUnitFlags() {
+        #expect(LaunchOptions(arguments: ["Apex", "-Weight", "kg"], isDebugBuild: false).weightUnit == nil)
+    }
+
+    @Test func aUnitFlagChangesItsSettingAndKeepsTheOther() {
+        let stored = Units(weight: .pounds, distance: .kilometers)
+
+        let weight = LaunchOptions(arguments: ["Apex", "-Weight", "kg"], isDebugBuild: true)
+        #expect(weight.units(over: stored) == Units(weight: .kilograms, distance: .kilometers))
+        let distance = LaunchOptions(arguments: ["Apex", "-Distance", "mi"], isDebugBuild: true)
+        #expect(distance.units(over: stored) == Units(weight: .pounds, distance: .miles))
+    }
+
+    @Test func noUnitFlagChangesNothing() {
+        #expect(LaunchOptions(arguments: ["Apex"], isDebugBuild: true).units(over: .standard) == nil)
+    }
 }

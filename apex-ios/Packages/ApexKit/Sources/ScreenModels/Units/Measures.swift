@@ -1,0 +1,81 @@
+import Core
+import Foundation
+
+/// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
+/// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
+/// following the Weight and Distance settings, pace following distance.
+public nonisolated struct Measures: Equatable, Sendable {
+    public let units: Units
+
+    public init(_ units: Units) { self.units = units }
+
+    /// Pounds, and the mocks' miles: what is shown with no setting stored.
+    public static let standard = Self(.standard)
+
+    // MARK: Weight
+
+    /// "225", "162.5" in pounds, as stored (up to two decimals); "102.1", "100" in kilograms, to one decimal (the
+    /// README gives no rounding for kilograms: the plainest).
+    public func weight(_ pounds: Double) -> String {
+        switch units.weight {
+        case .pounds: ExerciseCard.pounds(pounds)
+        case .kilograms: Self.oneDecimal(pounds * Self.kilogramsPerPound)
+        }
+    }
+
+    /// "lb", "kg": after a weight, and as its own word.
+    public var weightUnit: String { units.weight.rawValue }
+
+    /// "Lb", "Kg": a column headed by the unit (a carry's weight beside its meters).
+    public var weightHeading: String { weightUnit.prefix(1).uppercased() + weightUnit.dropFirst() }
+
+    /// "225 lb", "102.1 kg".
+    public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
+
+    // MARK: Distance
+
+    /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.
+    public func distance(_ meters: Double) -> String { Self.oneDecimal(meters / metersPerUnit) }
+
+    /// "mi", "km".
+    public var distanceUnit: String { units.distance.rawValue }
+
+    /// "3.1 mi", "5 km".
+    public func distanceWithUnit(_ meters: Double) -> String { "\(distance(meters)) \(distanceUnit)" }
+
+    // MARK: Pace
+
+    /// "9:49": the time a mile or a kilometer took, to the second. Nil with no distance.
+    public func pace(seconds: Double, meters: Double) -> String? {
+        guard meters > 0 else { return nil }
+        let perUnit = Int((seconds * metersPerUnit / meters).rounded())
+        return "\(perUnit / 60):" + String(format: "%02d", perUnit % 60)
+    }
+
+    /// "/mi", "/km".
+    public var paceUnit: String { "/\(distanceUnit)" }
+
+    /// "9:49 /mi". Nil with no distance.
+    public func paceWithUnit(seconds: Double, meters: Double) -> String? {
+        pace(seconds: seconds, meters: meters).map { "\($0) \(paceUnit)" }
+    }
+
+    // MARK: -
+
+    /// Exact, by definition (the international pound and mile).
+    private static let kilogramsPerPound = 0.453_592_37
+    private static let metersPerMile = 1_609.344
+
+    private var metersPerUnit: Double {
+        switch units.distance {
+        case .miles: Self.metersPerMile
+        case .kilometers: 1_000
+        }
+    }
+
+    /// "102.1", "100": to one decimal, a half going up, a trailing ".0" dropped.
+    private static func oneDecimal(_ value: Double) -> String {
+        ((value * 10).rounded() / 10).formatted(
+            .number.locale(.english).grouping(.never).precision(.fractionLength(0...1)))
+    }
+}

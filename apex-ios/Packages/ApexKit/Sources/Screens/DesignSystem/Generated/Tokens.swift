@@ -244,7 +244,6 @@ enum Tokens {
             static let revealFadeDelay: TimeInterval = 0.12
             static let reviewFirstRiseDelay: TimeInterval = 0.36
             static let reviewGroundDelay: TimeInterval = 0.16
-            static let reviewLeaveDelay: TimeInterval = 0.1
             static let reviewMoreRowsDelay: TimeInterval = 0.14
             static let riseStagger: TimeInterval = 0.055
             static let storyEdgeDelay: TimeInterval = 0.6

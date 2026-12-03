@@ -106,6 +106,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
     private static let recordsShown = 3
     /// The main lifts under the biggest gain.
     private static let liftsShown = 3
+    /// A gain's sign, the demo's "+60": the Stronger hero's, and what its count-up keeps in front.
+    private static let gainSign = "+"
 
     /// The review of `program`'s run, from its summary, weights worded through `measures`. A frame with nothing to
     /// show is left out (NEEDS BEN 3): Stronger with no main lift gained, Personal records with none, The extra work
@@ -171,10 +173,10 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             kind: .stronger,
             eyebrow: "Stronger",
             // Signed, as the demo's "+60".
-            hero: "+" + measures.weight(biggest.endPounds - biggest.startPounds),
+            hero: Self.gainSign + measures.weight(biggest.endPounds - biggest.startPounds),
             unit: " " + measures.weightUnit,
             count: measures.weightValue(biggest.endPounds - biggest.startPounds),
-            sign: "+",
+            sign: Self.gainSign,
             line: "\(biggest.name), \(measures.weight(biggest.startPounds)) → \(measures.weight(biggest.endPounds)). "
                 + "Your biggest jump.",
             rows: Array(rows),

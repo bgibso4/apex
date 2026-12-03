@@ -89,7 +89,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     private static let metersPerMile = 1_609.344
 
     /// A weight in the Weight setting's unit, unrounded: what a number counted up to it counts to.
-    public func weightValue(_ pounds: Double) -> Double {
+    func weightValue(_ pounds: Double) -> Double {
         switch units.weight {
         case .pounds: pounds
         case .kilograms: pounds * Self.kilogramsPerPound

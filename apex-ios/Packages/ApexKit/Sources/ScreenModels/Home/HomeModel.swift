@@ -17,6 +17,8 @@ import Training
     public var failure: StorageFailure?
     /// What the write that failed was: "Could not resume Pillars".
     public private(set) var failureTitle = ""
+    /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
+    public var version = ""
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
 
@@ -155,6 +157,11 @@ import Training
             logger.error("Recovery could not be read from \(name, privacy: .public): \(error, privacy: .public)")
             recovery = nil
         }
+    }
+
+    /// Home's gear: Settings.
+    public func openSettings() {
+        path.append(.settings(programs.settings(version: version)))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens

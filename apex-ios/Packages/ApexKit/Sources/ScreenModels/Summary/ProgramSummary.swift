@@ -60,8 +60,14 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
-    /// first, of any run (what an est. 1RM rose from).
-    init(_ progress: RunProgress, endedOn: Day?, workouts: [HistoryEntry], earlier: [HistoryEntry]) {
+    /// first, of any run (what an est. 1RM rose from), its weights through `measures`.
+    init(
+        _ progress: RunProgress,
+        endedOn: Day?,
+        workouts: [HistoryEntry],
+        earlier: [HistoryEntry],
+        measures: Measures
+    ) {
         let program = progress.program
         let run = progress.run
         let planned = run.lastDay(of: program)
@@ -76,8 +82,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             blocks: ProgramCard(ended: progress).blocks,
             stats: ProgramComplete.stats(of: progress, endingOn: last, history: workouts)
         )
-        mainLifts = Self.mainLifts(of: program, in: oldestFirst)
-        records = RunRecords(of: oldestFirst, earlier: earlier)
+        mainLifts = Self.mainLifts(of: program, in: oldestFirst, measures)
+        records = RunRecords(of: oldestFirst, earlier: earlier, measures: measures)
         protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
         bodyParts = BodyPartRow.rows(of: oldestFirst)
@@ -93,7 +99,9 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
 
     /// Each main lift the workouts trained: the heaviest logged set of the first workout that logged it, and of
     /// the last (NEEDS BEN 3), sorted by change. A sort that keeps the program's order between equal changes.
-    private static func mainLifts(of program: Program, in workouts: [HistoryEntry]) -> [LiftChange] {
+    private static func mainLifts(
+        of program: Program, in workouts: [HistoryEntry], _ measures: Measures
+    ) -> [LiftChange] {
         let changes = program.mainLifts.map(\.lift).compactMap { lift -> (LiftChange, Double)? in
             let heaviest = workouts.compactMap { entry in
                 entry.record.sets.filter { $0.exerciseID == lift.id && $0.isLogged }.compactMap(\.values.pounds).max()
@@ -102,13 +110,13 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             let change = last - first
             let words: LiftChange.Change =
                 change > 0
-                ? .gain("+" + ExerciseCard.pounds(change))
-                : change < 0 ? .loss("−" + ExerciseCard.pounds(-change)) : .same
+                ? .gain("+" + measures.weight(change))
+                : change < 0 ? .loss("−" + measures.weight(-change)) : .same
             return (
                 LiftChange(
                     exercise: lift,
-                    start: ExerciseCard.pounds(first),
-                    end: ExerciseCard.pounds(last),
+                    start: measures.weight(first),
+                    end: measures.weight(last),
                     change: words,
                     startPounds: first,
                     endPounds: last

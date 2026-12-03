@@ -1,8 +1,8 @@
 import XCTest
 
 /// Calendar: with today's workout finished, Home's This week card opens Calendar, whose day card (today's, done)
-/// opens its Session detail and back; its month flips with a swipe begun on a date and Today brings today's month
-/// back; its History button opens History on the run.
+/// opens its Session detail and back; its month flips on and back with a swipe begun on a date, the page staying
+/// Calendar; its History button opens History on the run.
 @MainActor
 final class CalendarJourneyTests: XCTestCase {
     override func setUp() {
@@ -33,23 +33,34 @@ final class CalendarJourneyTests: XCTestCase {
             app.buttons["calendar.history"].appears(within: 5), failure(in: app, "Back did not return to Calendar"))
     }
 
-    /// A swipe begun on a date (each date is a button inside the swiping card) flips to the next month: the first
-    /// workout is today's, so ‹ is dim on today's month and moves once the month has flipped. The six-week program
-    /// always ends in a later month. The date is the rightmost, so the drag has room to its left.
+    /// A swipe begun on a date (each date is a button inside the swiping card) flips the month both ways: the first
+    /// workout is today's, so ‹ is dim on today's month and moves once the month has flipped on. A swipe to the right
+    /// is the month's, not the page's back swipe (Ben, 2026-12-03, on the phone: "when I go to slide back, it tries
+    /// to just slide back to the home screen"). The six-week program always ends in a later month. Today bringing
+    /// today's month back is the model's, on the Mac (`flippingTheMonthKeepsThePickAndTodayBringsItBack`).
     private func swipeFromADate(in app: XCUIApplication) {
         let previous = app.buttons["Previous month"]
         XCTAssertFalse(previous.isEnabled, failure(in: app, "‹ moves on the month of the first workout"))
-        let dates = app.buttons.matching(identifier: "calendar.day").allElementsBoundByIndex
-        guard let date = dates.max(by: { $0.frame.midX < $1.frame.midX }) else {
-            return XCTFail(failure(in: app, "Calendar shows no date"))
-        }
-        let start = date.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -date.frame.midX + 20, dy: 0)))
+        swipe(by: -Self.swipeLength, in: app)
         XCTAssertTrue(
             previous.satisfies("isEnabled == true", within: 5),
-            failure(in: app, "A swipe begun on a date did not flip the month"))
-        app.buttons["Today"].tap()
+            failure(in: app, "A swipe begun on a date did not flip the month on"))
+        swipe(by: Self.swipeLength, in: app)
         XCTAssertTrue(
-            previous.satisfies("isEnabled == false", within: 5), failure(in: app, "Today did not bring today's month"))
+            previous.satisfies("isEnabled == false", within: 5),
+            failure(in: app, "A swipe to the right did not flip the month back"))
+        XCTAssertTrue(app.buttons["calendar.history"].exists, failure(in: app, "A swipe to the right left Calendar"))
     }
+
+    /// Drags by `width` points from the screen's middle on the eleventh date's row. That date is in the grid's second
+    /// or third row, a full week whatever weekday the month starts on, so the middle of the row is a date and a drag
+    /// of `swipeLength` either way stays on the card: one query and one frame, where reading every date's frame to
+    /// pick the rightmost took about 2 s.
+    private func swipe(by width: CGFloat, in app: XCUIApplication) {
+        let row = app.buttons.matching(identifier: "calendar.day").element(boundBy: 10).frame.midY
+        let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: row))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: width, dy: 0)))
+    }
+
+    private static let swipeLength: CGFloat = 100
 }

@@ -34,8 +34,9 @@ struct SessionProtocolsCard: View {
 
     private func row(_ item: SessionProtocolGroup.Item) -> some View {
         HStack {
+            // The demo's 14/400 (Ben, 2026-12-03: decisions page, card 14).
             Text(item.name)
-                .font(Tokens.Typography.field)
+                .font(Tokens.Typography.protocolName)
                 .foregroundStyle(item.isDone ? Tokens.Color.text : Tokens.Color.textSecondary)
             Spacer(minLength: Tokens.Spacing.sectionLabelGap)
             ZStack {

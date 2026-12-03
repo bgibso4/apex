@@ -106,7 +106,7 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
                 : change < 0 ? .loss("−" + ExerciseCard.pounds(-change)) : .same
             return (
                 LiftChange(
-                    name: lift.name,
+                    exercise: lift,
                     start: ExerciseCard.pounds(first),
                     end: ExerciseCard.pounds(last),
                     change: words,

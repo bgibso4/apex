@@ -15,6 +15,8 @@ import Training
     /// The Recovery card: nil with no source, nothing from it over the run, or a read that failed (logged: context
     /// from outside the app, as Home's card is, never the page's failure).
     public let recovery: RunRecovery?
+    /// Pushes a lift's Exercise detail on the path the summary is on. Home sets it.
+    var showExercise: (Exercise) -> Void = { _ in }
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -38,6 +40,11 @@ import Training
             let earlier = all.filter { entry in first.map { entry.record.startedAt < $0 } ?? false }
             return ProgramSummary(progress, endedOn: endedOn, workouts: workouts, earlier: earlier)
         }
+    }
+
+    /// A Main lifts, est. 1RM or rep-record row: that lift's Exercise detail (follow-up 2 of the 2026-12-02 export).
+    public func open(_ exercise: Exercise) {
+        showExercise(exercise)
     }
 
     /// The run's recovery block by block, each block's days as the run dated them, cut at the day it ended: a block

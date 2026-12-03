@@ -7,16 +7,18 @@ import Training
 public nonisolated struct RunRecords: Equatable, Sendable {
     /// A lift whose est. 1RM rose in the run: "Back Squat", "342 lb", "+28".
     public struct EstimatedMax: Equatable, Sendable, Identifiable {
-        public let name: String
+        /// The lift, whose Exercise detail the row opens.
+        public let exercise: Exercise
         public let value: String
         public let rise: String
         /// The est. 1RM in pounds: what the Program review words through `Measures`.
         public let pounds: Double
 
+        public var name: String { exercise.name }
         public var id: String { name }
 
-        package init(name: String, value: String, rise: String, pounds: Double) {
-            self.name = name
+        package init(exercise: Exercise, value: String, rise: String, pounds: Double) {
+            self.exercise = exercise
             self.value = value
             self.rise = rise
             self.pounds = pounds
@@ -25,7 +27,8 @@ public nonisolated struct RunRecords: Equatable, Sendable {
 
     /// The latest record of a lift for a rep count: "Back Squat", "5 reps · ", "285", "Oct 2".
     public struct RepRecord: Equatable, Sendable, Identifiable {
-        public let name: String
+        /// The lift, whose Exercise detail the row opens.
+        public let exercise: Exercise
         /// The count, in grey, before the weight.
         public let reps: String
         /// As logged (`ExerciseCard.pounds`), in the text's ink.
@@ -36,6 +39,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         public let count: Int
         public let pounds: Double
 
+        public var name: String { exercise.name }
         public var id: String { name + reps }
     }
 
@@ -78,7 +82,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             let rise = Int(record.pounds.rounded()) - Int(start.rounded())
             let value = "\(Int(record.pounds.rounded())) lb"
             return (
-                EstimatedMax(name: record.exercise.name, value: value, rise: "+\(rise)", pounds: record.pounds), rise
+                EstimatedMax(exercise: record.exercise, value: value, rise: "+\(rise)", pounds: record.pounds), rise
             )
         }
         estimatedMaxes = rises.enumerated()
@@ -94,7 +98,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             .compactMap { record in
                 record.reps.map { count in
                     RepRecord(
-                        name: record.exercise.name,
+                        exercise: record.exercise,
                         reps: count == 1 ? "1 rep · " : "\(count) reps · ",
                         weight: ExerciseCard.pounds(record.pounds),
                         day: record.day.monthAndDay,

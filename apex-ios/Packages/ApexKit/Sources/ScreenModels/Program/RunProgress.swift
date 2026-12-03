@@ -62,6 +62,9 @@ package nonisolated struct RunProgress: Equatable, Sendable {
 
     /// The run's sessions by the day each is on, each with its week of the program. One with no day (past an open
     /// pause) is on none. What a screen that shows days reads: Home's Today and This week, and the Workout tab.
+    /// The planned days up to `last`: an ended run's, nothing after its last day (Home's This week, Calendar).
+    func planned(through last: Day) -> [Day: [RunSession]] { planned.filter { $0.key <= last } }
+
     var planned: [Day: [RunSession]] {
         var planned: [Day: [RunSession]] = [:]
         for number in weekNumbers {

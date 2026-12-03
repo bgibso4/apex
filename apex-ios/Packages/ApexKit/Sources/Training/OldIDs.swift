@@ -1,4 +1,5 @@
 import Core
+import Foundation
 
 /// The old app's ids, and this build's for the same program or exercise: the table Ben can check (carryover
 /// decisions, 2026-12-01: "Old exercise names are matched to the new ones by a table you can check"). Written out by
@@ -19,9 +20,10 @@ enum OldIDs {
         "Pillars — Hypertrophy": "pillars-hypertrophy",
     ]
 
-    /// Every exercise of his definitions whose name this build has (46 of 53). Without a home: `agility_drills` (a
-    /// warm-up protocol here), `broad_jump`, `curls`, `light_farmers_carry`, `nordic_curl`, `sled_push` and
-    /// `tricep_dips`.
+    /// Every exercise of his definitions whose name this build has (46 of 53). Any other old exercise with sets comes
+    /// over as an added exercise (`CarryOver.added`), as `agility_drills`, `broad_jump`, `curls`,
+    /// `light_farmers_carry`, `nordic_curl`, `sled_push` and `tricep_dips` would, and as the real file's
+    /// `jump_lunges`, `lat_pulldowns_machine` and `leg_extension` do (issue 234).
     static let exercises: [String: Exercise.ID] = [
         "back_squat": "back-squat",
         "barbell_row": "barbell-row",
@@ -70,6 +72,27 @@ enum OldIDs {
         "weighted_pullup": "weighted-pull-up",
         "zercher_squat": "zercher-squat",
     ]
+
+    /// The old app's words for muscles (its library's `muscle_groups`), to this app's: written out from every word
+    /// its definitions use. Words with no muscle here (ankles, abductors, full body, cardio, coordination) are left
+    /// out. A default (issue 234): the old words are looser than this app's muscles.
+    static let muscleWords: [String: [Muscle]] = [
+        "quads": [.quads], "glutes": [.glutes], "hamstrings": [.hamstrings], "calves": [.calves],
+        "adductors": [.adductors], "hip_flexors": [.hipFlexors], "hips": [.hipFlexors],
+        "lats": [.lats], "upper_back": [.upperBack], "traps": [.upperBack], "lower_back": [.lowerBack],
+        "back": [.lats, .upperBack], "chest": [.chest], "upper_chest": [.chest],
+        "shoulders": [.frontDelts, .sideDelts], "rear_delts": [.rearDelts], "lateral_delts": [.sideDelts],
+        "triceps": [.triceps], "biceps": [.biceps], "grip": [.forearms], "core": [.core],
+        "legs": [.quads, .glutes, .hamstrings],
+    ]
+
+    /// The muscles an old library row's `muscle_groups` names, its words matched in lowercase with `_` for a
+    /// space ("Upper Back" is `upper_back`). Text that is not a list of words names none.
+    static func muscles(_ json: String) -> Set<Muscle> {
+        // try?: a list the old app could not have written names no muscle, and the exercise still comes over.
+        let words = (try? JSONDecoder().decode([String].self, from: Data(json.utf8))) ?? []
+        return Set(words.flatMap { muscleWords[$0.lowercased().replacingOccurrences(of: " ", with: "_")] ?? [] })
+    }
 
     /// A day of a program's week template (`sessions.day_template_id`), by its name.
     static let weekdays: [String: Weekday] = [

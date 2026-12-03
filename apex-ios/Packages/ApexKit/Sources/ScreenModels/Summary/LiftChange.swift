@@ -1,3 +1,5 @@
+import Training
+
 /// A main lift from the first workout that trained it in the run to the last (turn 4): "245 → 295", "+50".
 public nonisolated struct LiftChange: Equatable, Sendable, Identifiable {
     public enum Change: Equatable, Sendable {
@@ -9,7 +11,8 @@ public nonisolated struct LiftChange: Equatable, Sendable, Identifiable {
         case same
     }
 
-    public let name: String
+    /// The lift, whose Exercise detail the row opens.
+    public let exercise: Exercise
     public let start: String
     public let end: String
     public let change: Change
@@ -18,10 +21,13 @@ public nonisolated struct LiftChange: Equatable, Sendable, Identifiable {
     public let startPounds: Double
     public let endPounds: Double
 
+    public var name: String { exercise.name }
     public var id: String { name }
 
-    package init(name: String, start: String, end: String, change: Change, startPounds: Double, endPounds: Double) {
-        self.name = name
+    package init(
+        exercise: Exercise, start: String, end: String, change: Change, startPounds: Double, endPounds: Double
+    ) {
+        self.exercise = exercise
         self.start = start
         self.end = end
         self.change = change

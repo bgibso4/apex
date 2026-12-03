@@ -11,6 +11,7 @@ struct NoteSheetView: View {
     let save: () -> Void
 
     @FocusState private var isTyping: Bool
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
         static let fieldVertical: CGFloat = 12
@@ -35,7 +36,7 @@ struct NoteSheetView: View {
                 .foregroundStyle(Tokens.Color.text)
                 .padding(.vertical, Metric.fieldVertical)
                 .padding(.horizontal, Metric.fieldHorizontal)
-                .editFieldLook(isFocused: isTyping)
+                .editFieldLook(isFocused: isTyping || !takesFocusOnAppear)
                 .accessibilityIdentifier("live.note.field")
                 HStack(spacing: Metric.chipGap) {
                     ForEach(NoteSheet.chips, id: \.self) { chip in
@@ -52,6 +53,6 @@ struct NoteSheetView: View {
                 }
             }
         }
-        .onAppear { isTyping = true }
+        .onAppear { isTyping = takesFocusOnAppear }
     }
 }

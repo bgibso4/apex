@@ -10,6 +10,8 @@ struct RecentRecordsCard: View {
     /// "Show all 7" or "Show fewer"; nil with nothing more to show.
     let foot: String?
     let toggle: () -> Void
+    /// A row opens the workout that set it, as Exercise detail's session rows do (the system's plain press).
+    let open: (RecentRecord) -> Void
 
     private enum Metric {
         static let top: CGFloat = 2
@@ -24,7 +26,12 @@ struct RecentRecordsCard: View {
             VStack(spacing: 0) {
                 ForEach(records) { record in
                     if record.id != records.first?.id { Hairline() }
-                    row(record)
+                    Button {
+                        open(record)
+                    } label: {
+                        row(record)
+                    }
+                    .buttonStyle(.plain)
                 }
                 if let foot {
                     Hairline()
@@ -57,5 +64,6 @@ struct RecentRecordsCard: View {
                 .foregroundStyle(Tokens.Color.moss)
         }
         .frame(minHeight: Metric.row)
+        .contentShape(.rect)
     }
 }

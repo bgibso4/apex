@@ -236,6 +236,16 @@ final class FailingStorage: AppStorage {
         try store.restoreLink(link)
     }
 
+    func statedMax(of liftID: Exercise.ID) throws -> StatedMax? {
+        if failsReads { throw Failed() }
+        return try store.statedMax(of: liftID)
+    }
+
+    func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.setEstimatedMax(pounds, for: liftID)
+    }
+
     func hasSeenLinkHint() throws -> Bool {
         if failsReads { throw Failed() }
         return try store.hasSeenLinkHint()
@@ -281,4 +291,13 @@ final class FailingStorage: AppStorage {
         return try store.units()
     }
 
+    func setWeightUnit(_ unit: WeightUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setWeightUnit(unit)
+    }
+
+    func setDistanceUnit(_ unit: DistanceUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setDistanceUnit(unit)
+    }
 }

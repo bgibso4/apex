@@ -107,6 +107,11 @@ import Training
     /// (plan 2026-12-02-exercise-detail, rule 6).
     public func open(_ tile: LiftTile) { open(tile.exercise) }
 
+    /// A Recent PRs row: the workout that set it, its Session detail pushed on the tab's path.
+    public func open(_ record: RecentRecord) {
+        record.workout.map(openSession)
+    }
+
     /// An exercise's Exercise detail: a lift's tile's, and All exercises' rows'.
     private func open(_ exercise: Exercise) {
         exerciseDetail?(exercise).push(
@@ -128,6 +133,7 @@ import Training
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }
+        detail.showExercise = { [weak self] in self?.open($0) }
         path.append(.sessionDetail(detail))
     }
 

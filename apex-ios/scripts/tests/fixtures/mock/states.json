@@ -25,6 +25,7 @@
     { "name": "fixture.elsewhere", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Elsewhere"] },
     { "name": "fixture.smoothing", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["antialiased"] },
     { "name": "fixture.noDots", "page": "scripts/tests/fixtures/mock/dots.html", "taps": ["•••"] },
-    { "name": "fixture.twoDots", "page": "scripts/tests/fixtures/mock/dots.html?twice", "taps": ["•••"] }
+    { "name": "fixture.twoDots", "page": "scripts/tests/fixtures/mock/dots.html?twice", "taps": ["•••"] },
+    { "name": "fixture.picture", "picture": "shots/fixture.png" }
   ]
 }

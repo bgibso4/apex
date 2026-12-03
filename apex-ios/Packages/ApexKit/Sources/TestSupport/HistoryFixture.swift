@@ -180,7 +180,9 @@ extension DesignedState {
     /// The Calendar demo as it opens (design/export/app/calendar.dc.html): pushed over Home on its Thursday, Aug 20,
     /// over the History sample through the day before, with the Calendar demo's missed days (Fri Aug 7 and Mon Aug 17)
     /// and its two-session day (Tue Aug 18: Monday's squat that morning, Tuesday's own that evening); for
-    /// `calendar.otherMonth`, after ›; for a day state, the demo's day chip picked (`pickedInCalendar`).
+    /// `calendar.otherMonth`, after ›; for a day state, the demo's day chip picked (`pickedInCalendar`). For
+    /// `calendar.endedRun` (issue 234), Pillars ended on Tue Aug 18 and its missed Monday picked: an ended run's day
+    /// planned and never logged, built here so the sample stays as it is.
     @MainActor private func calendar() -> AppModel {
         let today = Day.mockToday
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
@@ -191,6 +193,7 @@ extension DesignedState {
                 missed: [.fixture("2026-08-07"), .fixture("2026-08-17")],
                 twoADay: .fixture("2026-08-18")
             )
+            if self == .calendarEndedRun { try $0.endRun(on: .fixture("2026-08-18")) }
         }
         let home = HomeModel(programs: programs, recovery: SampleRecovery())
         home.openCalendar()
@@ -258,8 +261,8 @@ extension DesignedState {
                 exercises.openNewExercise()
                 exercises.newExercise?.draft.name = "Press"
             }
-        case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseArchiveAsk,
-            .exercisesArchived:
+        case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseSetMax,
+            .exerciseSetByHand, .exerciseArchiveAsk, .exercisesArchived:
             openExercise(on: app.progress)
         default: break
         }
@@ -271,10 +274,9 @@ extension DesignedState {
     /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
     /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
-        if self == .exerciseMain || self == .exerciseWhatIs { return openSquat(on: progress) }
-        if self == .exerciseEdit {
+        if [.exerciseMain, .exerciseWhatIs, .exerciseSetByHand, .exerciseEdit, .exerciseSetMax].contains(self) {
             openSquat(on: progress)
-            if case .exercise(let detail, nil) = progress.path.last { detail.openEdit() }
+            if case .exercise(let detail, nil) = progress.path.last { openSheet(over: detail) }
             return
         }
         progress.openAllExercises()
@@ -290,6 +292,17 @@ extension DesignedState {
         }
     }
 
+    /// Edit exercise's sheet, or Set est. 1RM's with the mock's 320 typed (e2a), over Back Squat.
+    @MainActor private func openSheet(over detail: ExerciseDetailModel) {
+        switch self {
+        case .exerciseEdit: detail.openEdit()
+        case .exerciseSetMax:
+            detail.openSetMax()
+            detail.settingMax?.draft = "320"
+        default: break
+        }
+    }
+
     /// The Long Name demo's exercise (46a): an added one, so it has no history.
     private static let longName = "Single-Arm Dumbbell Romanian Deadlift"
 
@@ -298,6 +311,8 @@ extension DesignedState {
     /// Squat archived the day before and Hammer Curl in July.
     private func exercisesAddedAndArchived(in store: Store) throws {
         if self == .exerciseLongName { try store.add(ExerciseFields(name: Self.longName)) }
+        // e3c: 320 set by hand after the sample's last squat, so Now is his.
+        if self == .exerciseSetByHand { try store.setEstimatedMax(320, for: "back-squat") }
         // The demo's Back Squat has its note, which Edit exercise shows, and Resources' links under the fold.
         if self == .exerciseMain || self == .exerciseEdit {
             let squat = Exercise.backSquat.fields
@@ -355,6 +370,7 @@ extension DesignedState {
         case .calendarMissed: "2026-08-17"
         case .calendarUpcoming: "2026-08-24"
         case .calendarRest: "2026-08-19"
+        case .calendarEndedRun: "2026-08-17"
         default: nil
         }
     }

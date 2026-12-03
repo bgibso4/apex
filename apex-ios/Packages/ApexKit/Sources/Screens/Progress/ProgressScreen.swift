@@ -119,7 +119,8 @@ struct ProgressScreen: View {
                 .padding(.top, page.lifts.isEmpty ? 0 : Metric.exercisesTop)
             if !page.records.isEmpty {
                 section("Recent PRs", action: model.recordsHeader) {
-                    RecentRecordsCard(records: model.shownRecords, foot: model.recordsFoot, toggle: toggleRecords)
+                    RecentRecordsCard(
+                        records: model.shownRecords, foot: model.recordsFoot, toggle: toggleRecords, open: model.open)
                 }
             }
             section("Training", note: page.training.note) {

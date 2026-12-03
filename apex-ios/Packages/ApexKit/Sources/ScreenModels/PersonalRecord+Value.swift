@@ -9,4 +9,19 @@ nonisolated extension PersonalRecord.Kind {
         case .reps(_, let pounds): measures.weightWithUnit(pounds)
         }
     }
+
+    /// How much it beat `beaten` by, in the shown numbers: between est. 1RMs as written, "+6" (209 over 203 lb) or
+    /// "+<1" when both are written the same (204.2 over 204.0 lb); between weights as entered, "+2.5".
+    func gain(over beaten: Double, in measures: Measures) -> String {
+        switch self {
+        case .estimatedMax(let pounds): measures.wholeGain(pounds, over: beaten)
+        case .reps(_, let pounds): measures.gain(pounds - beaten)
+        }
+    }
+}
+
+nonisolated extension PersonalRecord {
+    /// "+20": pounds over the record beaten, without the unit; "First" for a first of its kind (Exercise detail's
+    /// rep records).
+    static func gainText(_ gain: Double?) -> String { gain.map(Measures.standard.gain) ?? "First" }
 }

@@ -119,13 +119,28 @@ struct CalendarModelTests {
         #expect(today.isToday)
     }
 
-    @Test func anEarlierProgramsDayIsAMossRing() throws {
+    /// Ben, 2026-12-02: "just be green fill all the time ... we actually have a nice separator in the ... calendar
+    /// itself for the program": an earlier program's done day is the moss circle, as the active one's.
+    @Test func anEarlierProgramsDayIsFilledToo() throws {
         try fill()
         let model = try calendar()
         model.previous()
         #expect(model.title == "July 2026")
-        #expect(try mark("2026-07-05", in: model) == .doneEarlier)
-        #expect(try mark("2026-07-06", in: model) == .none)
+        #expect(try mark("2026-07-05", in: model) == .done)
+        #expect(try mark("2026-07-04", in: model) == .none)
+    }
+
+    /// An earlier run's day planned with nothing logged that date is not logged, as the run the app is on's are: the
+    /// record of what was missed does not end with the run (Ben, 2026-12-02, issue 234).
+    @Test func anEarlierRunsMissedDayIsNotLogged() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-07-05"))
+        try done(Self.power, week: 1, on: "2026-07-05")
+        try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-08-02"))
+        let model = try calendar()
+        model.previous()
+        #expect(try mark("2026-07-05", in: model) == .done)
+        #expect(try mark("2026-07-06", in: model) == .notLogged)
+        #expect(try mark("2026-07-11", in: model) == .none)
     }
 
     @Test func theRangeRunsFromTheFirstWorkoutToTheRunsLastMonth() throws {
@@ -181,14 +196,19 @@ struct CalendarModelTests {
         #expect(!rows.contains { if case .program = $0 { true } else { false } })
     }
 
-    @Test func withNoProgramOnlyTheRecordShows() throws {
+    /// With no program active, the ended run's plan shows up to its last day: a day it planned with nothing logged
+    /// is not logged, never rest (Ben, 2026-12-02, issue 234), and nothing after its last day is ringed.
+    @Test func withNoProgramTheEndedRunsPlanShowsUpToItsLastDay() throws {
         try fill()
         try store.endRun(on: try Self.day("2026-08-18"))
         let model = try calendar()
         let marks = try days(model).values.map(\.mark)
         #expect(!marks.contains(.planned))
-        #expect(!marks.contains(.notLogged))
-        #expect(try mark("2026-08-10", in: model) == .doneEarlier)
+        #expect(try mark("2026-08-11", in: model) == .notLogged)
+        #expect(try mark("2026-08-17", in: model) == .notLogged)
+        #expect(try mark("2026-08-19", in: model) == .none)
+        #expect(try mark("2026-08-24", in: model) == .none)
+        #expect(try mark("2026-08-10", in: model) == .done)
         #expect(try mark("2026-08-20", in: model) == .today)
         #expect(model.letters.first == "S")
         model.next()

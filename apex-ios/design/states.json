@@ -69,6 +69,8 @@
     { "name": "exercise.accessory", "page": "design/export/app/accessory.dc.html" },
     { "name": "exercise.longName", "page": "design/export/Exercise Detail Demo · Long Name.dc.html" },
     { "name": "exercise.edit", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Edit exercise"] },
+    { "name": "exercise.setMax", "picture": "shots/exercise-t54-e2a.png" },
+    { "name": "exercise.setByHand", "picture": "shots/exercise-t54-e3c.png" },
     { "name": "exercise.archiveAsk", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Archive"] },
     { "name": "exercises.archived", "page": "design/export/app/exercises.dc.html", "taps": ["Archived"] },
     { "name": "calendar.today", "page": "design/export/app/calendar.dc.html" },

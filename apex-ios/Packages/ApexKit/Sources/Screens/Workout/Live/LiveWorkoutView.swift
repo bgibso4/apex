@@ -145,7 +145,7 @@ struct LiveWorkoutView: View {
         .sheet(isPresented: isNoting) {
             if let sheet = model.noteSheet {
                 NoteSheetView(
-                    sheet: Binding(get: { model.noteSheet ?? sheet }, set: { model.noteSheet = $0 }),
+                    sheet: Binding(get: { model.noteSheet ?? sheet }, set: model.changeNote),
                     save: model.saveNote
                 )
             }

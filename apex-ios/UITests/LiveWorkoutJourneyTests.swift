@@ -84,6 +84,23 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertFalse(check.appears(within: 2), failure(in: app, "The editor opened again by itself"))
     }
 
+    /// Ben on the phone (2026-12-03): "When I go to add a note on an exercise during the workout, it is just
+    /// continuously popping up after I click done." The editor's bug above, on the Note sheet: its field, ending its
+    /// editing as the sheet left, wrote the note back after ✓ had closed it. On the live demo: Barbell Row's Note.
+    func testTheNoteClosedByItsCheckStaysClosed() {
+        let app = launchApp(["-State", "live.exercises"])
+        let note = app.buttons["live.note.barbell-row"]
+        XCTAssertTrue(note.appears(within: 10), failure(in: app, "The workout did not open"))
+        note.tap()
+        let field = app.descendants(matching: .any)["live.note.field"]
+        XCTAssertTrue(field.appears(within: 5), failure(in: app, "The Note sheet did not open"))
+        app.typeText("Grip")
+        app.buttons["Done"].tap()
+
+        XCTAssertTrue(field.disappears(within: 5), failure(in: app, "✓ did not close the Note sheet"))
+        XCTAssertFalse(field.appears(within: 2), failure(in: app, "The Note sheet opened again by itself"))
+    }
+
     /// Ben on the phone (2026-12-01): "when I start a timed exercise ... it shifts everything down slightly". The
     /// clock that shows at the card's right as a set runs takes the room it always had: nothing under it moves. On
     /// the live demo's Timed sets: Suitcase Carry open on its first set.

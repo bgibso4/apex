@@ -70,16 +70,8 @@ struct SessionEditForm: View {
                 section("Protocols", note: "Tap to change") { protocols }
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Button("Previous", systemImage: "chevron.up") { step(by: -1) }
-                    .disabled(order.first == focus)
-                Button("Next", systemImage: "chevron.down") { step(by: 1) }
-                    .disabled(order.last == focus)
-                Spacer()
-                Button("Done") { focus = nil }
-            }
-        }
+        .keyboardClearance(focus)
+        .keyboardBar($focus, order: order, name: fieldName)
     }
 
     /// Every field in the order the arrows walk them: the workout's note, then each card's RPE, its sets row by
@@ -95,10 +87,20 @@ struct SessionEditForm: View {
             }
     }
 
-    private func step(by offset: Int) {
-        let order = order
-        guard let focus, let index = order.firstIndex(of: focus), order.indices.contains(index + offset) else { return }
-        self.focus = order[index + offset]
+    /// The keyboard bar's name of a field: "Note", "RPE", "Set 2 · Reps".
+    private func fieldName(_ key: SessionEditField.Key) -> String {
+        guard key.set >= 0, let card = cards.first(where: { $0.id == key.exercise }) else {
+            return "Note"
+        }
+        guard key.set > 0, let field = key.column == 1 ? card.loadField : card.valueField else { return "RPE" }
+        let column =
+            switch field {
+            case .pounds: "Weight"
+            case .reps: "Reps"
+            case .seconds: "Time"
+            case .meters: "Distance"
+            }
+        return "Set \(key.set) · \(column)"
     }
 
     private var protocols: some View {

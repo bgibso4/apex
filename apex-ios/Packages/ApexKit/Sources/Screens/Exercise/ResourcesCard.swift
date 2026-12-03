@@ -14,6 +14,8 @@ struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
     @Environment(\.openURL) private var openURL
     @FocusState private var typing: Bool
+    /// The link's field, for the keyboard's clearance.
+    private static let field = "link"
     @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
@@ -51,6 +53,8 @@ struct ResourcesCard: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
         }
+        .keyboardClearance(typing ? Self.field : nil)
+        .keyboardBar($typing, name: "Link")
         .alert("Edit link", isPresented: Binding(holding: $model.linkBeingEdited)) {
             TextField("Title", text: draft(\.title))
             TextField("Address", text: draft(\.address))
@@ -161,6 +165,7 @@ struct ResourcesCard: View {
             .padding(.leading, Metric.fieldLeading)
             .padding(.trailing, Metric.fieldTrailing)
             .frame(height: Metric.fieldHeight)
+            .keyboardClearField(Self.field)
             .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
             Button("Add", systemImage: "checkmark", action: model.addLink)
                 .labelStyle(.iconOnly)

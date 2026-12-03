@@ -53,6 +53,8 @@ struct ExerciseFormFields<AfterName: View>: View {
             ExerciseFormLabel(text: "Note")
             note
         }
+        .keyboardClearance(focus)
+        .keyboardBar($focus, order: [.name, .note]) { $0 == .name ? "Name" : "Note" }
         .onAppear { if nameAwaitsTyping && takesFocusOnAppear { focus = .name } }
     }
 
@@ -63,6 +65,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             prompt: Text("Exercise name").foregroundStyle(Tokens.Color.textMuted)
         )
         .focused($focus, equals: .name)
+        .keyboardClearField(Field.name)
         .font(Tokens.Typography.lead)
         .foregroundStyle(Tokens.Color.text)
         .padding(.horizontal, FormMetric.nameInset)
@@ -104,6 +107,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             axis: .vertical
         )
         .focused($focus, equals: .note)
+        .keyboardClearField(Field.note)
         .font(Tokens.Typography.body)
         .foregroundStyle(Tokens.Color.text)
         .padding(.vertical, FormMetric.noteVertical)

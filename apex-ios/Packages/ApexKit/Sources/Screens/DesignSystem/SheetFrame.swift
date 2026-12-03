@@ -10,7 +10,7 @@ import SwiftUI
 /// 13 (overview-decisions, turn 5).
 struct SheetFrame<Content: View>: View {
     enum Height {
-        /// The large sheet, which stops under the status bar. Its content scrolls.
+        /// The large sheet, which stops under the status bar.
         case large
         /// As tall as what it holds.
         case content
@@ -30,7 +30,9 @@ struct SheetFrame<Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.dismiss) private var dismiss
-    /// The height of everything in the sheet, once it is laid out. Only a sheet as tall as its content asks.
+    /// The height of the grabber's room, the title and the line, and of the content under them, once laid out.
+    /// Only a sheet as tall as its content asks.
+    @State private var headerHeight: CGFloat?
     @State private var contentHeight: CGFloat?
 
     /// Instance constants: a generic type cannot hold static ones.
@@ -43,27 +45,11 @@ struct SheetFrame<Content: View>: View {
     private let rimWidth: CGFloat = 1
 
     var body: some View {
-        VStack(spacing: 0) {
-            if let title { header(title) }
-            if let line {
-                Text(line)
-                    .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textSecondary)
-                    .monospacedDigit()
-                    .padding(.top, titleToLine)
-                    .padding(.horizontal, Tokens.Spacing.screenPadding)
-            }
-            switch height {
-            case .large: ScrollView { padded }
-            case .content: padded
-            }
-        }
-        .padding(.top, headerTop)
-        .frame(maxHeight: height == .large ? .infinity : nil, alignment: .top)
-        // Its own height, whatever the sheet offers it: content taller than the first offer is still measured whole.
-        .fixedSize(horizontal: false, vertical: height == .content)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { measured in
-            if height == .content { contentHeight = measured }
+        // A navigation container with no bar: SwiftUI shows the keyboard's bar (`KeyboardBar`) only inside one.
+        NavigationStack {
+            sheet
+                .toolbar(.hidden, for: .navigationBar)
+                .containerBackground(.clear, for: .navigation)
         }
         .presentationDetents(detents)
         .presentationBackground {
@@ -71,6 +57,32 @@ struct SheetFrame<Content: View>: View {
                 .overlay { ContainerRelativeShape().strokeBorder(Tokens.Color.sheetRim, lineWidth: rimWidth) }
         }
         .presentationDragIndicator(.visible)
+    }
+
+    private var sheet: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                if let title { header(title) }
+                if let line {
+                    Text(line)
+                        .font(Tokens.Typography.helper)
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                        .monospacedDigit()
+                        .padding(.top, titleToLine)
+                        .padding(.horizontal, Tokens.Spacing.screenPadding)
+                }
+            }
+            .padding(.top, headerTop)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
+            // Both heights scroll: with the keyboard up, the scrolling area ends at its bar and what is under it can
+            // be scrolled up into view (APEX README, "Forms and editing" › Keyboard). A short sheet as tall as its
+            // content does not move until then.
+            ScrollView {
+                padded.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func header(_ title: String) -> some View {
@@ -96,6 +108,8 @@ struct SheetFrame<Content: View>: View {
                         .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                         .glassEffect(.regular.tint(Tokens.Color.accent).interactive(), in: .circle)
                         .disabled(!canBeDone)
+                        // Its own name: the keyboard's bar has a Done of its own.
+                        .accessibilityIdentifier("sheet.done")
                 }
             }
             .padding(.horizontal, headerInset)
@@ -112,7 +126,8 @@ struct SheetFrame<Content: View>: View {
         switch height {
         case .large: [.large]
         // Until the content has been measured, the system's own half sheet.
-        case .content: [contentHeight.map(PresentationDetent.height) ?? .medium]
+        case .content:
+            [headerHeight.flatMap { header in contentHeight.map { .height(header + $0) } } ?? .medium]
         }
     }
 }

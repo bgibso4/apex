@@ -16,14 +16,9 @@ final class PauseProgramJourneyTests: XCTestCase {
     }
 
     func testAPausedProgramStaysPausedAfterAKillAndResumesOnHome() {
-        var app = launchApp(["-FreshData", "-Maxes"])
-        XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
-
-        // Pausing needs a program the app is on: Pillars, started today.
-        app.buttons["Choose a program"].tap()
-        app.buttons["program.pillars"].tap()
-        app.buttons["Start program"].tap()
-        XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
+        // Pausing needs a program the app is on: Pillars, running from today (`-Running`).
+        var app = launchApp(["-FreshData", "-Maxes", "-Running", "pillars"])
+        XCTAssertTrue(app.buttons["home.program"].appears(within: 10), failure(in: app, "Pillars did not start"))
 
         // Paused from the overview's menu, through the dialog; the paused card says it was written.
         app.buttons["home.program"].tap()
@@ -83,7 +78,8 @@ final class PauseProgramJourneyTests: XCTestCase {
             app.buttons["overview.resume"].appears(within: 5), failure(in: app, "The paused card is not there"))
     }
 
-    /// "Since Mon, Nov 30": the day is the day the test runs.
+    /// "Since Mon, Nov 30": the day the pause was written, the day the test runs, or the mocks' Thu, Aug 20 in
+    /// `overview.weeks`.
     private func since(in app: XCUIApplication) -> XCUIElementQuery {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Since '"))
     }

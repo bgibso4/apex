@@ -42,3 +42,47 @@ Split (local WIP commit 306806b on branch `test/ios-live-journey-split`, not pus
 - Re-run (the one allowed): CPU 68% idle, load 5.77, calm. Over: Calendar 20.9, Live 20.2, Pause 22.7, StartProgram 22.1. Three of the four are two-launch journeys.
 
 So launches got slower over the evening, with the Mac reading calm. Worth checking whether the simulator itself degrades (a long-booted sim: `xcrun simctl shutdown` then reboot, then measure one launch again) before blaming app code.
+
+## Measured again on a quiet Mac (perf1, 2026-12-02, after the display fix)
+
+Sources: this checkout's gate at 21:11 (`mac before the run: CPU 90% idle, load 2.35 · calm`), feat-ios-progress's gate at 21:23 (`CPU 87% idle, load 48.24 · calm`, read only), and `make steady ONLY=ApexUITests/AppJourneyTests` with RUNS=3 (`CPU 74% idle, load 10.42 · calm after a wait of 13 s`; `CPU 81% idle, load 8.69 · calm`) and with RUNS=2 (`CPU 79% idle, load 6.14 · calm after a wait of 17 s`; `CPU 85% idle, load 5.64 · calm`). DisplayLinkUserAgent read under 1% before each, except 14.9% before the RUNS=2 run. The phases come from the xcresult's child steps under each `Open` (script: `xcrun xcresulttool get test-results activities`, walking `childActivities`).
+
+**A launch costs about 4.8 s, the same in every journey, with or without `-FreshData`.** Every launch of the 14 journeys in the 21:11 gate:
+
+| Step (XCUITest's own names) | First launch of a test | Relaunch after `terminate()` |
+|---|---|---|
+| Terminate the app left by the previous test (or the kill) | 1.24 – 1.29 s | 1.03 – 1.07 s (the kill step) |
+| Launch | 0.00 s | 0.21 – 0.22 s |
+| Setting up automation session | 1.94 – 1.99 s | 1.93 – 1.97 s |
+| Wait for the app to idle | 1.54 – 1.61 s | 1.57 – 1.64 s |
+
+The other checkout's gate gave the same (1.91 – 1.99 s and 1.59 – 1.61 s). tidy1's 7.2 – 8.6 s were the hours when the display was burning 1.7 cores: on a quiet Mac it is 4.8 s, and `-FreshData` adds nothing that shows.
+
+**The app's own share is about 0.45 s of it.** With timestamps added for one run and taken out again (never committed), one launch of `AppJourneyTests` (21:27:06):
+
+| When | What |
+|---|---|
+| 07.249 | the app's process logs its first line |
+| 07.250 → 07.272 | `ApexApp.init`: `-FreshData`'s `Store.remove`, `Store(.file)` (migrations v1 to v14 on an empty file), `ProgramsModel`, `AppModel`: **22 ms** in all (remove 2 ms, store 17 ms) |
+| 07.28 → 08.95 | nothing of ours: the app is held until XCUITest has its automation session (the test daemon registers in the app at 08.950, the step ends at 08.98) |
+| 09.101 | `RootScreen`'s first `onAppear` |
+| 09.528 | the app tells XCUITest its main run loop is idle: **0.43 s** of first render (Home, the tab bar, accessibility on) |
+| 09.53 → 10.54 | nothing logged anywhere on the simulator by the app, the runner or testmanagerd; XCUITest's first query arrives at 10.541. That **1.0 s** is inside XCTest, after the app said idle |
+
+The app answers "animations idle" at once (no `repeatForever`; the only `TimelineView`s are Home's Resume card and the live workout, neither on the launch screen). XCUITest logged no idle timeout in the gate. Launched by `simctl` with no XCUITest, the same build is up (UIKit's launch task ended) 0.58 – 0.95 s after `simctl launch` returns plain, and 1.07 – 1.31 s with `-FreshData` (three runs each).
+
+**The simulator's age is not it** on a quiet Mac: this checkout's simulator, booted 10 minutes before, gave 2.08 s and 1.56 s; feat-ios-progress's, booted long before, 1.91 – 1.99 s and 1.59 – 1.61 s.
+
+### So: a launch costs what it costs
+
+Of the 4.8 s, about 4.3 s is XCUITest's: killing the old app, setting up its session while it holds the new one, and a second's pause after the app is idle. No public XCUITest setting shortens those, and a test-support fix can only move the app's 0.45 s, of which the 22 ms of database work is nothing to win. A pre-built database in place of `-FreshData` would save under 20 ms a launch. No fix is made.
+
+What a gate spends on it: 14 tests, 18 launches (four journeys launch twice), so about 18 × 3.6 s of launch and idle plus 17 kills of about 1.1 to 1.3 s: roughly 85 to 90 s of the 213 s.
+
+### Proposals (not this worker's to make)
+
+1. **A two-launch journey has about 9.6 s of launches** inside its 20 s limit, leaving about 10 s for its steps; the four of them (Start, Live's kill, End, Pause) run 13.2 to 15.4 s on a quiet Mac. When one must grow, splitting it does not help (each half pays 4.8 s again); moving a step to a Mac test does. Whether the limit should count launches is Ben's (the limits are his).
+2. **Fewer launches are the only big lever:** a journey that exists only to start a program from nothing and walk one screen pays 4.8 s for the start. Folding such walks into another journey's launch saves 4.8 s each, against the rule that one journey walks one flow. The lead's call, with Ben.
+3. **The slow gates of the evening** (about 300 s against 213 – 217 s) were not the app, nor the simulator's age: on a quiet Mac at 21:11 every launch measured as above. If gates slow again with the Mac reading calm, read `ps -o pcpu= -p $(pgrep DisplayLinkUserAgent)` and what else draws on the CPU or GPU before suspecting the app.
+
+The rest of the app's 0.43 s first render could be looked at with a Time Profiler trace of a `-UITest` launch (`xctrace` was not allowed in this session); at best it saves a few tenths of a second a launch, and it is product code.

@@ -37,7 +37,7 @@ import Training
         let programs: [Program]
     }
 
-    private let storage: any HistoryStorage
+    private let storage: any HistoryStorage & UnitsStorage
     private let source: () -> Source
     private var history: Loaded<ProgressHistory>?
     /// Which of the chip's pages, 0 the latest.
@@ -48,7 +48,7 @@ import Training
     /// The rows of Recent PRs shown at first (Locked "Recent PRs": "Three rows, then expand in place").
     private static let recordsAtRest = 3
 
-    init(storage: any HistoryStorage, source: @escaping () -> Source) {
+    init(storage: any HistoryStorage & UnitsStorage, source: @escaping () -> Source) {
         self.storage = storage
         self.source = source
     }
@@ -155,7 +155,7 @@ import Training
     }
 
     static func read(
-        _ storage: any HistoryStorage, _ programs: [Program], _ source: Source
+        _ storage: any HistoryStorage & UnitsStorage, _ programs: [Program], _ source: Source
     ) -> Loaded<ProgressHistory> {
         .reading("Progress", logger: logger) {
             let history = try storage.history()
@@ -166,7 +166,8 @@ import Training
                 today: source.today,
                 active: source.active,
                 lastEnded: source.lastEnded,
-                weekOpens: source.weekOpens
+                weekOpens: source.weekOpens,
+                measures: Measures(try storage.units())
             )
         }
     }

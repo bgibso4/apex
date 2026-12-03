@@ -16,10 +16,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case previewProgression = "preview.progression"
     case previewLift = "preview.lift"
     case previewBlock = "preview.block"
+    case previewStartAsks = "preview.startAsks"
     case overviewWeeks = "overview.weeks"
     case overviewProgression = "overview.progression"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
+    case overviewAccessories = "overview.accessories"
     case overviewPaused = "overview.paused"
     case overviewSchedule = "overview.schedule"
     case sessionPreview = "session.preview"
@@ -59,11 +61,19 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case reviewProgram = "review.program"
+    case reviewShowedUp = "review.showedUp"
+    case reviewStronger = "review.stronger"
+    case reviewRecords = "review.records"
+    case reviewRecordsMore = "review.recordsMore"
+    case reviewExtraWork = "review.extraWork"
+    case reviewEnd = "review.end"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
     case progressAll = "progress.all"
     case progressRecordsOpen = "progress.recordsOpen"
+    case progressKilograms = "progress.kilograms"
     case exercisesList = "exercises.list"
     case exercisesFilter = "exercises.filter"
     case exercisesNewMatches = "exercises.newMatches"
@@ -75,7 +85,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetMax = "exercise.setMax"
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
+    case runTab = "run.tab"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -99,13 +111,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     path: [.programs]
                 )
             )
-        case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
+        case .previewWeeks, .previewProgression, .previewLift, .previewBlock, .previewStartAsks:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewSchedule, .sessionPreview:
-            return pillarsOverview(arrange)
-        case .overviewPaused:
-            // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.
-            return pillarsOverview(pausedOn: .mockToday, arrange)
+        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
+            .overviewSchedule, .sessionPreview, .overviewPaused:
+            // Paused: the overview demo after ••• › Pause program › Pause Program, on the day the mocks are drawn.
+            return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
@@ -115,13 +126,17 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
-            return summary()
-        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
+            return reviewFrame.map { review(at: $0) } ?? summary()
+        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
+            .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:
             return progress()
+        case .runTab:
+            return runTab()
         }
     }
 
@@ -306,6 +321,10 @@ extension DesignedState {
         case .previewBlock:
             preview.content.tab = .progression
             preview.content.open(block: 0)
+        // e4a: Start tapped with Overhead Press's est. 1RM missing, the mock's 135 typed.
+        case .previewStartAsks:
+            preview.start()
+            preview.asking?.draft = "135"
         default:
             break
         }
@@ -315,7 +334,11 @@ extension DesignedState {
     /// `arrange` puts the preview where the state's mock has it.
     @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
         let home = HomeModel(
-            programs: .samples(maxes: Program.sampleMaxes, today: .mockToday),
+            // e4a's Start asks for Overhead Press: its est. 1RM is left out.
+            programs: .samples(
+                maxes: self == .previewStartAsks
+                    ? Program.sampleMaxes.filter { $0.key != "overhead-press" } : Program.sampleMaxes,
+                today: .mockToday),
             path: [.programs]
         )
         home.open(program: "summit")

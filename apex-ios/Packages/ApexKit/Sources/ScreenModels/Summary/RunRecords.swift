@@ -11,14 +11,17 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         public let exercise: Exercise
         public let value: String
         public let rise: String
+        /// The est. 1RM in pounds: what the Program review words through `Measures`.
+        public let pounds: Double
 
         public var name: String { exercise.name }
         public var id: String { name }
 
-        package init(exercise: Exercise, value: String, rise: String) {
+        package init(exercise: Exercise, value: String, rise: String, pounds: Double) {
             self.exercise = exercise
             self.value = value
             self.rise = rise
+            self.pounds = pounds
         }
     }
 
@@ -32,6 +35,9 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         public let weight: String
         /// The day it was set.
         public let day: String
+        /// The rep count and the weight in pounds: what the Program review words through `Measures`.
+        public let count: Int
+        public let pounds: Double
 
         public var name: String { exercise.name }
         public var id: String { name + reps }
@@ -75,7 +81,9 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             }
             let rise = Int(record.pounds.rounded()) - Int(start.rounded())
             let value = "\(Int(record.pounds.rounded())) lb"
-            return (EstimatedMax(exercise: record.exercise, value: value, rise: "+\(rise)"), rise)
+            return (
+                EstimatedMax(exercise: record.exercise, value: value, rise: "+\(rise)", pounds: record.pounds), rise
+            )
         }
         estimatedMaxes = rises.enumerated()
             .sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }
@@ -93,7 +101,9 @@ public nonisolated struct RunRecords: Equatable, Sendable {
                         exercise: record.exercise,
                         reps: count == 1 ? "1 rep · " : "\(count) reps · ",
                         weight: ExerciseCard.pounds(record.pounds),
-                        day: record.day.monthAndDay
+                        day: record.day.monthAndDay,
+                        count: count,
+                        pounds: record.pounds
                     )
                 }
             }

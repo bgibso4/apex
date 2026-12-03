@@ -26,6 +26,8 @@ struct ProgramPreviewScreen: View {
             Text(question.message)
         }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        // Each main lift with no est. 1RM, one after another, before the program starts (e4a).
+        .sheet(item: $model.asking) { SetMaxSheet(model: $0) }
     }
 }
 

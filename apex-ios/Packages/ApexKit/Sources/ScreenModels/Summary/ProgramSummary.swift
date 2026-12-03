@@ -45,6 +45,18 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     public let adherence: [Line]
     /// The run's working sets by group, then by muscle under each (15d).
     public let bodyParts: [BodyPartRow]
+    /// The weekday missed most, when one was missed more than once: Most missed's day, and the Program review's
+    /// "mostly Fridays". Nil when none was.
+    public let mostMissedDay: Weekday?
+    /// The longest run of sessions done one after another: the Program review's Best streak (NEEDS BEN 2 of its
+    /// plan; this page's Best streak counts weeks).
+    public let bestSessionStreak: Int
+    /// The weeks from the run's first day to its last (`RunProgress.weeks(endingOn:)`), pauses included: eleven for
+    /// Pillars run straight, twelve paused a week. The Program review's first frame.
+    public let weekCount: Int
+    /// The top card's Adherence and Adherence's Missed, as numbers: what the Program review's You showed up says.
+    public let adherencePercent: Int
+    public let missedCount: Int
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
@@ -69,6 +81,12 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
         bodyParts = BodyPartRow.rows(of: oldestFirst)
+        mostMissedDay = Self.mostMissed(progress.missed(endingOn: last))?.day
+        bestSessionStreak = progress.bestSessionStreak(endingOn: last)
+        weekCount = progress.weeks(endingOn: last)
+        // A finished run with none due (none planned) says 0%, as the top card does.
+        adherencePercent = progress.adherencePercent(endingOn: last) ?? 0
+        missedCount = progress.missed(endingOn: last).count
     }
 
     // MARK: - Main lifts
@@ -88,7 +106,13 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
                 : change < 0 ? .loss("−" + ExerciseCard.pounds(-change)) : .same
             return (
                 LiftChange(
-                    exercise: lift, start: ExerciseCard.pounds(first), end: ExerciseCard.pounds(last), change: words),
+                    exercise: lift,
+                    start: ExerciseCard.pounds(first),
+                    end: ExerciseCard.pounds(last),
+                    change: words,
+                    startPounds: first,
+                    endPounds: last
+                ),
                 change
             )
         }
@@ -119,7 +143,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             Line(label: "Missed", strong: "\(missed.count)", rest: missed.count == 1 ? " session" : " sessions"),
         ]
         if let most = mostMissed(missed) {
-            lines.append(Line(label: "Most missed", strong: nil, rest: most))
+            let rest = "\(most.day.name) · \(most.count) of the \(missed.count)"
+            lines.append(Line(label: "Most missed", strong: nil, rest: rest))
         }
         return lines
     }
@@ -141,12 +166,12 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         return Line(label: "Avg RPE", strong: SummaryStat.rpe(average), rest: across)
     }
 
-    /// "Friday · 2 of the 3": the weekday missed most, when it was missed more than once (NEEDS BEN 5); on a tie,
-    /// the one missed first.
-    private static func mostMissed(_ missed: [Day]) -> String? {
+    /// The weekday missed most and how often, when it was missed more than once (NEEDS BEN 5): "Friday · 2 of the
+    /// 3". On a tie, the one missed first.
+    private static func mostMissed(_ missed: [Day]) -> (day: Weekday, count: Int)? {
         let counts = Dictionary(grouping: missed, by: \.weekday)
         let most = counts.values.map(\.count).max() ?? 0
         guard most > 1, let day = missed.first(where: { counts[$0.weekday]?.count == most }) else { return nil }
-        return "\(day.weekday.name) · \(most) of the \(missed.count)"
+        return (day.weekday, most)
     }
 }

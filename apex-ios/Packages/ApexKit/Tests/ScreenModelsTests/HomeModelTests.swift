@@ -227,6 +227,7 @@ struct HomeModelTests {
         let preview = try preview(on: model)
         #expect(preview.title == "Summit")
 
+        try store.stateEveryMainLift(of: "summit")
         preview.start()
         preview.confirmStart()
 
@@ -287,6 +288,7 @@ struct HomeModelTests {
         let model = try home(today: "2026-08-20")
         model.openPrograms()
         model.open(program: "summit")
+        try store.stateEveryMainLift(of: "summit")
 
         try preview(on: model).start()
 

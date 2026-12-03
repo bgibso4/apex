@@ -53,7 +53,8 @@
                     rpe: 8,
                     program: "Pillars",
                     isDeload: false,
-                    hasRecord: false)
+                    hasRecord: false,
+                    measures: .standard)
             }
             let before = ExerciseSession(
                 workoutID: UUID(),
@@ -62,7 +63,8 @@
                 rpe: 8,
                 program: "Pillars",
                 isDeload: false,
-                hasRecord: false)
+                hasRecord: false,
+                measures: .standard)
             let runs = Program.builtIn.first { $0.name == "Pillars" }.map { program in
                 [
                     ProgressRun(
@@ -70,7 +72,10 @@
                 ]
             }
             return TrendSeries(
-                of: ([before] + sessions.filter { $0.day <= today }).reversed(), runs: runs ?? [], over: days)
+                of: ([before] + sessions.filter { $0.day <= today }).reversed(),
+                runs: runs ?? [],
+                over: days,
+                measures: .standard)
         }
     }
 #endif

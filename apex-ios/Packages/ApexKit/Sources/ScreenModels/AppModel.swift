@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import Training
 
@@ -9,6 +10,11 @@ import Training
     public let workout: WorkoutModel
     /// The Progress tab, over the same read of the run as Home.
     public let progress: ProgressModel
+    /// The Run tab, over the same storage.
+    public let run: RunModel
+    /// The Program review, shown over the whole app while it is open (3c): from the Done of the run's last session
+    /// until ✕ or View program summary.
+    public private(set) var review: ProgramReviewModel?
     #if DEBUG
         /// The device lab. Debug builds only.
         public let lab = LabModel()
@@ -26,6 +32,7 @@ import Training
         self.home = home
         workout = WorkoutModel(programs: home.programs, presence: presence)
         progress = home.programs.progress()
+        run = home.programs.runLog()
         // A workout in progress opens the app on it (decision 4, default A).
         self.selectedTab = workout.live == nil ? selectedTab : .workout
         // The tabs do not know each other: what one asks of another goes through here. Home's Start Workout and
@@ -41,6 +48,7 @@ import Training
         }
         workout.resume = { [weak self] in self?.home.resume() }
         workout.readAgain = { [weak self] in self?.refresh() }
+        workout.finished = { [weak self] in self?.openReview(after: $0) }
         workout.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.sessionDetail = { [home] in home.sessionDetail($0) }
         bell?.listen { [weak self] in
@@ -49,13 +57,32 @@ import Training
         }
     }
 
+    /// The Program review over the app when finished workout `id` did the run's last session. ✕ closes it on Home,
+    /// Home's path emptied; View program summary closes it on Home with the run's summary pushed, so its Back lands
+    /// on Home.
+    package func openReview(after id: UUID) {
+        guard let review = home.review(after: id) else { return }
+        review.leave = { [weak self, weak review] leaving in
+            guard let self, let review else { return }
+            self.review = nil
+            selectedTab = .home
+            switch leaving {
+            case .home: home.path = []
+            case .summary: home.path = [.summary(review.summary)]
+            }
+        }
+        self.review = review
+    }
+
     /// Reads again what the screens show. Called when the app comes back from the background: it may have been
     /// left open overnight.
     public func refresh() {
         home.refresh()
         workout.refresh()
-        // Progress reads when it is shown: at once while it is the tab he is on.
+        // Progress and Run read when shown: at once while it is the tab he is on.
         progress.storageChanged()
         if selectedTab == .progress { progress.appear() }
+        run.storageChanged()
+        if selectedTab == .run { run.appear() }
     }
 }

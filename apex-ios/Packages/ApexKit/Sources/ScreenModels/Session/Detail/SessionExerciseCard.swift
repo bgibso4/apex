@@ -96,15 +96,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
 
     /// "Target 4 × 5 · RPE 8": the week's sets and reps, seconds or meters, and its RPE cap when it states one.
     private static func target(_ planned: PlannedExercise) -> String {
-        let work =
-            switch planned.amount {
-            case .reps(let reps): "\(planned.sets) × \(reps)"
-            case .seconds(let seconds): "\(planned.sets) × \(seconds) s"
-            case .toFailure: "\(planned.sets) × \(SessionPlan.toFailure)"
-            case .meters(let meters): "\(planned.sets) × \(meters) m"
-            case .round: planned.sets == 1 ? "1 round" : "\(planned.sets) rounds"
-            }
-        return (["Target \(work)"] + (planned.rpeCap.map { ["RPE \($0)"] } ?? [])).joined(separator: " · ")
+        (["Target \(planned.work())"] + (planned.rpeCap.map { ["RPE \($0)"] } ?? [])).joined(separator: " · ")
     }
 
     private static func row(

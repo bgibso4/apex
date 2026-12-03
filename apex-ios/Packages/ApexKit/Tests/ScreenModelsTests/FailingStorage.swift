@@ -291,6 +291,16 @@ final class FailingStorage: AppStorage {
         return try store.units()
     }
 
+    func loggedRuns() throws -> [LoggedRun] {
+        if failsReads { throw Failed() }
+        return try store.loggedRuns()
+    }
+
+    func saveRun(_ run: LoggedRun) throws {
+        if failsWrites { throw Failed() }
+        try store.saveRun(run)
+    }
+
     func setWeightUnit(_ unit: WeightUnit) throws {
         if failsWrites { throw Failed() }
         try store.setWeightUnit(unit)

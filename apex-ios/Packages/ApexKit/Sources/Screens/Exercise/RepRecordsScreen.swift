@@ -86,7 +86,7 @@ struct RepRecordsScreen: View {
                         .font(Tokens.Typography.recordLarge)
                         .tracking(Tokens.Typography.recordLargeTracking)
                         .foregroundStyle(Tokens.Color.text)
-                    Text("lb")
+                    Text(latest.unit)
                         .font(Tokens.Typography.helper)
                         .foregroundStyle(Tokens.Color.textMuted)
                 }

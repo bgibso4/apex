@@ -2,8 +2,8 @@ import ScreenModels
 import SwiftUI
 
 /// One block of a program's Weeks list: its name and its weeks over a card with a row per week. A week opens in
-/// place to its sessions. In a run a week behind it is drawn grey with how many of its sessions are done, and the
-/// check once all are; the one it is in says so in the accent.
+/// place to its sessions. In a run a week behind it is drawn grey with how many of its sessions are done, with no
+/// check: an open week's sessions carry theirs (Ben, 2026-12-03); the one it is in says so in the accent.
 /// Design: APEX README, Program preview and Program overview. The measurements are the two demos'
 /// (design/export/app/preview.dc.html, program.dc.html).
 struct WeeksBlockCard: View {
@@ -54,9 +54,6 @@ struct WeeksBlockCard: View {
                 Text(week.note)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(week.fill == .current ? Tokens.Color.accent : Tokens.Color.textMuted)
-                if week.isDone {
-                    DoneCheck()
-                }
                 Image(systemName: "chevron.down")
                     .font(Tokens.Typography.helper)
                     .rotationEffect(openWeeks.contains(week.number) ? .degrees(180) : .zero)

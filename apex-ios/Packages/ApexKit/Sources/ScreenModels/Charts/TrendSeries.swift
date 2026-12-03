@@ -47,13 +47,15 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     public let sessions: [Session]
     /// The best before the period; nil with nothing before it.
     public let bestBefore: Double?
-    /// The three labelled lines: low, middle, high, in pounds.
+    /// The three labelled lines: low, middle, high, in pounds, at round values of the shown unit.
     public let scale: [Double]
+    /// Its numbers are shown through it: the Weight setting.
+    let measures: Measures
     public let months: [MonthLabel]
     public let strip: TrendStrip
 
-    /// The steps a scale may take, in pounds: the smallest that leaves the most under the top line is taken. The
-    /// Weight graph's scale takes the same (`WeightSeries`).
+    /// The steps a scale may take, in the shown unit: the smallest that leaves the most under the top line is taken.
+    /// The Weight graph's scale takes the same (`WeightSeries`).
     static let steps: [Double] = [5, 10, 20, 25, 40, 50, 100, 200]
     /// The low line is the least rounded down to this.
     private static let floor: Double = 10
@@ -61,8 +63,11 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     /// (the demo's All).
     private static let monthsLabelled = 7
 
-    /// `sessions` of one exercise, the newest first (`ExerciseDetailPage`'s); `runs` the newest first.
-    package init(of sessions: [ExerciseSession], runs: [ProgressRun], over days: ClosedRange<Day>) {
+    /// `sessions` of one exercise, the newest first (`ExerciseDetailPage`'s); `runs` the newest first; its numbers
+    /// and its scale in `measures`' unit.
+    package init(
+        of sessions: [ExerciseSession], runs: [ProgressRun], over days: ClosedRange<Day>, measures: Measures
+    ) {
         let scored = sessions.reversed().compactMap { session in
             session.estimatedMax.map { (session: session, pounds: $0) }
         }
@@ -87,7 +92,9 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
         }
         self.sessions = placed
         bestBefore = before
-        scale = Self.scale(covering: placed.flatMap { [$0.line, $0.best] } + [before].compactMap(\.self))
+        self.measures = measures
+        scale = Self.scale(
+            covering: placed.flatMap { [$0.line, $0.best] } + [before].compactMap(\.self), in: measures)
         months = Self.months(over: days)
         strip = TrendStrip(runs: runs, over: days)
     }
@@ -119,13 +126,17 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
         return (pounds - low) / (high - low)
     }
 
-    /// Low, middle and high at round values: the low the least rounded down to 10, then the smallest step whose two
-    /// reach past the most.
-    private static func scale(covering values: [Double]) -> [Double] {
-        guard let least = values.min(), let most = values.max() else { return [] }
+    /// "340", "154": a scale line's label, to the whole pound or kilogram.
+    public func label(ofLine pounds: Double) -> String { measures.wholeWeight(pounds) }
+
+    /// Low, middle and high at round values of the shown unit, in pounds: the low the least rounded down to 10, then
+    /// the smallest step whose two reach past the most.
+    private static func scale(covering values: [Double], in measures: Measures) -> [Double] {
+        let shown = values.map(measures.weightValue)
+        guard let least = shown.min(), let most = shown.max() else { return [] }
         let low = (least / floor).rounded(.down) * floor
         let step = steps.first { low + 2 * $0 > most } ?? (most - low)
-        return [low, low + step, low + 2 * step]
+        return [low, low + step, low + 2 * step].map(measures.pounds(ofWeight:))
     }
 
     /// The labels under the strip over `days`: the Weight graph's too (`WeightSeries`).

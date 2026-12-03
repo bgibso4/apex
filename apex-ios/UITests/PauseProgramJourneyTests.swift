@@ -20,7 +20,7 @@ final class PauseProgramJourneyTests: XCTestCase {
         // Pausing needs a program the app is on: Pillars, started today.
         app.buttons["Choose a program"].tap()
         app.buttons["program.pillars"].tap()
-        app.buttons["Start program"].tap()
+        startProgram(in: app, until: app.buttons["home.program"])
         XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
 
         // The overview's menu, then the system's dialog: nothing is paused until its button is tapped. The menu's

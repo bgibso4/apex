@@ -18,7 +18,7 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         // An overview needs a program the app is on: Pillars, started today.
         app.buttons["Choose a program"].tap()
         app.buttons["program.pillars"].tap()
-        app.buttons["Start program"].tap()
+        startProgram(in: app, until: app.buttons["home.program"])
         XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
 
         // Home's card opens the overview, which reads the run from the database: its first week, in its first

@@ -19,7 +19,7 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         app.buttons["Choose a program"].tap()
         XCTAssertTrue(app.navigationBars["Programs"].appears(within: 5), failure(in: app, "Programs did not open"))
         app.buttons["program.pillars-hypertrophy"].tap()
-        app.buttons["Start program"].tap()
+        startProgram(in: app, until: app.staticTexts["Week 1 of 6"])
         XCTAssertTrue(app.staticTexts["Week 1 of 6"].appears(within: 5), failure(in: app, "The program did not start"))
 
         app.tabBars.buttons["Workout"].tap()

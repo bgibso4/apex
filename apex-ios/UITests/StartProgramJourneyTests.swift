@@ -15,11 +15,11 @@ final class StartProgramJourneyTests: XCTestCase {
         var app = launchApp(["-FreshData"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
 
-        // Programs, then a program's preview, then Start. No program is active, so nothing is asked.
+        // Programs, then a program's preview, then Start. No program is active, so only the est. 1RMs are asked.
         app.buttons["Choose a program"].tap()
         open("program.pillars-hypertrophy", titled: "Pillars Hypertrophy", in: app)
         XCTAssertTrue(app.staticTexts["Week 1"].appears(within: 5), "The preview does not list its weeks")
-        app.buttons["Start program"].tap()
+        startProgram(in: app, until: app.staticTexts["Week 1 of 6"])
         XCTAssertTrue(
             app.staticTexts["Week 1 of 6"].appears(within: 5),
             failure(in: app, "Home does not show the program started"))
@@ -52,6 +52,7 @@ final class StartProgramJourneyTests: XCTestCase {
         let alert = app.alerts["End Pillars Hypertrophy and start Pillars?"]
         XCTAssertTrue(alert.appears(within: 5), "Start did not ask before ending the active program")
         alert.buttons["Start Pillars"].tap()
+        answerStartAsks(in: app, until: app.staticTexts["Week 1 of 11"])
         XCTAssertTrue(
             app.staticTexts["Week 1 of 11"].appears(within: 5),
             failure(in: app, "Home does not show the second program"))

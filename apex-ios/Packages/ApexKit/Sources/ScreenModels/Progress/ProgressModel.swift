@@ -133,6 +133,7 @@ import Training
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }
+        detail.showExercise = { [weak self] in self?.open($0) }
         path.append(.sessionDetail(detail))
     }
 

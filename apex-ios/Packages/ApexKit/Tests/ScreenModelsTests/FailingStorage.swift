@@ -21,6 +21,8 @@ final class FailingStorage: AppStorage {
     var failsHistoryRead = false
     /// Fails the check-in's read of the latest finished workout, alone.
     var failsCheckInRead = false
+    /// Fails the read of the Weight and Distance settings, alone.
+    var failsUnitsRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -109,9 +111,24 @@ final class FailingStorage: AppStorage {
         try store.note(exerciseID: exerciseID, text)
     }
 
-    func reorder(_ slotIDs: [Exercise.ID]) throws {
+    func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID]) throws {
         if failsWrites { throw Failed() }
-        try store.reorder(slotIDs)
+        try store.reorder(slotIDs, removing: removing)
+    }
+
+    func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.swap(planned, for: exerciseID)
+    }
+
+    func undoSwap(of planned: Exercise.ID) throws {
+        if failsWrites { throw Failed() }
+        try store.undoSwap(of: planned)
+    }
+
+    func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws {
+        if failsWrites { throw Failed() }
+        try store.addToWorkout(exerciseID, order: order)
     }
 
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
@@ -258,4 +275,10 @@ final class FailingStorage: AppStorage {
         if failsWrites { throw Failed() }
         try store.ratePain(pain, ofWorkout: id, at: moment, in: zone)
     }
+
+    func units() throws -> Units {
+        if failsReads || failsUnitsRead { throw Failed() }
+        return try store.units()
+    }
+
 }

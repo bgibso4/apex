@@ -59,11 +59,14 @@ public struct AllExercisesPage: Hashable, Sendable {
     }
 
     /// A–Z, a section per first letter (r1b), of the exercises whose name holds `search` (ignoring case) and that
-    /// pass `filter`.
-    public func sections(matching search: String, filter: ExerciseFilter) -> [ExerciseSection] {
+    /// pass `filter`, leaving out `excluded` (the live workout's picker: those already in the workout).
+    public func sections(
+        matching search: String, filter: ExerciseFilter, excluding excluded: Set<Exercise.ID> = []
+    ) -> [ExerciseSection] {
         let query = search.trimmingCharacters(in: .whitespaces)
         let shown = items.filter { item in
-            (query.isEmpty || item.exercise.name.localizedCaseInsensitiveContains(query))
+            !excluded.contains(item.exercise.id)
+                && (query.isEmpty || item.exercise.name.localizedCaseInsensitiveContains(query))
                 && filter.passes(item.exercise, isMainLift: item.isMainLift)
         }
         var sections: [ExerciseSection] = []

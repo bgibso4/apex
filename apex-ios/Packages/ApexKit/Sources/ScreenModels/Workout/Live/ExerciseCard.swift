@@ -21,6 +21,12 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
 
     public let id: Exercise.ID
     public let name: String
+    /// "for Barbell Row" under the name of an exercise swapped in, beside its Swapped tag (the live demo's
+    /// `swapLine`). Nil for the plan's own and an added one.
+    public let standsFor: String?
+    /// The foot's middle pill: "Swap", "Undo swap" once swapped, nil once a set is logged or runs (a default: a
+    /// swap would strand them) and for an added exercise, which the bin in Reorder takes away.
+    public let swap: String?
     /// "RPE ≤ 8", "75% · RPE ≤ 7", "RPE ≤ 8 · then 1 box jump", "per side". Nil when the program states none.
     public let target: String?
     /// "Weight" for an exercise that takes one, "Lb" for a carry, "Meters" for a distance alone; nil leaves the
@@ -62,6 +68,10 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
+        standsFor = entry.replaced.map { "for \($0.name)" }
+        // A set running is the exercise's start, as one logged is (`LiveWorkout.untouched`).
+        let isStarted = entry.isStarted || running?.exerciseID == entry.exercise.id
+        swap = isStarted || entry.isAdded ? nil : (entry.replaced == nil ? "Swap" : "Undo swap")
         let toFailure = planned.amount == .toFailure
         // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [
@@ -95,7 +105,10 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
         tally = isFinished ? "\(count) ✓\(rated)" : count
         memberTally = isFinished ? "✓\(rated)" : ""
-        lastLine = entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight) }
+        // An exercise added and never done says so (the live demo's "Never done, you fill in the first set").
+        lastLine =
+            entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight) }
+            ?? (entry.isAdded ? "Never done" : nil)
     }
 
     /// A row's look: logged, running, the next to log (none while another of its sets runs, as the demo's), or
@@ -120,10 +133,9 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
-    /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10).
-    public static func pounds(_ pounds: Double) -> String {
-        pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
-    }
+    /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10). Its rule is `Measures`'; the screens
+    /// still calling this follow the Weight setting with follow-up 7 of the 2026-12-02 export.
+    public static func pounds(_ pounds: Double) -> String { Measures.standard.weight(pounds) }
 
     /// "8", "0:30", "40".
     static func value(_ values: SetValues) -> String {

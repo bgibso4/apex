@@ -54,6 +54,7 @@ The export draws no app icon. Both icons are in `App/Assets.xcassets`, one 1024 
 
 - **`AppIcon`, APEX's:** the old app's icon as it is (`apex-rn/assets/icon.png`): the logo mark in white on its near-black.
 - **`AppIconDev`, APEX Dev's:** the same, with a band in `accent` across its foot, a fifth of the icon (210 of 1024 px), "DEV" in Exo 2 ExtraBold (the wordmark's font) in `on-accent`; the icon above it drawn at 82%, its mark centred in the room over the band, so the band never meets the mark's feet. Option C of three drawn on 2026-12-01 (`docs/decisions/2026-12-01-dev-icon/`): Ben's pick ("For the icon use option C please"), in place of B, the pill first built.
+- **`LaunchMark`, the launch screen's** (launch-decisions 1b): the icon's A mark alone, centred on `LaunchBackground` (#090A0C, `field-base`), for both apps. Made from the old app's large mark (`apex-rn/assets/logo-mark.png`, 3810 × 4092 px with alpha, the icon's own mark), scaled to 642 × 693 px and filled with the icon's white (#E6E2E1, measured on `AppIcon`), one PNG at 3x: 214 × 231 pt, the mark's share of the icon's width (544 of 1024 px) on an iPhone 17's 402 pt, so the launch zoom carries it at the size it has on the icon. The mock draws no size: a default, NEEDS BEN. Nothing in the build reads `apex-rn/`.
 - They were drawn with scripts that are not kept (over the old icon: AppKit for B, Core Graphics for C); the decision folder has the three options. A new icon is a new image here, and its row in that folder.
 
 ## Decided on the phone

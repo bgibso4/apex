@@ -33,6 +33,8 @@ public struct WorkoutRecord: Equatable, Sendable {
     /// The order Ben chose for its slots in Reorder, each slot known by its first exercise
     /// (`LiveWorkout.Slot.id`). Empty: the session's order.
     public let order: [Exercise.ID]
+    /// The exercises swapped in and added (Swap, Add exercise), by when each was made.
+    public let changes: [WorkoutChange]
 
     public init(
         week: Int,
@@ -48,6 +50,7 @@ public struct WorkoutRecord: Equatable, Sendable {
         skipReasons: [Exercise.ID: SkipReason] = [:],
         notes: WorkoutNotes = WorkoutNotes(),
         order: [Exercise.ID] = [],
+        changes: [WorkoutChange] = [],
         id: UUID? = nil
     ) {
         self.id = id
@@ -64,6 +67,7 @@ public struct WorkoutRecord: Equatable, Sendable {
         self.skipReasons = skipReasons
         self.notes = notes
         self.order = order
+        self.changes = changes
     }
 
     /// The day it counts for: the date it started, where he was (Ben, 2026-12-01, 9A). Home's This week and the
@@ -104,6 +108,7 @@ public struct WorkoutRecord: Equatable, Sendable {
             skipReasons: skipReasons.filter { $0.key != running?.exerciseID },
             notes: notes,
             order: order,
+            changes: changes,
             id: id
         )
     }

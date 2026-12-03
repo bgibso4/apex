@@ -21,6 +21,7 @@
             try store.resumeRun(on: try #require(Day(iso: "2026-08-19")))
             try store.setEstimatedMax(300, for: "back-squat")
             try store.setWeightUnit(.kilograms)
+            try store.saveRun(LoggedRun(day: try #require(Day(iso: "2026-08-18")), meters: 5_000, seconds: 1_500))
             try store.add(ExerciseFields(name: "Pec Deck", muscles: [.chest]))
             try store.archive("back-squat", on: try #require(Day(iso: "2026-08-19")))
             try store.edit("back-squat", to: ExerciseFields(name: "High-Bar Squat", muscles: [.quads]))

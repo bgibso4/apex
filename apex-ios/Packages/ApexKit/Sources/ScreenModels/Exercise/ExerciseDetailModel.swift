@@ -20,6 +20,12 @@ import Training
     public var note: String? { exercise.note }
     /// Resources' links, in the order they were added, read with the page.
     public internal(set) var links: [ExerciseLink] = []
+    /// Add link's field, open in the card with what is typed so far; nil while the card shows the Add link row.
+    public var linkBeingAdded: String?
+    /// Edit link's alert, while it is up.
+    public var linkBeingEdited: LinkDraft?
+    /// The link Remove took, while its Undo is offered.
+    public internal(set) var removedLink: ExerciseLink?
     /// Edit exercise's sheet, while it is open.
     public var editing: EditExerciseModel?
     /// The page, or the failure of the read it comes from: never an empty page.
@@ -53,7 +59,9 @@ import Training
     let storage: any HistoryStorage & ExercisesStorage
     /// The app's programs as written: each read lays the edits over them (`ExerciseCatalog`).
     private let definitions: [Program]
-    private let source: () -> ProgressModel.Source
+    let source: () -> ProgressModel.Source
+    /// The catalog the last read made; nil when it failed.
+    private(set) var catalog: ExerciseCatalog?
     private var history: Loaded<ProgressHistory>
     private var isMainLift: Bool
     /// Which of the chip's pages, 0 the latest.
@@ -76,6 +84,7 @@ import Training
         history = read.history
         archivedOn = read.archivedOn
         links = read.links
+        catalog = read.catalog
         page = read.history.map {
             ExerciseDetailPage(of: read.exercise, isMainLift: read.isMainLift, in: $0, chip: .sixMonths, index: 0)
         }
@@ -160,7 +169,7 @@ import Training
         if writeFailure == nil { reload() }
     }
 
-    private func reload() {
+    func reload() {
         isStale = false
         let read = Self.read(exercise, storage, definitions, source())
         exercise = read.exercise
@@ -168,6 +177,7 @@ import Training
         history = read.history
         archivedOn = read.archivedOn
         links = read.links
+        catalog = read.catalog
         show(index)
     }
 
@@ -178,6 +188,7 @@ import Training
         var history: Loaded<ProgressHistory>
         var archivedOn: Day?
         var links: [ExerciseLink] = []
+        var catalog: ExerciseCatalog?
     }
 
     /// The catalog (the exercise as Ben edited it, the day it was archived), its links and Progress's read over the
@@ -204,7 +215,8 @@ import Training
             isMainLift: catalog.isMainLift(current, on: now.active?.program),
             history: ProgressModel.read(storage, catalog.programs, now),
             archivedOn: catalog.archivedOn(exercise.id),
-            links: links
+            links: links,
+            catalog: catalog
         )
     }
 

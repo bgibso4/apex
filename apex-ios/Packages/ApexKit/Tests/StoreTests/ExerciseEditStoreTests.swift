@@ -62,8 +62,14 @@ struct ExerciseEditStoreTests {
         #expect(try store.exercises().edited.isEmpty)
     }
 
+    /// A store whose clock moves a second at each reading: links are in the order of their moments.
+    private func ticking() throws -> Store {
+        let clock = try Clock((10...59).map { "2026-08-20T14:03:\($0).000Z" })
+        return try Store(.inMemory, now: { clock.now() })
+    }
+
     @Test func linksAreReadInTheOrderTheyWereAddedForTheirExerciseOnly() throws {
-        let store = try Store(.inMemory)
+        let store = try ticking()
         try store.addLink(to: "back-squat", address: "https://youtu.be/a", title: "YouTube video")
         try store.addLink(to: "bench-press", address: "https://example.com", title: "example.com")
         try store.addLink(to: "back-squat", address: "https://www.instagram.com/reel/b", title: "Instagram reel")
@@ -71,7 +77,7 @@ struct ExerciseEditStoreTests {
     }
 
     @Test func aLinkIsEditedRemovedAndRestoredInItsPlace() throws {
-        let store = try Store(.inMemory)
+        let store = try ticking()
         try store.addLink(to: "back-squat", address: "https://a.com", title: "a.com")
         try store.addLink(to: "back-squat", address: "https://b.com", title: "b.com")
         let first = try #require(try store.links(of: "back-squat").first)

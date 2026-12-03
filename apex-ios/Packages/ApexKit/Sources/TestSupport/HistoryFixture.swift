@@ -256,7 +256,7 @@ extension DesignedState {
             if self == .exercisesFilter { exercises.isFiltering = true }
             if self == .exercisesNewMatches {
                 exercises.openNewExercise()
-                exercises.newExercise?.name = "Press"
+                exercises.newExercise?.draft.name = "Press"
             }
         case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseArchiveAsk,
             .exercisesArchived:

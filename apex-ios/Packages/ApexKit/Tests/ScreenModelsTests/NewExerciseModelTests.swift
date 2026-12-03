@@ -197,7 +197,7 @@ struct NewExerciseModelTests: ProgressTesting {
 
         progress.path = [.allExercises(list)]
         let again = try opened(list)
-        again.name = "Squat"
+        again.draft.name = "Squat"
         again.openMatch(try #require(again.matches.shown.first).id)
         #expect(list.newExercise == nil)
         guard case .exercise(_, nil)? = progress.path.last else {

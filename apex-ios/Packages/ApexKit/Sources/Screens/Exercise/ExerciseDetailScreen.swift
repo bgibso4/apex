@@ -3,8 +3,9 @@ import SwiftUI
 
 /// Exercise detail: the exercise's name with the body parts it trains under it, the period at the right over its
 /// chips, the est. 1RM card, Rep records and Sessions (exercise-decisions, the Locked tables; exercise-detail-notes;
-/// plan 2026-12-02-exercise-detail). Read only. Resources and the Note card are not built (rule 7); a section with
-/// nothing in it is left out, as no demo draws one empty.
+/// plan 2026-12-02-exercise-detail), then the Note card (no note, no card) and Resources, always there for its Add
+/// link. Another section with nothing in it is left out, as no demo draws one empty. Remove's Undo is a bar at the
+/// foot of the page while it is offered.
 /// Design: design/export/app/exercise.dc.html. The page's column is the demo's (`gap:10px`); the period's row 24
 /// tall, past the page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall; a section's label 14 above it and 8
 /// over its card (`margin:14px 2px -2px`).
@@ -37,13 +38,20 @@ struct ExerciseDetailScreen: View {
         .onAppear { model.appear() }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .failureAlert("Could not change the exercise", failure: $model.writeFailure)
+        .sheet(item: $model.editing) { EditExerciseSheet(model: $0) }
+        .overlay(alignment: .bottom) {
+            if let removed = model.removedLink {
+                UndoBar(text: "Removed \(removed.title)", undo: model.undoRemove, gone: model.forgetRemoved)
+                    .id(removed.id)
+            }
+        }
     }
 
-    /// ••• (the demo's, Apple's menu with an icon at each row's right: "Decided by Ben", 2026-12-01). Archive asks
-    /// first; Unarchive, while it is archived, asks nothing. Edit exercise is not here: no table holds an edit of a
-    /// built-in exercise yet (plan, PR 4).
+    /// ••• (the demo's, Apple's menu with an icon at each row's right: "Decided by Ben", 2026-12-01): Edit exercise,
+    /// then Archive, which asks first, or Unarchive, while it is archived, which asks nothing.
     private var menu: some View {
         Menu("More", systemImage: "ellipsis") {
+            Button("Edit exercise", systemImage: "pencil", action: model.openEdit)
             if model.isArchived {
                 Button("Unarchive", systemImage: "tray.and.arrow.up", action: model.unarchive)
             } else {
@@ -106,6 +114,12 @@ struct ExerciseDetailScreen: View {
                 sessions(page)
             }
         }
+        if let note = model.note {
+            section("Note") {
+                Card { SessionNoteLine(note) }
+            }
+        }
+        section("Resources") { ResourcesCard(model: model) }
     }
 
     private func sessions(_ page: ExerciseDetailPage) -> some View {

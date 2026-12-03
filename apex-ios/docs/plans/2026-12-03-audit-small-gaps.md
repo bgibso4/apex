@@ -134,7 +134,7 @@ Ben, 2026-12-03 (picks page, pick 8): "Hide it until you give an address for the
 
 `apex-ios/docs/decisions/2026-12-03-picks-page/decisions.md` is the lead's answers file copied byte for byte (his
 words verbatim, then the table). `apex-ios/docs/decisions/README.md` gains its row: what was shown (the lead's
-picks page: the day circle's options and the audit's questions) and what is still open.
+picks page, https://claude.ai/artifact/7qEe2VFwMc5RdzANSaxxmx, private to Ben: the day circle's options and the audit's questions) and what is still open.
 
 ## Done for this pull request
 

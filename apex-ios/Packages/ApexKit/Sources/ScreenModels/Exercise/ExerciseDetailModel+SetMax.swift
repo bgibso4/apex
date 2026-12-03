@@ -14,16 +14,9 @@ extension ExerciseDetailModel {
         let today = todaysPage()
         let lift = exercise
         let mine = today?.isStated == true ? stated?.pounds : nil
-        settingMax = SetMaxModel(lift: lift, stated: mine, sets: today?.setsNow) { [weak self] pounds in
-            guard let self else { return nil }
-            let failure = StorageFailure.writing("Set est. 1RM", logger: Self.logger) {
-                try storage.setEstimatedMax(pounds, for: lift.id)
-            }
-            if failure == nil {
-                settingMax = nil
-                reload()
-            }
-            return failure
+        settingMax = SetMaxModel(lift: lift, stated: mine, sets: today?.setsNow, storage: storage) { [weak self] in
+            self?.settingMax = nil
+            self?.reload()
         }
     }
 }

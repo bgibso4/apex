@@ -11,7 +11,7 @@ final class EndProgramJourneyTests: XCTestCase {
     }
 
     func testAProgramIsEndedHomeSaysSoAndItStaysEndedAfterAKill() {
-        var app = launchApp(["-FreshData"])
+        var app = launchApp(["-FreshData", "-Maxes"])
         let noProgram = app.staticTexts["No Active Program"]
         // "Pillars ended Nov 29": the day is the day the test runs.
         var ended = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pillars ended '"))

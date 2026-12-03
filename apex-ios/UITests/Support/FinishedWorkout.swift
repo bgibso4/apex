@@ -6,7 +6,7 @@ extension XCTestCase {
     /// nothing was logged, so every exercise is listed there. It returns on the Workout tab, past Workout complete.
     @MainActor
     func launchWithTodaysWorkoutFinished() -> XCUIApplication {
-        let app = launchApp(["-FreshData"])
+        let app = launchApp(["-FreshData", "-Maxes"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
         app.buttons["Choose a program"].tap()
         XCTAssertTrue(app.navigationBars["Programs"].appears(within: 5), failure(in: app, "Programs did not open"))

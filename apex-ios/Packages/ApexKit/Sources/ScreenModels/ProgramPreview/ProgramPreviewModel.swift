@@ -20,6 +20,9 @@ import Training
 
     /// What Start asks first, while another program is active. Nil when there is nothing to ask.
     public var question: StartQuestion?
+    /// The est. 1RM Start asks for, while one of the program's main lifts has none (e4a): one lift at a time, in
+    /// the program's order. ✕ (nil) starts nothing.
+    public var asking: SetMaxModel?
     /// A Start that failed, in its read or its write. It is said on the screen: a start that fails never looks
     /// done.
     public var failure: StorageFailure?
@@ -27,7 +30,7 @@ import Training
 
     private let program: Program
     private let catalog: [Program]
-    private let storage: any ProgramsStorage
+    private let storage: any ProgramsStorage & ExercisesStorage
     private let today: () -> Day
     private let started: () -> Void
     private var hasStarted = false
@@ -38,7 +41,7 @@ import Training
     init(
         program: Program,
         catalog: [Program],
-        storage: any ProgramsStorage,
+        storage: any ProgramsStorage & ExercisesStorage,
         today: @escaping () -> Day,
         started: @escaping () -> Void
     ) {
@@ -60,20 +63,39 @@ import Training
         failureTitle = "Could not start \(program.name)"
     }
 
-    /// "Start program". With no program active it starts this one. With one active it asks first, and writes
-    /// nothing until `confirmStart()`.
+    /// "Start program". With another program active it asks first, and writes nothing until `confirmStart()`. Then,
+    /// or at once with none active, it asks for each main lift with no est. 1RM (`asking`), and begins after the
+    /// last. While a lift is being asked for it does nothing.
     public func start() {
+        guard asking == nil else { return }
         attempt {
-            guard let run = try storage.currentRun() else { return try begin() }
+            guard let run = try storage.currentRun() else { return try askOrBegin() }
             question = StartQuestion(
                 ending: catalog.first { $0.id == run.programID }?.name, starting: program.name)
         }
     }
 
-    /// The alert's "Start": ends the program the app is on and starts this one.
+    /// The alert's "Start": asks for each main lift with no est. 1RM, then ends the program the app is on and starts
+    /// this one. Nothing ends until the last ✓.
     public func confirmStart() {
         question = nil
-        attempt(begin)
+        guard asking == nil else { return }
+        attempt(askOrBegin)
+    }
+
+    /// Asks for the first main lift with no est. 1RM, or, with none missing, begins and closes the sheet. A failure
+    /// after a ✓ goes back to the sheet, which stays, never to an alert on a sheet that is closing.
+    private func askOrBegin() throws {
+        let maxes = try storage.estimatedMaxes()
+        guard let lift = program.mainLifts.map(\.lift).first(where: { maxes[$0.id] == nil }) else {
+            try begin()
+            asking = nil
+            return
+        }
+        asking = SetMaxModel(asking: lift, for: program, storage: storage) { [weak self] in
+            guard let self else { return nil }
+            return StorageFailure.writing(failureTitle, logger: logger, askOrBegin)
+        }
     }
 
     /// The run begins the day Start is tapped, which may not be the day the preview was opened.

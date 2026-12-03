@@ -16,6 +16,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case previewProgression = "preview.progression"
     case previewLift = "preview.lift"
     case previewBlock = "preview.block"
+    case previewStartAsks = "preview.startAsks"
     case overviewWeeks = "overview.weeks"
     case overviewProgression = "overview.progression"
     case overviewLift = "overview.lift"
@@ -108,7 +109,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
                     path: [.programs]
                 )
             )
-        case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
+        case .previewWeeks, .previewProgression, .previewLift, .previewBlock, .previewStartAsks:
             return summitPreview(arrange)
         case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
             .overviewSchedule, .sessionPreview, .overviewPaused:
@@ -317,6 +318,10 @@ extension DesignedState {
         case .previewBlock:
             preview.content.tab = .progression
             preview.content.open(block: 0)
+        // e4a: Start tapped with Overhead Press's est. 1RM missing, the mock's 135 typed.
+        case .previewStartAsks:
+            preview.start()
+            preview.asking?.draft = "135"
         default:
             break
         }
@@ -326,7 +331,11 @@ extension DesignedState {
     /// `arrange` puts the preview where the state's mock has it.
     @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
         let home = HomeModel(
-            programs: .samples(maxes: Program.sampleMaxes, today: .mockToday),
+            // e4a's Start asks for Overhead Press: its est. 1RM is left out.
+            programs: .samples(
+                maxes: self == .previewStartAsks
+                    ? Program.sampleMaxes.filter { $0.key != "overhead-press" } : Program.sampleMaxes,
+                today: .mockToday),
             path: [.programs]
         )
         home.open(program: "summit")

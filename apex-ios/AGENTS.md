@@ -11,7 +11,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | The store: any change to the store, a migration or a query | `docs/areas/data.md` | "Data" | 19.9 KB |
 | A program's preview or its overview | `docs/areas/programs.md` | "A program's two screens" | 10.4 KB |
 | Home | `docs/areas/home.md` | "Home" | 12.0 KB |
-| The Workout tab, the live workout, Workout complete | `docs/areas/workout-tab.md` | "The Workout tab" | 17.6 KB |
+| The Workout tab, the live workout, Workout complete, the lock-screen card and Dynamic Island, the rest-over banner | `docs/areas/workout-tab.md` | "The Workout tab" | 17.6 KB |
 | History | `docs/areas/history.md` | "History" | 2.3 KB |
 | Calendar | `docs/areas/calendar.md` | "Calendar" | 3.3 KB |
 | Session detail | `docs/areas/session-detail.md` | "Session detail" | 3.4 KB |
@@ -19,13 +19,13 @@ This file is the core: every session reads it. The rules of each screen and laye
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
 | Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 4.0 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |
-| A pushed screen, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
+| A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
 | The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.0 KB |
 | A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.8 KB |
 | The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
 | A make target's behaviour, the run log, a package's version | `docs/areas/commands.md` | "Commands", in full | 6.0 KB |
 | CI's workflow (`ios.yml`, `main-run`) | `docs/areas/ci.md` | part of "Merging" | 1.7 KB |
-| A new dependency or framework import, `scripts/gateways.txt` | `docs/areas/gateways.md` | part of "Hard rules" | 1.5 KB |
+| A new dependency or framework import, an outside system reached through Foundation (`URLSession`, `UserDefaults`, iCloud), `scripts/gateways.txt`, a review for gateways | `docs/areas/gateways.md` | part of "Hard rules" | 1.5 KB |
 | A file or folder the short map does not name | `docs/areas/map.md` | "Map", in full | 12.0 KB |
 
 ## Map
@@ -61,8 +61,8 @@ docs/                           areas/, specs/, plans/, decisions/, roadmap.md
 | `make fast` | Mac tests, no simulator. The loop agents live in |
 | `make retest ONLY="<Target/Class[/test]> …"` | the named simulator tests, no build; refuses when the sources changed since |
 | `make affected` | builds once, runs the simulator test classes the branch's changes touch |
-| `make gate` | every simulator test, then posts `mac-gate` on the pushed commit: push first. On Ben's Mac only |
-| `make steady ONLY="<Target/Class>"` | the named tests `RUNS` times in a row (default 10): what a new journey passes |
+| `make gate` | every simulator test, then posts `mac-gate` on the pushed commit; posts nothing unless the tree is clean and HEAD is pushed. Takes no variables. On Ben's Mac only |
+| `make steady ONLY="<Target/Class[/test]>"` | the named tests `RUNS` times in a row (default 10): what a new journey passes |
 | `make snapshots-record` | rewrites each failing or missing reference (`ONLY=`); exits non-zero, so `retest` after it |
 | `make compare STATE=<name>` | `build/compare/<name>.png`: the state's picture beside its mock |
 | `make lint` · `make format` · `make unused` | SwiftLint, swift-format and the gateway check · apply swift-format · Periphery |
@@ -125,9 +125,10 @@ A behaviour is tested through its screen model on the Mac, never by a journey.
 
 Storage is never faked: a model's tests use the real store in memory (`Store(.inMemory)`), and a designed state reads its records back from one (`TestSupport/Fixtures.swift`). Another conformer of a storage protocol is written only for what the real store cannot be made to do (a read or a write that fails): `Tests/ScreenModelsTests/FailingStorage.swift`, the real store until it is told to fail. Every model that reads has a Mac test that a failing read gives `.failed` and not its empty state, and a journey fails when it sees "Could not read your data". The failure's screen is not a designed state, so it has no picture.
 
-Journeys are welcome (Ben, issue 101: "quite powerful tests"). One journey for each real flow, one launch walking it, from a known database (`-FreshData`). A new journey passes `make steady` ten times in a row before it merges, with the ten times in the pull request. A flaky journey is a bug, fixed that day, never re-run until it passes. The rules in full: `docs/areas/journeys.md`.
+Journeys are welcome (Ben, issue 101: "quite powerful tests"). One journey for each real flow, one launch walking it, from a known database: its first launch passes `-FreshData`, and a launch after a kill passes no flag. A new journey passes `make steady` ten times in a row before it merges, with the ten times in the pull request. A flaky journey is a bug, fixed that day, never re-run until it passes (but for the BUSY repeat in "Keeping it fast"). The rules in full: `docs/areas/journeys.md`.
 
 Which run, when: `make retest` while fixing one test, `make affected` at the end of a task, `make steady` for a new journey, `make gate` after the push and before a merge. What each took: `docs/areas/keeping-it-fast.md`.
+
 Simulator tests are XCTest classes; Mac tests use Swift Testing. A UI test launches with `launchApp()` (`-UITest`) and waits for a condition with `appears(within:)`, `disappears(within:)` or `satisfies(_:within:)`, never for a fixed time.
 
 ## Designed states
@@ -141,7 +142,7 @@ The Swift side is `DesignedState` in `TestSupport`: one case per state, with the
 3. A new screen adds `SnapshotTests/<Screen>PictureTests.swift`, one test that calls `SnapshotHost.assertStates(ofScreen:)`, and its rows in `scripts/test-map.txt`. A new state on an existing screen needs no test change.
 4. `make snapshots-record`, then `make retest ONLY=ApexSnapshotTests/<Screen>PictureTests`, then `make compare STATE=<name>` and open the image.
 
-A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion ("Pushed screens and motion"). The picture is of the whole window, so a sheet the state has open is in it.
+A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.png`, with the dot in the name written as a hyphen. A changed reference is named in its commit with the reason. Record a reference on a freshly booted simulator (`xcrun simctl shutdown "<simulator>"`, then `make snapshots-record`): fresh simulators draw the same picture byte for byte. A picture is compared at a perceptual precision of 0.98, through `CPUImageMatch` first (its file says why), with the app's animations off, which also holds still what would arrive with motion (`docs/areas/pushed-screens-and-motion.md`). The picture is of the whole window, so a sheet the state has open is in it.
 
 ## Keeping it fast
 
@@ -151,8 +152,8 @@ A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.pn
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
 - Keep the simulator booted: a test run boots it after its build and leaves it running, because a run that finds it shut down takes longer (about 10 s on Ben's Mac).
-- **A simulator test run waits its turn** (Ben, 2026-11-30; `scripts/mac-turn.sh`): one at a time on the Mac across every checkout, then for a calm Mac (the CPU 60% idle or more, no other `xcodebuild`), going ahead marked BUSY after 120 s. Builds, `make fast`, a checkout's setup, `generate`, `boot` and `mocks` wait while a run holds the Mac. Build and test whenever you like, in any checkout, and never arrange turns by hand.
-- **A run marked BUSY that failed only on time limits may be run again, once** (Ben, 2026-11-30): every test passed and its only failures are over time. The time report says when a run qualifies; the repeat is never repeated, and the limits do not change.
+- **A simulator test run waits its turn** (Ben, 2026-11-30; `scripts/mac-turn.sh`): one at a time on the Mac across every checkout, then for a calm Mac (the CPU 60% idle or more, no other `xcodebuild`), going ahead marked BUSY after 120 s. Builds, `make fast`, a checkout's setup, `generate` (but as a run's first step), `boot` run by hand and `mocks` wait while a run holds the Mac. Build and test whenever you like, in any checkout, and never arrange turns by hand.
+- **A run marked BUSY that failed only on time limits may be run again, once** (Ben, 2026-11-30): every test passed and its only failures are over time. The worker decides, and reports both runs with their `mac before the run:` lines. The time report says when a run qualifies, and says so on a repeat too: the count of one is yours to keep. A repeat is never repeated, and the limits do not change.
 - Quote the `mac before the run:` line, printed under the time report, beside any time you report.
 - How the waits work, what they cannot see, and the numbers (Ben's to change) with their measurements: `docs/areas/keeping-it-fast.md`.
 

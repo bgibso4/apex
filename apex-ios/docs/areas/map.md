@@ -11,7 +11,7 @@ Makefile                       the only entry point
 project.yml                    XcodeGen source of the generated (gitignored) Apex.xcodeproj
 Package.resolved               the pins for the app's packages (swift-snapshot-testing and what it needs, GRDB)
 Signing.xcconfig               team, and each configuration's bundle ID, name and icon: Release is APEX
-                               (com.cadre.apex), Debug is APEX Dev (com.cadre.apex.dev), "Two apps" below
+                               (com.cadre.apex), Debug is APEX Dev (com.cadre.apex.dev): AGENTS.md, "Two apps"
 .swiftlint.yml .swift-format .periphery.yml   lint, format and dead-code config
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened

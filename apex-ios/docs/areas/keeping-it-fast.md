@@ -5,7 +5,7 @@ Moved word for word from `apex-ios/AGENTS.md` on 2026-12-02. AGENTS.md is the co
 ## Time on the Mac, and each class against its limit
 
 - Time is judged on Ben's Mac, per test (issue 101). There the same test takes the same time from run to run: the journey took 7.8 to 10.4 s in ten runs in a row with other work on the Mac, and 7.0 to 7.3 s in 8 of 10 before it opened Programs. CI's runners do not: the same journey took 8 to 36 s there, and once 132.8 s. So CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Each journey's time is in its line under "Where tests go"; the Home picture class about 2.7 s for three states, Programs' 1 s for one, the preview's 3.7 s for four, the overview's about 5.5 s for six, a session's preview about 1 s for one, and the Workout tab's about 3.6 s for four.
+- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class, so the limit is on a screen's average state and one slow state can hide among quick ones. Each journey's time is in its line in `docs/areas/journeys.md`; the Home picture class about 2.7 s for three states, Programs' 1 s for one, the preview's 3.7 s for four, the overview's about 5.5 s for six, a session's preview about 1 s for one, and the Workout tab's about 3.6 s for four.
 
 ## The waits, what they cannot see, and the numbers
 

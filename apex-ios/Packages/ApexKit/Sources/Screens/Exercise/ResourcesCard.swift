@@ -5,7 +5,7 @@ import Training
 /// Resources (exercise turns 22a, 24a, 27b, 30a; APEX README, "Link rows"): one card, a row per link (its tile,
 /// its title on up to two lines, the start of its address), then Add link, which opens a field in place with Paste
 /// and ✓. A tap opens the link; press and hold opens Apple's menu, Edit link · Remove. Nothing is fetched yet, so
-/// every tile is the neutral one with the link mark (NEEDS BEN). The one-time line under the card goes once the
+/// every tile is the neutral one with the link mark (NEEDS BEN). The field opens on the keyboard. The one-time line under the card goes once the
 /// menu has been used (a default: the menu's opening cannot be seen).
 /// Design: design/export/app/exercise.dc.html, Resources (rows `padding:10px 0;gap:12px`; the tile 84 × 52,
 /// radius 6, ringed; the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`; the field
@@ -14,6 +14,7 @@ struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
     @SwiftUI.AppStorage("exercise.resources.hintSeen") private var hintSeen = false
     @Environment(\.openURL) private var openURL
+    @FocusState private var typing: Bool
 
     private enum Metric {
         static let rowVertical: CGFloat = 10
@@ -29,7 +30,6 @@ struct ResourcesCard: View {
         static let fieldTrailing: CGFloat = 6
         static let fieldGap: CGFloat = 10
         static let pasteHeight: CGFloat = 32
-        static let pasteInset: CGFloat = 12
         static let hintTop: CGFloat = 2
     }
 
@@ -143,7 +143,13 @@ struct ResourcesCard: View {
                 .keyboardType(.URL)
                 .font(Tokens.Typography.lead)
                 .foregroundStyle(Tokens.Color.text)
+                .focused($typing)
                 .onSubmit(model.addLink)
+                .onAppear { typing = true }
+                // Left with nothing typed, the field closes and Add link is back (a default: the demo has no way out).
+                .onChange(of: typing) {
+                    if !typing && (model.linkBeingAdded ?? "").isEmpty { model.cancelAddLink() }
+                }
                 PasteButton(payloadType: String.self) { strings in
                     if let text = strings.first { model.linkBeingAdded = text }
                 }

@@ -97,7 +97,7 @@ struct ExerciseUnitsTests: ProgressTesting {
         #expect(series.unit == "kg")
         #expect(series.latest.value == "17")
         #expect(series.change == PercentChange(text: "+1.1 kg", isGain: true))
-        #expect(series.scale.map { ($0 * 0.453_592_37).rounded() } == [10, 15, 20])
+        #expect(series.scale.map(measures.wholeWeight) == ["10", "15", "20"])
     }
 
     /// Progress's tile and Recent PRs in kilograms.
@@ -121,6 +121,30 @@ struct ExerciseUnitsTests: ProgressTesting {
         #expect(row.best == ExerciseRow.Best(value: "145.1", unit: "kg"))
         let kilograms = Measures(Units(weight: .kilograms, distance: .kilometers))
         #expect(ExerciseFigures.best(of: [SetValues(meters: 250)], in: kilograms) == .init(value: "250", unit: "m"))
+    }
+
+    /// Settings' switch rings the storage bell: each screen, already read in pounds, shows kilograms when next shown.
+    @Test func aChangeInSettingsShowsWhenNextShown() throws {
+        try squat(week: 1, on: "2026-08-03", 300, rpe: 7)
+        let progress = model()
+        let detail = home().programs.exerciseDetail(of: try squat())
+        let exercises = home().programs.allExercises()
+        #expect(try page(progress).lifts.first { $0.exercise.id == "back-squat" }?.unit == "lb")
+
+        try fixture.store.setWeightUnit(.kilograms)
+        progress.storageChanged()
+        detail.storageChanged()
+        exercises.storageChanged()
+        progress.appear()
+        detail.appear()
+        exercises.appear()
+
+        #expect(try page(progress).lifts.first { $0.exercise.id == "back-squat" }?.unit == "kg")
+        guard case .loaded(let shown) = detail.page else { throw NoPage(page: "\(detail.page)") }
+        #expect(shown.unit == "kg")
+        // 300 × 5: 350 lb, 159 kg.
+        #expect(shown.now == "159")
+        #expect(exercises.sections.flatMap(\.rows).first { $0.id == "back-squat" }?.best?.unit == "kg")
     }
 
     /// The setting is part of each screen's read: failing, the screen shows the failure, never pounds in its place.

@@ -67,28 +67,28 @@ extension TrendSeries {
         case .session:
             return TrendReadout(
                 label: session.day.weekdayMonthAndDay,
-                value: pounds(session.estimatedMax),
+                value: whole(session.estimatedMax),
                 cornerLabel: "Best then",
-                corner: pounds(session.best),
+                corner: whole(session.best),
                 context: context(session.isRecord))
         case .records(let group) where group.count == 1:
             let before = group[0] > 0 ? sessions[group[0] - 1].best : bestBefore
             return TrendReadout(
                 label: "PR · \(session.day.weekdayMonthAndDay)",
-                value: pounds(session.estimatedMax),
+                value: whole(session.estimatedMax),
                 cornerLabel: "Previous best",
-                corner: before.map(pounds) ?? "",
+                corner: before.map(whole) ?? "",
                 context: context())
         case .records(let group):
             return TrendReadout(
                 label: "\(group.count) PRs · \(sessions[group[0]].day.monthAndDay) – \(session.day.monthAndDay)",
-                value: pounds(session.estimatedMax),
+                value: whole(session.estimatedMax),
                 cornerLabel: "From",
-                corner: group.map { pounds(sessions[$0].estimatedMax) }.joined(separator: " → "),
+                corner: group.map { whole(sessions[$0].estimatedMax) }.joined(separator: " → "),
                 context: context())
         }
     }
 
     /// "340", "154": to the whole pound or kilogram.
-    private func pounds(_ value: Double) -> String { measures.wholeWeight(value) }
+    private func whole(_ value: Double) -> String { measures.wholeWeight(value) }
 }

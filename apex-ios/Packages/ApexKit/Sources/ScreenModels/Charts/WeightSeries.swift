@@ -40,8 +40,8 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
     public let strip: TrendStrip
     /// The card's numbers at rest: "Latest", the last weight in the period, its block, sets and RPE.
     public let latest: TrendReadout
-    /// The corner: "+2.5 lb" (or "+1.1 kg") a gain, in moss; "Same weight" and a drop in grey, as Progress's changes. Nil with no
-    /// session in the period.
+    /// The corner: "+2.5 lb" (or "+1.1 kg") a gain, in moss; "Same weight" and a drop in grey, as Progress's changes.
+    /// Nil with no session in the period.
     public let change: PercentChange?
 
     /// Never more bars than this: past it a bar a month, then a quarter, then a half-year (owner 2026-11-25,
@@ -239,9 +239,9 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         return last.along < 1 ? corners + [TrendSeries.Step(along: 1, pounds: last.pounds)] : corners
     }
 
-    /// Three even lines at round weights of the shown unit, in pounds, around the period's middle: the smallest of the est. 1RM graph's steps
-    /// whose lines hold every weight, the middle line the middle weight rounded to it (the demo's 30, 35, 40 for
-    /// 32.5 to 35; 25, 30, 35 for 25 to 35).
+    /// Three even lines at round weights of the shown unit, in pounds, around the period's middle: the smallest of the
+    /// est. 1RM graph's steps whose lines hold every weight, the middle line the middle weight rounded to it (the
+    /// demo's 30, 35, 40 for 32.5 to 35; 25, 30, 35 for 25 to 35).
     private static func scale(covering values: [Double], in measures: Measures) -> [Double] {
         let shown = values.map(measures.weightValue)
         guard let least = shown.min(), let most = shown.max() else { return [] }

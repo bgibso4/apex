@@ -188,3 +188,9 @@ model's failing-read test still giving `.failed`, its kilograms state in `design
 - 2026-12-03: U1 built: `Measures.wholeWeight`, `weightValue`, `pounds(ofWeight:)`; `ProgressHistory.measures` read with
   History; Exercise detail, Progress and All exercises (and the live picker's rows) through it; `exercise.kilograms`,
   `progress.kilograms`; `ExerciseUnitsTests`. Set est. 1RM's line stays in pounds (U5).
+- 2026-12-03: U1 review (second agent): nothing blocking. Fixed: a test that a change in Settings shows on each screen
+  when next shown; one name for the shown weight (`Measures.weightValue`); the readout's `whole(_:)`; comments wrapped.
+  Stated debt: in kg a change under about 0.11 lb reads "+0 kg" (Weight card, a rep record's gain; never in 2.5 lb
+  steps). Until U2, in kg the Swap/Add picker's best is in kg while the live cards are in lb, and a failed read of the
+  setting blocks opening the picker. Until U5, Set est. 1RM's sheet is in pounds beside Exercise detail's kg (NEEDS BEN
+  at hand-over).

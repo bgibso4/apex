@@ -54,8 +54,8 @@ public nonisolated struct TrendSeries: Equatable, Sendable {
     public let months: [MonthLabel]
     public let strip: TrendStrip
 
-    /// The steps a scale may take, in the shown unit: the smallest that leaves the most under the top line is taken. The
-    /// Weight graph's scale takes the same (`WeightSeries`).
+    /// The steps a scale may take, in the shown unit: the smallest that leaves the most under the top line is taken.
+    /// The Weight graph's scale takes the same (`WeightSeries`).
     static let steps: [Double] = [5, 10, 20, 25, 40, 50, 100, 200]
     /// The low line is the least rounded down to this.
     private static let floor: Double = 10

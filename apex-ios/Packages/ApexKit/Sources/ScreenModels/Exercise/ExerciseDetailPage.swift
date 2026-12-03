@@ -19,7 +19,8 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     let isStated: Bool
     /// The sets' own Now, unrounded: Set est. 1RM's line and its first number. Nil with none.
     let setsNow: Double?
-    /// "370 · Oct 15", "168 · Oct 15" in kilograms: the best session's est. 1RM on or before the period's last day, and its day (rule 4).
+    /// "370 · Oct 15", "168 · Oct 15" in kilograms: the best session's est. 1RM on or before the period's last day, and
+    /// its day (rule 4).
     public let best: String?
     /// The corner's change against the period's baseline (Progress's rule). Nil with nothing to compare.
     public let change: PercentChange?

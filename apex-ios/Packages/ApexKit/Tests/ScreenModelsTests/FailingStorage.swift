@@ -131,6 +131,11 @@ final class FailingStorage: AppStorage {
         try store.addToWorkout(exerciseID, plan: plan, order: order)
     }
 
+    func editSets(_ edits: [SetsEdit]) throws {
+        if failsWrites { throw Failed() }
+        try store.editSets(edits)
+    }
+
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
         if failsWrites { throw Failed() }
         try store.answer(exerciseID: exerciseID, answer)

@@ -103,9 +103,17 @@ extension Store: SessionDetailStorage {
     static func replaceRatings(
         of workout: String, with ratings: [Exercise.ID: Int], changed: String, in database: Database
     ) throws {
+        // A row that holds Edit sets' count stays, its RPE emptied: the count is not the form's to change.
         try database.execute(
             sql: """
-                DELETE FROM workout_exercise WHERE workout_id = ?
+                UPDATE workout_exercise SET rpe = NULL, updated_at = MAX(?, created_at)
+                WHERE workout_id = ? AND sets IS NOT NULL
+                    AND exercise_id NOT IN (\(databaseQuestionMarks(count: ratings.count)))
+                """,
+            arguments: StatementArguments([changed, workout] + Array(ratings.keys)))
+        try database.execute(
+            sql: """
+                DELETE FROM workout_exercise WHERE workout_id = ? AND sets IS NULL
                     AND exercise_id NOT IN (\(databaseQuestionMarks(count: ratings.count)))
                 """,
             arguments: StatementArguments([workout] + Array(ratings.keys)))

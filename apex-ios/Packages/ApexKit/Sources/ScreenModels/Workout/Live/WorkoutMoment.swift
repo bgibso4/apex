@@ -16,15 +16,19 @@ public nonisolated enum WorkoutMoment: Sendable {
     case timedSet
     /// Reorder's pick-up and drop.
     case reorder
+    /// Edit sets' Add set and a set taken away (README, Haptics: "light impact = a set deleted by swipe, Add set").
+    case setsChanged
+    /// Edit sets' ✓ (README, Haptics: "success = saving an edit").
+    case setsKept
 
     /// What it plays; nil plays nothing.
     public var tap: HapticTap? {
         switch self {
-        case .finished, .personalRecord: .success
+        case .finished, .personalRecord, .setsKept: .success
         case .protocolTicked, .setLogged, .rpeStep, .timedSet: .selection
         case .setUnlogged: nil
         case .restAtZero: .firm
-        case .reorder: .light
+        case .reorder, .setsChanged: .light
         }
     }
 }

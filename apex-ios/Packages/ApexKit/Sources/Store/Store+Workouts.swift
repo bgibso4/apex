@@ -298,6 +298,7 @@ extension Store: WorkoutStorage {
             notes: withWhatItHolds ? try notes(ofWorkout: id, in: database) : WorkoutNotes(),
             order: withWhatItHolds ? try order(ofWorkout: id, in: database) : [],
             changes: withWhatItHolds ? try changes(ofWorkout: id, in: database) : [],
+            setCounts: withWhatItHolds ? try setCounts(ofWorkout: id, in: database) : [:],
             id: try Stored.uuid(id)
         )
     }
@@ -335,6 +336,14 @@ extension Store: WorkoutStorage {
             rows.compactMap { row in
                 ProtocolPart(rawValue: row["part"]).map { ProtocolTick($0, row["name"]) }
             })
+    }
+
+    static func setCounts(ofWorkout id: String, in database: Database) throws -> [Exercise.ID: Int] {
+        let rows = try Row.fetchAll(
+            database,
+            sql: "SELECT exercise_id, sets FROM workout_exercise WHERE workout_id = ? AND sets IS NOT NULL",
+            arguments: [id])
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0["exercise_id"], $0["sets"]) })
     }
 
     private static func ratings(ofWorkout id: String, in database: Database) throws -> [Exercise.ID: Int] {

@@ -40,6 +40,11 @@ import Training
     public var noteSheet: NoteSheet?
     /// Reorder's sheet while it is open: the order is the screen's until ✓.
     public var reorderSheet: ReorderSheet?
+    /// Edit sets is open: each exercise's change held until ✓, by its id (an exercise not in it is unchanged).
+    /// Nil while it is closed.
+    public internal(set) var setsDraft: [Exercise.ID: SetsEdit]?
+    /// ✕ was tapped in Edit sets with changes made: the system's dialog asks to discard them.
+    public var isAskingToDiscardSets = false
     /// Swap's or Add exercise's sheet while it is open.
     public var picker: ExercisePicker?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
@@ -186,15 +191,6 @@ import Training
         workout.rest(at: moment).map { Self.clock($0.endsAt.timeIntervalSince(moment).rounded(.up)) }
     }
 
-    /// "4:22", "1:04:22".
-    public nonisolated static func clock(_ interval: TimeInterval) -> String {
-        let seconds = max(0, Int(interval))
-        let (hours, rest) = seconds.quotientAndRemainder(dividingBy: 3600)
-        let (minutes, secs) = rest.quotientAndRemainder(dividingBy: 60)
-        let tail = String(format: "%02d", secs)
-        return hours > 0 ? "\(hours):" + String(format: "%02d", minutes) + ":\(tail)" : "\(minutes):\(tail)"
-    }
-
     // MARK: What a tap does
 
     public func show(_ part: WorkoutPart) { self.part = part }
@@ -209,7 +205,9 @@ import Training
     /// (`tickTimed`). A set that cannot be logged yet (a weight not entered) opens the set editor on it, and ✓
     /// there logs it, or starts it (Ben's report, 2026-12-01: a tick that did nothing read as logging broken).
     public func tick(_ exerciseID: Exercise.ID, set number: Int) {
+        // In Edit sets a logged set's tick stays as it is, and a set not logged shows its bin.
         guard
+            !isEditingSets,
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return }

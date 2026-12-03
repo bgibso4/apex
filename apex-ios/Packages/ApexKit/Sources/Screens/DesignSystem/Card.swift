@@ -68,6 +68,10 @@ struct Card<Content: View>: View {
                         }
                 }
             }
+            // A card is touched only where it is drawn. The earned wash is a gradient twice the card's width,
+            // centred on its top edge: `clipShape` hides what spills over, but leaves it taking touches, so Home's
+            // done card took the press meant for the wordmark above it (Ben's phone, 2026-12-02).
+            .contentShape(shape)
     }
 
     private var edge: Color {

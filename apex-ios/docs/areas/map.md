@@ -87,7 +87,7 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
   Tests/StoreTests/schema.sql  the schema every migration adds up to: a test compares
 SnapshotTests/                 the pictures (ApexSnapshotTests, hosted in the app): SnapshotHost, CPUImageMatch,
                                one <Screen>PictureTests per screen, __Snapshots__/ (the references, committed)
-UITests/                       the journeys (ApexUITests): AppJourneyTests, ExercisesJourneyTests, CalendarJourneyTests, HistoryJourneyTests,
+UITests/                       the journeys (ApexUITests): AppJourneyTests, LabDoorJourneyTests, ExercisesJourneyTests, CalendarJourneyTests, HistoryJourneyTests,
                                LiveWorkoutJourneyTests, StartProgramJourneyTests, WorkoutStripJourneyTests,
                                ProgramOverviewJourneyTests,
                                EndProgramJourneyTests, PauseProgramJourneyTests, Support/ (launchApp, the waits, a

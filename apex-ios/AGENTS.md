@@ -20,8 +20,8 @@ This file is the core: every session reads it. The rules of each screen and laye
 | Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 4.0 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
-| The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.0 KB |
-| A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.8 KB |
+| The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.2 KB |
+| A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.9 KB |
 | The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
 | A make target's behaviour, the run log, a package's version | `docs/areas/commands.md` | "Commands", in full | 6.0 KB |
 | CI's workflow (`ios.yml`, `main-run`) | `docs/areas/ci.md` | part of "Merging" | 1.7 KB |
@@ -119,7 +119,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are ten; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are eleven; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 

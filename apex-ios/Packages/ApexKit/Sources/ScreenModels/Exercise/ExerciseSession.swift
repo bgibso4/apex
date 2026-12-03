@@ -15,11 +15,20 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     let isDeload: Bool
     /// The workout set a PR of the exercise (`WorkoutSummary.records`): the row's PR tag.
     public let hasRecord: Bool
+    /// Its weights are shown through it: the Weight setting.
+    let measures: Measures
 
     public var id: UUID { workoutID }
 
     package init(
-        workoutID: UUID, day: Day, sets: [SetValues], rpe: Int?, program: String, isDeload: Bool, hasRecord: Bool
+        workoutID: UUID,
+        day: Day,
+        sets: [SetValues],
+        rpe: Int?,
+        program: String,
+        isDeload: Bool,
+        hasRecord: Bool,
+        measures: Measures
     ) {
         self.workoutID = workoutID
         self.day = day
@@ -28,10 +37,11 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         self.program = program
         self.isDeload = isDeload
         self.hasRecord = hasRecord
+        self.measures = measures
     }
 
     /// `exercise`'s sets in `entry`, History's workout. Nil when it logged none of them, or the workout has no id.
-    init?(of exercise: Exercise.ID, in entry: HistoryEntry) {
+    init?(of exercise: Exercise.ID, in entry: HistoryEntry, measures: Measures) {
         let logged = entry.record.sets.filter { $0.exerciseID == exercise && $0.isLogged }
             .sorted { $0.number < $1.number }
         guard let id = entry.record.id, !logged.isEmpty else { return nil }
@@ -42,7 +52,8 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
             rpe: entry.record.ratings[exercise],
             program: entry.program.name,
             isDeload: entry.isDeload,
-            hasRecord: entry.summary.records.contains { $0.exercise.id == exercise }
+            hasRecord: entry.summary.records.contains { $0.exercise.id == exercise },
+            measures: measures
         )
     }
 
@@ -50,16 +61,16 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// weight and reps.
     var estimatedMax: Double? { LiftSessions.estimatedMax(ofSets: sets) }
 
-    /// "335 × 3": the set its est. 1RM comes from, the first of the best on a tie; the est. 1RM graph's readout.
-    /// Nil with no set of weight and reps.
+    /// "335 × 3", "152 × 3" in kilograms: the set its est. 1RM comes from, the first of the best on a tie; the est. 1RM
+    /// graph's readout. Nil with no set of weight and reps.
     var topSet: String? {
-        LiftSessions.topSet(of: sets).map { "\(ExerciseCard.pounds($0.pounds)) × \($0.reps)" }
+        LiftSessions.topSet(of: sets).map { "\(measures.weight($0.pounds)) × \($0.reps)" }
     }
 
-    /// "4 × 8 · 270 lb" when every set is alike, else each set's reps, "8, 8, 8, 7 · 270 lb", so a missed rep is
-    /// not hidden; weights that differ are a range, "270–285 lb". A set of no weight is no other weight, so it
-    /// splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to write:
-    /// with none of reps, the sets are counted, "3 sets · 270 lb".
+    /// "4 × 8 · 270 lb" (or "122.5 kg") when every set is alike, else each set's reps, "8, 8, 8, 7 · 270 lb", so a
+    /// missed rep is not hidden; weights that differ are a range, "270–285 lb". A set of no weight is no other weight,
+    /// so it splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to
+    /// write: with none of reps, the sets are counted, "3 sets · 270 lb".
     public var setsLine: String {
         let weights = sets.compactMap(\.pounds).filter { $0 > 0 }
         let lightest = weights.min()
@@ -68,8 +79,8 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         guard let lightest, let heaviest else { return counted }
         let written =
             lightest == heaviest
-            ? ExerciseCard.pounds(lightest) : "\(ExerciseCard.pounds(lightest))–\(ExerciseCard.pounds(heaviest))"
-        return "\(counted) · \(written) lb"
+            ? measures.weight(lightest) : "\(measures.weight(lightest))–\(measures.weight(heaviest))"
+        return "\(counted) · \(written) \(measures.weightUnit)"
     }
 
     /// "3 × 12" when every set is alike, else each set's reps, "12, 12, 11"; with none of reps the sets counted,
@@ -97,10 +108,11 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         return [rating, program, isDeload ? "Deload" : nil].compactMap(\.self).joined(separator: " · ")
     }
 
-    /// The number at the right: a main lift's est. 1RM, an accessory's RPE (the no-value mark with none).
+    /// The number at the right: a main lift's est. 1RM to the whole pound or kilogram, an accessory's RPE (the
+    /// no-value mark with none).
     public func number(isMainLift: Bool) -> String {
-        let value = isMainLift ? estimatedMax.map { Int($0.rounded()) } : rpe
-        return value.map(String.init) ?? TrainingTile.none
+        let value = isMainLift ? estimatedMax.map(measures.wholeWeight) : rpe.map(String.init)
+        return value ?? TrainingTile.none
     }
 
     /// "Tue": the date tile's top line.

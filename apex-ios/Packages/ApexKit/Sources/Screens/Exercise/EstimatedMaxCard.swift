@@ -41,7 +41,7 @@ struct EstimatedMaxCard: View {
                             .foregroundStyle(change.isGain ? Tokens.Color.moss : Tokens.Color.textSecondary)
                     }
                 }
-                GraphReadout(readout: readout, hasGraph: page.trend != nil)
+                GraphReadout(readout: readout, unit: page.unit, hasGraph: page.trend != nil)
                 if let trend = page.trend {
                     TrendChart(series: trend, pick: $pick)
                 }

@@ -6,9 +6,11 @@ import Training
 package struct ExerciseFigures: Sendable {
     private var last: [Exercise.ID: Day] = [:]
     private var sets: [Exercise.ID: [SetValues]] = [:]
+    private let measures: Measures
 
-    /// `entries` newest first, as History reads them.
-    init(_ entries: [HistoryEntry]) {
+    /// `entries` newest first, as History reads them; a best weight shown through `measures`.
+    init(_ entries: [HistoryEntry], measures: Measures) {
+        self.measures = measures
         for entry in entries {
             for set in entry.record.sets where set.isLogged {
                 if last[set.exerciseID] == nil { last[set.exerciseID] = entry.day }
@@ -25,14 +27,15 @@ package struct ExerciseFigures: Sendable {
             id: exercise.id,
             name: exercise.name,
             line: last[exercise.id].map { Self.written($0, today: today) } ?? "Not logged yet",
-            best: Self.best(of: sets[exercise.id] ?? [])
+            best: Self.best(of: sets[exercise.id] ?? [], in: measures)
         )
     }
 
-    /// The heaviest weight; with none, the most reps; then the longest time; then the longest distance.
-    package static func best(of sets: [SetValues]) -> ExerciseRow.Best? {
+    /// The heaviest weight, in `measures`' unit; with none, the most reps; then the longest time; then the longest
+    /// distance, in meters under either Distance setting (issue 262, 3).
+    package static func best(of sets: [SetValues], in measures: Measures) -> ExerciseRow.Best? {
         if let pounds = sets.compactMap(\.pounds).max() {
-            return .init(value: ExerciseCard.pounds(pounds), unit: "lb")
+            return .init(value: measures.weight(pounds), unit: measures.weightUnit)
         }
         if let reps = sets.compactMap(\.reps).max() { return .init(value: "\(reps)", unit: "reps") }
         if let seconds = sets.compactMap(\.seconds).max() {

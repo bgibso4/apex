@@ -32,9 +32,21 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "225 lb", "102.1 kg".
     public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
 
+    /// "209", "95": to the nearest whole pound or kilogram, without the unit, as an est. 1RM is shown.
+    public func wholeWeight(_ pounds: Double) -> String { "\(Int(shown(pounds).rounded()))" }
+
     /// "209 lb", "95 kg": to the nearest whole pound or kilogram, as an est. 1RM is shown.
-    public func wholeWeightWithUnit(_ pounds: Double) -> String {
-        "\(Int(shown(pounds).rounded())) \(weightUnit)"
+    public func wholeWeightWithUnit(_ pounds: Double) -> String { "\(wholeWeight(pounds)) \(weightUnit)" }
+
+    /// A weight in the Weight setting's unit, unrounded: a chart's scale is taken on round values of it.
+    func weightValue(_ pounds: Double) -> Double { shown(pounds) }
+
+    /// The pounds of `value`, a weight in the Weight setting's unit: a chart's scale line, back in pounds.
+    func pounds(ofWeight value: Double) -> Double {
+        switch units.weight {
+        case .pounds: value
+        case .kilograms: value / Self.kilogramsPerPound
+        }
     }
 
     /// "+2.5", "+1.1": a weight gained, without the unit.

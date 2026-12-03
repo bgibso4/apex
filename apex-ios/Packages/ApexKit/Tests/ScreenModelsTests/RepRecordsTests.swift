@@ -18,13 +18,14 @@ struct RepRecordsTests {
             rpe: nil,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false
+            hasRecord: false,
+            measures: .standard
         )
     }
 
     /// `sessions` given newest first, as the rows are.
     private func records(_ sessions: ExerciseSession...) -> RepRecords {
-        RepRecords(of: sessions, today: today)
+        RepRecords(of: sessions, today: today, measures: .standard)
     }
 
     private func standing(_ records: RepRecords) -> [String] {
@@ -101,11 +102,12 @@ struct RepRecordsTests {
             rpe: nil,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false
+            hasRecord: false,
+            measures: .standard
         )
 
-        #expect(RepRecords(of: [bodyweight], today: today).standing.isEmpty)
-        #expect(RepRecords(of: [], today: today).latest == nil)
+        #expect(RepRecords(of: [bodyweight], today: today, measures: .standard).standing.isEmpty)
+        #expect(RepRecords(of: [], today: today, measures: .standard).latest == nil)
     }
 
     /// The Rep records page: under the latest, every other tracked count with its standing weight, "–" with none

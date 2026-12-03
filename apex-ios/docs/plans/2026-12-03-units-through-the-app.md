@@ -1,6 +1,8 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
-**Where this stands (rev1, 2026-12-03):** plan only, nothing built. Waiting for the lead's go. Sources:
+**Where this stands (rev1, 2026-12-03):** U1 built on `feat/ios-units-exercise` (the lead's go, 2026-12-03: U1 only;
+U2 after U1 merges, U3 after #273, U4 after perf1's review PR 1, which already draws its weights through `Measures`;
+U5 waits for Ben's answer on issue 262, where the defaults below are recorded). Sources:
 `docs/decisions/2026-12-02-design-export/changes.md` (follow-ups 7 and 11, the README's **Units** rule), issue 262 (the
 defaults taken), PR 260 (the foundation: `Measures`, `Units`, `UnitsStorage`), PR 268 (Settings). File:line is `main` at
 f2e7ae34, paths under `Packages/ApexKit/Sources/` unless they start with `apex-ios/`.
@@ -183,3 +185,6 @@ model's failing-read test still giving `.failed`, its kilograms state in `design
 ## Log
 
 - 2026-12-03: plan written from a survey of `main` at f2e7ae34 (every literal, helper, input and store). Nothing built.
+- 2026-12-03: U1 built: `Measures.wholeWeight`, `weightValue`, `pounds(ofWeight:)`; `ProgressHistory.measures` read with
+  History; Exercise detail, Progress and All exercises (and the live picker's rows) through it; `exercise.kilograms`,
+  `progress.kilograms`; `ExerciseUnitsTests`. Set est. 1RM's line stays in pounds (U5).

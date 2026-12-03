@@ -21,7 +21,8 @@ import Training
         liftName = lift.name
         draft = (stated ?? sets).map(ExerciseCard.pounds) ?? ""
         let lasts = "Yours is used until you next log \(lift.name); then your sets take over."
-        line = sets.map { "From your sets it's \(LiftTile.whole($0)) lb. " + lasts } ?? lasts
+        // In pounds, as the weight typed is, until kilograms can be typed (U5 of the units plan, issue 262, 4).
+        line = sets.map { "From your sets it's \(Measures.standard.wholeWeightWithUnit($0)). " + lasts } ?? lasts
         self.keep = keep
     }
 

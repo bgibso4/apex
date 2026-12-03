@@ -1,13 +1,15 @@
 import ScreenModels
 import SwiftUI
 
-/// The numbers of an exercise's graph card: a value in lb under its label at the left, a corner at the right
+/// The numbers of an exercise's graph card: a value and its unit under its label at the left, a corner at the right
 /// (drawn only with something in it), and with a graph the line under them that names what is picked. The est. 1RM
 /// card's Now and Best, the Weight card's Latest, and either's readout while its graph is pressed.
 /// Design: design/export/app/exercise.dc.html and accessory.dc.html (the numbers' row `min-height:44px;margin:2px 0
 /// 10px;gap:10px`, the value and lb `gap:5px`; the line `font-size:11px;margin:-6px 0 10px;min-height:14px`).
 struct GraphReadout: View {
     let readout: TrendReadout
+    /// "lb", "kg", after the value.
+    let unit: String
     /// The line under the numbers is drawn only over a graph.
     let hasGraph: Bool
 
@@ -46,7 +48,7 @@ struct GraphReadout: View {
                         .font(Tokens.Typography.readout)
                         .tracking(Tokens.Typography.readoutTracking)
                         .foregroundStyle(Tokens.Color.text)
-                    Text("lb")
+                    Text(unit)
                         .font(Tokens.Typography.helper)
                         .foregroundStyle(Tokens.Color.textMuted)
                 }

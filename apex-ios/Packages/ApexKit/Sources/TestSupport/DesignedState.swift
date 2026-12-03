@@ -62,6 +62,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case progressYear = "progress.year"
     case progressAll = "progress.all"
     case progressRecordsOpen = "progress.recordsOpen"
+    case progressKilograms = "progress.kilograms"
     case exercisesList = "exercises.list"
     case exercisesFilter = "exercises.filter"
     case exercisesNewMatches = "exercises.newMatches"
@@ -73,6 +74,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetMax = "exercise.setMax"
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
 
     /// The screen the state belongs to: the part of its name before the dot.
@@ -115,7 +117,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return fromHistorySample()
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
             return summary()
-        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
+        case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
+            .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:

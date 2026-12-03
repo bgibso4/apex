@@ -1,7 +1,7 @@
 import ScreenModels
 import SwiftUI
 
-/// An accessory's graph card, Weight in place of est. 1RM (APEX README, "Accessory graph"): the change in lb at its
+/// An accessory's graph card, Weight in place of est. 1RM (APEX README, "Accessory graph"): the change in its unit at its
 /// right ("Same weight" with none), Latest and its line, and the graph. While the graph is pressed, the numbers are
 /// the picked session's or month's readout. No "What is" row: the demo has none.
 /// Design: design/export/app/accessory.dc.html, the Weight card (`padding:14px 16px 12px`; the change
@@ -26,7 +26,7 @@ struct WeightCard: View {
                             .foregroundStyle(change.isGain ? Tokens.Color.moss : Tokens.Color.textMuted)
                     }
                 }
-                GraphReadout(readout: readout, hasGraph: true)
+                GraphReadout(readout: readout, unit: weight.unit, hasGraph: true)
                 WeightChart(series: weight, pick: $pick)
             }
         }

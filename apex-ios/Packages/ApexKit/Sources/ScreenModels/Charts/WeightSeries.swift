@@ -32,13 +32,15 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
     /// The weight line's corners: the period's first weight from its start, each change at its session, the last
     /// weight held to the end. Never averaged.
     public let steps: [TrendSeries.Step]
-    /// The three unlabelled lines: low, middle, high, in pounds.
+    /// The three unlabelled lines: low, middle, high, in pounds, at round values of the shown unit.
     public let scale: [Double]
+    /// "lb", "kg": the unit of its numbers.
+    public let unit: String
     public let months: [TrendSeries.MonthLabel]
     public let strip: TrendStrip
     /// The card's numbers at rest: "Latest", the last weight in the period, its block, sets and RPE.
     public let latest: TrendReadout
-    /// The corner: "+2.5 lb" a gain, in moss; "Same weight" and a drop in grey, as Progress's changes. Nil with no
+    /// The corner: "+2.5 lb" (or "+1.1 kg") a gain, in moss; "Same weight" and a drop in grey, as Progress's changes. Nil with no
     /// session in the period.
     public let change: PercentChange?
 
@@ -47,8 +49,10 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
     static let barsAtMost = 45
 
     /// `sessions` of one exercise, the newest first (`ExerciseDetailPage`'s); `runs` the newest first. A session
-    /// with no set of a weight and reps is left out (NEEDS BEN).
-    package init(of sessions: [ExerciseSession], runs: [ProgressRun], over days: ClosedRange<Day>) {
+    /// with no set of a weight and reps is left out (NEEDS BEN). Its numbers and its lines in `measures`' unit.
+    package init(
+        of sessions: [ExerciseSession], runs: [ProgressRun], over days: ClosedRange<Day>, measures: Measures
+    ) {
         let length = Double(max(days.upperBound.days(since: days.lowerBound), 1))
         func along(_ day: Day) -> Double { min(max(Double(day.days(since: days.lowerBound)) / length, 0), 1) }
         let strip = TrendStrip(runs: runs, over: days)
@@ -81,25 +85,34 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
                 isSession: bucket == nil,
                 reps: most > fewest ? (average - fewest) / (most - fewest) : 1,
                 readout: bucket == nil
-                    ? Self.readout(of: piece.last, in: strip.readout(on: piece.last.session.day))
-                    : Self.readout(of: piece),
+                    ? Self.readout(of: piece.last, in: strip.readout(on: piece.last.session.day), measures)
+                    : Self.readout(of: piece, measures),
                 pounds: piece.last.pounds,
                 day: piece.last.session.day)
         }
         steps = Self.steps(of: inside, along: along)
-        scale = Self.scale(covering: inside.map(\.pounds))
+        scale = Self.scale(covering: inside.map(\.pounds), in: measures)
+        unit = measures.weightUnit
         months = TrendSeries.months(over: days)
         self.strip = strip
-        if let last = inside.last, let first = inside.first {
-            // Bars of buckets name no block at rest (the demo's 1Y and All).
-            let rest = Self.readout(of: last, in: bucket == nil ? strip.readout(on: last.session.day) : nil)
-            latest = TrendReadout(
-                label: "Latest", value: rest.value, cornerLabel: "", corner: "", context: rest.context)
-            change = Self.change(from: first.pounds, to: last.pounds)
-        } else {
-            latest = TrendReadout(label: "Latest", value: TrainingTile.none, cornerLabel: "", corner: "", context: "")
-            change = nil
+        (latest, change) = Self.rest(of: inside, block: { bucket == nil ? strip.readout(on: $0) : nil }, measures)
+    }
+
+    /// The card at rest: Latest, the last weight with its block (`block` of its day: none for bars of buckets, the
+    /// demo's 1Y and All) and line, and the change from the first; "–" and no change with no session.
+    private static func rest(
+        of inside: [Weighed], block: (Day) -> String?, _ measures: Measures
+    ) -> (TrendReadout, PercentChange?) {
+        guard let last = inside.last, let first = inside.first else {
+            return (
+                TrendReadout(label: "Latest", value: TrainingTile.none, cornerLabel: "", corner: "", context: ""), nil
+            )
         }
+        let rest = readout(of: last, in: block(last.session.day), measures)
+        return (
+            TrendReadout(label: "Latest", value: rest.value, cornerLabel: "", corner: "", context: rest.context),
+            change(from: first.pounds, to: last.pounds, in: measures)
+        )
     }
 
     /// `pounds` from 0 at the low line to 1 at the high.
@@ -181,12 +194,12 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
 
     /// A session's: "Wed, Oct 28" over "35", and "Pillars 2 · Hypertrophy · 12, 12, 11 · RPE 8": its program ·
     /// block (`block`, the strip's), else its program alone.
-    private static func readout(of weighed: Weighed, in block: String?) -> TrendReadout {
+    private static func readout(of weighed: Weighed, in block: String?, _ measures: Measures) -> TrendReadout {
         let session = weighed.session
         let context = [block ?? session.program, session.repsLine(), session.rpeText]
         return TrendReadout(
             label: session.day.weekdayMonthAndDay,
-            value: ExerciseCard.pounds(weighed.pounds),
+            value: measures.weight(weighed.pounds),
             cornerLabel: "",
             corner: "",
             context: context.compactMap(\.self).joined(separator: " · "))
@@ -194,7 +207,7 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
 
     /// A bucket's: "Nov 2025" over its last session's weight, never averaged, and "Pillars · 2 sessions · avg 10.8
     /// reps · avg RPE 8.5", the program its last session's (NEEDS BEN).
-    private static func readout(of piece: Piece) -> TrendReadout {
+    private static func readout(of piece: Piece, _ measures: Measures) -> TrendReadout {
         let count = piece.members.count
         let ratings = piece.members.compactMap(\.session.rpe)
         let rating = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
@@ -206,7 +219,7 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         ]
         return TrendReadout(
             label: piece.label,
-            value: ExerciseCard.pounds(piece.last.pounds),
+            value: measures.weight(piece.last.pounds),
             cornerLabel: "",
             corner: "",
             context: context.compactMap(\.self).joined(separator: " · "))
@@ -226,23 +239,26 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         return last.along < 1 ? corners + [TrendSeries.Step(along: 1, pounds: last.pounds)] : corners
     }
 
-    /// Three even lines at round weights around the period's middle: the smallest of the est. 1RM graph's steps
+    /// Three even lines at round weights of the shown unit, in pounds, around the period's middle: the smallest of the est. 1RM graph's steps
     /// whose lines hold every weight, the middle line the middle weight rounded to it (the demo's 30, 35, 40 for
     /// 32.5 to 35; 25, 30, 35 for 25 to 35).
-    private static func scale(covering values: [Double]) -> [Double] {
-        guard let least = values.min(), let most = values.max() else { return [] }
+    private static func scale(covering values: [Double], in measures: Measures) -> [Double] {
+        let shown = values.map(measures.weightValue)
+        guard let least = shown.min(), let most = shown.max() else { return [] }
         let middle = (least + most) / 2
-        for step in TrendSeries.steps {
-            let centre = max((middle / step).rounded() * step, step)
-            if centre - step <= least && most <= centre + step { return [centre - step, centre, centre + step] }
-        }
-        return [least, middle, most]
+        let lines =
+            TrendSeries.steps.lazy.compactMap { step -> [Double]? in
+                let centre = max((middle / step).rounded() * step, step)
+                return centre - step <= least && most <= centre + step ? [centre - step, centre, centre + step] : nil
+            }
+            .first ?? [least, middle, most]
+        return lines.map(measures.pounds(ofWeight:))
     }
 
-    private static func change(from first: Double, to last: Double) -> PercentChange {
+    private static func change(from first: Double, to last: Double, in measures: Measures) -> PercentChange {
         let difference = last - first
         if difference == 0 { return PercentChange(text: "Same weight", isGain: false) }
         let sign = difference > 0 ? "+" : "−"
-        return PercentChange(text: "\(sign)\(ExerciseCard.pounds(abs(difference))) lb", isGain: difference > 0)
+        return PercentChange(text: "\(sign)\(measures.weightWithUnit(abs(difference)))", isGain: difference > 0)
     }
 }

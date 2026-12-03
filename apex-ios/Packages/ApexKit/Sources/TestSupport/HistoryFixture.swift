@@ -233,7 +233,8 @@ extension DesignedState {
     /// The Progress demo as it opens (design/export/app/progress.dc.html): the Progress tab on History's Thursday,
     /// Sep 24, over History's sample, where the demo draws eighteen months over seven programs (plan
     /// 2026-12-02-progress: one sample history, so the numbers are the sample's); for a chip's state, its chip
-    /// picked; for `progress.recordsOpen`, Show all tapped.
+    /// picked; for `progress.recordsOpen`, Show all tapped. A kilograms state is its pounds state with the Weight
+    /// setting at kg: `progress.kilograms` the tab as it opens, `exercise.kilograms` Back Squat's Exercise detail.
     @MainActor func progress() -> AppModel {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
             // With what the Program summary's sample adds: protocols ticked, efforts rated and rep records.
@@ -259,7 +260,7 @@ extension DesignedState {
                 exercises.newExercise?.draft.name = "Press"
             }
         case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseSetMax,
-            .exerciseSetByHand, .exerciseArchiveAsk, .exercisesArchived:
+            .exerciseSetByHand, .exerciseArchiveAsk, .exercisesArchived, .exerciseKilograms:
             openExercise(on: app.progress)
         default: break
         }
@@ -271,7 +272,9 @@ extension DesignedState {
     /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
     /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
-        if [.exerciseMain, .exerciseWhatIs, .exerciseSetByHand, .exerciseEdit, .exerciseSetMax].contains(self) {
+        if [.exerciseMain, .exerciseWhatIs, .exerciseSetByHand, .exerciseEdit, .exerciseSetMax, .exerciseKilograms]
+            .contains(self)
+        {
             openSquat(on: progress)
             if case .exercise(let detail, nil) = progress.path.last { openSheet(over: detail) }
             return
@@ -305,8 +308,9 @@ extension DesignedState {
 
     /// What the exercise states add to the sample: the Long Name demo's exercise; Back Squat's note (Exercise detail
     /// and Edit exercise) and Resources' links (Exercise detail, under the fold); and for the Archived screen Back
-    /// Squat archived the day before and Hammer Curl in July.
+    /// Squat archived the day before and Hammer Curl in July; for a kilograms state, the Weight setting at kg.
     private func exercisesAddedAndArchived(in store: Store) throws {
+        if [.progressKilograms, .exerciseKilograms].contains(self) { try store.setWeightUnit(.kilograms) }
         if self == .exerciseLongName { try store.add(ExerciseFields(name: Self.longName)) }
         // e3c: 320 set by hand after the sample's last squat, so Now is his.
         if self == .exerciseSetByHand { try store.setEstimatedMax(320, for: "back-squat") }

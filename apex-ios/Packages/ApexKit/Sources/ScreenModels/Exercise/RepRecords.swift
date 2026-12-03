@@ -18,13 +18,17 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         public let isNew: Bool
         /// Still the record for its count: not beaten since, by its count or a higher one.
         public let isStanding: Bool
+        /// Its weights are shown through it: the Weight setting.
+        let measures: Measures
 
         /// "1 rep", "8 reps".
         public var repsText: String { RepRecords.repsText(reps) }
-        /// "345": the weight without its unit.
-        public var weightText: String { ExerciseCard.pounds(pounds) }
+        /// "345", "156.5": the weight without its unit.
+        public var weightText: String { measures.weight(pounds) }
+        /// "lb", "kg".
+        public var unit: String { measures.weightUnit }
         /// "+20" over the record it beat, or "First".
-        public var gainText: String { PersonalRecord.gainText(gain) }
+        public var gainText: String { PersonalRecord.gainText(gain, in: measures) }
         /// "Oct 15".
         public var dayText: String { day.monthAndDay }
     }
@@ -94,8 +98,8 @@ public nonisolated struct RepRecords: Equatable, Sendable {
     private static let newDays = 14
 
     /// The records of `sessions`, the newest first as History reads them (two workouts on a day by their start), as
-    /// of `today`.
-    package init(of sessions: [ExerciseSession], today: Day) {
+    /// of `today`; the weights shown through `measures`.
+    package init(of sessions: [ExerciseSession], today: Day, measures: Measures) {
         let counts = PersonalRecord.trackedReps.sorted()
         var best: [Int: Double] = [:]
         var set: [Setting] = []
@@ -124,7 +128,8 @@ public nonisolated struct RepRecords: Equatable, Sendable {
                 day: record.session.day,
                 workoutID: record.session.workoutID,
                 isNew: today.days(since: record.session.day) < Self.newDays,
-                isStanding: !beatenLater && record.pounds > higher
+                isStanding: !beatenLater && record.pounds > higher,
+                measures: measures
             )
         }
         // Newest first, and on one day the lower count first, then the later workout's.

@@ -20,6 +20,22 @@ struct WorkoutChangeStoreTests {
 
     private func record(_ store: Store) throws -> WorkoutRecord { try #require(try store.openWorkout()) }
 
+    /// An exercise never done, added: three sets of reps to fill in.
+    private static let neverDone = WorkoutChange.Plan(last: nil)
+
+    @Test func whatAddPlannedIsKeptWithItAndASwapKeepsNone() throws {
+        let store = try open()
+        let plan = WorkoutChange.Plan(sets: 4, kind: .seconds, amount: 30)
+        try store.addToWorkout("copenhagen-plank", plan: plan, order: nil)
+        try store.swap("barbell-row", for: "dumbbell-row")
+        // Made in the same millisecond, so in no order between them.
+        #expect(
+            try record(store).changes.sorted { $0.exerciseID < $1.exerciseID } == [
+                WorkoutChange(exerciseID: "copenhagen-plank", replaces: nil, plan: plan),
+                WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row"),
+            ])
+    }
+
     @Test func aWorkoutWithNothingChangedHasNoChanges() throws {
         #expect(try record(try open()).changes.isEmpty)
     }
@@ -48,8 +64,8 @@ struct WorkoutChangeStoreTests {
 
     @Test func anExerciseIsInAWorkoutOnce() throws {
         let store = try open()
-        try store.addToWorkout("lat-pulldown", order: nil)
-        #expect(throws: (any Error).self) { try store.addToWorkout("lat-pulldown", order: nil) }
+        try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil)
+        #expect(throws: (any Error).self) { try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil) }
         #expect(throws: (any Error).self) { try store.swap("barbell-row", for: "lat-pulldown") }
     }
 
@@ -57,7 +73,7 @@ struct WorkoutChangeStoreTests {
         let store = try open()
         try store.swap("barbell-row", for: "dumbbell-row")
         #expect(throws: StoreError.alreadyInWorkout("barbell-row")) {
-            try store.addToWorkout("barbell-row", order: nil)
+            try store.addToWorkout("barbell-row", plan: Self.neverDone, order: nil)
         }
         #expect(throws: StoreError.alreadyInWorkout("barbell-row")) {
             try store.swap("hammer-curl", for: "barbell-row")
@@ -68,7 +84,7 @@ struct WorkoutChangeStoreTests {
 
     @Test func reorderTakesWhatTheBinTookInTheSameWrite() throws {
         let store = try open()
-        try store.addToWorkout("lat-pulldown", order: ["barbell-row", "lat-pulldown"])
+        try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: ["barbell-row", "lat-pulldown"])
         try store.swap("bench-press", for: "dumbbell-row")
         try store.reorder(["barbell-row"], removing: ["lat-pulldown", "dumbbell-row"])
         let record = try record(store)
@@ -79,23 +95,24 @@ struct WorkoutChangeStoreTests {
 
     @Test func anAddedExerciseIsKeptWithItsPlaceInOneWrite() throws {
         let store = try open()
-        try store.addToWorkout("lat-pulldown", order: ["barbell-row", "lat-pulldown", "bench-press"])
+        try store.addToWorkout(
+            "lat-pulldown", plan: Self.neverDone, order: ["barbell-row", "lat-pulldown", "bench-press"])
         let record = try record(store)
-        #expect(record.changes == [WorkoutChange(exerciseID: "lat-pulldown", replaces: nil)])
+        #expect(record.changes == [WorkoutChange(exerciseID: "lat-pulldown", replaces: nil, plan: Self.neverDone)])
         #expect(record.order == ["barbell-row", "lat-pulldown", "bench-press"])
     }
 
     @Test func anExerciseBenMadeComesWithItsChange() throws {
         let store = try open()
         let id = try store.add(ExerciseFields(name: "Sled Push", equipment: .other))
-        try store.addToWorkout(id, order: nil)
+        try store.addToWorkout(id, plan: Self.neverDone, order: nil)
         let change = try #require(try record(store).changes.first)
         #expect(change.stored?.name == "Sled Push")
     }
 
     @Test func discardTakesThemWithTheWorkout() throws {
         let store = try open()
-        try store.addToWorkout("lat-pulldown", order: nil)
+        try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil)
         try store.swap("barbell-row", for: "dumbbell-row")
         try store.discardWorkout()
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.zone)
@@ -104,7 +121,9 @@ struct WorkoutChangeStoreTests {
 
     @Test func withNoWorkoutInProgressNothingIsKept() throws {
         let store = try Store(.inMemory)
-        #expect(throws: StoreError.noWorkout) { try store.addToWorkout("lat-pulldown", order: nil) }
+        #expect(throws: StoreError.noWorkout) {
+            try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil)
+        }
         #expect(throws: StoreError.noWorkout) { try store.swap("barbell-row", for: "dumbbell-row") }
     }
 }

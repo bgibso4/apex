@@ -30,6 +30,8 @@ enum Tokens {
             .sRGB, red: 0x0E / 255, green: 0x10 / 255, blue: 0x13 / 255, opacity: 1)
         static let cardTop = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x16 / 255, blue: 0x1B / 255, opacity: 1)
+        static let chartDot = SwiftUI.Color(
+            .sRGB, red: 0x55 / 255, green: 0x57 / 255, blue: 0x5F / 255, opacity: 1)
         static let chartSeries = SwiftUI.Color(
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let chartSeriesDark = SwiftUI.Color(
@@ -72,6 +74,10 @@ enum Tokens {
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
         static let promptButton = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
+        static let reviewBarAhead = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x40 / 255)
+        static let reviewGlow = SwiftUI.Color(
+            .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x29 / 255)
         static let ringPlanned = SwiftUI.Color(
             .sRGB, red: 0x3A / 255, green: 0x3D / 255, blue: 0x45 / 255, opacity: 1)
         static let segmentLit = SwiftUI.Color(
@@ -141,6 +147,17 @@ enum Tokens {
         static let recordLargeTracking: CGFloat = -0.5
         static let recordTag = Font.system(size: 10, weight: .bold).monospacedDigit()
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
+        static let reviewCreed = Font.system(size: 26, weight: .heavy).monospacedDigit()
+        static let reviewCreedTracking: CGFloat = -0.3
+        static let reviewCreedLine = Font.system(size: 15, weight: .regular).monospacedDigit()
+        static let reviewEyebrow = Font.system(size: 12, weight: .bold).monospacedDigit()
+        static let reviewEyebrowTracking: CGFloat = 1.2
+        static let reviewHero = Font.system(size: 72, weight: .heavy).monospacedDigit()
+        static let reviewHeroTracking: CGFloat = -1.5
+        static let reviewHeroUnit = Font.system(size: 28, weight: .bold).monospacedDigit()
+        static let reviewLine = Font.system(size: 14, weight: .regular).monospacedDigit()
+        static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
+        static let reviewNameTracking: CGFloat = -1
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()

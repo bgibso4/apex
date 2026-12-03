@@ -41,19 +41,25 @@ extension Store {
         }
     }
 
-    /// Add exercise's ✓: `exerciseID` joins the workout, and `order`, when given, is kept as its slots' order in the
-    /// same write (Next). Refused for an exercise already added or swapped in. With no workout in progress it throws.
-    public func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws {
+    /// Add exercise's ✓: `exerciseID` joins the workout as `plan` sets it out, and `order`, when given, is kept as
+    /// its slots' order in the same write (Next). Refused for an exercise already added or swapped in. With no
+    /// workout in progress it throws.
+    public func addToWorkout(_ exerciseID: Exercise.ID, plan: WorkoutChange.Plan, order: [Exercise.ID]?) throws {
         let changed = Stored.instant(now())
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)
             try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
             try database.execute(
                 sql: """
-                    INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
-                    VALUES (?, ?, ?, NULL, ?, ?)
+                    INSERT INTO workout_change (
+                        id, workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount,
+                        created_at, updated_at)
+                    VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)
                     """,
-                arguments: [Stored.id(UUID()), workoutID, exerciseID, changed, changed])
+                arguments: [
+                    Stored.id(UUID()), workoutID, exerciseID, plan.sets, plan.kind.rawValue, plan.amount, changed,
+                    changed,
+                ])
             if let order { try Self.keepOrder(order, of: workoutID, at: changed, in: database) }
         }
     }
@@ -74,16 +80,31 @@ extension Store {
         for row in try Row.fetchAll(
             database,
             sql: """
-                SELECT workout_id, exercise_id, replaces FROM workout_change WHERE \(condition)
+                SELECT workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount
+                FROM workout_change WHERE \(condition)
                 ORDER BY created_at, id
                 """,
             arguments: arguments)
         {
             changes[row["workout_id"], default: []].append(
                 WorkoutChange(
-                    exerciseID: row["exercise_id"], replaces: row["replaces"], stored: made[row["exercise_id"]]))
+                    exerciseID: row["exercise_id"],
+                    replaces: row["replaces"],
+                    stored: made[row["exercise_id"]],
+                    plan: plan(of: row)
+                ))
         }
         return changes
+    }
+
+    /// What Add planned, from a row of `workout_change`; nil for a swap, or an add kept before `v20`. The table's
+    /// checks keep the three columns together and the kind one of the three.
+    private static func plan(of row: Row) -> WorkoutChange.Plan? {
+        let sets: Int? = row["planned_sets"]
+        let kind: String? = row["planned_kind"]
+        let amount: Int? = row["planned_amount"]
+        guard let sets, let kind = kind.flatMap(WorkoutChange.PlanKind.init(rawValue:)), let amount else { return nil }
+        return WorkoutChange.Plan(sets: sets, kind: kind, amount: amount)
     }
 
     static func changes(ofWorkout id: String, in database: Database) throws -> [WorkoutChange] {

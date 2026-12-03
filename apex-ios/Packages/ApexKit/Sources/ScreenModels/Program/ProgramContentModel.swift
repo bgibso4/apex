@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import OSLog
 import Observation
@@ -22,9 +23,13 @@ import Training
     /// Shows the Session detail of the finished workout with this id. Whoever holds the screens pushed over this
     /// one sets it.
     package var showWorkout: (UUID) -> Void = { _ in }
-    /// Reads the app's finished workouts as History knows them, for the So far of the block the run is in. Whoever
-    /// holds the overview sets it; with none, a block's sheet has no So far.
+    /// Reads the app's finished workouts as History knows them, for the So far of the block the run is in and the
+    /// Accessories sheet's weights. Whoever holds the overview sets it; with none, a block's sheet has no So far and
+    /// the Accessories sheet no weights.
     package var readHistory: (() throws -> [HistoryEntry])?
+    /// Reads the units the Accessories sheet writes weights in. Whoever holds the overview sets it; with none, or
+    /// when the read fails (logged), the standard units.
+    package var readUnits: (() throws -> Units)?
 
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
@@ -77,6 +82,7 @@ import Training
         switch sheet {
         case .lift(let plan): open(lift: plan.id)
         case .block(let plan): open(block: plan.id)
+        case .accessories: openAccessories()
         case nil: break
         }
     }
@@ -96,14 +102,36 @@ import Training
             .map(ProgramSheet.block)
     }
 
-    /// The history So far is made from, read only for the block the run is in. A read that fails leaves So far out
-    /// and is logged: the plan is not made from it, and stays.
+    /// Progression's Accessories row: opens its sheet, with what the run lifted of each (a preview's has the plan
+    /// alone).
+    public func openAccessories() {
+        sheet = .accessories(
+            AccessoriesPlan(of: program, progress: progress, entries: history() ?? [], measures: measures()))
+    }
+
+    private func measures() -> Measures {
+        guard let readUnits else { return .standard }
+        do {
+            return Measures(try readUnits())
+        } catch {
+            logger.error("The units could not be read: \(error, privacy: .public)")
+            return .standard
+        }
+    }
+
+    /// The history So far is made from, read only for the block the run is in.
     private func entries(forBlock id: BlockRow.ID) -> [HistoryEntry]? {
-        guard let readHistory, progress?.block == id else { return nil }
+        progress?.block == id ? history() : nil
+    }
+
+    /// The app's finished workouts, read only with a run. A read that fails leaves out what is made from it and is
+    /// logged: the plan is not made from it, and stays.
+    private func history() -> [HistoryEntry]? {
+        guard let readHistory, progress != nil else { return nil }
         do {
             return try readHistory()
         } catch {
-            logger.error("The block's So far could not be read: \(error, privacy: .public)")
+            logger.error("The history could not be read: \(error, privacy: .public)")
             return nil
         }
     }

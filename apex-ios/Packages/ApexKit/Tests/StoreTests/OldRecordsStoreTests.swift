@@ -69,7 +69,7 @@ struct OldRecordsStoreTests {
             report.written
                 == CarryOver.Counts(
                     runs: 1, workouts: 1, sets: 2, ratings: 1, protocols: 1, notes: 2, answers: 1, estimatedMaxes: 1))
-        #expect(report.leftOut == [.notDone: 1, .noHome("run_logs"): 1, .noHome("exercises"): 1])
+        #expect(report.leftOut == [.notDone: 1, .noHome("run_logs"): 1, .libraryNotNeeded: 1])
         #expect(report.read["set_logs"] == 3)
         let history = try store.history()
         #expect(history.map(\.run.programID) == ["pillars"])
@@ -179,5 +179,38 @@ struct OldRecordsStoreTests {
 
         let workout = try #require(try store.history().first?.workouts.first)
         #expect(workout.sets.map(\.values.reps) == [5, 5])
+    }
+
+    /// Issue 234: an exercise this build lacks comes over as an added one, written before the sets that name it, and
+    /// a workout left running for days comes over two hours long.
+    @Test func anOldExerciseComesOverAddedAndALongWorkoutCapped() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let file = try Self.oldFile(in: folder)
+        let queue = try DatabaseQueue(path: file.path)
+        try queue.write {
+            try $0.execute(
+                sql: """
+                    INSERT INTO exercises (id, name, type, muscle_groups, weight_increment)
+                    VALUES ('leg_extension', 'Leg Extension', 'accessory', '["quads"]', 5);
+                    INSERT INTO set_logs (id, session_id, exercise_id, set_number, actual_weight, actual_reps, status,
+                        timestamp)
+                    VALUES ('d', 's1', 'leg_extension', 1, 90, 12, 'completed', '2026-08-09T23:00:00.000Z');
+                    UPDATE sessions SET completed_at = '2026-08-12T22:30:00.000Z' WHERE id = 's1';
+                    """)
+        }
+        try queue.close()
+        let store = try Store(.inMemory)
+
+        let report = try store.bringOver(from: file, zone: Self.zone)
+
+        let added = try #require(try store.exercises().added.first)
+        #expect(added.name == "Leg Extension")
+        #expect(added.muscles == [.quads])
+        let workout = try #require(try store.history().first?.workouts.first)
+        #expect(workout.sets.map(\.exerciseID).contains(added.id))
+        #expect(workout.finishedAt == workout.startedAt.addingTimeInterval(CarryOver.longestWorkout))
+        #expect(report.written.exercises == 1)
+        #expect(report.capped == 1)
     }
 }

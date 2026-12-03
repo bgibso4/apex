@@ -36,6 +36,8 @@ package enum StoreError: Error, Equatable {
     case notTheOldApp(String)
     /// A column that holds what an exercise is (its muscle, equipment or lift type) holds what this build has not.
     case notAnExerciseValue(String)
+    /// A column that holds where a run was run holds what this build has not.
+    case notAPlace(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -60,6 +62,7 @@ extension StoreError: CustomStringConvertible {
             "The file is not the old app's database at version 17 (it holds version \(version)): nothing was brought over."
         case .noFinishedWorkout: "The session is no longer there: the change was not kept."
         case .notAnExerciseValue(let text): "The database holds an exercise's value this build does not have: \(text)"
+        case .notAPlace(let text): "The database holds a run's place this build does not have: \(text)"
         }
     }
 }

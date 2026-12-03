@@ -186,4 +186,33 @@ struct PlannedSessionTests {
 
         #expect(twice.accessoryCount == 1)
     }
+
+    /// The Accessories sheet's list: each accessory of the week once, with its first session's work, and the work
+    /// of a superset's non-accessory left out; nothing for a number that is no week's.
+    @Test func theWeeksAccessoriesAreEachListedOnce() {
+        #expect(Self.program.accessories(inWeek: 1).map(\.exercise) == [Self.curl])
+        #expect(Self.program.accessories(inWeek: 1).first?.sets == 3)
+        #expect(Self.program.accessories(inWeek: 5).isEmpty)
+        #expect(Self.program.accessories(inWeek: 0).isEmpty)
+    }
+
+    /// An accessory whose first session has no work that week takes the next session's, never drops out.
+    @Test func anAccessoryWithNoWorkInItsFirstSessionTakesTheNext() {
+        let program = Program(
+            id: "late",
+            name: "Late",
+            goal: "Strength",
+            level: "Beginner",
+            line: "One week.",
+            blocks: [Program.Block("Base", weeks: 1)],
+            weekStart: .sunday,
+            sessions: [
+                Program.Session("A", on: .monday, slots: [.single(.accessory(Self.curl, []))]),
+                Program.Session(
+                    "B", on: .friday, slots: [.single(.accessory(Self.curl, [SetWork(sets: 2, .reps(15))]))]),
+            ]
+        )
+
+        #expect(program.accessories(inWeek: 1).map(\.sets) == [2])
+    }
 }

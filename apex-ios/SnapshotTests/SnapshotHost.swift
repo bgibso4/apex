@@ -44,7 +44,7 @@ enum SnapshotHost {
         }
         // Each state's app is built when its picture is drawn, not all of them first.
         let pictures = states.map { state in
-            Picture(name: state.rawValue) {
+            Picture(name: state.rawValue, presents: state.presentsOverScreen) {
                 let app = state.appModel()
                 return (AnyView(RootScreen(model: app)), { state.openSystemDialog(in: app) })
             }
@@ -59,14 +59,18 @@ enum SnapshotHost {
         _ pictures: [(name: String, view: () -> AnyView)], file: StaticString = #filePath, line: UInt = #line
     ) throws {
         // Nothing is presented over them.
-        let pictures = pictures.map { picture in Picture(name: picture.name) { (picture.view(), { false }) } }
+        let pictures = pictures.map { picture in
+            Picture(name: picture.name, presents: false) { (picture.view(), { false }) }
+        }
         try assert(pictures, file: file, line: line)
     }
 
-    /// A picture to take: its reference's name, and the view with what it does once its screen is shown, which
-    /// says whether it asked for something presented over the screen (the system's dialog) that the picture waits for.
+    /// A picture to take: its reference's name, whether its view presents something over its screen itself (a
+    /// state's sheet), and the view with what it does once its screen is shown, which says whether it asked for
+    /// something presented over the screen (the system's dialog). The picture waits for either.
     private struct Picture {
         let name: String
+        let presents: Bool
         let make: () -> (view: AnyView, afterShown: () -> Bool)
     }
 
@@ -100,12 +104,19 @@ enum SnapshotHost {
         window.rootViewController = UIHostingController(rootView: view.environment(\.takesFocusOnAppear, false))
         window.makeKeyAndVisible()
         settle(window)
-        if afterShown() {
+        if afterShown() || picture.presents {
             guard settle(window, untilPresented: true) else {
-                // A picture of the screen without its dialog must never be compared, nor become a reference.
+                // A picture of the screen without its sheet or dialog must never be compared, nor become a reference.
                 XCTFail("\(picture.name): nothing was presented within \(stillTimeout) s", file: file, line: line)
                 return
             }
+        } else if window.rootViewController?.presentedViewController != nil {
+            // Its picture would have depended on how fast the Mac was: it must wait for what it presents.
+            XCTFail(
+                "\(picture.name) presents over its screen: add it to DesignedState.presentsOverScreen",
+                file: file,
+                line: line)
+            return
         }
         assertSnapshot(
             of: Self.picture(of: window, file: file, line: line),
@@ -128,13 +139,14 @@ extension SnapshotHost {
     /// settled. With `untilPresented`, also until something is presented over the window's root; false when it
     /// never is before the timeout.
     @discardableResult
-    private static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
+    static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
         let deadline = Date(timeIntervalSinceNow: stillTimeout)
         var last = frames(in: window, of: window)
         while Date.now < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: stillInterval))
             let next = frames(in: window, of: window)
-            let isPresented = window.rootViewController?.presentedViewController != nil
+            // Presented and done arriving: a sheet still being presented has its final frame before it is in place.
+            let isPresented = window.rootViewController?.presentedViewController.map { !$0.isBeingPresented } ?? false
             if next == last, isPresented || !untilPresented { return true }
             last = next
         }

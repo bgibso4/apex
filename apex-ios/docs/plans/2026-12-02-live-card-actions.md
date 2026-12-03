@@ -246,3 +246,8 @@ NEEDS BEN: the picker has no suggestions, reasons or filter; Swap only while not
 button (the demo swipes); Workout complete lists Added, Swapped, Skipped in that order; an added exercise with nothing
 logged counts as skipped; Session detail's target for an added exercise reads its last time's reps ("3 × 0" when
 never done).
+
+### Hand-off (seg5v, 2026-12-03, ready to push)
+
+Done: steps 1-4, the second agent's review fixed (a stood-in-for exercise refused by the store and left out of the picker; the bin and Swap hidden once a set is logged or running; Reorder's ✓ with the bin is one write; History searches what was swapped in and added; shared change reader), merged with main (v16 Edit exercise; ours stays v17). make fast, build, lint, unused, affected (35 passed) green. Next: push, PR, gate, merge, device.
+Not done from the review: Workout complete, Session detail and the resume card build an added exercise's plan without last time (3 sets of reps), so they can differ from the live screen for a timed one.

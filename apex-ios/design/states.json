@@ -94,6 +94,10 @@
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
-    { "name": "run.tab", "page": "design/export/app/run.dc.html" }
+    { "name": "run.tab", "page": "design/export/app/run.dc.html" },
+    { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
+    { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },
+    { "name": "run.logPast", "page": "design/export/app/run.dc.html", "taps": ["Log a run", "Thu, Aug 20", "17"] },
+    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] }
   ]
 }

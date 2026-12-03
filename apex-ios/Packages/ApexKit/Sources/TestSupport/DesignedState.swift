@@ -88,6 +88,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
+    case runDetail = "run.detail"
+    case runLog = "run.log"
+    case runLogPast = "run.logPast"
+    case runEdit = "run.edit"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -135,7 +139,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:
             return progress()
-        case .runTab:
+        case .runTab, .runDetail, .runLog, .runLogPast, .runEdit:
             return runTab()
         }
     }

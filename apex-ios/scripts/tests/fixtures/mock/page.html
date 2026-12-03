@@ -26,6 +26,9 @@
   Edit is a menu's row as the demos draw one: its word, then its icon in a span (Session detail's "Edit session"). A
   tap on "Edit" lands on the row and turns the screen olive. Kept is a row with its count beside its word (All
   exercises' "Archived 3 ›"): a tap on "Kept" lands on it and turns the screen purple.
+  Once is a row the screen shows, and again on a page kept beside the screen, out of sight, as the Run demo keeps
+  its Runs page (`translateX(100%)`) with the tab's rows on it: a tap on "Once" lands on the row shown and turns the
+  screen teal.
 -->
 <div data-screen-label="x">
   <p>Blue</p>
@@ -41,6 +44,8 @@
   <section onclick="screen.style.background = '#800080'"><svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></section>
   <section onclick="screen.style.background = '#808000'">Edit<span style="display:flex"><svg width="18" height="18"><path d="M12 20h9"/></svg></span></section>
   <section onclick="screen.style.background = '#800080'">Kept<span>3</span><span style="display:flex"><svg width="12" height="12"><path d="M9 6l6 6"/></svg></span></section>
+  <section onclick="screen.style.background = '#008080'"><p>Once</p></section>
+  <article style="position:fixed;top:0;left:0;width:100%;transform:translateX(100%)"><section><p>Once</p></section></article>
   <section onclick="screen.style.background = '#000080'"><svg width="20" height="20"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></section>
 </div>
 <script>

@@ -89,6 +89,28 @@ struct LoggedRunStoreTests {
         #expect(try store.loggedRuns().isEmpty)
     }
 
+    @Test func aDeletedRunIsGoneAndTheOthersAreKept() throws {
+        let store = try Store(.inMemory)
+        let kept = LoggedRun(day: try Self.day("2026-08-15"), meters: 1_000, seconds: 300)
+        let deleted = try Self.run()
+        try store.saveRun(kept)
+        try store.saveRun(deleted)
+
+        try store.deleteRun(deleted.id)
+
+        #expect(try store.loggedRuns() == [kept])
+    }
+
+    @Test func deletingARunNotKeptChangesNothing() throws {
+        let store = try Store(.inMemory)
+        let kept = try Self.run()
+        try store.saveRun(kept)
+
+        try store.deleteRun(UUID())
+
+        #expect(try store.loggedRuns() == [kept])
+    }
+
     /// Newest first by the day run, then by when it was logged, then by id: never by the order rows went in.
     @Test func runsAreNewestFirstByDayThenByWhenLogged() throws {
         let clock = try Clock([

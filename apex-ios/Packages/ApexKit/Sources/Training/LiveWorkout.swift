@@ -45,9 +45,7 @@ public struct LiveWorkout: Equatable, Sendable {
             if case .meters = planned.amount { true } else { false }
         }
         /// Its sets are times: a hold, timed work, a carry by time, a run.
-        public var takesSeconds: Bool {
-            if case .seconds = planned.amount { true } else { false }
-        }
+        public var takesSeconds: Bool { planned.amount.isTimed }
         /// Its timed sets run on the card's clock: ▶ starts one, ■ stops it, a set time logs itself at zero (APEX
         /// README, "Workout session, timed sets"). A time on an exercise with no timing is a tick (the Easy Run).
         public var isClocked: Bool { takesSeconds && exercise.timing != nil }
@@ -75,36 +73,39 @@ public struct LiveWorkout: Equatable, Sendable {
         }
     }
 
-    /// The timed set running: its set time, and the moment it runs out.
+    /// The timed set running: its set time, and the moment it runs out; a set to failure has neither and counts up.
     public struct Running: Equatable, Sendable {
         public let exerciseID: Exercise.ID
         public let number: Int
-        /// Its set time: the set's own, as planned or entered.
-        public let seconds: Int
-        public let endsAt: Date
+        /// Its set time: the set's own, as planned or entered. Nil for a set to failure.
+        public let seconds: Int?
+        public let startedAt: Date
 
-        public init(exerciseID: Exercise.ID, number: Int, seconds: Int, endsAt: Date) {
+        public init(exerciseID: Exercise.ID, number: Int, seconds: Int?, startedAt: Date) {
             self.exerciseID = exerciseID
             self.number = number
             self.seconds = seconds
-            self.endsAt = endsAt
+            self.startedAt = startedAt
         }
+
+        /// The moment its set time runs out. Nil for a set to failure, which runs until it is stopped.
+        public var endsAt: Date? { seconds.map { startedAt.addingTimeInterval(TimeInterval($0)) } }
 
         /// What ■ logs at `moment`: the whole seconds done, at least 1 (the live demo's `Math.max(1, …)`), never
         /// more than its set time (workout-notes: "Stopped early, it logs the time actually done").
         public func secondsDone(at moment: Date) -> Int {
-            min(seconds, max(1, Int(moment.timeIntervalSince(startedAt))))
+            let done = max(1, Int(moment.timeIntervalSince(startedAt)))
+            return seconds.map { min($0, done) } ?? done
         }
 
         /// The workout ended at `moment` while it ran (Finish, the run's end): it is logged then, never before ▶ and
         /// never after it ran out, with the seconds done by that moment (issue 152, item 17: Ben, "a half-done set
         /// should be saved"). The store writes it, and Workout complete reads it, from this.
         public func stopped(at moment: Date) -> (moment: Date, seconds: Int) {
-            let logged = min(max(moment, startedAt), endsAt)
-            return (logged, secondsDone(at: logged))
+            let logged = max(moment, startedAt)
+            let stopped = endsAt.map { min(logged, $0) } ?? logged
+            return (stopped, secondsDone(at: stopped))
         }
-
-        private var startedAt: Date { endsAt.addingTimeInterval(-TimeInterval(seconds)) }
     }
 
     /// Finish workout's state (APEX README, "end buttons").
@@ -169,16 +170,21 @@ public struct LiveWorkout: Equatable, Sendable {
             }
         }
         let exercises = exercises
-        running = record.timer.flatMap { timer in
-            let row = exercises.first { $0.exercise.id == timer.exerciseID }?.rows.first { $0.number == timer.number }
-            return row?.values.seconds.map { seconds in
-                Running(
-                    exerciseID: timer.exerciseID,
-                    number: timer.number,
-                    seconds: seconds,
-                    endsAt: timer.startedAt.addingTimeInterval(TimeInterval(seconds)))
-            }
+        running = record.timer.flatMap { Self.running($0, in: exercises) }
+    }
+
+    /// The set `timer` runs: a set to failure counts up; any other runs against its set time, and without one
+    /// does not run.
+    private static func running(_ timer: WorkoutTimer, in exercises: [Entry]) -> Running? {
+        guard let entry = exercises.first(where: { $0.exercise.id == timer.exerciseID }) else { return nil }
+        let seconds: Int?
+        if entry.planned.amount == .toFailure {
+            seconds = nil
+        } else {
+            guard let set = entry.rows.first(where: { $0.number == timer.number })?.values.seconds else { return nil }
+            seconds = set
         }
+        return Running(exerciseID: timer.exerciseID, number: timer.number, seconds: seconds, startedAt: timer.startedAt)
     }
 
     /// The set logged last, by its moment: the rest runs from it, and the lock-screen card is on its exercise.
@@ -315,7 +321,8 @@ public struct LiveWorkout: Equatable, Sendable {
             case .reps(let reps): values.reps = reps
             case .seconds(let seconds): values.seconds = seconds
             case .meters(let meters): values.meters = meters
-            case .round: break
+            // A set to failure's time is empty until it is run.
+            case .round, .toFailure: break
             }
             let lastWeight = last?.taken ?? last?.values(forSet: number)?.pounds
             values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil

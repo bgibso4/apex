@@ -30,6 +30,10 @@ public protocol WorkoutStorage {
     /// Rates `exerciseID` (the RPE row: 6 to 10), or takes the rating back with nil. Rated again, it changes.
     func rate(exerciseID: Exercise.ID, rpe: Int?) throws
 
+    /// Keeps `text` as `exerciseID`'s note (the card's Note sheet), or takes the note away when it is blank. Kept
+    /// again, it changes. The workout's own note and the other exercises' stay.
+    func note(exerciseID: Exercise.ID, _ text: String) throws
+
     /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws

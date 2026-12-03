@@ -35,6 +35,8 @@ import Training
     var lastReason: SkipReason?
     /// The set editor, while its sheet is open: changed by the sheet, kept by ✓ (`saveEdit`).
     public var editor: SetEditor?
+    /// The Note sheet while it is open: the draft is the screen's until ✓.
+    public var noteSheet: NoteSheet?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.
@@ -141,11 +143,6 @@ import Training
             return .continue(isReady: done)
         }
         return .finish(workout.finish)
-    }
-
-    /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
-    public var cards: [(card: ExerciseCard, superset: Int?)] {
-        workout.exercises.map { (ExerciseCard($0, running: workout.running), $0.superset) }
     }
 
     /// The heading's note of the superset at `place`: the round it is on (the fewest rounds a member has logged,

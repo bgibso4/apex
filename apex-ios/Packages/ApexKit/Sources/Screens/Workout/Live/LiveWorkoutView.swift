@@ -137,6 +137,14 @@ struct LiveWorkoutView: View {
                 )
             }
         }
+        .sheet(isPresented: isNoting) {
+            if let sheet = model.noteSheet {
+                NoteSheetView(
+                    sheet: Binding(get: { model.noteSheet ?? sheet }, set: { model.noteSheet = $0 }),
+                    save: model.saveNote
+                )
+            }
+        }
         // Finish workout while an exercise has nothing logged (issue 152, item 6). Its close button and a swipe
         // down keep going.
         .sheet(isPresented: $model.isSkipping) {
@@ -153,6 +161,11 @@ struct LiveWorkoutView: View {
     /// The set editor's sheet: a swipe down or a tap outside closes it, keeping nothing.
     private var isEditing: Binding<Bool> {
         Binding(get: { model.editor != nil }, set: { if !$0 { model.cancelEdit() } })
+    }
+
+    /// The Note sheet: a swipe down or a tap outside closes it, keeping nothing.
+    private var isNoting: Binding<Bool> {
+        Binding(get: { model.noteSheet != nil }, set: { if !$0 { model.cancelNote() } })
     }
 
     private var title: String {
@@ -256,7 +269,8 @@ struct LiveWorkoutView: View {
                 letGo: { withAnimation(Tokens.Motion.smooth) { model.ratingLetGo(id) } },
                 answer: { taken in withAnimation(Tokens.Motion.smooth) { model.answer(id, taken: taken) } },
                 undoAnswer: { withAnimation(Tokens.Motion.smooth) { model.undoAnswer(id) } },
-                detail: { model.detail(id) }
+                detail: { model.detail(id) },
+                note: { model.openNote(id) }
             )
         )
     }

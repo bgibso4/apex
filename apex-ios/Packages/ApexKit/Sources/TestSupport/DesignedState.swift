@@ -36,6 +36,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveAllLogged = "live.allLogged"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
+    case liveFailure = "live.failure"
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
     case sessionRead = "session.read"
@@ -94,7 +95,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
+            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:
@@ -112,20 +113,29 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// state's mock shows. The same session a week before is done, so the cards say what was done last time, as
     /// the demo's do. The demo's jumps (Set editor, Effort slider, the "Go to 170 lb?" prompt, Every set logged) go on from there. Its Timed sets
     /// switch on "Suitcase Carry, 0:45" adds the carry after Hammer Curl (`Program.samplesWithCarry`): open on its
-    /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor). Its Workout
+    /// first set (Timed sets), or its first two logged with the time editor on set 1 (Time editor); on "Plank, to
+    /// failure" it adds a Plank to failure there instead (`Program.samplesWithFailure`), open on its first set. Its Workout
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
     /// Demo's) is that workout, finished, with the demo's notes, opened from its History row with the sample recovery as
     /// That day; its edit page is ••• › Edit session there.
+    /// The programs the live demo's switches draw: the carry (Timed sets, Time editor), the Plank to failure.
+    private var livePrograms: [Program] {
+        switch self {
+        case .liveTimed, .liveTimeEditor: Program.samplesWithCarry
+        case .liveFailure: Program.samplesWithFailure
+        default: Program.samples
+        }
+    }
+
     @MainActor private func liveWorkout() -> AppModel {
-        let isTimed = self == .liveTimed || self == .liveTimeEditor
         let isComplete = self == .liveComplete || self == .sessionRead || self == .sessionEdit
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
             : Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let programs = ProgramsModel.samples(
-            programs: isTimed ? Program.samplesWithCarry : Program.samples,
+            programs: livePrograms,
             run: .pillars,
             maxes: Program.overviewSampleMaxes,
             today: .mockToday,
@@ -233,39 +243,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
 
     /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
     typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
-
-    /// The same session the week before, done: what the demo's cards say under their targets ("Last 160 lb × 8 ·
-    /// 8 · 8 · 8 · RPE 8", "Last 8 · 8 · 7 · RPE 7", "Last 0:30 · 0:30 · 0:25"), and what today's PRs beat.
-    private static func lastWeek(in store: Store, before start: Date) throws {
-        let then = start.addingTimeInterval(-7 * 86_400)
-        try store.startWorkout(week: 2, sessionID: "upper-strength-heavy-pull", at: then, in: .gmt)
-        let sets: [(String, [SetValues])] = [
-            ("barbell-row", Array(repeating: SetValues(pounds: 160, reps: 8), count: 4)),
-            // So today's 45 × 5 is the demo's PR, "5-rep record · 45 lb": heavier for five reps than any set
-            // before, under 42.5 × 8's est. 1RM (plan 2026-12-01-workout-finishing, rule 6).
-            ("weighted-pull-up", Array(repeating: SetValues(pounds: 42.5, reps: 8), count: 4)),
-            ("plyo-push-up", [SetValues(reps: 8), SetValues(reps: 8), SetValues(reps: 7)]),
-            ("copenhagen-plank", [SetValues(seconds: 30), SetValues(seconds: 30), SetValues(seconds: 25)]),
-            // The live demo's timed card: "Last 70 lb × 0:45 · 0:45 · 0:38". A session without the carry never
-            // reads it.
-            (
-                "suitcase-carry",
-                [
-                    SetValues(pounds: 70, seconds: 45), SetValues(pounds: 70, seconds: 45),
-                    SetValues(pounds: 70, seconds: 38),
-                ]
-            ),
-        ]
-        for (id, values) in sets {
-            for (index, set) in values.enumerated() {
-                try store.logSet(
-                    exerciseID: id, number: index + 1, values: set, at: then.addingTimeInterval(60), in: .gmt)
-            }
-        }
-        try store.rate(exerciseID: "barbell-row", rpe: 8)
-        try store.rate(exerciseID: "plyo-push-up", rpe: 7)
-        try store.finishWorkout(at: then.addingTimeInterval(3600))
-    }
 }
 
 // The other screens' states: the Workout tab at rest, and a program's two screens.
@@ -344,6 +321,9 @@ extension DesignedState {
         case .liveTimed:
             live.show(.exercises)
             live.open("suitcase-carry")
+        case .liveFailure:
+            live.show(.exercises)
+            live.open("plank")
         case .liveTimeEditor:
             live.show(.exercises)
             live.open("suitcase-carry")

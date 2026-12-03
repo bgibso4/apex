@@ -58,6 +58,26 @@ extension LiveWorkoutModel {
         self.editor = changed
     }
 
+    // MARK: The Note sheet
+
+    /// The card's Note, or a tap on the note it shows: the sheet opens on the note there.
+    public func openNote(_ exerciseID: Exercise.ID) {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }) else { return }
+        noteSheet = NoteSheet(entry.exercise, note: record.notes.read(exerciseID))
+    }
+
+    /// ✓: the draft is kept trimmed, a blank one taking the note away. A write that fails is said and the sheet
+    /// stays open.
+    public func saveNote() {
+        guard let noteSheet else { return }
+        guard write("Could not keep the note", { try storage.note(exerciseID: noteSheet.exerciseID, noteSheet.kept) })
+        else { return }
+        self.noteSheet = nil
+    }
+
+    /// ✕, a swipe down or a tap outside: nothing is kept.
+    public func cancelNote() { noteSheet = nil }
+
     // MARK: The RPE row
 
     /// The RPE row's scale, by 1 (APEX README, "Workout session, RPE row").

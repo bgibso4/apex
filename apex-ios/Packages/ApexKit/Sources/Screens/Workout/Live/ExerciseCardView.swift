@@ -31,6 +31,8 @@ struct ExerciseCardView: View {
         let undoAnswer: () -> Void
         /// Detail, at the open card's foot: the exercise's Exercise detail.
         let detail: () -> Void
+        /// Note, at the open card's foot, and the note it shows: the Note sheet.
+        let note: () -> Void
     }
 
     /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
@@ -44,6 +46,10 @@ struct ExerciseCardView: View {
         static let footTop: CGFloat = 10
         static let footGap: CGFloat = 8
         static let footPill: CGFloat = 34
+        /// The note's row above the foot: `min-height:40px`.
+        static let noteLine: CGFloat = 40
+        /// ✎ to the note: `gap:8px`.
+        static let noteGap: CGFloat = 8
         static let tallyGap: CGFloat = 8
         static let nameToTarget: CGFloat = 5
         static let targetToHeadings: CGFloat = 10
@@ -143,28 +149,52 @@ struct ExerciseCardView: View {
                 ProgressionPromptView(line: line, answer: actions.answer, undo: actions.undoAnswer)
                     .transition(.opacity.animation(Tokens.Motion.quick))
             }
+            if let note = card.note { noteLine(note) }
             foot
         }
     }
 
+    /// Ben's note, above the foot: ✎ and the note in grey on its own row; a tap opens the Note sheet on it. The
+    /// last set's hairline is the demo's `border-top` above it. Design: design/export/app/live.dc.html (`hasNote`:
+    /// `min-height:40px; gap:8px; 12/500; #7C7E86`, the note `#8F9098`).
+    private func noteLine(_ note: String) -> some View {
+        Button(action: actions.note) {
+            HStack(spacing: Metric.noteGap) {
+                Text("✎").foregroundStyle(Tokens.Color.textMuted)
+                Text(note).foregroundStyle(Tokens.Color.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(Tokens.Typography.helper)
+            .frame(minHeight: Metric.noteLine)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("live.noteLine.\(card.id)")
+    }
+
     /// Detail · Swap · Note at the open card's foot, three tonal pills in a row (workout-decisions, the locked
     /// controls: "34pt tonal pills (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap
-    /// and Note are not built, so Detail stands alone in the first of the three places (NEEDS BEN).
+    /// is not built (pull request C), so Detail and Note take the first two of the three places (NEEDS BEN).
     /// Design: design/export/app/live.dc.html (`display:flex;gap:8px;margin-top:10px`, each `flex:1`).
     private var foot: some View {
         HStack(spacing: Metric.footGap) {
-            Button("Detail", action: actions.detail)
-                .buttonStyle(.plain)
-                .font(Tokens.Typography.value)
-                .foregroundStyle(Tokens.Color.text)
-                .frame(maxWidth: .infinity, minHeight: Metric.footPill)
-                .background(Tokens.Color.tonalFill, in: Capsule())
-                .frame(minHeight: Tokens.Size.tapTarget)
-                .contentShape(.rect)
-                .accessibilityIdentifier("live.detail.\(card.id)")
-            ForEach(0..<2, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
+            footPill("Detail", id: "live.detail.\(card.id)", action: actions.detail)
+            footPill("Note", id: "live.note.\(card.id)", action: actions.note)
+            Color.clear.frame(maxWidth: .infinity)
         }
         .padding(.top, Metric.footTop)
+    }
+
+    private func footPill(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.plain)
+            .font(Tokens.Typography.value)
+            .foregroundStyle(Tokens.Color.text)
+            .frame(maxWidth: .infinity, minHeight: Metric.footPill)
+            .background(Tokens.Color.tonalFill, in: Capsule())
+            .frame(minHeight: Tokens.Size.tapTarget)
+            .contentShape(.rect)
+            .accessibilityIdentifier(id)
     }
 
     /// "RPE ≤ 8 · Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": the target, then what was done the last time, lighter.

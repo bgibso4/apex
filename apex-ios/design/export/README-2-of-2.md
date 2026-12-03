@@ -21,6 +21,7 @@ one zip can need files from another.
 - `Exercise Detail Explorations.dc.html`
 - `Exercise Header Options Demo.dc.html`
 - `Exo2-ExtraBold.ttf`
+- `Final Pass.dc.html`
 - `Header Audit Demo.dc.html`
 - `History Demo.dc.html`
 - `History Explorations.dc.html`
@@ -79,6 +80,7 @@ one zip can need files from another.
 - `exercise-decisions.md`
 - `exercise-detail-notes.md`
 - `exercises-decisions.md`
+- `final-decisions.md`
 - `github.md`
 - `history-decisions.md`
 - `home-decisions.md`
@@ -210,6 +212,15 @@ one zip can need files from another.
 - `shots/exercise-53-confirm.png`
 - `shots/exercise-53-menu-ar.png`
 - `shots/exercise-53-menu-un.png`
+- `shots/exercise-t54-e1a.png`
+- `shots/exercise-t54-e1b.png`
+- `shots/exercise-t54-e2a.png`
+- `shots/exercise-t54-e2b.png`
+- `shots/exercise-t54-e3a.png`
+- `shots/exercise-t54-e3b.png`
+- `shots/exercise-t54-e3c.png`
+- `shots/exercise-t54-e4a.png`
+- `shots/exercise-t54-e4b.png`
 - `shots/exercises-10a.png`
 - `shots/exercises-10b.png`
 - `shots/exercises-11a.png`
@@ -291,6 +302,30 @@ one zip can need files from another.
 - `shots/exercises-history-today.png`
 - `shots/exercises-hra.png`
 - `shots/exercises-hrb.png`
+- `shots/final-t1-c1a.png`
+- `shots/final-t1-c1b.png`
+- `shots/final-t1-c2a.png`
+- `shots/final-t1-c2b.png`
+- `shots/final-t1-c3a.png`
+- `shots/final-t1-c3b.png`
+- `shots/final-t1-c4a.png`
+- `shots/final-t1-c4b.png`
+- `shots/final-t2-c1a-zoom.png`
+- `shots/final-t2-c1a.png`
+- `shots/final-t2-c1b-zoom.png`
+- `shots/final-t2-c1b.png`
+- `shots/final-t2-c2a-zoom.png`
+- `shots/final-t2-c2a.png`
+- `shots/final-t2-c2b-zoom.png`
+- `shots/final-t2-c2b.png`
+- `shots/final-t2-c3a-zoom.png`
+- `shots/final-t2-c3a.png`
+- `shots/final-t2-c3b-zoom.png`
+- `shots/final-t2-c3b.png`
+- `shots/final-t2-c4a-zoom.png`
+- `shots/final-t2-c4a.png`
+- `shots/final-t2-c4b-zoom.png`
+- `shots/final-t2-c4b.png`
 - `shots/history-9a.png`
 - `shots/history-9b.png`
 - `shots/home-35a.png`

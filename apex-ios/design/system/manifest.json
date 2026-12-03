@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 3,
+  "name": "APEX Design System",
+  "namespace": "APEXDesignSystem_d6ba3f",
+  "files": [
+    "assets/notes/MIGRATION-REPORT.md",
+    "components/bundle.js",
+    "context/current-state-inventory.html",
+    "context/design-language.html",
+    "context/home-brief.html",
+    "context/home-research.html",
+    "context/redesign-brief.html",
+    "context/rpe-auto-progression-brief.html",
+    "fonts/Exo2-ExtraBold.ttf",
+    "fonts/Orbitron-ExtraBold.ttf",
+    "foundations/colors.html",
+    "foundations/spacing.html",
+    "foundations/typography.html",
+    "references/2026-07-15-reference-languages.html",
+    "references/2026-07-21-gradient-hybrid-v4.html",
+    "references/2026-07-21-gradient-treatments-v3.html",
+    "references/2026-07-21-hybrid-languages-v5.html",
+    "references/2026-07-21-nord-accents-v8.html",
+    "references/2026-07-21-precision-blue-v6.html",
+    "references/2026-07-21-reference-languages-v2.html",
+    "references/2026-07-21-themed-casts-v7.html",
+    "screens/2026-07-22-tabbar-stance-r1.html",
+    "screens/2026-07-22-workout-complete-r1.html",
+    "screens/2026-07-22-workout-logging-r1.html",
+    "screens/2026-07-22-workout-select-r1.html",
+    "screens/2026-07-22-workout-sheets-r1.html",
+    "screens/2026-07-22-workout-warmup-r1.html",
+    "screens/2026-08-11-wordmark-comparison.html",
+    "tokens.css",
+    "uploads/design-language.html",
+    "uploads/typography.html"
+  ],
+  "libraries": [],
+  "components": [],
+  "assetGroups": [
+    {
+      "name": "notes"
+    }
+  ]
+}

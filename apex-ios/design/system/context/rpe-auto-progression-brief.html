@@ -1,0 +1,45 @@
+<!-- @dsCard group="Context" name="Brief: RPE auto-progression mocks" subtitle="What to design — 2 mocks, states, and rules" width="640" -->
+<style>
+  body{margin:0;background:#0a0a0f;color:#a0a0b8;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding:32px;font-size:14px;line-height:1.6;max-width:640px}
+  h1{color:#fff;font-size:22px;margin:0 0 4px}
+  h2{color:#fff;font-size:15px;margin:28px 0 8px}
+  .sub{color:#6a6a80;font-size:12px;margin-bottom:24px}
+  li{margin-bottom:6px}
+  code{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:#818cf8;background:#1e1e30;padding:1px 6px;border-radius:4px}
+  .rule{border-left:2px solid #6366f1;padding-left:14px;margin:10px 0}
+</style>
+<h1>RPE Auto-Progression — design brief</h1>
+<div class="sub">APEX iOS · issue #45 · spec: docs/plans/2026-07-13-rpe-auto-progression-design.md</div>
+
+<p>APEX is a dark, minimalist, premium strength-training app used mid-workout with sweaty hands.
+Big tap targets, one-tap common case, progressive disclosure, no clutter. Use the design system
+components in this project — especially the <b>Exercise card</b> — as the base. iPhone width: 375pt.</p>
+
+<h2>Feature in one sentence</h2>
+<p>When an accessory exercise is completed at full reps with a low RPE, a compact inline chip
+offers a one-tap weight increase for next session ("Felt easy — 75 lbs next time? ✓ / ✕");
+two missed sessions in a row offer a decrease.</p>
+
+<h2>Mock 1 — Suggestion chip in the workout card</h2>
+<ul>
+  <li>Base: the expanded exercise card, all sets done, RPE row visible with a value selected.</li>
+  <li>The chip appears <b>beneath the RPE row</b>; card stays open until the chip is resolved.</li>
+  <li>States to design: <b>increase</b> ("Felt easy — 75 lbs next time?"), <b>decrease</b>
+      ("Tough two weeks — drop to 65 next time?"), <b>accepted</b> (brief confirmation before collapse).</li>
+  <li>One-tap accept (✓) and dismiss (✕). Not a modal. Subtle, premium, glanceable.</li>
+  <li>Accept action feels positive (green is the app's success color); dismiss is quiet.</li>
+</ul>
+
+<h2>Mock 2 — Exercise detail additions</h2>
+<ul>
+  <li><b>Progression history</b> section: rows like <code>75 lbs ↑ from 70 · felt easy · Jul 20</code>,
+      newest first. Increases and decreases visually distinct (↑ / ↓).</li>
+  <li><b>Weight increment</b> editable row: <code>Increment: 5 lbs</code>, tap to change.</li>
+  <li>Must sit naturally alongside the existing hero metric card, trend chart, and session history.</li>
+</ul>
+
+<h2>Rules that shape the UI</h2>
+<div class="rule">Only accessory exercises. Suggestion appears the moment an RPE is tapped, only when all
+sets were completed at target reps and RPE ≤ block threshold (e.g. ≤7).</div>
+<div class="rule">Ignoring the chip = dismissing it. It never blocks logging, never nags again that session.</div>
+<div class="rule">During deload blocks the feature is silent — no chip ever.</div>

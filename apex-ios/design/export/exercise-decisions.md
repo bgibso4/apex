@@ -689,3 +689,25 @@ Context: All exercises turns 12–15 (Archived screen; a row opens this page; �
 Owner (2026-11-26): "Awesome these look great. And yeah 20b." **Locked:** all of turn 53 as drawn; 20a rejected. README updated.
 
 Built (2026-11-26, gen_exarch53.py, in place): Exercise Detail Demo's ••• menu has Archive; it asks (stand-in for the system dialog), then the bar shows "Archived Nov 11" under the title and the menu offers Unarchive, which acts at once. Whole-app demo rebuilt.
+
+### Turn 54 · 2026-12-02 · setting est. 1RM by hand
+Checklist f23 (moved from the old app's Settings, Edit Current 1RMs). Also covers Program preview's "a main lift with no est. 1RM". Proposed in chat (not yet decided): the number you set is used until you next log that lift. Ben: “lets see mocks for it”.
+
+| Id | Option | Stamp |
+|---|---|---|
+| e1a | ••• menu: Edit exercise · Set est. 1RM · Archive (Claude's pick) | **Locked** |
+| e1b | A field in Edit exercise above Note | Not picked (e1a) |
+| e2a | Sheet: typed number, decimal pad, a line with the sets' value and how long yours lasts (Claude's pick) | **Locked** |
+| e2b | Sheet: − / + by the progression step | Not picked (e2a) |
+| e3a | Graph: a hollow ring at the set value, "Now · set by hand" (Claude's pick) | Not picked (e3c) |
+| e3b | Graph: a dashed drop to a "Set 320" tag | Not picked (e3c) |
+| e4a | Program start: Start opens the same sheet for each main lift missing one (Claude's pick) | **Locked** |
+| e4b | Program start: the preview flags the lift with "Set it"; Start works anyway | Not picked (e4a) |
+Ben (2026-12-02): "Yup all your options i agree with. why do we need #3 tough?"
+**Locked:** e1a (••• › Set est. 1RM), e2a (typed, decimal pad), e4a (Start asks for each main lift missing one); your number is used until you next log that lift ("Yup"). e3 (the graph) is in question: Ben asks whether it needs anything at all.
+Claude, in chat: the header ("Now 320") and the line (ending near 344) would disagree, so something must explain it, but not necessarily on the graph; proposed e3c, only the header says "set by hand". Ben: "where is c? i dont see it on the mock" → e3c drawn and added to turn 54.
+
+| Id | Option | Stamp |
+|---|---|---|
+| e3c | Graph untouched; under the header, Now reads "set by hand" until the lift is next logged (Claude's pick now) | **Locked** |
+Ben (2026-12-02): "yeah C" → **Locked:** e3c. Turn 54 decided: e1a, e2a, e3c, e4a. README updated.

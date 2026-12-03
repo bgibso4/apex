@@ -1,0 +1,170 @@
+/* APEX Design System — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --field-base: #090a0c; /* Screen background; the bottom of the halo's radial falloff. */
+  --field-mid: #0c0e11; /* The halo's radial midpoint (55% stop). */
+  --halo: #141a22; /* Centre of the room light behind the header: radial-gradient(ellipse 90% 45% at 50% -5%, halo, field-mid 55%, field-base). Cast from the accent. */
+  --card-top: #14161b; /* Card gradient, lit face (top). Cards are painted light, never glass. */
+  --card-base: #0e1013; /* Card gradient, foot (bottom). */
+  --border: #20232a; /* 1px hairline on every card edge; dividers between rows; chart track. */
+  --border-lt: #2c3039; /* A card's top edge only: the machined highlight. */
+  --text: #edeef0; /* Primary text: numerals, titles, card names, on field-base, card-top and card-base (15.6:1 or more). */
+  --text-2: #8f9098; /* Secondary text: prescriptions, captions, body, secondary actions, on field and cards (5.7:1 or more). */
+  --text-muted: #7c7e86; /* Muted text: eyebrows, set indices, dates, disabled, on field-base (4.9:1) and card-base (4.7:1). Raised from #55575F in the iOS 27 pass; on card-top it reads 4.47:1, a hair under 4.5:1 (the source's value, kept). */
+  --accent: #659bc8; /* Now: the current set, the selected control, the one primary action (Blue primary fill, on-accent text). The only cool hue. */
+  --on-accent: #0b0c0e; /* Text on accent and logged fills (6.6:1 and 6.7:1). */
+  --logged: #6ca383; /* Moss, earned: logged sets, completions, PRs, gains (+25). Moss primary fill with on-accent text. Never decoration. */
+  --accent-tint: #659bc81a; /* 10% accent: chip and quick-pill fills when on, suggestion backgrounds. */
+  --logged-tint: #6ca3831a; /* 10% moss: the logged suggestion bar, completion backgrounds, New and PR tags. */
+  --tonal: rgba(237,238,240,0.06); /* Tonal button fill, search field and quick-pill fill when off, the in-content menu capsule. */
+  --chart-series-light: #a4a5ac; /* Chart series one (bars, lines), on the border track. */
+  --chart-series-dark: #70727a; /* Chart series two; deload weeks; 3.3:1 against the border track (raised from #5E6069). */
+}
+:root {
+  --space-screen: 20px; /* Left and right inset of all screen content. */
+  --space-card-y: 14px; /* Card padding, top and bottom. */
+  --space-card-x: 16px; /* Card padding, left and right. */
+  --space-card-gap: 12px; /* Vertical gap between two cards stacked directly on each other, on every screen (owner 2026-11-25, Exercise turn 51 r51b: "unify at 12"). Section labels keep their own spacing; tiles side by side in a grid are 12px apart both ways (Progress turn 29 r1b). */
+  --space-label: 8px; /* A section label sits this far above the card under it, on every screen (owner 2026-11-25, Exercise turn 52). */
+  --space-section: 24px; /* Gap between named sections; the first card sits this far below the nav bar. */
+  --space-tap: 44px; /* Minimum tap target, every control. */
+  --r-card: 10px; /* Cards, sheets, primary buttons: any full surface. */
+  --r-nested: 6px; /* Controls nested inside a card: tap targets, quiet buttons, chips. */
+  --r-pill: 999px; /* Pills: status tags, quick filters, capsules. Full-round at any width. */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-wordmark: "Exo 2", sans-serif;
+  --font-wordmark-alt: "Orbitron", sans-serif;
+  --text-hero-numeral: 800 34px/1.4 var(--font-sans); /* The biggest number on a screen; tabular numerals. */
+  --text-tab-title: 800 28px/1.4 var(--font-sans); /* Large title: tabs, and pushed screens when pulled down (Apple's Title 1). Home's wordmark is 34. */
+  --text-record-large: 800 30px/1.4 var(--font-sans); /* Latest record on Rep records; Home's recovery number is also 30. Tabular numerals. */
+  --text-readout: 800 24px/1.4 var(--font-sans); /* A graph card's readout (est. 1RM, weight). Tabular numerals. */
+  --text-tile-day: 700 18px/1.4 var(--font-sans); /* The day in a date tile (session rows). Tabular numerals. */
+  --text-screen-title: 700 17px/1.4 var(--font-sans); /* Inline title of pushed screens and sheets (iOS standard size). */
+  --text-record-value: 700 15px/1.4 var(--font-sans); /* Record weights, Best on a graph card, the right-hand number on session rows. Tabular numerals. */
+  --text-card-name: 700 14px/1.4 var(--font-sans); /* The exercise or entity named at the top of a card; row titles. */
+  --text-value: 600 13px/1.4 var(--font-sans); /* A logged or prescribed set; tabular numerals. */
+  --text-helper: 500 12px/1.4 var(--font-sans); /* Every 12px text: helper lines under a sheet’s fields, row dates and meta (owner 2026-11-25, Program summary turn 11 r7b). text-2 (#8F9098) or text-muted as the row needs. */
+  --text-body: 400 11px/1.4 var(--font-sans); /* Prescriptions, captions, secondary sentences, in text-2. */
+  --text-eyebrow: 700 11px/1.4 var(--font-sans); /* Section labels and the note at their right, uppercase, in text-muted. The signature label form (Program summary turn 11 r1b, r2b). */
+  --text-index: 700 11px/1.4 var(--font-sans); /* Set numbers and disabled state, in text-muted; tabular numerals. */
+  --text-chart-label: 600 10px/1.4 var(--font-sans); /* Graph months and scale numbers, 10/600; block names in a graph's strip are 9.5/600. The only text under 11px (owner 2026-11-25, Exercise turn 50 r1c). */
+  --text-wordmark: 800 34px/1.4 var(--font-wordmark); /* The wordmark only (Exo 2 ExtraBold): Home's large title at rest (34px), 17px centred in the bar when scrolled. Orbitron is the bundled, unused alternate. */
+}
+.hero-numeral {
+  font-family: var(--font-sans);
+  font-size: 34px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.tab-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+.record-large {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.readout {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.tile-day {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.screen-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.record-value {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.card-name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.value {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.helper {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+.index {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.chart-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.wordmark {
+  font-family: var(--font-wordmark);
+  font-size: 34px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Exo 2";
+  src: url("fonts/Exo2-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orbitron";
+  src: url("fonts/Orbitron-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

@@ -69,11 +69,13 @@ final class RunJourneyTests: XCTestCase {
     /// Taps a number's cell on the Log sheet, which brings up its keys, then each key in turn, as a finger does, each
     /// once the cell shows what the key before it typed: the field the keys type into is drawn clear, so a UI test
     /// sees no element with the keyboard's focus and `typeText` cannot wait for it. Keys tapped back to back were
-    /// dropped (one run in nine). "⌫" is the delete key; `shows` is what the cell says after each key.
+    /// dropped (one run in nine), and so was the first key while the keyboard was still coming up (twice). "⌫" is the delete key; `shows` is what the cell says after each key.
     private func type(_ keys: String, into cell: String, shows: [String], in app: XCUIApplication) {
         app.staticTexts[cell].tap()
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "\(cell) did not bring up its keys"))
+        XCTAssertTrue(
+            keyboard.rests(within: 5), failure(in: app, "\(cell)'s keys did not come to rest"))
         for (key, shown) in zip(keys, shows) {
             let name = key == "⌫" ? "delete" : String(key)
             keyboard.keys.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch.tap()
@@ -89,5 +91,22 @@ final class RunJourneyTests: XCTestCase {
         let more = app.buttons["More"]
         XCTAssertTrue(more.appears(within: 5), failure(in: app, "The row did not open the run's detail"))
         more.tap()
+    }
+}
+
+extension XCUIElement {
+    /// True once the element stands still: its frame the same, and not empty, on two reads 0.1 s apart. A
+    /// keyboard coming up exists from its first frame, and a key tapped while it moves is dropped. The waits'
+    /// one-second rest (Wait.swift) is for a check that holds; this one is expected to need a few reads.
+    fileprivate func rests(within timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        var last = CGRect.null
+        repeat {
+            let frame = frame
+            if frame == last, !frame.isEmpty { return true }
+            last = frame
+            RunLoop.current.run(until: Date.now.addingTimeInterval(0.1))
+        } while Date.now < deadline
+        return false
     }
 }

@@ -37,12 +37,12 @@ struct ExerciseDetailModelTests: ProgressTesting {
         try squat(week: 3, on: "2026-08-17", 320, rpe: 8)
     }
 
-    /// The title is the name, and the line under it the body parts it trains.
+    /// The title is the name, and the line under it the body parts it trains and its equipment.
     @Test func itIsTitledTheExercise() throws {
         let model = detail(try squat())
 
         #expect(model.title == "Back Squat")
-        #expect(model.subheader == "Legs")
+        #expect(model.subheader == "Legs · Barbell")
     }
 
     /// 6M first, on its latest page; Now is the mean of the best three sessions, Best the best session's with its

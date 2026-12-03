@@ -256,9 +256,9 @@ extension DesignedState {
             if self == .exercisesFilter { exercises.isFiltering = true }
             if self == .exercisesNewMatches {
                 exercises.openNewExercise()
-                exercises.newExercise?.name = "Press"
+                exercises.newExercise?.draft.name = "Press"
             }
-        case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseArchiveAsk,
+        case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseArchiveAsk,
             .exercisesArchived:
             openExercise(on: app.progress)
         default: break
@@ -272,6 +272,11 @@ extension DesignedState {
     /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
         if self == .exerciseMain || self == .exerciseWhatIs { return openSquat(on: progress) }
+        if self == .exerciseEdit {
+            openSquat(on: progress)
+            if case .exercise(let detail, nil) = progress.path.last { detail.openEdit() }
+            return
+        }
         progress.openAllExercises()
         guard case .allExercises(let exercises)? = progress.path.first else { return }
         switch self {
@@ -288,10 +293,42 @@ extension DesignedState {
     /// The Long Name demo's exercise (46a): an added one, so it has no history.
     private static let longName = "Single-Arm Dumbbell Romanian Deadlift"
 
-    /// What the exercise states add to the sample: the Long Name demo's exercise, and for the Archived screen Back
+    /// What the exercise states add to the sample: the Long Name demo's exercise; Back Squat's note (Exercise detail
+    /// and Edit exercise) and Resources' links (Exercise detail, under the fold); and for the Archived screen Back
     /// Squat archived the day before and Hammer Curl in July.
     private func exercisesAddedAndArchived(in store: Store) throws {
-        if self == .exerciseLongName { try store.add(NewExercise(name: Self.longName)) }
+        if self == .exerciseLongName { try store.add(ExerciseFields(name: Self.longName)) }
+        // The demo's Back Squat has its note, which Edit exercise shows, and Resources' links under the fold.
+        if self == .exerciseMain || self == .exerciseEdit {
+            let squat = Exercise.backSquat.fields
+            try store.edit(
+                "back-squat",
+                to: ExerciseFields(
+                    name: squat.name,
+                    muscles: squat.muscles,
+                    equipment: squat.equipment,
+                    liftType: squat.liftType,
+                    progressionStep: squat.progressionStep,
+                    note: "Heels elevated on the wedge. Belt on from 275. Brace before the unrack, not after."
+                ))
+        }
+        if self == .exerciseMain {
+            let addresses = [
+                "https://www.youtube.com/watch?v=bEv6CCg2BC8", "https://www.instagram.com/reel/Cq7d1Lk2",
+                "https://www.strongerbyscience.com/how-to-squat",
+            ]
+            // A second apart, so their order is the same in every picture.
+            for (place, address) in addresses.enumerated() {
+                try store.restoreLink(
+                    ExerciseLink(
+                        id: UUID(),
+                        exerciseID: "back-squat",
+                        address: address,
+                        title: ResourceLink.title(of: address),
+                        added: Date(timeIntervalSince1970: 1_787_000_000 + Double(place))
+                    ))
+            }
+        }
         if self == .exercisesArchived {
             try store.archive("back-squat", on: .fixture("2026-09-23"))
             try store.archive("hammer-curl", on: .fixture("2026-07-02"))

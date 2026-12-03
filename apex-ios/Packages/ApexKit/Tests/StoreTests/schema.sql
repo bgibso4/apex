@@ -29,11 +29,51 @@ CREATE TABLE exercise_archive (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
+CREATE TABLE exercise_edit (
+    exercise_id TEXT PRIMARY KEY NOT NULL
+        CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+    name TEXT NOT NULL CHECK (trim(name) <> ''),
+    equipment TEXT CHECK (equipment IN (
+        'barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'kettlebell', 'other')),
+    lift_type TEXT NOT NULL CHECK (lift_type IN ('automatic', 'main-lift', 'accessory')),
+    progression_step REAL NOT NULL CHECK (progression_step IN (2.5, 5, 10, 15)),
+    note TEXT CHECK (note IS NULL OR trim(note) <> ''),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE TABLE exercise_edit_muscle (
+    exercise_id TEXT NOT NULL REFERENCES exercise_edit (exercise_id) ON DELETE CASCADE,
+    muscle TEXT NOT NULL CHECK (muscle IN (
+        'quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'lats', 'upper-back', 'lower-back', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'triceps', 'biceps', 'forearms', 'core')),
+    PRIMARY KEY (exercise_id, muscle)
+) STRICT;
+
+CREATE TABLE exercise_link (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
+    address TEXT NOT NULL CHECK (trim(address) <> ''),
+    title TEXT NOT NULL CHECK (trim(title) <> ''),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE INDEX exercise_link_exercise ON exercise_link (exercise_id);
+
 CREATE TABLE exercise_muscle (
     exercise_id TEXT NOT NULL REFERENCES exercise (id) ON DELETE CASCADE,
     muscle TEXT NOT NULL CHECK (muscle IN (
         'quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'lats', 'upper-back', 'lower-back', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'triceps', 'biceps', 'forearms', 'core')),
     PRIMARY KEY (exercise_id, muscle)
+) STRICT;
+
+CREATE TABLE hint_seen (
+    hint TEXT PRIMARY KEY NOT NULL CHECK (hint IN ('resources-press-and-hold')),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
 ) STRICT;
 
 CREATE TABLE program_pause (
@@ -77,6 +117,18 @@ CREATE TABLE program_week_start (
 ) STRICT;
 
 CREATE UNIQUE INDEX program_week_start_day ON program_week_start (run_id, chosen_on);
+
+CREATE TABLE setting (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    name TEXT NOT NULL,
+    value TEXT NOT NULL,
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK ((name = 'weight' AND value IN ('lb', 'kg')) OR (name = 'distance' AND value IN ('mi', 'km'))),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE UNIQUE INDEX setting_one ON setting (name);
 
 CREATE TABLE workout (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),

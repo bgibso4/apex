@@ -49,6 +49,7 @@
       "taps": ["Upper Strength · Heavy Pull"]
     },
     { "name": "session.read", "page": "design/export/app/session.dc.html" },
+    { "name": "session.readKilograms", "page": "design/export/app/session.dc.html" },
     { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
@@ -67,6 +68,7 @@
     { "name": "exercise.whatIs", "page": "design/export/app/exercise.dc.html", "taps": ["What is est. 1RM?"] },
     { "name": "exercise.accessory", "page": "design/export/app/accessory.dc.html" },
     { "name": "exercise.longName", "page": "design/export/Exercise Detail Demo · Long Name.dc.html" },
+    { "name": "exercise.edit", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Edit exercise"] },
     { "name": "exercise.archiveAsk", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Archive"] },
     { "name": "exercises.archived", "page": "design/export/app/exercises.dc.html", "taps": ["Archived"] },
     { "name": "calendar.today", "page": "design/export/app/calendar.dc.html" },

@@ -98,6 +98,27 @@ Steps (TDD: each test written and seen failing first):
 
 - ••• at the top right (Apple's menu, icons per "Decided by Ben"): what the demo puts in it that exists today. Edit exercise needs a table (name, body parts, equipment, lift type, step, note): not built here, reported to the lead. Archive is segment 14's (`seg14a`), its place left. If nothing in the menu can act, the button is not drawn and this is reported.
 
+### PR 5 · `feat/ios-exercise-edit`: Edit exercise, the Note card, Resources (worker `seg13e`)
+
+What the demo shows (`exercise.dc.html`; README "Editing an exercise", "Link rows"; turns 31 to 37): ••• › Edit exercise opens a sheet as tall as its fields: Name, Body part (pills, several), Equipment (one, Apple's menu), Lift type (Automatic · Main lift · Accessory, with its line), Progression step (2.5 · 5 · 10 lb, or 5 · 10 · 15 sec for a timed exercise, with its line), Note. The line under the large title is the body parts and the equipment ("Legs · Barbell"). The note shows in a Note card above Resources (no note, no card). Resources: one card, a row per link (tile, title on two lines, source), Add link as its last row opening a field in place (Paste, ✓); press and hold a row for Edit link · Remove, Remove with Undo; the one-time hint under the card.
+
+**The table (migration `v16`, not resting on `v15`).** `exercise_edit`: one row per edited built-in exercise, keyed by its id (the slug, no `REFERENCES`: a built-in has no row), holding the whole form as saved (name, equipment, lift type, step, note) and `exercise_edit_muscle`, its muscles. Why an override row with every field, not a copy of the definition nor a row per changed field: the sheet saves every field together, so a row is what Ben saved and nothing is merged field by field; a built-in's timing and whether it takes a weight stay the program's, never stored. An added exercise is edited in its own `exercise` row (it is already Ben's). `exercise_link`: a link under a UUID, the exercise's id, the address, its title, `created_at` (order). The cost: a built-in corrected in code later (its muscles) does not reach one Ben has edited (stated).
+
+**One place reads it.** `ExerciseCatalog(programs:stored:)` applies the edits: its `exercises` and its `programs` (every session's exercise and every main lift replaced by the edited one). `ProgramsModel` builds the catalog at each read and hands `catalog.programs` to everything it makes, so each reader below sees the edit with no code of its own:
+
+| Reader | How it gets the edit | Proof |
+|---|---|---|
+| The live card (and lock screen) | `RunProgress.program` from `ProgramsModel`'s edited programs | `ProgramsModelEditTests` |
+| History, Session detail, Calendar, Program summary (body-part balance), check-in | made by `ProgramsModel` with its edited programs | `ProgramsModelEditTests` (History's row, body parts) |
+| Progress | `ProgressModel.Source.programs`, read at each of its reads | `ProgramsModelEditTests` |
+| Exercise detail | its own read builds the catalog (it reads `exercises()` already), so its title, line and graph change on Save | `ExerciseEditTests` |
+| All exercises | `ExerciseCatalog` | `ExerciseCatalogTests` |
+| Lift type | `ExerciseCatalog.isMainLift(_:on:)`, the one rule (Exercise detail's graph, All exercises' filter); the progression prompt skips one set to Main lift | `ExerciseCatalogTests`, `LiveWorkoutTests` |
+
+Left: `LiveWorkout`'s `Program.builtIn` for "the last time was hard" reads only targets, never a name; the old records' import (`CarryOver`) reads definitions, as it must.
+
+**States:** `exercise.edit` (the sheet open on Back Squat), `exercise.note` (the Note card and Resources with links: the state builds its own note and links). Resources empty is the Add link row alone, in `exercise.main`'s below-the-fold (checked by a throwaway scroll).
+
 ## NEEDS BEN (defaults built)
 
 1. A row opens Session detail at its top, not scrolled to the exercise (rule 5).
@@ -111,6 +132,7 @@ Steps (TDD: each test written and seen failing first):
 9. The Sessions card shows three rows, then Show all (turn 9); the Rep records card shows every standing record, then Show all.
 10. A rep record is set for the set's own count, while the PR tag names the largest count it beat: 5 × 190 then 8 × 200 tags "5-rep record · 200 lb" in Workout complete but Rep records says "8 reps · 200 · First" (the review of PR 1). Which should both say?
 11. A set of no reps or no weight scores no est. 1RM, on this page and on Progress's tile (one home, `LiftSessions.estimatedMax(ofSets:)`); a sets line leaves sets of no reps out ("3 sets · 270 lb").
+12. PR 5's defaults: Edit exercise's Body part pills are the app's 17 muscles (New exercise's rule 8), where the demo draws ten body parts; its Note field is New exercise's (no ✎ mark, 11 pt text) where the edit demo draws the mark and larger text; Resources fetches nothing, so every row is the neutral tile with the link mark, titled by the site ("YouTube video", "Instagram reel", "TikTok video", else the site's address) with the address under it; Add link has no Title field (27b's prefilled Title waits for the fetch); Edit link is the system's alert with Title and Address; Undo is a glass capsule at the page's foot for 5 s ("Removed <title> · Undo"); the one-time hint goes once Edit link or Remove is picked (the menu's opening cannot be seen), kept in the app's defaults; the field closes when left empty; a program's main lift set to Accessory keeps its program's planned work and is not asked the progression prompt (only an accessory slot can be); a built-in corrected in code later does not reach one Ben has edited.
 
 ## What did not go as planned
 
@@ -145,3 +167,26 @@ Steps (TDD: each test written and seen failing first):
 - Not done: `make steady RUNS=10 ONLY=ApexUITests/ExercisesJourneyTests` (journey never run), `make affected` green, `make unused`, the second agent's review, push, gate, PR. Pictures for Ben not yet copied to ~/projects/apex/apex-ios/build/seg13/.
 - Edit exercise not built: no write edits an exercise and `exercise` holds only added ones, so a built-in has nowhere to keep a name, body parts, equipment, lift type, step or note (needs a table: lead's call, v15 is seg5y's). Exercise detail of an archived exercise says so only under the small title, as the demo.
 - NEEDS BEN: the Weight card's 12 defaults (bar scale and width, grid lines, readout wording "1 session", a drop "−5 lb" grey, a month's program is its last session's, quarter labels); Unarchive's icon `tray.and.arrow.up`; Archive's dialog button blue (the demo's); the long-name state is an added exercise with no history (the demo draws Back Squat's data).
+
+### Hand-off (seg13e, 2026-12-02, PR 5)
+
+- Branch `feat/ios-exercise-edit`, origin/main merged at b7f4b06 (after #248). Commits ad80c7a (the feature), 9480d68 (state, pictures), 7cd9ad6 (scan fixes).
+- Done: migration `v16` (`exercise_edit`, `exercise_edit_muscle`, `exercise_link`; registered after `v14`, nothing of `v15`'s: whichever of v15/v16 merges second registers in name order); `ExercisesStorage.edit`, links; `ExerciseCatalog.programs`, `exercise(_:)`, `isMainLift(_:on:)` (one rule; Exercise detail's own copy removed); `ProgramsModel` reads the catalog each refresh, `ProgressModel.Source.programs`; `ExerciseDraft` and `ExerciseFormFields` shared by New and Edit exercise (`NewExercise` renamed `ExerciseFields`); `EditExerciseModel`/`EditExerciseSheet`; the Note card (`SessionNoteLine`), `ResourcesCard`, `ResourceLink`, `UndoBar`. Lift type Main lift stops the progression prompt (`LiveWorkout`).
+- Tests: `ExerciseEditStoreTests`, `ExerciseEditTableTests`, `ExerciseCatalogEditTests`, `ExerciseEditTests` (incl. History's and Progress's names after an edit), `ExerciseResourcesTests`, `ProgressionTests.anAccessorySetToMainLiftInEditExerciseIsNeverAsked`. Written after the code, not watched failing first (stated).
+- State `exercise.edit` (mock, picture, compare opened). `exercise.longName` re-recorded (Resources' Add link under its card). Note and links checked below the fold by a throwaway record, reverted.
+- Checked: `make build`, `make fast`, `make lint`, `make unused` (clean after 7cd9ad6), ExercisePictureTests and ExercisesPictureTests retest green. Not yet at this note: `make affected` (load 41), push, gate, review's outcome.
+
+- The second agent's review (code only, 2026-12-02 22:30) found, to fix before the PR opens:
+  1. High: an open live workout keeps the program it was made with (`LiveWorkoutModel` rebuilds from its captured `program`/`session` at the bell), so an edit made from the live card's Detail reaches neither its name nor the prompt until the next workout. Hand it the refreshed program from `WorkoutModel.follow()`/`ProgramsModel`.
+  2. High: models already made keep a copy of the programs: `HistoryModel` (`let programs`, re-read at the bell with the old copy), `SessionDetailModel` on a path, `CheckInModel` (made once in `HomeModel.init`), `ProgramOverviewModel`'s `readHistory` (`ProgramsModel.swift:32` captures `programs`), `ProgramPreviewModel`. Give each a closure reading `ProgramsModel`'s current programs (as `ProgressModel.Source.programs` does), with a test per screen that an open one sees an edit.
+  3. Medium: lift type decided twice: `LiveWorkout.swift` (`kind == .accessory && liftType != .mainLift`) beside `ExerciseCatalog.isMainLift`; Accessory on a program main lift disagrees between the two. `Progression.wasHard` reads `Program.builtIn`.
+  4. Medium: the hint's `@SwiftUI.AppStorage` is the first product use of `UserDefaults` (an outside system with no gateway, state outside SQLite). Keep "hint seen" in the database or behind a small protocol.
+  5. Medium: `Store.edit` on an id that is neither added nor built-in writes an orphan `exercise_edit` row; the store cannot know built-ins, so the model should refuse an id the catalog lacks (or the protocol says so). Its argument list is written twice.
+  6. Low: `editLink`/`removeLink` on a missing id change nothing silently; Edit link's Save with a bad address keeps the old one with no word.
+  7. Low: `ExerciseDetailModel+Edit.openEdit` repeats "does the program hold it" and builds a placeholder `Exercise`: one catalog method returning (isMainLift, program) instead.
+  8. Low: `exercise_edit.progression_step` takes 15 for a weighted exercise (only the form splits pounds from seconds).
+- Review fixed in af5e236: 1, 2 (open screens read `ProgramsModel`'s programs through a closure; tests `ExerciseEditOpenScreensTests`), 3 (one rule, `Exercise.isAccessory(writtenAsOne:)`; a main lift set to Accessory still has no RPE cap, so it is not asked: item 12's default, now proved by `ProgressionTests`), 4 (`hint_seen` table in `v16`, `hasSeenLinkHint`/`seeLinkHint`), 5 (arguments once; the protocol documents an unknown id), 6 (Edit link's Save greyed for a bad address; edit/remove of a missing id stays silent: the only caller passes a link it read), 7 (`ExerciseCatalog.automatic`). 8 left: the step's check stays one list (timed and weighted share 5 and 10).
+- Then merged origin/main (v15 workout order landed: v16 registered after it; #253 archiveAsk fix in). #252 split not merged yet: the Exercise detail sentence is still in AGENTS.md.
+- Merge committed 449997f (build, `make fast`, `make lint`, `make unused` green; `eyebrow` and `count` moved to `LiveWorkoutModel+Cards` to keep the class under the length rule).
+- Next: `make affected` when load < 20, push once, PR, then before the gate only: shut down and boot this checkout's simulator, wait for load < 20 and DisplayLinkUserAgent < 20, `make gate`; merge; `make device`; report; shut the simulator down when idle.
+- 23:30, `make affected` on a7d5951 (load 14.6 at start): one failure, `testStates` › `live.rpe` does not match its reference. Not yet looked at: open build/ the failure's diff image; check whether origin/main alone fails it (main's reorder merge) or this branch's live-workout change (`show(_:of:)` taking the refreshed program; `eyebrow`/`count` moved, unchanged). Not pushed, no PR, no gate yet. Simulator shut down (idle). Log: scratchpad affected.log.

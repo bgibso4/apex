@@ -73,7 +73,7 @@ struct AllExercisesModelTests: ProgressTesting {
     }
 
     @Test func anAddedExerciseIsListedAndAnArchivedOneIsNot() throws {
-        let id = try fixture.store.add(NewExercise(name: "Pec Deck", muscles: [.chest], equipment: .machine))
+        let id = try fixture.store.add(ExerciseFields(name: "Pec Deck", muscles: [.chest], equipment: .machine))
         try fixture.store.archive("back-squat", on: day("2026-08-19"))
         let model = model()
 
@@ -111,7 +111,7 @@ struct AllExercisesModelTests: ProgressTesting {
 
     @Test func aWriteIsReadWhenNextShown() throws {
         let model = model()
-        let id = try fixture.store.add(NewExercise(name: "Pec Deck"))
+        let id = try fixture.store.add(ExerciseFields(name: "Pec Deck"))
         #expect(!rows(model).contains { $0.id == id })
         model.storageChanged()
         model.appear()
@@ -134,7 +134,7 @@ struct AllExercisesModelTests: ProgressTesting {
             Issue.record("nothing pushed: \(progress.path)")
             return
         }
-        let id = try fixture.store.add(NewExercise(name: "Pec Deck"))
+        let id = try fixture.store.add(ExerciseFields(name: "Pec Deck"))
         progress.storageChanged()
         model.appear()
         #expect(rows(model).contains { $0.id == id })
@@ -143,7 +143,7 @@ struct AllExercisesModelTests: ProgressTesting {
     @Test func theArchivedPageListsEachArchivedOneAToZWithTheDayAndItsBest() throws {
         try squat(week: 1, on: "2026-08-05", 300)
         try fixture.store.archive("back-squat", on: day("2026-07-02"))
-        try fixture.store.archive(try fixture.store.add(NewExercise(name: "Deadlift")), on: day("2026-08-19"))
+        try fixture.store.archive(try fixture.store.add(ExerciseFields(name: "Deadlift")), on: day("2026-08-19"))
         let model = model()
 
         #expect(model.archived.map(\.name) == ["Back Squat", "Deadlift"])

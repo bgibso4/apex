@@ -15,14 +15,14 @@ struct ExerciseStoreTests {
 
     @Test func everyMuscleTheAppHasIsKeptAndReadBack() throws {
         let store = try Store(.inMemory)
-        try store.add(NewExercise(name: "Everything", muscles: Set(Muscle.allCases)))
+        try store.add(ExerciseFields(name: "Everything", muscles: Set(Muscle.allCases)))
         #expect(try store.exercises().added.first?.muscles == Set(Muscle.allCases))
     }
 
     @Test func anAddedExerciseIsReadBackWithEverythingChosen() throws {
         let store = try Store(.inMemory)
         let id = try store.add(
-            NewExercise(
+            ExerciseFields(
                 name: " Pec Deck ",
                 muscles: [.chest, .frontDelts],
                 equipment: .machine,
@@ -45,7 +45,7 @@ struct ExerciseStoreTests {
 
     @Test func aBodyweightExerciseTakesNoWeightAndABlankNoteIsNone() throws {
         let store = try Store(.inMemory)
-        try store.add(NewExercise(name: "Nordic Curl", equipment: .bodyweight, note: "  "))
+        try store.add(ExerciseFields(name: "Nordic Curl", equipment: .bodyweight, note: "  "))
         let added = try #require(try store.exercises().added.first)
         #expect(!added.takesWeight)
         #expect(added.note == nil)
@@ -55,21 +55,21 @@ struct ExerciseStoreTests {
 
     @Test func addedExercisesAreReadByNameIgnoringCase() throws {
         let store = try Store(.inMemory)
-        for name in ["pec deck", "Ab Wheel", "Leg Press"] { try store.add(NewExercise(name: name)) }
+        for name in ["pec deck", "Ab Wheel", "Leg Press"] { try store.add(ExerciseFields(name: name)) }
         #expect(try store.exercises().added.map(\.name) == ["Ab Wheel", "Leg Press", "pec deck"])
     }
 
     @Test func aNameOfOnlySpacesOrAStepOffTheListWritesNothing() throws {
         let store = try Store(.inMemory)
-        #expect(throws: (any Error).self) { try store.add(NewExercise(name: "  ")) }
-        #expect(throws: (any Error).self) { try store.add(NewExercise(name: "Pec Deck", progressionStep: 3)) }
+        #expect(throws: (any Error).self) { try store.add(ExerciseFields(name: "  ")) }
+        #expect(throws: (any Error).self) { try store.add(ExerciseFields(name: "Pec Deck", progressionStep: 3)) }
         #expect(try store.exercises().added.isEmpty)
     }
 
     @Test func archivingKeepsTheDayAndUnarchivingTakesItAway() throws {
         let store = try Store(.inMemory)
         let day = try #require(july2)
-        let added = try store.add(NewExercise(name: "Pec Deck"))
+        let added = try store.add(ExerciseFields(name: "Pec Deck"))
         try store.archive("back-squat", on: day)
         try store.archive(added, on: day)
         #expect(try store.exercises().archived == ["back-squat": day, added: day])

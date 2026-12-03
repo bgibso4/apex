@@ -13,6 +13,8 @@ public struct KeyboardClearing: Sendable {
     /// How far above the bar the field's bottom is kept.
     public let gap: Double
     private var scrolling = false
+    /// Counts fresh starts: a scroll's end counts only in the round it was set off in.
+    public private(set) var round = 0
     /// Where the field's bottom and the visible bottom were when the last scroll set off, while the field is still
     /// not clear.
     private var triedFrom: (fieldBottom: Double, visibleBottom: Double)?
@@ -21,7 +23,8 @@ public struct KeyboardClearing: Sendable {
         self.gap = gap
     }
 
-    /// Whether to scroll the field up now. A yes starts a scroll: call `scrollEnded()` when it ends.
+    /// Whether to scroll the field up now. A yes starts a scroll: call `scrollEnded(in:)` with `round`, as it was
+    /// then, when it ends.
     public mutating func scrolls(fieldBottom: Double, visibleBottom: Double) -> Bool {
         guard !scrolling else { return false }
         guard fieldBottom + gap - visibleBottom > Self.tolerance else {
@@ -38,13 +41,19 @@ public struct KeyboardClearing: Sendable {
         return true
     }
 
-    public mutating func scrollEnded() {
+    /// A scroll set off in `round` has ended. Whether it counted: one from before another field or another keyboard
+    /// does not, and nothing follows it.
+    @discardableResult
+    public mutating func scrollEnded(in round: Int) -> Bool {
+        guard round == self.round else { return false }
         scrolling = false
+        return true
     }
 
     /// Another field, or the keyboard gone: nothing tried yet, and no scroll waited for.
     public mutating func reset() {
         scrolling = false
         triedFrom = nil
+        round += 1
     }
 }

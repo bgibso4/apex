@@ -50,12 +50,10 @@ final class KeyboardFields {
     private var focus: AnyHashable?
     private var keyboardUp = false
     private var clearing = KeyboardClearing(gap: Tokens.Spacing.keyboardClear)
-    /// Counts focus changes and keyboards going away: a scroll's end counts only for the focus it was set off for.
-    private var round = 0
 
     func focus(on key: AnyHashable?) {
         focus = key
-        startAfresh()
+        clearing.reset()
         clear()
     }
 
@@ -66,7 +64,7 @@ final class KeyboardFields {
 
     func keyboardWentDown() {
         keyboardUp = false
-        startAfresh()
+        clearing.reset()
     }
 
     func place(_ key: AnyHashable, at place: Place) {
@@ -74,21 +72,15 @@ final class KeyboardFields {
         if key == focus { clear() }
     }
 
-    private func startAfresh() {
-        clearing.reset()
-        round += 1
-    }
-
     private func clear() {
         guard keyboardUp, let focus, let proxy, let place = places[focus],
             clearing.scrolls(fieldBottom: place.bottom, visibleBottom: place.visibleBottom)
         else { return }
-        let round = round
+        let round = clearing.round
         withAnimation(Tokens.Motion.quick) {
             proxy.scrollTo(focus, anchor: .bottom)
         } completion: { [weak self] in
-            guard let self, self.round == round else { return }
-            clearing.scrollEnded()
+            guard let self, clearing.scrollEnded(in: round) else { return }
             clear()
         }
     }

@@ -11,6 +11,7 @@ import SwiftUI
 struct SetMaxSheet: View {
     @Bindable var model: SetMaxModel
     @FocusState private var typing: Bool
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
         static let nameToNumber: CGFloat = 2
@@ -38,7 +39,7 @@ struct SetMaxSheet: View {
                 }
             }
         }
-        .onAppear { typing = true }
+        .onAppear { typing = takesFocusOnAppear }
         .failureAlert(model.failureTitle, failure: $model.failure)
     }
 

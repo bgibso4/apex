@@ -96,7 +96,8 @@ enum SnapshotHost {
             window.rootViewController = nil
             window.isHidden = true
         }
-        window.rootViewController = UIHostingController(rootView: view)
+        // No field takes real focus in a picture, so none draws the caret, which blinks (`takesFocusOnAppear`).
+        window.rootViewController = UIHostingController(rootView: view.environment(\.takesFocusOnAppear, false))
         window.makeKeyAndVisible()
         settle(window)
         if afterShown() {

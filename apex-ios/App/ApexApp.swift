@@ -19,6 +19,15 @@ struct ApexApp: App {
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "App")
 
+    /// The version and build Settings shows, "0.1.0 (1)": `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`
+    /// (project.yml), which the build writes into the bundle's Info.plist.
+    private static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? ""
+        let build = info["CFBundleVersion"] as? String ?? ""
+        return "\(version) (\(build))"
+    }
+
     /// The app, or why its database could not be opened.
     private let launch: Loaded<AppModel>
     /// What the state `-State` names does once its screen is shown (the system's dialog it opens), or nothing.
@@ -94,8 +103,7 @@ struct ApexApp: App {
         // Storage rings the bell after every write, and the app reads again (decision 3B).
         let bell = StorageBell()
         let store = try Store(.file(database), bell: bell)
-        // `-Weight` and `-Distance` (Debug only) store a units setting, until a flag changes it again: there is no
-        // Settings screen yet (follow-up 5 of the 2026-12-02 export).
+        // `-Weight` and `-Distance` (Debug only) store a units setting at launch, as Settings would.
         if let unit = options.weightUnit { try store.setWeightUnit(unit) }
         if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
         // `-Maxes` (a fresh UI test database only): 200 lb for every main lift, so Start begins at once.
@@ -117,6 +125,7 @@ struct ApexApp: App {
             presence: options.isUITest
                 ? NoPresence()
                 : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
+        app.home.version = Self.version
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.

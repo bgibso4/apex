@@ -16,6 +16,7 @@ struct SetEditorSheet: View {
     }
 
     @FocusState private var focus: Field?
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
         /// The demo's wheels: five rows of 30, the chosen one in the middle.
@@ -48,9 +49,14 @@ struct SetEditorSheet: View {
                 }
             }
         }
-        .onChange(of: editor.mode, initial: true) { _, mode in
-            focus = mode == .typing ? (editor.takesWeight ? .weight : .amount) : nil
-        }
+        // As it opens on 123 only where a field may take focus by itself (`takesFocusOnAppear`); a switch to 123
+        // always focuses.
+        .onAppear { if takesFocusOnAppear { focusField(for: editor.mode) } }
+        .onChange(of: editor.mode) { _, mode in focusField(for: mode) }
+    }
+
+    private func focusField(for mode: SetEditor.Mode) {
+        focus = mode == .typing ? (editor.takesWeight ? .weight : .amount) : nil
     }
 
     @ViewBuilder

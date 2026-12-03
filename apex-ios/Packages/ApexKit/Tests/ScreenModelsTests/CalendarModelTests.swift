@@ -119,12 +119,14 @@ struct CalendarModelTests {
         #expect(today.isToday)
     }
 
-    @Test func anEarlierProgramsDayIsAMossRing() throws {
+    /// Ben, 2026-12-02: "just be green fill all the time ... we actually have a nice separator in the ... calendar
+    /// itself for the program": an earlier program's done day is the moss circle, as the active one's.
+    @Test func anEarlierProgramsDayIsFilledToo() throws {
         try fill()
         let model = try calendar()
         model.previous()
         #expect(model.title == "July 2026")
-        #expect(try mark("2026-07-05", in: model) == .doneEarlier)
+        #expect(try mark("2026-07-05", in: model) == .done)
         #expect(try mark("2026-07-06", in: model) == .none)
     }
 
@@ -188,7 +190,7 @@ struct CalendarModelTests {
         let marks = try days(model).values.map(\.mark)
         #expect(!marks.contains(.planned))
         #expect(!marks.contains(.notLogged))
-        #expect(try mark("2026-08-10", in: model) == .doneEarlier)
+        #expect(try mark("2026-08-10", in: model) == .done)
         #expect(try mark("2026-08-20", in: model) == .today)
         #expect(model.letters.first == "S")
         model.next()

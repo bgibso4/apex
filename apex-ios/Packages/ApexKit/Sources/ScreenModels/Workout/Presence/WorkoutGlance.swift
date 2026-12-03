@@ -65,8 +65,8 @@ public nonisolated struct WorkoutGlance: Codable, Hashable, Sendable {
 extension WorkoutGlance {
     /// The glance of a workout: the exercise he is in is the one whose timed set runs; else the one of the set logged
     /// last while it has a set left (in a superset, the member that opens next); else the first not finished, the
-    /// one the screen opens on.
-    init(session: Program.Session, record: WorkoutRecord, workout: LiveWorkout) {
+    /// one the screen opens on. Its weight through `measures`, the Weight setting.
+    init(session: Program.Session, record: WorkoutRecord, workout: LiveWorkout, measures: Measures) {
         let inHand = workout.lastLogged.flatMap { set in workout.exercises.first { $0.exercise.id == set.exerciseID } }
         let id: Exercise.ID? =
             if let running = workout.running {
@@ -82,23 +82,23 @@ extension WorkoutGlance {
         self.init(
             session: session.name,
             startedAt: record.startedAt,
-            exercise: entry.flatMap(Self.current),
+            exercise: entry.flatMap { Self.current($0, measures) },
             restEndsAt: workout.latestRest?.endsAt
         )
     }
 
-    private static func current(_ entry: LiveWorkout.Entry) -> Current? {
+    private static func current(_ entry: LiveWorkout.Entry, _ measures: Measures) -> Current? {
         guard let next = entry.nextSet, let row = entry.rows.first(where: { $0.number == next }) else { return nil }
         let values = row.values
         let amount = amountWords(values, alone: !entry.exercise.takesWeight || values.pounds == nil)
-        let pounds = entry.exercise.takesWeight ? values.pounds.map(ExerciseCard.pounds) : nil
-        let words = pounds.map { "\($0) lb × \(amount)" } ?? amount
+        let weight = entry.exercise.takesWeight ? values.pounds.map(measures.weight) : nil
+        let words = weight.map { "\($0) \(measures.weightUnit) × \(amount)" } ?? amount
         return Current(
             name: entry.exercise.name,
             set: next,
             sets: entry.rows.count,
             words: words,
-            big: pounds ?? amount,
+            big: weight ?? amount,
             dots: entry.rows.map { $0.isLogged ? .done : $0.number == next ? .next : .toCome }
         )
     }

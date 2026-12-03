@@ -194,3 +194,7 @@ model's failing-read test still giving `.failed`, its kilograms state in `design
   steps). Until U2, in kg the Swap/Add picker's best is in kg while the live cards are in lb, and a failed read of the
   setting blocks opening the picker. Until U5, Set est. 1RM's sheet is in pounds beside Exercise detail's kg (NEEDS BEN
   at hand-over).
+- 2026-12-03: U1's gate failed on `live.rpe` alone (issue 256), #278 waits for Ben. U2 built on `feat/ios-units-live`,
+  stacked on U1: `LiveWorkoutModel.measures` (read on open and every read), cards, prompt, Workout complete, the
+  glance; `live.kilograms`, `live.completeKilograms`; `LiveUnitsTests`. Scope narrowed with the lead: the set
+  editor's "lb" caption and wheel labels move to U5 with the wheel (a kg caption over pound values would be wrong).

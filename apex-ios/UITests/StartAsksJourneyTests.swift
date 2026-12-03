@@ -27,7 +27,7 @@ final class StartAsksJourneyTests: XCTestCase {
         XCTAssertTrue(
             pounds.satisfies("hasKeyboardFocus == true", within: 5), failure(in: app, "The ask's field has no focus"))
         app.typeText("200")
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["sheet.done"].tap()
         let incline = app.staticTexts["Incline Bench Press has no est. 1RM yet"]
         XCTAssertTrue(incline.appears(within: 5), failure(in: app, "✓ did not bring Incline Bench Press's ask"))
 

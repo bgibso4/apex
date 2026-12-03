@@ -12,6 +12,7 @@
     { "name": "preview.startAsks", "picture": "shots/exercise-t54-e4a.png" },
     { "name": "overview.weeks", "page": "design/export/app/program.dc.html" },
     { "name": "overview.progression", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
+    { "name": "overview.progressionKilograms", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
     { "name": "overview.lift", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Back Squat"] },
     { "name": "overview.block", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Hypertrophy"] },
     { "name": "overview.accessories", "page": "design/export/app/program.dc.html", "taps": ["Progression", "8 accessories"] },
@@ -35,6 +36,7 @@
     { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
     { "name": "live.rpe", "page": "design/export/app/live.dc.html", "clicks": ["Effort slider"] },
     { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
+    { "name": "live.kilograms", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.allLogged", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"] },
     { "name": "live.timed", "page": "design/export/app/live.dc.html", "clicks": ["Suitcase Carry, 0:45", "Timed sets"] },
     {
@@ -44,6 +46,7 @@
     },
     { "name": "live.failure", "page": "design/export/app/live.dc.html", "clicks": ["Plank, to failure", "Timed sets"] },
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
+    { "name": "live.completeKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
     {
       "name": "session.preview",
@@ -94,6 +97,10 @@
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
-    { "name": "run.tab", "page": "design/export/app/run.dc.html" }
+    { "name": "run.tab", "page": "design/export/app/run.dc.html" },
+    { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
+    { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },
+    { "name": "run.logPast", "page": "design/export/app/run.dc.html", "taps": ["Log a run", "Thu, Aug 20", "17"] },
+    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] }
   ]
 }

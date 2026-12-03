@@ -37,6 +37,7 @@ struct NoteSheetView: View {
                 .padding(.vertical, Metric.fieldVertical)
                 .padding(.horizontal, Metric.fieldHorizontal)
                 .editFieldLook(isFocused: isTyping || !takesFocusOnAppear)
+                .keyboardClearField()
                 .accessibilityIdentifier("live.note.field")
                 HStack(spacing: Metric.chipGap) {
                     ForEach(NoteSheet.chips, id: \.self) { chip in
@@ -52,6 +53,7 @@ struct NoteSheetView: View {
                     }
                 }
             }
+            .keyboardForm($isTyping, name: "Note")
         }
         .onAppear { isTyping = takesFocusOnAppear }
     }

@@ -13,6 +13,8 @@ import Training
     private var pick: Pick?
     /// The est. 1RMs, or the failure of their read: a main lift's row plans its weight from one.
     private var maxes: Loaded<[Exercise.ID: Double]>
+    /// The units that weight is shown in, read with the est. 1RMs.
+    private var measures: Measures
     private let programs: ProgramsModel
     /// The workout in progress: while it runs the tab is the workout (workout-notes, "The live workout"). Kept
     /// across reads, so the part and the card open stay where he left them.
@@ -50,6 +52,7 @@ import Training
         self.programs = programs
         self.presence = presence
         maxes = programs.estimatedMaxes()
+        measures = programs.measures()
         follow()
     }
 
@@ -77,7 +80,12 @@ import Training
             // Nor evening, built with no finished workouts: the tab shows the day done on its own card.
             case .workout, .rest, .resume, .evening:
                 return maxes.map { maxes in
-                    let week = WorkoutWeek(progress, planned: planned, picked: pickedDay(in: progress), maxes: maxes)
+                    let week = WorkoutWeek(
+                        progress,
+                        planned: planned,
+                        picked: pickedDay(in: progress),
+                        maxes: maxes,
+                        measures: measures)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))
                 }
             }
@@ -175,9 +183,11 @@ import Training
         readAgain()
     }
 
-    /// Reads the est. 1RMs again, and follows the workout in progress. The app calls it after the read of the run.
+    /// Reads the est. 1RMs and the units again, and follows the workout in progress. The app calls it after the
+    /// read of the run.
     func refresh() {
         maxes = programs.estimatedMaxes()
+        measures = programs.measures()
         history?.storageChanged()
         follow()
         for case .sessionDetail(let detail) in path { detail.storageChanged() }

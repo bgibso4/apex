@@ -89,6 +89,13 @@ import Training
         draft = record.flatMap(SessionDraft.init)
     }
 
+    /// The form's change to the draft: taken only while Edit session is open. A field writes once more as the form
+    /// leaves; taken after ✓ or Discard, that late change opened Edit session again (`LiveWorkoutModel.changeNote`).
+    public func changeDraft(_ changed: SessionDraft) {
+        guard draft != nil else { return }
+        draft = changed
+    }
+
     /// Close: with changes made the dialog asks first; with none the page is read again as it was.
     public func close() {
         if draft?.isChanged == true { isAskingToDiscard = true } else { draft = nil }

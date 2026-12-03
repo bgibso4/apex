@@ -51,6 +51,7 @@ struct ResourcesCard: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
         }
+        .keyboardForm($typing, name: "Link")
         .alert("Edit link", isPresented: Binding(holding: $model.linkBeingEdited)) {
             TextField("Title", text: draft(\.title))
             TextField("Address", text: draft(\.address))
@@ -134,7 +135,7 @@ struct ResourcesCard: View {
                     text: Binding {
                         model.linkBeingAdded ?? ""
                     } set: {
-                        model.linkBeingAdded = $0
+                        model.typeLink($0)
                     },
                     prompt: Text("Paste a link").foregroundStyle(Tokens.Color.textMuted)
                 )
@@ -151,7 +152,7 @@ struct ResourcesCard: View {
                     if !typing && (model.linkBeingAdded ?? "").isEmpty { model.cancelAddLink() }
                 }
                 PasteButton(payloadType: String.self) { strings in
-                    if let text = strings.first { model.linkBeingAdded = text }
+                    if let text = strings.first { model.typeLink(text) }
                 }
                 .labelStyle(.titleOnly)
                 .buttonBorderShape(.capsule)
@@ -161,6 +162,7 @@ struct ResourcesCard: View {
             .padding(.leading, Metric.fieldLeading)
             .padding(.trailing, Metric.fieldTrailing)
             .frame(height: Metric.fieldHeight)
+            .keyboardClearField()
             .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
             Button("Add", systemImage: "checkmark", action: model.addLink)
                 .labelStyle(.iconOnly)

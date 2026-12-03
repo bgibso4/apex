@@ -118,6 +118,23 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(story.line == "Back Squat, 111.1 → 133.8. Your biggest jump.")
     }
 
+    @Test func theHeroCountsUpInWholeNumbersToItself() throws {
+        try fixture.store.setWeightUnit(.kilograms)
+        try doRun(
+            but: [],
+            sets: [
+                "1 lower-strength-squat": ["back-squat": [1: lift(245, 5)]],
+                "11 lower-strength-squat": ["back-squat": [1: lift(295, 5)]],
+            ])
+
+        let story = try story(.stronger)
+
+        #expect(story.hero(counted: 0) == "+0")
+        #expect(story.hero(counted: 0.5) == "+11")
+        #expect(story.hero(counted: 0.99) == "+22")
+        #expect(story.hero(counted: 1) == "+22.7")
+    }
+
     /// No main lift gained: no Stronger frame, and its bar goes with it (NEEDS BEN 3).
     @Test func withNoGainThereIsNoStrongerFrame() throws {
         try doRun(
@@ -286,9 +303,11 @@ struct ProgramReviewTests: SummaryTesting {
 
         #expect(opening.line == "12 weeks · Aug 3 – Oct 25")
     }
+}
 
-    // MARK: -
+// MARK: -
 
+extension ProgramReviewTests {
     private func row(_ name: String, _ detail: String, _ value: String) -> ProgramReview.Row {
         ProgramReview.Row(name: name, detail: detail, value: value, ink: .text)
     }
@@ -330,5 +349,5 @@ struct ProgramReviewTests: SummaryTesting {
         throw NoReview()
     }
 
-    private struct NoReview: Error {}
+    fileprivate struct NoReview: Error {}
 }

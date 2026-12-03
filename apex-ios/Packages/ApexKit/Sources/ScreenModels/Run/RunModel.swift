@@ -5,11 +5,26 @@ import Observation
 import Training
 
 /// The Run tab's model: one read of the logged runs and the units, and the page made of them (plan
-/// 2026-12-03-run-tab). It reads when the tab is shown, and again when storage changed since.
+/// 2026-12-03-run-tab). It reads when the tab is shown, and again when storage changed since. Log a run, a run's
+/// detail sheet, Edit run and Delete run open from it.
 @Observable public final class RunModel {
     /// The page, or the failure of the read it comes from: never an empty page. Nil until the tab is first shown:
     /// launching the app does not pay for the read.
     public private(set) var page: Loaded<RunPage>?
+    /// Log a run or Edit run, while its sheet is open.
+    public var logging: RunFormModel?
+    /// The run whose detail sheet is open.
+    public var detail: RunDetail?
+    /// Delete run's question is up.
+    public var isAskingToDelete = false
+    /// A delete that failed, said over the detail sheet, which stays.
+    public var failure: StorageFailure?
+    /// Runs kept from a sheet: the success haptic plays on each (as Home's check-in).
+    public private(set) var saves = 0
+
+    /// What the page was made of: the sheets open on it.
+    private var runs: [LoggedRun] = []
+    private var measures = Measures.standard
 
     private let storage: any RunLogStorage & UnitsStorage
     private let today: () -> Day
@@ -25,11 +40,65 @@ import Training
     public func appear() {
         guard isStale else { return }
         isStale = false
+        var read: (runs: [LoggedRun], measures: Measures)?
         page = .reading("Run", logger: Self.logger) { [storage, today] in
-            RunPage(try storage.loggedRuns(), today: today(), measures: Measures(try storage.units()))
+            let runs = try storage.loggedRuns()
+            let measures = Measures(try storage.units())
+            read = (runs, measures)
+            return RunPage(runs, today: today(), measures: measures)
         }
+        if let read { (runs, measures) = read }
+    }
+
+    /// Log a run: the sheet, on today.
+    public func openLog() {
+        logging = form(editing: nil)
+    }
+
+    /// A row: its run's detail sheet.
+    public func open(_ id: UUID) {
+        detail = runs.first { $0.id == id }.map { RunDetail($0, today: today(), measures: measures) }
+    }
+
+    /// The detail sheet's ••• › Edit run: the detail closes, Edit run opens on the run.
+    public func edit() {
+        guard let id = detail?.id, let run = runs.first(where: { $0.id == id }) else { return }
+        detail = nil
+        logging = form(editing: run)
+    }
+
+    /// ••• › Delete run: the question.
+    public func askToDelete() { isAskingToDelete = true }
+
+    /// Delete Run: the run goes and its sheet closes; a failure is said over it.
+    public func delete() {
+        guard let id = detail?.id else { return }
+        failure = StorageFailure.writing("Delete run", logger: Self.logger) { try storage.deleteRun(id) }
+        guard failure == nil else { return }
+        detail = nil
+        reread()
     }
 
     /// Storage changed (the bell), or the day may have: read again when next shown.
     public func storageChanged() { isStale = true }
+
+    private func form(editing run: LoggedRun?) -> RunFormModel {
+        let what = run == nil ? "Log a run" : "Edit run"
+        return RunFormModel(editing: run, today: today(), measures: measures) { [weak self] kept in
+            guard let self else { return nil }
+            let failure = StorageFailure.writing(what, logger: Self.logger) { try storage.saveRun(kept) }
+            if failure == nil {
+                logging = nil
+                saves += 1
+                reread()
+            }
+            return failure
+        }
+    }
+
+    /// After a write: the page again now, not at the next appear.
+    private func reread() {
+        isStale = true
+        appear()
+    }
 }

@@ -62,8 +62,9 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
     public var showsRating: Bool { isFinished }
 
-    /// `running` is the timed set running in the workout, if any: its row is drawn running.
-    init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil, note: String? = nil) {
+    /// `running` is the timed set running in the workout, if any: its row is drawn running. Its weights through
+    /// `measures`, the Weight setting.
+    init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil, note: String? = nil, measures: Measures) {
         let planned = entry.planned
         self.note = note
         id = planned.exercise.id
@@ -83,7 +84,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         ]
         let words = parts.compactMap(\.self)
         target = words.isEmpty ? nil : words.joined(separator: " · ")
-        let columns = Columns(entry)
+        let columns = Columns(entry, measures: measures)
         loadHeading = columns.loadHeading
         valueHeading = columns.valueHeading
         let next = entry.nextSet
@@ -100,14 +101,14 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         editsSets = columns.edits
         isClocked = entry.isClocked
         rating = entry.rpe
-        progression = ProgressionLine(entry)
+        progression = ProgressionLine(entry, measures: measures)
         let rated = entry.rpe.map { " · RPE \($0)" } ?? ""
         let count = "\(entry.rows.filter(\.isLogged).count)/\(entry.rows.count)"
         tally = isFinished ? "\(count) ✓\(rated)" : count
         memberTally = isFinished ? "✓\(rated)" : ""
         // An exercise added and never done says so (the live demo's "Never done, you fill in the first set").
         lastLine =
-            entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight) }
+            entry.last.flatMap { Self.lastLine($0, takesWeight: planned.exercise.takesWeight, measures: measures) }
             ?? (entry.isAdded ? "Never done" : nil)
     }
 
@@ -119,22 +120,22 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         return row.number == next ? .next : .available
     }
 
-    /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8", "Last 8 · 8 · 7", "Last 70 lb × 0:45 · 0:45": each set's value, the
-    /// weight written before the first set that has it and again wherever it changes.
-    static func lastLine(_ last: LastTime, takesWeight: Bool) -> String? {
+    /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8" (or "72.6 kg × 8 …"), "Last 8 · 8 · 7", "Last 70 lb × 0:45 · 0:45": each
+    /// set's value, the weight written before the first set that has it and again wherever it changes.
+    static func lastLine(_ last: LastTime, takesWeight: Bool, measures: Measures) -> String? {
         var weight: Double?
         let sets = last.inOrder.map { set in
             let shown = value(set)
             guard takesWeight, let pounds = set.pounds, pounds != weight else { return shown }
             weight = pounds
-            return "\(Self.pounds(pounds)) lb × \(shown)"
+            return "\(measures.weightWithUnit(pounds)) × \(shown)"
         }
         let words = sets.filter { !$0.isEmpty } + (last.rpe.map { ["RPE \($0)"] } ?? [])
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
     /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10). Its rule is `Measures`'; the screens
-    /// still calling this follow the Weight setting with follow-up 7 of the 2026-12-02 export.
+    /// still calling this follow the Weight setting with U4 and U5 of the units plan (2026-12-03).
     public static func pounds(_ pounds: Double) -> String { Measures.standard.weight(pounds) }
 
     /// "8", "0:30", "40".
@@ -148,16 +149,19 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
 
 /// What a card's two middle columns hold, by what its sets are (APEX README, "set rows": units in the heading,
 /// never in a row). A distance alone is in the load column, headed Meters, with nothing to its right; a weight
-/// and a distance are Lb, then Meters (Ben, 2026-12-01, decision 7: 1A and 2A).
+/// and a distance are Lb (or Kg), then Meters (Ben, 2026-12-01, decision 7: 1A and 2A). Meters stay meters under
+/// either Distance setting (issue 262, 3).
 private nonisolated struct Columns {
     private let takesWeight: Bool
+    private let measures: Measures
     private let isDistanceAlone: Bool
     let loadHeading: String?
     let valueHeading: String?
     /// A tap on its numbers opens the set editor (`ExerciseCard.editsSets`).
     let edits: Bool
 
-    init(_ entry: LiveWorkout.Entry) {
+    init(_ entry: LiveWorkout.Entry, measures: Measures) {
+        self.measures = measures
         let planned = entry.planned
         takesWeight = planned.exercise.takesWeight
         let isDistance = entry.takesMeters
@@ -168,7 +172,7 @@ private nonisolated struct Columns {
             case .seconds, .toFailure: entry.isClocked
             case .round: false
             }
-        loadHeading = isDistance ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
+        loadHeading = isDistance ? (takesWeight ? measures.weightHeading : "Meters") : (takesWeight ? "Weight" : nil)
         valueHeading =
             switch planned.amount {
             case .reps: "Reps"
@@ -180,7 +184,7 @@ private nonisolated struct Columns {
 
     func load(_ values: SetValues) -> String {
         if isDistanceAlone { return values.meters.map(String.init) ?? "" }
-        return takesWeight ? values.pounds.map(ExerciseCard.pounds) ?? "" : ""
+        return takesWeight ? values.pounds.map(measures.weight) ?? "" : ""
     }
 
     func value(_ values: SetValues) -> String {

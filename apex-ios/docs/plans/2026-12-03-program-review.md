@@ -1,3 +1,5 @@
+**Where I am (perf1, parked 2026-12-03 for the Mac's restart):** branch `feat/ios-program-review-motion`, head 1fa842b7 (origin/main merged locally, NOT pushed; pushed head is 7cdde499). PR #281 open: no gate yet, checks not looked at. Done: r1–r5 (d10ad56a), the journey (7cdde499, steady 10/10), second agent's review: nothing blocking. Exact next step: fix its three small findings (remove the unused `review-leave-delay` token and `make generate`; `Measures.weightValue` from `public` to internal; build Stronger's hero as `sign + measures.weight(…)` so "+" is written once), `make fast`, `lint`, `build` on the merged tree, push, `make gate` once at load < 20, merge #281 on green `checks` + `mac-gate`, `make device`, report to the lead.
+
 # The Program review (follow-up 6 of the final export; two pull requests)
 
 **Where this stands (design1, 2026-12-03):** plan written and committed on `feat/ios-program-review`; nothing built. Waiting for the lead's go. Whoever builds it: read this, `docs/areas/program-summary.md`, `docs/areas/workout-tab.md`, `docs/areas/pushed-screens-and-motion.md`, and for PR 2 `docs/areas/journeys.md`; nothing else is needed to start.
@@ -103,8 +105,13 @@ Where building met something the plan did not foresee, the plainest reading, not
 - **The last session** (`RunProgress.didLastSession(_:)`): the workout did a session no workout did before it, no session is left after it (none dated today or later, nor undated, undone), and its session is dated today or later, or is the run's last-dated one (done late). A catch-up of an older missed session after the end never opens it.
 - **Shown over the app, not presented.** The review is a layer over `RootScreen`'s tabs (a `ZStack`, the whole screen, the tab bar under it), not a `fullScreenCover`: the cover slides up by itself, and r1 and r5 (PR 2) are fades through; a layer is also in every picture with nothing to wait for.
 
+## Taken while building PR 2 (perf1, 2026-12-03)
+
+- The journey's start (NEEDS BEN): a journey launches only into a designed state or the lab, and a run one session from its end would need a new lab tool or a new state with a mock, so the journey starts on the review's first frame (`review.program`). Done opening the review stays a Mac test (`ProgramReviewWiringTests`).
+- r3, the count: a number animated as data (`Animatable`, `ReviewCount`), `Story.hero(counted:)` rounding to whole numbers, on `review-count`.
+- Not matched: Workout complete's own 200 ms fade out (the layer covers it from 160 ms); under r5 the summary is pushed as the system pushes it, beneath the fading layer.
+
 ## Hand-off
 
-- Done: PR 1 built and checked: `make fast`, `lint`, `build`, `unused` green; `affected` green but for the then-missing review references and `overview.block`, which passed when run again on a calm Mac (a sheet the state opens is not waited for: told the lead); the seven references recorded on a fresh boot and compared (`~/projects/apex/apex-ios/build/review/`).
-- In flight: push, PR, second agent's review, gate.
-- Next: merge, `make device`, report; then PR 2 (motion r1–r5, a short journey, `make steady RUNS=10`).
+- Done: PR 1 merged (#274, fb3d3e0). PR 2 on `feat/ios-program-review-motion`: r1 to r5 with their tokens (d10ad56a); `ProgramReviewJourneyTests`, 10 of 10 in `make steady` (10.3 to 13.4 s).
+- Next: push, PR, second agent's review, gate, merge, `make device`, report.

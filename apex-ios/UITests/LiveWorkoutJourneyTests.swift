@@ -1,9 +1,11 @@
 import XCTest
 
 /// The live workout: a program started, today's session started from the Workout tab, a warm-up protocol ticked,
-/// the app killed and found again on the workout with the tick kept, then Finish workout through the menu and
-/// the skip sheet (a reason picked in a row's menu) onto Workout complete, whose Skipped says it, Done, and the tab at rest with today done. Nothing depends on the weekday: a
-/// program started today has a session today (its first), and every control is found by its identifier.
+/// the app killed and found again on the workout with the tick kept; and, on its own from the live demo, Finish
+/// workout through the menu and the skip sheet (a reason picked in a row's menu) onto Workout complete, whose Skipped
+/// says it, Done, and the tab at rest with today done. The two were one journey until it took 21.1 s on a calm Mac
+/// (2026-12-03): two launches and a kill are most of a journey's time. Nothing depends on the weekday: a program
+/// started today has a session today (its first), and every control is found by its identifier.
 @MainActor
 final class LiveWorkoutJourneyTests: XCTestCase {
     /// The pinned button's room over the tab bar: 16 pt in `pinnedFoot`, with some slack for the bar's own edge.
@@ -13,7 +15,7 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testAWorkoutIsStartedSurvivesAKillAndIsFinished() {
+    func testAWorkoutIsStartedAndSurvivesAKill() {
         var app = launchApp(["-FreshData", "-Maxes"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
         app.buttons["Choose a program"].tap()
@@ -45,7 +47,13 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         app = launchApp()
         XCTAssertTrue(app.buttons["live.end"].appears(within: 10), failure(in: app, "The workout was not found again"))
         XCTAssertEqual(app.buttons[name].value as? String, "ticked", "The tick was lost")
+    }
 
+    /// Finish workout with sets left: the skip sheet, a reason picked in a row's menu, Workout complete saying it
+    /// under Skipped, then Done and the tab at rest with today done. On the live demo: its workout under way.
+    func testAWorkoutIsFinishedThroughTheSkipSheet() {
+        let app = launchApp(["-State", "live.exercises"])
+        XCTAssertTrue(app.buttons["live.end"].appears(within: 10), failure(in: app, "The workout did not open"))
         app.buttons["More"].tap()
         app.buttons["Finish workout"].tap()
         let finish = app.buttons["skip.finish"]
@@ -74,7 +82,7 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let numbers = app.buttons["live.numbers.barbell-row.1"]
         XCTAssertTrue(numbers.appears(within: 10), failure(in: app, "The workout did not open"))
         numbers.tap()
-        let check = app.buttons["Done"]
+        let check = app.buttons["sheet.done"]
         XCTAssertTrue(check.appears(within: 5), failure(in: app, "The set editor did not open"))
         app.buttons["123"].tap()
         app.typeText("0")
@@ -82,6 +90,23 @@ final class LiveWorkoutJourneyTests: XCTestCase {
 
         XCTAssertTrue(check.disappears(within: 5), failure(in: app, "✓ did not close the editor"))
         XCTAssertFalse(check.appears(within: 2), failure(in: app, "The editor opened again by itself"))
+    }
+
+    /// Ben on the phone (2026-12-03): "When I go to add a note on an exercise during the workout, it is just
+    /// continuously popping up after I click done." The editor's bug above, on the Note sheet: its field, ending its
+    /// editing as the sheet left, wrote the note back after ✓ had closed it. On the live demo: Barbell Row's Note.
+    func testTheNoteClosedByItsCheckStaysClosed() {
+        let app = launchApp(["-State", "live.exercises"])
+        let note = app.buttons["live.note.barbell-row"]
+        XCTAssertTrue(note.appears(within: 10), failure(in: app, "The workout did not open"))
+        note.tap()
+        let field = app.descendants(matching: .any)["live.note.field"]
+        XCTAssertTrue(field.appears(within: 5), failure(in: app, "The Note sheet did not open"))
+        app.typeText("Grip")
+        app.buttons["Done"].tap()
+
+        XCTAssertTrue(field.disappears(within: 5), failure(in: app, "✓ did not close the Note sheet"))
+        XCTAssertFalse(field.appears(within: 2), failure(in: app, "The Note sheet opened again by itself"))
     }
 
     /// Ben on the phone (2026-12-01): "when I start a timed exercise ... it shifts everything down slightly". The

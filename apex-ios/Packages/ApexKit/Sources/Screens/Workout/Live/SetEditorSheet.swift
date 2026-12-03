@@ -48,6 +48,10 @@ struct SetEditorSheet: View {
                     .frame(width: Metric.modeWidth)
                 }
             }
+            .keyboardForm(
+                $focus,
+                order: editor.takesWeight ? [.weight, .amount] : [.amount],
+                name: { $0 == .weight ? "Weight" : editor.amountCaption.capitalized })
         }
         // As it opens on 123 only where a field may take focus by itself (`takesFocusOnAppear`); a switch to 123
         // always focuses.
@@ -126,6 +130,7 @@ struct SetEditorSheet: View {
                 field("lb", text: Binding(get: { editor.weightText }, set: { editor.type(weight: $0) }))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .weight)
+                    .keyboardClearField(Field.weight)
             }
             field(
                 editor.amountCaption,
@@ -133,6 +138,7 @@ struct SetEditorSheet: View {
             )
             .keyboardType(.numberPad)
             .focused($focus, equals: .amount)
+            .keyboardClearField(Field.amount)
         }
     }
 

@@ -3,7 +3,9 @@ import SwiftUI
 import TestSupport
 
 /// The Run tab: Last run with Log a run, Recent runs with Show all, and the Trends tiles (run-decisions, the tab;
-/// plan 2026-12-03-run-tab). Log a run, a run's detail, Runs and Trends come in the segment's next pull requests.
+/// plan 2026-12-03-run-tab). Log a run opens its sheet, a row its run's detail sheet; Edit run there gives way to
+/// the Log/Edit sheet. Keeping a run plays the success haptic. Runs and Trends come in the segment's next pull
+/// request.
 /// Design: design/export/app/run.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14 above
 /// it and 8 over its card (`margin:14px 2px -2px`), as Progress's.
 struct RunScreen: View {
@@ -42,11 +44,31 @@ struct RunScreen: View {
             .background { ScreenField() }
             .onAppear { model.appear() }
         }
+        // One presentation for both sheets: when Edit run takes the detail's place, the system closes the one and
+        // opens the other (`sheet(item:)`: a new item replaces the sheet).
+        .sheet(item: sheet) { sheet in
+            switch sheet {
+            case .detail(let detail): RunDetailSheet(model: model, detail: detail)
+            case .log(let form): LogRunSheet(form: form)
+            }
+        }
+        .sensoryFeedback(.success, trigger: model.saves)
+    }
+
+    /// The sheet open: Log a run or Edit run, else a run's detail. Closed, neither.
+    private var sheet: Binding<RunSheet?> {
+        Binding {
+            model.logging.map(RunSheet.log) ?? model.detail.map(RunSheet.detail)
+        } set: { sheet in
+            guard sheet == nil else { return }
+            model.logging = nil
+            model.detail = nil
+        }
     }
 
     private func content(_ page: RunPage) -> some View {
         VStack(alignment: .leading, spacing: Metric.gap) {
-            LastRunCardView(lastRun: page.lastRun)
+            LastRunCardView(lastRun: page.lastRun, log: model.openLog)
             if !page.recent.isEmpty {
                 section("Recent runs") { recent(page) }
             }
@@ -78,7 +100,12 @@ struct RunScreen: View {
             VStack(spacing: 0) {
                 ForEach(Array(page.recent.enumerated()), id: \.element.id) { index, row in
                     if index > 0 { Hairline() }
-                    RunRowView(row: row)
+                    Button {
+                        model.open(row.id)
+                    } label: {
+                        RunRowView(row: row).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                 }
                 Hairline()
                 Text(page.showAll)
@@ -97,6 +124,19 @@ struct RunScreen: View {
             card()
         }
         .padding(.top, Metric.sectionTop)
+    }
+}
+
+/// What `RunScreen` presents.
+private enum RunSheet: Identifiable {
+    case detail(RunDetail)
+    case log(RunFormModel)
+
+    var id: AnyHashable {
+        switch self {
+        case .detail(let detail): detail.id
+        case .log(let form): form.id
+        }
     }
 }
 

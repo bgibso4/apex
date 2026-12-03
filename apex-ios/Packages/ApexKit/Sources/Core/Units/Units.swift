@@ -24,4 +24,12 @@ public enum WeightUnit: String, CaseIterable, Sendable {
 public enum DistanceUnit: String, CaseIterable, Sendable {
     case miles = "mi"
     case kilometers = "km"
+
+    /// The meters in one: exact, by definition (the international mile).
+    public var meters: Double {
+        switch self {
+        case .miles: 1_609.344
+        case .kilometers: 1_000
+        }
+    }
 }

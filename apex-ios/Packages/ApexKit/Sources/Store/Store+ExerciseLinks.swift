@@ -47,18 +47,22 @@ extension Store {
     }
 
     public func restoreLink(_ link: ExerciseLink) throws {
+        let changed = Stored.instant(now())
+        try write { database in try Self.insert(link, changed: changed, in: database) }
+    }
+
+    /// Writes `link`, added when it says: what Resources' add and undo and the import write.
+    static func insert(_ link: ExerciseLink, changed: String, in database: Database) throws {
         let added = Stored.instant(link.added)
-        try write { database in
-            try database.execute(
-                sql: """
-                    INSERT INTO exercise_link (id, exercise_id, address, title, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, MAX(?, ?))
-                    """,
-                arguments: [
-                    Stored.id(link.id), link.exerciseID, Self.trimmed(link.address), Self.trimmed(link.title),
-                    added, Stored.instant(now()), added,
-                ])
-        }
+        try database.execute(
+            sql: """
+                INSERT INTO exercise_link (id, exercise_id, address, title, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, MAX(?, ?))
+                """,
+            arguments: [
+                Stored.id(link.id), link.exerciseID, trimmed(link.address), trimmed(link.title), added, changed,
+                added,
+            ])
     }
 
     public func hasSeenLinkHint() throws -> Bool {

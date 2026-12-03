@@ -98,6 +98,12 @@ struct ApexApp: App {
         // Settings screen yet (follow-up 5 of the 2026-12-02 export).
         if let unit = options.weightUnit { try store.setWeightUnit(unit) }
         if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
+        // `-Maxes` (a fresh UI test database only): 200 lb for every main lift, so Start begins at once.
+        if options.statesMaxes {
+            for lift in Set(Program.builtIn.flatMap { $0.mainLifts.map(\.lift.id) }) {
+                try store.setEstimatedMax(200, for: lift)
+            }
+        }
         // Autoupdating: the day follows the phone into another time zone while the app is open.
         let today = { Day(.now, in: .autoupdatingCurrent) }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)

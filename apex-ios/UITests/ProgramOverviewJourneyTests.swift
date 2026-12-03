@@ -12,13 +12,13 @@ final class ProgramOverviewJourneyTests: XCTestCase {
     }
 
     func testTheOverviewOpensFromHomeShowsTheRunAndLeadsToPrograms() {
-        let app = launchApp(["-FreshData"])
+        let app = launchApp(["-FreshData", "-Maxes"])
         XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
 
         // An overview needs a program the app is on: Pillars, started today.
         app.buttons["Choose a program"].tap()
         app.buttons["program.pillars"].tap()
-        startProgram(in: app, until: app.buttons["home.program"])
+        app.buttons["Start program"].tap()
         XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
 
         // Home's card opens the overview, which reads the run from the database: its first week, in its first
@@ -46,7 +46,7 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         let backSquat = app.buttons["lift.back-squat"]
         XCTAssertTrue(backSquat.appears(within: 5), "Progression does not list the main lifts")
         XCTAssertTrue(
-            backSquat.satisfies("label CONTAINS 'This week 4×8 · 75%'", within: 5),
+            backSquat.satisfies("label CONTAINS 'This week 4×8 · 150 lb'", within: 5),
             "Back Squat does not say this week's work: \(backSquat.label)")
         backSquat.tap()
         let sheetLine = app.staticTexts["Planned in Pillars · no est. 1RM yet"]

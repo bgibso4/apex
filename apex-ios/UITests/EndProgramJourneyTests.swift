@@ -11,7 +11,7 @@ final class EndProgramJourneyTests: XCTestCase {
     }
 
     func testAProgramIsEndedHomeSaysSoAndItStaysEndedAfterAKill() {
-        var app = launchApp(["-FreshData"])
+        var app = launchApp(["-FreshData", "-Maxes"])
         let noProgram = app.staticTexts["No Active Program"]
         // "Pillars ended Nov 29": the day is the day the test runs.
         var ended = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pillars ended '"))
@@ -21,7 +21,7 @@ final class EndProgramJourneyTests: XCTestCase {
         // Ending needs a program the app is on: Pillars, started today.
         app.buttons["Choose a program"].tap()
         app.buttons["program.pillars"].tap()
-        startProgram(in: app, until: app.buttons["home.program"])
+        app.buttons["Start program"].tap()
         XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
 
         // The overview's menu, then the system's dialog, which says where the run is before anything is written.

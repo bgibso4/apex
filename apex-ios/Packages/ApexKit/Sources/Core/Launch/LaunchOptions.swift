@@ -13,11 +13,15 @@ public struct LaunchOptions: Sendable, Equatable {
     public private(set) var weightUnit: WeightUnit?
     /// `-Distance mi|km`: the Distance setting, as `-Weight` is.
     public private(set) var distanceUnit: DistanceUnit?
+    /// `-Maxes`, with `-UITest` and `-FreshData`: the fresh database starts with an est. 1RM for each main lift, so a
+    /// journey's Start asks for none (only the ask's own journey walks it). Alone, or on kept data, it does nothing.
+    public private(set) var statesMaxes = false
 
     public init(arguments: [String], isDebugBuild: Bool) {
         guard isDebugBuild else { return }
         isUITest = arguments.contains("-UITest")
         startsFresh = isUITest && arguments.contains("-FreshData")
+        statesMaxes = startsFresh && arguments.contains("-Maxes")
         stateName = Self.value(after: "-State", in: arguments)
         weightUnit = Self.value(after: "-Weight", in: arguments).flatMap(WeightUnit.init(rawValue:))
         distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))

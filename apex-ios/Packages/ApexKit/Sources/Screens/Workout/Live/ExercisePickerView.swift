@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Swap's and Add exercise's sheet: the large sheet with All exercises' search and rows, those already in the
 /// workout left out. Swap ("Swap for today", "Barbell Row stays in the program") swaps on a row's tap; Add exercise
-/// marks the row tapped and places it with Do it next or Add to end, pinned under the list. Design: the live demo's
+/// marks the row tapped and places it with Do it next or Add to end, pinned under the list as a pair of one size
+/// (the live workout's end buttons). Design: the live demo's
 /// Swap and Add sheets (design/export/app/live.dc.html; its suggestions, reasons and filter are not built: NEEDS
 /// BEN), All exercises' rows (`ExerciseRowView`).
 struct ExercisePickerView: View {
@@ -40,13 +41,14 @@ struct ExercisePickerView: View {
             if picker.picked != nil {
                 HStack(spacing: Metric.buttonGap) {
                     Button("Do it next") { model.addPicked(next: true) }
-                        .buttonStyle(.primaryCapsule)
+                        .buttonStyle(EndButtonStyle(fill: .accent))
                         .accessibilityIdentifier("picker.next")
                     Button("Add to end") { model.addPicked(next: false) }
-                        .buttonStyle(.tonal)
+                        .buttonStyle(EndButtonStyle(fill: .tonal))
                         .accessibilityIdentifier("picker.end")
                 }
                 .padding(Tokens.Spacing.screenPadding)
+                .background(Tokens.Color.sheet)
             }
         }
     }

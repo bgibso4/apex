@@ -21,8 +21,8 @@ public struct CarryOverReport: Equatable, Sendable {
         case doneTwice
         /// A set or protocol not done (pending, skipped, unticked): this app keeps only what was done.
         case notDone
-        /// A row of an exercise this build does not have, by its old id.
-        case exerciseNotHere(String)
+        /// A row of the old app's exercise library no workout here names: built in here, or never logged.
+        case libraryNotNeeded
         /// A second set with one exercise's set number in one session.
         case setNumberTwice
         /// An RPE outside 6 to 10.
@@ -54,7 +54,7 @@ public struct CarryOverReport: Equatable, Sendable {
             case .neverDone: "sessions never finished, nothing logged"
             case .doneTwice: "a session done twice in one week (the fuller one came over)"
             case .notDone: "sets and protocols not done"
-            case .exerciseNotHere(let id): "rows of \(id), which this build does not have"
+            case .libraryNotNeeded: "old library exercises not needed (built in here, or never logged)"
             case .setNumberTwice: "sets with a set number taken"
             case .ratingOutside: "RPEs outside 6 to 10 (their sets came over)"
             case .outsideTable: "rows with a value the new tables cannot hold"
@@ -100,7 +100,8 @@ public struct CarryOverReport: Equatable, Sendable {
         let sets = read["set_logs"] ?? 0
         var lines = [
             "Read \(read["programs"] ?? 0) programs · \(sessions) sessions · \(sets) sets",
-            "Wrote \(made.runs) runs · \(made.workouts) workouts · \(made.sets) sets · \(made.estimatedMaxes) est. 1RMs",
+            "Wrote \(made.runs) runs · \(made.workouts) workouts · \(made.sets) sets · \(made.estimatedMaxes) est. 1RMs"
+                + " · \(made.exercises) exercises added",
             "\(made.ratings) RPEs · \(made.protocols) protocols · \(made.notes) notes · \(made.answers) progressions",
         ]
         if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }

@@ -14,10 +14,7 @@ extension Fitting {
                 drop(.notDone)
                 continue
             }
-            guard let exercise = OldIDs.exercises[set.exerciseID] else {
-                drop(.exerciseNotHere(set.exerciseID))
-                continue
-            }
+            let exercise = exercises.id(of: set.exerciseID)
             guard !logged.contains(where: { $0.exerciseID == exercise && $0.number == set.number }) else {
                 drop(.setNumberTwice)
                 continue
@@ -63,10 +60,7 @@ extension Fitting {
         var written = WorkoutNotes()
         written[nil] = session.notes ?? ""
         for note in notes[session.id] ?? [] {
-            guard let exercise = OldIDs.exercises[note.exerciseID] else {
-                drop(.exerciseNotHere(note.exerciseID))
-                continue
-            }
+            let exercise = exercises.id(of: note.exerciseID)
             guard !note.text.allSatisfy(\.isWhitespace) else {
                 drop(.blank)
                 continue
@@ -80,10 +74,7 @@ extension Fitting {
     mutating func answers(of sessionID: String) -> [Exercise.ID: ProgressionAnswer] {
         var answers: [Exercise.ID: ProgressionAnswer] = [:]
         for row in (adjustments[sessionID] ?? []).sorted(by: { $0.createdAt < $1.createdAt }) {
-            guard let exercise = OldIDs.exercises[row.exerciseID] else {
-                drop(.exerciseNotHere(row.exerciseID))
-                continue
-            }
+            let exercise = exercises.id(of: row.exerciseID)
             guard row.newPounds > 0, row.newPounds < Self.poundsLimit else {
                 drop(.outsideTable)
                 continue

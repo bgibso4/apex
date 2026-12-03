@@ -64,24 +64,26 @@ extension Store: ExercisesStorage {
     public func add(_ exercise: ExerciseFields) throws -> Exercise.ID {
         let id = Stored.id(UUID())
         let changed = Stored.instant(now())
-        let note = Self.note(exercise)
-        try write { database in
-            try database.execute(
-                sql: """
-                    INSERT INTO exercise (id, name, equipment, lift_type, progression_step, note, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [
-                    id, exercise.name.trimmingCharacters(in: .whitespacesAndNewlines), exercise.equipment?.rawValue,
-                    exercise.liftType.rawValue, exercise.progressionStep, note, changed, changed,
-                ])
-            for muscle in exercise.muscles {
-                try database.execute(
-                    sql: "INSERT INTO exercise_muscle (exercise_id, muscle) VALUES (?, ?)",
-                    arguments: [id, Self.stored(muscle)])
-            }
-        }
+        try write { try Self.insert(exercise, id: id, changed: changed, in: $0) }
         return id
+    }
+
+    /// An added exercise and its muscles: what New exercise and the old records import write.
+    static func insert(_ exercise: ExerciseFields, id: Exercise.ID, changed: String, in database: Database) throws {
+        try database.execute(
+            sql: """
+                INSERT INTO exercise (id, name, equipment, lift_type, progression_step, note, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+            arguments: [
+                id, exercise.name.trimmingCharacters(in: .whitespacesAndNewlines), exercise.equipment?.rawValue,
+                exercise.liftType.rawValue, exercise.progressionStep, note(exercise), changed, changed,
+            ])
+        for muscle in exercise.muscles {
+            try database.execute(
+                sql: "INSERT INTO exercise_muscle (exercise_id, muscle) VALUES (?, ?)",
+                arguments: [id, stored(muscle)])
+        }
     }
 
     public func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws {

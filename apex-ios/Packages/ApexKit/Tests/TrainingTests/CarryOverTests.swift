@@ -178,11 +178,12 @@ struct CarryOverTests {
         #expect(
             report.leftOut == [
                 .sample: 1, .neverStarted: 1, .programNotHere: 1, .withWhatHeldIt: 3, .sessionNotInProgram: 2,
-                .noStart: 1, .neverDone: 1, .notDone: 3, .exerciseNotHere("sled_push"): 1, .ratingOutside: 1,
+                .noStart: 1, .neverDone: 1, .notDone: 3, .ratingOutside: 1,
                 .protocolNotInSession: 1, .noHome("run_logs"): 3, .workedOut: 2,
             ])
         #expect(report.written.workouts == 1)
-        #expect(report.written.sets == 2)
+        #expect(report.written.sets == 3)
+        #expect(report.written.exercises == 1)
     }
 
     @Test func aSessionNeverFinishedWithSetsLoggedEndsAtItsLastSet() throws {

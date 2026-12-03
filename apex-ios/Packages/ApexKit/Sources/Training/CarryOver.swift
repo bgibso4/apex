@@ -3,7 +3,8 @@ import Foundation
 
 /// The old app's records fitted to this app's (segment 11, `docs/plans/2026-12-02-old-records.md`): its program rows
 /// as runs, its sessions as finished workouts, its est. 1RMs, and a report of every row left out with why. Only
-/// what this build can read comes over: a program, session or exercise it does not have never does.
+/// what this build can read comes over: a program or session it does not have never does. An exercise it does not
+/// have comes over as an added one (`added`).
 public struct CarryOver: Sendable {
     /// A run of one of this build's programs, with its workouts, oldest first.
     public struct Run: Equatable, Sendable {
@@ -12,6 +13,12 @@ public struct CarryOver: Sendable {
         /// None for the run the old app was on.
         public let endedOn: Day?
         public let workouts: [WorkoutRecord]
+    }
+
+    /// An exercise the import adds for an old one this build does not have.
+    public struct AddedExercise: Equatable, Sendable {
+        public let id: Exercise.ID
+        public let fields: ExerciseFields
     }
 
     /// How many records of each kind came over.
@@ -24,6 +31,7 @@ public struct CarryOver: Sendable {
         public var notes = 0
         public var answers = 0
         public var estimatedMaxes = 0
+        public var exercises = 0
 
         public init(
             runs: Int = 0,
@@ -33,7 +41,8 @@ public struct CarryOver: Sendable {
             protocols: Int = 0,
             notes: Int = 0,
             answers: Int = 0,
-            estimatedMaxes: Int = 0
+            estimatedMaxes: Int = 0,
+            exercises: Int = 0
         ) {
             self.runs = runs
             self.workouts = workouts
@@ -43,6 +52,7 @@ public struct CarryOver: Sendable {
             self.notes = notes
             self.answers = answers
             self.estimatedMaxes = estimatedMaxes
+            self.exercises = exercises
         }
     }
 
@@ -56,16 +66,34 @@ public struct CarryOver: Sendable {
     public let runs: [Run]
     /// By main lift: the est. 1RM of the latest run that has one.
     public let estimatedMaxes: [Exercise.ID: Double]
+    /// The exercises the workouts name that this build does not have, to be written before them.
+    public let added: [AddedExercise]
     public let report: CarryOverReport
 
-    /// Every moment in `zone`: the old app kept none.
-    public init(_ old: OldRecords, programs: [Program] = Program.builtIn, zone: TimeZone) {
-        var fitting = Fitting(old: old, programs: programs, zone: zone)
+    /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id.
+    public init(
+        _ old: OldRecords,
+        programs: [Program] = Program.builtIn,
+        zone: TimeZone,
+        newID: @escaping () -> Exercise.ID = { UUID().uuidString.lowercased() }
+    ) {
+        var fitting = Fitting(old: old, programs: programs, zone: zone, newID: newID)
         let runs = fitting.runs()
         let maxes = fitting.maxes(of: runs)
         fitting.unhomed()
         let workouts = runs.flatMap(\.workouts)
+        // Only what a kept workout names: an exercise of a workout left out is not made.
+        let named = Set(
+            workouts.flatMap {
+                $0.sets.map(\.exerciseID) + $0.ratings.keys + $0.answers.keys + $0.notes.texts.keys.compactMap { $0 }
+            })
+        let added = fitting.exercises.made.filter { named.contains($0.id) }
+        let addedIDs = Set(added.map(\.id))
+        fitting.drop(
+            .libraryNotNeeded,
+            old.exercises.count { !addedIDs.contains(fitting.exercises.resolved[$0.id] ?? "") })
         self.runs = runs.map(\.run)
+        self.added = added
         estimatedMaxes = maxes
         report = CarryOverReport(
             read: old.read,
@@ -77,7 +105,8 @@ public struct CarryOver: Sendable {
                 protocols: workouts.map(\.ticked.count).reduce(0, +),
                 notes: workouts.map(\.notes.texts.count).reduce(0, +),
                 answers: workouts.map(\.answers.count).reduce(0, +),
-                estimatedMaxes: maxes.count),
+                estimatedMaxes: maxes.count,
+                exercises: added.count),
             leftOut: fitting.leftOut,
             daysThatDisagree: fitting.daysThatDisagree,
             capped: fitting.capped)
@@ -126,9 +155,11 @@ struct Fitting {
     let protocols: [String: [OldRecords.ProtocolRow]]
     let notes: [String: [OldRecords.ExerciseNote]]
     let adjustments: [String: [OldRecords.Adjustment]]
+    var exercises: OldExercises
 
-    init(old: OldRecords, programs: [Program], zone: TimeZone) {
+    init(old: OldRecords, programs: [Program], zone: TimeZone, newID: @escaping () -> Exercise.ID) {
         self.old = old
+        exercises = OldExercises(library: old.exercises, programs: programs, newID: newID)
         self.programs = programs
         self.zone = zone
         let samples =

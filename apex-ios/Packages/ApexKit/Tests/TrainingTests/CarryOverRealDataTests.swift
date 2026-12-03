@@ -67,4 +67,107 @@ struct CarryOverRealDataTests {
         #expect(carried.report.capped == 0)
         #expect(!carried.report.lines.contains { $0.contains("capped") })
     }
+
+    /// The old library's row of an exercise this build does not have.
+    private static func library(
+        _ id: String,
+        name: String,
+        type: String = "accessory",
+        muscles: String = "[]",
+        increment: Double? = nil
+    ) -> OldRecords.LibraryExercise {
+        OldRecords.LibraryExercise(id: id, name: name, type: type, muscleGroups: muscles, weightIncrement: increment)
+    }
+
+    /// Ids the tests can predict, in the order the import asks for them.
+    private static func ids() -> () -> Exercise.ID {
+        var next = 0
+        return {
+            next += 1
+            return "00000000-0000-0000-0000-00000000000\(next)"
+        }
+    }
+
+    /// An exercise this build does not have comes over as an added one, made from the old library's row, and its
+    /// sets, RPE, note and progression come with it (the real report: jump_lunges, lat_pulldowns_machine,
+    /// leg_extension, 3 rows each).
+    @Test func anExerciseThisBuildLacksComesOverAsAnAddedOne() throws {
+        var old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session()],
+            sets: [Rows.set(1, exercise: "leg_extension"), Rows.set(2, exercise: "leg_extension")],
+            exerciseNotes: [OldRecords.ExerciseNote(sessionID: "s1", exerciseID: "leg_extension", text: "Seat 4")],
+            adjustments: [
+                OldRecords.Adjustment(
+                    sessionID: "s1",
+                    exerciseID: "leg_extension",
+                    newPounds: 230,
+                    reason: "easy",
+                    createdAt: "2026-08-09 23:39:00")
+            ])
+        old.exercises = [
+            Self.library("leg_extension", name: "Leg Extension", muscles: #"["quads"]"#, increment: 5),
+            Self.library("back_squat", name: "Back Squat", type: "main"),
+        ]
+
+        let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
+        let added = try #require(carried.added.first)
+        let workout = try #require(carried.runs.first?.workouts.first)
+
+        #expect(carried.added.count == 1)
+        #expect(
+            added.fields
+                == ExerciseFields(name: "Leg Extension", muscles: [.quads], liftType: .accessory, progressionStep: 5))
+        #expect(workout.sets.map(\.exerciseID) == [added.id, added.id])
+        #expect(workout.ratings[added.id] == 8)
+        #expect(workout.notes[added.id] == "Seat 4")
+        #expect(workout.answers[added.id] != nil)
+        #expect(carried.report.written.exercises == 1)
+        #expect(!carried.report.lines.contains { $0.contains("leg_extension") })
+    }
+
+    /// With no row in the old library its name is made from its id, and it trains nothing it can name.
+    @Test func anExerciseWithNoLibraryRowIsNamedFromItsID() throws {
+        let old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session()],
+            sets: [Rows.set(1, exercise: "jump_lunges"), Rows.set(1, session: "s1", exercise: "lat_pulldowns_machine")])
+
+        let added = CarryOver(old, zone: Rows.zone, newID: Self.ids()).added.map(\.fields)
+
+        #expect(added.map(\.name) == ["Jump Lunges", "Lat Pulldowns Machine"])
+        #expect(added.allSatisfy { $0.muscles.isEmpty && $0.liftType == .automatic && $0.progressionStep == 5 })
+    }
+
+    /// An old exercise whose name is a built-in's is that exercise, never a second of the same name.
+    @Test func anExerciseNamedAsABuiltInIsTheBuiltIn() throws {
+        var old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session()],
+            sets: [Rows.set(1, exercise: "squat_back_v1")])
+        old.exercises = [Self.library("squat_back_v1", name: "back squat")]
+
+        let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
+
+        #expect(carried.added.isEmpty)
+        #expect(carried.runs.first?.workouts.first?.sets.map(\.exerciseID) == ["back-squat"])
+    }
+
+    /// The old app's words for muscles, to this app's (`OldIDs.muscles`): the ones with no muscle here go.
+    @Test func oldMuscleWordsBecomeThisAppsMuscles() {
+        let words = #"["Quads", "upper_back", "shoulders", "grip", "cardio"]"#
+        #expect(OldIDs.muscles(words) == [.quads, .upperBack, .frontDelts, .sideDelts, .forearms])
+        #expect(OldIDs.muscles("not json").isEmpty)
+    }
+
+    /// The old library's rows nothing logged are counted, with no exercise made.
+    @Test func libraryRowsNothingLoggedAreCounted() {
+        var old = OldRecords(programs: [Rows.run()], sessions: [Rows.session()], sets: [Rows.set(1)])
+        old.exercises = [Self.library("leg_extension", name: "Leg Extension"), Self.library("curls", name: "Curls")]
+
+        let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
+
+        #expect(carried.added.isEmpty)
+        #expect(carried.report.leftOut[.libraryNotNeeded] == 2)
+    }
 }

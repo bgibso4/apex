@@ -16,7 +16,7 @@ Signing.xcconfig               team, and each configuration's bundle ID, name an
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened
 App/Assets.xcassets/           the app icons: AppIcon (APEX) and AppIconDev (APEX Dev, marked DEV); the launch
-                               screen's LaunchMark (the icon's A mark) and LaunchBackground (`field-base`)
+                               screen's LaunchBackground (`field-base`), all it draws (Ben, 2026-12-03)
 App/Info.plist                 only what has no build setting: the launch screen (`UILaunchScreen`); every other key
                                is generated from `project.yml`
 Widgets/                       the widget extension (target ApexWidgets): its @main bundle, the lock-screen card's

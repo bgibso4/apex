@@ -52,12 +52,13 @@ final class CalendarJourneyTests: XCTestCase {
         XCTAssertTrue(app.buttons["calendar.history"].exists, failure(in: app, "A swipe to the right left Calendar"))
     }
 
-    /// Drags from a date by `width` points. The eleventh date is in the grid's second or third row, at least 120 pt
-    /// from either side, so a drag of `swipeLength` stays on the screen: one query and one frame, where reading every
-    /// date's frame to pick the rightmost took about 2 s.
+    /// Drags by `width` points from the screen's middle on the eleventh date's row. That date is in the grid's second
+    /// or third row, a full week whatever weekday the month starts on, so the middle of the row is a date and a drag
+    /// of `swipeLength` either way stays on the card: one query and one frame, where reading every date's frame to
+    /// pick the rightmost took about 2 s.
     private func swipe(by width: CGFloat, in app: XCUIApplication) {
-        let date = app.buttons.matching(identifier: "calendar.day").element(boundBy: 10)
-        let start = date.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let row = app.buttons.matching(identifier: "calendar.day").element(boundBy: 10).frame.midY
+        let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: row))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: width, dy: 0)))
     }
 

@@ -7,7 +7,7 @@ import UIKit
 /// right left Calendar for Home (Ben, 2026-12-03, on the phone: "when I go to slide back, it tries to just slide back
 /// to the home screen"). The content pop waits for this pan to fail, which it does at once on a drag that starts more
 /// up and down than across; the edge's own back swipe (`interactivePopGestureRecognizer`) is another recogniser and
-/// is untouched. `ended` gets the drag's width once the finger lifts, when it was more across than up and down.
+/// is untouched. `ended` gets the drag's width and height once the finger lifts; the month decides what they flip.
 struct MonthSwipe: UIGestureRecognizerRepresentable {
     let ended: (_ width: CGFloat, _ height: CGFloat) -> Void
 
@@ -30,23 +30,16 @@ struct MonthSwipe: UIGestureRecognizerRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
-            let velocity = pan.velocity(in: pan.view)
-            return abs(velocity.x) > abs(velocity.y)
+            // The drag so far, not its speed: a finger that pauses before moving has no speed either way.
+            let drag = pan.translation(in: pan.view)
+            return abs(drag.x) > abs(drag.y)
         }
 
         func gestureRecognizer(
             _ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer
         ) -> Bool {
-            other === navigationController(of: recognizer.view)?.interactiveContentPopGestureRecognizer
-        }
-
-        private func navigationController(of view: UIView?) -> UINavigationController? {
-            var responder: UIResponder? = view
-            while let next = responder {
-                if let navigation = next as? UINavigationController { return navigation }
-                responder = next.next
-            }
-            return nil
+            // The content pop is on its navigation controller's own view, whose next responder is that controller.
+            (other.view?.next as? UINavigationController)?.interactiveContentPopGestureRecognizer === other
         }
     }
 }

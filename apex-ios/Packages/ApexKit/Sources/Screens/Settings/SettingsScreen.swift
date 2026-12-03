@@ -23,19 +23,23 @@ struct SettingsScreen: View {
 
     var body: some View {
         PushedPage(title: "Settings") {
-            switch model.units {
-            case .loaded(let units):
-                VStack(spacing: Metric.groupGap) {
-                    general(units)
-                    notifications
-                    connections
-                    backup
-                    about
+            Group {
+                switch model.units {
+                case .loaded(let units):
+                    VStack(spacing: Metric.groupGap) {
+                        general(units)
+                        notifications
+                        connections
+                        backup
+                        about
+                    }
+                case .failed(let failure):
+                    StorageFailedView(failure: failure)
                 }
-            case .failed(let failure):
-                StorageFailedView(failure: failure)
             }
+            .padding(.horizontal, Tokens.Spacing.screenPadding)
         }
+        .background { ScreenField() }
         .failureAlert(model.failureTitle, failure: $model.failure)
     }
 
@@ -48,6 +52,9 @@ struct SettingsScreen: View {
             SettingsRow(name: "Weight") {
                 unitSwitch(WeightUnit.allCases, chosen: units.weight, pick: model.setWeight)
             }
+            // The stored unit, for the journey that picks it.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("settings.weight.\(units.weight.rawValue)")
             SettingsRow(name: "Distance") {
                 unitSwitch(DistanceUnit.allCases, chosen: units.distance, pick: model.setDistance)
             }

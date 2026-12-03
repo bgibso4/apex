@@ -55,6 +55,7 @@ struct SettingsGroup<Rows: View>: View {
                     .font(Tokens.Typography.helper.weight(.regular))
                     .lineSpacing(GroupMetric.footerLeading)
                     .foregroundStyle(Tokens.Color.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, GroupMetric.footerSides)
                     .padding(.top, GroupMetric.cardToFooter)
             }
@@ -77,6 +78,6 @@ private enum GroupMetric {
     /// The page's gap and the footer's margin over it.
     static let cardToFooter: CGFloat = 16
     static let footerSides: CGFloat = 4
-    /// 12 pt at a line height of 1.45.
-    static let footerLeading: CGFloat = 5.4
+    /// 12 pt at a line height of 1.45 is 17.4 pt, about 3 more than the font's own line.
+    static let footerLeading: CGFloat = 3
 }

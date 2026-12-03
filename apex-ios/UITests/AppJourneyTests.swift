@@ -1,7 +1,7 @@
 import XCTest
 
 /// The wiring from the app's entry point to its tabs, through the Workout tab's card to Programs, a program's
-/// Progression and a lift's sheet: the real app on a real database file, with no designed state. The device lab's
+/// Progression and a lift's sheet, then Home's gear to Settings, whose Weight is stored: the real app on a real database file, with no designed state. The device lab's
 /// way in is `LabDoorJourneyTests`', where today's done card is under the wordmark. The file is the UI tests' own,
 /// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
 /// expects none.
@@ -73,5 +73,20 @@ final class AppJourneyTests: XCTestCase {
 
         programs.buttons.firstMatch.tap()
         XCTAssertTrue(homeCard.appears(within: 5), "Back did not return to Home")
+
+        changeWeightInSettings(app)
+    }
+
+    /// Home's gear opens Settings on the database's units (lb: the file is emptied at launch); kg is picked, and once
+    /// Settings has been left and opened again it is still kg: the pick was written to the file and read back.
+    private func changeWeightInSettings(_ app: XCUIApplication) {
+        let weight = { (unit: String) in app.descendants(matching: .any)["settings.weight.\(unit)"] }
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(weight("lb").appears(within: 5), failure(in: app, "Home's gear did not open Settings in lb"))
+        app.buttons["kg"].tap()
+        XCTAssertTrue(weight("kg").appears(within: 5), failure(in: app, "Weight did not change to kg"))
+        app.navigationBars["Settings"].buttons.firstMatch.tap()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(weight("kg").appears(within: 5), failure(in: app, "Settings did not read kg back"))
     }
 }

@@ -14,12 +14,12 @@ public nonisolated struct Measures: Equatable, Sendable {
 
     // MARK: Weight
 
-    /// "225", "162.5" in pounds, as stored (up to two decimals); "102.1", "100" in kilograms, to one decimal (the
-    /// README gives no rounding for kilograms: the plainest).
+    /// "225", "162.5" in pounds, as entered and never rounded (up to two decimals; Ben, 2026-12-01, 10); "102.1",
+    /// "100" in kilograms, to one decimal (the README gives no rounding for kilograms: the plainest).
     public func weight(_ pounds: Double) -> String {
         switch units.weight {
-        case .pounds: ExerciseCard.pounds(pounds)
-        case .kilograms: Self.oneDecimal(pounds * Self.kilogramsPerPound)
+        case .pounds: pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
+        case .kilograms: Self.oneDecimal(shown(pounds))
         }
     }
 
@@ -34,33 +34,34 @@ public nonisolated struct Measures: Equatable, Sendable {
 
     /// "209 lb", "95 kg": to the nearest whole pound or kilogram, as an est. 1RM is shown.
     public func wholeWeightWithUnit(_ pounds: Double) -> String {
-        let shown =
-            switch units.weight {
-            case .pounds: pounds
-            case .kilograms: pounds * Self.kilogramsPerPound
-            }
-        return "\(Int(shown.rounded())) \(weightUnit)"
+        "\(Int(shown(pounds).rounded())) \(weightUnit)"
     }
 
     // MARK: Distance
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.
     public func distance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// The shown distance as a plain number, unrounded: for a chart's scale.
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// A distance kept as typed (a value and its own unit) in meters, for the calls here.
     public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * metersPer(unit) }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "3.1 mi", "5 km".
     public func distanceWithUnit(_ meters: Double) -> String { "\(distance(meters)) \(distanceUnit)" }
 
     // MARK: Pace
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "9:49": the time a mile or a kilometer took, to the second. Nil with no distance.
     public func pace(seconds: Double, meters: Double) -> String? {
         guard meters > 0 else { return nil }
@@ -68,9 +69,11 @@ public nonisolated struct Measures: Equatable, Sendable {
         return "\(perUnit / 60):" + String(format: "%02d", perUnit % 60)
     }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "/mi", "/km".
     public var paceUnit: String { "/\(distanceUnit)" }
 
+    // periphery:ignore - the Run tab's first pull request shows distance and pace through it (README "Units")
     /// "9:49 /mi". Nil with no distance.
     public func paceWithUnit(seconds: Double, meters: Double) -> String? {
         pace(seconds: seconds, meters: meters).map { "\($0) \(paceUnit)" }
@@ -81,6 +84,14 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// Exact, by definition (the international pound and mile).
     private static let kilogramsPerPound = 0.453_592_37
     private static let metersPerMile = 1_609.344
+
+    /// A weight in the Weight setting's unit, unrounded.
+    private func shown(_ pounds: Double) -> Double {
+        switch units.weight {
+        case .pounds: pounds
+        case .kilograms: pounds * Self.kilogramsPerPound
+        }
+    }
 
     private var metersPerUnit: Double { Self.metersPer(units.distance) }
 

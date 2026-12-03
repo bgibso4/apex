@@ -12,7 +12,7 @@ struct SessionDetailUnitsTests {
     @Test func inKilogramsTheReadPagesWeightsAreConverted() throws {
         let fixture = try LiveFixture()
         let id = try fixture.finishedSession()
-        try fixture.store.setUnits(Units(weight: .kilograms, distance: .miles))
+        try fixture.store.setWeightUnit(.kilograms)
 
         let page = try LiveFixture.page(of: fixture.sessionDetail(id))
 
@@ -26,7 +26,7 @@ struct SessionDetailUnitsTests {
     @Test func inKilogramsThePRsAreInKilograms() throws {
         let fixture = try LiveFixture()
         let id = try fixture.finishedSession()
-        try fixture.store.setUnits(Units(weight: .kilograms, distance: .miles))
+        try fixture.store.setWeightUnit(.kilograms)
 
         let page = try LiveFixture.page(of: fixture.sessionDetail(id))
 
@@ -49,7 +49,7 @@ struct SessionDetailUnitsTests {
     @Test func editSessionStaysInPoundsWhateverTheSetting() throws {
         let fixture = try LiveFixture()
         let id = try fixture.finishedSession()
-        try fixture.store.setUnits(Units(weight: .kilograms, distance: .miles))
+        try fixture.store.setWeightUnit(.kilograms)
 
         let page = try LiveFixture.page(of: fixture.sessionDetail(id))
 

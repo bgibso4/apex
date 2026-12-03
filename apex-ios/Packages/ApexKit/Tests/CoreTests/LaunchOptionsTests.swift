@@ -74,17 +74,4 @@ struct LaunchOptionsTests {
     @Test func aReleaseBuildIgnoresTheUnitFlags() {
         #expect(LaunchOptions(arguments: ["Apex", "-Weight", "kg"], isDebugBuild: false).weightUnit == nil)
     }
-
-    @Test func aUnitFlagChangesItsSettingAndKeepsTheOther() {
-        let stored = Units(weight: .pounds, distance: .kilometers)
-
-        let weight = LaunchOptions(arguments: ["Apex", "-Weight", "kg"], isDebugBuild: true)
-        #expect(weight.units(over: stored) == Units(weight: .kilograms, distance: .kilometers))
-        let distance = LaunchOptions(arguments: ["Apex", "-Distance", "mi"], isDebugBuild: true)
-        #expect(distance.units(over: stored) == Units(weight: .pounds, distance: .miles))
-    }
-
-    @Test func noUnitFlagChangesNothing() {
-        #expect(LaunchOptions(arguments: ["Apex"], isDebugBuild: true).units(over: .standard) == nil)
-    }
 }

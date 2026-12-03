@@ -96,7 +96,8 @@ struct ApexApp: App {
         let store = try Store(.file(database), bell: bell)
         // `-Weight` and `-Distance` (Debug only) store a units setting, until a flag changes it again: there is no
         // Settings screen yet (follow-up 5 of the 2026-12-02 export).
-        if let units = options.units(over: try store.units()) { try store.setUnits(units) }
+        if let unit = options.weightUnit { try store.setWeightUnit(unit) }
+        if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
         // Autoupdating: the day follows the phone into another time zone while the app is open.
         let today = { Day(.now, in: .autoupdatingCurrent) }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)

@@ -29,8 +29,9 @@ import Training
             browse: browse,
             changed: changed
         )
-        overview.content.readHistory = { [storage, programs] in
-            try Self.historyEntries(of: storage, programs: programs)
+        // The programs as of each read, so an exercise edited since is named as edited.
+        overview.content.readHistory = { [storage] in
+            try Self.historyEntries(of: storage, programs: self.programs)
         }
         return overview
     }
@@ -72,14 +73,21 @@ import Training
 
     /// The workout in progress, from the same read. Nil when none is, and when the read failed.
     private(set) var openWorkout: WorkoutRecord?
-    /// The run's finished workouts with their numbers, newest first, on a day one of them was finished and once the
-    /// run is past its last week; else nil (`readRunHistory()`).
+    /// The run's finished workouts with their numbers, newest first, of the run the app is on or the one that ended
+    /// last; nil while a workout is open, with no run, or when a workout this build lacks stops the read
+    /// (`readRunHistory()`).
     private(set) var runHistory: [HistoryEntry]?
+    /// Why the read of `runHistory` failed, when it did: Home shows it in its place.
+    private(set) var historyFailure: StorageFailure?
 
-    private let programs: [Program]
+    /// The app's programs as written (`Program.builtIn`).
+    private let definitions: [Program]
+    /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
+    /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
+    private var programs: [Program]
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
-        HistoryModel(storage: storage, programs: programs)
+        HistoryModel(storage: storage, programs: self.programs)
     }
 
     /// Calendar over History's storage and programs, shown the run this model read last at each of its reads. With
@@ -96,13 +104,13 @@ import Training
 
     /// All exercises over History's storage and programs (Progress's All exercises card).
     package func allExercises() -> AllExercisesModel {
-        AllExercisesModel(storage: storage, programs: programs, today: today)
+        AllExercisesModel(storage: storage, programs: definitions, today: today)
     }
 
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {
-        let progress = ProgressModel(storage: storage, programs: programs) { self.progressSource() }
+        let progress = ProgressModel(storage: storage) { self.progressSource() }
         progress.exerciseDetail = { self.exerciseDetail(of: $0) }
         progress.makeAllExercises = { self.allExercises() }
         return progress
@@ -110,7 +118,7 @@ import Training
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
-        ExerciseDetailModel(exercise: exercise, storage: storage, programs: programs) { self.progressSource() }
+        ExerciseDetailModel(exercise: exercise, storage: storage, programs: definitions) { self.progressSource() }
     }
 
     /// What Home's read knows that History's does not, at each read of Progress and of Exercise detail.
@@ -118,7 +126,8 @@ import Training
         let active = activeProgress
         let ended = lastEnded?.progress
         let opens = active?.weekOpens ?? ended?.weekOpens ?? .sunday
-        return ProgressModel.Source(today: today(), active: active, lastEnded: ended, weekOpens: opens)
+        return ProgressModel.Source(
+            today: today(), active: active, lastEnded: ended, weekOpens: opens, programs: programs)
     }
 
     /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
@@ -138,12 +147,12 @@ import Training
 
     /// Home's check-in over the same storage and programs, on the same day and clock.
     package func checkIn() -> CheckInModel {
-        CheckInModel(storage: storage, programs: programs, today: today, now: now, zone: zone)
+        CheckInModel(storage: storage, programs: self.programs, today: today, now: now, zone: zone)
     }
 
     /// Session detail of the finished workout `id`, its That day read from `recovery`.
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
-        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: programs)
+        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: self.programs)
     }
 
     private let storage: any AppStorage
@@ -162,6 +171,7 @@ import Training
         now: @escaping () -> Date = { .now },
         zone: @escaping () -> TimeZone = { .autoupdatingCurrent }
     ) {
+        definitions = programs
         self.programs = programs
         self.storage = storage
         self.today = today
@@ -207,7 +217,9 @@ import Training
         lastEnded = nil
         openWorkout = nil
         runHistory = nil
+        historyFailure = nil
         do {
+            programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
             let run = try storage.currentRun()
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
@@ -215,7 +227,6 @@ import Training
             openWorkout = run == nil ? nil : try storage.openWorkout()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)
-            runHistory = try readRunHistory()
         } catch {
             // Nothing of a read that failed is left to act on: the run, the open workout, what ended.
             activeProgress = nil
@@ -225,21 +236,27 @@ import Training
         }
         if case .failed(let failure) = content {
             logger.error("Programs could not be read: \(failure.reason, privacy: .public)")
+            return
+        }
+        // Read with every read of Programs (so every screen's refresh pays for it), but only Home's cards show
+        // it: one that fails is Home's failure (`HomeModel.program`), never Programs' or the overview's.
+        do {
+            runHistory = try readRunHistory()
+        } catch {
+            historyFailure = StorageFailure(reason: String(describing: error))
+            logger.error("The run's history could not be read: \(String(describing: error), privacy: .public)")
         }
     }
 
     /// The run's finished workouts as History knows them (`HistoryEntry`: their numbers, PRs judged against every
-    /// workout before each), newest first. Read only on a day a workout of the run was finished, for Home's evening
-    /// card, and once the run is past its last week, for its celebration card's PRs: History reads every workout
-    /// there is, so other days skip it. A finished run reads it on each refresh until it is ended or another starts
-    /// (stated debt: fine at hundreds of workouts; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every
-    /// set's write would read it all again. A workout of a program or session this build lacks, in any run, costs
-    /// the cards and is logged, never Home: they are context, as the ended run's line is (`named`).
+    /// workout before each), newest first: of the run the app is on, else of the one that ended last. Read on every
+    /// refresh, for Home's evening card, its celebration card and the Program
+    /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
+    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
+    /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
+    /// Home: they are context, as the ended run's line is (`named`).
     private func readRunHistory() throws -> [HistoryEntry]? {
-        guard
-            openWorkout == nil, let progress = activeProgress,
-            progress.isFinished || progress.hasWorkout(on: progress.today)
-        else { return nil }
+        guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
             return try Self.historyEntries(of: storage, programs: programs)

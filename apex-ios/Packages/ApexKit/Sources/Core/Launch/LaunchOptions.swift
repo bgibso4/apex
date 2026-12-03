@@ -23,13 +23,6 @@ public struct LaunchOptions: Sendable, Equatable {
         distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))
     }
 
-    /// The units to store at launch: `stored` with each setting a flag names changed. Nil with no unit flag, so
-    /// nothing is written.
-    public func units(over stored: Units) -> Units? {
-        guard weightUnit != nil || distanceUnit != nil else { return nil }
-        return Units(weight: weightUnit ?? stored.weight, distance: distanceUnit ?? stored.distance)
-    }
-
     private static func value(after flag: String, in arguments: [String]) -> String? {
         guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
         return arguments[index + 1]

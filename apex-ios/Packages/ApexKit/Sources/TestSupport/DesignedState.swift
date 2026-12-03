@@ -67,6 +67,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseWhatIs = "exercise.whatIs"
     case exerciseAccessory = "exercise.accessory"
     case exerciseLongName = "exercise.longName"
+    case exerciseEdit = "exercise.edit"
     case exerciseArchiveAsk = "exercise.archiveAsk"
     case exercisesArchived = "exercises.archived"
 
@@ -111,7 +112,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
-            .exerciseLongName, .exerciseArchiveAsk, .exercisesArchived:
+            .exerciseLongName, .exerciseEdit, .exerciseArchiveAsk, .exercisesArchived:
             return progress()
         }
     }
@@ -184,7 +185,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try log("hammer-curl", 1...4, SetValues(pounds: 30, reps: 12))
             try store.skipRest()
             if isComplete { try Self.rateAsTheDemo(in: store) }
-            if self == .sessionReadKilograms { try store.setUnits(Units(weight: .kilograms, distance: .miles)) }
+            if self == .sessionReadKilograms { try store.setWeightUnit(.kilograms) }
         }
         let app = AppModel(home: HomeModel(programs: programs, recovery: isSession ? SampleRecovery() : nil))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }

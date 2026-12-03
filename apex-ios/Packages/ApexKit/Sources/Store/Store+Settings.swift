@@ -17,19 +17,22 @@ extension Store: UnitsStorage {
             distance: values["distance"].flatMap(DistanceUnit.init(rawValue:)) ?? Units.standard.distance)
     }
 
-    public func setUnits(_ units: Units) throws {
+    public func setWeightUnit(_ unit: WeightUnit) throws { try set("weight", to: unit.rawValue) }
+
+    public func setDistanceUnit(_ unit: DistanceUnit) throws { try set("distance", to: unit.rawValue) }
+
+    /// The setting's one row, made or changed in place; a value it already holds changes nothing.
+    private func set(_ name: String, to value: String) throws {
         let made = Stored.instant(now())
         try write { database in
-            for (name, value) in [("weight", units.weight.rawValue), ("distance", units.distance.rawValue)] {
-                try database.execute(
-                    sql: """
-                        INSERT INTO setting (id, name, value, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
-                        ON CONFLICT (name) DO UPDATE
-                        SET value = excluded.value, updated_at = MAX(excluded.updated_at, created_at)
-                        WHERE value <> excluded.value
-                        """,
-                    arguments: [Stored.id(UUID()), name, value, made, made])
-            }
+            try database.execute(
+                sql: """
+                    INSERT INTO setting (id, name, value, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT (name) DO UPDATE
+                    SET value = excluded.value, updated_at = MAX(excluded.updated_at, created_at)
+                    WHERE value <> excluded.value
+                    """,
+                arguments: [Stored.id(UUID()), name, value, made, made])
         }
     }
 }

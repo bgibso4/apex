@@ -1,10 +1,10 @@
-/// An exercise as New exercise's form gives it to storage: everything Ben chose, before it has an id.
-public struct NewExercise: Hashable, Sendable {
+/// An exercise as New exercise's and Edit exercise's form give it to storage: everything Ben chose, without its id.
+public struct ExerciseFields: Hashable, Sendable {
     public let name: String
     public let muscles: Set<Muscle>
     public let equipment: Equipment?
     public let liftType: LiftType
-    /// Pounds: 2.5, 5 or 10.
+    /// Pounds, 2.5, 5 or 10; seconds for a timed exercise, 5, 10 or 15.
     public let progressionStep: Double
     public let note: String?
 

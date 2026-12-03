@@ -75,33 +75,42 @@ struct SettingsTests {
         #expect(try Store(.inMemory).units() == .standard)
     }
 
-    @Test func theUnitsSetAreTheUnitsRead() throws {
+    @Test func eachSettingSetIsReadAndTheOtherIsLeftAlone() throws {
         let store = try Store(.inMemory)
 
-        try store.setUnits(Units(weight: .kilograms, distance: .kilometers))
-        #expect(try store.units() == Units(weight: .kilograms, distance: .kilometers))
+        try store.setWeightUnit(.kilograms)
+        #expect(try store.units() == Units(weight: .kilograms, distance: .miles))
 
-        try store.setUnits(Units(weight: .pounds, distance: .kilometers))
+        try store.setDistanceUnit(.kilometers)
+        try store.setWeightUnit(.pounds)
         #expect(try store.units() == Units(weight: .pounds, distance: .kilometers))
     }
 
-    /// Changed in place, and never written before its making (a phone whose clock was ahead); a setting not changed
-    /// keeps its row as it was.
+    /// Only the setting chosen has a row: no row is the standard unit, what Ben chose and never what follows.
+    @Test func settingOneUnitWritesNoRowForTheOther() throws {
+        let store = try Store(.inMemory)
+
+        try store.setWeightUnit(.kilograms)
+
+        let names = try store.queue.read { try String.fetchAll($0, sql: "SELECT name FROM setting") }
+        #expect(names == ["weight"])
+    }
+
+    /// Changed in place, and never written before its making (a phone whose clock was ahead).
     @Test func aSettingIsChangedInPlace() throws {
         let folder = TemporaryFolder()
         defer { folder.remove() }
         let clock = try Clock(["2026-08-03T10:00:00.000Z", "2026-08-03T09:00:00.000Z"])
         let store = try Store(.file(folder.database), now: clock.now)
 
-        try store.setUnits(Units(weight: .kilograms, distance: .miles))
-        try store.setUnits(Units(weight: .pounds, distance: .miles))
+        try store.setWeightUnit(.kilograms)
+        try store.setWeightUnit(.pounds)
 
         let rows = try DatabaseQueue(path: folder.database.path).read { database in
-            try Row.fetchAll(database, sql: "SELECT name, value, created_at, updated_at FROM setting ORDER BY name")
+            try Row.fetchAll(database, sql: "SELECT value, created_at, updated_at FROM setting")
         }
-        #expect(rows.map { $0["name"] as String } == ["distance", "weight"])
-        #expect(rows.map { $0["value"] as String } == ["mi", "lb"])
-        #expect(rows.map { $0["updated_at"] as String } == ["2026-08-03T10:00:00.000Z", "2026-08-03T10:00:00.000Z"])
+        #expect(rows.map { $0["value"] as String } == ["lb"])
+        #expect(rows.map { $0["updated_at"] as String } == ["2026-08-03T10:00:00.000Z"])
     }
 
     private func migrated() throws -> DatabaseQueue {

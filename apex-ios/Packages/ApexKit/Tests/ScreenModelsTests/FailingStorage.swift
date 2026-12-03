@@ -176,7 +176,7 @@ final class FailingStorage: AppStorage {
         return try store.exercises()
     }
 
-    func add(_ exercise: NewExercise) throws -> Exercise.ID {
+    func add(_ exercise: ExerciseFields) throws -> Exercise.ID {
         if failsWrites { throw Failed() }
         return try store.add(exercise)
     }
@@ -189,6 +189,46 @@ final class FailingStorage: AppStorage {
     func unarchive(_ id: Exercise.ID) throws {
         if failsWrites { throw Failed() }
         try store.unarchive(id)
+    }
+
+    func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws {
+        if failsWrites { throw Failed() }
+        try store.edit(id, to: fields)
+    }
+
+    func links(of id: Exercise.ID) throws -> [ExerciseLink] {
+        if failsReads { throw Failed() }
+        return try store.links(of: id)
+    }
+
+    func addLink(to id: Exercise.ID, address: String, title: String) throws {
+        if failsWrites { throw Failed() }
+        try store.addLink(to: id, address: address, title: title)
+    }
+
+    func editLink(_ id: UUID, address: String, title: String) throws {
+        if failsWrites { throw Failed() }
+        try store.editLink(id, address: address, title: title)
+    }
+
+    func removeLink(_ id: UUID) throws {
+        if failsWrites { throw Failed() }
+        try store.removeLink(id)
+    }
+
+    func restoreLink(_ link: ExerciseLink) throws {
+        if failsWrites { throw Failed() }
+        try store.restoreLink(link)
+    }
+
+    func hasSeenLinkHint() throws -> Bool {
+        if failsReads { throw Failed() }
+        return try store.hasSeenLinkHint()
+    }
+
+    func seeLinkHint() throws {
+        if failsWrites { throw Failed() }
+        try store.seeLinkHint()
     }
 
     func history() throws -> [RunHistory] {
@@ -226,8 +266,13 @@ final class FailingStorage: AppStorage {
         return try store.units()
     }
 
-    func setUnits(_ units: Units) throws {
+    func setWeightUnit(_ unit: WeightUnit) throws {
         if failsWrites { throw Failed() }
-        try store.setUnits(units)
+        try store.setWeightUnit(unit)
+    }
+
+    func setDistanceUnit(_ unit: DistanceUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setDistanceUnit(unit)
     }
 }

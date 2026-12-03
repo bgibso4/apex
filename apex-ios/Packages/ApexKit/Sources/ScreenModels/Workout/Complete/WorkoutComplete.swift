@@ -45,13 +45,14 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// Every exercise with nothing logged, in the session's order. The section shows only when it has rows.
     public let skipped: [Skipped]
 
-    /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress.
+    /// Of `record`, finished, its PRs' weights through `measures`. Nil for a workout in progress. Workout complete
+    /// takes the standard units until it follows the Weight setting (follow-up 7 of the 2026-12-02 export).
     init?(
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
         histories: [Exercise.ID: LiftHistory],
-        measures: Measures
+        measures: Measures = .standard
     ) {
         guard
             let finishedAt = record.finishedAt,

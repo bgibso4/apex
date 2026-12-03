@@ -31,7 +31,9 @@ import Training
     public var leave: () -> Void = {}
 
     private let storage: any SessionDetailStorage & UnitsStorage
-    private let programs: [Program]
+    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
+    /// made is named as edited (`ExerciseCatalog`).
+    private let programs: () -> [Program]
     private let recovery: (any RecoverySource)?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -40,7 +42,7 @@ import Training
         id: UUID,
         storage: any SessionDetailStorage & UnitsStorage,
         recovery: (any RecoverySource)? = nil,
-        programs: [Program] = Program.builtIn
+        programs: @autoclosure @escaping () -> [Program] = Program.builtIn
     ) {
         self.id = id
         self.storage = storage
@@ -56,7 +58,7 @@ import Training
         page = .reading("The session", logger: logger) {
             guard let workout = try storage.finishedWorkout(id) else { return nil }
             record = workout.record
-            guard let program = programs.first(where: { $0.id == workout.run.programID }),
+            guard let program = programs().first(where: { $0.id == workout.run.programID }),
                 let session = program.sessions.first(where: { $0.id == workout.record.sessionID })
             else {
                 throw HistoryEntry.NotInThisBuild(

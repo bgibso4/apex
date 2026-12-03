@@ -4,6 +4,8 @@ import SwiftUI
 /// at its right, ringed in the accent while it is being typed in (session-decisions, turn 9: "Fields 40px. Tapping
 /// a number opens the iOS number pad (decimal for weight)"). It keeps what is typed as typed ("45.") and hands
 /// each change to `write`; a change from elsewhere (a set removed above it) shows once it is not being typed in.
+/// Taking focus selects its whole value, so what is typed replaces it (Ben, 2026-12-03, decisions page card 15:
+/// "the value starts selected", as the demo does).
 /// Design: the demo's field (`height:40px; radius 10; padding:0 12px`; 16/600 with no token: `lead`, 15/600; the
 /// unit 12/500, `helper`; rgba(237,238,240,0.06) at rest, the accent tint and a 1.5 ring while focused).
 struct SessionEditField: View {
@@ -25,6 +27,7 @@ struct SessionEditField: View {
     let write: (String) -> Void
 
     @State private var text = ""
+    @State private var selection: TextSelection?
 
     private enum Metric {
         static let height: CGFloat = 40
@@ -35,7 +38,7 @@ struct SessionEditField: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            TextField("", text: $text)
+            TextField("", text: $text, selection: $selection)
                 .keyboardType(isDecimal ? .decimalPad : .numberPad)
                 .focused(focus, equals: id)
                 .font(Tokens.Typography.lead)
@@ -58,7 +61,12 @@ struct SessionEditField: View {
         }
         .onChange(of: text) { _, text in write(text) }
         .onChange(of: isFocused) { _, isFocused in
-            if !isFocused { text = value }
+            if isFocused {
+                selection = TextSelection(range: text.startIndex..<text.endIndex)
+            } else {
+                text = value
+                selection = nil
+            }
         }
     }
 }

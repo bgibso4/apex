@@ -40,6 +40,7 @@ struct HomeScreen: View {
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 case .summary(let summary): ProgramSummaryScreen(model: summary)
                 case .settings(let settings): SettingsScreen(model: settings)
+                case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 }
             }
             .toolbar {

@@ -82,8 +82,8 @@ struct ProgramSummaryTests: SummaryTesting {
 
         #expect(
             lifts == [
-                LiftChange(name: "Back Squat", start: "250", end: "300", change: .gain("+50")),
-                LiftChange(name: "Weighted Pull-up", start: "35", end: "30", change: .loss("−5")),
+                LiftChange(exercise: try .sample("back-squat"), start: "250", end: "300", change: .gain("+50")),
+                LiftChange(exercise: try .sample("weighted-pull-up"), start: "35", end: "30", change: .loss("−5")),
             ])
     }
 
@@ -93,7 +93,7 @@ struct ProgramSummaryTests: SummaryTesting {
 
         #expect(
             try summary(on: home()).mainLifts == [
-                LiftChange(name: "Back Squat", start: "242.5", end: "242.5", change: .same)
+                LiftChange(exercise: try .sample("back-squat"), start: "242.5", end: "242.5", change: .same)
             ])
     }
 
@@ -170,7 +170,9 @@ struct ProgramSummaryTests: SummaryTesting {
         #expect(summary.top.done == 1)
         #expect(summary.adherence.first?.strong == "1")
         #expect(
-            summary.mainLifts == [LiftChange(name: "Back Squat", start: "300", end: "300", change: .same)])
+            summary.mainLifts == [
+                LiftChange(exercise: try .sample("back-squat"), start: "300", end: "300", change: .same)
+            ])
     }
 
     /// Ended while paused: no last planned day, so it ended early, and what the pause left undated is neither done
@@ -204,6 +206,28 @@ struct ProgramSummaryTests: SummaryTesting {
             Issue.record("A failed read showed a report: \(home.path)")
             return
         }
+    }
+
+    /// A Main lifts, est. 1RM or rep-record row pushes its lift's Exercise detail on Home's path (follow-up 2 of the
+    /// 2026-12-02 export).
+    @Test func aRowOpensItsLiftsExerciseDetailOverTheSummary() throws {
+        try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: lift(245, 5)]])
+        let home = home()
+        home.openSummary()
+        guard case .summary(let model) = home.path.last, case .loaded(let summary) = model.page else {
+            Issue.record("No summary on the path: \(home.path)")
+            return
+        }
+        let squat = try #require(summary.mainLifts.first)
+
+        model.open(squat.exercise)
+
+        guard case .exercise(let detail, nil) = home.path.last else {
+            Issue.record("No Exercise detail over the summary: \(home.path)")
+            return
+        }
+        #expect(detail.title == "Back Squat")
+        #expect(home.path.count == 2)
     }
 
     /// The program-complete card opens its summary, titled the program's name.

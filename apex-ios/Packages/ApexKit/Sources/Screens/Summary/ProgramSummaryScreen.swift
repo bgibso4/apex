@@ -1,6 +1,7 @@
 import ScreenModels
 import SwiftUI
 import TestSupport
+import Training
 
 /// The Program summary: the calm report of a run, titled the program's name (summary-decisions, the Locked table).
 /// Pushed from Home's program-complete card and its ended program's card, and in the overview's place once End
@@ -56,8 +57,10 @@ struct ProgramSummaryScreen: View {
         if !summary.mainLifts.isEmpty {
             section("Main lifts", note: "Start → end") {
                 rows(summary.mainLifts) { lift in
-                    SummaryRow(name: lift.name, trailing: trailing(of: lift.change)) {
-                        summaryValue("\(lift.start) → ", strong: lift.end, strongFirst: false)
+                    opening(lift.exercise) {
+                        SummaryRow(name: lift.name, trailing: trailing(of: lift.change)) {
+                            summaryValue("\(lift.start) → ", strong: lift.end, strongFirst: false)
+                        }
                     }
                 }
             }
@@ -91,8 +94,10 @@ struct ProgramSummaryScreen: View {
                     groupLabel("Estimated 1RM")
                     ForEach(Array(records.estimatedMaxes.enumerated()), id: \.element.id) { index, record in
                         if index > 0 { Hairline() }
-                        SummaryRow(name: record.name, trailing: (record.rise, Tokens.Color.moss)) {
-                            summaryValue("", strong: record.value)
+                        opening(record.exercise) {
+                            SummaryRow(name: record.name, trailing: (record.rise, Tokens.Color.moss)) {
+                                summaryValue("", strong: record.value)
+                            }
                         }
                     }
                 }
@@ -102,10 +107,12 @@ struct ProgramSummaryScreen: View {
                         Array(records.shownRepRecords(expanded: model.recordsExpanded).enumerated()), id: \.element.id
                     ) { index, record in
                         if index > 0 { Hairline() }
-                        SummaryRow(
-                            name: record.name, trailing: (record.day, Tokens.Color.textMuted), trailingIsDay: true
-                        ) {
-                            summaryValue(record.reps, strong: record.weight, strongFirst: false)
+                        opening(record.exercise) {
+                            SummaryRow(
+                                name: record.name, trailing: (record.day, Tokens.Color.textMuted), trailingIsDay: true
+                            ) {
+                                summaryValue(record.reps, strong: record.weight, strongFirst: false)
+                            }
                         }
                     }
                     if let toggle = records.toggle(expanded: model.recordsExpanded) {
@@ -166,6 +173,17 @@ struct ProgramSummaryScreen: View {
         case .loss(let text): (text, Tokens.Color.textSecondary)
         case .same: ("Same", Tokens.Color.textMuted)
         }
+    }
+
+    /// A row that opens its lift's Exercise detail (the demo's `data-nav="exercise"` on each Main lifts, est. 1RM
+    /// and rep-record row), pressing as the app's other rows do.
+    private func opening(_ exercise: Exercise, @ViewBuilder row: () -> some View) -> some View {
+        Button {
+            model.open(exercise)
+        } label: {
+            row().contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     /// A card of rows with a hairline between them.

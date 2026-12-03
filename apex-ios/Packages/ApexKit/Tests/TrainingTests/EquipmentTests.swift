@@ -22,4 +22,11 @@ struct EquipmentTests {
         #expect(Exercise.weightedPullUp.equipment == .other)
         #expect(Exercise.facePulls.equipment == .cable)
     }
+
+    /// Ben, 2026-12-03 (decisions page, card 29; issue 239, item 6): Dips take weight, so they are no longer
+    /// "Bodyweight": Other, as Weighted Pull-up's is. They leave the Bodyweight filter (NEEDS BEN).
+    @Test func dipsTakeWeightAndAreNotBodyweight() {
+        #expect(Exercise.dips.takesWeight)
+        #expect(Exercise.dips.equipment == .other)
+    }
 }

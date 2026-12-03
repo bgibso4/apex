@@ -10,10 +10,14 @@ import TestSupport
 /// Design: All Exercises Demo (design/export/app/exercises.dc.html), exercises-decisions (Locked rows); plan
 /// 2026-12-02-all-exercises. The column is the demo's (`gap:10px`, the screen's padding at the sides), a section
 /// its label 8 above its card (`gap:8px;margin-top:4px`), the card `padding:0 16px`; the index 11/600 in the
-/// second grey, 13 a line with 1 between (`line-height:13px;gap:1px`), 3 from the right edge, drawn and not
-/// answering a tap (`pointer-events:none`).
+/// second grey, 13 a line with 1 between (`line-height:13px;gap:1px`), 3 from the right edge. The demo draws it
+/// answering no tap (`pointer-events:none`); Ben chose that it jumps when touched and follows a finger dragged down
+/// it, as Contacts' does, with a tick for each new letter (2026-12-03, decisions page card 30). The system's own
+/// section index needs a `List`, and this page is a column of cards on `PushedPage`, so the drawn index answers.
 struct AllExercisesScreen: View {
     @Bindable var model: AllExercisesModel
+    /// The letter under a finger on the index; nil when none is, a drag the system cancels included.
+    @GestureState private var touched: String?
 
     private enum Metric {
         static let gap: CGFloat = 10
@@ -23,6 +27,9 @@ struct AllExercisesScreen: View {
         static let indexLine: CGFloat = 13
         static let indexGap: CGFloat = 1
         static let indexEdge: CGFloat = 3
+        /// How far left of its letters the index answers a finger: not in the demo (its index answers none), the
+        /// letters' own 8 pt being too narrow to find; about Contacts' width, so a scroll by the edge still scrolls.
+        static let indexReach: CGFloat = 12
         static let archivedRow: CGFloat = 56
         static let archivedTop: CGFloat = 4
         static let archivedGap: CGFloat = 8
@@ -33,6 +40,30 @@ struct AllExercisesScreen: View {
     }
 
     var body: some View {
+        ScrollViewReader { reader in
+            page.overlay(alignment: .trailing) { index(reader) }
+        }
+        .overlay(alignment: .bottomTrailing) { plus }
+        .background { ScreenField() }
+        .onAppear(perform: model.appear)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // History's glass filter button, blue with a dot while a roller is off All (r4a).
+                Button("Filter", systemImage: "slider.horizontal.3") { model.isFiltering = true }
+                    .tint(model.filter.isOn ? Tokens.Color.accent : Tokens.Color.text)
+                    .overlay(alignment: .topTrailing) {
+                        if model.filter.isOn {
+                            Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
+                        }
+                    }
+                    .accessibilityIdentifier("exercises.filter")
+            }
+        }
+        .sheet(isPresented: $model.isFiltering) { ExerciseFilterSheet(filter: $model.filter) }
+        .sheet(item: $model.newExercise) { NewExerciseSheet(model: $0) }
+    }
+
+    private var page: some View {
         PushedPage(title: "All exercises") {
             VStack(alignment: .leading, spacing: Metric.gap) {
                 HistorySearchField(query: $model.search, prompt: "Search exercises", identifier: "exercises.search")
@@ -54,25 +85,6 @@ struct AllExercisesScreen: View {
             // Room under the last card for the +, so it never covers the Archived row.
             .padding(.bottom, Metric.plus + Metric.plusBottom)
         }
-        .overlay(alignment: .trailing) { index }
-        .overlay(alignment: .bottomTrailing) { plus }
-        .background { ScreenField() }
-        .onAppear(perform: model.appear)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                // History's glass filter button, blue with a dot while a roller is off All (r4a).
-                Button("Filter", systemImage: "slider.horizontal.3") { model.isFiltering = true }
-                    .tint(model.filter.isOn ? Tokens.Color.accent : Tokens.Color.text)
-                    .overlay(alignment: .topTrailing) {
-                        if model.filter.isOn {
-                            Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
-                        }
-                    }
-                    .accessibilityIdentifier("exercises.filter")
-            }
-        }
-        .sheet(isPresented: $model.isFiltering) { ExerciseFilterSheet(filter: $model.filter) }
-        .sheet(item: $model.newExercise) { NewExerciseSheet(model: $0) }
     }
 
     private func section(_ section: ExerciseSection) -> some View {
@@ -93,6 +105,7 @@ struct AllExercisesScreen: View {
             }
         }
         .padding(.top, Metric.sectionTop)
+        .id(section.letter)
     }
 
     /// "Archived 3 ›" (16a): the Archived screen's way in, hidden at 0. The demo's row: 14/700 in the second grey,
@@ -136,7 +149,7 @@ struct AllExercisesScreen: View {
             .accessibilityIdentifier("exercises.new")
     }
 
-    private var index: some View {
+    private func index(_ reader: ScrollViewProxy) -> some View {
         VStack(spacing: Metric.indexGap) {
             ForEach(AllExercisesPage.index, id: \.self) { letter in
                 Text(letter)
@@ -145,8 +158,22 @@ struct AllExercisesScreen: View {
                     .frame(height: Metric.indexLine)
             }
         }
+        .padding(.leading, Metric.indexReach)
         .padding(.trailing, Metric.indexEdge)
-        .allowsHitTesting(false)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .updating($touched) { drag, letter, _ in
+                    letter = AllExercisesPage.letter(at: drag.location.y, pitch: Metric.indexLine + Metric.indexGap)
+                }
+        )
+        .onChange(of: touched) { _, letter in
+            guard let letter else { return }
+            if let section = AllExercisesPage.section(for: letter, among: model.sections.map(\.letter)) {
+                reader.scrollTo(section, anchor: .top)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: touched) { _, letter in letter != nil }
     }
 }
 

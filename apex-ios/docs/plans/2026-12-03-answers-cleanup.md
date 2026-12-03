@@ -93,23 +93,32 @@ Each card below is "stands" (check it, and note it in the record), "PR 1", "PR 2
   3. `make device`.
 - **The compares for cards 4 and 5:** their own PR, `feat/ios-home-earned-states` (892fe1ed): `home.evening` and `home.programComplete`, with mocks from Home Explorations 13c and 18a.
 
-## PR 2 · data and behaviour (`feat/ios-answers-behaviour`)
+## PR 2 · data and behaviour (`feat/ios-answers-behaviour`, fix1)
 
-- **18, the missing movers** (`Training/BuiltInExercises.swift`, `Muscle.swift`, `BodyPart.swift`):
+The lead's go: 2026-12-03, after #297. The lead's choices before it: 19 by ids in code, with no stored column; Dips' equipment becomes Other; a visible bin on each set row, not a press-and-hold menu; History, Calendar and This week each tested for card 1.
+
+- **1, a run ended before it begins** (`Store+ProgramRuns.swift`, `endCurrentRun`):
+  - The table already holds `ended_on >= started_on`, and the end writes `MAX(day, started_on)`. So "scheduled ahead and ended early" and "the phone's date went back" were the same row, and a read can't filter one out.
+  - The fix is at the write. A run ended before its first day with no workout of its own is removed, with its pauses and chosen week days: never run. One with a workout trained, so it ends on its first day, as before.
+  - Only Home (`lastEndedRun`: the ended card and This week) ever showed such a run. History and Calendar read only runs with a finished workout, so they never did; their tests hold that.
+  - Tests: `EndedRunTests` (the two date-went-back tests now train first, as the rule needs); `HomeModelTests`, `CalendarModelTests`, `HistoryModelTests`.
+- **18, the movers** (`BuiltInExercises.swift`):
   - Front delts to Bench, Dips and Plyo Push-up.
-  - Triceps to Incline.
-  - Biceps to Lat Pulldown and the rows.
-  - Legs to the high pulls.
-  - Check that History's body part filter shows them. A stored exercise's muscles may need a migration, or may not, if built-ins are read from code: check `docs/areas/data.md` first.
-- **19:** sets of Hip Mobility Flow, 90/90, SkiErg and Sprints count toward no body part. Is that by exercise kind, or a flag? Take the plainest the model allows.
-- **29:** Dips take weight: no longer "Bodyweight only". What was logged stays.
-- **15:** in Session detail's edit form, tapping a field selects its value.
-- **Deleting a set in Edit session:**
-  - First check, on the simulator, that the swipe works on a set row.
-  - Then make it findable as the Session detail demo's edit form draws it (grep for a hint or a control).
-  - If the demo draws nothing, take the plainest system affordance, list it under NEEDS BEN, and attach a picture.
-- **30:** All exercises' A–Z index jumps, and press-and-hold-and-drag follows, as in Contacts. Prefer the system's section index (`List` with `.sectionIndexLabel` / an index title) if the list can take it, and say what was used.
-- **Tests:** Mac tests for 18, 19 and 29 (the muscles and balance counts) and for 15 where it is model-side. A picture or journey only if a screen's state changes.
+  - Triceps to both inclines.
+  - Biceps to Lat Pulldown, Barbell Row, Hammer Row and Landmine Explosive Row.
+  - The high pulls' "legs" read as the hip's extensors, Glutes and Hamstrings (NEEDS BEN).
+  - Built-ins are code, so no migration. A built-in Ben has edited keeps the muscles he saved.
+  - Tests: `BodyPartTests`; `ProgramSummaryBodyPartsTests` recounted where the row and Plyo Push-up gained a mover.
+- **19, mobility and conditioning** (`Training/Exercise+Balance.swift`, `BodyPartRow`):
+  - Hip Mobility Flow, 90/90, SkiErg Intervals and Sprints count toward no body part. Their muscles stay, for History's filter and Exercise detail.
+  - An exercise Ben adds always counts. A kind he sets (a stored field, with a row in New and Edit exercise) is under NEEDS BEN.
+- **29, Dips** (`BuiltInExercises.swift`): they already took weight. Their equipment goes from Bodyweight to Other, as Weighted Pull-up's is, so they leave the Bodyweight filter (NEEDS BEN). What was logged stays. Test: `EquipmentTests`.
+- **15, tap selects** (`SessionEditField.swift`): `TextField(text:selection:)`, the whole value selected when the field takes focus. Checked on the simulator.
+- **Deleting a set** (`SessionEditExerciseCard.swift`): each set row ends in the form's own trash (40 square, grey on the tonal fill, as Remove exercise's), and the swipe stays. The headings row keeps the column empty. A picture of it beside the demo, for Ben (NEEDS BEN).
+- **30, the A–Z index** (`AllExercisesScreen.swift`, `AllExercisesPage`):
+  - A touch jumps to the letter, and a drag follows the finger, with a selection tick on each new letter. A letter with no section goes to the next one down, as Contacts does.
+  - The system's section index needs a `List`, and the page is cards on `PushedPage`, so the drawn index answers. It reaches 12 pt left of its letters, about Contacts' width.
+  - The letter logic is Mac-tested (`AllExercisesIndexTests`).
 
 ## The picture for Ben (no code)
 
@@ -118,6 +127,11 @@ The RPE slider: the hand-built one (the reference `live.rpe` at `b957f791^`) bes
 ## NEEDS BEN (so far)
 
 - **4 and 5:** the mock's values are taken by default, and the compares are in `build/cleanup/` for him to see both options.
+- **PR 2:**
+  - 18: the high pulls' legs as Glutes and Hamstrings.
+  - 19: a kind he sets on an exercise he adds (option B).
+  - 29: Dips leave the Bodyweight filter.
+  - The set row's trash, with its picture.
 
 ## Hand-off
 

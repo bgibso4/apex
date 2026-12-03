@@ -64,6 +64,19 @@ struct HistoryModelTests {
         #expect(HistoryModel(storage: store).content == .noHistory)
     }
 
+    /// Ben, 2026-12-03 (decisions page, card 1): a run scheduled ahead and ended before it begins is never run, so
+    /// History has no run of it. (History reads runs with a finished workout, so it never showed one: this holds
+    /// it.)
+    @Test func aRunEndedBeforeItBeginsIsNotInHistory() throws {
+        try start("pillars", on: "2026-08-02")
+        try done(Self.power, week: 1, on: "2026-08-02")
+        try store.endRun(on: try #require(Day(iso: "2026-08-10")))
+        try start("pillars-hypertrophy", on: "2026-08-30")
+        try store.endRun(on: try #require(Day(iso: "2026-08-20")))
+        #expect(try store.history().map(\.run.programID) == ["pillars"])
+        #expect(try groups(HistoryModel(storage: store)).count == 1)
+    }
+
     @Test func aFailedReadIsTheFailureNeverNoHistory() throws {
         let storage = FailingStorage(store)
         storage.failsHistoryRead = true

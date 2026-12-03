@@ -118,6 +118,7 @@ extension Store: ProgramsStorage {
                 """,
             arguments: [instant]
         )
+        try removeUnbegunRun(endedOn: day, in: database)
         try database.execute(
             sql: """
                 UPDATE program_run SET ended_on = MAX(?, started_on), updated_at = MAX(?, created_at)
@@ -125,5 +126,25 @@ extension Store: ProgramsStorage {
                 """,
             arguments: [day.iso, instant]
         )
+    }
+
+    /// A run scheduled ahead and ended before its first day, with no workout of its own, never ran (Ben,
+    /// 2026-12-03, decisions page card 1): it goes, with its pauses and chosen week days, so nothing reads it as a
+    /// run that ended. One with a workout trained, so it ran: it ends on its first day, as a phone whose date went
+    /// back ends it. The two are the same row otherwise, so the workout is what tells them apart.
+    private static func removeUnbegunRun(endedOn day: Day, in database: Database) throws {
+        let unbegun = try String.fetchOne(
+            database,
+            sql: """
+                SELECT id FROM program_run
+                WHERE ended_on IS NULL AND started_on > ?
+                    AND NOT EXISTS (SELECT 1 FROM workout WHERE run_id = program_run.id)
+                """,
+            arguments: [day.iso]
+        )
+        guard let unbegun else { return }
+        try database.execute(sql: "DELETE FROM program_pause WHERE run_id = ?", arguments: [unbegun])
+        try database.execute(sql: "DELETE FROM program_week_start WHERE run_id = ?", arguments: [unbegun])
+        try database.execute(sql: "DELETE FROM program_run WHERE id = ?", arguments: [unbegun])
     }
 }

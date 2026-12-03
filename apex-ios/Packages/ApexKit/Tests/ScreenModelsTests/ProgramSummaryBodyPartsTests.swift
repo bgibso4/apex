@@ -41,15 +41,20 @@ struct ProgramSummaryBodyPartsTests: SummaryTesting {
 
         let rows = try summary(on: home()).bodyParts
 
-        #expect(rows.map(\.name) == ["Back", "Legs", "Arms", "Chest", "Shoulders"])
-        #expect(rows.map(\.sets) == [4, 3, 2, 1, 1])
-        let back = try #require(rows.first)
-        #expect(back.share == 1)
+        // The row moves Biceps and Plyo Push-up Front delts (card 18), so Arms leads.
+        #expect(rows.map(\.name) == ["Arms", "Back", "Legs", "Shoulders", "Chest"])
+        #expect(rows.map(\.sets) == [5, 4, 3, 2, 1])
+        let arms = try #require(rows.first)
+        #expect(arms.share == 1)
+        #expect(arms.muscles.map(\.name) == ["Biceps", "Triceps"])
+        #expect(arms.muscles.map(\.sets) == [3, 2])
+        let back = rows[1]
+        #expect(back.share == 0.8)
         #expect(back.muscles.map(\.name) == ["Lats", "Upper back", "Lower back"])
         #expect(back.muscles.map(\.sets) == [3, 3, 1])
-        #expect(back.muscles.map(\.share) == [0.75, 0.75, 0.25])
-        let legs = rows[1]
-        #expect(legs.share == 0.75)
+        #expect(back.muscles.map(\.share) == [0.6, 0.6, 0.2])
+        let legs = rows[2]
+        #expect(legs.share == 0.6)
         #expect(legs.muscles.map(\.name) == ["Glutes", "Quads", "Hamstrings"])
         #expect(legs.muscles.map(\.sets) == [3, 2, 1])
     }
@@ -61,9 +66,10 @@ struct ProgramSummaryBodyPartsTests: SummaryTesting {
 
         let rows = try summary(on: home()).bodyParts
 
-        #expect(rows.map(\.name) == ["Chest", "Arms"])
+        #expect(rows.map(\.name) == ["Chest", "Shoulders", "Arms"])
         #expect(rows[0].muscles.isEmpty)
-        #expect(rows[1].muscles.map(\.name) == ["Triceps"])
+        #expect(rows[1].muscles.map(\.name) == ["Front delts"])
+        #expect(rows[2].muscles.map(\.name) == ["Triceps"])
     }
 
     /// A working set is a logged one: a set with numbers and no tick counts nowhere.
@@ -79,6 +85,27 @@ struct ProgramSummaryBodyPartsTests: SummaryTesting {
         #expect(rows.map(\.name) == ["Legs"])
         #expect(rows.map(\.sets) == [1])
         #expect(rows[0].muscles.map(\.sets) == [1, 1])
+    }
+
+    /// Ben, 2026-12-03 (decisions page, card 19, "No, leave both out"): conditioning (SkiErg, Sprints) and mobility
+    /// (Hip Mobility Flow, 90/90) count toward no body part; a squat beside them still does.
+    @Test func mobilityAndConditioningCountNowhere() throws {
+        try done(
+            week: 1,
+            session: "lower-strength-squat",
+            sets: [
+                "back-squat": [1: lift(200, 5)],
+                "skierg-intervals": [1: SetValues(meters: 250)],
+                "sprints": [1: SetValues(meters: 80)],
+                "90-90-hip-ir-lift-off": [1: SetValues(reps: 8)],
+                "hip-mobility-flow": [1: SetValues(seconds: 390)],
+            ])
+
+        let rows = try summary(on: home()).bodyParts
+
+        #expect(rows.map(\.name) == ["Legs"])
+        #expect(rows.map(\.sets) == [1])
+        #expect(rows[0].muscles.map(\.name) == ["Quads", "Glutes"])
     }
 
     /// A run with no set logged has no balance, and the page leaves the card out.

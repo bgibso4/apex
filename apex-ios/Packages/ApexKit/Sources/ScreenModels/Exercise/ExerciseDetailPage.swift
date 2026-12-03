@@ -9,8 +9,12 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     public let canGoBack: Bool
     public let canGoForward: Bool
     /// "368": Progress's tile's number, the mean of the best three sessions' est. 1RMs in the period; "–" with none
-    /// there.
+    /// there. On the page holding today, Ben's stated number while it is his (`StatedMax`).
     public let now: String
+    /// "Now", or "Now · set by hand" while `now` is his stated number (e3c).
+    public let nowLabel: String
+    /// The sets' own Now, as the tile shows it: Set est. 1RM's line and its first number. Nil with none.
+    let setsNow: Double?
     /// "370 · Oct 15": the best session's est. 1RM on or before the period's last day, and its day (rule 4).
     public let best: String?
     /// The corner's change against the period's baseline (Progress's rule). Nil with nothing to compare.
@@ -48,7 +52,14 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     }
 
     /// Page `index` of `chip` for `exercise`, 0 the latest; an index past the last page is the last.
-    init(of exercise: Exercise, isMainLift: Bool, in history: ProgressHistory, chip: ProgressChip, index: Int) {
+    init(
+        of exercise: Exercise,
+        isMainLift: Bool,
+        stated: StatedMax?,
+        in history: ProgressHistory,
+        chip: ProgressChip,
+        index: Int
+    ) {
         let page = ProgressPeriod.Page(index, of: chip, in: history)
         label = page.period.label
         canGoBack = page.canGoBack
@@ -59,9 +70,18 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         trend = isMainLift ? TrendSeries(of: sessions, runs: history.runs, over: page.period.days) : nil
         weight = isMainLift ? nil : WeightSeries(of: sessions, runs: history.runs, over: page.period.days)
         // Now and the change are Progress's tile's for the lift: never worked out twice.
-        let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history).tile
-        now = tile.value
-        change = tile.change
+        let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history)
+        change = tile.tile.change
+        setsNow = Double(tile.tile.value)
+        if let stated, page.period.days.contains(history.today),
+            stated.isInUse(of: exercise.id, after: history.entries.flatMap(\.record.sets))
+        {
+            now = ExerciseCard.pounds(stated.pounds)
+            nowLabel = "Now · set by hand"
+        } else {
+            now = tile.tile.value
+            nowLabel = "Now"
+        }
         // The earliest of the best on a tie: the day it was first lifted.
         let best = sessions.reversed().filter { $0.day <= page.period.days.upperBound }
             .reduce(nil as ExerciseSession?) { kept, next in

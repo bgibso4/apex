@@ -76,6 +76,7 @@
     { "name": "calendar.twoSessions", "page": "design/export/app/calendar.dc.html", "clicks": ["Two sessions"] },
     { "name": "calendar.missed", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "calendar.upcoming", "page": "design/export/app/calendar.dc.html", "clicks": ["Upcoming"] },
-    { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] }
+    { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] },
+    { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] }
   ]
 }

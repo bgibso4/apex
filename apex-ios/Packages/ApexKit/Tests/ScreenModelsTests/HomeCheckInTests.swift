@@ -209,6 +209,37 @@ struct HomeCheckInTests {
         #expect(home.checkIn.saves == 0)
     }
 
+    /// Save reads the run again, so an edit made on its sheet while the check-in was open is kept.
+    @Test func saveKeepsAnEditMadeMeanwhile() throws {
+        var run = try logRun()
+        let home = home()
+        home.checkIn.ask()
+        home.checkIn.pick(3)
+        run.note = "Hills"
+        try store.saveRun(run)
+        home.checkIn.save()
+
+        run.painAfter = 3
+        #expect(try store.loggedRuns() == [run])
+    }
+
+    /// A run deleted while its check-in was open: Save writes nothing and brings nothing back, the sheet closes and
+    /// it is not counted as saved (no haptic).
+    @Test func saveOnARunDeletedMeanwhileWritesNothingAndIsNotCounted() throws {
+        let run = try logRun()
+        let home = home()
+        home.checkIn.ask()
+        home.checkIn.pick(3)
+        try store.deleteRun(run.id)
+        home.checkIn.save()
+
+        #expect(try store.loggedRuns().isEmpty)
+        #expect(home.checkIn.asking == nil)
+        #expect(home.checkIn.card == .loaded(nil))
+        #expect(home.checkIn.saves == 0)
+        #expect(home.checkIn.failure == nil)
+    }
+
     /// A read that finds nothing due closes a sheet left open: there is nothing to answer.
     @Test func aRefreshThatTakesTheCardAwayClosesTheSheet() throws {
         try logRun()

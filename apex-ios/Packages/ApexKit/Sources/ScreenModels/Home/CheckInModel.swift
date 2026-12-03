@@ -56,17 +56,20 @@ import Training
     }
 
     /// Save: keeps the value picked as the run's Pain after, read again so an edit made meanwhile is kept; the sheet
-    /// closes and the card goes with the read after it (no toast: the collapse is the confirmation, the owner on 2026-11-10). With
-    /// nothing picked it does nothing. A write that fails is said, and the sheet and the card stay.
+    /// closes and the card goes with the read after it (no toast: the collapse is the confirmation, the owner on
+    /// 2026-11-10). With nothing picked it does nothing. A run deleted meanwhile is not brought back and the Save is
+    /// not counted. A write that fails is said, and the sheet and the card stay.
     public func save() {
         guard let pain, let asking else { return }
+        var wrote = false
         let failed = StorageFailure.writing(failureTitle, logger: logger) {
             guard var run = try storage.loggedRuns().first(where: { $0.id == asking.runID }) else { return }
             run.painAfter = pain
             try storage.saveRun(run)
+            wrote = true
         }
         guard let failed else {
-            saves += 1
+            if wrote { saves += 1 }
             self.asking = nil
             refresh()
             return

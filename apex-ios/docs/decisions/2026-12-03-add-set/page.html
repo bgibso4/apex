@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX: Add set on the live workout</title><style>
+/* VOICE work: a calm review sheet read on a phone
+   IDEA a design-review packet: numbered cards, built beside mock
+   PICTURE the screenshots themselves, built left and mock right
+   COLOUR fixed dark slate ground, light ink, one muted steel-blue accent
+   TYPE system UI throughout
+   LAYOUT one 760px column of cards; same column on a phone */
+:root{color-scheme:dark;--bg:#111315;--card:#191c1f;--line:#2a2e33;--ink:#e7e9ec;--mute:#99a0a8;--acc:#8ea6c4;--accbg:#1d2530}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 64px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 12px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.lede q{color:var(--ink);quotes:"\201C" "\201D"}
+.fast{background:var(--accbg);border:1px solid #33445a;border-radius:14px;padding:16px 18px;margin:0 0 20px}
+.fast p{margin:0 0 10px}
+.fast b{color:var(--acc)}
+.mlist{display:flex;flex-wrap:wrap;gap:6px}
+.mlist a{display:inline-block;min-width:36px;padding:4px 8px;border-radius:8px;background:#26313f;color:var(--ink);text-align:center;text-decoration:none;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 8px;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--mute);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{color:var(--ink);border-color:var(--acc)}
+section{padding-top:20px}
+h2{font-size:22px;letter-spacing:-.01em;margin:16px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 small{font-size:14px;font-weight:400;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:0 0 14px}
+.card header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.m{font-size:13px;font-weight:600;color:var(--acc);border:1px solid #3a4b61;border-radius:6px;padding:1px 7px}
+.card h3{font-size:17px;font-weight:600;line-height:1.4;margin:6px 0 10px}
+.note{color:var(--mute);font-size:15px;margin:8px 0}
+.opts{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.opts li{padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:#c9cdd2}
+.opts li.rec{background:var(--accbg);border-color:#3a4b61;color:var(--ink);font-weight:600}
+.tag{display:block;font-size:13px;font-weight:500;color:var(--acc);margin-bottom:2px}
+.ref{display:inline-block;font-size:13px;color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+.ref:hover{color:var(--acc)}
+.pics{display:grid;gap:12px;margin-top:14px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mute);margin:0 0 6px}
+.pics img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0b0c0d}
+.wide{width:fit-content;max-width:100%}
+.wide img{max-height:680px;width:auto}
+.wide figcaption{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:6px 0 0}
+.one img{max-height:520px;width:auto}
+.crop img{max-width:min(100%,440px)}
+.crop figcaption{margin:6px 0 0}
+.pair{display:grid;grid-template-columns:repeat(2,max-content);gap:12px;justify-content:start}
+.pair img{max-height:520px;width:auto}
+.video{margin:0;font-size:14px;color:var(--mute);padding:8px 12px;border:1px dashed var(--line);border-radius:10px}
+.checks{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.checks h3{font-size:16px;font-weight:600;color:var(--acc);margin:10px 0 6px}
+.checks ul{list-style:none;margin:0;padding:0}
+.checks li{padding:10px 0;border-bottom:1px solid var(--line)}
+.checks li:last-child{border-bottom:0}
+.checks li p{margin:0 0 4px}
+.checks .pics{margin-top:8px}
+.quiet{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;margin-top:32px}
+@media(max-width:600px){.card{padding:14px}.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair img{width:100%;max-height:none}.one img{max-height:460px}}
+
+/* second version: answers */
+main{padding-bottom:120px}
+.plain{margin:0 0 10px;color:#c9cdd2;font-size:15px;border-left:2px solid #3a4b61;padding-left:10px}
+.opts{display:grid;gap:8px;margin:12px 0 8px}
+.opts.row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);color:#c9cdd2;cursor:pointer;min-height:44px}
+.opt.rec{background:var(--accbg);border-color:#3a4b61;color:var(--ink)}
+.opt input{flex:none;margin:3px 0 0;width:18px;height:18px;accent-color:var(--acc)}
+.opt:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--ink);background:#22303f}
+.opt:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.opt .tag{font-size:13px;font-weight:500;color:var(--acc);margin-bottom:1px}
+.opts.row .opt{font-size:14px;padding:9px 10px}
+.notebox{display:block;width:100%;margin:6px 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#121416;color:var(--ink);font:inherit;font-size:15px;resize:vertical;min-height:42px}
+.notebox:focus{outline:2px solid var(--acc);outline-offset:1px}
+.notebox::placeholder{color:#6f767e}
+.done{margin-left:auto;font-size:13px;color:var(--acc);border:1px solid #3a4b61;border-radius:999px;padding:2px 10px}
+.card:has(input:checked){border-color:#3a4b61}
+.fastrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+button{font:inherit;font-size:15px;font-weight:600;color:#0e1114;background:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:#3a4b61;font-weight:500}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:active{opacity:.8}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#15181b;border-top:1px solid var(--line)}
+.bar span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+#out{display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#121416;color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.clip video{display:block;max-width:100%;max-height:520px;border-radius:10px;border:1px solid var(--line);background:#0b0c0d}
+.clip figcaption{margin:6px 0 0}
+.sketch{margin:4px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#121416}
+.pair2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+.pair2 figcaption{text-align:center;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;padding:0 6px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:#6ca383;border-radius:3px 3px 0 0;transform-origin:bottom}
+.bars.grow.run i{animation:grow var(--ms) cubic-bezier(.2,.8,.2,1) both}
+.bars.grow:not(.run) i{transform:scaleY(0)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.sketch .replay{background:transparent;color:var(--ink);border-color:#3a4b61;font-weight:500;padding:8px 12px;min-height:40px}
+.sketch .note{margin:8px 0 0;font-size:13px}
+@media(prefers-reduced-motion:reduce){.bars.grow i{animation:none!important;transform:none!important}}
+@media(max-width:600px){.opts.row{grid-template-columns:1fr}}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.shots figure{margin:0;max-width:380px}
+.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0b0c0d}
+.shots figcaption{margin:6px 0 0;text-align:center}
+.one-shot{max-width:320px}
+.how{margin:8px 0;color:#c9cdd2}
+.how b{color:var(--ink)}
+.rectag{font-size:13px;font-weight:600;color:var(--acc);border:1px solid #3a4b61;border-radius:999px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+.letter{font-size:30px;font-weight:700;line-height:1;margin-right:10px}
+.cardhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+</style></head><body><main>
+<h1>Add set, inside an edit view</h1>
+<p class="lede">Round 2. You said: <q>it should be in some edit view. i dont want to see it normally.</q> So in all three the live card’s face stays exactly as it is today, and changing the number of sets sits behind something you open on purpose. Nothing is built yet. Pick one at the bottom, add notes if you like, then press <b>Copy my answer</b> and paste it to the lead.</p>
+<p class="lede">The same in all three: a set you have logged can never be removed, and a new set copies the last set’s weight and reps.</p>
+<section><h2>Normally</h2><div class="shots one-shot"><figure><img src="img/current.jpg" alt="The card as it is now, and as it stays" loading="lazy"><figcaption>The card as it is now, and as it stays</figcaption></figure></div></section>
+<section><h2>Three ways in</h2><article class="card" id="d"><div class="cardhead"><span class="letter">D</span><h3 style="margin:0">“Edit sets” in place</h3><span class="rectag">Recommended</span></div><div class="shots"><figure><img src="img/d-menu.jpg" alt="The way in: one new row in •••" loading="lazy"><figcaption>The way in: one new row in •••</figcaption></figure><figure><img src="img/d-editing.jpg" alt="The edit view" loading="lazy"><figcaption>The edit view</figcaption></figure></div><p class="how"><b>Add:</b> tap •••, then Edit sets. The exercise list turns into an edit view; Add set sits at the foot of the open card.</p><p class="how"><b>Remove:</b> each set you have not logged shows a bin. Logged sets keep their tick and cannot go.</p><p class="how"><b>Drawback:</b> the edit view puts a ✕ in the header, where your design says the live workout has none. It is the same pattern as Session detail’s Edit session: ✓ keeps your changes, ✕ throws them away, so no Undo is needed.</p><textarea class="notebox" data-key="d" rows="1" placeholder="Anything you would change about this one?"></textarea></article><article class="card" id="e"><div class="cardhead"><span class="letter">E</span><h3 style="margin:0">In the Reorder sheet, renamed “Edit workout”</h3></div><div class="shots"><figure><img src="img/e-menu.jpg" alt="The way in: Reorder becomes Edit workout" loading="lazy"><figcaption>The way in: Reorder becomes Edit workout</figcaption></figure><figure><img src="img/e-sheet.jpg" alt="The sheet" loading="lazy"><figcaption>The sheet</figcaption></figure></div><p class="how"><b>Add:</b> tap •••, then Edit workout, then + on the exercise’s row.</p><p class="how"><b>Remove:</b> − on the same row takes the last unlogged set away.</p><p class="how"><b>Drawback:</b> you change a number without seeing the sets, a finished exercise cannot get one more set, and − and + share the row with drag-to-reorder. A long superset line gets cut short, as drawn.</p><textarea class="notebox" data-key="e" rows="1" placeholder="Anything you would change about this one?"></textarea></article><article class="card" id="f"><div class="cardhead"><span class="letter">F</span><h3 style="margin:0">In the set editor</h3></div><div class="shots"><figure><img src="img/f-set-editor.jpg" alt="The set editor, with two new rows" loading="lazy"><figcaption>The set editor, with two new rows</figcaption></figure></div><p class="how"><b>Add:</b> tap a set’s weight or reps as you do now, then “Add a set after this”.</p><p class="how"><b>Remove:</b> “Remove this set” on the same sheet, for a set you have not logged.</p><p class="how"><b>Drawback:</b> you would see these two rows every time you change a weight, which is close to the “seeing it normally” you ruled out. They also act at once, where the sheet’s rule is ✓ keeps and ✕ discards.</p><textarea class="notebox" data-key="f" rows="1" placeholder="Anything you would change about this one?"></textarea></article></section>
+<section id="pick"><h2>Your pick</h2>
+<article class="card"><h3>Which one?</h3><div class="opts" role="radiogroup"><label class="opt rec"><input type="radio" name="pick" value="D, Edit sets in place"><span><span class="tag">Recommended</span>D · “Edit sets” in place</span></label><label class="opt"><input type="radio" name="pick" value="E, the Edit workout sheet"><span>E · the Edit workout sheet</span></label><label class="opt"><input type="radio" name="pick" value="F, the set editor"><span>F · in the set editor</span></label><label class="opt"><input type="radio" name="pick" value="None, leave it out"><span>None of them: leave it to Session detail’s edit form</span></label><label class="opt"><input type="radio" name="pick" value="Something else (see my note)"><span>Something else (say what in the note)</span></label></div><textarea class="notebox" data-key="pick" rows="1" placeholder="Add a note (optional)"></textarea></article>
+</section>
+<section id="answers"><h2>Your answer</h2><textarea id="out" readonly rows="6" aria-label="Your answer, ready to paste"></textarea></section>
+<footer>Made 2026-12-03 from design/export/app/live.dc.html and Session detail’s edit form. Not drawn: the ✓ after a change, the discard question, an exercise inside a superset in D, and a timed exercise. Round 1 (A, B, C: on the card’s face) was set aside.</footer>
+</main><div class="bar"><span id="count">Nothing picked yet</span><button type="button" id="copy">Copy my answer</button></div>
+<script>
+(function(){
+  var ITEMS=[{"key": "pick", "label": "Add set, the edit view"}, {"key": "d", "label": "Note on D"}, {"key": "e", "label": "Note on E"}, {"key": "f", "label": "Note on F"}], KEY="apex-add-set-v2", state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){state={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function get(k){return state[k]||(state[k]={})}
+  function paint(){
+    var lines=[];
+    ITEMS.forEach(function(it){var s=state[it.key]||{},n=(s.n||"").trim();
+      if(s.a||n) lines.push(it.label+": "+(s.a||"")+(n?(s.a?"  [note: ":"[note: ")+n+"]":""));});
+    document.getElementById("out").value="APEX: Add set mock, round 2\\n"+(lines.length?lines.join("\\n"):"(nothing picked yet)");
+    document.getElementById("count").textContent=(state.pick&&state.pick.a)?"Picked: "+state.pick.a:"Nothing picked yet";
+  }
+  ITEMS.forEach(function(it){var s=state[it.key];if(!s)return;
+    document.querySelectorAll('input[name="'+it.key+'"]').forEach(function(r){r.checked=(r.value===s.a)});
+    var b=document.querySelector('textarea[data-key="'+it.key+'"]');if(b&&s.n)b.value=s.n;});
+  document.addEventListener("change",function(e){var t=e.target;
+    if(t.matches&&t.matches("input[type=radio]")){get(t.name).a=t.value;save();paint();}});
+  document.addEventListener("input",function(e){var t=e.target;
+    if(t.matches&&t.matches("textarea.notebox")){get(t.dataset.key).n=t.value;save();paint();
+      t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,260)+"px";}});
+  var copyBtn=document.getElementById("copy");
+  copyBtn.addEventListener("click",function(){var out=document.getElementById("out");
+    function told(m){copyBtn.textContent=m;setTimeout(function(){copyBtn.textContent="Copy my answer"},2500)}
+    function manual(){out.scrollIntoView({block:"center"});out.focus();out.select();
+      try{if(document.execCommand&&document.execCommand("copy")){told("Copied");return}}catch(e){}
+      told("Selected: press Copy")}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(out.value).then(function(){told("Copied")},manual)}else manual()}catch(e){manual()}});
+  paint();
+})();
+</script></body></html>

@@ -129,4 +129,18 @@ struct ExerciseResourcesTests: ProgressTesting {
             return
         }
     }
+
+    /// A field writes once more as it leaves (the Note sheet, Ben, 2026-12-03): the typed link, written after the
+    /// field closed, opens nothing.
+    @Test func aLinkTypedAfterTheFieldClosedOpensNothing() throws {
+        let model = try detail()
+        model.openAddLink()
+        model.typeLink("youtube.com/watch?v=1")
+        #expect(model.linkBeingAdded == "youtube.com/watch?v=1")
+
+        model.cancelAddLink()
+        model.typeLink("youtube.com/watch?v=1")
+
+        #expect(model.linkBeingAdded == nil)
+    }
 }

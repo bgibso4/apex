@@ -295,4 +295,20 @@ struct SessionEditTests {
 
         #expect(model.draft?.notes.texts.isEmpty == true)
     }
+
+    /// A field writes once more as it leaves (the Note sheet, Ben, 2026-12-03): the draft, written after ✓ closed
+    /// Edit session, opens nothing.
+    @Test func aChangeAfterEditingClosedOpensNothing() throws {
+        let id = try done()
+        let model = try editing(id)
+        var late = try #require(model.draft)
+        late.startedAt.addTimeInterval(60)
+        model.changeDraft(late)
+        #expect(model.draft == late)
+
+        model.save()
+        model.changeDraft(late)
+
+        #expect(model.draft == nil)
+    }
 }

@@ -157,7 +157,7 @@ struct LiveWorkoutView: View {
             if let picker = model.picker {
                 ExercisePickerView(
                     model: model,
-                    picker: Binding(get: { model.picker ?? picker }, set: { model.picker = $0 }))
+                    picker: Binding(get: { model.picker ?? picker }, set: model.changePicker))
             }
         }
         // Finish workout while an exercise has nothing logged (issue 152, item 6). Its close button and a swipe

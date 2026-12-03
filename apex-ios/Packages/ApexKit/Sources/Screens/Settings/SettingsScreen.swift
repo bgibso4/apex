@@ -50,13 +50,13 @@ struct SettingsScreen: View {
                 + "Running for now."
         ) {
             SettingsRow(name: "Weight") {
-                unitSwitch(WeightUnit.allCases, chosen: units.weight, pick: model.setWeight)
+                unitSwitch(WeightUnit.allCases, chosen: units.weight, pick: { model.setWeight($0) })
             }
             // The stored unit, for the journey that picks it.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("settings.weight.\(units.weight.rawValue)")
             SettingsRow(name: "Distance") {
-                unitSwitch(DistanceUnit.allCases, chosen: units.distance, pick: model.setDistance)
+                unitSwitch(DistanceUnit.allCases, chosen: units.distance, pick: { model.setDistance($0) })
             }
             SettingsRow(name: "Cardio focus") {
                 // The system pull-down, its one kind ticked (3a). Nothing reads it yet, so nothing is stored.
@@ -77,7 +77,7 @@ struct SettingsScreen: View {
     }
 
     private func unitSwitch<Unit: RawRepresentable & Hashable>(
-        _ units: [Unit], chosen: Unit, pick: @escaping (Unit) -> Void
+        _ units: [Unit], chosen: Unit, pick: @escaping @MainActor @Sendable (Unit) -> Void
     ) -> some View where Unit.RawValue == String {
         SegmentSwitch(
             segments: units.map { ($0.rawValue, $0) },

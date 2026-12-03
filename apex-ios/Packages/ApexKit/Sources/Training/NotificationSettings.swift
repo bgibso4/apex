@@ -6,9 +6,6 @@ public struct NotificationSettings: Equatable, Sendable {
     public var restTimer: Bool
     public var painCheckIn: Bool
 
-    /// Neither ever switched.
-    public static let standard = Self(restTimer: true, painCheckIn: true)
-
     public init(restTimer: Bool, painCheckIn: Bool) {
         self.restTimer = restTimer
         self.painCheckIn = painCheckIn

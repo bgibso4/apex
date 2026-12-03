@@ -39,6 +39,7 @@ struct ExerciseDetailScreen: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .failureAlert("Could not change the exercise", failure: $model.writeFailure)
         .sheet(item: $model.editing) { EditExerciseSheet(model: $0) }
+        .sheet(item: $model.settingMax) { SetMaxSheet(model: $0) }
         .overlay(alignment: .bottom) {
             if let removed = model.removedLink {
                 UndoBar(text: "Removed \(removed.title)", undo: model.undoRemove, gone: model.forgetRemoved)
@@ -48,10 +49,15 @@ struct ExerciseDetailScreen: View {
     }
 
     /// ••• (the demo's, Apple's menu with an icon at each row's right: "Decided by Ben", 2026-12-01): Edit exercise,
-    /// then Archive, which asks first, or Unarchive, while it is archived, which asks nothing.
+    /// Set est. 1RM on a main lift (e1a), a rule, then Archive, which asks first, or Unarchive, while it is
+    /// archived, which asks nothing.
     private var menu: some View {
         Menu("More", systemImage: "ellipsis") {
             Button("Edit exercise", systemImage: "pencil", action: model.openEdit)
+            if model.canSetMax {
+                Button("Set est. 1RM", systemImage: "gauge.with.dots.needle.33percent", action: model.openSetMax)
+                Divider()
+            }
             if model.isArchived {
                 Button("Unarchive", systemImage: "tray.and.arrow.up", action: model.unarchive)
             } else {

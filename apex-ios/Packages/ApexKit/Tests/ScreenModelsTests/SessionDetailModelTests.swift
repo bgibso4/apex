@@ -57,15 +57,16 @@ struct SessionDetailModelTests {
         #expect(page.exercises[2].rows.map(\.isRecord) == [false])
     }
 
-    /// The PRs section after That day is Workout complete's: one row an exercise, in the session's order.
+    /// The PRs section after That day is Workout complete's: one row an exercise, in the session's order, each with how
+    /// much it beat the record before by (Ben, 2026-12-02): 209 over 203 lb, 45 over 42.5 lb.
     @Test func thePRsAreWorkoutCompletesRows() throws {
         let page = try page(model(try done()))
 
         // 165 × 8 is an est. 1RM of 209 lb.
         #expect(
             page.heading.records == [
-                WorkoutComplete.Row(name: "Weighted Pull-up", kind: "5-rep record", value: "45 lb"),
-                WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "209 lb"),
+                WorkoutComplete.Row(name: "Weighted Pull-up", kind: "5-rep record", value: "45 lb", gain: "+2.5"),
+                WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "209 lb", gain: "+6"),
             ])
     }
 

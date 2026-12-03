@@ -9,6 +9,8 @@ public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
     public var name: String { exercise.name }
     /// The mean of the best three sessions on the page, in pounds: "413". "–" with none.
     public let value: String
+    /// That mean unrounded; nil with none (Set est. 1RM's line).
+    let pounds: Double?
     /// Nil with nothing to compare.
     public let change: PercentChange?
     public let line: TrendLine
@@ -25,12 +27,17 @@ public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
         // All plots the best of each month, or longer (Locked "Training charts").
         let drawn = sessions.inside(
             period.days, bestOfEach: chip == .all ? ProgressBucket.of(chip, over: period.days) : nil)
+        let pounds = sessions.estimatedMax(in: period.days)
         let tile = Self(
             exercise: lift,
-            value: sessions.estimatedMax(in: period.days).map { "\(Int($0.rounded()))" } ?? TrainingTile.none,
+            value: pounds.map(Self.whole) ?? TrainingTile.none,
+            pounds: pounds,
             change: change.map(PercentChange.init),
             line: TrendLine(drawn.map { ($0.day, $0.pounds) }, over: period.days)
         )
         return (tile, change)
     }
+
+    /// An est. 1RM as every tile and Now show it: whole pounds, "413".
+    static func whole(_ pounds: Double) -> String { "\(Int(pounds.rounded()))" }
 }

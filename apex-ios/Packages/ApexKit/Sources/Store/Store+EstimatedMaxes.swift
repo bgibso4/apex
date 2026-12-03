@@ -12,6 +12,15 @@ extension Store {
         return Dictionary(uniqueKeysWithValues: rows.map { ($0["lift_id"] as String, $0["pounds"] as Double) })
     }
 
+    /// A lift's est. 1RM with when it was last stated (its row's change). Nil when it has none.
+    public func statedMax(of liftID: Exercise.ID) throws -> StatedMax? {
+        let row = try queue.read { database in
+            try Row.fetchOne(
+                database, sql: "SELECT pounds, updated_at FROM estimated_max WHERE lift_id = ?", arguments: [liftID])
+        }
+        return try row.map { StatedMax(pounds: $0["pounds"], stated: try Stored.date($0["updated_at"])) }
+    }
+
     /// States a lift's est. 1RM, in pounds: the lift's one row is made, or changed. The table refuses a weight
     /// that is not above nothing and under 10,000 lb.
     public func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The circle a day of the calendar is drawn in, wherever days are drawn: This week, the Workout tab's strip and
-/// Calendar (home-decisions, "Day states"; calendar-decisions, "Day states" and "Previous-program days"). Its view
+/// Calendar (home-decisions, "Day states"; calendar-decisions, "Day states"). Its view
 /// sets the size. The dashed ring is the Home demo's (one point, in the muted grey of its date).
 enum DayRing {
     case today
@@ -9,8 +9,6 @@ enum DayRing {
     case notLogged
     /// The moss circle, ringed in blue when it is today's.
     case done(isToday: Bool)
-    /// An earlier program's done day: the moss ring.
-    case doneEarlier
 
     private enum Metric {
         static let todayRing: CGFloat = 2
@@ -37,8 +35,6 @@ enum DayRing {
             Circle()
                 .fill(Tokens.Color.moss)
                 .strokeBorder(isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
-        case .doneEarlier:
-            Circle().strokeBorder(Tokens.Color.moss, lineWidth: Metric.ring)
         }
     }
 }

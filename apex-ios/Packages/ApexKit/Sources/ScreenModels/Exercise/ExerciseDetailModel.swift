@@ -33,6 +33,8 @@ import Training
     public var linkBeingEdited: LinkDraft?
     /// The link Remove took, while its Undo is offered.
     public internal(set) var removedLink: ExerciseLink?
+    /// Set est. 1RM's sheet, while it is open.
+    public var settingMax: SetMaxModel?
     /// Edit exercise's sheet, while it is open.
     public var editing: EditExerciseModel?
     /// The page, or the failure of the read it comes from: never an empty page.
@@ -70,7 +72,9 @@ import Training
     /// The catalog the last read made; nil when it failed.
     private(set) var catalog: ExerciseCatalog?
     private var history: Loaded<ProgressHistory>
-    private var isMainLift: Bool
+    private(set) var isMainLift: Bool
+    /// Ben's stated est. 1RM, read with the page.
+    private(set) var stated: StatedMax?
     /// Which of the chip's pages, 0 the latest.
     private var index = 0
     private var isStale = false
@@ -93,8 +97,10 @@ import Training
         links = read.links
         catalog = read.catalog
         linkHintSeen = read.linkHintSeen
+        stated = read.stated
         page = read.history.map {
-            ExerciseDetailPage(of: read.exercise, isMainLift: read.isMainLift, in: $0, chip: .sixMonths, index: 0)
+            ExerciseDetailPage(
+                of: read.exercise, isMainLift: read.isMainLift, stated: read.stated, in: $0, chip: .sixMonths, index: 0)
         }
     }
 
@@ -187,6 +193,7 @@ import Training
         links = read.links
         catalog = read.catalog
         linkHintSeen = read.linkHintSeen
+        stated = read.stated
         show(index)
     }
 
@@ -199,6 +206,7 @@ import Training
         var links: [ExerciseLink] = []
         var catalog: ExerciseCatalog?
         var linkHintSeen = true
+        var stated: StatedMax?
     }
 
     /// The catalog (the exercise as Ben edited it, the day it was archived), its links and Progress's read over the
@@ -210,13 +218,17 @@ import Training
         _ now: ProgressModel.Source
     ) -> Read {
         let stored = Loaded.reading("Exercise detail", logger: logger) {
-            (try storage.exercises(), try storage.links(of: exercise.id), try storage.hasSeenLinkHint())
+            (
+                try storage.exercises(), try storage.links(of: exercise.id), try storage.hasSeenLinkHint(),
+                try storage.statedMax(of: exercise.id)
+            )
         }
         let exercises: StoredExercises
         let links: [ExerciseLink]
         let linkHintSeen: Bool
+        let stated: StatedMax?
         switch stored {
-        case .loaded(let read): (exercises, links, linkHintSeen) = read
+        case .loaded(let read): (exercises, links, linkHintSeen, stated) = read
         case .failed(let failure): return Read(exercise: exercise, history: .failed(failure))
         }
         let catalog = ExerciseCatalog(programs: definitions, stored: exercises)
@@ -228,14 +240,22 @@ import Training
             archivedOn: catalog.archivedOn(exercise.id),
             links: links,
             catalog: catalog,
-            linkHintSeen: linkHintSeen
+            linkHintSeen: linkHintSeen,
+            stated: stated
         )
+    }
+
+    /// Today's page of 6M: what Set est. 1RM says, whatever page is on screen. Nil while the read failed.
+    func todaysPage() -> ExerciseDetailPage? {
+        guard case .loaded(let history) = history else { return nil }
+        return ExerciseDetailPage(
+            of: exercise, isMainLift: isMainLift, stated: stated, in: history, chip: .sixMonths, index: 0)
     }
 
     private func show(_ index: Int) {
         self.index = index
         page = history.map {
-            ExerciseDetailPage(of: exercise, isMainLift: isMainLift, in: $0, chip: chip, index: index)
+            ExerciseDetailPage(of: exercise, isMainLift: isMainLift, stated: stated, in: $0, chip: chip, index: index)
         }
     }
 }

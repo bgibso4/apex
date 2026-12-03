@@ -56,8 +56,35 @@ design"). Reported to the lead; nothing built.
 
 ## 5. Swap and Add exercise (pull request C)
 
-Both pick an exercise from All exercises' list and store (segment 14, pull request #242, migration v14). Built only
-once that is on `main`.
+Both pick an exercise from All exercises' list and store (segment 14, pull request #242, migration v14), worker
+`seg5w`.
+
+**The picker** is All exercises' catalog (`ExerciseCatalog(programs:stored:)`), its rows (`ExerciseRow`) and its
+search (`AllExercisesPage.sections(matching:filter:)`), shared, not copied. It leaves out an archived exercise and
+one already in the workout: everything a workout holds is keyed by exercise id, so an exercise is in it once.
+The demo's Swap sheet ranks four suggestions by movement pattern and an optional reason (round 17a); the app holds
+no movement patterns, and the brief makes the list All exercises', so Swap's sheet is the same picker with no
+reason (NEEDS BEN). Add's ✓ places the pick Next (after the open slot) or At the end (round 28a-32a).
+
+**Storage: migration `v17`, `workout_change`** (workout, exercise, `replaces`: the planned exercise it stands in
+for, or nil for one added). A table is truly needed: no table holds which exercise stands in for a planned one, nor
+an exercise the session does not plan, and both must survive a kill and reach Workout complete, Session detail and
+History. `workout_exercise` (v7) is one row an exercise for its RPE and would need the same migration to hold it.
+It depends on nothing of v16. One row an exercise a workout; Undo swap and the bin remove the row.
+- A swap of a slot's first exercise rewrites `workout_order.slot_id` in the same write (seg5z's note).
+- Add's Next writes the new order in the same write as the row (`reorder`'s statements, shared).
+- The read gives `WorkoutRecord.changes`; an exercise Ben added to the app comes with it from the `exercise` table,
+  a built-in one is found in the programs (`LiveWorkout`).
+
+**The live workout:** a swapped-in exercise takes the planned one's place, sets, reps and rest kind; its weight
+starts from its own last time, never from a percent of the other lift's est. 1RM. An added exercise is a slot of
+its own laid into `LiveWorkout.exercises` before `WorkoutOrder.arranged`, with last time's sets and reps, or 3 sets
+to fill in when never done (the demo: "Never done, you fill in the first set"; `0/3`). Its last time and PR history
+are read when it comes in.
+
+**Defaults (NEEDS BEN):** Swap is offered while the exercise has nothing logged (a swap would strand logged sets);
+swapped, the pill reads Undo swap, again only while nothing is logged. A swapped-in exercise's PRs are judged
+against its own history (the demo shows none, its sample having no history).
 
 ## Where it stands
 
@@ -142,3 +169,85 @@ For C (Swap, Add exercise), from #250's review:
   slot falls to the end (`WorkoutOrder.arranged`). Added exercises are not in `program.planned`: C must lay them into
   `LiveWorkout.exercises` before `arranged` runs, so Reorder sees them (and gives them the swipe-to-bin row).
 - Not verified on the phone: press-and-hold pick-up inside the scrolling sheet (the lab's pattern).
+
+## Hand-off (seg5w, 2026-12-02 night): C planned in section 5, store tests red, no product code
+
+The harness loaded `AGENTS.md` whole into context (the CLAUDE.md `@AGENTS.md` include); hand-off at ~40%. Branch
+`feat/ios-live-swap-add`, not pushed. Section 5 above is the design; build it as written. Already read, so do not
+read again: the demo's Add and Swap logic (`live.dc.html` lines 879-1025: Add's `place` puts the pick after the first
+unfinished slot (Next) or last (At the end); its seed line is "Last 120 lb × 10", or "Never done", 3 sets; Swap keeps
+the sets and takes the new exercise's weights; the card shows "for Barbell Row" under the name, line 144; Workout
+complete's swap row is "Dumbbell Row" / "for Barbell Row", line 1104; the foot labels at line 822).
+
+**Step 1, red now:** `Tests/StoreTests/WorkoutChangeStoreTests.swift` (committed, does not compile yet). The API it asks for:
+- `Training/WorkoutChange.swift`: `public struct WorkoutChange: Equatable, Sendable { exerciseID: Exercise.ID;
+  replaces: Exercise.ID?; stored: Exercise? }` with `init(exerciseID:replaces:stored: = nil)`. `stored` is the
+  exercise itself when Ben made it in New exercise (from the `exercise` table); nil for a built-in, which
+  `LiveWorkout` finds in `[program] + Program.builtIn` (as `Progression` does with `programs`).
+- `WorkoutRecord.changes: [WorkoutChange]` (init default `[]`), by `created_at` then id; read in
+  `Store.workout(_:in:withWhatItHolds:)` (`Store+Workouts.swift` ~line 281) beside `order`.
+- `Store+WorkoutChanges.swift`: `swap(_ planned:for:)`, `undoSwap(of:)`, `add(_:order:)` (order nil = none written;
+  otherwise the same statements as `reorder`: pull `reorder`'s body into a `static func keepOrder(_:of:in:)` and call
+  it from both). `swap`/`undoSwap` also `UPDATE workout_order SET slot_id = ? WHERE workout_id = ? AND slot_id = ?`.
+  `StoreError.noWorkout` with no open workout. To decode a stored exercise, pull the row mapping out of
+  `Store.exercises()` (`Store+Exercises.swift` lines 9-42) into a static helper and reuse it.
+- `Migrations+WorkoutChange.swift` `workoutChangeV17`, registered as `"v17"` after v15 in `Migrations.swift` line 313
+  (v16 is seg13e's; settle the name with the lead if v16 has merged first). Columns: id, workout_id REFERENCES workout,
+  exercise_id, replaces NULL, created_at, updated_at; checks copied from `workoutOrderV15` (slot_id's check for both
+  ids, `replaces <> exercise_id`); `UNIQUE (workout_id, exercise_id)` and `UNIQUE (workout_id, replaces)`. Also:
+  `schema.sql`, a migration test in the `WorkoutOrderTableTests` shape, `"workout_change"` in `removeWorkouts`'
+  list (`Store+Workouts.swift` line 223), `WorkoutStorage` gets the three writes. An exercise already in the workout
+  (planned, swapped in or added) is refused: check in the write against the session's planned ids is not possible in
+  Store, so the model refuses it (the picker leaves those out) and the unique index catches a second add.
+
+**Step 2, `LiveWorkout`** (`Training/LiveWorkout.swift` init ~line 140): map each planned member through
+`record.changes` (a swap replaces `planned.exercise`, keeps sets/amount/rpeCap/note, drops `percent`, so the weight is
+from `last[newID]`; `kind` stays the slot's); append each added change as `.single(PlannedExercise(...))` built from
+`last[id]` (`LastTime.sets.count`, reps of its first set) or 3 sets of `.reps` empty (needs a look at how an empty
+reps target is drawn), BEFORE `WorkoutOrder.arranged`. Add `Entry.replaced: Exercise?` (the planned exercise it
+stands for) and `Entry.isAdded: Bool` for the card line and Workout complete. `WorkoutSummary` and Session detail
+follow, since both build a `LiveWorkout`.
+
+**Step 3, model:** `LiveWorkoutModel` storage becomes `any WorkoutStorage & ExercisesStorage` (only
+`ProgramsModel.swift` line 190 builds it; tests use the real store). `last`/`histories` become `var`, read again for
+an id that comes in, and read for `record.changes` ids at open (line 87). The model is at its 250-line limit: put the
+picker in `LiveWorkoutModel+Swap.swift`. The picker reuses `AllExercisesPage` / `ExerciseRow` / `sections(matching:)`
+(`ScreenModels/Exercises/`); it needs `figures` from History, as `AllExercisesModel.read` builds them (line 99), so
+either share that read or pass empty figures (NEEDS BEN if rows then lose "last day · best").
+
+**Step 4, views and states:** foot Detail · Swap · Note (`ExerciseCardView.swift` ~line 150, Swap in the empty second
+place; "Undo swap" when swapped); "for <planned>" line under the name; ••• › Add exercise (the menu that holds
+Reorder); Reorder's swipe-to-bin for added rows; Workout complete's Added and Swapped sections
+(`WorkoutComplete.swift`, `WorkoutCompleteView.swift`). Designed state: the demo's "every section" summary (line
+1122) if `states.json` can reach it, else pictures by eye into `~/projects/apex/apex-ios/build/seg5w/`.
+
+## Hand-off (seg5v, 2026-12-02 night): C steps 1-2 green, 3 written, 4 next
+
+Branch `feat/ios-live-swap-add`, not pushed. Done: step 1 (`5fd8b83`: `workout_change` v17, `WorkoutChange`,
+`Store+WorkoutChanges.swift` with `swap`, `undoSwap`, `addToWorkout` (renamed from `add`), `removeFromWorkout` for
+Reorder's bin; `keepOrder` shared with `reorder`; `Store.addedExercises` shared with `exercises()`), step 2 (same
+commit: `LiveWorkout+Changes.swift`, `PlannedExercise+Changes.swift`, `Entry.replaced`, `Entry.isAdded`; an added
+exercise's rows come from its last time set by set). In flight (`2315d0f`, lint only, not compiled: the Mac was held):
+step 3, `LiveWorkoutModel+Swap.swift` (`swapLabel`, `swapTapped`, `openAdd`, `pickRow`, `addPicked(next:)`,
+`closePicker`), `ExercisePicker`, `AllExercisesModel.page` shared, `sections(…excluding:)`, History's read carries
+changes, `LiveWorkoutModel+Reading.swift` (moved for the 250-line limit), tests `LiveWorkoutSwapTests`. Next: run
+`make fast`, then step 4 (views).
+
+## Hand-off (seg5v, 2026-12-02 23:45): C coded, pictures to re-record, not pushed
+
+Steps 1-4 are built (`20d15f0f`, main merged `e61f1bbc`, AGENTS.md `84e1b63c`): `make fast` green, `make build` green,
+lint clean. `make affected` (mac before the run: CPU 60% idle, load 3.70 · calm): 34 passed, 1 failed:
+`LivePictureTests` states `live.exercises`, `live.rpe`, `live.prompt` differ because the open card's foot now
+draws Swap in its middle place (the demo's Detail · Swap · Note). Next: shut down and boot this checkout's simulator
+fresh, `make snapshots-record ONLY=ApexSnapshotTests/LivePictureTests`, `make retest`, `make compare` for the three
+and open them; pictures for Ben into `~/projects/apex/apex-ios/build/seg5v/` (the foot, the picker, Workout
+complete's Added and Swapped, by eye: no designed state reaches them); `make unused`; review; push; gate.
+NEEDS BEN: the picker has no suggestions, reasons or filter; Swap only while nothing is logged; Reorder's bin is a
+button (the demo swipes); Workout complete lists Added, Swapped, Skipped in that order; an added exercise with nothing
+logged counts as skipped; Session detail's target for an added exercise reads its last time's reps ("3 × 0" when
+never done).
+
+### Hand-off (seg5v, 2026-12-03, ready to push)
+
+Done: steps 1-4, the second agent's review fixed (a stood-in-for exercise refused by the store and left out of the picker; the bin and Swap hidden once a set is logged or running; Reorder's ✓ with the bin is one write; History searches what was swapped in and added; shared change reader), merged with main (v16 Edit exercise; ours stays v17). make fast, build, lint, unused, affected (35 passed) green. Next: push, PR, gate, merge, device.
+Not done from the review: Workout complete, Session detail and the resume card build an added exercise's plan without last time (3 sets of reps), so they can differ from the live screen for a timed one.

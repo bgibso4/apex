@@ -12,7 +12,7 @@ public nonisolated struct ProgramComplete: Equatable, Sendable {
     /// How long it ran and when: "11 weeks · Aug 3 – Oct 18" (`RunProgress.ran`).
     public let ran: String
     /// A bar per week in its blocks, each filled in moss by the share of its sessions done, as the ended
-    /// program's card fills its columns (`ProgramCard(ended:on:)`).
+    /// program's card fills its columns (`ProgramCard(ended:)`).
     public let blocks: [ProgramCard.Block]
     /// Adherence · PRs · Best streak (segment 7's plan, rule taken 7).
     public let stats: [SummaryStat]
@@ -23,16 +23,15 @@ public nonisolated struct ProgramComplete: Equatable, Sendable {
         guard let ran = progress.ran, let last = progress.run.lastDay(of: progress.program) else { return nil }
         name = progress.program.name
         self.ran = ran
-        blocks = ProgramCard(ended: progress, on: last).blocks
+        blocks = ProgramCard(ended: progress).blocks
         stats = Self.stats(of: progress, endingOn: last, history: history)
     }
 
     /// Adherence · PRs · Best streak of the run `progress` whose last day is `last`, with `history` its finished
     /// workouts as History knows them. The Program summary's top card says the same (summary-decisions, turn 3).
     static func stats(of progress: RunProgress, endingOn last: Day, history: [HistoryEntry]) -> [SummaryStat] {
-        let adherence = progress.adherence(endingOn: last)
-        // Rounded, but never to 100% with a session missed: 199 of 200 reads "99%".
-        let percent = adherence < 1 ? min(Int((adherence * 100).rounded()), 99) : 100
+        // A finished run with none due (none planned) says 0%, as it always has.
+        let percent = progress.adherencePercent(endingOn: last) ?? 0
         // The Program summary's Personal records rows (summary-decisions, after turn 10).
         let records = RunRecords.count(of: history)
         let streak = progress.bestStreak(endingOn: last)

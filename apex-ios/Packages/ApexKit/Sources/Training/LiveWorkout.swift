@@ -25,6 +25,10 @@ public struct LiveWorkout: Equatable, Sendable {
         /// Ben's answer to that offer. An answer to another offer (a set changed since) is none: it is worked out
         /// again (workout-notes).
         public let answer: ProgressionAnswer?
+        /// The planned exercise it stands in for (Swap): the card's "for Barbell Row". Nil when it is the plan's own.
+        public let replaced: Exercise?
+        /// Ben added it to the workout (Add exercise): no session plans it.
+        public let isAdded: Bool
 
         /// The prompt shows, unanswered: its card stays open, and leaving it is a no.
         public var isAsking: Bool { asked != nil }
@@ -141,19 +145,28 @@ public struct LiveWorkout: Equatable, Sendable {
             session.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
         let programs = [program] + Program.builtIn
+        let changed = Self.changed(
+            program.planned(session, inWeek: record.week), by: record.changes, among: programs, last: last)
         let placed = WorkoutOrder.arranged(
-            Array(program.planned(session, inWeek: record.week).enumerated()), by: record.order, id: { $0.element.id })
+            Array(changed.slots.enumerated()), by: record.order, id: { $0.element.id })
         exercises = placed.flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
             return slot.members.map { planned in
                 let id = planned.exercise.id
-                let kind = Self.kind(of: written[id])
+                let standsIn = changed.replaced[id]
+                let kind = Self.kind(of: written[standsIn?.id ?? id])
+                // A swapped-in exercise's weight starts from its own last time, never the other lift's est. 1RM.
                 let rows = Self.rows(
-                    planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id])
+                    planned,
+                    stored: stored[id] ?? [],
+                    maxes: maxes,
+                    last: kind == .mainLift && standsIn == nil ? nil : last[id],
+                    fromLast: changed.added.contains(id)
+                )
                 let offer = Progression.offer(
                     planned,
-                    isAccessory: kind == .accessory,
+                    isAccessory: planned.exercise.isAccessory(writtenAsOne: kind == .accessory),
                     rows: rows,
                     rpe: record.ratings[id],
                     lastWasHard: Progression.wasHard(last[id], of: id, among: programs)
@@ -167,7 +180,9 @@ public struct LiveWorkout: Equatable, Sendable {
                     rpe: record.ratings[id],
                     record: PersonalRecord.of(stored[id] ?? [], history: histories[id]),
                     offer: offer,
-                    answer: record.answers[id].flatMap { $0.offer == offer ? $0 : nil }
+                    answer: record.answers[id].flatMap { $0.offer == offer ? $0 : nil },
+                    replaced: standsIn,
+                    isAdded: changed.added.contains(id)
                 )
             }
         }
@@ -304,8 +319,13 @@ public struct LiveWorkout: Equatable, Sendable {
     /// its est. 1RM. A weight entered today is carried to the sets after it (workout-notes); before one is, any
     /// other weight is the weight Ben took at the last time's progression prompt, else the same set's then
     /// (`LastTime.values(forSet:)`), and empty the first time (5A).
+    /// `fromLast`: an added exercise, whose numbers are its last time's set by set, never a target's.
     private static func rows(
-        _ planned: PlannedExercise, stored: [LoggedSet], maxes: [Exercise.ID: Double], last: LastTime?
+        _ planned: PlannedExercise,
+        stored: [LoggedSet],
+        maxes: [Exercise.ID: Double],
+        last: LastTime?,
+        fromLast: Bool = false
     ) -> [Row] {
         let plannedWeight = planned.percent.flatMap { percent in
             maxes[planned.exercise.id].map { Double(PlannedWeight.pounds(percent: percent, of: $0)) }
@@ -319,12 +339,17 @@ public struct LiveWorkout: Equatable, Sendable {
                 return Row(number: number, values: set.values, isLogged: set.isLogged)
             }
             var values = SetValues()
-            switch planned.amount {
-            case .reps(let reps): values.reps = reps
-            case .seconds(let seconds): values.seconds = seconds
-            case .meters(let meters): values.meters = meters
-            // A set to failure's time is empty until it is run.
-            case .round, .toFailure: break
+            if fromLast {
+                values = last?.values(forSet: number) ?? SetValues()
+                values.pounds = nil
+            } else {
+                switch planned.amount {
+                case .reps(let reps): values.reps = reps
+                case .seconds(let seconds): values.seconds = seconds
+                case .meters(let meters): values.meters = meters
+                // A set to failure's time is empty until it is run.
+                case .round, .toFailure: break
+                }
             }
             let lastWeight = last?.taken ?? last?.values(forSet: number)?.pounds
             values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil

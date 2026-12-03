@@ -44,6 +44,7 @@ extension Store: HistoryStorage {
         let sets = try setsOfFinishedWorkouts(in: database)
         let ratings = try ratingsOfFinishedWorkouts(in: database)
         let ticks = try ticksOfFinishedWorkouts(in: database)
+        let changes = try changes(ofWorkouts: "workout_id IN (\(finished))", in: database)
         var workouts: [String: [WorkoutRecord]] = [:]
         for row in try Row.fetchAll(
             database,
@@ -64,6 +65,7 @@ extension Store: HistoryStorage {
                     sets: sets[id] ?? [],
                     ticked: ticks[id] ?? [],
                     ratings: ratings[id] ?? [:],
+                    changes: changes[id] ?? [],
                     id: bare.id
                 ))
         }

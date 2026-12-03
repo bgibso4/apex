@@ -97,12 +97,14 @@ struct DesignedStateTests {
         #expect(sections.first?.cards.map(\.name) == ["Pillars"])
         #expect(sections.first?.cards.first?.tag == "Week 3 of 11")
         #expect(sections.last?.cards.count == 5)
-        // Home, under the pushed screen, shows the same program: both read it once, through Programs.
+        // Home, under the pushed screen, shows the same program and week: both read it once, through Programs. Its
+        // columns are filled by what is done, Programs' are the calendar's greys.
         guard case .loaded(.active(let home)) = model.home.program else {
             Issue.record("Home, under Programs, shows no active program: \(model.home.program)")
             return
         }
-        #expect(home.card == sections.first?.cards.first)
+        #expect(home.card.id == sections.first?.cards.first?.id)
+        #expect(home.card.tag == sections.first?.cards.first?.tag)
     }
 
     @Test func previewWeeksIsTheMocksSummit() {

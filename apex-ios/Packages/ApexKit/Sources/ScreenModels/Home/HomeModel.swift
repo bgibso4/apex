@@ -44,14 +44,15 @@ import Training
     /// never passed off as nothing.
     public var program: Loaded<HomeProgram> {
         if case .failed(let failure) = checkIn.card { return .failed(failure) }
+        // The PRs of the Program card, the evening card and the celebration card are History's: a read of it that
+        // failed is never passed off as none.
+        if let failure = programs.historyFailure { return .failed(failure) }
         return programs.activeCard.map { card in
-            guard let card, let progress = programs.activeProgress else {
+            guard card != nil, let progress = programs.activeProgress else {
                 // The run that ended last, as it ran. None when no program has ever ended.
-                return programs.lastEnded.map { .ended(HomeEndedRun($0)) } ?? .none
+                return programs.lastEnded.map { .ended(HomeEndedRun($0, history: programs.runHistory)) } ?? .none
             }
-            return .active(
-                HomeRun(
-                    card: card, progress: progress, open: programs.openWorkout, finished: programs.runHistory))
+            return .active(HomeRun(progress: progress, open: programs.openWorkout, finished: programs.runHistory))
         }
     }
 

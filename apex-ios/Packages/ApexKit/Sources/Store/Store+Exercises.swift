@@ -3,50 +3,84 @@ import Foundation
 import GRDB
 import Training
 
-/// The tables `exercise`, `exercise_muscle` and `exercise_archive` (migration `v14`): the exercises Ben added and
-/// the ones he archived, built-in or added (`ExercisesStorage`).
+/// The tables `exercise`, `exercise_muscle` and `exercise_archive` (migration `v14`), `exercise_edit` and
+/// `exercise_edit_muscle` (`v16`): the exercises Ben added, the built-in ones he edited, and the ones he archived,
+/// built-in or added (`ExercisesStorage`). An exercise's links are `Store+ExerciseLinks.swift`.
 extension Store: ExercisesStorage {
     public func exercises() throws -> StoredExercises {
         try queue.read { database in
-            var muscles: [String: Set<Muscle>] = [:]
-            for row in try Row.fetchAll(database, sql: "SELECT exercise_id, muscle FROM exercise_muscle") {
-                muscles[row["exercise_id"], default: []].insert(try Self.muscle(row["muscle"]))
+            let added = try Self.addedExercises(in: database)
+            var archived: [Exercise.ID: Day] = [:]
+            for row in try Row.fetchAll(database, sql: "SELECT exercise_id, archived_on FROM exercise_archive") {
+                archived[row["exercise_id"]] = try Self.day(row["archived_on"])
             }
-            let added = try Row.fetchAll(
+            var editedMuscles: [String: Set<Muscle>] = [:]
+            for row in try Row.fetchAll(database, sql: "SELECT exercise_id, muscle FROM exercise_edit_muscle") {
+                editedMuscles[row["exercise_id"], default: []].insert(try Self.muscle(row["muscle"]))
+            }
+            var edited: [Exercise.ID: ExerciseFields] = [:]
+            for row in try Row.fetchAll(
                 database,
-                sql: """
-                    SELECT id, name, equipment, lift_type, progression_step, note FROM exercise
-                    ORDER BY name COLLATE NOCASE, id
-                    """
-            ).map { row in
-                let id: String = row["id"]
-                let equipment = try (row["equipment"] as String?).map(Self.equipment)
-                return Exercise(
-                    id: id,
+                sql: "SELECT exercise_id, name, equipment, lift_type, progression_step, note FROM exercise_edit")
+            {
+                let id: String = row["exercise_id"]
+                edited[id] = ExerciseFields(
                     name: row["name"],
-                    takesWeight: equipment != .bodyweight,
-                    trains: muscles[id] ?? [],
-                    equipment: equipment,
+                    muscles: editedMuscles[id] ?? [],
+                    equipment: try (row["equipment"] as String?).map(Self.equipment),
                     liftType: try Self.liftType(row["lift_type"]),
                     progressionStep: row["progression_step"],
                     note: row["note"]
                 )
             }
-            var archived: [Exercise.ID: Day] = [:]
-            for row in try Row.fetchAll(database, sql: "SELECT exercise_id, archived_on FROM exercise_archive") {
-                archived[row["exercise_id"]] = try Self.day(row["archived_on"])
-            }
-            return StoredExercises(added: added, archived: archived)
+            return StoredExercises(added: added, archived: archived, edited: edited)
+        }
+    }
+
+    /// The exercises Ben added that `condition` picks (all of them by default), with their muscles, by name then
+    /// id: All exercises' list, and a workout's changes (`Store+WorkoutChanges.swift`).
+    static func addedExercises(
+        in database: Database, where condition: String = "1", arguments: StatementArguments = []
+    ) throws -> [Exercise] {
+        var muscles: [String: Set<Muscle>] = [:]
+        for row in try Row.fetchAll(
+            database,
+            sql: """
+                SELECT exercise_id, muscle FROM exercise_muscle
+                WHERE exercise_id IN (SELECT id FROM exercise WHERE \(condition))
+                """,
+            arguments: arguments)
+        {
+            muscles[row["exercise_id"], default: []].insert(try muscle(row["muscle"]))
+        }
+        return try Row.fetchAll(
+            database,
+            sql: """
+                SELECT id, name, equipment, lift_type, progression_step, note FROM exercise WHERE \(condition)
+                ORDER BY name COLLATE NOCASE, id
+                """,
+            arguments: arguments
+        ).map { row in
+            let id: String = row["id"]
+            let equipment = try (row["equipment"] as String?).map(Self.equipment)
+            return Exercise(
+                id: id,
+                name: row["name"],
+                takesWeight: equipment != .bodyweight,
+                trains: muscles[id] ?? [],
+                equipment: equipment,
+                liftType: try liftType(row["lift_type"]),
+                progressionStep: row["progression_step"],
+                note: row["note"]
+            )
         }
     }
 
     @discardableResult
-    public func add(_ exercise: NewExercise) throws -> Exercise.ID {
+    public func add(_ exercise: ExerciseFields) throws -> Exercise.ID {
         let id = Stored.id(UUID())
         let changed = Stored.instant(now())
-        let note = exercise.note.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap {
-            $0.isEmpty ? nil : $0
-        }
+        let note = Self.note(exercise)
         try write { database in
             try database.execute(
                 sql: """
@@ -66,6 +100,43 @@ extension Store: ExercisesStorage {
         return id
     }
 
+    public func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws {
+        let changed = Stored.instant(now())
+        let arguments: StatementArguments = [
+            fields.name.trimmingCharacters(in: .whitespacesAndNewlines), fields.equipment?.rawValue,
+            fields.liftType.rawValue, fields.progressionStep, Self.note(fields), changed, id,
+        ]
+        try write { database in
+            try database.execute(
+                sql: """
+                    UPDATE exercise SET name = ?, equipment = ?, lift_type = ?, progression_step = ?, note = ?,
+                        updated_at = MAX(?, created_at)
+                    WHERE id = ?
+                    """,
+                arguments: arguments)
+            let isAdded = database.changesCount > 0
+            let table = isAdded ? "exercise_muscle" : "exercise_edit_muscle"
+            if !isAdded {
+                try database.execute(
+                    sql: """
+                        INSERT INTO exercise_edit (name, equipment, lift_type, progression_step, note, created_at,
+                            updated_at, exercise_id)
+                        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)
+                        ON CONFLICT (exercise_id) DO UPDATE SET name = excluded.name, equipment = excluded.equipment,
+                            lift_type = excluded.lift_type, progression_step = excluded.progression_step,
+                            note = excluded.note, updated_at = MAX(excluded.updated_at, created_at)
+                        """,
+                    arguments: arguments)
+            }
+            try database.execute(sql: "DELETE FROM \(table) WHERE exercise_id = ?", arguments: [id])
+            for muscle in fields.muscles {
+                try database.execute(
+                    sql: "INSERT INTO \(table) (exercise_id, muscle) VALUES (?, ?)",
+                    arguments: [id, Self.stored(muscle)])
+            }
+        }
+    }
+
     public func archive(_ id: Exercise.ID, on day: Day) throws {
         let changed = Stored.instant(now())
         try write { database in
@@ -82,6 +153,11 @@ extension Store: ExercisesStorage {
         try write { database in
             try database.execute(sql: "DELETE FROM exercise_archive WHERE exercise_id = ?", arguments: [id])
         }
+    }
+
+    /// A note of only spaces is none.
+    private static func note(_ fields: ExerciseFields) -> String? {
+        fields.note.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// A muscle as the table writes it: its name in lowercase with hyphens.

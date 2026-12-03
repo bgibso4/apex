@@ -311,6 +311,9 @@ enum Migrations {
         }
         migrator.registerMigration("v14") { database in try database.execute(sql: exercisesV14) }
         migrator.registerMigration("v15") { database in try database.execute(sql: workoutOrderV15) }
+        migrator.registerMigration("v16") { database in try database.execute(sql: exerciseEditsV16) }
+        migrator.registerMigration("v17") { database in try database.execute(sql: workoutChangeV17) }
+        migrator.registerMigration("v18") { database in try database.execute(sql: settingsV18) }
         return migrator
     }()
 }

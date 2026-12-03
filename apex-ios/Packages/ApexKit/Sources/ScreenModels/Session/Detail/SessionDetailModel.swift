@@ -30,17 +30,19 @@ import Training
     /// Takes the page off the path: once it is deleted, or found gone. Whoever pushed it sets it.
     public var leave: () -> Void = {}
 
-    private let storage: any SessionDetailStorage
-    private let programs: [Program]
+    private let storage: any SessionDetailStorage & UnitsStorage
+    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
+    /// made is named as edited (`ExerciseCatalog`).
+    private let programs: () -> [Program]
     private let recovery: (any RecoverySource)?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `recovery` is where That day reads from, through its gateway; nil for none, which leaves the card out.
     public init(
         id: UUID,
-        storage: any SessionDetailStorage,
+        storage: any SessionDetailStorage & UnitsStorage,
         recovery: (any RecoverySource)? = nil,
-        programs: [Program] = Program.builtIn
+        programs: @autoclosure @escaping () -> [Program] = Program.builtIn
     ) {
         self.id = id
         self.storage = storage
@@ -56,14 +58,18 @@ import Training
         page = .reading("The session", logger: logger) {
             guard let workout = try storage.finishedWorkout(id) else { return nil }
             record = workout.record
-            guard let program = programs.first(where: { $0.id == workout.run.programID }),
+            guard let program = programs().first(where: { $0.id == workout.run.programID }),
                 let session = program.sessions.first(where: { $0.id == workout.record.sessionID })
             else {
                 throw HistoryEntry.NotInThisBuild(
                     description: "The session is of a program this build does not have: \(workout.run.programID)")
             }
             return SessionDetailPage(
-                program: program, session: session, workout: workout, recovery: recovery(on: workout.record.day))
+                program: program,
+                session: session,
+                workout: workout,
+                recovery: recovery(on: workout.record.day),
+                measures: Measures(try storage.units()))
         }
         if case .loaded(nil) = page { leave() }
     }

@@ -205,6 +205,15 @@ import Training
         #expect(try self.page(trends).label == "No program")
     }
 
+    @Test func aProgramThatBeginsInThreeWeeksIsTheWeekEndingToday() throws {
+        try store.startRun(of: "pillars", on: today.adding(days: 21))
+        let trends = try trends()
+        trends.pick(.program)
+
+        #expect(try page(trends).weeks == 1)
+        #expect(try page(trends).graphs.allSatisfy { $0.chart.months.count == 1 })
+    }
+
     @Test func inKilometersDistanceAndPaceAreInKilometers() throws {
         try store.setDistanceUnit(.kilometers)
         let page = try page(try trends())

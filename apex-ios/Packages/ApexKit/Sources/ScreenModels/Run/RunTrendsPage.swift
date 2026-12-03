@@ -105,7 +105,8 @@ private nonisolated struct Window {
             // The week that holds the page's last day, and each before it that holds a day of the page.
             let lastDay = min(days.upperBound, today)
             last = today.adding(days: -7 * (today.days(since: lastDay) / 7))
-            weeks = last.days(since: days.lowerBound) / 7 + 1
+            // A program that begins after today has no week of its own yet: the week ending today, alone.
+            weeks = last.days(since: min(days.lowerBound, last)) / 7 + 1
             label = periods[index].label
             canGoBack = index + 1 < periods.count
         }

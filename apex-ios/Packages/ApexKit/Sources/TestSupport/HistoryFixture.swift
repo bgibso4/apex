@@ -210,7 +210,7 @@ extension DesignedState {
     /// day, Sunday Oct 18, seen the Monday after, its summary opened from Home's program-complete card. Ended
     /// (summaryEnded.dc.html): the same sample to Wednesday Aug 19 and the run ended on Thursday Aug 20, the day the
     /// mocks are drawn on, its summary opened from Home's ended card two days later. The numbers are the sample's,
-    /// not the demo's.
+    /// not the demo's. In kilograms (`summary.kilograms`): the finished run's, with the Weight setting at kg.
     @MainActor func summary() -> AppModel {
         let ended = self == .summaryEnded
         let today = Day.fixture(ended ? "2026-08-22" : "2026-10-19")
@@ -222,6 +222,7 @@ extension DesignedState {
                 forSummary: true
             )
             if ended { try $0.endRun(on: .mockToday) }
+            if self == .summaryKilograms { try $0.setWeightUnit(.kilograms) }
         }
         let home = HomeModel(programs: programs, recovery: SampleRecovery())
         home.openSummary()

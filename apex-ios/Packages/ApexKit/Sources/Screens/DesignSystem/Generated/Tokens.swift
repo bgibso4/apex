@@ -211,6 +211,13 @@ enum Tokens {
         static let recordTagOut = Animation.easeOut(duration: 0.1)
         static let revealFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.3)
         static let revealFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2)
+        static let reviewButtonTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.25)
+        static let reviewCount = Animation.timingCurve(0.33, 1, 0.68, 1, duration: 0.7)
+        static let reviewFrameRise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.36)
+        static let reviewGroundIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.26)
+        static let reviewMoreLinkOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.15)
+        static let reviewMoreOpen = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.45)
+        static let reviewMoreRows = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.32)
         static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
@@ -233,6 +240,10 @@ enum Tokens {
             static let pressHold: TimeInterval = 0.35
             static let recordTagDelay: TimeInterval = 0.15
             static let revealFadeDelay: TimeInterval = 0.12
+            static let reviewFirstRiseDelay: TimeInterval = 0.36
+            static let reviewGroundDelay: TimeInterval = 0.16
+            static let reviewLeaveDelay: TimeInterval = 0.1
+            static let reviewMoreRowsDelay: TimeInterval = 0.14
             static let riseStagger: TimeInterval = 0.055
             static let storyEdgeDelay: TimeInterval = 0.6
             static let storyRecordRowsDelay: TimeInterval = 1.1

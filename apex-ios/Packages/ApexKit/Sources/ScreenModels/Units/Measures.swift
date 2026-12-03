@@ -19,7 +19,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     public func weight(_ pounds: Double) -> String {
         switch units.weight {
         case .pounds: pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
-        case .kilograms: Self.oneDecimal(shown(pounds))
+        case .kilograms: Self.oneDecimal(weightValue(pounds))
         }
     }
 
@@ -33,7 +33,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
 
     /// "209", "95": to the nearest whole pound or kilogram, as an est. 1RM is shown.
-    public func wholeWeight(_ pounds: Double) -> String { "\(Int(shown(pounds).rounded()))" }
+    public func wholeWeight(_ pounds: Double) -> String { "\(Int(weightValue(pounds).rounded()))" }
 
     /// "209 lb", "95 kg".
     public func wholeWeightWithUnit(_ pounds: Double) -> String { "\(wholeWeight(pounds)) \(weightUnit)" }
@@ -44,7 +44,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "+6": how much `pounds` is over `before`, both to the whole pound or kilogram as an est. 1RM is shown; "+<1"
     /// when both are written the same.
     public func wholeGain(_ pounds: Double, over before: Double) -> String {
-        let gain = Int(shown(pounds).rounded()) - Int(shown(before).rounded())
+        let gain = Int(weightValue(pounds).rounded()) - Int(weightValue(before).rounded())
         return gain > 0 ? "+\(gain)" : "+<1"
     }
 
@@ -96,8 +96,8 @@ public nonisolated struct Measures: Equatable, Sendable {
     private static let kilogramsPerPound = 0.453_592_37
     private static let metersPerMile = 1_609.344
 
-    /// A weight in the Weight setting's unit, unrounded.
-    private func shown(_ pounds: Double) -> Double {
+    /// A weight in the Weight setting's unit, unrounded: what a number counted up to it counts to.
+    public func weightValue(_ pounds: Double) -> Double {
         switch units.weight {
         case .pounds: pounds
         case .kilograms: pounds * Self.kilogramsPerPound

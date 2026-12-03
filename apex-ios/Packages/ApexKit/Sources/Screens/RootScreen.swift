@@ -35,6 +35,14 @@ public struct RootScreen: View {
         .overlay {
             if let review = model.review {
                 ProgramReviewScreen(model: review)
+                    // In through the last session's Done once Workout complete has started to fade (r1); out over
+                    // what it leaves for (r5).
+                    .transition(
+                        .asymmetric(
+                            insertion: .opacity.animation(
+                                Tokens.Motion.reviewGroundIn.delay(Tokens.Motion.Duration.reviewGroundDelay)),
+                            removal: .opacity.animation(Tokens.Motion.revealFadeIn)
+                        ))
             }
         }
     }

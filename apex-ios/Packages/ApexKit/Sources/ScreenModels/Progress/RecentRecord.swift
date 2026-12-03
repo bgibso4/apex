@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Training
 
 /// A row of Recent PRs: "Back Squat", "8-rep record · Mon", "285 lb" (progress-decisions, Locked "Recent PRs").
@@ -8,13 +9,15 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
     /// What it is and the day it was set.
     public let line: String
     public let value: String
+    /// The workout that set it, which the row opens (Session detail). Nil only for a workout never read from storage.
+    public let workout: UUID?
 
     /// Every PR of `entries` as History judged it (`WorkoutSummary.records`), the newest workout first, a
     /// workout's in its session's order.
     static func records(of entries: [HistoryEntry], today: Day) -> [Self] {
-        let records = entries.flatMap { entry in entry.summary.records.map { (entry.day, $0) } }
+        let records = entries.flatMap { entry in entry.summary.records.map { (entry, $0) } }
         return records.enumerated().map { index, pair in
-            let (day, record) = pair
+            let (entry, record) = pair
             let kind: String =
                 switch record.kind {
                 case .estimatedMax: "Est. 1RM"
@@ -23,8 +26,10 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
             return Self(
                 id: index,
                 name: record.exercise.name,
-                line: "\(kind) · \(written(day, today: today))",
-                value: record.kind.value
+                line: "\(kind) · \(written(entry.day, today: today))",
+                // Every screen's weights but Session detail's follow the setting in follow-up 7.
+                value: record.kind.value(in: .standard),
+                workout: entry.record.id
             )
         }
     }

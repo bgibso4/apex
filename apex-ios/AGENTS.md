@@ -8,13 +8,13 @@ This file is the core: every session reads it. The rules of each screen and laye
 
 | Before you touch | Read | Was | Size |
 |---|---|---|---|
-| The store: any change to the store, a migration or a query | `docs/areas/data.md` | "Data" | 19.9 KB |
+| The store: any change to the store, a migration or a query | `docs/areas/data.md` | "Data" | 20.5 KB |
 | A program's preview or its overview | `docs/areas/programs.md` | "A program's two screens" | 10.4 KB |
 | Home | `docs/areas/home.md` | "Home" | 12.0 KB |
 | The Workout tab, the live workout, Workout complete, the lock-screen card and Dynamic Island, the rest-over banner | `docs/areas/workout-tab.md` | "The Workout tab" | 17.6 KB |
 | History | `docs/areas/history.md` | "History" | 2.3 KB |
 | Calendar | `docs/areas/calendar.md` | "Calendar" | 3.3 KB |
-| Session detail | `docs/areas/session-detail.md` | "Session detail" | 3.4 KB |
+| Session detail | `docs/areas/session-detail.md` | "Session detail" | 3.8 KB |
 | Program summary | `docs/areas/program-summary.md` | "Program summary" | 4.4 KB |
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
 | Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 4.0 KB |
@@ -105,6 +105,7 @@ Debug builds only, so APEX Dev only; a Release build ignores them. Parsed in `Co
 | `-UITest` | no animations (UIKit's are switched off, and what arrives with motion is in place from the start: `docs/areas/pushed-screens-and-motion.md`), and the database is `uitest.sqlite`, the UI tests' own, beside APEX Dev's `apex.sqlite`: a UI test never opens the data he tries things on, and no Debug build opens APEX's ("Two apps") |
 | `-FreshData` | with `-UITest` only: that database is removed before it is opened, so the app starts from nothing. Alone it does nothing: no flag removes the real database |
 | `-State <name>` | opens the app in a designed state (`make run STATE=`), or with the device lab open at an exhibit (`lab.motion`). An unknown name stops the app with a message listing the known ones |
+| `-Weight lb\|kg`, `-Distance mi\|km` | the real app stores that units setting at launch, and it stays until a flag changes it again: there is no Settings screen yet. A value that is no unit is ignored |
 
 ## Import line
 
@@ -212,6 +213,7 @@ Build what the design rules imply and keep going. A worker lists the gap, with t
 - Swift 6 language mode, Approachable Concurrency. Banned: `Task.detached`, `@unchecked Sendable`, disabling concurrency checking.
 - `package` access between package modules; `public` only for what the app or tests use.
 - User-facing copy uses middots (" · ") and never em dashes.
+- **Every number that carries a unit goes through `Measures`** (`ScreenModels/Units/`; README "Units"): weight in lb or kg, distance in mi or km, pace following distance, from the settings in `setting` (`UnitsStorage`). Storage holds pounds and meters. No screen writes "lb" or "mi" itself; the screens built before it still do until follow-up 7 of the 2026-12-02 export converts them.
 - Log with `os.Logger` (subsystem `com.cadre.apex`, category = module); never `print()`. `try?` only with a comment saying why.
 - One primary type per file. Inject collaborators; no singletons. Protocols only at real seams.
 - **Everything outside the app is reached through a gateway** (Ben, 2026-11-29: "This is foundational"). A third-party package, or a framework that reaches a system outside the app (the database library, iCloud, Cloudflare, Whoop, crash reporting, a charts library, the Live Activity framework), is imported in exactly one module or folder. That place puts a protocol or a component of our own in front of it, and the rest of the app uses only that: nothing else imports the dependency or names its types. The reason: what is plugged in behind the gateway (another database, another server, another library) can then change without the rest of the code changing, and its logic never leaks into the app. The gateway is built with the first use, not later. SwiftUI is the exception, and stays inside `Screens`.

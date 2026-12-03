@@ -55,7 +55,8 @@ struct EstimatedMaxCard: View {
     /// The graph's readout while it is pressed; at rest Now and Best.
     private var readout: TrendReadout {
         if let trend = page.trend, let pick { return trend.readout(of: pick) }
-        return TrendReadout(label: "Now", value: page.now, cornerLabel: "Best", corner: page.best ?? "", context: "")
+        return TrendReadout(
+            label: page.nowLabel, value: page.now, cornerLabel: "Best", corner: page.best ?? "", context: "")
     }
 
     private var explanation: some View {

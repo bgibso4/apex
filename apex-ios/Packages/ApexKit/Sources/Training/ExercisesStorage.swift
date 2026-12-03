@@ -37,6 +37,12 @@ public protocol ExercisesStorage {
     /// Puts a removed link back as it was, in its place (Remove's Undo).
     func restoreLink(_ link: ExerciseLink) throws
 
+    /// A lift's est. 1RM as Ben last stated it, with when (`StatedMax`). Nil when he has stated none.
+    func statedMax(of liftID: Exercise.ID) throws -> StatedMax?
+
+    /// States a lift's est. 1RM, in pounds (Set est. 1RM). Above nothing and under 10,000 lb.
+    func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws
+
     /// Resources' one-time line ("Press and hold a link to edit or remove it.") has gone for good.
     func hasSeenLinkHint() throws -> Bool
 

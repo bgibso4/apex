@@ -1,0 +1,99 @@
+import Core
+import ScreenModels
+import Testing
+
+/// The one formatter a number with a unit goes through (README "Units"; settings-decisions 2b). The database
+/// holds pounds and meters; what is shown follows the two settings.
+struct MeasuresTests {
+    private let pounds = Measures(Units(weight: .pounds, distance: .miles))
+    private let kilograms = Measures(Units(weight: .kilograms, distance: .kilometers))
+
+    @Test func poundsAreShownAsStored() {
+        #expect(pounds.weight(225) == "225")
+        #expect(pounds.weight(162.5) == "162.5")
+        #expect(pounds.weight(2.25) == "2.25")
+        #expect(pounds.weight(1_500) == "1500")
+        #expect(pounds.weightUnit == "lb")
+        #expect(pounds.weightWithUnit(225) == "225 lb")
+    }
+
+    @Test func kilogramsAreConvertedToOneDecimal() {
+        #expect(kilograms.weight(225) == "102.1")
+        #expect(kilograms.weight(45) == "20.4")
+        #expect(kilograms.weightUnit == "kg")
+        #expect(kilograms.weightWithUnit(225) == "102.1 kg")
+    }
+
+    @Test func aWholeKilogramDropsItsDecimal() {
+        // 220.462… lb is 100 kg; 0 is 0.
+        #expect(kilograms.weight(220.4623) == "100")
+        #expect(kilograms.weight(0) == "0")
+    }
+
+    @Test func aKilogramThatRoundsUpToAWholeDropsItsDecimal() {
+        // 220.4 lb is 99.97 kg.
+        #expect(kilograms.weight(220.4) == "100")
+        #expect(kilograms.weight(1) == "0.5")
+    }
+
+    @Test func aCarrysWeightColumnIsHeadedByItsUnit() {
+        #expect(pounds.weightHeading == "Lb")
+        #expect(kilograms.weightHeading == "Kg")
+    }
+
+    @Test func milesAndKilometersAreShownToOneDecimal() {
+        #expect(pounds.distance(5_000) == "3.1")
+        #expect(pounds.distanceUnit == "mi")
+        #expect(pounds.distanceWithUnit(5_000) == "3.1 mi")
+        #expect(kilograms.distance(5_000) == "5")
+        #expect(kilograms.distance(8_369) == "8.4")
+        #expect(kilograms.distanceUnit == "km")
+        #expect(kilograms.distanceWithUnit(0) == "0 km")
+    }
+
+    @Test func paceFollowsDistance() {
+        // 5,000 m in 30:30: 9:49 a mile, 6:06 a kilometer.
+        #expect(pounds.pace(seconds: 1_830, meters: 5_000) == "9:49")
+        #expect(pounds.paceUnit == "/mi")
+        #expect(pounds.paceWithUnit(seconds: 1_830, meters: 5_000) == "9:49 /mi")
+        #expect(kilograms.pace(seconds: 1_830, meters: 5_000) == "6:06")
+        #expect(kilograms.paceUnit == "/km")
+    }
+
+    @Test func paceRoundsToTheSecondAndCarriesIntoTheMinute() {
+        // 1,000 m in 359.6 s rounds to 6:00, never 5:60.
+        #expect(kilograms.pace(seconds: 359.6, meters: 1_000) == "6:00")
+    }
+
+    @Test func noDistanceHasNoPace() {
+        #expect(pounds.pace(seconds: 600, meters: 0) == nil)
+        #expect(pounds.paceWithUnit(seconds: 600, meters: 0) == nil)
+    }
+
+    @Test func theStandardUnitsAreTheMocks() {
+        #expect(Units.standard == Units(weight: .pounds, distance: .miles))
+    }
+
+    @Test func aWholeWeightIsToTheNearestPoundOrKilogram() {
+        #expect(pounds.wholeWeightWithUnit(208.6) == "209 lb")
+        #expect(kilograms.wholeWeightWithUnit(208.6) == "95 kg")
+    }
+
+    @Test func aDistanceKeptAsTypedIsShownInTheSetting() {
+        let typed = Measures.meters(3.4, in: .miles)
+
+        #expect(pounds.distanceWithUnit(typed) == "3.4 mi")
+        #expect(kilograms.distanceWithUnit(typed) == "5.5 km")
+        #expect(kilograms.distanceWithUnit(Measures.meters(5, in: .kilometers)) == "5 km")
+    }
+
+    @Test func aChartsScaleTakesTheShownDistanceAsAPlainNumber() {
+        #expect(abs(pounds.distanceValue(Measures.meters(3.4, in: .miles)) - 3.4) < 1e-9)
+        #expect(abs(kilograms.distanceValue(5_000) - 5) < 1e-9)
+    }
+
+    @Test func paceOfADistanceKeptAsTyped() {
+        // 3.4 mi in 32:00: 9:25 a mile.
+        #expect(pounds.paceWithUnit(seconds: 1_920, meters: Measures.meters(3.4, in: .miles)) == "9:25 /mi")
+    }
+}

@@ -142,11 +142,11 @@ struct LiveWorkoutSkipSheetTests {
         #expect(try store.finishedWorkouts().count == 1)
         #expect(
             app.workout.complete?.skipped == [
-                WorkoutComplete.Skipped(name: "Barbell Row", reason: "Machine busy"),
-                WorkoutComplete.Skipped(name: "Overhead Press", reason: nil),
-                WorkoutComplete.Skipped(name: "Plyo Push-up", reason: nil),
-                WorkoutComplete.Skipped(name: "Copenhagen Plank", reason: nil),
-                WorkoutComplete.Skipped(name: "Hammer Curl", reason: nil),
+                WorkoutComplete.NameRow(name: "Barbell Row", line: "Machine busy"),
+                WorkoutComplete.NameRow(name: "Overhead Press", line: nil),
+                WorkoutComplete.NameRow(name: "Plyo Push-up", line: nil),
+                WorkoutComplete.NameRow(name: "Copenhagen Plank", line: nil),
+                WorkoutComplete.NameRow(name: "Hammer Curl", line: nil),
             ])
     }
 

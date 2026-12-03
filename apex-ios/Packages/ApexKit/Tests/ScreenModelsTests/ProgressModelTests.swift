@@ -188,6 +188,28 @@ struct ProgressModelTests: ProgressTesting {
 
     // MARK: - Recent PRs
 
+    /// A Recent PRs row opens the workout that set it: its Session detail, pushed on Progress's path (Ben,
+    /// 2026-12-02: "are we supposed to be able to on the progress screen be able to click the PR to take to that
+    /// workout? ... It's not working though").
+    @Test func aRecentRecordOpensItsWorkout() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        try squat(week: 2, on: "2026-08-10", 310)
+        let progress = AppModel(home: home()).progress
+        progress.appear()
+
+        progress.open(try #require(try page(progress).records.first))
+
+        guard case .sessionDetail(let detail) = progress.path.last else {
+            Issue.record("No Session detail was pushed: \(progress.path)")
+            return
+        }
+        guard case .loaded(let shown?) = detail.page else {
+            Issue.record("Session detail shows nothing: \(detail.page)")
+            return
+        }
+        #expect(shown.title == "Mon, Aug 10")
+    }
+
     /// Every PR of the page's workouts, the newest first, by the day it was set: today, a weekday within the week,
     /// else the date. Three shown; the foot opens the rest in place and closes them, and a new page closes them.
     @Test func recentRecordsAreThePagesPRsNewestFirst() throws {

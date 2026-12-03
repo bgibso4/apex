@@ -33,6 +33,8 @@ struct ExerciseCardView: View {
         let detail: () -> Void
         /// Note, at the open card's foot, and the note it shows: the Note sheet.
         let note: () -> Void
+        /// Swap or Undo swap, the foot's middle pill.
+        let swap: () -> Void
     }
 
     /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
@@ -46,6 +48,8 @@ struct ExerciseCardView: View {
         static let footTop: CGFloat = 10
         static let footGap: CGFloat = 8
         static let footPill: CGFloat = 34
+        /// The swapped card's "for Barbell Row" under its name: `margin-top:3px`.
+        static let standsForTop: CGFloat = 3
         /// The note's row above the foot: `min-height:40px`.
         static let noteLine: CGFloat = 40
         /// ✎ to the note: `gap:8px`.
@@ -96,11 +100,21 @@ struct ExerciseCardView: View {
             HStack(alignment: .firstTextBaseline) {
                 // The name row closes the card, as a closed one's opens it (Ben in the gym, 2026-12-01).
                 Button(action: actions.close) {
-                    Text(card.name)
-                        .font(Tokens.Typography.cardName)
-                        .foregroundStyle(Tokens.Color.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(.rect)
+                    VStack(alignment: .leading, spacing: Metric.standsForTop) {
+                        HStack(spacing: Metric.footGap) {
+                            Text(card.name)
+                                .font(Tokens.Typography.cardName)
+                                .foregroundStyle(Tokens.Color.text)
+                            if card.standsFor != nil { Tag(text: "Swapped", isQuiet: true) }
+                        }
+                        if let standsFor = card.standsFor {
+                            Text(standsFor)
+                                .font(Tokens.Typography.meta)
+                                .foregroundStyle(Tokens.Color.textSecondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("live.name.\(card.id)")
@@ -173,14 +187,18 @@ struct ExerciseCardView: View {
     }
 
     /// Detail · Swap · Note at the open card's foot, three tonal pills in a row (workout-decisions, the locked
-    /// controls: "34pt tonal pills (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap
-    /// is not built (pull request C), so Detail and Note take the first two of the three places (NEEDS BEN).
+    /// controls: "34pt tonal pills (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap's
+    /// place stays empty once a set is logged, and on an added exercise (defaults).
     /// Design: design/export/app/live.dc.html (`display:flex;gap:8px;margin-top:10px`, each `flex:1`).
     private var foot: some View {
         HStack(spacing: Metric.footGap) {
             footPill("Detail", id: "live.detail.\(card.id)", action: actions.detail)
+            if let swap = card.swap {
+                footPill(swap, id: "live.swap.\(card.id)", action: actions.swap)
+            } else {
+                Color.clear.frame(maxWidth: .infinity)
+            }
             footPill("Note", id: "live.note.\(card.id)", action: actions.note)
-            Color.clear.frame(maxWidth: .infinity)
         }
         .padding(.top, Metric.footTop)
     }

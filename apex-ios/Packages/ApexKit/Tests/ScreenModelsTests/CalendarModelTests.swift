@@ -119,12 +119,14 @@ struct CalendarModelTests {
         #expect(today.isToday)
     }
 
-    @Test func anEarlierProgramsDayIsAMossRing() throws {
+    /// Ben, 2026-12-02: "just be green fill all the time ... we actually have a nice separator in the ... calendar
+    /// itself for the program": an earlier program's done day is the moss circle, as the active one's.
+    @Test func anEarlierProgramsDayIsFilledToo() throws {
         try fill()
         let model = try calendar()
         model.previous()
         #expect(model.title == "July 2026")
-        #expect(try mark("2026-07-05", in: model) == .doneEarlier)
+        #expect(try mark("2026-07-05", in: model) == .done)
         #expect(try mark("2026-07-04", in: model) == .none)
     }
 
@@ -136,7 +138,7 @@ struct CalendarModelTests {
         try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-08-02"))
         let model = try calendar()
         model.previous()
-        #expect(try mark("2026-07-05", in: model) == .doneEarlier)
+        #expect(try mark("2026-07-05", in: model) == .done)
         #expect(try mark("2026-07-06", in: model) == .notLogged)
         #expect(try mark("2026-07-11", in: model) == .none)
     }
@@ -206,7 +208,7 @@ struct CalendarModelTests {
         #expect(try mark("2026-08-17", in: model) == .notLogged)
         #expect(try mark("2026-08-19", in: model) == .none)
         #expect(try mark("2026-08-24", in: model) == .none)
-        #expect(try mark("2026-08-10", in: model) == .doneEarlier)
+        #expect(try mark("2026-08-10", in: model) == .done)
         #expect(try mark("2026-08-20", in: model) == .today)
         #expect(model.letters.first == "S")
         model.next()

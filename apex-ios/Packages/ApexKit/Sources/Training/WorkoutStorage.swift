@@ -35,8 +35,20 @@ public protocol WorkoutStorage {
     func note(exerciseID: Exercise.ID, _ text: String) throws
 
     /// Keeps `slotIDs` as the order of the workout's slots (Reorder's ✓), each slot known by its first exercise
-    /// (`LiveWorkout.Slot.id`). Kept again, it changes.
-    func reorder(_ slotIDs: [Exercise.ID]) throws
+    /// (`LiveWorkout.Slot.id`), and takes `removing`, exercises Ben added that the bin took, out of the workout, in
+    /// one write. Kept again, it changes.
+    func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID]) throws
+
+    /// Swap: `exerciseID` stands in for the planned `planned`, taking its place in the chosen order in the same
+    /// write. An exercise already in the workout is refused.
+    func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID) throws
+
+    /// Undo swap: the planned `planned` is done again, back in its place.
+    func undoSwap(of planned: Exercise.ID) throws
+
+    /// Add exercise: `exerciseID` joins the workout, and `order`, when given, is kept as the slots' order in the same
+    /// write. An exercise already in the workout is refused.
+    func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws
 
     /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.

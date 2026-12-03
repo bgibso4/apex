@@ -56,7 +56,9 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
                     record: record,
                     summary: summary,
                     isMoved: Self.planned(record, of: program, in: run).map { $0 != record.day } ?? false,
-                    trained: session.exercises.map(\.exercise).filter { logged[$0.id] != nil }
+                    trained: (session.exercises.map(\.exercise) + summary.swapped.map(\.exercise)
+                        + summary.added.map(\.exercise))
+                        .filter { logged[$0.id] != nil }
                 ))
             for (exerciseID, sets) in logged {
                 histories[exerciseID] = histories[exerciseID].map { $0.adding(sets) } ?? LiftHistory.of(sets)

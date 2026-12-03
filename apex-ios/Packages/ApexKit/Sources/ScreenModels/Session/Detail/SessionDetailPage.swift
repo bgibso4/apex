@@ -30,8 +30,11 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     public let thatDay: ThatDay?
     /// The workout's own note, under Notes; nil hides the section (the demo's `d_hasWnote`).
     public let note: String?
-    /// Each exercise with a set logged, in the session's order.
+    /// Each exercise with a set logged, in the session's order, its weights in the Weight setting.
     public let exercises: [SessionExerciseCard]
+    /// The same, for Edit session's form: in pounds whatever the setting, as its fields take pounds until entering
+    /// kilograms is built (follow-up 7 of the 2026-12-02 export).
+    public let editExercises: [SessionExerciseCard]
     /// Empty for a session with none: the section is hidden (10b).
     public let protocols: [SessionProtocolGroup]
     /// "4 of 5": the protocols done, at the section's right.
@@ -40,12 +43,20 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     public let deleteMessage: String
 
     init?(
-        program: Program, session: Program.Session, workout: FinishedWorkout, recovery: RecoveryReport?
+        program: Program,
+        session: Program.Session,
+        workout: FinishedWorkout,
+        recovery: RecoveryReport?,
+        measures: Measures
     ) {
         let record = workout.record
         guard
             let heading = WorkoutComplete(
-                program: program, session: session, record: record, histories: workout.histories)
+                program: program,
+                session: session,
+                record: record,
+                histories: workout.histories,
+                measures: measures)
         else { return nil }
         title = record.day.weekdayMonthAndDay
         self.heading = heading
@@ -53,8 +64,10 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         let live = LiveWorkout(
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
         note = record.notes.read(nil)
-        exercises = live.exercises.filter(\.isStarted).map { entry in
-            SessionExerciseCard(entry, note: record.notes.read(entry.planned.exercise.id))
+        let started = live.exercises.filter(\.isStarted)
+        exercises = started.map { SessionExerciseCard($0, note: record.notes.read($0.planned.exercise.id), measures) }
+        editExercises = started.map {
+            SessionExerciseCard($0, note: record.notes.read($0.planned.exercise.id), .standard)
         }
         let groups: [(ProtocolPart, [TrainingProtocol])] = [
             (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),

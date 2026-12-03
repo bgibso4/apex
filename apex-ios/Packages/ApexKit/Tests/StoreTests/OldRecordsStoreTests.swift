@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 import Testing
@@ -104,6 +105,19 @@ struct OldRecordsStoreTests {
         }
         #expect(try Self.count("program_run", in: store) == 0)
         #expect(try store.estimatedMaxes() == ["back-squat": 300])
+    }
+
+    /// A units setting is not a record: a database holding one still takes the old records, and keeps the setting.
+    @Test func aDatabaseHoldingOnlyASettingTakesTheOldRecords() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.inMemory)
+        try store.setWeightUnit(.kilograms)
+
+        let report = try store.bringOver(from: try Self.oldFile(in: folder), zone: Self.zone)
+
+        #expect(report.written.workouts == 1)
+        #expect(try store.units().weight == .kilograms)
     }
 
     @Test func aFileOfAnotherVersionIsRefused() throws {

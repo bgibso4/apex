@@ -27,7 +27,7 @@ extension DesignedState {
             // jump, rated 6 and asking.
             live.show(.exercises)
             live.open("barbell-row")
-        case .liveComplete, .sessionRead, .sessionEdit: live.confirmFinish()
+        case .liveComplete, .sessionRead, .sessionReadKilograms, .sessionEdit: live.confirmFinish()
         case .liveSkip:
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
             live.show(.postWorkout)

@@ -24,7 +24,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         /// "345": the weight without its unit.
         public var weightText: String { ExerciseCard.pounds(pounds) }
         /// "+20" over the record it beat, or "First".
-        public var gainText: String { gain.map { "+\(ExerciseCard.pounds($0))" } ?? "First" }
+        public var gainText: String { PersonalRecord.gainText(gain) }
         /// "Oct 15".
         public var dayText: String { day.monthAndDay }
     }

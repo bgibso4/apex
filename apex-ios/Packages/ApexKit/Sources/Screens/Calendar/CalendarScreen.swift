@@ -152,10 +152,10 @@ struct CalendarScreen: View {
         }
     }
 
-    private var swipe: some Gesture {
-        DragGesture(minimumDistance: Metric.swipe).onEnded { drag in
-            let width = drag.translation.width
-            guard abs(width) > abs(drag.translation.height), abs(width) > Metric.swipe else { return }
+    /// The month's own swipe, held from the page's back swipe (`MonthSwipe`).
+    private var swipe: MonthSwipe {
+        MonthSwipe { width, height in
+            guard abs(width) > abs(height), abs(width) > Metric.swipe else { return }
             if width < 0, model.canGoForward { flip(to: .next) }
             if width > 0, model.canGoBack { flip(to: .previous) }
         }

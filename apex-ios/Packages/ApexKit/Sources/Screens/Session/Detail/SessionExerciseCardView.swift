@@ -39,8 +39,7 @@ struct SessionExerciseCardView: View {
                 .padding(.top, Metric.headingsTop)
                 .padding(.bottom, Metric.headingsBottom)
                 ForEach(card.rows) { row in
-                    // The demo's row line is a shade under the hairline's (#1A1D22, no token): the hairline's.
-                    Hairline()
+                    Hairline(color: Tokens.Color.rowLine)
                     setRow(row)
                 }
                 if let note = card.note {

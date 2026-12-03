@@ -102,6 +102,8 @@
     { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
     { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },
     { "name": "run.logPast", "page": "design/export/app/run.dc.html", "taps": ["Log a run", "Thu, Aug 20", "17"] },
-    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] }
+    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] },
+    { "name": "run.runs", "page": "design/export/app/run.dc.html", "taps": ["Show all 12"] },
+    { "name": "run.trends", "page": "design/export/app/run.dc.html", "taps": ["Distance / week"] }
   ]
 }

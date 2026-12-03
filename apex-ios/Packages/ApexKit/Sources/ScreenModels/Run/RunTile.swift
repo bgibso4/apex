@@ -29,7 +29,7 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
 
     /// The four tiles of `runs`, newest first, in the weeks ending on `today`, in the units of `measures`.
     static func tiles(of runs: [LoggedRun], today: Day, measures: Measures) -> [Self] {
-        let trend = RunTrend(runs: runs, weeks: weeks, today: today, measures: measures)
+        let trend = RunTrend(runs: runs, weeks: weeks, endingOn: today, measures: measures)
         return [
             distance(trend), count(trend), pace(trend, latest: runs.first), pain(trend),
         ]
@@ -37,8 +37,8 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
 
     /// Distance a week; a week with no run counts 0 in the average and has no bar.
     private static func distance(_ trend: RunTrend) -> Self {
-        let values = trend.all.map { trend.measures.distanceValue($0.meters) }
-        let top = RunTrend.top(of: trend.shown(values).compactMap(\.self), step: 3, least: 3)
+        let values = trend.distances
+        let top = trend.distanceTop
         return Self(
             title: "Distance / week",
             value: trend.average(of: values, emptyIsZero: true).map(RunTrend.onePlace) ?? "–",
@@ -49,8 +49,8 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
 
     /// Runs a week; scaled to the most in a week, at least 2.
     private static func count(_ trend: RunTrend) -> Self {
-        let values = trend.all.map { Double($0.runs) }
-        let top = max(2, trend.shown(values).compactMap(\.self).max() ?? 0)
+        let values = trend.counts
+        let top = trend.countTop
         return Self(
             title: "Runs / week",
             value: trend.average(of: values, emptyIsZero: true).map(RunTrend.onePlace) ?? "–",
@@ -59,29 +59,23 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
             foot: .line("This week \(trend.lastWeek.runs)"))
     }
 
-    /// Pace a week, in seconds a unit of the Distance setting; faster is higher. The scale's ends are whole
-    /// minutes, at least two apart, and reach 10:00 (the demo's).
+    /// Pace a week, in seconds a unit of the Distance setting, on `RunTrend.paceScale`: faster is higher.
     private static func pace(_ trend: RunTrend, latest: LoggedRun?) -> Self {
-        let perUnit = Measures.meters(1, in: trend.measures.units.distance)
-        let values = trend.all.map { $0.secondsPerMeter.map { $0 * perUnit } }
-        let shown = trend.shown(values).compactMap(\.self) + [RunTrend.paceAnchor]
-        let low = ((shown.min() ?? RunTrend.paceAnchor) / 60).rounded(.down) * 60
-        let high = max(low + 120, ((shown.max() ?? RunTrend.paceAnchor) / 60).rounded(.up) * 60)
+        let values = trend.paces
         let last = latest.flatMap { trend.measures.pace(seconds: Double($0.seconds), meters: $0.meters) }
         return Self(
             title: "Pace",
-            value: trend.average(of: values).flatMap { trend.measures.pace(seconds: $0, meters: perUnit) } ?? "–",
+            value: trend.average(of: values).flatMap { trend.measures.pace(seconds: $0, meters: trend.perUnit) } ?? "–",
             unit: "\(trend.measures.paceUnit) avg",
-            chart: trend.chart(.dots, values: values) { (high - $0) / (high - low) },
+            chart: trend.chart(.dots, values: values, level: trend.paceLevel),
             foot: .line("Last run \(last ?? "–")"))
     }
 
     /// Pain during and after: each week's mean, "during · after" averaged; the scale's top is even, at least 6.
     private static func pain(_ trend: RunTrend) -> Self {
-        let during = trend.all.map(\.painDuring)
-        let after = trend.all.map(\.painAfter)
-        let top = RunTrend.top(
-            of: (trend.shown(during) + trend.shown(after)).compactMap(\.self), step: 2, least: 6)
+        let during = trend.painsDuring
+        let after = trend.painsAfter
+        let top = trend.painTop
         let averages = [trend.average(of: during), trend.average(of: after)]
         return Self(
             title: "Pain",

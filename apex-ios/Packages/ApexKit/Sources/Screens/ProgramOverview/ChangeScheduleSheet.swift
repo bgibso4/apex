@@ -11,6 +11,8 @@ struct ChangeScheduleSheet: View {
 
     private enum Metric {
         static let pillGap: CGFloat = 6
+        /// Between the two sections: the demo's 18, not the app's 24 (Ben, 2026-12-03: decisions page, card 9).
+        static let sectionGap: CGFloat = 18
         static let dayColumn: CGFloat = 40
         static let dayToName: CGFloat = 12
         /// The line sits as far in from the card's edge as a section label does.
@@ -21,7 +23,7 @@ struct ChangeScheduleSheet: View {
     var body: some View {
         SheetFrame(title: model.title, line: model.line, height: .content) {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
+                VStack(alignment: .leading, spacing: Metric.sectionGap) {
                     section(model.pillsLabel) { pills }
                     section(model.weekLabel) { week }
                 }
@@ -68,8 +70,9 @@ struct ChangeScheduleSheet: View {
                             .font(Tokens.Typography.helper)
                             .foregroundStyle(Tokens.Color.textMuted)
                             .frame(width: Metric.dayColumn, alignment: .leading)
+                        // Rest at the demo's 14/600 (card 9).
                         Text(row.name)
-                            .font(Tokens.Typography.cardName)
+                            .font(row.isRest ? Tokens.Typography.restName : Tokens.Typography.cardName)
                             .foregroundStyle(row.isRest ? Tokens.Color.textDim : Tokens.Color.text)
                             .lineLimit(1)
                         Spacer(minLength: 0)

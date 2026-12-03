@@ -216,4 +216,35 @@ struct CarryOverRealDataTests {
         #expect(lines.contains { $0.hasPrefix("Left out a run of Old A · Mar 2 – Mar 20, 2026 · 2 sessions") })
         #expect(lines.contains { $0.hasPrefix("Left out a run of Old B · Dec 29, 2025 · 0 sessions") })
     }
+
+    /// An exercise named only by a workout left out (here a session never finished, nothing done) is not made.
+    @Test func anExerciseOfAWorkoutLeftOutIsNotAdded() {
+        let old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session(completed: nil)],
+            sets: [Rows.set(1, exercise: "leg_extension", status: "skipped", loggedAt: nil)])
+
+        let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
+
+        #expect(carried.added.isEmpty)
+        #expect(carried.report.written.exercises == 0)
+    }
+
+    /// Two old exercises of one name, whatever its case, are one added exercise.
+    @Test func twoOldExercisesOfOneNameAreOneAdded() throws {
+        var old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session()],
+            sets: [Rows.set(1, exercise: "leg_ext"), Rows.set(2, exercise: "leg_extension_v2")])
+        old.exercises = [
+            Self.library("leg_ext", name: "Leg Extension"), Self.library("leg_extension_v2", name: "leg extension"),
+        ]
+
+        let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
+        let added = try #require(carried.added.first)
+
+        #expect(carried.added.count == 1)
+        #expect(carried.runs.first?.workouts.first?.sets.map(\.exerciseID) == [added.id, added.id])
+        #expect(carried.report.leftOut[.libraryNotNeeded] == nil)
+    }
 }

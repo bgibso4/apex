@@ -85,6 +85,17 @@ struct CalendarDayCardTests {
         #expect(!card.opens)
     }
 
+    /// The day one run ended and the next started is the next run's: never a miss of the ended one (review of
+    /// issue 234's fix).
+    @Test func theDayAProgramIsSwitchedIsTheNextRunsDay() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-07-05"))
+        try done(Self.sunday, week: 1, on: "2026-07-05")
+        try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-08-02"))
+        let card = try card("2026-08-02", in: try calendar())
+        #expect(!card.eyebrow.hasSuffix("· Pillars"))
+        #expect(card.eyebrow.hasPrefix("Sun, Aug 2 · Week 1"))
+    }
+
     @Test func itOpensOnTodayWithTodaysPlannedCard() throws {
         try fill()
         let model = try calendar()

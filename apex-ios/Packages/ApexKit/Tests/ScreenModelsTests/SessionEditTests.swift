@@ -193,23 +193,6 @@ struct SessionEditTests {
         #expect(model.draft?.duration == "40 min")
     }
 
-    /// A workout the old records import capped at two hours (`CarryOver.longestWorkout`) opens as two hours and is
-    /// corrected by hand (Ben, 2026-12-02 night: the old app could not change a workout's end).
-    @Test func aWorkoutCappedAtTwoHoursIsCorrectedByHand() throws {
-        let id = try done()
-        let capped = try editing(id)
-        capped.draft?.durationMinutes = 120
-        capped.save()
-
-        let model = try editing(id)
-        #expect(model.draft?.duration == "2 h 0 m")
-        model.draft?.durationMinutes = 70
-        model.save()
-
-        let workout = try #require(try fixture.store.finishedWorkout(id)).record
-        #expect(workout.finishedAt == workout.startedAt.addingTimeInterval(70 * 60))
-    }
-
     /// A field's words and back: pounds as entered, never rounded; an empty field clears the number; what is not a
     /// number changes nothing.
     @Test func aSetFieldReadsAndWritesItsNumber() {

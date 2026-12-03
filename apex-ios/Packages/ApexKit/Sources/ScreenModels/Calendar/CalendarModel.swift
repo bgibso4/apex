@@ -135,12 +135,13 @@ import Training
         var planned: [Day: PlannedDay] = [:]
         entries = .reading("Calendar", logger: logger) {
             let history = try storage.history()
-            planned = PlannedDay.ended(in: history, programs: programs, on: today)
+            planned = PlannedDay.ended(in: history, before: source.progress?.run, programs: programs, on: today)
             return try HistoryEntry.entries(of: history, programs: programs)
         }
-        // The run the app is on wins a day an ended run also planned (the day one ended and the next started).
-        for (day, sessions) in source.progress?.planned ?? [:] {
-            if let progress = source.progress { planned[day] = PlannedDay(progress: progress, sessions: sessions) }
+        if let progress = source.progress {
+            for (day, sessions) in progress.planned {
+                planned[day] = PlannedDay(progress: progress, sessions: sessions)
+            }
         }
         self.planned = planned
         month = min(max(month, first), last)
@@ -283,17 +284,25 @@ private nonisolated struct PlannedDay {
     let progress: RunProgress
     let sessions: [RunSession]
 
-    /// Each ended run's plan, up to its last day, a later run winning a day two planned: nothing after an ended run's
-    /// last day is planned, as on Home's This week (`HomeEndedRun`). A day it planned and nothing was logged on is
-    /// then missed, never rest (Ben, 2026-12-02, issue 234). A run of a program this build lacks plans nothing.
-    static func ended(in history: [RunHistory], programs: [Program], on today: Day) -> [Day: Self] {
+    /// Each ended run's plan, up to its last day, as on Home's This week (`HomeEndedRun`), and before the day the
+    /// next run started (`current`, the run the app is on, or a later ended one): the day a program is switched is
+    /// the next run's. A day it planned and nothing was logged on is then missed, never rest (Ben, 2026-12-02, issue
+    /// 234). A run of a program this build lacks plans nothing.
+    static func ended(
+        in history: [RunHistory],
+        before current: ProgramRun?,
+        programs: [Program],
+        on today: Day
+    ) -> [Day: Self] {
+        let starts = (history.map(\.run.startedOn) + [current?.startedOn].compactMap { $0 }).sorted()
         var planned: [Day: Self] = [:]
-        for run in history.sorted(by: { $0.run.startedOn < $1.run.startedOn }) {
+        for run in history {
             guard let last = run.endedOn, let program = programs.first(where: { $0.id == run.run.programID }) else {
                 continue
             }
+            let next = starts.first { $0 > run.run.startedOn }
             let progress = RunProgress(run: run.run, of: program, on: today, workouts: run.workouts)
-            for (day, sessions) in progress.planned where day <= last {
+            for (day, sessions) in progress.planned(through: min(last, next?.adding(days: -1) ?? last)) {
                 planned[day] = Self(progress: progress, sessions: sessions)
             }
         }

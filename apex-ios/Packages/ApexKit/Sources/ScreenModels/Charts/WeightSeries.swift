@@ -1,6 +1,5 @@
 import Core
 import Foundation
-import Training
 
 /// An accessory's weight over a period, as Exercise detail's Weight card draws it (APEX README, "Accessory graph";
 /// plan 2026-12-02-exercise-detail, PR 3; the Accessory demo, Hammer Curl): a step line of the weight used, a grey bar

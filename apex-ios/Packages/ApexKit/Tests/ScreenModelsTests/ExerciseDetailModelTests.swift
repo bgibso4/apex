@@ -157,19 +157,24 @@ struct ExerciseDetailModelTests: ProgressTesting {
 
         model.forward()
         #expect(try page(model).label == latest)
+        // An arrow with nowhere to go turns nothing: the label slides in only on a turn, as Progress's (motion 23a).
+        #expect(model.turns == PeriodTurns())
 
         model.back()
         let earlier = try page(model)
         #expect(earlier.label != latest)
         #expect(earlier.canGoBack == false)
         #expect(earlier.canGoForward)
+        #expect(model.turns == PeriodTurns(count: 1, lastWentBack: true))
 
         model.back()
         #expect(try page(model).label == earlier.label)
+        #expect(model.turns.count == 1)
 
         model.forward()
         #expect(try page(model).label == latest)
         #expect(try page(model).canGoForward == false)
+        #expect(model.turns == PeriodTurns(count: 2, lastWentBack: false))
     }
 
     /// With no program on, an exercise is a main lift when any built-in program has it as one (rule 3).

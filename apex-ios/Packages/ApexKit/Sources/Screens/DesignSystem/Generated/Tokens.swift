@@ -40,6 +40,18 @@ enum Tokens {
             .sRGB, red: 0x09 / 255, green: 0x0A / 255, blue: 0x0C / 255, opacity: 1)
         static let fieldMid = SwiftUI.Color(
             .sRGB, red: 0x0C / 255, green: 0x0E / 255, blue: 0x11 / 255, opacity: 1)
+        static let graphBlockHigh = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x4D / 255)
+        static let graphBlockLow = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1C / 255)
+        static let graphBlockMid = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x33 / 255)
+        static let graphColumn = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x12 / 255)
+        static let graphDeload = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x0A / 255)
+        static let graphOutline = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x8C / 255)
         static let halo = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
         static let moss = SwiftUI.Color(
@@ -108,8 +120,8 @@ enum Tokens {
         static let eyebrowTracking: CGFloat = 0.6
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
-        static let graphBlock = Font.system(size: 9.5, weight: .regular).monospacedDigit()
-        static let graphLabel = Font.system(size: 10, weight: .regular).monospacedDigit()
+        static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
+        static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5

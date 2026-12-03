@@ -86,6 +86,8 @@ final class AppJourneyTests: XCTestCase {
         app.buttons["kg"].tap()
         XCTAssertTrue(weight("kg").appears(within: 5), failure(in: app, "Weight did not change to kg"))
         app.navigationBars["Settings"].buttons.firstMatch.tap()
+        XCTAssertTrue(
+            app.staticTexts["No Active Program"].appears(within: 5), failure(in: app, "Back did not return to Home"))
         app.buttons["Settings"].tap()
         XCTAssertTrue(weight("kg").appears(within: 5), failure(in: app, "Settings did not read kg back"))
     }

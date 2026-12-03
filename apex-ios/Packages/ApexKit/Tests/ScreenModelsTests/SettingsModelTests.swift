@@ -79,6 +79,16 @@ struct SettingsModelTests {
         #expect(try store.units() == .standard)
     }
 
+    /// A storage that fails every write shows that a tap on the unit already shown writes nothing.
+    @Test func aTapOnTheUnitShownWritesNothing() throws {
+        let model = try settings(FailingStorage(store, failsWrites: true))
+
+        model.setWeight(.pounds)
+        model.setDistance(.miles)
+
+        #expect(model.failure == nil)
+    }
+
     @Test func theVersionIsTheAppsAsHomeWasGivenIt() throws {
         let home = try home(store)
         home.version = "0.1.0 (1)"

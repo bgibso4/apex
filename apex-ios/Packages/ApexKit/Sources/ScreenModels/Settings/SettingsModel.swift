@@ -12,6 +12,7 @@ import Training
     /// A pick that could not be written. It is said over the screen, and the control shows what is stored: a write
     /// that fails never looks done.
     public var failure: StorageFailure?
+    /// The failure's title.
     public let failureTitle = "Could not change the units"
     /// The app's version and build, "0.1.0 (1)", as the app was given it.
     public let version: String
@@ -27,12 +28,19 @@ import Training
 
     /// Weight: lb or kg.
     public func setWeight(_ unit: WeightUnit) {
+        guard !isStored({ $0.weight == unit }) else { return }
         write { try storage.setWeightUnit(unit) }
     }
 
     /// Distance: mi or km; pace follows it.
     public func setDistance(_ unit: DistanceUnit) {
+        guard !isStored({ $0.distance == unit }) else { return }
         write { try storage.setDistanceUnit(unit) }
+    }
+
+    /// Whether the units last read already say so: a tap on the unit shown writes nothing, and rings no bell.
+    private func isStored(_ says: (Units) -> Bool) -> Bool {
+        if case .loaded(let units) = units { says(units) } else { false }
     }
 
     private func write(_ change: () throws -> Void) {

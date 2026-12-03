@@ -100,6 +100,43 @@ struct LiveWorkoutChangeTests {
         #expect(entry.offer == nil)
     }
 
+    /// What Add planned is kept with the change, so a workout read without last time (Workout complete, History,
+    /// Session detail, Home's resume card) plans it as the live screen did: 4 timed sets, never 3 of reps.
+    @Test func anAddedExercisesPlanIsTheOneKeptWithTheChangeWithOrWithoutLastTime() throws {
+        let plan = WorkoutChange.Plan(sets: 4, kind: .seconds, amount: 30)
+        let sets = (1...4).map {
+            LoggedSet(exerciseID: "sled", number: $0, values: SetValues(seconds: 30), loggedAt: Self.start)
+        }
+        let record = WorkoutRecord(
+            week: 1,
+            sessionID: "day",
+            startedAt: Self.start,
+            zone: .gmt,
+            finishedAt: Self.start + 3_600,
+            sets: sets,
+            changes: [WorkoutChange(exerciseID: "sled", replaces: nil, stored: Self.sled, plan: plan)]
+        )
+        let live = LiveWorkout(program: Self.program, session: Self.session, record: record, maxes: [:])
+        let entry = try #require(live.exercises.last)
+        let otherLast = ["sled": LastTime(sets: [1: SetValues(reps: 8)], rpe: nil)]
+        let withLast = LiveWorkout(
+            program: Self.program, session: Self.session, record: record, maxes: [:], last: otherLast)
+        #expect(withLast.exercises.last?.planned == entry.planned)
+        #expect(entry.planned.sets == 4)
+        #expect(entry.planned.amount == .seconds(30))
+        #expect(entry.isFinished)
+        let summary = try #require(
+            WorkoutSummary(program: Self.program, session: Self.session, record: record, histories: [:]))
+        #expect(summary.setsPlanned == live.exercises.flatMap(\.rows).count)
+        #expect(summary.added.map(\.sets) == [4])
+    }
+
+    @Test func anAddedExercisesPlanIsWorkedOutFromLastTime() {
+        let last = LastTime(sets: [1: SetValues(seconds: 45), 2: SetValues(seconds: 40)], rpe: nil)
+        #expect(WorkoutChange.Plan(last: last) == WorkoutChange.Plan(sets: 2, kind: .seconds, amount: 45))
+        #expect(WorkoutChange.Plan(last: nil) == WorkoutChange.Plan(sets: 3, kind: .reps, amount: 0))
+    }
+
     @Test func anAddedExerciseTakesThePlaceTheOrderGivesIt() {
         let live = workout([add(Self.sled)], order: ["squat", "sled", "row", "pull-up"])
         #expect(live.exercises.map(\.exercise.id) == ["squat", "sled", "row", "pull-up"])

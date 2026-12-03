@@ -4,7 +4,8 @@ import Testing
 
 @testable import Store
 
-/// The table migration `v17` makes, `workout_change`: an exercise swapped in for a planned one, or added. What it
+/// The table migrations `v17` and `v20` make, `workout_change`: an exercise swapped in for a planned one, or added
+/// with what Add planned. What it
 /// takes, and each shape it refuses. Rows go in as SQL, past the store's own statements, as a restore or a later
 /// writer could.
 struct WorkoutChangeTableTests {
@@ -18,17 +19,57 @@ struct WorkoutChangeTableTests {
         var replaces: String? = "barbell-row"
         var createdAt = WorkoutChangeTableTests.moment
         var updatedAt = WorkoutChangeTableTests.moment
+        /// What Add planned. Nil leaves the columns out, so the row also goes into `v17`'s table.
+        var plan: Plan?
 
         func insert(into queue: DatabaseQueue) throws {
+            var columns = ["id", "workout_id", "exercise_id", "replaces", "created_at", "updated_at"]
+            var values: [(any DatabaseValueConvertible)?] = [
+                id, WorkoutChangeTableTests.workoutID, exerciseID, replaces, createdAt, updatedAt,
+            ]
+            if let plan {
+                columns += ["planned_sets", "planned_kind", "planned_amount"]
+                values += [plan.sets, plan.kind, plan.amount]
+            }
+            let marks = values.map { _ in "?" }.joined(separator: ", ")
             try queue.write { database in
                 try database.execute(
-                    sql: """
-                        INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                    arguments: [id, WorkoutChangeTableTests.workoutID, exerciseID, replaces, createdAt, updatedAt]
+                    sql: "INSERT INTO workout_change (\(columns.joined(separator: ", "))) VALUES (\(marks))",
+                    arguments: StatementArguments(values)
                 )
             }
+        }
+    }
+
+    /// The three plan columns, each of which a test may leave NULL.
+    private struct Plan {
+        var sets: Int?
+        var kind: String?
+        var amount: Int?
+
+        init(_ sets: Int?, _ kind: String?, _ amount: Int?) {
+            self.sets = sets
+            self.kind = kind
+            self.amount = amount
+        }
+    }
+
+    @Test func anAddKeepsItsPlanWholeAndASwapKeepsNone() throws {
+        let queue = try migrated()
+        try Change(replaces: nil, plan: Plan(4, "seconds", 30)).insert(into: queue)
+        try Change(id: Self.id(3), exerciseID: "lat-pulldown", replaces: nil, plan: Plan(3, "reps", 0)).insert(
+            into: queue)
+        #expect(throws: DatabaseError.self) { try Change(id: Self.id(4), plan: Plan(3, "reps", 8)).insert(into: queue) }
+    }
+
+    @Test func aPlanNotWholeOrNotInItsShapeIsRefused() throws {
+        let queue = try migrated()
+        let plans = [
+            Plan(0, "reps", 8), Plan(3, "laps", 8), Plan(3, "reps", -1), Plan(nil, "reps", 8), Plan(3, nil, 8),
+            Plan(3, "reps", nil),
+        ]
+        for plan in plans {
+            #expect(throws: DatabaseError.self) { try Change(replaces: nil, plan: plan).insert(into: queue) }
         }
     }
 
@@ -82,6 +123,25 @@ struct WorkoutChangeTableTests {
         let count = try queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM workout") }
         #expect(count == 1)
         try Change().insert(into: queue)
+    }
+
+    /// `v20` rebuilds the table and keeps its rows as they were, with no plan.
+    @Test func v20KeepsTheChangesBeforeIt() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v18")
+        try insertWorkout(into: queue)
+        try Change().insert(into: queue)
+        try Change(id: Self.id(3), exerciseID: "lat-pulldown", replaces: nil).insert(into: queue)
+        try Migrations.migrator.migrate(queue, upTo: "v20")
+
+        let rows = try queue.read {
+            try Row.fetchAll($0, sql: "SELECT * FROM workout_change ORDER BY id")
+        }
+        #expect(rows.map { $0["exercise_id"] as String } == ["dumbbell-row", "lat-pulldown"])
+        #expect(rows.map { $0["replaces"] as String? } == ["barbell-row", nil])
+        #expect(rows.allSatisfy { ($0["planned_sets"] as Int?) == nil })
+        try Change(id: Self.id(4), exerciseID: "face-pulls", replaces: nil, plan: Plan(3, "reps", 0)).insert(
+            into: queue)
     }
 
     private static func id(_ number: Int) -> String {

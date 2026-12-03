@@ -53,7 +53,11 @@ extension LiveWorkoutModel {
             slots.insert(id, at: current)
             order = slots
         }
-        guard write("Could not add the exercise", { try storage.addToWorkout(id, order: order) }) else { return }
+        // Its plan is kept with it, from its last time, read now if the workout has not read it yet.
+        readHistories(of: [id].filter { !historiesRead.contains($0) })
+        let plan = WorkoutChange.Plan(last: last[id])
+        guard write("Could not add the exercise", { try storage.addToWorkout(id, plan: plan, order: order) })
+        else { return }
         picker = nil
         openExercise = id
         show(.exercises)

@@ -9,9 +9,9 @@ import SwiftUI
 /// Design: home-decisions turns 24 and 26 (24a: "one column per week … deload = half height"). The measurements
 /// are the Home demo's (design/export/app/home.dc.html, `isFill` and `vNamesUnder`).
 ///
-/// A column is its week's colour whole (`WeekBar.Fill.color`): behind the run, the week it is in, ahead. A week of
-/// a run that has ended is filled from its foot, in moss, by the share of its sessions done (`WeekBar.Fill.logged`,
-/// the Home demo's ended card); the active run's are filled the same way, the week under way in the accent (`WeekBar.Ink`). The
+/// A column is its week's colour whole (`WeekBar.Fill.color`) where a run is drawn by the calendar, or, on Home's
+/// Program card (active or ended), filled from its foot by the share of its sessions done (`WeekBar.Fill.logged`,
+/// home-decisions 24a), in its ink (`WeekBar.Ink`): moss, the accent for the week under way, grey while paused. The
 /// columns are in place from the start: bars grow only on a program's own screen (design/README.md, "Decided on
 /// the phone"). The design puts the names of five blocks or more in a row below (turn 19b): not built. No program
 /// has five, and a name that does not fit under its block is not drawn (issue 131).

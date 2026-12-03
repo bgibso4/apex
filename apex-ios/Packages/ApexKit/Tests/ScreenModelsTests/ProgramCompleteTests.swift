@@ -66,7 +66,7 @@ struct ProgramCompleteTests {
         try done(week: 2, session: "upper-strength-heavy-pull")
 
         let bars = try celebration(on: home()).blocks.flatMap(\.bars)
-        #expect(bars.map(\.fill).prefix(3) == [0, 0.2, 0].map { WeekBar.Fill.logged(share: $0, ink: .earned) })
+        #expect(Array(bars.map(\.fill).prefix(3)) == [0, 0.2, 0].map { WeekBar.Fill.logged(share: $0, ink: .earned) })
     }
 
     /// The card's PRs need the run's history: a read of it that fails is a failure, never a card that says none.

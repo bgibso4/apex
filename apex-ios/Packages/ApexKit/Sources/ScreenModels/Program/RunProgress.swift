@@ -120,8 +120,9 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// reads 99). Nil with no session due by `last`: there is nothing yet to keep up with.
     package func adherencePercent(endingOn last: Day) -> Int? {
         let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }
-        guard tallies.contains(where: { $0.due > 0 }) else { return nil }
-        let adherence = adherence(endingOn: last)
+        let due = tallies.map(\.due).reduce(0, +)
+        guard due > 0 else { return nil }
+        let adherence = Double(tallies.map(\.done).reduce(0, +)) / Double(due)
         return adherence < 1 ? min(Int((adherence * 100).rounded()), 99) : 100
     }
 

@@ -70,6 +70,16 @@ struct HomeProgramFillTests {
         #expect(bar.fill == .logged(share: 0.2, ink: .underway))
     }
 
+    /// Past its last week no week is under way: every column is moss, none blue.
+    @Test func aFinishedRunsColumnsAreAllMoss() throws {
+        try workout(session: 0, week: 11, on: "2026-10-12")
+
+        let fills = try home(on: "2026-11-02").card.blocks.flatMap(\.bars).map(\.fill)
+
+        #expect(fills.dropLast() == ArraySlice((1...10).map { _ in WeekBar.Fill.logged(share: 0, ink: .earned) }))
+        #expect(fills.last == .logged(share: 0.2, ink: .earned))
+    }
+
     /// The stat row under the columns: of the sessions due before today, those done; the PRs History judged in
     /// the run; the sessions done.
     @Test func theStatRowSaysAdherencePRsAndSessions() throws {

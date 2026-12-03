@@ -230,8 +230,8 @@ import Training
             logger.error("Programs could not be read: \(failure.reason, privacy: .public)")
             return
         }
-        // History's read is Home's cards' alone: one that fails is Home's failure (`HomeModel.program`), never
-        // Programs' or the overview's, which do not read it.
+        // Read with every read of Programs (so every screen's refresh pays for it), but only Home's cards show
+        // it: one that fails is Home's failure (`HomeModel.program`), never Programs' or the overview's.
         do {
             runHistory = try readRunHistory()
         } catch {

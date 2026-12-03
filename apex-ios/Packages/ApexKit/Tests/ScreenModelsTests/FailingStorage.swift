@@ -300,4 +300,9 @@ final class FailingStorage: AppStorage {
         if failsWrites { throw Failed() }
         try store.saveRun(run)
     }
+
+    func deleteRun(_ id: UUID) throws {
+        if failsWrites { throw Failed() }
+        try store.deleteRun(id)
+    }
 }

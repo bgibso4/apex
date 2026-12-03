@@ -46,7 +46,8 @@ struct ProgressionTests {
         _ sets: [String: [SetValues]],
         ratings: [Exercise.ID: Int],
         last: [Exercise.ID: LastTime] = [:],
-        answers: [Exercise.ID: ProgressionAnswer] = [:]
+        answers: [Exercise.ID: ProgressionAnswer] = [:],
+        program: Program = Self.program
     ) -> LiveWorkout {
         let logged = sets.flatMap { id, values in
             values.enumerated().map { index, value in
@@ -54,8 +55,8 @@ struct ProgressionTests {
             }
         }
         return LiveWorkout(
-            program: Self.program,
-            session: Self.session,
+            program: program,
+            session: program.sessions[0],
             record: WorkoutRecord(
                 week: week,
                 sessionID: "day",
@@ -87,7 +88,28 @@ struct ProgressionTests {
             taken: taken)
     }
 
+    /// A program's main lift set to Accessory keeps its program's work, planned from percentages with no RPE cap,
+    /// so it is not asked (plan 2026-12-02-exercise-detail, NEEDS BEN 12).
+    @Test func aMainLiftSetToAccessoryInEditExerciseKeepsItsProgramsWorkAndIsNotAsked() throws {
+        let edited = ExerciseCatalog(
+            programs: [Self.program],
+            stored: StoredExercises(edited: ["squat": ExerciseFields(name: "Squat", liftType: .accessory)]))
+        let program = try #require(edited.programs.first)
+        let live = workout(["squat": Self.sets(240, 5, 5, 5)], ratings: ["squat": 7], program: program)
+        #expect(entry(live, "squat")?.planned.rpeCap == nil)
+        #expect(entry(live, "squat")?.offer == nil)
+    }
+
     // MARK: Up
+
+    @Test func anAccessorySetToMainLiftInEditExerciseIsNeverAsked() throws {
+        let edited = ExerciseCatalog(
+            programs: [Self.program],
+            stored: StoredExercises(edited: ["row": ExerciseFields(name: "Row", liftType: .mainLift)]))
+        let program = try #require(edited.programs.first)
+        let live = workout(["row": Self.sets(165, 8, 8, 8)], ratings: ["row": 7], program: program)
+        #expect(entry(live, "row")?.offer == nil)
+    }
 
     @Test func everySetAtItsRepsAndRatedUnderTheCapOffersTheStepUp() {
         let live = workout(["row": Self.sets(165, 8, 8, 8)], ratings: ["row": 7])

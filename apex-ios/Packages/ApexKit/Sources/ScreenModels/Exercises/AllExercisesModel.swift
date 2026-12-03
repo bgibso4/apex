@@ -95,11 +95,16 @@ import Training
     private static func read(
         _ storage: any HistoryStorage & ExercisesStorage, _ programs: [Program], _ today: Day
     ) -> Loaded<AllExercisesPage> {
-        .reading("All exercises", logger: logger) {
-            let catalog = ExerciseCatalog(programs: programs, stored: try storage.exercises())
-            let entries = try HistoryEntry.entries(of: try storage.history(), programs: programs)
-            return AllExercisesPage(catalog: catalog, figures: ExerciseFigures(entries), today: today)
-        }
+        .reading("All exercises", logger: logger) { try page(storage, programs, today) }
+    }
+
+    /// The page as read: All exercises', and the live workout's picker (Swap, Add exercise).
+    static func page(
+        _ storage: any HistoryStorage & ExercisesStorage, _ programs: [Program], _ today: Day
+    ) throws -> AllExercisesPage {
+        let catalog = ExerciseCatalog(programs: programs, stored: try storage.exercises())
+        let entries = try HistoryEntry.entries(of: try storage.history(), programs: programs)
+        return AllExercisesPage(catalog: catalog, figures: ExerciseFigures(entries), today: today)
     }
 }
 

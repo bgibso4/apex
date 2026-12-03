@@ -13,6 +13,8 @@ package enum StoreError: Error, Equatable {
     case noWorkout
     /// A timed set was started while another ran.
     case timerRunning
+    /// Swap or Add exercise with an exercise the workout already holds, planned and stood in for included.
+    case alreadyInWorkout(String)
     /// A column that holds a moment holds this instead.
     case notAMoment(String)
     /// A column that holds a time zone holds one this phone does not know.
@@ -46,6 +48,7 @@ extension StoreError: CustomStringConvertible {
         case .notStarted: "No workout was started: no program is active, or a workout is already in progress."
         case .noWorkout: "No workout is in progress: the change was not kept."
         case .timerRunning: "A timed set is already running: no other set was started."
+        case .alreadyInWorkout(let id): "The workout already holds \(id): it was not added again."
         case .notAMoment(let text): "The database holds a moment that no clock has: \(text)"
         case .notATimeZone(let text): "The database holds a time zone this phone does not know: \(text)"
         case .notADirection(let text): "The database holds a progression that is neither up nor down: \(text)"

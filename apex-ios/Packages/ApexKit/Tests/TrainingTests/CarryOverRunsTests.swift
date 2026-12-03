@@ -142,17 +142,29 @@ struct CarryOverRunsTests {
             OldRecords(resources: [Self.resource(of: "x", label: " "), Self.resource(of: "x", url: "")]))
         #expect(carried.links.isEmpty)
         #expect(carried.added.isEmpty)
-        #expect(carried.report.leftOut[.blank] == 2)
+        #expect(carried.report.leftOut[.blankResource] == 2)
+        #expect(carried.report.lines.contains("Left out 2 · resources with no title or address"))
     }
 
-    @Test func aResourceWithNoReadableMomentIsStillBroughtOver() {
-        let carried = Self.carried(OldRecords(resources: [Self.resource(of: "x", at: "yesterday")]))
-        #expect(carried.links.count == 1)
+    @Test func aResourceWithNoReadableMomentIsAddedWhenTheImportRan() throws {
+        let imported = try CarryOverTests.moment("2026-12-03T12:00:00.000Z")
+        let carried = CarryOver(
+            OldRecords(resources: [Self.resource(of: "back_squat", at: "yesterday")]),
+            zone: CarryOverTests.zone,
+            importedAt: imported)
+        #expect(try #require(carried.links.first).added == imported)
+    }
+
+    @Test func aRunOfADayOrMoreIsLeftOut() {
+        let carried = Self.carried(
+            OldRecords(runLogs: [Self.runLog(minutes: 1_440), Self.runLog(minutes: .infinity)]))
+        #expect(carried.loggedRuns.isEmpty)
+        #expect(carried.report.leftOut[.outsideTable] == 2)
     }
 
     @Test func theReportSaysWhatCameOverToTheRunTabAndResources() {
         let carried = Self.carried(
             OldRecords(runLogs: [Self.runLog(), Self.runLog()], resources: [Self.resource(of: "x")]))
-        #expect(carried.report.lines.contains("2 runs logged · 1 resource"))
+        #expect(carried.report.lines.contains("2 runs for the Run tab · 1 resource"))
     }
 }

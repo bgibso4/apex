@@ -30,12 +30,16 @@ The id is new, as every imported record's is.
 - `label` → `title`, `url` → `address`, trimmed; either blank → left out (blank).
 - `created_at` → the link's added moment, so Resources keeps the old order; one unreadable → the import's moment.
 
+Not counted: each old row's own `id` and `updated_at` (bookkeeping, not what he logged; every record gets new ones). A run of a day or more, or of no time, is left out as a value the table cannot hold.
+
+**NEEDS BEN:** the old form's distance was optional, so a run logged with only a time is left out ("runs with no distance"): `logged_run` needs meters, and the table does not change here. The place of every old run is Treadmill.
+
 ## Where it goes
 
 - `OldRecords` gains `runLogs` and `resources`. `Store+OldRecords` reads them, and both tables leave `unhomedTables`.
 - `CarryOver` gains `loggedRuns: [LoggedRun]` and `links: [ExerciseLink]`, in a file of their own (`CarryOver+Runs.swift`). `Counts` gains `loggedRuns` and `links`.
 - The store writes them in the import's one transaction, through the statements `saveRun` and `restoreLink` use (each extracted to a static `insert(… in:)`, as `Store+Exercises` did for added exercises). Links come after the added exercises.
-- The report: a fourth line, "N runs logged · N resources". A field with no home: a new reason, `fieldNoHome("run_logs.session_id")`.
+- The report: a fourth line, "N runs for the Run tab · N resources". A field with no home: a new reason, `fieldNoHome("run_logs.session_id")`.
 
 ## Tests (Mac, TDD)
 
@@ -47,4 +51,4 @@ The id is new, as every imported record's is.
 
 ## Where I am
 
-Built and Mac-tested (`CarryOverRunsTests`, `OldRecordsStoreTests`): `make fast` green, lint clean. Next: Periphery, commit, `make affected`, push, PR, review, gate, merge, then `for-ben.md` and `make device`.
+Built and Mac-tested (`CarryOverRunsTests`, `OldRecordsStoreTests`): `make fast` green, lint clean, `make affected` 42 passed, the review passed (its findings 1–4 taken). Next: push, PR, gate, merge, then `for-ben.md` and `make device`.

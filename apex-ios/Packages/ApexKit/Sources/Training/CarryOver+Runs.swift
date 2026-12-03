@@ -16,8 +16,10 @@ extension Fitting {
                 drop(.noDistance)
                 return nil
             }
-            let seconds = Int((row.minutes * 60).rounded())
-            guard let day = Day(iso: row.date), seconds > 0, miles.isFinite else {
+            // A day is 1,440 minutes: a longer run, or one of no time, the table could not hold (or Int, at worst).
+            guard let day = Day(iso: row.date), row.minutes > 0, row.minutes < 1_440, miles.isFinite,
+                case let seconds = Int((row.minutes * 60).rounded()), seconds > 0
+            else {
                 drop(.outsideTable)
                 return nil
             }
@@ -37,7 +39,7 @@ extension Fitting {
     mutating func links() -> [ExerciseLink] {
         old.resources.compactMap { row in
             guard let title = Self.words(row.label), let address = Self.words(row.url) else {
-                drop(.blank)
+                drop(.blankResource)
                 return nil
             }
             return ExerciseLink(
@@ -46,7 +48,7 @@ extension Fitting {
                 address: address,
                 title: title,
                 // The import's moment for one unreadable: the old order is then lost, the link is not.
-                added: row.createdAt.flatMap(Self.utc) ?? Date())
+                added: row.createdAt.flatMap(Self.utc) ?? importedAt)
         }
     }
 

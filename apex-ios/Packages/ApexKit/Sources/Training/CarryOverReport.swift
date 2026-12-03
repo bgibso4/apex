@@ -74,6 +74,8 @@ public struct CarryOverReport: Equatable, Sendable {
         /// A field of rows that came over with no home here, by its old table and column (`run_logs.session_id`):
         /// counted for the rows that had one.
         case fieldNoHome(String)
+        /// A resource with no title or no address.
+        case blankResource
         /// A run with no distance: the Run tab needs one.
         case noDistance
         /// A pain outside 0 to 10 (its run came over without it).
@@ -111,6 +113,7 @@ public struct CarryOverReport: Equatable, Sendable {
             case .workedOut: "PRs (worked out from the sets here)"
             case .noHome(let table): "\(table): no home in this app"
             case .fieldNoHome(let field): "\(field): no home in this app"
+            case .blankResource: "resources with no title or address"
             case .noDistance: "runs with no distance (the Run tab needs one)"
             case .painOutside: "pains outside 0 to 10 (their runs came over)"
             }
@@ -155,7 +158,7 @@ public struct CarryOverReport: Equatable, Sendable {
         ]
         if made.loggedRuns + made.links > 0 {
             lines.append(
-                "\(made.loggedRuns) \(made.loggedRuns == 1 ? "run" : "runs") logged · \(made.links) "
+                "\(made.loggedRuns) \(made.loggedRuns == 1 ? "run" : "runs") for the Run tab · \(made.links) "
                     + (made.links == 1 ? "resource" : "resources"))
         }
         if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }

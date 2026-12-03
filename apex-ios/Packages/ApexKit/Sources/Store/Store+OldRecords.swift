@@ -9,8 +9,9 @@ import Training
 extension Store: OldRecordsImport {
     public func bringOver(from file: URL, zone: TimeZone) throws -> CarryOverReport {
         let old = try Self.oldRecords(at: file)
-        let carried = CarryOver(old, zone: zone)
-        let made = Stored.instant(now())
+        let moment = now()
+        let carried = CarryOver(old, zone: zone, importedAt: moment)
+        let made = Stored.instant(moment)
         try write { database in
             // A setting (`setting`) is not a record: the import goes into a database that holds one.
             let anyRow = try Self.tables(in: database).filter { $0 != "setting" }.contains {

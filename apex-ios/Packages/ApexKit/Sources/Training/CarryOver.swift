@@ -82,14 +82,16 @@ public struct CarryOver: Sendable {
     public let links: [ExerciseLink]
     public let report: CarryOverReport
 
-    /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id.
+    /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id. `importedAt` is when a
+    /// link with no readable moment was added.
     public init(
         _ old: OldRecords,
         programs: [Program] = Program.builtIn,
         zone: TimeZone,
+        importedAt: Date = .distantPast,
         newID: @escaping () -> Exercise.ID = { UUID().uuidString.lowercased() }
     ) {
-        var fitting = Fitting(old: old, programs: programs, zone: zone, newID: newID)
+        var fitting = Fitting(old: old, programs: programs, zone: zone, importedAt: importedAt, newID: newID)
         let runs = fitting.runs()
         let maxes = fitting.maxes(of: runs)
         fitting.unhomed()
@@ -166,6 +168,7 @@ struct Fitting {
     let old: OldRecords
     let programs: [Program]
     let zone: TimeZone
+    let importedAt: Date
     private(set) var leftOut: [LeftOut: Int] = [:]
     private(set) var daysThatDisagree = 0
     private(set) var capped = 0
@@ -175,8 +178,15 @@ struct Fitting {
     let adjustments: [String: [OldRecords.Adjustment]]
     var exercises: OldExercises
 
-    init(old: OldRecords, programs: [Program], zone: TimeZone, newID: @escaping () -> Exercise.ID) {
+    init(
+        old: OldRecords,
+        programs: [Program],
+        zone: TimeZone,
+        importedAt: Date,
+        newID: @escaping () -> Exercise.ID
+    ) {
         self.old = old
+        self.importedAt = importedAt
         exercises = OldExercises(library: old.exercises, programs: programs, newID: newID)
         self.programs = programs
         self.zone = zone

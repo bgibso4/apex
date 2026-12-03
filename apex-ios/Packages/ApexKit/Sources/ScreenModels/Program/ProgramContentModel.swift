@@ -27,25 +27,26 @@ import Training
     /// Accessories sheet's weights. Whoever holds the overview sets it; with none, a block's sheet has no So far and
     /// the Accessories sheet no weights.
     package var readHistory: (() throws -> [HistoryEntry])?
-    /// Reads the units the Accessories sheet writes weights in. Whoever holds the overview sets it; with none, or
-    /// when the read fails (logged), the standard units.
-    package var readUnits: (() throws -> Units)?
 
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
     /// an est. 1RM while it is open.
     private let maxes: Loaded<[Exercise.ID: Double]>
+    /// The units every weight here is shown in, read with the est. 1RMs (the standard ones when their own read
+    /// fails, logged).
+    private let measures: Measures
     /// The run and the day everything below is shown for. Nil for a program with no run.
     private var progress: RunProgress?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `progress` is where a run of the program stands. Nil for a program that is not the active one.
-    package init(program: Program, storage: any ProgramsStorage, progress: RunProgress? = nil) {
+    package init(program: Program, storage: any ProgramsStorage & UnitsStorage, progress: RunProgress? = nil) {
         self.program = program
         self.progress = progress
         openWeeks = progress == nil ? [1] : []
         // A failure is not "no est. 1RM": the screen shows it where Progression's lifts would be.
         maxes = storage.readEstimatedMaxes(logger: logger)
+        measures = storage.readMeasures(logger: logger)
     }
 
     /// Weeks: the sessions of the week the run is in, above every week. Nil with no run, and outside its weeks.
@@ -67,9 +68,10 @@ import Training
     /// Weeks: every week of the program, under its block.
     public var blocks: [WeeksBlock] { WeeksBlock.all(of: program, progress: progress) }
 
-    /// Progression: the main lifts in pounds from their est. 1RMs, or the failure of the read of those.
+    /// Progression: the main lifts' weights from their est. 1RMs in the Weight setting's unit, or the failure of
+    /// the read of those.
     public var progression: Loaded<ProgramProgression> {
-        maxes.map { ProgramProgression(of: program, maxes: $0, progress: progress) }
+        maxes.map { ProgramProgression(of: program, maxes: $0, progress: progress, measures: measures) }
     }
 
     /// Progression: the blocks. They do not come from the read of the est. 1RMs, so they stay when it fails.
@@ -93,7 +95,7 @@ import Training
         guard case .loaded(let maxes) = maxes, let lift = program.mainLifts.first(where: { $0.lift.id == id }) else {
             return
         }
-        sheet = .lift(LiftPlan(of: lift, in: program, max: maxes[id], progress: progress))
+        sheet = .lift(LiftPlan(of: lift, in: program, max: maxes[id], progress: progress, measures: measures))
     }
 
     /// A block's row: opens its plan, and for the block the run is in its So far.
@@ -106,17 +108,7 @@ import Training
     /// alone).
     public func openAccessories() {
         sheet = .accessories(
-            AccessoriesPlan(of: program, progress: progress, entries: history() ?? [], measures: measures()))
-    }
-
-    private func measures() -> Measures {
-        guard let readUnits else { return .standard }
-        do {
-            return Measures(try readUnits())
-        } catch {
-            logger.error("The units could not be read: \(error, privacy: .public)")
-            return .standard
-        }
+            AccessoriesPlan(of: program, progress: progress, entries: history() ?? [], measures: measures))
     }
 
     /// The history So far is made from, read only for the block the run is in.
@@ -161,12 +153,23 @@ import Training
             guard sessions.indices.contains(id.index) else { return nil }
             let scheduled = sessions[id.index]
             return SessionPreview(
-                of: scheduled.session, inWeek: id.week, day: scheduled.day, in: progress, maxes: maxes)
+                of: scheduled.session,
+                inWeek: id.week,
+                day: scheduled.day,
+                in: progress,
+                maxes: maxes,
+                measures: measures)
         }
         let sessions = program.sessionsInOrder
         guard (1...program.weekCount).contains(id.week), sessions.indices.contains(id.index) else { return nil }
         return SessionPreview(
-            of: sessions[id.index], inWeek: id.week, of: program, day: nil, today: nil, maxes: maxes)
+            of: sessions[id.index],
+            inWeek: id.week,
+            of: program,
+            day: nil,
+            today: nil,
+            maxes: maxes,
+            measures: measures)
     }
 
     /// Opens a week to its sessions, or closes it. Each week opens alone.

@@ -78,6 +78,14 @@ extension LiveWorkoutModel {
     /// ✕, a swipe down or a tap outside: nothing is kept.
     public func cancelNote() { noteSheet = nil }
 
+    /// The sheet's change to the draft: taken only while that exercise's sheet is open. The field ends its editing
+    /// as the sheet leaves and writes once more after ✓ or ✕ has shut it; taken, that late change opened the sheet
+    /// again, again and again (Ben on the phone, 2026-12-03), as the set editor's did (`change(_:)`).
+    public func changeNote(_ changed: NoteSheet) {
+        guard noteSheet?.exerciseID == changed.exerciseID else { return }
+        noteSheet = changed
+    }
+
     // MARK: The RPE row
 
     /// The RPE row's scale, by 1 (APEX README, "Workout session, RPE row").

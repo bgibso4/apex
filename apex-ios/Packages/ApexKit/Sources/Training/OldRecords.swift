@@ -196,6 +196,64 @@ public struct OldRecords: Sendable {
         }
     }
 
+    /// A row of `run_logs`: a run logged on the old Run screen.
+    public struct RunLog: Sendable {
+        /// The phone's local day, `2026-08-03`.
+        public var date: String
+        /// `duration_min`: minutes, a fraction.
+        public var minutes: Double
+        /// `distance`: miles, the old form's unit. None when not given.
+        public var miles: Double?
+        /// `pain_level`, 0 to 10.
+        public var pain: Int?
+        /// `pain_level_24h`, 0 to 10, asked the next day.
+        public var painNextDay: Int?
+        public var notes: String?
+        /// `included_pickups`.
+        public var pickups: Bool
+        /// The program session it was logged beside.
+        public var sessionID: String?
+        public var isSample: Bool
+
+        public init(
+            date: String,
+            minutes: Double,
+            miles: Double?,
+            pain: Int?,
+            painNextDay: Int?,
+            notes: String?,
+            pickups: Bool,
+            sessionID: String?,
+            isSample: Bool = false
+        ) {
+            self.date = date
+            self.minutes = minutes
+            self.miles = miles
+            self.pain = pain
+            self.painNextDay = painNextDay
+            self.notes = notes
+            self.pickups = pickups
+            self.sessionID = sessionID
+            self.isSample = isSample
+        }
+    }
+
+    /// A row of `exercise_resources`: a link kept with an exercise.
+    public struct Resource: Sendable {
+        public var exerciseID: String
+        public var label: String
+        public var url: String
+        /// UTC, as SQLite's `datetime('now')` writes it: `2026-08-03 14:22:01`.
+        public var createdAt: String?
+
+        public init(exerciseID: String, label: String, url: String, createdAt: String?) {
+            self.exerciseID = exerciseID
+            self.label = label
+            self.url = url
+            self.createdAt = createdAt
+        }
+    }
+
     public var programs: [Program]
     public var sessions: [Session]
     public var sets: [SetLog]
@@ -203,6 +261,8 @@ public struct OldRecords: Sendable {
     public var exerciseNotes: [ExerciseNote]
     public var adjustments: [Adjustment]
     public var exercises: [LibraryExercise]
+    public var runLogs: [RunLog]
+    public var resources: [Resource]
     /// The rows of each table this app has no home for, by the old table's name (`run_logs`).
     public var unhomed: [String: Int]
 
@@ -214,6 +274,8 @@ public struct OldRecords: Sendable {
         exerciseNotes: [ExerciseNote] = [],
         adjustments: [Adjustment] = [],
         exercises: [LibraryExercise] = [],
+        runLogs: [RunLog] = [],
+        resources: [Resource] = [],
         unhomed: [String: Int] = [:]
     ) {
         self.programs = programs
@@ -223,6 +285,8 @@ public struct OldRecords: Sendable {
         self.exerciseNotes = exerciseNotes
         self.adjustments = adjustments
         self.exercises = exercises
+        self.runLogs = runLogs
+        self.resources = resources
         self.unhomed = unhomed
     }
 
@@ -233,6 +297,7 @@ public struct OldRecords: Sendable {
                 "programs": programs.count, "sessions": sessions.count, "set_logs": sets.count,
                 "session_protocols": protocols.count, "exercise_notes": exerciseNotes.count,
                 "weight_adjustments": adjustments.count, "exercises": exercises.count,
+                "run_logs": runLogs.count, "exercise_resources": resources.count,
             ]
         ) { $1 }
     }

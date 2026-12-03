@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Training
 
 /// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
 /// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
@@ -46,6 +47,15 @@ public nonisolated struct Measures: Equatable, Sendable {
         }
     }
 
+    /// The weight a program plans at `percent` of `max` (pounds), in pounds: to a bar's step in the Weight setting's
+    /// unit, 5 lb or 2.5 kg (`PlannedWeight`), so "117.5 kg" is shown, never 117.9 (units plan, NEEDS BEN 1).
+    public func plannedWeight(percent: Double, of max: Double) -> Double {
+        switch units.weight {
+        case .pounds: Double(PlannedWeight.pounds(percent: percent, of: max))
+        case .kilograms: pounds(ofWeight: PlannedWeight.kilograms(weightValue(percent * max / 100)))
+        }
+    }
+
     /// "+2.5", "+1.1": a weight gained, without the unit.
     public func gain(_ pounds: Double) -> String { "+\(weight(pounds))" }
 
@@ -65,7 +75,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
 
     /// A distance kept as typed (a value and its own unit) in meters, for the calls here.
-    public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * metersPer(unit) }
+    public static func meters(_ value: Double, in unit: DistanceUnit) -> Double { value * unit.meters }
 
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
@@ -92,9 +102,8 @@ public nonisolated struct Measures: Equatable, Sendable {
 
     // MARK: -
 
-    /// Exact, by definition (the international pound and mile).
+    /// Exact, by definition (the international pound).
     private static let kilogramsPerPound = 0.453_592_37
-    private static let metersPerMile = 1_609.344
 
     /// A weight in the Weight setting's unit, unrounded: what every weight here is written from, and what a chart's
     /// scale is taken on round values of.
@@ -105,14 +114,7 @@ public nonisolated struct Measures: Equatable, Sendable {
         }
     }
 
-    private var metersPerUnit: Double { Self.metersPer(units.distance) }
-
-    private static func metersPer(_ unit: DistanceUnit) -> Double {
-        switch unit {
-        case .miles: metersPerMile
-        case .kilometers: 1_000
-        }
-    }
+    private var metersPerUnit: Double { units.distance.meters }
 
     /// "102.1", "100": to one decimal, a half going up, a trailing ".0" dropped.
     private static func oneDecimal(_ value: Double) -> String {

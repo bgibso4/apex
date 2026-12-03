@@ -28,6 +28,7 @@ extension DesignedState {
                 // Every session before today done, as the demo checks each one (Ben, 2026-12-01: the check is
                 // for a session done).
                 try Self.done(in: store, logging: logging)
+                if self == .overviewProgressionKilograms { try store.setWeightUnit(.kilograms) }
             })
         home.openOverview()
         guard case .overview(let overview) = home.path.last else {
@@ -40,7 +41,7 @@ extension DesignedState {
     /// Puts Pillars' overview where this state's mock has it: on its tab, with its sheet open.
     @MainActor func arrange(_ overview: ProgramOverviewModel) {
         switch self {
-        case .overviewProgression:
+        case .overviewProgression, .overviewProgressionKilograms:
             overview.content.tab = .progression
         case .overviewLift:
             overview.content.tab = .progression

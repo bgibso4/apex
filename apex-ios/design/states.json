@@ -12,6 +12,7 @@
     { "name": "preview.startAsks", "picture": "shots/exercise-t54-e4a.png" },
     { "name": "overview.weeks", "page": "design/export/app/program.dc.html" },
     { "name": "overview.progression", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
+    { "name": "overview.progressionKilograms", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
     { "name": "overview.lift", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Back Squat"] },
     { "name": "overview.block", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Hypertrophy"] },
     { "name": "overview.accessories", "page": "design/export/app/program.dc.html", "taps": ["Progression", "8 accessories"] },

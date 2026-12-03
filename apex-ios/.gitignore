@@ -4,7 +4,7 @@
 DerivedData/
 *.xcresult
 
-# The pins are ./Package.resolved alone (AGENTS.md, "Commands"). Xcode's tools write a copy beside the package's
+# The pins are ./Package.resolved alone (docs/areas/commands.md). Xcode's tools write a copy beside the package's
 # manifest when they open it: never committed, or it goes stale at the next version change.
 Packages/ApexKit/Package.resolved
 

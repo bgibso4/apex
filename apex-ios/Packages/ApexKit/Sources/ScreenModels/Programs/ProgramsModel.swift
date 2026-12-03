@@ -20,7 +20,7 @@ import Training
     /// through (it was paused, resumed or ended).
     public func overview(browse: @escaping () -> Void, changed: @escaping () -> Void) -> ProgramOverviewModel? {
         guard let active = activeProgress else { return nil }
-        return ProgramOverviewModel(
+        let overview = ProgramOverviewModel(
             program: active.program,
             run: active.run,
             workouts: active.workouts,
@@ -29,6 +29,10 @@ import Training
             browse: browse,
             changed: changed
         )
+        overview.content.readHistory = { [storage, programs] in
+            try Self.historyEntries(of: storage, programs: programs)
+        }
+        return overview
     }
 
     /// The run the app is on with its program, on the day of the last read: Home's cards are made from it, so
@@ -238,12 +242,17 @@ import Training
         else { return nil }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
-            return try HistoryEntry.entries(of: storage.history(), programs: programs)
+            return try Self.historyEntries(of: storage, programs: programs)
                 .filter { $0.record.id.map(ids.contains) ?? false }
         } catch let lacking as HistoryEntry.NotInThisBuild {
             logger.error("The run's finished workouts have no cards: \(lacking.description, privacy: .public)")
             return nil
         }
+    }
+
+    /// Every finished workout there is, as History knows them: each one's PRs judged against every workout before it.
+    private static func historyEntries(of storage: any AppStorage, programs: [Program]) throws -> [HistoryEntry] {
+        try HistoryEntry.entries(of: storage.history(), programs: programs)
     }
 
     /// The run that ended, with its program, on today. Nil for a program this build does not have: Home then shows

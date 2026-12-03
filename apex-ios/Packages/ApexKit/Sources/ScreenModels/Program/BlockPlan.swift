@@ -8,15 +8,21 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
     public let title: String
     /// "Block 1 of 4".
     public let line: String
-    /// At the right of The plan, in a run: where the block stands, "Starts Sep 7". Nil with no run, and while a
-    /// pause leaves the block's days undated.
+    /// At the right of The plan, in a run: where the block stands, "Starts Sep 7". Nil with no run, while a pause
+    /// leaves the block's days undated, and for the block the run is in, whose So far says it instead (the demo).
     public let note: String?
+    /// So far, above The plan, for the block the run is in. Nil for any other, and when the history it is made from
+    /// was not given.
+    public let soFar: BlockSoFar?
     /// The plan, a row per fact.
     public let rows: [Stat]
 
     /// Nil when the program has no block at `index`. `progress` is a run of the program: the block then says
     /// where it stands, and its weeks their dates ("6–9 · Sep 7 – Oct 4"), unless a pause leaves them undated.
-    package init?(ofBlock index: Int, in program: Program, progress: RunProgress? = nil) {
+    /// `entries`, the app's finished workouts as History knows them, give the block the run is in its So far.
+    package init?(
+        ofBlock index: Int, in program: Program, progress: RunProgress? = nil, entries: [HistoryEntry]? = nil
+    ) {
         guard program.blocks.indices.contains(index) else { return nil }
         let block = program.blocks[index]
         let weeks = program.weeks(ofBlock: index)
@@ -27,7 +33,10 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
         id = index
         title = block.name
         line = "Block \(index + 1) of \(program.blocks.count)"
-        note = progress.flatMap { $0.line(ofBlock: index) }
+        soFar = progress.flatMap { progress in
+            entries.flatMap { BlockSoFar(ofBlock: index, progress: progress, entries: $0) }
+        }
+        note = soFar == nil ? progress.flatMap { $0.line(ofBlock: index) } : nil
         rows = [
             Stat(value: WeeksBlock.range(weeks) + (dates ?? ""), label: "Weeks"),
             Stat(value: Self.mainLifts(ofBlock: index, in: program), label: "Main lifts"),

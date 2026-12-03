@@ -219,20 +219,30 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// Every session of Pillars done on its own day, at 5:30 pm, before the day the mocks are drawn on, but those
     /// on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as the demo's columns
     /// miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's moss.
-    /// Each in `minutes`.
-    static func done(in store: Store, except missed: Set<Day> = [], minutes: Int = 60) throws {
+    /// Each in `minutes`, with what `logging` logs in it while it is open.
+    static func done(
+        in store: Store,
+        except missed: Set<Day> = [],
+        minutes: Int = 60,
+        logging: Logging = { _, _, _, _ in }
+    ) throws {
         // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
         let program = Program.samples[0]
         for week in 1...3 {
             for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
                 guard let day = scheduled.day, day < .mockToday, !missed.contains(day) else { continue }
-                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else { continue }
+                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else {
+                    fatalError("The fixture's start on \(day.iso) is not a moment")
+                }
                 try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
+                try logging(store, week, scheduled.session, start)
                 try store.finishWorkout(at: start.addingTimeInterval(Double(minutes) * 60))
             }
         }
     }
 
+    /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
+    typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
 }
 
 // The other screens' states: the Workout tab at rest, and a program's two screens.
@@ -280,52 +290,6 @@ extension DesignedState {
         default:
             break
         }
-    }
-
-    /// Puts Pillars' overview where this state's mock has it: on its tab, with its sheet open.
-    @MainActor private func arrange(_ overview: ProgramOverviewModel) {
-        switch self {
-        case .overviewProgression:
-            overview.content.tab = .progression
-        case .overviewLift:
-            overview.content.tab = .progression
-            overview.content.open(lift: "back-squat")
-        case .overviewBlock:
-            // Strength, a block ahead: the block the run is in would show So far, which waits for logged sessions.
-            overview.content.tab = .progression
-            overview.content.open(block: 1)
-        case .overviewSchedule:
-            // The overview demo after ••• › Change schedule: the sheet, on the day the run's weeks open on.
-            overview.changeSchedule()
-        case .sessionPreview:
-            // The Calendar demo's preview of today's session (calendar-decisions 8a), which a session's row in
-            // the overview opens too: Thursday's, the third session of week 3.
-            overview.content.open(session: SessionLine.ID(week: 3, index: 2))
-        default:
-            break
-        }
-    }
-
-    /// The overview demo: Pillars in week 3 of 11, opened from Home's card, and the demo's est. 1RMs stored.
-    /// `pausedOn` is the day the run was paused, for the demo's paused state. `arrange` puts the overview where
-    /// the state's mock has it.
-    @MainActor private func pillarsOverview(
-        pausedOn: Day? = nil, _ arrange: (ProgramOverviewModel) -> Void
-    ) -> AppModel {
-        let home = HomeModel(
-            programs: .samples(
-                run: .pillars, pausedOn: pausedOn, maxes: Program.overviewSampleMaxes, today: .mockToday
-            ) { store in
-                // Every session before today done, as the demo checks each one (Ben, 2026-12-01: the check is
-                // for a session done).
-                try Self.done(in: store)
-            })
-        home.openOverview()
-        guard case .overview(let overview) = home.path.last else {
-            fatalError("The fixture overview of Pillars did not open: \(home.path)")
-        }
-        arrange(overview)
-        return AppModel(home: home)
     }
 
     /// The preview demo: Summit, opened from Programs with no program active, and the demo's est. 1RMs stored.

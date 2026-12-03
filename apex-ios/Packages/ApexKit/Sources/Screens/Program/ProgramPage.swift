@@ -35,6 +35,7 @@ struct ProgramPage<TopCard: View>: View {
             switch sheet {
             case .lift(let plan): LiftSheet(plan: plan)
             case .block(let plan): BlockSheet(plan: plan)
+            case .accessories(let plan): AccessoriesSheet(plan: plan)
             }
         }
     }

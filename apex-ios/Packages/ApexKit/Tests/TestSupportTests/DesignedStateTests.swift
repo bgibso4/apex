@@ -235,6 +235,21 @@ struct DesignedStateTests {
         #expect(plan.soFar?.stats.map(\.value) == ["12 / 25", "7.6", "3"])
     }
 
+    /// The overview demo's Accessories sheet, over the block demo's logging: Barbell Row at 135, then 145 lb.
+    @Test func overviewAccessoriesIsTheMocksSheet() throws {
+        let overview = try #require(pillarsOverview(in: .overviewAccessories))
+
+        guard case .accessories(let plan) = overview.content.sheet else {
+            Issue.record("The Accessories sheet is not open: \(String(describing: overview.content.sheet))")
+            return
+        }
+        #expect(plan.label == "This block")
+        #expect(plan.note == "3×10–12 · RPE ≤ 8")
+        let row = try #require(plan.rows.first { $0.id == "barbell-row" })
+        #expect(row.line == "This week 4×8 · 145 lb")
+        #expect(row.change == "+10 lb")
+    }
+
     @Test func overviewPausedIsTheMocksPausedPillars() throws {
         let overview = try #require(pillarsOverview(in: .overviewPaused))
 

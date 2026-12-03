@@ -20,6 +20,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case overviewProgression = "overview.progression"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
+    case overviewAccessories = "overview.accessories"
     case overviewPaused = "overview.paused"
     case overviewSchedule = "overview.schedule"
     case sessionPreview = "session.preview"
@@ -101,7 +102,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
             )
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewSchedule, .sessionPreview:
+        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
+            .overviewSchedule,
+            .sessionPreview:
             return pillarsOverview(arrange)
         case .overviewPaused:
             // The overview demo after ••• › Pause program › Pause Program: paused on the day the mocks are drawn.

@@ -128,6 +128,8 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     /// A set to failure's work, in a plan and a target: "3 × to failure" (the live demo draws "To failure" alone
     /// on its card; a plan's row is not drawn, so this is the plainest default).
     static let toFailure = "to failure"
+    /// The same words heading a card's target: "To failure".
+    static let toFailureTarget = "To failure"
 
     private static let secondsInAMinute = 60
     /// From here a time is written in minutes: the demo writes "60 sec" for a stretch and "30 min" for a run.

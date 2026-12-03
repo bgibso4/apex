@@ -48,6 +48,8 @@ struct ExerciseCardView: View {
         static let footPill: CGFloat = 34
         /// The note's row above the foot: `min-height:40px`.
         static let noteLine: CGFloat = 40
+        /// ✎ to the note: `gap:8px`.
+        static let noteGap: CGFloat = 8
         static let tallyGap: CGFloat = 8
         static let nameToTarget: CGFloat = 5
         static let targetToHeadings: CGFloat = 10
@@ -157,7 +159,7 @@ struct ExerciseCardView: View {
     /// `min-height:40px; gap:8px; 12/500; #7C7E86`, the note `#8F9098`).
     private func noteLine(_ note: String) -> some View {
         Button(action: actions.note) {
-            HStack(spacing: Metric.footGap) {
+            HStack(spacing: Metric.noteGap) {
                 Text("✎").foregroundStyle(Tokens.Color.textMuted)
                 Text(note).foregroundStyle(Tokens.Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

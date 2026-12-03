@@ -65,7 +65,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         let toFailure = planned.amount == .toFailure
         // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [
-            toFailure ? "To failure" : nil,
+            toFailure ? SessionPlan.toFailureTarget : nil,
             planned.percent.map { ProgressionText.percent($0) },
             toFailure ? nil : planned.rpeCap.map { "RPE ≤ \($0)" },
             planned.note,

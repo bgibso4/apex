@@ -87,4 +87,21 @@ struct LiveWorkoutToFailureTests {
         let last = try #require(try fixture.store.lastTimes(of: ["plank"])["plank"])
         #expect(last.sets == [1: SetValues(seconds: 47)])
     }
+
+    /// A held set taken back and run again, then Finish: the time held this time, never the old one as a cap.
+    @Test func aSetRunAgainSavesTheTimeHeldAgain() throws {
+        let (_, live) = try fixture.started()
+        live.tick("plank", set: 1)
+        after(52)
+        live.tick("plank", set: 1)
+        live.tick("plank", set: 1)
+        live.tick("plank", set: 1)
+        after(90)
+
+        live.askToFinish()
+        live.confirmFinish()
+
+        let last = try #require(try fixture.store.lastTimes(of: ["plank"])["plank"])
+        #expect(last.sets == [1: SetValues(seconds: 90)])
+    }
 }

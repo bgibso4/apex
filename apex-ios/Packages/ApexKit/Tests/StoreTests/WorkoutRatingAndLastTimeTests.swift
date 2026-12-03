@@ -1,8 +1,9 @@
 import Core
 import Foundation
-import Store
 import Testing
 import Training
+
+@testable import Store
 
 /// What the live workout's second part writes and reads: the set editor's changes to several sets at once, an
 /// exercise's RPE, and what was done in an exercise the last time (5A: the weight it starts from, and the card's
@@ -80,10 +81,21 @@ struct WorkoutRatingAndLastTimeTests {
         try store.note(exerciseID: "barbell-row", "felt heavy")
         try store.note(exerciseID: "plank", "form cue")
         #expect(try store.openWorkout()?.notes == WorkoutNotes(["barbell-row": "felt heavy", "plank": "form cue"]))
+        // The workout's own note, as Edit session writes it.
+        try store.queue.write { database in
+            try database.execute(
+                sql: """
+                    INSERT INTO workout_note (id, workout_id, exercise_id, text, created_at, updated_at)
+                    SELECT '00000000-0000-4000-8000-000000000009', id, NULL, 'good day', started_at, started_at
+                    FROM workout
+                    """)
+        }
 
         try store.note(exerciseID: "barbell-row", "felt heavy, machine busy")
         try store.note(exerciseID: "plank", "  ")
-        #expect(try store.openWorkout()?.notes == WorkoutNotes(["barbell-row": "felt heavy, machine busy"]))
+        #expect(
+            try store.openWorkout()?.notes
+                == WorkoutNotes([nil: "good day", "barbell-row": "felt heavy, machine busy"]))
         #expect(throws: Never.self) { try store.note(exerciseID: "plank", "") }
     }
 

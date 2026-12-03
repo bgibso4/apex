@@ -2,9 +2,9 @@ import Foundation
 import Training
 
 /// Timed sets (APEX README, "Workout session, timed sets"; workout-notes, "Timed sets"): ▶ starts the next set, ■
-/// logs the time done, a set time logs itself as it reaches zero; a set to failure counts up until ■. The running set is stored as it starts (decision
-/// 4B), so a kill finds it running, or run out at its moment. Each start, stop and run-out plays Ben's pick for a
-/// timed set.
+/// logs the time done, a set time logs itself as it reaches zero; a set to failure counts up until ■. The running
+/// set is stored as it starts (decision 4B), so a kill finds it running, or run out at its moment. Each start, stop
+/// and run-out plays Ben's pick for a timed set.
 extension LiveWorkoutModel {
     /// ▶ or ■ on a timed card: stops the set running, or starts it when it is the next and none runs. Any other
     /// does nothing (the live demo).
@@ -22,12 +22,15 @@ extension LiveWorkoutModel {
     func start(_ exerciseID: Exercise.ID, set number: Int) {
         guard
             workout.canStart(exerciseID, number),
-            let row = workout.exercises.first(where: { $0.exercise.id == exerciseID })?
-                .rows.first(where: { $0.number == number })
+            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
+            let row = entry.rows.first(where: { $0.number == number })
         else { return }
+        var values = row.values
+        // A set to failure runs with no set time, whatever it held before (taken back, or typed): the store's
+        // Finish reads a time stored with it as its cap (the review of #246).
+        if entry.planned.amount == .toFailure { values.seconds = nil }
         let done = write("Could not start the set") {
-            try storage.startTimer(
-                exerciseID: exerciseID, number: number, values: row.values, at: now(), in: zone())
+            try storage.startTimer(exerciseID: exerciseID, number: number, values: values, at: now(), in: zone())
         }
         if done { felt(.timedSet) }
     }
@@ -46,8 +49,8 @@ extension LiveWorkoutModel {
         logTimed(running, seconds: seconds, at: endsAt)
     }
 
-    /// What the clock at a card's right shows at `moment`: the set running counting down, or up to failure,
-    /// unlabelled; else the
+    /// What the clock at a card's right shows at `moment`: the set running, unlabelled, counting down (or up, to
+    /// failure); else the
     /// rest an exercise on its own started, labelled Rest on a timed card only (APEX README: "the running set shows
     /// the bare time, and the rest that follows is labelled Rest"). A superset's rest is its heading's.
     public func clock(of exerciseID: Exercise.ID, at moment: Date) -> CardClock? {

@@ -95,6 +95,16 @@ struct LiveWorkoutTimedTests {
         #expect(workout().running == nil)
     }
 
+    /// A set to failure has no cap: it never runs out, and stopped it logs the whole seconds held, then.
+    @Test func aSetToFailureRunsUncapped() {
+        let running = LiveWorkout.Running(exerciseID: "plank", number: 1, seconds: nil, startedAt: moment(10))
+
+        #expect(running.endsAt == nil)
+        #expect(running.secondsDone(at: moment(10).addingTimeInterval(612.7)) == 612)
+        #expect(running.stopped(at: moment(10).addingTimeInterval(90)) == (moment(10).addingTimeInterval(90), 90))
+        #expect(running.stopped(at: moment(5)).seconds == 1)
+    }
+
     /// Stopped early it logs the whole seconds done, at least 1; never more than its set time.
     @Test(arguments: [(0.4, 1), (12.9, 12), (45, 45), (300, 45)])
     func secondsDoneAreWholeSecondsUpToTheSetTime(after: Double, done: Int) throws {

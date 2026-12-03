@@ -34,6 +34,10 @@ public protocol WorkoutStorage {
     /// again, it changes. The workout's own note and the other exercises' stay.
     func note(exerciseID: Exercise.ID, _ text: String) throws
 
+    /// Keeps `slotIDs` as the order of the workout's slots (Reorder's ✓), each slot known by its first exercise
+    /// (`LiveWorkout.Slot.id`). Kept again, it changes.
+    func reorder(_ slotIDs: [Exercise.ID]) throws
+
     /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws

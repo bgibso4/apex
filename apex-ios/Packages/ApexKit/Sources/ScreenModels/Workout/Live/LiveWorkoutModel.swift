@@ -37,6 +37,8 @@ import Training
     public var editor: SetEditor?
     /// The Note sheet while it is open: the draft is the screen's until ✓.
     public var noteSheet: NoteSheet?
+    /// Reorder's sheet while it is open: the order is the screen's until ✓.
+    public var reorderSheet: ReorderSheet?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.

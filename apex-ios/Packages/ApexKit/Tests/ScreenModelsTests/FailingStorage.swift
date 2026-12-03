@@ -109,6 +109,11 @@ final class FailingStorage: AppStorage {
         try store.note(exerciseID: exerciseID, text)
     }
 
+    func reorder(_ slotIDs: [Exercise.ID]) throws {
+        if failsWrites { throw Failed() }
+        try store.reorder(slotIDs)
+    }
+
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
         if failsWrites { throw Failed() }
         try store.answer(exerciseID: exerciseID, answer)

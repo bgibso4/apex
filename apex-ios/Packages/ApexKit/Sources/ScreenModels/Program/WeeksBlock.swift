@@ -13,9 +13,6 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
         /// for the one it is in, "This week"; for one ahead, the day it opens, "Aug 24", or "—" while a pause leaves
         /// it undated.
         public let note: String
-        /// A week behind the run with every session done: the demo's moss check beside its count ("5 of 5"). One
-        /// with any missed has none (Ben, 2026-12-01: the check is "for all the ones that we actually completed").
-        public let isDone: Bool
         /// A deload week, tagged beside its title as a lift's sheet tags it (Ben, 2026-12-01), with a run or none.
         public let isDeload: Bool
         /// How the week stands in the run: one behind it is drawn grey, and the one it is in has its note in the
@@ -53,7 +50,6 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                             number: number,
                             title: "Week \(number)",
                             note: count,
-                            isDone: false,
                             isDeload: week.isDeload,
                             fill: .plain,
                             sessions: SessionLine.week(number, of: program)
@@ -72,7 +68,6 @@ public nonisolated struct WeeksBlock: Equatable, Identifiable, Sendable {
                         number: number,
                         title: "Week \(number)",
                         note: note,
-                        isDone: fill == .done && !sessions.isEmpty && sessions.allSatisfy(\.isDone),
                         isDeload: week.isDeload,
                         fill: fill,
                         sessions: sessions

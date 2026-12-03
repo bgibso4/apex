@@ -1,29 +1,100 @@
 import Foundation
+import OSLog
 import Observation
 import Training
 
 /// Set est. 1RM's sheet (exercise-decisions turn 54, e2a): one number in pounds, typed on the decimal pad, for one
-/// lift, and a line saying what the sets say and how long his number lasts. ✓ keeps it; ✕ keeps nothing.
+/// lift, and a line saying what the sets say and how long his number lasts. ✓ keeps it; ✕ keeps nothing. Start
+/// opens the same sheet for each main lift with none (e4a), with a heading over its line.
 @Observable public final class SetMaxModel: Identifiable {
+    /// "Set est. 1RM", or "Start Summit".
+    public let title: String
+    /// Start's "Overhead Press has no est. 1RM yet", over the line; nil on Exercise detail.
+    public let heading: String?
     /// The lift's name, the field's eyebrow.
     public let liftName: String
     /// What is typed, as typed ("322.").
     public var draft: String
     /// Under the field (Helper).
     public let line: String
-    /// The write that failed, said over the sheet, which stays.
+    /// What failed, said over the sheet, which stays: the write, or what comes after it.
     public var failure: StorageFailure?
+    /// The alert's title for `failure`: "Could not keep the est. 1RM", or Start's "Could not start Summit".
+    public private(set) var failureTitle = SetMaxModel.keepFailed
+    private static let keepFailed = "Could not keep the est. 1RM"
+    private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    private let keep: (Double) -> StorageFailure?
+    private let liftID: Exercise.ID
+    private let storage: any ExercisesStorage
+    /// What comes once the number is kept: the sheet closing, or Start's next ask or its begin. A failure it
+    /// returns is said under `thenFailureTitle`.
+    private let then: () -> StorageFailure?
+    private let thenFailureTitle: String
 
-    /// `sets` is the sets' Now, which opens the sheet when `stated` is not in use; `keep` writes, nil when it did.
-    init(lift: Exercise, stated: Double?, sets: Double?, keep: @escaping (Double) -> StorageFailure?) {
-        liftName = lift.name
-        draft = (stated ?? sets).map(ExerciseCard.pounds) ?? ""
+    /// `sets` is the sets' Now, which opens the sheet when `stated` is not in use. `then` runs once it is kept.
+    convenience init(
+        lift: Exercise,
+        stated: Double?,
+        sets: Double?,
+        storage: any ExercisesStorage,
+        then: @escaping () -> Void
+    ) {
         let lasts = "Yours is used until you next log \(lift.name); then your sets take over."
-        // In pounds, as the weight typed is, until kilograms can be typed (U5 of the units plan, issue 262, 4).
-        line = sets.map { "From your sets it's \(Measures.standard.wholeWeightWithUnit($0)). " + lasts } ?? lasts
-        self.keep = keep
+        self.init(
+            title: "Set est. 1RM",
+            heading: nil,
+            lift: lift,
+            draft: (stated ?? sets).map(ExerciseCard.pounds) ?? "",
+            // In pounds, as the weight typed is, until kilograms can be typed (U5 of the units plan, issue 262, 4).
+            line: sets.map { "From your sets it's \(Measures.standard.wholeWeightWithUnit($0)). " + lasts } ?? lasts,
+            storage: storage,
+            then: {
+                then()
+                return nil
+            },
+            thenFailureTitle: Self.keepFailed
+        )
+    }
+
+    /// Start's ask for `lift`, which `program` works its weights out from (e4a's words). `then` asks for the next
+    /// lift or begins the program; its failure is Start's.
+    convenience init(
+        asking lift: Exercise,
+        for program: Program,
+        storage: any ExercisesStorage,
+        then: @escaping () -> StorageFailure?
+    ) {
+        self.init(
+            title: "Start \(program.name)",
+            heading: "\(lift.name) has no est. 1RM yet",
+            lift: lift,
+            draft: "",
+            line: "\(program.name) works out its weights from it. Your best guess is fine; your first sets correct it.",
+            storage: storage,
+            then: then,
+            thenFailureTitle: "Could not start \(program.name)"
+        )
+    }
+
+    private init(
+        title: String,
+        heading: String?,
+        lift: Exercise,
+        draft: String,
+        line: String,
+        storage: any ExercisesStorage,
+        then: @escaping () -> StorageFailure?,
+        thenFailureTitle: String
+    ) {
+        self.title = title
+        self.heading = heading
+        liftName = lift.name
+        self.draft = draft
+        self.line = line
+        liftID = lift.id
+        self.storage = storage
+        self.then = then
+        self.thenFailureTitle = thenFailureTitle
     }
 
     /// The weight typed, when the table takes it: above nothing and under 10,000 lb.
@@ -34,9 +105,14 @@ import Training
     /// ✓ is enabled while what is typed is a weight.
     public var canSave: Bool { pounds != nil }
 
-    /// ✓: kept, or the failure said.
+    /// ✓: kept and on to what comes next, or the failure said. Kept again on a retry: the same number twice is one.
     public func save() {
         guard let pounds else { return }
-        failure = keep(pounds)
+        let write = { [storage, liftID] in try storage.setEstimatedMax(pounds, for: liftID) }
+        if let failed = StorageFailure.writing("Set est. 1RM", logger: Self.logger, write) {
+            (failureTitle, failure) = (Self.keepFailed, failed)
+        } else if let failed = then() {
+            (failureTitle, failure) = (thenFailureTitle, failed)
+        }
     }
 }

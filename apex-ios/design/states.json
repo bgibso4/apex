@@ -9,6 +9,7 @@
     { "name": "preview.progression", "page": "design/export/app/preview.dc.html", "taps": ["Progression"] },
     { "name": "preview.lift", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Back Squat"] },
     { "name": "preview.block", "page": "design/export/app/preview.dc.html", "taps": ["Progression", "Base"] },
+    { "name": "preview.startAsks", "picture": "shots/exercise-t54-e4a.png" },
     { "name": "overview.weeks", "page": "design/export/app/program.dc.html" },
     { "name": "overview.progression", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
     { "name": "overview.lift", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Back Squat"] },
@@ -92,6 +93,7 @@
     { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] },
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
-    { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] }
+    { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
+    { "name": "run.tab", "page": "design/export/app/run.dc.html" }
   ]
 }

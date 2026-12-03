@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 enum SnapshotHost {
     /// Every pixel must be within this perceptual precision of the reference. Changing it needs Ben's OK.
-    private static let perceptualPrecision: Float = 0.98
+    static let perceptualPrecision: Float = 0.975  // delta E 2.5: Ben, 2026-12-03, issue 256 (`CPUImageMatch`)
 
     // Computed: Snapshotting is not Sendable, so it cannot be a shared static.
     /// The library's image comparison, with `CPUImageMatch` checked first (see there for why).

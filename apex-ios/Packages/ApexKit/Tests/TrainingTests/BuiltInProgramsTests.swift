@@ -187,4 +187,13 @@ struct BuiltInProgramsTests {
         #expect(Program.Block("Base", weeks: 4, deloadLast: true).weeks.map(\.isDeload) == [false, false, false, true])
         #expect(Program.Block("Test", weeks: 1).weeks.map(\.isDeload) == [false])
     }
+
+    /// Every program's main lifts, each once: what the carried-over est. 1RMs and `-Maxes` are kept for.
+    @Test func theMainLiftsOfProgramsAreEachLiftOnce() {
+        #expect(
+            Program.mainLiftIDs(of: Program.builtIn) == [
+                "back-squat", "bench-press", "incline-bench-press", "barbell-row", "overhead-press", "zercher-squat",
+                "romanian-deadlift",
+            ])
+    }
 }

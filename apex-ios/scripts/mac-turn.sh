@@ -37,7 +37,7 @@
 #     test run leaves the CPU as idle as a quiet Mac does.
 # The load average is in the reading because earlier notes quote it, and is not judged: a test run pushes it past
 # 100 and it takes minutes to fall, so a second gate would wait on the first one's echo.
-# The numbers below were chosen from measurements on Ben's Mac on 2026-11-30 (AGENTS.md, "Keeping it fast", has
+# The numbers below were chosen from measurements on Ben's Mac on 2026-11-30 (docs/areas/keeping-it-fast.md has
 # them) and are his to change.
 # APEX_TURN_LOCK, APEX_TURN_EVERY, APEX_MAC_READING and APEX_CALM_CAP are seams for the bats tests. Like every APEX_
 # variable, one in the environment stops `make gate` posting its result (scripts/mac-gate.sh). So does

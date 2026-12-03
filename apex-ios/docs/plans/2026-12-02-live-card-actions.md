@@ -56,8 +56,35 @@ design"). Reported to the lead; nothing built.
 
 ## 5. Swap and Add exercise (pull request C)
 
-Both pick an exercise from All exercises' list and store (segment 14, pull request #242, migration v14). Built only
-once that is on `main`.
+Both pick an exercise from All exercises' list and store (segment 14, pull request #242, migration v14), worker
+`seg5w`.
+
+**The picker** is All exercises' catalog (`ExerciseCatalog(programs:stored:)`), its rows (`ExerciseRow`) and its
+search (`AllExercisesPage.sections(matching:filter:)`), shared, not copied. It leaves out an archived exercise and
+one already in the workout: everything a workout holds is keyed by exercise id, so an exercise is in it once.
+The demo's Swap sheet ranks four suggestions by movement pattern and an optional reason (round 17a); the app holds
+no movement patterns, and the brief makes the list All exercises', so Swap's sheet is the same picker with no
+reason (NEEDS BEN). Add's ✓ places the pick Next (after the open slot) or At the end (round 28a-32a).
+
+**Storage: migration `v17`, `workout_change`** (workout, exercise, `replaces`: the planned exercise it stands in
+for, or nil for one added). A table is truly needed: no table holds which exercise stands in for a planned one, nor
+an exercise the session does not plan, and both must survive a kill and reach Workout complete, Session detail and
+History. `workout_exercise` (v7) is one row an exercise for its RPE and would need the same migration to hold it.
+It depends on nothing of v16. One row an exercise a workout; Undo swap and the bin remove the row.
+- A swap of a slot's first exercise rewrites `workout_order.slot_id` in the same write (seg5z's note).
+- Add's Next writes the new order in the same write as the row (`reorder`'s statements, shared).
+- The read gives `WorkoutRecord.changes`; an exercise Ben added to the app comes with it from the `exercise` table,
+  a built-in one is found in the programs (`LiveWorkout`).
+
+**The live workout:** a swapped-in exercise takes the planned one's place, sets, reps and rest kind; its weight
+starts from its own last time, never from a percent of the other lift's est. 1RM. An added exercise is a slot of
+its own laid into `LiveWorkout.exercises` before `WorkoutOrder.arranged`, with last time's sets and reps, or 3 sets
+to fill in when never done (the demo: "Never done, you fill in the first set"; `0/3`). Its last time and PR history
+are read when it comes in.
+
+**Defaults (NEEDS BEN):** Swap is offered while the exercise has nothing logged (a swap would strand logged sets);
+swapped, the pill reads Undo swap, again only while nothing is logged. A swapped-in exercise's PRs are judged
+against its own history (the demo shows none, its sample having no history).
 
 ## Where it stands
 

@@ -40,6 +40,12 @@ extension Store: RunLogStorage {
         }
     }
 
+    public func deleteRun(_ id: UUID) throws {
+        try write { database in
+            try database.execute(sql: "DELETE FROM logged_run WHERE id = ?", arguments: [Stored.id(id)])
+        }
+    }
+
     private static func loggedRun(_ row: Row) throws -> LoggedRun {
         let place: String = row["place"]
         guard let kept = LoggedRun.Place(rawValue: place) else { throw StoreError.notAPlace(place) }

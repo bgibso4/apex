@@ -7,6 +7,9 @@ import SwiftUI
 /// The measurements are the demo's, its phone 390 × 844.
 struct ProgramReviewScreen: View {
     let model: ProgramReviewModel
+    /// A tap has moved between frames: from then on a frame rises on the tap's curve (r2), the first having risen
+    /// after the ground came in (r1).
+    @State private var hasMoved = false
 
     /// The frames' sides and foot (`padding:0 28px 48px`), the button's too.
     private static let sides: CGFloat = 28
@@ -15,6 +18,8 @@ struct ProgramReviewScreen: View {
     private static let buttonHeight: CGFloat = 50
     /// The frames start under the header (`top:120px`, the header's row ending at 113).
     private static let underHeader: CGFloat = 7
+    /// Frame 1 rises once the ground has started to come in (r1).
+    private static let firstRise = Tokens.Motion.rise.delay(Tokens.Motion.Duration.reviewFirstRiseDelay)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,13 +47,15 @@ struct ProgramReviewScreen: View {
                             .padding(.horizontal, Self.sides)
                             .padding(.bottom, Self.foot)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                            .risesIn(on: hasMoved ? Tokens.Motion.reviewFrameRise : Self.firstRise)
                             .id(model.frame)
                     }
                     summaryButton
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { location in
-                    location.x < area.size.width / 2 ? model.previous() : model.next()
+                    hasMoved = true
+                    if location.x < area.size.width / 2 { model.previous() } else { model.next() }
                 }
             }
             .ignoresSafeArea(edges: .bottom)
@@ -84,6 +91,8 @@ struct ProgramReviewScreen: View {
                     in: RoundedRectangle(cornerRadius: Tokens.Radius.card)
                 )
                 .contentShape(Rectangle())
+                // Blue on the last frame, grey off it, its tint fading (NEEDS BEN 4).
+                .animation(Tokens.Motion.reviewButtonTint, value: last)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Self.sides)

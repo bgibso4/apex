@@ -22,7 +22,7 @@ struct RepRecordRow: View {
                 Text(record.weightText)
                     .font(Tokens.Typography.recordValue)
                     .foregroundStyle(record.isStanding ? Tokens.Color.text : Tokens.Color.textMuted)
-                Text(" lb")
+                Text(" \(record.unit)")
                     .font(Tokens.Typography.metricLabel)
                     .foregroundStyle(Tokens.Color.textMuted)
             }

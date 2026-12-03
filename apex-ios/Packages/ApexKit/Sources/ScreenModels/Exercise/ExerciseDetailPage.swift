@@ -11,13 +11,16 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     /// "368": Progress's tile's number, the mean of the best three sessions' est. 1RMs in the period; "–" with none
     /// there. On the page holding today, Ben's stated number while it is his (`StatedMax`).
     public let now: String
+    /// "lb", "kg": the unit of Now, Best and the readouts.
+    public let unit: String
     /// "Now", or "Now · set by hand" while `now` is his stated number (e3c).
     public var nowLabel: String { isStated ? "Now · set by hand" : "Now" }
     /// `now` is his stated number.
     let isStated: Bool
     /// The sets' own Now, unrounded: Set est. 1RM's line and its first number. Nil with none.
     let setsNow: Double?
-    /// "370 · Oct 15": the best session's est. 1RM on or before the period's last day, and its day (rule 4).
+    /// "370 · Oct 15", "168 · Oct 15" in kilograms: the best session's est. 1RM on or before the period's last day, and
+    /// its day (rule 4).
     public let best: String?
     /// The corner's change against the period's baseline (Progress's rule). Nil with nothing to compare.
     public let change: PercentChange?
@@ -67,10 +70,13 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         canGoBack = page.canGoBack
         canGoForward = page.canGoForward
         self.isMainLift = isMainLift
-        sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0) }
-        records = RepRecords(of: sessions, today: history.today)
-        trend = isMainLift ? TrendSeries(of: sessions, runs: history.runs, over: page.period.days) : nil
-        weight = isMainLift ? nil : WeightSeries(of: sessions, runs: history.runs, over: page.period.days)
+        let measures = history.measures
+        unit = measures.weightUnit
+        sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0, measures: measures) }
+        records = RepRecords(of: sessions, today: history.today, measures: measures)
+        let days = page.period.days
+        trend = isMainLift ? TrendSeries(of: sessions, runs: history.runs, over: days, measures: measures) : nil
+        weight = isMainLift ? nil : WeightSeries(of: sessions, runs: history.runs, over: days, measures: measures)
         // Now and the change are Progress's tile's for the lift: never worked out twice.
         let tile = LiftTile.tile(of: exercise, on: chip, over: page.period, in: history)
         change = tile.tile.change
@@ -78,7 +84,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         if let stated, page.period.days.contains(history.today),
             stated.isInUse(of: exercise.id, after: history.entries.flatMap(\.record.sets))
         {
-            now = LiftTile.whole(stated.pounds)
+            now = measures.wholeWeight(stated.pounds)
             isStated = true
         } else {
             now = tile.tile.value
@@ -90,7 +96,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
                 (next.estimatedMax ?? 0) > (kept?.estimatedMax ?? 0) ? next : kept
             }
         self.best = best.flatMap { session in
-            session.estimatedMax.map { "\(Int($0.rounded())) · \(session.day.monthAndDay)" }
+            session.estimatedMax.map { "\(measures.wholeWeight($0)) · \(session.day.monthAndDay)" }
         }
     }
 }

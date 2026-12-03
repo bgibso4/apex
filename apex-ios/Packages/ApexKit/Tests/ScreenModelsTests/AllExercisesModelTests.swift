@@ -63,13 +63,16 @@ struct AllExercisesModelTests: ProgressTesting {
 
     @Test func aBestWithNoWeightIsTheMostRepsThenTheLongestTimeThenTheLongestDistance() {
         #expect(
-            ExerciseFigures.best(of: [SetValues(reps: 12), SetValues(reps: 15)]) == .init(value: "15", unit: "reps"))
+            ExerciseFigures.best(of: [SetValues(reps: 12), SetValues(reps: 15)], in: .standard)
+                == .init(value: "15", unit: "reps"))
         #expect(
-            ExerciseFigures.best(of: [SetValues(seconds: 45), SetValues(seconds: 30)])
+            ExerciseFigures.best(of: [SetValues(seconds: 45), SetValues(seconds: 30)], in: .standard)
                 == .init(value: "0:45", unit: nil))
-        #expect(ExerciseFigures.best(of: [SetValues(meters: 250)]) == .init(value: "250", unit: "m"))
-        #expect(ExerciseFigures.best(of: [SetValues(pounds: 162.5, reps: 3)]) == .init(value: "162.5", unit: "lb"))
-        #expect(ExerciseFigures.best(of: []) == nil)
+        #expect(ExerciseFigures.best(of: [SetValues(meters: 250)], in: .standard) == .init(value: "250", unit: "m"))
+        #expect(
+            ExerciseFigures.best(of: [SetValues(pounds: 162.5, reps: 3)], in: .standard)
+                == .init(value: "162.5", unit: "lb"))
+        #expect(ExerciseFigures.best(of: [], in: .standard) == nil)
     }
 
     @Test func anAddedExerciseIsListedAndAnArchivedOneIsNot() throws {

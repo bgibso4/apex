@@ -17,7 +17,8 @@ struct ExerciseSessionTests {
             rpe: rpe,
             program: "Pillars",
             isDeload: deload,
-            hasRecord: record
+            hasRecord: record,
+            measures: .standard
         )
     }
 

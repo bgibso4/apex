@@ -44,7 +44,7 @@ Packages/ApexKit/Sources/Screens/RootScreen.swift ALL
 Packages/ApexKit/Sources/ScreenModels/Lab/ ALL
 Packages/ApexKit/Sources/Screens/Lab/ ALL
 UITests/Support/ ALL
-SnapshotTests/SnapshotHost.swift ALL
+SnapshotTests/SnapshotHost.swift ALL SnapshotHostTests
 # Every picture is compared through it. Its own tests are named so the map check knows the class.
 SnapshotTests/CPUImageMatch.swift ALL CPUImageMatchTests
 
@@ -95,12 +95,12 @@ Packages/ApexKit/Sources/ScreenModels/WorkoutSummary+Lines.swift HistoryPictureT
 Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests ExercisesPictureTests
 # The Program summary: pushed over Home from its program-complete and ended cards, and in the overview's place
 # once End program has ended its run (the End journey walks that).
-Packages/ApexKit/Sources/ScreenModels/Summary/ SummaryPictureTests EndProgramJourneyTests ReviewPictureTests
+Packages/ApexKit/Sources/ScreenModels/Summary/ SummaryPictureTests EndProgramJourneyTests ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyTests
 # The Program review: over the app from the last session's Done, its numbers the Program summary's (above).
-Packages/ApexKit/Sources/ScreenModels/Review/ ReviewPictureTests
-Packages/ApexKit/Sources/Screens/Review/ ReviewPictureTests
-Packages/ApexKit/Sources/TestSupport/DesignedState+Review.swift ReviewPictureTests
+Packages/ApexKit/Sources/ScreenModels/Review/ ReviewPictureTests ProgramReviewJourneyTests
+Packages/ApexKit/Sources/Screens/Review/ ReviewPictureTests ProgramReviewJourneyTests
+Packages/ApexKit/Sources/TestSupport/DesignedState+Review.swift ReviewPictureTests ProgramReviewJourneyTests
 
 # Progress (the tab the app walks to; its numbers come from History's read and the run, so the rows above name it).
 Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests

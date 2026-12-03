@@ -74,7 +74,7 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let numbers = app.buttons["live.numbers.barbell-row.1"]
         XCTAssertTrue(numbers.appears(within: 10), failure(in: app, "The workout did not open"))
         numbers.tap()
-        let check = app.buttons["Done"]
+        let check = app.buttons["sheet.done"]
         XCTAssertTrue(check.appears(within: 5), failure(in: app, "The set editor did not open"))
         app.buttons["123"].tap()
         app.typeText("0")

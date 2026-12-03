@@ -69,11 +69,13 @@
     { "name": "exercises.filter", "page": "design/export/app/exercises.dc.html", "taps": ["filter"] },
     { "name": "exercises.newMatches", "page": "design/export/app/exercises.dc.html", "clicks": ["“Press”"] },
     { "name": "progress.sixMonths", "page": "design/export/app/progress.dc.html" },
+    { "name": "progress.kilograms", "page": "design/export/app/progress.dc.html" },
     { "name": "progress.program", "page": "design/export/app/progress.dc.html", "taps": ["Program"] },
     { "name": "progress.year", "page": "design/export/app/progress.dc.html", "taps": ["1Y"] },
     { "name": "progress.all", "page": "design/export/app/progress.dc.html", "taps": ["All"] },
     { "name": "progress.recordsOpen", "page": "design/export/app/progress.dc.html", "taps": ["Show all 29"] },
     { "name": "exercise.main", "page": "design/export/app/exercise.dc.html" },
+    { "name": "exercise.kilograms", "page": "design/export/app/exercise.dc.html" },
     { "name": "exercise.whatIs", "page": "design/export/app/exercise.dc.html", "taps": ["What is est. 1RM?"] },
     { "name": "exercise.accessory", "page": "design/export/app/accessory.dc.html" },
     { "name": "exercise.longName", "page": "design/export/Exercise Detail Demo · Long Name.dc.html" },
@@ -92,6 +94,10 @@
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
-    { "name": "run.tab", "page": "design/export/app/run.dc.html" }
+    { "name": "run.tab", "page": "design/export/app/run.dc.html" },
+    { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
+    { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },
+    { "name": "run.logPast", "page": "design/export/app/run.dc.html", "taps": ["Log a run", "Thu, Aug 20", "17"] },
+    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] }
   ]
 }

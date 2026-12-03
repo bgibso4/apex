@@ -1,5 +1,25 @@
 # Live follow-ups: an added exercise's plan everywhere, and the keyboard rule
 
+## Where I am (parked 2026-12-03 for a Mac restart, seg5v)
+
+- PR 1 (#276, the added-exercise plan, v20): MERGED (e555eb0). Device: installed; launch refused (phone locked).
+- PR 2 (the keyboard rule): branch `fix/ios-keyboard-rule`, head e7837d9, local, NOT pushed, no PR yet.
+  - Done and verified (a0ea355): KeyboardBar, KeyboardClearance, short sheets that scroll, SheetFrame in a
+    NavigationStack with no bar (SwiftUI shows the keyboard's bar only inside one), the sheet's ✓ named `sheet.done`
+    (two journeys' lookups changed, no steps added), token `keyboard-clear`. Simulator pictures in
+    `apex-ios/build/seg5v/keyboard/` and `keyboard-sheets.png`: the bar in every sheet, fields clear. Eight sheet
+    pictures re-recorded (sub-pixel text edges): exercise.edit, exercise.setMax, live.setEditor, live.timeEditor,
+    live.skip, overview.block, overview.schedule, preview.block. make fast, unused, retest green at a0ea355.
+  - e7837d9 (second agent's review taken, NOT yet built for iOS): one `keyboardForm` modifier, height rounded up,
+    `SetField.name` tested. Mac tests green.
+- **Next step:** `make build`; `make affected` (the rounding may move sheet pictures again: if so, check and re-record
+  with the simulator shut down); `make unused`; merge origin/main; push; open PR 2 (NEEDS BEN: the field's name
+  in the bar is drawn by iOS as a glass pill; Add link not rebuilt to the mock, with the demo's picture beside the
+  app's); `make gate`; merge; device.
+- Review points not taken in PR 2: a journey assertion for the bar (my simulator pictures show it); PushedPage
+  snapping back (pictures show Edit session's Next ×6 kept clear on an untouched page).
+
+
 Worker seg5v, 2026-12-03. Branch `fix/ios-live-followups` from origin/main (a8aa3c2). PLAN ONLY until the lead says go.
 Paths are under `apex-ios/Packages/ApexKit/Sources/` unless they say otherwise.
 

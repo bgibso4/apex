@@ -33,10 +33,11 @@ import Training
         /// The run that ended last, while none is on.
         let lastEnded: RunProgress?
         let weekOpens: Weekday
+        /// The app's programs with Ben's edits of their exercises (`ExerciseCatalog`), as Home's read found them.
+        let programs: [Program]
     }
 
     private let storage: any HistoryStorage
-    private let programs: [Program]
     private let source: () -> Source
     private var history: Loaded<ProgressHistory>?
     /// Which of the chip's pages, 0 the latest.
@@ -47,9 +48,8 @@ import Training
     /// The rows of Recent PRs shown at first (Locked "Recent PRs": "Three rows, then expand in place").
     private static let recordsAtRest = 3
 
-    init(storage: any HistoryStorage, programs: [Program], source: @escaping () -> Source) {
+    init(storage: any HistoryStorage, source: @escaping () -> Source) {
         self.storage = storage
-        self.programs = programs
         self.source = source
     }
 
@@ -140,7 +140,8 @@ import Training
     public func appear() {
         guard isStale else { return }
         isStale = false
-        history = Self.read(storage, programs, source())
+        let source = source()
+        history = Self.read(storage, source.programs, source)
         show(index)
     }
 

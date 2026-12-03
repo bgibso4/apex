@@ -87,7 +87,7 @@ struct ProgramOverviewPauseTests {
         #expect(overview.pausedCard?.line == "Next: Lower Strength · Squat")
     }
 
-    /// Home says the pause too: its Program card's tag, the grey bar of the week, and the paused card in Today's
+    /// Home says the pause too: its Program card's tag, the week's column in the paused grey, and the paused card in Today's
     /// place, which is another card on top, so it fades in.
     @Test func homesCardSaysTheProgramIsPaused() throws {
         let (home, overview) = try opened()
@@ -101,7 +101,12 @@ struct ProgramOverviewPauseTests {
             return
         }
         #expect(paused.card.tag == "Paused · Week 3 of 11")
-        #expect(paused.card.blocks.flatMap(\.bars).map(\.fill).prefix(4) == [.done, .done, .paused, .upcoming])
+        #expect(
+            paused.card.blocks.flatMap(\.bars).map(\.fill).prefix(4)
+                == [
+                    .logged(share: 0, ink: .earned), .logged(share: 0, ink: .earned),
+                    .logged(share: 0, ink: .paused), .logged(share: 0, ink: .earned),
+                ])
         #expect(before == .program("pillars"))
         #expect(home.topCard == .paused("pillars"))
 

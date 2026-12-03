@@ -26,7 +26,9 @@ import Training
     public private(set) var saves = 0
 
     private let storage: any CheckInStorage
-    private let programs: [Program]
+    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
+    /// made is named as edited (`ExerciseCatalog`).
+    private let programs: () -> [Program]
     private let today: () -> Day
     private let now: () -> Date
     private let zone: () -> TimeZone
@@ -34,7 +36,7 @@ import Training
 
     init(
         storage: any CheckInStorage,
-        programs: [Program],
+        programs: @autoclosure @escaping () -> [Program],
         today: @escaping () -> Day,
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone
@@ -92,7 +94,7 @@ import Training
             .map { check in
                 guard let check, check.isDue(at: moment) else { return nil }
                 guard
-                    let session = programs.first(where: { $0.id == check.programID })?.sessions
+                    let session = programs().first(where: { $0.id == check.programID })?.sessions
                         .first(where: { $0.id == check.workout.sessionID })
                 else {
                     logger.error(

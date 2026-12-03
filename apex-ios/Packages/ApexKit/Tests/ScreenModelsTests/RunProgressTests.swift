@@ -76,13 +76,16 @@ struct RunProgressTests {
     }
 
     /// Program complete's Adherence: every session done of those the run dated, up to its last day (segment 7's
-    /// plan, rule taken 7). Six weeks of eleven all done is six elevenths.
+    /// plan, rule taken 7). Six weeks of eleven all done is six elevenths, 55%; none done is 0%; none due is nil.
     @Test func adherenceIsSessionsDoneOfThoseDated() throws {
         let progress = try RunProgress.pillars(on: "2026-10-19", done: try Self.allOf(weeks: 1...6))
         let last = try #require(Day(iso: "2026-10-18"))
 
-        #expect(progress.adherence(endingOn: last) == 6.0 / 11.0)
-        #expect(try RunProgress.pillars(on: "2026-10-19").adherence(endingOn: last) == 0)
+        #expect(progress.adherencePercent(endingOn: last) == 55)
+        #expect(try RunProgress.pillars(on: "2026-10-19").adherencePercent(endingOn: last) == 0)
+        #expect(
+            try RunProgress.pillars(on: "2026-10-19").adherencePercent(endingOn: try #require(Day(iso: "2026-08-02")))
+                == nil)
     }
 
     /// Best streak: the most weeks in a row with every session done. A week missing one breaks it.

@@ -129,7 +129,7 @@ extension HomeScreen {
             case .loaded(.active(let home)):
                 thisWeek(home.week, hasArrived: hasArrived)
                 Button(action: model.openOverview) {
-                    HomeProgramCard(card: home.card, note: home.programNote)
+                    HomeProgramCard(card: home.card, note: home.programNote, stats: home.stats)
                 }
                 .buttonStyle(.cardPress)
                 .accessibilityIdentifier("home.program")
@@ -138,7 +138,7 @@ extension HomeScreen {
                 thisWeek(ended.week, hasArrived: hasArrived)
                 // Its tap opens the ended run's Program summary (summaryEnded's note: "Home's ended card opens it").
                 Button(action: model.openSummary) {
-                    HomeProgramCard(card: ended.card, note: ended.note)
+                    HomeProgramCard(card: ended.card, note: ended.note, stats: ended.stats)
                 }
                 .buttonStyle(.cardPress)
                 .accessibilityIdentifier("home.endedProgram")

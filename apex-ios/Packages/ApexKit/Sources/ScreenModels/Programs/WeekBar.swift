@@ -8,9 +8,22 @@ public nonisolated struct WeekBar: Equatable, Sendable {
         case paused
         /// A week of a program that is not active: no progress to show.
         case plain
-        /// A week of a run that has ended, filled from its foot by the share of its sessions done, from 0 to 1
-        /// (`RunProgress.share(ofWeek:endingOn:)`; the Home demo's ended card: `doneCol`, `done / planned`).
-        case logged(share: Double)
+        /// A week of a run drawn by what is done in it: filled from its foot by the share of its sessions done of
+        /// those it plans, from 0 to 1 (`RunProgress.share(ofWeek:)`), in `ink`. Home's Program card, active or
+        /// ended, and the celebration card (home-decisions 24a, Locked in turn 26: "bottom-up fill, moss done /
+        /// blue current"; the Home demo's `done[i] / pl`). Ben, 2026-12-02: "a full bar is you completed all the
+        /// workouts."
+        case logged(share: Double, ink: Ink)
+    }
+
+    /// The colour a week's share done is drawn in: the Home demo's `col`.
+    public enum Ink: Equatable, Sendable {
+        /// Moss: every week but the one under way, and every week of a run that has ended.
+        case earned
+        /// The accent: the week the run is in.
+        case underway
+        /// Grey: the week a paused run stands in.
+        case paused
     }
 
     /// The week's number in its program, from 1.

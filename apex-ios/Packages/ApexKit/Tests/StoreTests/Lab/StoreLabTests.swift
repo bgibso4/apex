@@ -20,8 +20,11 @@
             try store.pauseRun(on: try #require(Day(iso: "2026-08-18")))
             try store.resumeRun(on: try #require(Day(iso: "2026-08-19")))
             try store.setEstimatedMax(300, for: "back-squat")
-            try store.add(NewExercise(name: "Pec Deck", muscles: [.chest]))
+            try store.add(ExerciseFields(name: "Pec Deck", muscles: [.chest]))
             try store.archive("back-squat", on: try #require(Day(iso: "2026-08-19")))
+            try store.edit("back-squat", to: ExerciseFields(name: "High-Bar Squat", muscles: [.quads]))
+            try store.addLink(to: "back-squat", address: "https://youtu.be/a", title: "YouTube video")
+            try store.seeLinkHint()
             try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: .gmt)
             try store.logSet(
                 exerciseID: "row", number: 1, values: SetValues(pounds: 60, reps: 8), at: Self.started, in: .gmt)

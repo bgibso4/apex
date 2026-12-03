@@ -116,12 +116,10 @@ struct WeightChart: View {
                 .opacity(TrendStyle.sessionRuleOpacity)
                 .frame(width: TrendStyle.ruleWidth, height: TrendStyle.plotHeight)
                 .offset(x: across - TrendStyle.ruleWidth / 2)
-            if let pounds = series.pounds(at: bar.centre) {
-                Circle()
-                    .fill(Tokens.Color.text)
-                    .frame(width: TrendStyle.pickedDot, height: TrendStyle.pickedDot)
-                    .position(x: across, y: y(pounds))
-            }
+            Circle()
+                .fill(Tokens.Color.text)
+                .frame(width: TrendStyle.pickedDot, height: TrendStyle.pickedDot)
+                .position(x: across, y: y(bar.pounds))
         }
     }
 

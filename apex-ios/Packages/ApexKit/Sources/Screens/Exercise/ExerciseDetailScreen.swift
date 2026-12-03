@@ -24,7 +24,7 @@ struct ExerciseDetailScreen: View {
     static let sessionsShown = 3
 
     var body: some View {
-        PushedPage(title: model.title, subtitle: model.subheader, bar: .init(line: model.archivedLine)) {
+        PushedPage(title: model.title, subtitle: model.subheader, wrapsSmallTitle: true, barLine: model.archivedLine) {
             VStack(alignment: .leading, spacing: Metric.gap) {
                 switch model.page {
                 case .loaded(let page): content(page)

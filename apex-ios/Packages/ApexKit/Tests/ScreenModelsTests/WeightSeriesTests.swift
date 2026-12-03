@@ -56,8 +56,7 @@ struct WeightSeriesTests {
                 .init(along: 0, pounds: 30), .init(along: 2.0 / 3, pounds: 35), .init(along: 1, pounds: 35),
             ]
         )
-        #expect(weight.pounds(at: 0.5) == 30)
-        #expect(weight.pounds(at: 0.9) == 35)
+        #expect(weight.bars.map(\.pounds) == [30, 30, 35, 35])
     }
 
     /// A session's weight is its heaviest set's.
@@ -196,6 +195,16 @@ struct WeightSeriesTests {
                     context: "Pillars · 2 sessions · avg 11.0 reps · avg RPE 8.5"))
         #expect(weight.latest.context == "Pillars · 3 × 12 · RPE 8")
         #expect(weight.steps.first == .init(along: 0, pounds: 25))
+    }
+
+    /// A month whose weight rose after its middle: its dot is on the weight its readout says, its last session's,
+    /// not where the line is at the bar's centre (the review of this PR).
+    @Test func aBucketsDotIsItsLastSessionsWeight() {
+        let november = [session("2025-11-03", 30, reps: [12]), session("2025-11-25", 35, reps: [12])]
+        let weight = series(november + sessions(44, from: "2026-03-01"), over: day("2025-11-01")...day("2026-10-31"))
+
+        #expect(weight.bars[0].readout.value == "35")
+        #expect(weight.bars[0].pounds == 35)
     }
 
     /// Past 45 months a bar per quarter; past 45 quarters a bar per half-year.

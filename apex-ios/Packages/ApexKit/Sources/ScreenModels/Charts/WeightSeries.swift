@@ -19,6 +19,8 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         public let reps: Double
         /// What the card's numbers say while it is picked.
         public let readout: TrendReadout
+        /// The weight its readout says, its (last) session's: where its dot sits on the weight line.
+        public let pounds: Double
         /// Its (last) session's day: the block it lights.
         let day: Day
 
@@ -81,6 +83,7 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
                 readout: bucket == nil
                     ? Self.readout(of: piece.last, in: strip.readout(on: piece.last.session.day))
                     : Self.readout(of: piece),
+                pounds: piece.last.pounds,
                 day: piece.last.session.day)
         }
         steps = Self.steps(of: inside, along: along)
@@ -101,11 +104,6 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
 
     /// `pounds` from 0 at the low line to 1 at the high.
     public func level(_ pounds: Double) -> Double { TrendSeries.level(pounds, on: scale) }
-
-    /// The weight the line holds at `along`: its rule's dot.
-    public func pounds(at along: Double) -> Double? {
-        (steps.last { $0.along <= along } ?? steps.first)?.pounds
-    }
 
     /// The bar a finger at `finger` across a plot `width` wide picks: the nearest, with no snap. Nil with none.
     public func pick(at finger: Double, width: Double) -> Int? {

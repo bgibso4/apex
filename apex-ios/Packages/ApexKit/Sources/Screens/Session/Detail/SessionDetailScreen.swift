@@ -64,9 +64,7 @@ struct SessionDetailScreen: View {
                 }
                 if !page.exercises.isEmpty {
                     section("Exercises", note: "\(page.exercises.count)") {
-                        VStack(spacing: Metric.cardToCard) {
-                            ForEach(page.exercises) { SessionExerciseCardView(card: $0) }
-                        }
+                        exercises(page.exercises)
                     }
                 }
                 if !page.protocols.isEmpty {
@@ -149,6 +147,21 @@ struct SessionDetailScreen: View {
             Button("Remove Exercise", role: .destructive, action: model.confirmRemove)
         } message: { card in
             Text(card.removeMessage)
+        }
+    }
+
+    /// The exercises' cards, each opening its Exercise detail (the demo's `data-nav="exercise"`) and pressing as a
+    /// card that opens something does.
+    private func exercises(_ cards: [SessionExerciseCard]) -> some View {
+        VStack(spacing: Metric.cardToCard) {
+            ForEach(cards) { card in
+                Button {
+                    model.open(card)
+                } label: {
+                    SessionExerciseCardView(card: card)
+                }
+                .buttonStyle(.cardPress)
+            }
         }
     }
 

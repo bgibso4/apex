@@ -146,6 +146,7 @@ import Training
             path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
             if complete?.workoutID == id { showToday() }
         }
+        detail.showExercise = { [weak self] in self?.openExercise($0) }
         path.append(.sessionDetail(detail))
     }
 

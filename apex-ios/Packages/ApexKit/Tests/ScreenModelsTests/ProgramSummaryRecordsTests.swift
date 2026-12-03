@@ -32,8 +32,8 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
 
         #expect(
             records.estimatedMaxes == [
-                RunRecords.EstimatedMax(name: "Back Squat", value: "257 lb", rise: "+24"),
-                RunRecords.EstimatedMax(name: "Barbell Row", value: "128 lb", rise: "+11"),
+                RunRecords.EstimatedMax(exercise: try .sample("back-squat"), value: "257 lb", rise: "+24"),
+                RunRecords.EstimatedMax(exercise: try .sample("barbell-row"), value: "128 lb", rise: "+11"),
             ])
         #expect(records.repRecords.isEmpty)
         #expect(records.count == 2)
@@ -52,7 +52,10 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
         let records = try summary(on: home()).records
 
         // 280 before the run (240 × 5), 292 at its end (250 × 5).
-        #expect(records.estimatedMaxes == [RunRecords.EstimatedMax(name: "Back Squat", value: "292 lb", rise: "+12")])
+        #expect(
+            records.estimatedMaxes == [
+                RunRecords.EstimatedMax(exercise: try .sample("back-squat"), value: "292 lb", rise: "+12")
+            ])
     }
 
     /// Sets with no weight are no est. 1RM to rise from: a lift done unweighted before the run rises from its first
@@ -73,7 +76,7 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
         // 41 lb (35 × 5), then 53 (45 × 5).
         #expect(
             summary.records.estimatedMaxes == [
-                RunRecords.EstimatedMax(name: "Weighted Pull-up", value: "53 lb", rise: "+12")
+                RunRecords.EstimatedMax(exercise: try .sample("weighted-pull-up"), value: "53 lb", rise: "+12")
             ])
         #expect(summary.top.stats[1] == SummaryStat([.number("1")], label: "PR"))
     }

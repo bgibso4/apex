@@ -59,6 +59,40 @@ struct BlockSoFarTests: SummaryTesting {
         #expect(plan.note == "Starts Sep 7")
     }
 
+    /// Only the block's own weeks count: a run in Strength leaves Hypertrophy's ratings out, though a PR is still
+    /// judged against them.
+    @Test func onlyTheBlocksWeeksCount() throws {
+        let squat = "lower-strength-squat"
+        try done(
+            week: 1,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 1, session: squat, lift(200, 5))],
+            ratings: ["back-squat": 9]
+        )
+        try done(
+            week: 6,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 6, session: squat, lift(220, 5))],
+            ratings: ["back-squat": 7]
+        )
+        fixture.today.iso = "2026-09-10"
+
+        let plan = try block(1)
+
+        #expect(plan.soFar?.note == "Week 1 of 4")
+        #expect(plan.soFar?.stats == stats("1 / 20", "7.0", "1"))
+    }
+
+    /// Only the run's own workouts count: an earlier run of the same program, in the same weeks, is left out.
+    @Test func anEarlierRunIsLeftOut() throws {
+        try done(week: 1, session: "lower-strength-squat", ratings: ["back-squat": 9])
+        try fixture.store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-17")))
+
+        let plan = try block(0)
+
+        #expect(plan.soFar?.stats == stats("0 / 25", "—", "0"))
+    }
+
     /// A read of the history that fails leaves So far out and the plan open: the plan is not made from it.
     @Test func aHistoryReadThatFailsLeavesThePlan() throws {
         let storage = FailingStorage(fixture.store)
@@ -67,6 +101,7 @@ struct BlockSoFarTests: SummaryTesting {
         let plan = try block(0, home(storage))
 
         #expect(plan.soFar == nil)
+        #expect(plan.note == "Week 3 of 5")
         #expect(plan.rows.first?.label == "Weeks")
     }
 

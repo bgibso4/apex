@@ -29,7 +29,9 @@ import Training
             browse: browse,
             changed: changed
         )
-        overview.content.readHistory = { [weak self] in try self?.historyEntries() ?? [] }
+        overview.content.readHistory = { [storage, programs] in
+            try Self.historyEntries(of: storage, programs: programs)
+        }
         return overview
     }
 
@@ -240,7 +242,7 @@ import Training
         else { return nil }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
-            return try historyEntries()
+            return try Self.historyEntries(of: storage, programs: programs)
                 .filter { $0.record.id.map(ids.contains) ?? false }
         } catch let lacking as HistoryEntry.NotInThisBuild {
             logger.error("The run's finished workouts have no cards: \(lacking.description, privacy: .public)")
@@ -249,7 +251,7 @@ import Training
     }
 
     /// Every finished workout there is, as History knows them: each one's PRs judged against every workout before it.
-    private func historyEntries() throws -> [HistoryEntry] {
+    private static func historyEntries(of storage: any AppStorage, programs: [Program]) throws -> [HistoryEntry] {
         try HistoryEntry.entries(of: storage.history(), programs: programs)
     }
 

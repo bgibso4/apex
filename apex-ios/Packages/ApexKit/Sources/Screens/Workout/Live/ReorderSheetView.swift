@@ -39,7 +39,17 @@ struct ReorderSheetView: View {
                 }
                 label("Remaining")
                 ReorderList(rows: sheet.remaining, lifted: model.liftRow, dropped: model.dropRow) { row in
-                    name(row, color: Tokens.Color.text)
+                    HStack {
+                        name(row, color: Tokens.Color.text)
+                        Spacer(minLength: 0)
+                        if row.isAdded {
+                            Button("Remove", systemImage: "trash") { model.binRow(row.id) }
+                                .labelStyle(.iconOnly)
+                                .foregroundStyle(Tokens.Color.textSecondary)
+                                .frame(minWidth: Tokens.Size.tapTarget, minHeight: Tokens.Size.tapTarget)
+                                .accessibilityIdentifier("reorder.bin.\(row.id)")
+                        }
+                    }
                 }
             }
         }

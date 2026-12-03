@@ -16,17 +16,21 @@ struct LiveWorkoutSwapTests {
         fixture = try LiveFixture()
     }
 
+    private func card(_ live: LiveWorkoutModel, _ id: Exercise.ID) -> ExerciseCard? {
+        live.cards.first { $0.card.id == id }?.card
+    }
+
     private func rowIDs(_ picker: ExercisePicker?) -> [Exercise.ID] {
         (picker?.sections ?? []).flatMap(\.rows).map(\.id)
     }
 
     @Test func swapIsOfferedUntilASetIsLogged() throws {
         let (_, live) = try fixture.started()
-        #expect(live.swapLabel(of: "barbell-row") == "Swap")
+        #expect(card(live, "barbell-row")?.swap == "Swap")
         let row = try #require(live.workout.exercises.first { $0.exercise.id == "barbell-row" }?.rows.first)
         try fixture.store.logSet(
             exerciseID: "barbell-row", number: 1, values: row.values, at: fixture.clock.now, in: .gmt)
-        #expect(live.swapLabel(of: "barbell-row") == nil)
+        #expect(card(live, "barbell-row")?.swap == nil)
     }
 
     @Test func thePickerLeavesOutWhatTheWorkoutHolds() throws {
@@ -49,7 +53,8 @@ struct LiveWorkoutSwapTests {
         let ids = live.workout.exercises.map(\.exercise.id)
         #expect(ids.prefix(2) == ["weighted-pull-up", "lat-pulldown"])
         #expect(live.workout.exercises[1].replaced?.id == "barbell-row")
-        #expect(live.swapLabel(of: "lat-pulldown") == "Undo swap")
+        #expect(card(live, "lat-pulldown")?.swap == "Undo swap")
+        #expect(card(live, "lat-pulldown")?.standsFor == "for Barbell Row")
         #expect(live.openExercise == "lat-pulldown")
 
         live.swapTapped("lat-pulldown")
@@ -71,6 +76,8 @@ struct LiveWorkoutSwapTests {
         #expect(ids.prefix(2) == ["weighted-pull-up", "lat-pulldown"])
         #expect(live.workout.exercises[1].isAdded)
         #expect(live.workout.exercises[1].rows.count == 3)
+        #expect(card(live, "lat-pulldown")?.lastLine == "Never done")
+        #expect(card(live, "lat-pulldown")?.swap == nil)
         #expect(live.openExercise == "lat-pulldown")
     }
 
@@ -98,5 +105,51 @@ struct LiveWorkoutSwapTests {
         live.pickRow("lat-pulldown")
         #expect(live.failure != nil)
         #expect(live.workout.exercises[1].exercise.id == "barbell-row")
+    }
+
+    /// Every set of `id` logged, straight to the store.
+    private func logAll(_ live: LiveWorkoutModel, _ id: Exercise.ID) throws {
+        let entry = try #require(live.workout.exercises.first { $0.exercise.id == id })
+        for row in entry.rows {
+            var values = row.values
+            values.pounds = values.pounds ?? 100
+            values.reps = values.reps ?? 10
+            try fixture.store.logSet(
+                exerciseID: id, number: row.number, values: values, at: fixture.clock.now, in: .gmt)
+        }
+    }
+
+    @Test func workoutCompleteSaysWhatWasAddedAndSwapped() throws {
+        let (app, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        live.pickRow("lat-pulldown")
+        live.openAdd()
+        live.pickRow("face-pulls")
+        live.addPicked(next: false)
+        try logAll(live, "face-pulls")
+
+        live.finishAsItIs()
+
+        let complete = try #require(app.workout.complete)
+        #expect(complete.added == [WorkoutComplete.NameRow(name: "Face Pulls", line: "3 sets")])
+        #expect(complete.swapped == [WorkoutComplete.NameRow(name: "Lat Pulldown", line: "for Barbell Row")])
+    }
+
+    @Test func theBinTakesAnAddedExerciseOutAtTheTick() throws {
+        let (_, live) = try fixture.started()
+        live.openAdd()
+        live.pickRow("lat-pulldown")
+        live.addPicked(next: false)
+        live.openReorder()
+        #expect(live.reorderSheet?.remaining.last?.isAdded == true)
+        #expect(live.reorderSheet?.remaining.first?.isAdded == false)
+
+        live.binRow("weighted-pull-up")
+        live.binRow("lat-pulldown")
+        #expect(live.workout.exercises.last?.exercise.id == "lat-pulldown")
+
+        live.keepReorder()
+        #expect(!live.workout.exercises.contains { $0.exercise.id == "lat-pulldown" })
+        #expect(live.workout.exercises.first?.exercise.id == "weighted-pull-up")
     }
 }

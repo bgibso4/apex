@@ -14,12 +14,16 @@ public struct ReorderSheet: Equatable, Sendable {
         public let members: String?
         /// What a finished row says at its right: "4/4 ✓", "✓ 3 rounds". Nil while it has sets to log.
         public let tally: String?
+        /// Ben added it (Add exercise): the bin takes it out of the workout at ✓.
+        public let isAdded: Bool
     }
 
     /// Done: grey, not movable.
     public let done: [Row]
     /// Remaining: in the order dragged so far.
     public private(set) var remaining: [Row]
+    /// The added exercises the bin took out: ✓ removes them from the workout.
+    public private(set) var binned: [Exercise.ID] = []
 
     /// The sheet as `workout` stands: `roundNote` says a finished superset's tally, as its heading does.
     init(_ workout: LiveWorkout, roundNote: (Int) -> RoundNote) {
@@ -37,11 +41,19 @@ public struct ReorderSheet: Equatable, Sendable {
                     id: slot.id,
                     name: slot.superset == nil ? members.first?.exercise.name ?? "" : "Superset",
                     members: slot.superset == nil ? nil : members.map(\.exercise.name).joined(separator: " · "),
-                    tally: tally)
+                    tally: tally,
+                    isAdded: slot.superset == nil && members.first?.isAdded == true)
             )
         }
         done = rows.filter(\.0).map(\.1)
         remaining = rows.filter { !$0.0 }.map(\.1)
+    }
+
+    /// The bin on an added row: it leaves Remaining, and the workout at ✓.
+    public mutating func bin(_ id: Exercise.ID) {
+        guard let index = remaining.firstIndex(where: { $0.id == id && $0.isAdded }) else { return }
+        remaining.remove(at: index)
+        binned.append(id)
     }
 
     /// A row dropped: it takes place `index` among the remaining, the rows between moving up or down one.

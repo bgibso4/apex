@@ -6,16 +6,15 @@ import Training
 /// exercises' list (`ExercisePicker`). Swap and Undo swap are offered only while the exercise has nothing logged
 /// (NEEDS BEN): a swap would strand logged sets.
 extension LiveWorkoutModel {
-    /// The card's second foot button: "Swap", "Undo swap" once swapped, nil once a set is logged.
-    public func swapLabel(of exerciseID: Exercise.ID) -> String? {
-        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), !entry.isStarted
-        else { return nil }
-        return entry.replaced == nil ? "Swap" : "Undo swap"
+    /// The card's middle foot pill (`ExerciseCard.swap`).
+    func swapLabel(of exerciseID: Exercise.ID) -> String? {
+        workout.exercises.first { $0.exercise.id == exerciseID }.flatMap { ExerciseCard($0).swap }
     }
 
     /// The card's Swap: the sheet opens on every exercise not in the workout; Undo swap brings the planned one back.
     public func swapTapped(_ exerciseID: Exercise.ID) {
-        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), !entry.isStarted
+        guard swapLabel(of: exerciseID) != nil,
+            let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID })
         else { return }
         if let planned = entry.replaced {
             _ = write("Could not undo the swap", { try storage.undoSwap(of: planned.id) })

@@ -106,7 +106,7 @@ struct SessionDetailScreen: View {
         PushedPage(title: "Edit session") {
             SessionEditForm(
                 page: page,
-                draft: Binding(get: { model.draft ?? draft }, set: { model.draft = $0 }),
+                draft: Binding(get: { model.draft ?? draft }, set: model.changeDraft),
                 askToRemove: model.askToRemove
             )
             .padding(.horizontal, Tokens.Spacing.screenPadding)

@@ -164,3 +164,7 @@ struct WorkoutCompleteView: View {
 #Preview("live.complete") {
     RootScreen(model: DesignedState.liveComplete.appModel())
 }
+
+#Preview("live.completeKilograms") {
+    RootScreen(model: DesignedState.liveCompleteKilograms.appModel())
+}

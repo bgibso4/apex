@@ -34,6 +34,27 @@ struct ProgramPreviewProgressionTests {
         #expect(progression.lifts.first?.line == "5×5 · 260 lb → 3×2 · 340 lb")
     }
 
+    /// In kilograms: 70% of 368 lb is 116.8 kg, 117.5 kg; 92.5% is 154.4 kg, 155 kg; the est. 1RM 166.9 kg, 167 kg
+    /// (units plan, U3).
+    @Test func progressionAndTheLiftSheetReadInTheWeightSetting() throws {
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setWeightUnit(.kilograms)
+        let model = try preview()
+
+        guard case .loaded(let progression) = model.content.progression else {
+            Issue.record("Progression was not read: \(model.content.progression)")
+            return
+        }
+        #expect(progression.lifts.first?.line == "5×5 · 117.5 kg → 3×2 · 155 kg")
+        model.content.open(lift: "back-squat")
+        guard case .lift(let plan) = model.content.sheet else {
+            Issue.record("The lift's sheet did not open")
+            return
+        }
+        #expect(plan.line == "In Summit · from your est. 1RM 167 kg")
+        #expect(plan.blocks.first?.rows.first?.value == "117.5 kg")
+    }
+
     @Test func withNoStoredMaxProgressionReadsInPercentages() throws {
         #expect(try preview().content.progression == .loaded(ProgramProgression(of: try .sample("summit"), maxes: [:])))
     }

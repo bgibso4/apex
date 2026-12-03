@@ -19,6 +19,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case previewStartAsks = "preview.startAsks"
     case overviewWeeks = "overview.weeks"
     case overviewProgression = "overview.progression"
+    /// Progression in kilograms (units plan, U3): its mock is the lb page, its words checked on the Mac.
+    case overviewProgressionKilograms = "overview.progressionKilograms"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
     case overviewAccessories = "overview.accessories"
@@ -35,11 +37,13 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveSetEditor = "live.setEditor"
     case liveRPE = "live.rpe"
     case livePrompt = "live.prompt"
+    case liveKilograms = "live.kilograms"
     case liveAllLogged = "live.allLogged"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
     case liveFailure = "live.failure"
     case liveComplete = "live.complete"
+    case liveCompleteKilograms = "live.completeKilograms"
     case liveSkip = "live.skip"
     case sessionRead = "session.read"
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
@@ -119,15 +123,15 @@ public enum DesignedState: String, CaseIterable, Sendable {
             )
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock, .previewStartAsks:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
-            .overviewSchedule, .sessionPreview, .overviewPaused:
+        case .overviewWeeks, .overviewProgression, .overviewProgressionKilograms, .overviewLift, .overviewBlock,
+            .overviewAccessories, .overviewSchedule, .sessionPreview, .overviewPaused:
             // Paused: the overview demo after ••• › Pause program › Pause Program, on the day the mocks are drawn.
             return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
-            .sessionEdit:
+            .sessionEdit, .liveKilograms, .liveCompleteKilograms:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
@@ -156,8 +160,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
     /// Demo's) is that workout, finished, with the demo's notes, opened from its History row with the sample recovery as
-    /// That day; its edit page is ••• › Edit session there. Its read page in kilograms is the same with the Weight
-    /// setting at kg.
+    /// That day; its edit page is ••• › Edit session there. Its read page in kilograms, its prompt
+    /// (`live.kilograms`) and its Workout complete in kilograms are the same with the Weight setting at kg.
     /// The programs the live demo's switches draw: the carry (Timed sets, Time editor), the Plank to failure.
     private var livePrograms: [Program] {
         switch self {
@@ -167,9 +171,15 @@ public enum DesignedState: String, CaseIterable, Sendable {
         }
     }
 
+    /// The live demo's prompt jump, in pounds or kilograms: Barbell Row rated 6 and asking.
+    private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
+
+    /// A live or Session detail state drawn with the Weight setting at kg.
+    private var isKilograms: Bool { [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms].contains(self) }
+
     @MainActor private func liveWorkout() -> AppModel {
         let isSession = self == .sessionRead || self == .sessionReadKilograms || self == .sessionEdit
-        let isComplete = self == .liveComplete || isSession
+        let isComplete = self == .liveComplete || self == .liveCompleteKilograms || isSession
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -181,6 +191,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             today: .mockToday,
             now: started.addingTimeInterval(isComplete ? 83 * 60 : 4 * 60 + 22)
         ) { store in
+            if isKilograms { try store.setWeightUnit(.kilograms) }
             try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started
@@ -198,10 +209,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
                 try store.skipRest()
             }
-            guard self == .liveRPE || self == .livePrompt || self == .liveAllLogged || isComplete else { return }
+            guard self == .liveRPE || isPrompt || self == .liveAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             // The demo's "Go to 170 lb?" prompt is Barbell Row rated 6: felt easy, under its cap of 8.
-            try store.rate(exerciseID: "barbell-row", rpe: self == .livePrompt ? 6 : 8)
+            try store.rate(exerciseID: "barbell-row", rpe: isPrompt ? 6 : 8)
             // The demo's Effort slider and Every set logged are drawn with no rest running.
             guard self == .liveAllLogged || isComplete else { return try store.skipRest() }
             try log("overhead-press", 1...3, SetValues(pounds: 95, reps: 6))
@@ -214,7 +225,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try log("hammer-curl", 1...4, SetValues(pounds: 30, reps: 12))
             try store.skipRest()
             if isComplete { try Self.rateAsTheDemo(in: store) }
-            if self == .sessionReadKilograms { try store.setWeightUnit(.kilograms) }
         }
         let app = AppModel(home: HomeModel(programs: programs, recovery: isSession ? SampleRecovery() : nil))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }

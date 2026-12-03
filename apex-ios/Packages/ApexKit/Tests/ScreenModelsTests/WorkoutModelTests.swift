@@ -142,6 +142,23 @@ struct WorkoutModelTests {
         #expect(rows[0] == PlanRow(name: "Back Squat", amount: "4 × 7 · 260 lb", note: "70.5% · RPE ≤ 8"))
     }
 
+    /// In kilograms the plan reads in kg, rounded to a bar's 2.5 kg: 70.5% of 368 lb is 117.7 kg, 117.5 kg (units
+    /// plan, U3). A change in Settings shows when the app reads again.
+    @Test func aMainLiftPlansItsWeightInTheWeightSetting() throws {
+        let app = try pillars()
+        app.workout.pick(try day("2026-08-17"))
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setWeightUnit(.kilograms)
+
+        app.refresh()
+
+        guard case .rows(let rows) = try week(of: app.workout).plan?.sections[1].groups[0] else {
+            Issue.record("Monday's exercises do not open with plain rows")
+            return
+        }
+        #expect(rows[0].amount == "4 × 7 · 117.5 kg")
+    }
+
     /// Review focus: a pick lasts the day it was made. The next day the tab opens on today again.
     @Test func aPickLastsTheDayItWasMade() throws {
         let app = try pillars()

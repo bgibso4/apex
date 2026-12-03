@@ -33,7 +33,6 @@ import Training
         overview.content.readHistory = { [storage] in
             try Self.historyEntries(of: storage, programs: self.programs)
         }
-        overview.content.readUnits = { [storage] in try storage.units() }
         return overview
     }
 
@@ -56,6 +55,11 @@ import Training
     /// weight from one.
     func estimatedMaxes() -> Loaded<[Exercise.ID: Double]> {
         storage.readEstimatedMaxes(logger: logger)
+    }
+
+    /// The units the Workout tab shows its planned weights in (the standard ones when the read fails, logged).
+    func measures() -> Measures {
+        storage.readMeasures(logger: logger)
     }
 
     /// The preview of a program, for its card to open. Nil for the active program, which opens its overview, and

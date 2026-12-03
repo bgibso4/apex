@@ -29,6 +29,8 @@ import Training
 
     /// Takes the page off the path: once it is deleted, or found gone. Whoever pushed it sets it.
     public var leave: () -> Void = {}
+    /// Pushes an exercise's Exercise detail on the path the page is on. Whoever pushed it sets it.
+    var showExercise: (Exercise) -> Void = { _ in }
 
     private let storage: any SessionDetailStorage & UnitsStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
@@ -108,6 +110,13 @@ import Training
         guard failure == nil else { return }
         self.draft = nil
         read()
+    }
+
+    /// An exercise's card on the read page: its Exercise detail (follow-up 2 of the 2026-12-02 export). While
+    /// Edit session is open a card opens nothing.
+    public func open(_ card: SessionExerciseCard) {
+        guard draft == nil else { return }
+        showExercise(card.exercise)
     }
 
     /// The remove-exercise trash beside Add set: the dialog asks first (session-decisions, turn 10a).

@@ -77,6 +77,8 @@ struct MeasuresTests {
     @Test func aWholeWeightIsToTheNearestPoundOrKilogram() {
         #expect(pounds.wholeWeightWithUnit(208.6) == "209 lb")
         #expect(kilograms.wholeWeightWithUnit(208.6) == "95 kg")
+        #expect(pounds.wholeWeight(208.6) == "209")
+        #expect(kilograms.wholeWeight(208.6) == "95")
     }
 
     @Test func aDistanceKeptAsTypedIsShownInTheSetting() {

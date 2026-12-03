@@ -17,6 +17,8 @@ import Training
     public var failure: StorageFailure?
     /// What the write that failed was: "Could not resume Pillars".
     public private(set) var failureTitle = ""
+    /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
+    public var version = ""
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
 
@@ -124,6 +126,9 @@ import Training
         for case .sessionDetail(let detail) in path {
             detail.storageChanged()
         }
+        for case .exercise(let detail, nil) in path {
+            detail.storageChanged()
+        }
         for case .overview(let overview) in path {
             guard let active = programs.activeProgress, active.run.isSameRun(as: overview.run) else {
                 // An overview is of the run the app is on. When the read no longer finds that run (it failed, or
@@ -131,7 +136,7 @@ import Training
                 // would go on showing what could no longer be read. Ended (End program), its summary stands in
                 // its place, so Back goes to Home (summaryEnded's note).
                 let ended = programs.lastEnded.map { $0.progress.run.isSameRun(as: overview.run) } ?? false
-                path = ended ? programs.summary(recovery: recoverySource).map { [.summary($0)] } ?? [] : []
+                path = ended ? summary().map { [.summary($0)] } ?? [] : []
                 return
             }
             overview.show(active.run, workouts: active.workouts)
@@ -155,6 +160,11 @@ import Training
             logger.error("Recovery could not be read from \(name, privacy: .public): \(error, privacy: .public)")
             recovery = nil
         }
+    }
+
+    /// Home's gear: Settings.
+    public func openSettings() {
+        path.append(.settings(programs.settings(version: version)))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
@@ -182,7 +192,23 @@ import Training
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }
+        detail.showExercise = { [weak self] in self?.openExercise($0) }
         path.append(.sessionDetail(detail))
+    }
+
+    /// A lift's Exercise detail on Home's path, from Session detail or Program summary: its rows open Session
+    /// detail here, and its Show all rows its own pages.
+    private func openExercise(_ exercise: Exercise) {
+        programs.exerciseDetail(of: exercise).push(
+            onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
+            openingSessions: { [weak self] in self?.openSession($0) })
+    }
+
+    /// The run's Program summary, its rows opening Exercise detail on Home's path.
+    private func summary() -> ProgramSummaryModel? {
+        let summary = programs.summary(recovery: recoverySource)
+        summary?.showExercise = { [weak self] in self?.openExercise($0) }
+        return summary
     }
 
     /// Session detail of the finished workout `id`, with That day read from Home's recovery source. The Workout
@@ -194,7 +220,13 @@ import Training
     /// Home's program-complete card and its ended program's card: the run's Program summary. Mid-program nothing
     /// opens (NEEDS BEN 1).
     public func openSummary() {
-        if let summary = programs.summary(recovery: recoverySource) { path.append(.summary(summary)) }
+        if let summary = summary() { path.append(.summary(summary)) }
+    }
+
+    /// The Program review after finished workout `id`, when it did the run's last session; its Program summary's
+    /// Recovery card from Home's source. Nil otherwise.
+    func review(after id: UUID) -> ProgramReviewModel? {
+        programs.review(after: id, recovery: recoverySource)
     }
 
     /// "Choose a program", and Up next's "Choose next program": opens Programs.

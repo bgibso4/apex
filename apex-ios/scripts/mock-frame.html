@@ -22,6 +22,8 @@
   const APPEAR_LIMIT_MS = 5000;
   const POLL_MS = 100;
   const SETTLE_MS = 600;
+  // How far apart a demo's frames are told they are (stopMotion): longer than any motion a demo draws.
+  const LONG_AFTER_MS = 60000;
 
   const query = new URLSearchParams(location.search);
   const frame = document.getElementById("frame");
@@ -64,7 +66,17 @@
   // alone, a word beside its icon, as a menu's row draws one ("Edit session" and a pencil in a span, Session
   // detail's •••), or a word beside its count (All exercises' "Archived 3 ›"). For a name that is a drawing, the element around each such drawing: that is what answers the tap, and
   // unlike an svg it can be clicked.
+  // The halves of a screen that a tap anywhere on moves through (the Program review's frames: the right half goes
+  // on, the left half back). They show no text and draw nothing, so they are named by the cursor the demo gives
+  // them, and that cursor marks them as answering a tap.
+  const CURSORED = { "right half": "e-resize", "left half": "w-resize" };
+
   function named(text) {
+    if (Object.hasOwn(CURSORED, text)) {
+      return [...frame.contentDocument.querySelectorAll("*")].filter(
+        (element) => frame.contentWindow.getComputedStyle(element).cursor === CURSORED[text]
+      );
+    }
     if (Object.hasOwn(DRAWN, text)) {
       return [...frame.contentDocument.querySelectorAll("svg")].filter(DRAWN[text]).map((svg) => svg.parentElement);
     }
@@ -104,7 +116,7 @@
         element.closest("[data-screen-label]") &&
         element.getClientRects().length > 0 &&
         onScreen(element) &&
-        frame.contentWindow.getComputedStyle(element).cursor === "pointer"
+        (Object.hasOwn(CURSORED, text) || frame.contentWindow.getComputedStyle(element).cursor === "pointer")
     );
   }
 
@@ -127,6 +139,15 @@
       transition-duration: 0s !important; transition-delay: 0s !important;
     }`;
     frame.contentDocument.head.append(style);
+    // A demo's own frame loop (the Program review's number counting up on requestAnimationFrame) is run to its end
+    // as well: Chrome's virtual clock draws next to no frames, so it would stop near its start. Each frame is told
+    // it comes a long while after the one before, so a loop that counts from its first frame ends on its second.
+    const page = frame.contentWindow;
+    let frames = 0;
+    page.requestAnimationFrame = (callback) =>
+      page.setTimeout(() => callback(page.performance.now() + ++frames * LONG_AFTER_MS), 0);
+    // A frame's id is now a timer's, so a loop the demo cancels (to start another) is cancelled as a timer.
+    page.cancelAnimationFrame = (id) => page.clearTimeout(id);
   }
 
   // Draws the demo's text as a phone draws it. Chrome on a Mac thickens light text on a dark ground (font

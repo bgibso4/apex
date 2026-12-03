@@ -14,6 +14,7 @@ struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
     @Environment(\.openURL) private var openURL
     @FocusState private var typing: Bool
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
         static let rowVertical: CGFloat = 10
@@ -144,7 +145,7 @@ struct ResourcesCard: View {
                 .foregroundStyle(Tokens.Color.text)
                 .focused($typing)
                 .onSubmit(model.addLink)
-                .onAppear { typing = true }
+                .onAppear { typing = takesFocusOnAppear }
                 // Left with nothing typed, the field closes and Add link is back (a default: the demo has no way out).
                 .onChange(of: typing) {
                     if !typing && (model.linkBeingAdded ?? "").isEmpty { model.cancelAddLink() }

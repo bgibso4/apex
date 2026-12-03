@@ -29,6 +29,22 @@ struct HomeEndProgramTests {
         #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
+    /// The summary End program leaves opens a lift's Exercise detail over it, as Home's cards' summary does.
+    @Test func theSummaryEndProgramLeavesOpensExerciseDetail() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let model = try home(today: "2026-08-20")
+        model.openOverview()
+        let overview = try overview(on: model)
+        overview.askToEnd()
+        overview.confirmEnd()
+        guard case .summary(let summary) = model.path.first else { throw NotOnThePath() }
+
+        summary.open(try .sample("back-squat"))
+
+        guard case .exercise(let detail, nil) = model.path.last else { throw NotOnThePath() }
+        #expect(detail.title == "Back Squat")
+    }
+
     /// Review focus: End with Programs pushed over the overview, through the menu's Browse programs.
     @Test func endingUnderProgramsLeavesOnlyTheSummaryOnThePath() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))

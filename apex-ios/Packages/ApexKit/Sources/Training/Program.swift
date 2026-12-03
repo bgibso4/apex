@@ -70,6 +70,11 @@ public struct Program: Identifiable, Equatable, Sendable {
         /// Every exercise of the session, each member of a superset one of them.
         public var exercises: [SessionExercise] { slots.flatMap(\.members) }
 
+        /// Whether the session trains `id` as an accessory (Progression's Accessories sheet weighs only those sets).
+        public func plansAccessory(_ id: Exercise.ID) -> Bool {
+            exercises.contains { $0.exercise.id == id && $0.isAccessory }
+        }
+
         public init(
             _ name: String,
             id: String? = nil,

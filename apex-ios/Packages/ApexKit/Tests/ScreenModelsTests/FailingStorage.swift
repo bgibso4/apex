@@ -126,9 +126,9 @@ final class FailingStorage: AppStorage {
         try store.undoSwap(of: planned)
     }
 
-    func addToWorkout(_ exerciseID: Exercise.ID, order: [Exercise.ID]?) throws {
+    func addToWorkout(_ exerciseID: Exercise.ID, plan: WorkoutChange.Plan, order: [Exercise.ID]?) throws {
         if failsWrites { throw Failed() }
-        try store.addToWorkout(exerciseID, order: order)
+        try store.addToWorkout(exerciseID, plan: plan, order: order)
     }
 
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
@@ -304,5 +304,15 @@ final class FailingStorage: AppStorage {
     func deleteRun(_ id: UUID) throws {
         if failsWrites { throw Failed() }
         try store.deleteRun(id)
+    }
+
+    func setWeightUnit(_ unit: WeightUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setWeightUnit(unit)
+    }
+
+    func setDistanceUnit(_ unit: DistanceUnit) throws {
+        if failsWrites { throw Failed() }
+        try store.setDistanceUnit(unit)
     }
 }

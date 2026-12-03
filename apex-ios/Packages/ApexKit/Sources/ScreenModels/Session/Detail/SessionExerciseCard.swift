@@ -23,6 +23,8 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
 
     public let id: Exercise.ID
     public let name: String
+    /// The exercise, whose Exercise detail the card opens on the read page.
+    public let exercise: Exercise
     /// "Target 4 × 5 · RPE 8", "Target 3 × 45 s", "Target 3 rounds".
     public let target: String
     /// "9", or the dash when it was not rated: at the card's top right, after "RPE".
@@ -53,6 +55,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
+        exercise = planned.exercise
         target = Self.target(planned)
         rpe = entry.rpe.map(String.init) ?? RunProgress.undated
         let takesWeight = planned.exercise.takesWeight
@@ -93,15 +96,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
 
     /// "Target 4 × 5 · RPE 8": the week's sets and reps, seconds or meters, and its RPE cap when it states one.
     private static func target(_ planned: PlannedExercise) -> String {
-        let work =
-            switch planned.amount {
-            case .reps(let reps): "\(planned.sets) × \(reps)"
-            case .seconds(let seconds): "\(planned.sets) × \(seconds) s"
-            case .toFailure: "\(planned.sets) × \(SessionPlan.toFailure)"
-            case .meters(let meters): "\(planned.sets) × \(meters) m"
-            case .round: planned.sets == 1 ? "1 round" : "\(planned.sets) rounds"
-            }
-        return (["Target \(work)"] + (planned.rpeCap.map { ["RPE \($0)"] } ?? [])).joined(separator: " · ")
+        (["Target \(planned.work())"] + (planned.rpeCap.map { ["RPE \($0)"] } ?? [])).joined(separator: " · ")
     }
 
     private static func row(

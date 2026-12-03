@@ -39,12 +39,14 @@ struct HomeScreen: View {
                 case .history(let history): HistoryScreen(model: history)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 case .summary(let summary): ProgramSummaryScreen(model: summary)
+                case .settings(let settings): SettingsScreen(model: settings)
+                case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "gearshape") {
-                        // Opens Settings: wired when Settings is designed.
+                        model.openSettings()
                     }
                     .tint(Tokens.Color.text)
                 }

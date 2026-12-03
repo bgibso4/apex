@@ -9,13 +9,14 @@ import Training
 extension DesignedState {
     /// The overview demo: Pillars in week 3 of 11, opened from Home's card, and the demo's est. 1RMs stored.
     /// `pausedOn` is the day the run was paused, for the demo's paused state. `arrange` puts the overview where the
-    /// state's mock has it. Block's state logs the sets and ratings its So far counts.
+    /// state's mock has it. Block's state logs the sets and ratings its So far counts; Accessories' the same, for
+    /// Barbell Row's weights.
     @MainActor func pillarsOverview(
         pausedOn: Day? = nil,
         _ arrange: (ProgramOverviewModel) -> Void
     ) -> AppModel {
         let logging: Logging =
-            if self == .overviewBlock {
+            if self == .overviewBlock || self == .overviewAccessories {
                 { try Self.logAsTheBlockDemo(in: $0, week: $1, session: $2, at: $3) }
             } else {
                 { _, _, _, _ in }
@@ -48,6 +49,10 @@ extension DesignedState {
             // Hypertrophy, the block the run is in: its So far above The plan (the demo's "12 / 25 · 7.6 · 3").
             overview.content.tab = .progression
             overview.content.open(block: 0)
+        case .overviewAccessories:
+            // Progression's Accessories row opened (overview-decisions 10b): Barbell Row at 145 lb, up 10 since week 1.
+            overview.content.tab = .progression
+            overview.content.openAccessories()
         case .overviewSchedule:
             // The overview demo after ••• › Change schedule: the sheet, on the day the run's weeks open on.
             overview.changeSchedule()

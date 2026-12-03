@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import Training
 
@@ -11,6 +12,9 @@ import Training
     public let progress: ProgressModel
     /// The Run tab, over the same storage.
     public let run: RunModel
+    /// The Program review, shown over the whole app while it is open (3c): from the Done of the run's last session
+    /// until ✕ or View program summary.
+    public private(set) var review: ProgramReviewModel?
     #if DEBUG
         /// The device lab. Debug builds only.
         public let lab = LabModel()
@@ -44,12 +48,30 @@ import Training
         }
         workout.resume = { [weak self] in self?.home.resume() }
         workout.readAgain = { [weak self] in self?.refresh() }
+        workout.finished = { [weak self] in self?.openReview(after: $0) }
         workout.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.sessionDetail = { [home] in home.sessionDetail($0) }
         bell?.listen { [weak self] in
             // Storage rings on the thread that wrote, and every write is made from a screen's model.
             MainActor.assumeIsolated { self?.refresh() }
         }
+    }
+
+    /// The Program review over the app when finished workout `id` did the run's last session. ✕ closes it on Home,
+    /// Home's path emptied; View program summary closes it on Home with the run's summary pushed, so its Back lands
+    /// on Home.
+    package func openReview(after id: UUID) {
+        guard let review = home.review(after: id) else { return }
+        review.leave = { [weak self, weak review] leaving in
+            guard let self, let review else { return }
+            self.review = nil
+            selectedTab = .home
+            switch leaving {
+            case .home: home.path = []
+            case .summary: home.path = [.summary(review.summary)]
+            }
+        }
+        self.review = review
     }
 
     /// Reads again what the screens show. Called when the app comes back from the background: it may have been

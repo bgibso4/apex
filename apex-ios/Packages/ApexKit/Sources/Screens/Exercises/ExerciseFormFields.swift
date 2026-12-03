@@ -19,6 +19,11 @@ struct ExerciseFormFields<AfterName: View>: View {
     let focusesName: Bool
     @ViewBuilder let afterName: AfterName
     @FocusState private var focus: Field?
+    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
+
+    /// The name is the field to type in: a new exercise with no name yet. In a picture, where no field holds focus,
+    /// its focused look comes from this alone, so a name already typed shows unfocused.
+    private var nameAwaitsTyping: Bool { focusesName && draft.name.isEmpty }
 
     private enum Field { case name, note }
 
@@ -48,7 +53,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             ExerciseFormLabel(text: "Note")
             note
         }
-        .onAppear { if focusesName && draft.name.isEmpty { focus = .name } }
+        .onAppear { if nameAwaitsTyping && takesFocusOnAppear { focus = .name } }
     }
 
     private var nameField: some View {
@@ -62,7 +67,7 @@ struct ExerciseFormFields<AfterName: View>: View {
         .foregroundStyle(Tokens.Color.text)
         .padding(.horizontal, FormMetric.nameInset)
         .frame(height: FormMetric.nameHeight)
-        .editFieldLook(isFocused: focus == .name)
+        .editFieldLook(isFocused: focus == .name || (nameAwaitsTyping && !takesFocusOnAppear))
         .accessibilityIdentifier("newExercise.name")
     }
 

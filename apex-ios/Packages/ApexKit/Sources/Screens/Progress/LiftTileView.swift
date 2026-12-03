@@ -40,7 +40,7 @@ struct LiftTileView: View {
                             .contentTransition(.numericText())
                             .tracking(Tokens.Typography.readoutTracking)
                             .foregroundStyle(Tokens.Color.text)
-                        Text("lb")
+                        Text(tile.unit)
                             .font(Tokens.Typography.helper)
                             .foregroundStyle(Tokens.Color.textMuted)
                     }

@@ -53,6 +53,7 @@ struct ProgramPreviewProgressionTests {
         #expect(model.content.sheet == nil)
 
         storage.failsReads = false
+        try store.stateEveryMainLift(of: "summit")
         model.start()
         #expect(try store.currentRun()?.programID == "summit")
     }

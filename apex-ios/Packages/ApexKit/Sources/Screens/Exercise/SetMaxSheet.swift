@@ -4,7 +4,8 @@ import SwiftUI
 /// Set est. 1RM (exercise-decisions turn 54, e2a): a sheet only as tall as its field, ✕ and a blue ✓ greyed until
 /// a weight is typed. One tonal box ringed in the accent: the lift's name over the number, typed on the decimal
 /// pad with the keyboard up at once, and "lb" grey after it; under it, centred, what the sets say and how long his
-/// number lasts. A write that fails is said over it, and it stays.
+/// number lasts. Start's ask (e4a) is the same sheet titled Start <program>, its heading and line over the box. A
+/// write that fails is said over it, and it stays.
 /// Design: `shots/exercise-t54-e2a.png` (a picture: no measures came with it; the number is `heroNumeral`, the
 /// box's padding the card's).
 struct SetMaxSheet: View {
@@ -16,22 +17,38 @@ struct SetMaxSheet: View {
         static let nameToNumber: CGFloat = 2
         static let numberToUnit: CGFloat = 4
         static let boxToLine: CGFloat = 12
+        static let headingToLine: CGFloat = 4
         static let boxVertical: CGFloat = 14
     }
 
     var body: some View {
-        SheetFrame(title: "Set est. 1RM", line: nil, height: .content, done: model.save, canBeDone: model.canSave) {
+        SheetFrame(title: model.title, line: nil, height: .content, done: model.save, canBeDone: model.canSave) {
             VStack(spacing: Metric.boxToLine) {
-                box
-                Text(model.line)
-                    .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Start's ask (e4a): its heading and line over the box; Set est. 1RM's (e2a): the line under it.
+                if let heading = model.heading {
+                    VStack(spacing: Metric.headingToLine) {
+                        Text(heading)
+                            .font(Tokens.Typography.lead)
+                            .foregroundStyle(Tokens.Color.text)
+                        line
+                    }
+                    box
+                } else {
+                    box
+                    line
+                }
             }
         }
         .onAppear { typing = takesFocusOnAppear }
-        .failureAlert("Could not keep the est. 1RM", failure: $model.failure)
+        .failureAlert(model.failureTitle, failure: $model.failure)
+    }
+
+    private var line: some View {
+        Text(model.line)
+            .font(Tokens.Typography.helper)
+            .foregroundStyle(Tokens.Color.textMuted)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var box: some View {

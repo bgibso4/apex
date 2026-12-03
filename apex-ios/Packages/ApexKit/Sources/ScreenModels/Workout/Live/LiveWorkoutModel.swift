@@ -48,7 +48,7 @@ import Training
     public var failure: StorageFailure?
     public internal(set) var failureTitle = ""
 
-    let storage: any WorkoutStorage & HistoryStorage & ExercisesStorage
+    let storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage
     let maxes: [Exercise.ID: Double]
     /// What was done in each exercise the last time: read as the workout opens, and for an exercise swapped in or
     /// added as it comes in.
@@ -74,7 +74,7 @@ import Training
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
-        storage: any WorkoutStorage & HistoryStorage & ExercisesStorage,
+        storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage,
         maxes: [Exercise.ID: Double],
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone,

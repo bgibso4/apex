@@ -1,8 +1,8 @@
 import XCTest
 
 /// Calendar: with today's workout finished, Home's This week card opens Calendar, whose day card (today's, done)
-/// opens its Session detail and back; its month flips with a swipe begun on a date and Today brings today's month
-/// back; its History button opens History on the run.
+/// opens its Session detail and back; its month flips on and back with a swipe begun on a date, the page staying
+/// Calendar; its History button opens History on the run.
 @MainActor
 final class CalendarJourneyTests: XCTestCase {
     override func setUp() {
@@ -36,8 +36,8 @@ final class CalendarJourneyTests: XCTestCase {
     /// A swipe begun on a date (each date is a button inside the swiping card) flips the month both ways: the first
     /// workout is today's, so ‹ is dim on today's month and moves once the month has flipped on. A swipe to the right
     /// is the month's, not the page's back swipe (Ben, 2026-12-03, on the phone: "when I go to slide back, it tries
-    /// to just slide back to the home screen"). The six-week program always ends in a later month. Then › and Today,
-    /// which brings today's month back.
+    /// to just slide back to the home screen"). The six-week program always ends in a later month. Today bringing
+    /// today's month back is the model's, on the Mac (`flippingTheMonthKeepsThePickAndTodayBringsItBack`).
     private func swipeFromADate(in app: XCUIApplication) {
         let previous = app.buttons["Previous month"]
         XCTAssertFalse(previous.isEnabled, failure(in: app, "‹ moves on the month of the first workout"))
@@ -50,11 +50,6 @@ final class CalendarJourneyTests: XCTestCase {
             previous.satisfies("isEnabled == false", within: 5),
             failure(in: app, "A swipe to the right did not flip the month back"))
         XCTAssertTrue(app.buttons["calendar.history"].exists, failure(in: app, "A swipe to the right left Calendar"))
-        app.buttons["Next month"].tap()
-        XCTAssertTrue(previous.satisfies("isEnabled == true", within: 5), failure(in: app, "› did not flip the month"))
-        app.buttons["Today"].tap()
-        XCTAssertTrue(
-            previous.satisfies("isEnabled == false", within: 5), failure(in: app, "Today did not bring today's month"))
     }
 
     /// Drags from a date by `width` points. The eleventh date is in the grid's second or third row, at least 120 pt

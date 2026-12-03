@@ -21,13 +21,6 @@ public nonisolated struct BlockSoFar: Equatable, Sendable {
         ]
     }
 
-    package init(note: String, sessions: String, averageRPE: String, records: String) {
-        self.note = note
-        self.sessions = sessions
-        self.averageRPE = averageRPE
-        self.records = records
-    }
-
     /// The block at `index`'s, from `entries`, the app's finished workouts as History knows them. Nil for a block the
     /// run is not in.
     init?(ofBlock index: Int, progress: RunProgress, entries: [HistoryEntry]) {

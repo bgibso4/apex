@@ -39,7 +39,8 @@ struct BlockSoFarTests: SummaryTesting {
 
         let plan = try block(0)
 
-        #expect(plan.soFar == BlockSoFar(note: "Week 3 of 5", sessions: "3 / 25", averageRPE: "7.5", records: "1"))
+        #expect(plan.soFar?.note == "Week 3 of 5")
+        #expect(plan.soFar?.stats == stats("3 / 25", "7.5", "1"))
         #expect(plan.note == nil)
     }
 
@@ -47,7 +48,7 @@ struct BlockSoFarTests: SummaryTesting {
     @Test func withNothingDoneItCountsNone() throws {
         let plan = try block(0)
 
-        #expect(plan.soFar == BlockSoFar(note: "Week 3 of 5", sessions: "0 / 25", averageRPE: "—", records: "0"))
+        #expect(plan.soFar?.stats == stats("0 / 25", "—", "0"))
     }
 
     /// A block ahead has no So far: its plan says when it starts.
@@ -67,6 +68,13 @@ struct BlockSoFarTests: SummaryTesting {
 
         #expect(plan.soFar == nil)
         #expect(plan.rows.first?.label == "Weeks")
+    }
+
+    private func stats(_ sessions: String, _ rpe: String, _ records: String) -> [Stat] {
+        [
+            Stat(value: sessions, label: "Sessions"), Stat(value: rpe, label: "Avg RPE"),
+            Stat(value: records, label: "PRs"),
+        ]
     }
 
     private func block(_ index: Int, _ home: HomeModel? = nil) throws -> BlockPlan {

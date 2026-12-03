@@ -51,6 +51,11 @@ struct SessionDetailExerciseTests {
             return
         }
         #expect(exercise.title == "Barbell Row")
+
+        // The bell reaches it on Home's path: archived elsewhere, it says so when next shown.
+        try fixture.store.archive("barbell-row", on: fixture.today.day)
+        exercise.appear()
+        #expect(exercise.archivedLine != nil)
     }
 
     @Test func onTheWorkoutTabsPathTheCardOpensItsExerciseDetail() throws {

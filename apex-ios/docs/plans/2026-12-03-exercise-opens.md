@@ -30,3 +30,4 @@ Branch `feat/ios-opens`, one pull request. Sources:
 ## Hand-off
 
 - Model, views and Mac tests written; `make fast` running. Next: lint, journey step, affected, review, push, gate.
+- 04:50: built; Mac tests, lint and unused green. Review fixed: docs committed, tests added (Home's bell reaches the pushed Exercise detail; Progress's path; the summary End program leaves), names derived from the exercise, "on every path". Kept: `openExercise` repeated on Home, Workout and Progress (three lines each, the codebase's pattern). Journey: none fits one tap (History's and Calendar's workouts log no set; End program's summary has no workout), so the route is Mac-tested. Next: merge main, affected, push, gate.

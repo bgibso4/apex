@@ -210,6 +210,28 @@ struct ProgressModelTests: ProgressTesting {
         #expect(shown.title == "Mon, Aug 10")
     }
 
+    /// On Progress's path, Session detail's exercise card opens its Exercise detail there too (follow-up 2 of the
+    /// 2026-12-02 export).
+    @Test func aRecentRecordsSessionOpensItsExerciseDetailOnProgress() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        try squat(week: 2, on: "2026-08-10", 310)
+        let progress = AppModel(home: home()).progress
+        progress.appear()
+        progress.open(try #require(try page(progress).records.first))
+        guard case .sessionDetail(let detail) = progress.path.last, case .loaded(let shown?) = detail.page else {
+            Issue.record("No Session detail was pushed: \(progress.path)")
+            return
+        }
+
+        detail.open(try #require(shown.exercises.first))
+
+        guard case .exercise(let exercise, nil) = progress.path.last else {
+            Issue.record("No Exercise detail on Progress's path: \(progress.path)")
+            return
+        }
+        #expect(exercise.title == "Back Squat")
+    }
+
     /// Every PR of the page's workouts, the newest first, by the day it was set: today, a weekday within the week,
     /// else the date. Three shown; the foot opens the rest in place and closes them, and a new page closes them.
     @Test func recentRecordsAreThePagesPRsNewestFirst() throws {

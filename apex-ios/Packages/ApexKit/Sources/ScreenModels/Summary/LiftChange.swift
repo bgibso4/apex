@@ -11,18 +11,17 @@ public nonisolated struct LiftChange: Equatable, Sendable, Identifiable {
         case same
     }
 
-    public let name: String
     /// The lift, whose Exercise detail the row opens.
     public let exercise: Exercise
     public let start: String
     public let end: String
     public let change: Change
 
+    public var name: String { exercise.name }
     public var id: String { name }
 
     package init(exercise: Exercise, start: String, end: String, change: Change) {
         self.exercise = exercise
-        name = exercise.name
         self.start = start
         self.end = end
         self.change = change

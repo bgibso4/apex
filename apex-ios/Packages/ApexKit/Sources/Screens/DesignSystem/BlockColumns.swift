@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// A column is its week's colour whole (`WeekBar.Fill.color`): behind the run, the week it is in, ahead. A week of
 /// a run that has ended is filled from its foot, in moss, by the share of its sessions done (`WeekBar.Fill.logged`,
-/// the Home demo's ended card); the active run's columns are not filled that way yet. The
+/// the Home demo's ended card); the active run's are filled the same way, the week under way in the accent (`WeekBar.Ink`). The
 /// columns are in place from the start: bars grow only on a program's own screen (design/README.md, "Decided on
 /// the phone"). The design puts the names of five blocks or more in a row below (turn 19b): not built. No program
 /// has five, and a name that does not fit under its block is not drawn (issue 131).

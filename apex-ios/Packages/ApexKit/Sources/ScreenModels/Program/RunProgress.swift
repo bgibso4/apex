@@ -88,12 +88,24 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         day < today && planned[day] != nil && !isDone(plannedOn: day, planned: planned)
     }
 
-    /// The share of week `number`'s sessions done, from 0 to 1, of a run whose last day is `last`: of the sessions
-    /// due, those done (`tally(ofWeek:endingOn:)`). 0 for a week with none due. "Adherence counts up to the day it
-    /// ended" (the Home demo's `Ended`).
-    package func share(ofWeek number: Int, endingOn last: Day) -> Double {
-        let tally = tally(ofWeek: number, endingOn: last)
-        return tally.due == 0 ? 0 : Double(tally.done) / Double(tally.due)
+    /// The share of week `number`'s sessions done, from 0 to 1: of the sessions it plans, those a finished workout
+    /// did, counted as the overview counts them ("3 of 5": `SessionLine.week`, `doneOfAll`). A week is full only
+    /// with all of them done (Ben, 2026-12-02: "a full bar is you completed all the workouts"); 0 for a week that
+    /// plans none.
+    package func share(ofWeek number: Int) -> Double {
+        SessionLine.week(number, of: self).doneShare
+    }
+
+    /// How many of the run's sessions are done: the overview's count over every week (Home's Sessions).
+    package var sessionsDone: Int {
+        weekNumbers.map { SessionLine.week($0, of: self).filter(\.isDone).count }.reduce(0, +)
+    }
+
+    /// The colour of week `number`'s share done on Home's Program card: the accent for the week the run is in,
+    /// grey while it is paused there, moss for every other (the Home demo's `col`).
+    package func ink(ofWeek number: Int) -> WeekBar.Ink {
+        guard fill(ofWeek: number) == .current else { return .earned }
+        return pausedSince == nil ? .underway : .paused
     }
 
     /// The share of the whole run's sessions done, from 0 to 1, of a run whose last day is `last`: every week's
@@ -102,6 +114,15 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }
         let due = tallies.map(\.due).reduce(0, +)
         return due == 0 ? 0 : Double(tallies.map(\.done).reduce(0, +)) / Double(due)
+    }
+
+    /// `adherence(endingOn:)` as a whole percentage: rounded, but never to 100 with a session missed (199 of 200
+    /// reads 99). Nil with no session due by `last`: there is nothing yet to keep up with.
+    package func adherencePercent(endingOn last: Day) -> Int? {
+        let tallies = weekNumbers.map { tally(ofWeek: $0, endingOn: last) }
+        guard tallies.contains(where: { $0.due > 0 }) else { return nil }
+        let adherence = adherence(endingOn: last)
+        return adherence < 1 ? min(Int((adherence * 100).rounded()), 99) : 100
     }
 
     /// The most weeks in a row with every session due done, of a run whose last day is `last` (Program complete's

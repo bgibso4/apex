@@ -1,9 +1,10 @@
 import XCTest
 
 /// The wiring from the app's entry point to its tabs, through the Workout tab's card to Programs, a program's
-/// Progression and a lift's sheet, and to the device lab: the real app on a real database file, with no designed
-/// state. The file is the UI tests' own, emptied at launch: the simulator keeps it from run to run, another journey
-/// starts a program in it, and this one expects none.
+/// Progression and a lift's sheet: the real app on a real database file, with no designed state. The device lab's
+/// way in is `LabDoorJourneyTests`', where today's done card is under the wordmark. The file is the UI tests' own,
+/// emptied at launch: the simulator keeps it from run to run, another journey starts a program in it, and this one
+/// expects none.
 @MainActor
 final class AppJourneyTests: XCTestCase {
     /// How far inside the close button's edge the journey taps it.
@@ -13,7 +14,7 @@ final class AppJourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testTheAppLaunchesToHomeTheTabsSwitchAndTheLabOpens() {
+    func testTheAppLaunchesToHomeAndTheTabsSwitch() {
         let app = launchApp(["-FreshData"])
         let homeCard = app.staticTexts["No Active Program"]
         // What the app shows in the place of data it could not read, at launch or on a screen. Seeing it fails the
@@ -72,11 +73,5 @@ final class AppJourneyTests: XCTestCase {
 
         programs.buttons.firstMatch.tap()
         XCTAssertTrue(homeCard.appears(within: 5), "Back did not return to Home")
-
-        // The device lab's way in by hand (Debug builds): press and hold the wordmark. Nothing else exercises it,
-        // and it is the only way in on a phone that is away from the Mac.
-        // The large wordmark, in the page: the bar holds the small one, unseen until the page is scrolled.
-        app.scrollViews.staticTexts["PEX"].press(forDuration: 1)
-        XCTAssertTrue(app.staticTexts["Motion"].appears(within: 5), "The lab did not open from the wordmark")
     }
 }

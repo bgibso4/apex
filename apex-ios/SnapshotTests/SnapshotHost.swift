@@ -43,8 +43,13 @@ enum SnapshotHost {
             XCTFail("No designed state belongs to the screen \"\(screen)\"", file: file, line: line)
         }
         // Each state's app is built when its picture is drawn, not all of them first.
-        let pictures = states.map { state in (state.rawValue, { AnyView(RootScreen(model: state.appModel())) }) }
-        try assertPictures(pictures, file: file, line: line)
+        let pictures = states.map { state in
+            Picture(name: state.rawValue) {
+                let app = state.appModel()
+                return (AnyView(RootScreen(model: app)), { state.openSystemDialog(in: app) })
+            }
+        }
+        try assert(pictures, file: file, line: line)
     }
 
     /// Draws each view on the screen and compares its picture with its reference, named as given: what the app
@@ -53,6 +58,19 @@ enum SnapshotHost {
     static func assertPictures(
         _ pictures: [(name: String, view: () -> AnyView)], file: StaticString = #filePath, line: UInt = #line
     ) throws {
+        // Nothing is presented over them.
+        let pictures = pictures.map { picture in Picture(name: picture.name) { (picture.view(), { false }) } }
+        try assert(pictures, file: file, line: line)
+    }
+
+    /// A picture to take: its reference's name, and the view with what it does once its screen is shown, which
+    /// says whether it asked for something presented over the screen (the system's dialog) that the picture waits for.
+    private struct Picture {
+        let name: String
+        let make: () -> (view: AnyView, afterShown: () -> Bool)
+    }
+
+    private static func assert(_ pictures: [Picture], file: StaticString, line: UInt) throws {
         // An animation still running when the picture is taken makes it depend on timing, and one that moves no
         // frame (a fade, a rolling number) gets past `settle`.
         guard !UIView.areAnimationsEnabled else {
@@ -64,14 +82,13 @@ enum SnapshotHost {
             throw MissingWindowScene()
         }
         for picture in pictures {
-            assert(picture.view(), in: scene, named: picture.name, file: file, line: line)
+            assert(picture, in: scene, file: file, line: line)
         }
     }
 
-    /// `view` in a new window in the host app's scene, its picture compared with the reference named `name`.
-    private static func assert(
-        _ view: some View, in scene: UIWindowScene, named name: String, file: StaticString, line: UInt
-    ) {
+    /// The picture's view in a new window in the host app's scene, compared with the reference it names.
+    private static func assert(_ picture: Picture, in scene: UIWindowScene, file: StaticString, line: UInt) {
+        let (view, afterShown) = picture.make()
         let window = UIWindow(windowScene: scene)
         defer {
             // Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
@@ -82,10 +99,17 @@ enum SnapshotHost {
         window.rootViewController = UIHostingController(rootView: view)
         window.makeKeyAndVisible()
         settle(window)
+        if afterShown() {
+            guard settle(window, untilPresented: true) else {
+                // A picture of the screen without its dialog must never be compared, nor become a reference.
+                XCTFail("\(picture.name): nothing was presented within \(stillTimeout) s", file: file, line: line)
+                return
+            }
+        }
         assertSnapshot(
-            of: picture(of: window, file: file, line: line),
+            of: Self.picture(of: window, file: file, line: line),
             as: strategy,
-            named: name,
+            named: picture.name,
             file: file,
             testName: "state",
             line: line
@@ -100,16 +124,20 @@ extension SnapshotHost {
 
     /// Runs the main run loop until two reads of every view's frame in a row match: layout and the first commits
     /// are done. Frames, not draws: filing-cabinet found that drawing the window to compare changed how the glass
-    /// settled.
-    private static func settle(_ window: UIWindow) {
+    /// settled. With `untilPresented`, also until something is presented over the window's root; false when it
+    /// never is before the timeout.
+    @discardableResult
+    private static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
         let deadline = Date(timeIntervalSinceNow: stillTimeout)
         var last = frames(in: window, of: window)
         while Date.now < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: stillInterval))
             let next = frames(in: window, of: window)
-            if next == last { return }
+            let isPresented = window.rootViewController?.presentedViewController != nil
+            if next == last, isPresented || !untilPresented { return true }
             last = next
         }
+        return !untilPresented
     }
 
     private static func frames(in window: UIWindow, of view: UIView) -> [CGRect] {

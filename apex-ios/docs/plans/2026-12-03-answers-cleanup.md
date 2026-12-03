@@ -86,10 +86,12 @@ Each card below is "stands" (check it, and note it in the record), "PR 1", "PR 2
   - Committed: bc047895 (the decision record and this plan), then e7e1caac (the values). Main is merged (#294).
   - The values: Evening and Program complete (4, 5), Change schedule (9), Workout complete (10), the skip pill (11), Session detail (14), the Summary's growth (21), one 500 ms growth (25), the chip (26), the period label, History's press, Archive's wording (28), the rollers (32).
   - Card 17 stands at 14 medium: the app's typed-text style, for "consistent with the app" (NEEDS BEN).
+- **Since:** pictures recorded and opened; the review's fixes; #297 open; main merged with #296's Done fix.
 - **Next:**
-  1. Record, retest, compare and open each changed picture.
-  2. Make the 4 and 5 compares for Ben.
-  3. affected, review, push, gate, merge, `make device`.
+  1. `make affected` once.
+  2. Push, gate, merge.
+  3. `make device`.
+- **The compares for cards 4 and 5:** their own PR, `feat/ios-home-earned-states` (892fe1ed): `home.evening` and `home.programComplete`, with mocks from Home Explorations 13c and 18a.
 
 ## PR 2 · data and behaviour (`feat/ios-answers-behaviour`)
 

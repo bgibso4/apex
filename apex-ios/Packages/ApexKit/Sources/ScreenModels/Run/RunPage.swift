@@ -22,6 +22,6 @@ public nonisolated struct RunPage: Equatable, Sendable {
         lastRun = LastRun(runs, today: today, measures: measures)
         recent = runs.prefix(Self.recentCount).map { RunRow($0, measures: measures) }
         showAll = "Show all \(runs.count)"
-        tiles = runs.isEmpty ? [] : RunTile.tiles(of: runs, latest: runs.first, today: today, measures: measures)
+        tiles = runs.isEmpty ? [] : RunTile.tiles(of: runs, today: today, measures: measures)
     }
 }

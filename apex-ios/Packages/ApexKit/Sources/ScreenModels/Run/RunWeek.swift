@@ -4,7 +4,7 @@ import Training
 
 /// What Ben ran in a week, as the Run tab's trends count it (run-decisions, Trends; the demo's weekly series): a
 /// week is the seven days ending on today, and each seven before them, so the latest week is always whole and
-/// always his. Nothing in it is shown as it is: `RunTrends` scales it.
+/// always his. Nothing in it is shown as it is: `RunTrend` scales it.
 nonisolated struct RunWeek: Equatable {
     /// Every run's distance added up, in meters.
     var meters: Double = 0

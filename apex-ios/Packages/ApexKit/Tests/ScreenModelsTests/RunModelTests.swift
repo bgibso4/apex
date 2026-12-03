@@ -202,6 +202,69 @@ import Training
         #expect(pain.lines.count == 2)
     }
 
+    @Test func aFasterWeekIsHigherOnAScaleOfWholeMinutesThatReachesTenMinutes() throws {
+        // 5 km in 25:00 is 8:03 a mile; in 33:20, 10:44.
+        try store.saveRun(LoggedRun(day: today.adding(days: -7), meters: 5_000, seconds: 2_000))
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500))
+        let levels = try page(model()).tiles[2].chart.levels
+        let mile = 1_609.344
+
+        // The scale runs from 8:00 at the top to 11:00 at the foot.
+        #expect(abs((levels[11] ?? 0) - (660 - 1_500 * mile / 5_000) / 180) < 0.000_1)
+        #expect(abs((levels[10] ?? 0) - (660 - 2_000 * mile / 5_000) / 180) < 0.000_1)
+        #expect((levels[11] ?? 0) > (levels[10] ?? 0))
+        #expect(levels.compactMap(\.self).count == 2)
+    }
+
+    @Test func aFastRunnersPaceScaleStillReachesTenMinutes() throws {
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500))
+        let level = try #require(try page(model()).tiles[2].chart.levels[11])
+
+        // From 8:00 to 10:00, two minutes at least.
+        #expect(abs(level - (600 - 1_500 * 1_609.344 / 5_000) / 120) < 0.000_1)
+    }
+
+    @Test func oneRunAWeekIsHalfwayUpRunsScaleOfAtLeastTwo() throws {
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500))
+
+        #expect(try page(model()).tiles[1].chart.levels[11] == 0.5)
+    }
+
+    @Test func painsScaleIsEvenAndAtLeastSix() throws {
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500, painDuring: 3, painAfter: 9))
+        let lines = try page(model()).tiles[3].chart.lines
+
+        #expect(lines[0].last == 0.3)
+        #expect(lines[1].last == 0.9)
+    }
+
+    @Test func aPainLineCarriesItsLastLevelOverWeeksWithNoneAndStartsAtItsFirst() throws {
+        // Pain 4 eight weeks back (the fourth shown week), then none until 2 today, on a scale to 6.
+        try store.saveRun(LoggedRun(day: today.adding(days: -56), meters: 5_000, seconds: 1_500, painDuring: 4))
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500, painDuring: 2))
+        let during = try page(model()).tiles[3].chart.lines[0]
+
+        #expect(during == Array(repeating: 4.0 / 6, count: 11) + [2.0 / 6])
+    }
+
+    @Test func theDistanceLineIsTheFourWeekAverageCountingEmptyWeeks() throws {
+        // 9 mi this week and none in the three before: 2.25 a week on a scale to 9.
+        try store.saveRun(LoggedRun(day: today, meters: Measures.meters(9, in: .miles), seconds: 5_000))
+        let line = try page(model()).tiles[0].chart.lines[0]
+
+        #expect(abs((line.last ?? 0) - 0.25) < 0.000_1)
+        #expect(line.dropLast().allSatisfy { $0 == 0 })
+    }
+
+    @Test func aRunDatedAfterTodayIsInNoWeek() throws {
+        try store.saveRun(LoggedRun(day: today.adding(days: 1), meters: 5_000, seconds: 1_500))
+        try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500))
+        let tiles = try page(model()).tiles
+
+        #expect(tiles[0].foot == .line("This week 3.1"))
+        #expect(tiles[1].foot == .line("This week 1"))
+    }
+
     @Test func withNoPainGivenThePainTileIsADash() throws {
         try store.saveRun(LoggedRun(day: today, meters: 5_000, seconds: 1_500))
 

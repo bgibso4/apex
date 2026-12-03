@@ -73,6 +73,8 @@ struct PainLegend: View {
         static let swatch: CGFloat = 10
         static let swatchWidth: CGFloat = 2
         static let swatchToWord: CGFloat = 4
+        /// After's `border-top:2px dotted`: a 2 pt dot, a 2 pt gap.
+        static let dots: [CGFloat] = [2, 2]
         /// "During &nbsp; ": two spaces of the 11 pt line.
         static let between: CGFloat = 6
     }
@@ -92,7 +94,7 @@ struct PainLegend: View {
             }
             .stroke(
                 dotted ? Tokens.Color.chartSeries : Tokens.Color.text,
-                style: StrokeStyle(lineWidth: Metric.swatchWidth, dash: dotted ? [2, 2] : [])
+                style: StrokeStyle(lineWidth: Metric.swatchWidth, dash: dotted ? Metric.dots : [])
             )
             .frame(width: Metric.swatch, height: Metric.swatchWidth)
             Text(word)

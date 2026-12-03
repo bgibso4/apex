@@ -27,12 +27,11 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
     /// The weeks the tab's tiles show (the label's "12 weeks").
     public static let weeks = 12
 
-    /// The four tiles of `runs` (any order), `latest` the newest, in the weeks ending on `today`, in the units of
-    /// `measures`.
-    static func tiles(of runs: [LoggedRun], latest: LoggedRun?, today: Day, measures: Measures) -> [Self] {
+    /// The four tiles of `runs`, newest first, in the weeks ending on `today`, in the units of `measures`.
+    static func tiles(of runs: [LoggedRun], today: Day, measures: Measures) -> [Self] {
         let trend = RunTrend(runs: runs, weeks: weeks, today: today, measures: measures)
         return [
-            distance(trend), count(trend), pace(trend, latest: latest), pain(trend),
+            distance(trend), count(trend), pace(trend, latest: runs.first), pain(trend),
         ]
     }
 

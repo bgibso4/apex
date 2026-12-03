@@ -64,6 +64,22 @@ struct LoggedRunStoreTests {
         #expect(times?["updated_at"] == "2026-08-21T09:00:00.000Z")
     }
 
+    @Test func aRunChangedWithTheClockSetBackIsNeverChangedBeforeItWasLogged() throws {
+        let clock = try Clock(["2026-08-21T09:00:00.000Z", "2026-08-20T14:03:27.123Z"])
+        let store = try Store(.inMemory, now: clock.now)
+        var run = try Self.run()
+        try store.saveRun(run)
+        run.seconds = 2_000
+        try store.saveRun(run)
+
+        #expect(try store.loggedRuns() == [run])
+        let times = try store.queue.read { database in
+            try Row.fetchOne(database, sql: "SELECT created_at, updated_at FROM logged_run")
+        }
+        #expect(times?["created_at"] == "2026-08-21T09:00:00.000Z")
+        #expect(times?["updated_at"] == "2026-08-21T09:00:00.000Z")
+    }
+
     @Test func aRunTheTableRefusesIsNotKept() throws {
         let store = try Store(.inMemory)
         var bad = try Self.run()

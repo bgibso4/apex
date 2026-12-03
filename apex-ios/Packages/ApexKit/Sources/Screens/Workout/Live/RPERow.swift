@@ -1,4 +1,3 @@
-import ScreenModels
 import SwiftUI
 
 /// The RPE row under an exercise's last set: the eyebrow RPE in the set column with the rating centred under it, at the

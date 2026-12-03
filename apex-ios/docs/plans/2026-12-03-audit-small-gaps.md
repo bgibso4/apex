@@ -1,8 +1,8 @@
-# Audit small gaps: one pull request (rows 10, 15, 16, and the programs.md fix)
+# Audit small gaps: one pull request (rows 10, 15, 16, the programs.md fix, the Privacy row, the picks-page record)
 
 From `build/audit/completeness.md` rows 9, 10, 15, 16 and its doc fix (`pass2-features.md` items 6, 7, 11, 12).
 Paths are under `apex-ios/Packages/ApexKit/` unless they start with `apex-ios/`. TDD: each test below is written
-first, seen failing in `make fast`, then the change. Order: 5 → 4 → 3 → 2, smallest first.
+first, seen failing in `make fast`, then the change. Order: 7 (done) → 6 → 5 → 4 → 3 → 2, smallest first.
 
 ## Decisions (lead, 2026-12-03)
 
@@ -12,6 +12,7 @@ first, seen failing in `make fast`, then the change. Order: 5 → 4 → 3 → 2,
   - The new token goes into `design/tokens.json` the way `design/README.md` says a token decided after the export is added, citing g1.
   - A simulator recording of the slide goes in build/docs1/ for Ben's page.
 - **Order:** 5 → 4 → 3 → 2, smallest first; row 10 last, since it alone may split out.
+- **Added after Ben's picks-page answers (lead, 2026-12-03):** Settings' Privacy policy row is hidden until he gives an address (Task 6); Cardio focus stays as it is; the picks page's decision record goes in this pull request (Task 7).
 
 ## Task 2 · Row 10: Exercise detail's rows open Session detail at that exercise
 
@@ -115,11 +116,33 @@ block's PRs need each workout judged against what came before it)." with what is
 a block the run has reached (`BlockSoFar`), Sessions done ÷ planned, Avg RPE, PRs, "Week 3 of 5" or "Ended Nov 2"
 at its label's right; none for a block ahead or on a preview. Lands with Task 3.
 
+## Task 6 · Settings' Privacy policy row is hidden
+
+Ben, 2026-12-03 (picks page, pick 8): "Hide it until you give an address for the privacy policy." Cardio focus
+(pick 7) stays as it is: no change.
+
+- `Sources/Screens/Settings/SettingsScreen.swift:127`: the About group loses the `Privacy policy` row and keeps
+  Version. One line says why, with his words and the date, so it comes back when the address is known.
+- Proof: the row is a view with no logic behind it, so there is no unit test to write first. The proof is
+  `SettingsPictureTests`: the change makes it fail against the old references (seen failing), then they are
+  re-recorded on a shut-down simulator and the new pictures, About with Version only, are opened and listed. The compare with the mock (`make compare STATE=settings.general`)
+  now differs in About on purpose.
+- `apex-ios/docs/areas/settings.md:7`: Privacy policy moves out of "What waits, drawn but not wired" into one
+  line: hidden until Ben gives the policy's address (picks page, 2026-12-03); the mock draws it.
+
+## Task 7 · The picks page's decision record (docs only, done)
+
+`apex-ios/docs/decisions/2026-12-03-picks-page/decisions.md` is the lead's answers file copied byte for byte (his
+words verbatim, then the table). `apex-ios/docs/decisions/README.md` gains its row: what was shown (the lead's
+picks page: the day circle's options and the audit's questions) and what is still open.
+
 ## Done for this pull request
 
-`make build`, `make fast`, `make lint`, `make affected` (Live, Session, Settings, Progress, Exercise, Exercises,
+`make build`, `make fast`, `make lint`, `make affected` (Live, Session, Settings (Tasks 4 and 6), Progress, Exercise, Exercises,
 Overview, Preview, Run picture classes and the journeys the map names). Hand-off lists the simulator screenshots
 and frames opened for Tasks 2 and 4, and the recording of the slide (Task 4) copied to build/docs1/.
 
 ## Where I am
 
+- 2026-12-03: plan committed (a296f7d4). Tasks 6 and 7 added from Ben's picks-page answers; Task 7's record
+  committed (docs only). Builds held until the lead's go; next on the go: Task 6, then 5 → 4 → 3 → 2.

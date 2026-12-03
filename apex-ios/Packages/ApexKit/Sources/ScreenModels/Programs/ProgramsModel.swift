@@ -73,9 +73,12 @@ import Training
 
     /// The workout in progress, from the same read. Nil when none is, and when the read failed.
     private(set) var openWorkout: WorkoutRecord?
-    /// The run's finished workouts with their numbers, newest first, on a day one of them was finished and once the
-    /// run is past its last week; else nil (`readRunHistory()`).
+    /// The run's finished workouts with their numbers, newest first, of the run the app is on or the one that ended
+    /// last; nil while a workout is open, with no run, or when a workout this build lacks stops the read
+    /// (`readRunHistory()`).
     private(set) var runHistory: [HistoryEntry]?
+    /// Why the read of `runHistory` failed, when it did: Home shows it in its place.
+    private(set) var historyFailure: StorageFailure?
 
     /// The app's programs as written (`Program.builtIn`).
     private let definitions: [Program]
@@ -214,6 +217,7 @@ import Training
         lastEnded = nil
         openWorkout = nil
         runHistory = nil
+        historyFailure = nil
         do {
             programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
             let run = try storage.currentRun()
@@ -223,7 +227,6 @@ import Training
             openWorkout = run == nil ? nil : try storage.openWorkout()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)
-            runHistory = try readRunHistory()
         } catch {
             // Nothing of a read that failed is left to act on: the run, the open workout, what ended.
             activeProgress = nil
@@ -233,21 +236,27 @@ import Training
         }
         if case .failed(let failure) = content {
             logger.error("Programs could not be read: \(failure.reason, privacy: .public)")
+            return
+        }
+        // Read with every read of Programs (so every screen's refresh pays for it), but only Home's cards show
+        // it: one that fails is Home's failure (`HomeModel.program`), never Programs' or the overview's.
+        do {
+            runHistory = try readRunHistory()
+        } catch {
+            historyFailure = StorageFailure(reason: String(describing: error))
+            logger.error("The run's history could not be read: \(String(describing: error), privacy: .public)")
         }
     }
 
     /// The run's finished workouts as History knows them (`HistoryEntry`: their numbers, PRs judged against every
-    /// workout before each), newest first. Read only on a day a workout of the run was finished, for Home's evening
-    /// card, and once the run is past its last week, for its celebration card's PRs: History reads every workout
-    /// there is, so other days skip it. A finished run reads it on each refresh until it is ended or another starts
-    /// (stated debt: fine at hundreds of workouts; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every
-    /// set's write would read it all again. A workout of a program or session this build lacks, in any run, costs
-    /// the cards and is logged, never Home: they are context, as the ended run's line is (`named`).
+    /// workout before each), newest first: of the run the app is on, else of the one that ended last. Read on every
+    /// refresh, for Home's evening card, its celebration card and the Program
+    /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
+    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
+    /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
+    /// Home: they are context, as the ended run's line is (`named`).
     private func readRunHistory() throws -> [HistoryEntry]? {
-        guard
-            openWorkout == nil, let progress = activeProgress,
-            progress.isFinished || progress.hasWorkout(on: progress.today)
-        else { return nil }
+        guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
             return try Self.historyEntries(of: storage, programs: programs)

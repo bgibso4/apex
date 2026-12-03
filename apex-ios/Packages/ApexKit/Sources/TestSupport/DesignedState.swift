@@ -40,6 +40,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
     case sessionRead = "session.read"
+    /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
+    case sessionReadKilograms = "session.readKilograms"
     case sessionEdit = "session.edit"
     case historyList = "history.list"
     case calendarToday = "calendar.today"
@@ -102,7 +104,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
+            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
+            .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:
@@ -127,7 +130,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
     /// Demo's) is that workout, finished, with the demo's notes, opened from its History row with the sample recovery as
-    /// That day; its edit page is ••• › Edit session there.
+    /// That day; its edit page is ••• › Edit session there. Its read page in kilograms is the same with the Weight
+    /// setting at kg.
     /// The programs the live demo's switches draw: the carry (Timed sets, Time editor), the Plank to failure.
     private var livePrograms: [Program] {
         switch self {
@@ -138,7 +142,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     }
 
     @MainActor private func liveWorkout() -> AppModel {
-        let isComplete = self == .liveComplete || self == .sessionRead || self == .sessionEdit
+        let isSession = self == .sessionRead || self == .sessionReadKilograms || self == .sessionEdit
+        let isComplete = self == .liveComplete || isSession
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -183,8 +188,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             try log("hammer-curl", 1...4, SetValues(pounds: 30, reps: 12))
             try store.skipRest()
             if isComplete { try Self.rateAsTheDemo(in: store) }
+            if self == .sessionReadKilograms { try store.setWeightUnit(.kilograms) }
         }
-        let isSession = self == .sessionRead || self == .sessionEdit
         let app = AppModel(home: HomeModel(programs: programs, recovery: isSession ? SampleRecovery() : nil))
         guard let live = app.workout.live else { fatalError("The fixture workout did not open") }
         show(on: live)

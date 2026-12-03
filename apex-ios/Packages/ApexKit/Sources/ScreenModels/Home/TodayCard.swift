@@ -21,7 +21,7 @@ public nonisolated enum TodayCard: Equatable, Sendable {
 
     /// Today in the run `progress` is of, which plans `planned`: its sessions by the day each is on, with `open`
     /// the workout in progress, if one is, and `finished` the run's finished workouts with their numbers, newest
-    /// first (read only on a day one was finished). An open workout comes first; then a paused run is paused before it is
+    /// first (empty when not read). An open workout comes first; then a paused run is paused before it is
     /// anything else: a day past an open pause is never worked out.
     init(
         _ progress: RunProgress,

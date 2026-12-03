@@ -61,7 +61,7 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             dates: "\(run.startedOn.monthAndDay) – \(last.monthAndDay)" + (endedEarly ? " · Ended" : ""),
             done: progress.workouts.count,
             planned: progress.sessionCount,
-            blocks: ProgramCard(ended: progress, on: last).blocks,
+            blocks: ProgramCard(ended: progress).blocks,
             stats: ProgramComplete.stats(of: progress, endingOn: last, history: workouts)
         )
         mainLifts = Self.mainLifts(of: program, in: oldestFirst)

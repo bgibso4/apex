@@ -9,7 +9,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     /// A set logged.
     public struct Row: Identifiable, Equatable, Sendable {
         public let number: Int
-        /// "45", "162.5"; a distance alone's meters. Nil for an exercise with no load column.
+        /// "45", "162.5" (or in kilograms, "20.4"); a distance alone's meters. Nil for an exercise with no load column.
         public let load: String?
         /// "5", "45" (seconds), a carry's "40". Empty for a round, which is done and has no number.
         public let value: String
@@ -27,10 +27,10 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     public let target: String
     /// "9", or the dash when it was not rated: at the card's top right, after "RPE".
     public let rpe: String
-    /// "Weight", a carry's "Lb", a distance alone's "Meters". Nil drops the column, and the value sits beside the
+    /// "Weight", a carry's "Lb" or "Kg", a distance alone's "Meters". Nil drops the column, and the value sits beside the
     /// set's number (8b).
     public let loadHeading: String?
-    /// "lb" after a weight, small. Nil for meters.
+    /// "lb" or "kg" after a weight, small. Nil for meters.
     public let loadUnit: String?
     /// "Reps", "Time", a carry's "Meters". Nil for a round and a distance alone.
     public let valueHeading: String?
@@ -47,7 +47,8 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     /// The remove-exercise trash's question (the demo's).
     public var removeMessage: String { "Remove \(name) from this session? Its sets and note go with it." }
 
-    init(_ entry: LiveWorkout.Entry, note: String?) {
+    /// Its weights are shown through `measures`, in the Weight setting.
+    init(_ entry: LiveWorkout.Entry, note: String?, _ measures: Measures) {
         let planned = entry.planned
         self.note = note
         id = planned.exercise.id
@@ -56,8 +57,9 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         rpe = entry.rpe.map(String.init) ?? RunProgress.undated
         let takesWeight = planned.exercise.takesWeight
         let isDistanceAlone = entry.takesMeters && !takesWeight
-        loadHeading = entry.takesMeters ? (takesWeight ? "Lb" : "Meters") : (takesWeight ? "Weight" : nil)
-        loadUnit = takesWeight && !entry.takesMeters ? "lb" : nil
+        loadHeading =
+            entry.takesMeters ? (takesWeight ? measures.weightHeading : "Meters") : (takesWeight ? "Weight" : nil)
+        loadUnit = takesWeight && !entry.takesMeters ? measures.weightUnit : nil
         valueHeading =
             switch planned.amount {
             case .reps: "Reps"
@@ -75,14 +77,17 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             }
         valueUnit = planned.amount.isTimed ? "s" : nil
         let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
+        let load: (SetValues) -> String? = { values in
+            if isDistanceAlone { return values.meters.map(String.init) ?? RunProgress.undated }
+            return takesWeight ? values.pounds.map(measures.weight) ?? RunProgress.undated : nil
+        }
         rows = entry.rows.filter(\.isLogged).map { row in
             Self.row(
                 row,
-                takesWeight: takesWeight,
+                load: load,
                 isDistanceAlone: isDistanceAlone,
                 target: targetReps,
-                isRecord: entry.isRecord(row.number)
-            )
+                isRecord: entry.isRecord(row.number))
         }
     }
 
@@ -100,20 +105,12 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     }
 
     private static func row(
-        _ row: LiveWorkout.Row, takesWeight: Bool, isDistanceAlone: Bool, target: Int?, isRecord: Bool
+        _ row: LiveWorkout.Row, load: (SetValues) -> String?, isDistanceAlone: Bool, target: Int?, isRecord: Bool
     ) -> Row {
         let values = row.values
-        let load: String? =
-            if isDistanceAlone {
-                values.meters.map(String.init) ?? RunProgress.undated
-            } else if takesWeight {
-                values.pounds.map(ExerciseCard.pounds) ?? RunProgress.undated
-            } else {
-                nil
-            }
         return Row(
             number: row.number,
-            load: load,
+            load: load(values),
             value: isDistanceAlone ? "" : (values.reps ?? values.seconds ?? values.meters).map(String.init) ?? "",
             isShort: target.map { (values.reps ?? 0) < $0 } ?? false,
             isRecord: isRecord

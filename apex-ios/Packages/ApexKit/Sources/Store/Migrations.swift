@@ -312,6 +312,8 @@ enum Migrations {
         migrator.registerMigration("v14") { database in try database.execute(sql: exercisesV14) }
         migrator.registerMigration("v15") { database in try database.execute(sql: workoutOrderV15) }
         migrator.registerMigration("v16") { database in try database.execute(sql: exerciseEditsV16) }
+        // v17 (Swap and Add) is on a branch not yet merged; v18 needs neither it nor v16.
+        migrator.registerMigration("v18") { database in try database.execute(sql: settingsV18) }
         return migrator
     }()
 }

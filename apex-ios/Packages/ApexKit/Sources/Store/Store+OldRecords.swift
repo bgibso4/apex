@@ -12,7 +12,8 @@ extension Store: OldRecordsImport {
         let carried = CarryOver(old, zone: zone)
         let made = Stored.instant(now())
         try write { database in
-            let anyRow = try Self.tables(in: database).contains {
+            // A setting (`setting`) is not a record: the import goes into a database that holds one.
+            let anyRow = try Self.tables(in: database).filter { $0 != "setting" }.contains {
                 try Bool.fetchOne(database, sql: "SELECT EXISTS (SELECT 1 FROM \($0.quotedDatabaseIdentifier))") == true
             }
             guard !anyRow else { throw StoreError.notEmpty }

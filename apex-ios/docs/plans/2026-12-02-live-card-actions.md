@@ -220,3 +220,15 @@ place; "Undo swap" when swapped); "for <planned>" line under the name; •••
 Reorder); Reorder's swipe-to-bin for added rows; Workout complete's Added and Swapped sections
 (`WorkoutComplete.swift`, `WorkoutCompleteView.swift`). Designed state: the demo's "every section" summary (line
 1122) if `states.json` can reach it, else pictures by eye into `~/projects/apex/apex-ios/build/seg5w/`.
+
+## Hand-off (seg5v, 2026-12-02 night): C steps 1-2 green, 3 written, 4 next
+
+Branch `feat/ios-live-swap-add`, not pushed. Done: step 1 (`5fd8b83`: `workout_change` v17, `WorkoutChange`,
+`Store+WorkoutChanges.swift` with `swap`, `undoSwap`, `addToWorkout` (renamed from `add`), `removeFromWorkout` for
+Reorder's bin; `keepOrder` shared with `reorder`; `Store.addedExercises` shared with `exercises()`), step 2 (same
+commit: `LiveWorkout+Changes.swift`, `PlannedExercise+Changes.swift`, `Entry.replaced`, `Entry.isAdded`; an added
+exercise's rows come from its last time set by set). In flight (`2315d0f`, lint only, not compiled: the Mac was held):
+step 3, `LiveWorkoutModel+Swap.swift` (`swapLabel`, `swapTapped`, `openAdd`, `pickRow`, `addPicked(next:)`,
+`closePicker`), `ExercisePicker`, `AllExercisesModel.page` shared, `sections(…excluding:)`, History's read carries
+changes, `LiveWorkoutModel+Reading.swift` (moved for the 250-line limit), tests `LiveWorkoutSwapTests`. Next: run
+`make fast`, then step 4 (views).

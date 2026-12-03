@@ -67,10 +67,10 @@ So the launch mark is the old app's large mark (`apex-rn/assets/logo-mark.png`),
 
 ## NEEDS BEN
 
-- The mark's size: as wide on the screen as on the icon (214 pt on an iPhone 17), the default taken where the mock is silent.
+- The mark's size: as wide on the screen as on the icon (214 pt on an iPhone 17), the default taken where the mock is silent. The picture: `~/projects/apex/apex-ios/build/launch/needs-ben-mark-size.png`, the icon beside a launch frame from the simulator's recording.
 
 ## Hand-off
 
-- Done: the mark (`LaunchMark.imageset/launch-mark.png`, 642 × 693 px), `LaunchBackground` and its Mac test (watched failing on 0x0D, passing on 0x0C), `App/Info.plist`, `project.yml`, the docs; `make fast`, `make lint`, `make build` green; the built Info.plist holds `UILaunchScreen` beside every generated key and `Assets.car` both assets.
-- In flight: the cold-launch frames.
-- Next: frames to `~/projects/apex/apex-ios/build/launch/` with the icon beside them, `make affected`, `make unused`, push, PR, review, a fresh boot and `make gate`, merge, `make device`.
+- Done: everything in the plan; `make fast`, `make lint`, `make build`, `make affected` (everything, exit 0), `make unused` green; the cold launch recorded on a calm Mac (`build/launch/cold-launch-frames.png`: the icon zooms into the mark, about 0.9 s, then iOS fades straight into Home).
+- In flight: the pull request, its review and the gate.
+- Next: merge on green, `make device`, report.

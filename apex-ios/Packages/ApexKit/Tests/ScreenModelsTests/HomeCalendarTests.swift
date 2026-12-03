@@ -121,6 +121,27 @@ struct HomeCalendarTests {
         }
     }
 
+    /// In kilograms the preview's planned weights read in kg, a bar's 2.5 kg (units plan, U3).
+    @Test func anUpcomingCardsPreviewPlansInTheWeightSetting() throws {
+        let home = try app().home
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setWeightUnit(.kilograms)
+        home.openCalendar()
+        let (calendar, card) = try card("2026-08-24", on: home)
+        calendar.open(card)
+        guard case .session(let preview) = try #require(home.path.last), case .loaded(let plan) = preview.plan else {
+            throw Unexpected()
+        }
+        let amounts = plan.sections.flatMap(\.groups).flatMap { group -> [PlanRow] in
+            switch group {
+            case .rows(let rows): rows
+            case .superset(_, let rows): rows
+            }
+        }.map(\.amount)
+        #expect(amounts.contains { $0.hasSuffix(" kg") })
+        #expect(!amounts.contains { $0.hasSuffix(" lb") })
+    }
+
     /// A missed day and a rest day open nothing (Task 6: "missed and rest have no press").
     @Test func aMissedAndARestCardOpenNothing() throws {
         let home = try app().home

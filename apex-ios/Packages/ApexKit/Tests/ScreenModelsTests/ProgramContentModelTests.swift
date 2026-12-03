@@ -70,6 +70,20 @@ struct ProgramContentModelTests {
                 ))
     }
 
+    /// With a run, the week's line reads in the Weight setting too (units plan, U3).
+    @Test func theRunsProgressionReadsInTheWeightSetting() throws {
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setWeightUnit(.kilograms)
+        let content = try content()
+
+        guard case .loaded(let progression) = content.progression, let line = progression.lifts.first?.line else {
+            Issue.record("Progression was not read: \(content.progression)")
+            return
+        }
+        #expect(line.hasPrefix("This week "))
+        #expect(line.hasSuffix(" kg"))
+    }
+
     /// Review focus: a read that fails is a failure where Progression's lifts would be, never "no est. 1RM". What
     /// does not come from that read stays.
     @Test func aReadOfTheMaxesThatFailsLeavesWeeksAndTheBlocksRows() throws {

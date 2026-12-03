@@ -22,8 +22,14 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
 
     /// `planned` is the run's sessions by the day each is on. `picked` is the day picked on the strip; a day that
     /// is not one of this week's seven is not shown, and the tab is on today. `maxes` are the est. 1RMs in pounds
-    /// by exercise.
-    init(_ progress: RunProgress, planned: [Day: [RunSession]], picked: Day?, maxes: [Exercise.ID: Double]) {
+    /// by exercise, their weights shown in `measures`.
+    init(
+        _ progress: RunProgress,
+        planned: [Day: [RunSession]],
+        picked: Day?,
+        maxes: [Exercise.ID: Double],
+        measures: Measures
+    ) {
         let today = progress.today
         let strip = WeekStripDay.week(of: progress, planned: planned, meaning: .session)
         let shown = picked.flatMap { day in strip.contains { $0.day == day } ? day : nil } ?? today
@@ -40,7 +46,7 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
             return
         }
         let trained = sessions.map(\.session)
-        plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes)
+        plan = SessionPlan(of: trained, inWeek: week, of: progress.program, maxes: maxes, measures: measures)
         if let first = sessions.first, let done = progress.workout(doing: first.session, inWeek: first.week),
             progress.isDone(plannedOn: shown, planned: planned)
         {

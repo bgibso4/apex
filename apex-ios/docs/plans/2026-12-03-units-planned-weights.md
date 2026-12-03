@@ -1,21 +1,20 @@
 # U3 · planned weights in the Weight setting's unit (units plan, follow-up 11)
 
-## Where I am (parked 2026-12-03 for the Mac's restart)
+## Where I am
 
-- **Branch:** `feat/ios-units-planned`, from origin/main 6ef896bb. Head: this commit (the parent is bcfd9279, pushed).
-- **Done:** this plan only. No code and no build. No PR.
-- **Next step:** when the lead says go (after #267 merges):
-  1. `git fetch`; merge origin/main if it moved.
-  2. Load `principal-engineer`.
-  3. TDD the `Measures` hunks copied from c831aa84 (`pounds(ofWeight:)`, `weightValue`; weight hunks only) and `Measures.plannedWeight(percent:of:)`.
-  4. Wire the units into WorkoutModel, CalendarModel and ProgramContentModel.
-- **Rules:** `/Users/ben/.claude/projects/-Users-ben-projects-apex/lead-durable/briefs/RULES.md`.
-- **Passed to rev1:** the live workout's fill (`LiveWorkout.swift:331`, U2), and the periphery-comment conflict on #278.
-- **Kept outside /private/tmp:** the journey-audit scripts and data, in `~/projects/apex/apex-ios/build/docs1/journey-audit/`. The audit's own branch, `docs/ios-journey-times`, is pushed, with no PR, as the lead asked.
-
-Branch `feat/ios-units-planned`, one pull request. Source: U3 of `docs/plans/2026-12-03-units-through-the-app.md`, on `docs/ios-units-plan`. Defaults: issue 262, and the units plan's NEEDS BEN 1.
-
-**Not started: plan only, until the lead says go** (a slot frees when #267 merges). #273, which U3 waited on, is merged.
+- **Branch:** `feat/ios-units-planned`, with main merged at 123c037c (#267). Building since the lead's go after the restart.
+- **Written:**
+  - **Rounding:** `Measures`' weight hunks from c831aa84, `Measures.plannedWeight`, `PlannedWeight.kilograms`, and `UnitsStorage.readMeasures`.
+  - **Wiring:** SessionPlan, SessionPreview, WorkoutWeek, ProgressionText, ProgramProgression and LiftPlan take `measures`. WorkoutModel, CalendarModel and ProgramContentModel read it. `readUnits` is gone, read with the maxes instead.
+  - **The picture's state:** `overview.progressionKilograms`.
+  - **Mac tests**, and the docs: programs.md, workout-tab.md, calendar.md.
+- **Held by the lead** (09:10, an urgent phone fix has the build slot): committed locally, not pushed. `make fast` passes everything except `everyDesignedStateHasAReferenceImage`, which waits for the new state's mock and reference.
+- **Next, on go:**
+  1. `make lint` and `make build`.
+  2. `make mocks STATE=overview.progressionKilograms`.
+  3. Shut the simulator down, `make snapshots-record`, then `retest` and `compare`.
+  4. `make affected`, review, merge main, push, PR, gate.
+- **Stated debt:** the five value types' inits take `measures` with a `.standard` default, so the many lb test constructions stay as they are. Every production caller passes it, and each is tested in kg.
 
 ## What changes
 

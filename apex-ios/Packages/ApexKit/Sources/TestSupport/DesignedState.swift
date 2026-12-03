@@ -19,6 +19,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case previewStartAsks = "preview.startAsks"
     case overviewWeeks = "overview.weeks"
     case overviewProgression = "overview.progression"
+    /// Progression in kilograms (units plan, U3): its mock is the lb page, its words checked on the Mac.
+    case overviewProgressionKilograms = "overview.progressionKilograms"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
     case overviewAccessories = "overview.accessories"
@@ -111,8 +113,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             )
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock, .previewStartAsks:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
-            .overviewSchedule, .sessionPreview, .overviewPaused:
+        case .overviewWeeks, .overviewProgression, .overviewProgressionKilograms, .overviewLift, .overviewBlock,
+            .overviewAccessories, .overviewSchedule, .sessionPreview, .overviewPaused:
             // Paused: the overview demo after ••• › Pause program › Pause Program, on the day the mocks are drawn.
             return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:

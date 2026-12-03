@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Training
 
 /// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
 /// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
@@ -19,7 +20,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     public func weight(_ pounds: Double) -> String {
         switch units.weight {
         case .pounds: pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
-        case .kilograms: Self.oneDecimal(shown(pounds))
+        case .kilograms: Self.oneDecimal(weightValue(pounds))
         }
     }
 
@@ -32,11 +33,28 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "225 lb", "102.1 kg".
     public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
 
-    /// "209", "95": to the nearest whole pound or kilogram, as an est. 1RM is shown.
-    public func wholeWeight(_ pounds: Double) -> String { "\(Int(shown(pounds).rounded()))" }
+    /// "209", "95": to the nearest whole pound or kilogram, without the unit, as an est. 1RM is shown.
+    public func wholeWeight(_ pounds: Double) -> String { "\(Int(weightValue(pounds).rounded()))" }
 
-    /// "209 lb", "95 kg".
+    /// "209 lb", "95 kg": to the nearest whole pound or kilogram, as an est. 1RM is shown.
     public func wholeWeightWithUnit(_ pounds: Double) -> String { "\(wholeWeight(pounds)) \(weightUnit)" }
+
+    /// The pounds of `value`, a weight in the Weight setting's unit: a chart's scale line, back in pounds.
+    func pounds(ofWeight value: Double) -> Double {
+        switch units.weight {
+        case .pounds: value
+        case .kilograms: value / Self.kilogramsPerPound
+        }
+    }
+
+    /// The weight a program plans at `percent` of `max` (pounds), in pounds: to a bar's step in the Weight setting's
+    /// unit, 5 lb or 2.5 kg (`PlannedWeight`), so "117.5 kg" is shown, never 117.9 (units plan, NEEDS BEN 1).
+    public func plannedWeight(percent: Double, of max: Double) -> Double {
+        switch units.weight {
+        case .pounds: Double(PlannedWeight.pounds(percent: percent, of: max))
+        case .kilograms: pounds(ofWeight: PlannedWeight.kilograms(weightValue(percent * max / 100)))
+        }
+    }
 
     /// "+2.5", "+1.1": a weight gained, without the unit.
     public func gain(_ pounds: Double) -> String { "+\(weight(pounds))" }
@@ -44,7 +62,7 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "+6": how much `pounds` is over `before`, both to the whole pound or kilogram as an est. 1RM is shown; "+<1"
     /// when both are written the same.
     public func wholeGain(_ pounds: Double, over before: Double) -> String {
-        let gain = Int(shown(pounds).rounded()) - Int(shown(before).rounded())
+        let gain = Int(weightValue(pounds).rounded()) - Int(weightValue(before).rounded())
         return gain > 0 ? "+\(gain)" : "+<1"
     }
 
@@ -88,8 +106,9 @@ public nonisolated struct Measures: Equatable, Sendable {
     private static let kilogramsPerPound = 0.453_592_37
     private static let metersPerMile = 1_609.344
 
-    /// A weight in the Weight setting's unit, unrounded.
-    private func shown(_ pounds: Double) -> Double {
+    /// A weight in the Weight setting's unit, unrounded: what every weight here is written from, and what a chart's
+    /// scale is taken on round values of.
+    func weightValue(_ pounds: Double) -> Double {
         switch units.weight {
         case .pounds: pounds
         case .kilograms: pounds * Self.kilogramsPerPound

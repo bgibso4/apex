@@ -33,9 +33,11 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
     /// Nil for a program with no accessories.
     public let accessories: AccessoriesRow?
 
-    /// `maxes` is the est. 1RM, in pounds, of every lift that has one. With `progress`, a run of the program, each
-    /// lift says the work of the week the run is in.
-    package init(of program: Program, maxes: [Exercise.ID: Double], progress: RunProgress? = nil) {
+    /// `maxes` is the est. 1RM, in pounds, of every lift that has one, its weights shown in `measures`. With
+    /// `progress`, a run of the program, each lift says the work of the week the run is in.
+    package init(
+        of program: Program, maxes: [Exercise.ID: Double], progress: RunProgress? = nil, measures: Measures = .standard
+    ) {
         let currentStep = progress?.week.map { $0 - 1 }
         lifts = program.mainLifts.map { lift in
             let max = maxes[lift.lift.id]
@@ -44,8 +46,8 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
             return LiftRow(
                 id: lift.lift.id,
                 name: lift.lift.name,
-                line: current.map { ProgressionText.thisWeek(lift.weeks[$0], max: max) }
-                    ?? ProgressionText.span(of: program.weeks(of: lift), max: max),
+                line: current.map { ProgressionText.thisWeek(lift.weeks[$0], max: max, measures: measures) }
+                    ?? ProgressionText.span(of: program.weeks(of: lift), max: max, measures: measures),
                 steps: Self.steps(of: lift),
                 currentStep: current
             )

@@ -33,16 +33,15 @@ nonisolated enum ProgressionText {
     /// "72.5%", "70%".
     static func percent(_ value: Double) -> String { number(value) + "%" }
 
-    /// "260 lb".
-    static func pounds(_ value: Int) -> String { "\(value) lb" }
-
-    /// A lift's weeks from the first working week to the last, in pounds of `max` or, with none, in percentages:
-    /// "5×5 · 260 lb → 3×2 · 340 lb". What the two ends share is said once: "4×8 · 79 → 84%", "3×3 · 90%".
-    static func span(of weeks: [Week], max: Double?) -> String {
+    /// A lift's weeks from the first working week to the last, as weights of `max` (pounds) in the Weight
+    /// setting's unit or, with none, in percentages: "5×5 · 260 lb → 3×2 · 340 lb". What the two ends share is
+    /// said once: "4×8 · 79 → 84%", "3×3 · 90%".
+    static func span(of weeks: [Week], max: Double?, measures: Measures = .standard) -> String {
         guard let (first, last) = ends(of: weeks) else { return heavySingle }
-        let unit = max == nil ? "%" : " lb"
+        let unit = max == nil ? "%" : " \(measures.weightUnit)"
         let amounts = [first, last].map { planned in
-            max.map { String(PlannedWeight.pounds(percent: planned.percent, of: $0)) } ?? number(planned.percent)
+            max.map { measures.weight(measures.plannedWeight(percent: planned.percent, of: $0)) }
+                ?? number(planned.percent)
         }
         if first.scheme != last.scheme {
             return "\(first.scheme) · \(amounts[0])\(unit) → \(last.scheme) · \(amounts[1])\(unit)"
@@ -51,12 +50,14 @@ nonisolated enum ProgressionText {
             ? "\(first.scheme) · \(amounts[0])\(unit)" : "\(first.scheme) · \(amounts[0]) → \(amounts[1])\(unit)"
     }
 
-    /// A lift's work in the week a run is in, in pounds of `max` or, with none, as its percentage: "This week
-    /// 4×7 · 260 lb" (the overview demo's line). A week that tests plans no weight: "Heavy single this week".
-    static func thisWeek(_ work: MainLift.Work, max: Double?) -> String {
+    /// A lift's work in the week a run is in, as a weight of `max` (pounds) in the Weight setting's unit or, with
+    /// none, as its percentage: "This week 4×7 · 260 lb" (the overview demo's line). A week that tests plans no
+    /// weight: "Heavy single this week".
+    static func thisWeek(_ work: MainLift.Work, max: Double?, measures: Measures) -> String {
         guard let planned = planned(work) else { return "\(scheme(of: work)) this week" }
         let amount =
-            max.map { pounds(PlannedWeight.pounds(percent: planned.percent, of: $0)) } ?? percent(planned.percent)
+            max.map { measures.weightWithUnit(measures.plannedWeight(percent: planned.percent, of: $0)) }
+            ?? percent(planned.percent)
         return "This week \(planned.scheme) · \(amount)"
     }
 

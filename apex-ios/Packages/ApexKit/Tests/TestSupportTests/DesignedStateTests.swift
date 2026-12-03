@@ -210,6 +210,23 @@ struct DesignedStateTests {
         #expect(progression.accessories?.line == "This block 3×10–12 · step up when easy")
     }
 
+    /// The same in kilograms, each a bar's 2.5 kg (units plan, U3): 70.5% of 368, 272 and 413 lb is 117.7, 87.0
+    /// and 132.1 kg.
+    @Test func overviewProgressionKilogramsIsThePlannedWeightsInKilograms() throws {
+        let overview = try #require(pillarsOverview(in: .overviewProgressionKilograms))
+
+        #expect(overview.content.tab == .progression)
+        guard case .loaded(let progression) = overview.content.progression else {
+            Issue.record("The state's own store could not be read")
+            return
+        }
+        #expect(
+            progression.lifts.map(\.line) == [
+                "This week 4×7 · 117.5 kg", "This week 4×7 · 87.5 kg", "This week 4×7 · 132.5 kg",
+                "This week 4×7 · 70.5%",
+            ])
+    }
+
     @Test func overviewLiftIsTheMocksBackSquatSheet() throws {
         let overview = try #require(pillarsOverview(in: .overviewLift))
 

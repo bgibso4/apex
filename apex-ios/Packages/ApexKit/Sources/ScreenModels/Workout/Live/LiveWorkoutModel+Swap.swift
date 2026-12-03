@@ -1,0 +1,87 @@
+import Core
+import Foundation
+import Training
+
+/// The card's Swap and ••• › Add exercise (plan 2026-12-02-live-card-actions, section 5): both pick from All
+/// exercises' list (`ExercisePicker`). Swap and Undo swap are offered only while the exercise has nothing logged
+/// (NEEDS BEN): a swap would strand logged sets.
+extension LiveWorkoutModel {
+    /// The card's second foot button: "Swap", "Undo swap" once swapped, nil once a set is logged.
+    public func swapLabel(of exerciseID: Exercise.ID) -> String? {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), !entry.isStarted
+        else { return nil }
+        return entry.replaced == nil ? "Swap" : "Undo swap"
+    }
+
+    /// The card's Swap: the sheet opens on every exercise not in the workout; Undo swap brings the planned one back.
+    public func swapTapped(_ exerciseID: Exercise.ID) {
+        guard let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }), !entry.isStarted
+        else { return }
+        if let planned = entry.replaced {
+            _ = write("Could not undo the swap", { try storage.undoSwap(of: planned.id) })
+            openExercise = planned.id
+            return
+        }
+        openPicker(.swap(entry.exercise))
+    }
+
+    /// ••• › Add exercise.
+    public func openAdd() { openPicker(.add) }
+
+    /// A row tapped: Swap swaps at once and the sheet closes; Add exercise picks it, or lets it go when picked.
+    public func pickRow(_ id: Exercise.ID) {
+        guard let picker else { return }
+        switch picker.purpose {
+        case .swap(let planned):
+            guard write("Could not swap the exercise", { try storage.swap(planned.id, for: id) }) else { return }
+            self.picker = nil
+            openExercise = id
+        case .add:
+            self.picker?.picked = picker.picked == id ? nil : id
+        }
+    }
+
+    /// Do it next (`next`), after the slot he is in, or Add to end: the pick joins the workout in one write, its
+    /// card open.
+    public func addPicked(next: Bool) {
+        guard let id = picker?.picked else { return }
+        var order: [Exercise.ID]?
+        if next {
+            var slots = workout.slots.map(\.id)
+            let current = workout.slots.firstIndex { !$0.isFinished }.map { $0 + 1 } ?? slots.count
+            slots.insert(id, at: current)
+            order = slots
+        }
+        guard write("Could not add the exercise", { try storage.addToWorkout(id, order: order) }) else { return }
+        picker = nil
+        openExercise = id
+        show(.exercises)
+    }
+
+    /// ✕, a swipe down: nothing changes.
+    public func closePicker() { picker = nil }
+
+    private func openPicker(_ purpose: ExercisePicker.Purpose) {
+        do {
+            let page = try AllExercisesModel.page(storage, [program] + Program.builtIn, Day(now(), in: zone()))
+            picker = ExercisePicker(purpose, page: page, excluding: Set(workout.exercises.map(\.exercise.id)))
+        } catch {
+            failureTitle = "Could not read your exercises"
+            failure = StorageFailure(reason: String(describing: error))
+        }
+    }
+
+    /// Reads what `ids` did the last time and their PR histories, for exercises that came into the workout. A read
+    /// that fails is said; the card then starts empty.
+    func readHistories(of ids: [Exercise.ID]) {
+        guard !ids.isEmpty else { return }
+        historiesRead.formUnion(ids)
+        do {
+            last.merge(try storage.lastTimes(of: ids)) { _, new in new }
+            histories.merge(try storage.liftHistories(of: ids)) { _, new in new }
+        } catch {
+            failureTitle = "Could not read your last sets"
+            failure = StorageFailure(reason: String(describing: error))
+        }
+    }
+}

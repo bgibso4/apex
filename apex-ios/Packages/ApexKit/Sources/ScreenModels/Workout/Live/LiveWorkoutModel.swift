@@ -18,9 +18,9 @@ import Training
 
     public let program: Program
     public let session: Program.Session
-    public private(set) var record: WorkoutRecord
+    public internal(set) var record: WorkoutRecord
     /// What the program plans with what was logged laid over it.
-    public private(set) var workout: LiveWorkout
+    public internal(set) var workout: LiveWorkout
     /// The part on show.
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
@@ -39,26 +39,31 @@ import Training
     public var noteSheet: NoteSheet?
     /// Reorder's sheet while it is open: the order is the screen's until ✓.
     public var reorderSheet: ReorderSheet?
+    /// Swap's or Add exercise's sheet while it is open.
+    public var picker: ExercisePicker?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.
     public var failure: StorageFailure?
-    public private(set) var failureTitle = ""
+    public internal(set) var failureTitle = ""
 
-    let storage: any WorkoutStorage
-    private let maxes: [Exercise.ID: Double]
-    /// What was done in each exercise the last time: read once, as the workout opens.
-    private let last: [Exercise.ID: LastTime]
-    /// What each exercise's PRs are judged against: read once, as the workout opens, since nothing logged in it
-    /// changes its history until it is finished.
-    private let histories: [Exercise.ID: LiftHistory]
+    let storage: any WorkoutStorage & HistoryStorage & ExercisesStorage
+    let maxes: [Exercise.ID: Double]
+    /// What was done in each exercise the last time: read as the workout opens, and for an exercise swapped in or
+    /// added as it comes in.
+    var last: [Exercise.ID: LastTime]
+    /// What each exercise's PRs are judged against: read as `last` is, since nothing logged in the workout changes
+    /// its history until it is finished.
+    var histories: [Exercise.ID: LiftHistory]
+    /// The exercises `last` and `histories` have been read for, found or not.
+    var historiesRead: Set<Exercise.ID>
     let now: () -> Date
     let zone: () -> TimeZone
     /// Called when the workout is no longer in progress: finished, with what Workout complete shows of it, or
     /// discarded, with nothing.
     private let ended: (WorkoutComplete?) -> Void
     /// The four-hour question was answered Resume: it is not asked again for this workout.
-    private var resumedOld = false
+    var resumedOld = false
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// How old an unfinished workout may be before opening it asks what to do (the old app's four hours).
@@ -68,7 +73,7 @@ import Training
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
-        storage: any WorkoutStorage,
+        storage: any WorkoutStorage & HistoryStorage & ExercisesStorage,
         maxes: [Exercise.ID: Double],
         now: @escaping () -> Date,
         zone: @escaping () -> TimeZone,
@@ -83,16 +88,24 @@ import Training
         self.zone = zone
         self.ended = ended
         var failed: StorageFailure?
-        let ids = session.exercises.map(\.exercise.id)
+        let ids = session.exercises.map(\.exercise.id) + record.changes.map(\.exerciseID)
+        historiesRead = Set(ids)
+        var read: (last: [Exercise.ID: LastTime], histories: [Exercise.ID: LiftHistory]) = ([:], [:])
         do {
-            (last, histories) = (try storage.lastTimes(of: ids), try storage.liftHistories(of: ids))
+            read = (try storage.lastTimes(of: ids), try storage.liftHistories(of: ids))
         } catch {
             logger.error("Could not read the last sets: \(String(describing: error), privacy: .public)")
             failed = StorageFailure(reason: String(describing: error))
-            (last, histories) = ([:], [:])
         }
+        (last, histories) = read
         workout = LiveWorkout(
-            program: program, session: session, record: record, maxes: maxes, last: last, histories: histories)
+            program: program,
+            session: session,
+            record: record,
+            maxes: maxes,
+            last: read.last,
+            histories: read.histories
+        )
         if let failed {
             failureTitle = "Could not read your last sets"
             failure = failed
@@ -304,21 +317,6 @@ import Training
     /// Finish as it is: it ends at the last set logged, or when it started if none was.
     public func finishAsItIs() {
         finish(at: record.sets.compactMap(\.loggedAt).max() ?? record.startedAt)
-    }
-
-    /// Reads the workout again after another screen changed the data (the bell).
-    func show(_ record: WorkoutRecord) {
-        self.record = record
-        workout = LiveWorkout(
-            program: program, session: session, record: record, maxes: maxes, last: last, histories: histories)
-        askIfOld()
-    }
-
-    /// Asks the four-hour question when the workout is that old and nothing else is being asked: on opening, and
-    /// on every read after, so an app left open overnight asks when it comes back (it reads again then).
-    private func askIfOld() {
-        guard !resumedOld, question == nil, now().timeIntervalSince(record.startedAt) > Self.staleAfter else { return }
-        question = .stale
     }
 
     // MARK: Writing

@@ -1,5 +1,17 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
+## Where I am (rev1, parked 2026-12-03 for a Mac restart)
+
+- Branch `feat/ios-units-live` (U2), stacked on `feat/ios-units-exercise` (U1, PR #278: its gate failed on `live.rpe`
+  alone, issue 256; waits for Ben). Not pushed.
+- Done on U2: the code, `LiveUnitsTests` (6, green), lint, `make build`, `make unused`, the `live.kilograms` and
+  `live.completeKilograms` references (new; no existing Live reference changed; `make retest` of LivePictureTests
+  green).
+- Next step: open the two new references beside their mocks and copy the compares to `build/rev1/`; then wait for
+  U1 to merge, merge main (expect seg5v's keyboard-rule PR and #271's Measures comment lines), push U2 and open its
+  PR, gate once.
+- Debt in `docs/areas/workout-tab.md`: the plan-weight fill rounds to 5 lb until U3's `Measures.plannedWeight`.
+
 **Where this stands (rev1, 2026-12-03):** U1 built on `feat/ios-units-exercise` (the lead's go, 2026-12-03: U1 only;
 U2 after U1 merges, U3 after #273, U4 after perf1's review PR 1, which already draws its weights through `Measures`;
 U5 waits for Ben's answer on issue 262, where the defaults below are recorded). Sources:

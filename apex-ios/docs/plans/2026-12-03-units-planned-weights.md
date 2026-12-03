@@ -87,3 +87,4 @@ The units plan's 1 (2.5 kg), with nothing new. Picked as the plainest:
   - The value types' inits default `measures` to `.standard`, for the lb tests. Every production caller passes it.
 
 - Plan written and committed; nothing built. Waiting for the lead's go.
+- 11:00: main merged (#287, U2). One conflict in `Measures.swift`: U2's and U3's additions sat side by side, and the copied hunks merged clean. Build, `make fast` and `make affected` are green (43 passed, 287.8 s; mac before the run: CPU 78% idle, load 6.47 · calm). Next: push, PR, gate once. A gate failing only on the live-workout kill journey's time goes to the lead (perf1).

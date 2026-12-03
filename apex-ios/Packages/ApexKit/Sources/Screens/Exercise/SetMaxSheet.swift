@@ -38,6 +38,7 @@ struct SetMaxSheet: View {
                     line
                 }
             }
+            .keyboardForm($typing, name: "Est. 1RM")
         }
         .onAppear { typing = takesFocusOnAppear }
         .failureAlert(model.failureTitle, failure: $model.failure)
@@ -74,6 +75,7 @@ struct SetMaxSheet: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Metric.boxVertical)
         .editFieldLook(isFocused: true)
+        .keyboardClearField()
         .contentShape(Rectangle())
         .onTapGesture { typing = true }
     }

@@ -20,6 +20,7 @@ struct SessionNoteField<Key: Hashable>: View {
         .padding(.horizontal, Metric.horizontal)
         .frame(minHeight: Metric.height)
         .editFieldLook(isFocused: focus.wrappedValue == id)
+        .keyboardClearField(id)
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = id }
     }

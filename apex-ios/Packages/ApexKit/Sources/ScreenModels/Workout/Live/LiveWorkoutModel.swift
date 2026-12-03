@@ -119,6 +119,8 @@ import Training
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
         readMeasures()
+        // The workout above was planned in pounds, before the setting could be read.
+        if measures != .standard { rebuild() }
         askIfOld()
     }
 
@@ -196,14 +198,6 @@ import Training
     }
 
     // MARK: What a tap does
-
-    public func show(_ part: WorkoutPart) { self.part = part }
-
-    /// Continue: the next part.
-    public func continueOn() {
-        guard let index = parts.firstIndex(of: part), parts.indices.contains(index + 1) else { return }
-        part = parts[index + 1]
-    }
 
     /// A set's tick: logs the set with its numbers, or takes a logged one back; on a timed card, ▶ and ■
     /// (`tickTimed`). A set that cannot be logged yet (a weight not entered) opens the set editor on it, and ✓
@@ -357,5 +351,17 @@ import Training
     func felt(_ moment: WorkoutMoment) {
         guard let tap = moment.tap else { return }
         felt = Felt(tap: tap, count: (felt?.count ?? 0) + 1)
+    }
+}
+
+// MARK: The parts
+
+extension LiveWorkoutModel {
+    public func show(_ part: WorkoutPart) { self.part = part }
+
+    /// Continue: the next part.
+    public func continueOn() {
+        guard let index = parts.firstIndex(of: part), parts.indices.contains(index + 1) else { return }
+        part = parts[index + 1]
     }
 }

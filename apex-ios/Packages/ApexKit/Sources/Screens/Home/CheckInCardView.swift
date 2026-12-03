@@ -2,7 +2,7 @@ import ScreenModels
 import SwiftUI
 
 /// Home's check-in card, above Today: the due card (blue-tinted, a blue border), "● Check-in due" in blue, the
-/// question, the workout it asks about in grey, and Rate in blue at its right (text, not a button: the whole card
+/// question, the run it asks about in grey, and Rate in blue at its right (text, not a button: the whole card
 /// is one). Its dot pulses once as it arrives (turns 32 and 34: "one brief pulse may announce something newly due").
 /// Design: the Home demo's check-in (design/export/app/home.dc.html, `data-anim="ck"`), whose measurements these are.
 struct CheckInCardView: View {

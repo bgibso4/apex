@@ -43,6 +43,23 @@ struct LiveUnitsTests {
         #expect(try card(live).rows.map(\.load) == ["72.6", "72.6", "72.6", "72.6"])
     }
 
+    /// A main lift's weight is filled in from its est. 1RM to the setting's step: 2.5 kg, so the set shows the
+    /// weight the plan shows (U3's `Measures.plannedWeight`), never one a pound step put at "117.9".
+    @Test func aMainLiftIsFilledInToTheKilogramStep() throws {
+        try store.setWeightUnit(.kilograms)
+        try store.setEstimatedMax(260, for: "weighted-pull-up")
+        let (_, live) = try fixture.started()
+
+        let entry = try #require(live.workout.exercises.first { $0.exercise.id == "weighted-pull-up" })
+        let percent = try #require(entry.planned.percent)
+        let kilograms = Measures(Units(weight: .kilograms, distance: .miles))
+        let filled = try #require(entry.rows.first?.values.pounds)
+        #expect(filled == kilograms.plannedWeight(percent: percent, of: 260))
+        let shown = try #require(Double(try card(live, "weighted-pull-up").rows[0].load))
+        #expect(shown.remainder(dividingBy: 2.5) == 0)
+        #expect(filled != Measures.standard.plannedWeight(percent: percent, of: 260))
+    }
+
     /// The prompt offers its weight in kilograms; ✕ says the weight kept in kilograms.
     @Test func theProgressionPromptIsInKilograms() throws {
         try store.setWeightUnit(.kilograms)

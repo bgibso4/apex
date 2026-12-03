@@ -16,12 +16,17 @@ public struct LaunchOptions: Sendable, Equatable {
     /// `-Maxes`, with `-UITest` and `-FreshData`: the fresh database starts with an est. 1RM for each main lift, so a
     /// journey's Start asks for none (only the ask's own journey walks it). Alone, or on kept data, it does nothing.
     public private(set) var storesMaxes = false
+    /// `-RunTwoDaysAgo`, with `-UITest` and `-FreshData`: the fresh database starts with one run dated two days
+    /// before today and no Pain after, so Home's check-in asks about it (`CheckInJourneyTests`). Alone, or on kept
+    /// data, it does nothing.
+    public private(set) var logsRunTwoDaysAgo = false
 
     public init(arguments: [String], isDebugBuild: Bool) {
         guard isDebugBuild else { return }
         isUITest = arguments.contains("-UITest")
         startsFresh = isUITest && arguments.contains("-FreshData")
         storesMaxes = startsFresh && arguments.contains("-Maxes")
+        logsRunTwoDaysAgo = startsFresh && arguments.contains("-RunTwoDaysAgo")
         stateName = Self.value(after: "-State", in: arguments)
         weightUnit = Self.value(after: "-Weight", in: arguments).flatMap(WeightUnit.init(rawValue:))
         distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))

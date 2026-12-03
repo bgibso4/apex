@@ -262,4 +262,23 @@ struct DesignedStateTests {
         #expect(message.contains("home.nope"))
         #expect(DesignedState.allCases.allSatisfy { message.contains($0.rawValue) })
     }
+
+    /// ••• Archive is tapped once Exercise detail is shown, never while the page is first built: asked for then, the
+    /// system's dialog was at times never presented.
+    @MainActor @Test func theArchiveQuestionIsAskedOnlyOnceTheScreenIsShown() throws {
+        let app = DesignedState.exerciseArchiveAsk.appModel()
+        guard case .exercise(let detail, nil)? = app.progress.path.last else {
+            Issue.record("Exercise detail is not open")
+            return
+        }
+        #expect(!detail.isAskingToArchive)
+
+        #expect(DesignedState.exerciseArchiveAsk.openSystemDialog(in: app))
+        #expect(detail.isAskingToArchive)
+    }
+
+    @MainActor @Test(arguments: [DesignedState.exerciseMain, .exercisesArchived, .homeWorkoutDay])
+    func aStateWithNoDialogOpensNone(_ state: DesignedState) {
+        #expect(!state.openSystemDialog(in: state.appModel()))
+    }
 }

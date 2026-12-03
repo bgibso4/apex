@@ -13,9 +13,17 @@
   `apex-ios/build/seg5v/keyboard/11-add-link-after-review.png` (Add link tapped at the page's foot) and
   `12-link-field-tapped-again.png` (typed, Done, page scrolled back, field tapped again): the field about 25 pt
   above the bar both times, the "Link" bar shown.
-- **Next step:** `make affected`; `make unused`; merge origin/main; push; open PR 2 (NEEDS BEN: the field's name in
-  the bar is drawn by iOS as a glass pill; Add link not rebuilt to the mock, with the demo's picture beside the
-  app's); `make gate`; merge; device.
+- PR 2 is pushed with origin/main merged (Start's ask journey taps `sheet.done`; preview.startAsks and the eight
+  sheets re-recorded for the rounding).
+- **Ben's second case, Session detail's notes (2026-12-03): NOT fixed by PR 2, next small PR.** Picture
+  `apex-ios/build/seg5v/keyboard/14-session-exercise-note.png`: Plyo Push-up's note ends about 4 pt under the bar's
+  top; `15-…-typed.png`: a note grown by typing is not checked again. A throwaway log showed, per tap, three
+  keyboardDidShow reports: top 498 pt twice (keys and bar), then 546 pt (keys only; the bar floats above the frame
+  iOS reports), and the field's recorded frame (640) unchanged through them while the scroll ran. So the clearance
+  compares against the keys, not the bar, and scrolls on a stale frame. Next PR: measure the bar's top (the
+  toolbar's own geometry or the larger report), check again once the scroll settles and when the focused field's
+  frame grows, with a throwaway picture per note and the Resources field again.
+
 - Review points not taken in PR 2: a journey assertion for the bar (my simulator pictures show it); PushedPage
   snapping back (pictures show Edit session's Next ×6 kept clear on an untouched page).
 

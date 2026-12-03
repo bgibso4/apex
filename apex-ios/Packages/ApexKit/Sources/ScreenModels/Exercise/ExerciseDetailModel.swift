@@ -20,6 +20,13 @@ import Training
     public var note: String? { exercise.note }
     /// Resources' links, in the order they were added, read with the page.
     public internal(set) var links: [ExerciseLink] = []
+    /// The one-time line under Resources: while there is a link and its menu has never been used (turn 30a).
+    public var showsLinkHint: Bool {
+        get { !links.isEmpty && !linkHintSeen }
+        set { linkHintSeen = !newValue }
+    }
+    /// Read with the page.
+    private var linkHintSeen = true
     /// Add link's field, open in the card with what is typed so far; nil while the card shows the Add link row.
     public var linkBeingAdded: String?
     /// Edit link's alert, while it is up.
@@ -85,6 +92,7 @@ import Training
         archivedOn = read.archivedOn
         links = read.links
         catalog = read.catalog
+        linkHintSeen = read.linkHintSeen
         page = read.history.map {
             ExerciseDetailPage(of: read.exercise, isMainLift: read.isMainLift, in: $0, chip: .sixMonths, index: 0)
         }
@@ -178,6 +186,7 @@ import Training
         archivedOn = read.archivedOn
         links = read.links
         catalog = read.catalog
+        linkHintSeen = read.linkHintSeen
         show(index)
     }
 
@@ -189,6 +198,7 @@ import Training
         var archivedOn: Day?
         var links: [ExerciseLink] = []
         var catalog: ExerciseCatalog?
+        var linkHintSeen = true
     }
 
     /// The catalog (the exercise as Ben edited it, the day it was archived), its links and Progress's read over the
@@ -200,12 +210,13 @@ import Training
         _ now: ProgressModel.Source
     ) -> Read {
         let stored = Loaded.reading("Exercise detail", logger: logger) {
-            (try storage.exercises(), try storage.links(of: exercise.id))
+            (try storage.exercises(), try storage.links(of: exercise.id), try storage.hasSeenLinkHint())
         }
         let exercises: StoredExercises
         let links: [ExerciseLink]
+        let linkHintSeen: Bool
         switch stored {
-        case .loaded(let read): (exercises, links) = read
+        case .loaded(let read): (exercises, links, linkHintSeen) = read
         case .failed(let failure): return Read(exercise: exercise, history: .failed(failure))
         }
         let catalog = ExerciseCatalog(programs: definitions, stored: exercises)
@@ -216,7 +227,8 @@ import Training
             history: ProgressModel.read(storage, catalog.programs, now),
             archivedOn: catalog.archivedOn(exercise.id),
             links: links,
-            catalog: catalog
+            catalog: catalog,
+            linkHintSeen: linkHintSeen
         )
     }
 

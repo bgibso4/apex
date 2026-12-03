@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 import Training
 
-/// The table `exercise_link` (migration `v16`): Exercise detail's Resources, the links kept with an exercise.
+/// The tables `exercise_link` and `hint_seen` (migration `v16`): Exercise detail's Resources, the links kept with
+/// an exercise, and whether its one-time line has gone.
 extension Store {
     public func links(of id: Exercise.ID) throws -> [ExerciseLink] {
         try queue.read { database in
@@ -57,6 +58,26 @@ extension Store {
                     Stored.id(link.id), link.exerciseID, Self.trimmed(link.address), Self.trimmed(link.title),
                     added, Stored.instant(now()), added,
                 ])
+        }
+    }
+
+    public func hasSeenLinkHint() throws -> Bool {
+        try queue.read { database in
+            try Bool.fetchOne(
+                database, sql: "SELECT EXISTS (SELECT 1 FROM hint_seen WHERE hint = 'resources-press-and-hold')")
+                ?? false
+        }
+    }
+
+    public func seeLinkHint() throws {
+        let changed = Stored.instant(now())
+        try write { database in
+            try database.execute(
+                sql: """
+                    INSERT INTO hint_seen (hint, created_at, updated_at) VALUES ('resources-press-and-hold', ?, ?)
+                    ON CONFLICT (hint) DO NOTHING
+                    """,
+                arguments: [changed, changed])
         }
     }
 

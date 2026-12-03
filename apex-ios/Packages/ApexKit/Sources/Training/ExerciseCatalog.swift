@@ -36,13 +36,18 @@ public struct ExerciseCatalog: Equatable, Sendable {
     /// app's programs has it as one (an added one is in none, so an accessory).
     public func isMainLift(_ exercise: Exercise, on program: Program? = nil) -> Bool {
         switch exercise.liftType {
-        case .mainLift: return true
-        case .accessory: return false
-        case .automatic, nil: break
+        case .mainLift: true
+        case .accessory: false
+        case .automatic, nil: automatic(exercise.id, on: program).isMainLift
         }
-        if let program, program.sessions.contains(where: { $0.exercises.contains { $0.exercise.id == exercise.id } }) {
-            return program.mainLifts.contains { $0.lift.id == exercise.id }
+    }
+
+    /// What Automatic works out to for the exercise `id`, and the program that decides it: `program` when it holds
+    /// the exercise, else none (a main lift when any of the app's programs has it as one). Edit exercise's line.
+    public func automatic(_ id: Exercise.ID, on program: Program?) -> (isMainLift: Bool, decidedBy: Program?) {
+        if let program, program.sessions.contains(where: { $0.exercises.contains { $0.exercise.id == id } }) {
+            return (program.mainLifts.contains { $0.lift.id == id }, program)
         }
-        return programs.contains { $0.mainLifts.contains { $0.lift.id == exercise.id } }
+        return (programs.contains { $0.mainLifts.contains { $0.lift.id == id } }, nil)
     }
 }

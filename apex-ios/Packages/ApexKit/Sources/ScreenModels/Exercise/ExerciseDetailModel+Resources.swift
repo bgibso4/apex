@@ -26,12 +26,13 @@ extension ExerciseDetailModel {
         linkBeingEdited = LinkDraft(link: link, title: link.title, address: link.address)
     }
 
-    /// The alert's Save: a title of only spaces is made from the address again; an address that is no web address
-    /// keeps the one it had.
+    /// Edit link's Save is greyed while its address is no web address.
+    public var canSaveLink: Bool { linkBeingEdited.flatMap { ResourceLink.address($0.address) } != nil }
+
+    /// The alert's Save: a title of only spaces is made from the address again.
     public func saveLink() {
-        guard let draft = linkBeingEdited else { return }
+        guard let draft = linkBeingEdited, let address = ResourceLink.address(draft.address) else { return }
         linkBeingEdited = nil
-        let address = ResourceLink.address(draft.address) ?? draft.link.address
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         write("Edit link") {
             try storage.editLink(
@@ -55,6 +56,19 @@ extension ExerciseDetailModel {
 
     /// The toast went: nothing to undo any more.
     public func forgetRemoved() { removedLink = nil }
+
+    /// Edit link or Remove picked: the one-time line under the card goes for good (a default: the menu's opening
+    /// cannot be seen). A write that fails leaves the line, logged: it is a hint, not his data.
+    public func linkMenuUsed() {
+        guard showsLinkHint else { return }
+        showsLinkHint = false
+        do {
+            try storage.seeLinkHint()
+        } catch {
+            Self.logger.error(
+                "The links' hint could not be kept as seen: \(String(describing: error), privacy: .public)")
+        }
+    }
 }
 
 /// A link in Edit link's alert, as it is being changed.

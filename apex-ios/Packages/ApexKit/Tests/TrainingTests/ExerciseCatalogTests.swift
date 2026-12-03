@@ -79,6 +79,16 @@ struct ExerciseCatalogEditTests {
         #expect(catalog.exercise("bench-press")?.name == Exercise.benchPress.name)
     }
 
+    /// Automatic is what the program on says, when it holds the exercise, and names it; else any program decides.
+    @Test func automaticIsDecidedByTheProgramOnWhenItHoldsTheExercise() throws {
+        let catalog = ExerciseCatalog(programs: Program.builtIn, stored: StoredExercises())
+        let pillars = try #require(Program.builtIn.first { $0.id == "pillars" })
+        let onPillars = catalog.automatic("back-squat", on: pillars)
+        #expect(onPillars.isMainLift && onPillars.decidedBy?.id == "pillars")
+        let anywhere = catalog.automatic("back-squat", on: nil)
+        #expect(anywhere.isMainLift && anywhere.decidedBy == nil)
+    }
+
     @Test func whatTheProgramAsksStaysAsWritten() {
         let catalog = ExerciseCatalog(programs: Program.builtIn, stored: StoredExercises(edited: ["back-squat": edit]))
         for (edited, written) in zip(catalog.programs, Program.builtIn) {

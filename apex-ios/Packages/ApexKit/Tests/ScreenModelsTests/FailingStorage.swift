@@ -214,6 +214,16 @@ final class FailingStorage: AppStorage {
         try store.restoreLink(link)
     }
 
+    func hasSeenLinkHint() throws -> Bool {
+        if failsReads { throw Failed() }
+        return try store.hasSeenLinkHint()
+    }
+
+    func seeLinkHint() throws {
+        if failsWrites { throw Failed() }
+        try store.seeLinkHint()
+    }
+
     func history() throws -> [RunHistory] {
         if failsReads || failsHistoryRead { throw Failed() }
         return try store.history()

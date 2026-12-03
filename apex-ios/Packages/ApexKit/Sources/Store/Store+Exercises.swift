@@ -105,15 +105,12 @@ extension Store: ExercisesStorage {
                     sql: """
                         INSERT INTO exercise_edit (name, equipment, lift_type, progression_step, note, created_at,
                             updated_at, exercise_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)
                         ON CONFLICT (exercise_id) DO UPDATE SET name = excluded.name, equipment = excluded.equipment,
                             lift_type = excluded.lift_type, progression_step = excluded.progression_step,
                             note = excluded.note, updated_at = MAX(excluded.updated_at, created_at)
                         """,
-                    arguments: [
-                        fields.name.trimmingCharacters(in: .whitespacesAndNewlines), fields.equipment?.rawValue,
-                        fields.liftType.rawValue, fields.progressionStep, Self.note(fields), changed, changed, id,
-                    ])
+                    arguments: arguments)
             }
             try database.execute(sql: "DELETE FROM \(table) WHERE exercise_id = ?", arguments: [id])
             for muscle in fields.muscles {

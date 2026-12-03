@@ -5,14 +5,13 @@ import Training
 /// Resources (exercise turns 22a, 24a, 27b, 30a; APEX README, "Link rows"): one card, a row per link (its tile,
 /// its title on up to two lines, the start of its address), then Add link, which opens a field in place with Paste
 /// and ✓. A tap opens the link; press and hold opens Apple's menu, Edit link · Remove. Nothing is fetched yet, so
-/// every tile is the neutral one with the link mark (NEEDS BEN). The field opens on the keyboard. The one-time line under the card goes once the
-/// menu has been used (a default: the menu's opening cannot be seen).
+/// every tile is the neutral one with the link mark (NEEDS BEN). The field opens on the keyboard. The one-time line under the card goes for good once
+/// the menu has been used (a default: the menu's opening cannot be seen), kept in the database.
 /// Design: design/export/app/exercise.dc.html, Resources (rows `padding:10px 0;gap:12px`; the tile 84 × 52,
 /// radius 6, ringed; the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`; the field
 /// 44 tall, radius 10, `padding:0 6px 0 14px`, Paste 32 tall `padding:0 12px` 14/600, ✓ 44 round).
 struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
-    @SwiftUI.AppStorage("exercise.resources.hintSeen") private var hintSeen = false
     @Environment(\.openURL) private var openURL
     @FocusState private var typing: Bool
 
@@ -45,7 +44,7 @@ struct ResourcesCard: View {
                     if model.linkBeingAdded != nil { field } else { addRow }
                 }
             }
-            if !model.links.isEmpty && !hintSeen {
+            if model.showsLinkHint {
                 Text("Press and hold a link to edit or remove it.")
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.textSecondary)
@@ -57,7 +56,7 @@ struct ResourcesCard: View {
                 .textInputAutocapitalization(.never)
                 .keyboardType(.URL)
             Button("Cancel", role: .cancel) {}
-            Button("Save", action: model.saveLink)
+            Button("Save", action: model.saveLink).disabled(!model.canSaveLink)
         }
     }
 
@@ -102,11 +101,11 @@ struct ResourcesCard: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Edit link", systemImage: "pencil") {
-                hintSeen = true
+                model.linkMenuUsed()
                 model.openEdit(link)
             }
             Button("Remove", systemImage: "trash", role: .destructive) {
-                hintSeen = true
+                model.linkMenuUsed()
                 model.remove(link)
             }
         }

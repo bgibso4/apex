@@ -88,6 +88,18 @@ struct ProgressionTests {
             taken: taken)
     }
 
+    /// A program's main lift set to Accessory keeps its program's work, planned from percentages with no RPE cap,
+    /// so it is not asked (plan 2026-12-02-exercise-detail, NEEDS BEN 12).
+    @Test func aMainLiftSetToAccessoryInEditExerciseKeepsItsProgramsWorkAndIsNotAsked() throws {
+        let edited = ExerciseCatalog(
+            programs: [Self.program],
+            stored: StoredExercises(edited: ["squat": ExerciseFields(name: "Squat", liftType: .accessory)]))
+        let program = try #require(edited.programs.first)
+        let live = workout(["squat": Self.sets(240, 5, 5, 5)], ratings: ["squat": 7], program: program)
+        #expect(entry(live, "squat")?.planned.rpeCap == nil)
+        #expect(entry(live, "squat")?.offer == nil)
+    }
+
     // MARK: Up
 
     @Test func anAccessorySetToMainLiftInEditExerciseIsNeverAsked() throws {

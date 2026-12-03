@@ -17,7 +17,9 @@ public protocol ExercisesStorage {
     /// Brings the exercise `id` back. One not archived changes nothing.
     func unarchive(_ id: Exercise.ID) throws
 
-    /// Keeps `fields` as the exercise `id`: an added one's own row is changed, a built-in's edit replaced whole.
+    /// Keeps `fields` as the exercise `id`: an added one's own row is changed, a built-in's edit replaced whole. The
+    /// store knows no built-in, so an id that is no added exercise is kept as a built-in's edit: callers pass only
+    /// an id the catalog holds (Exercise detail's own).
     /// Throws, writing nothing, for a name of only spaces or a step other than 2.5, 5, 10 or 15.
     func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws
 
@@ -34,4 +36,10 @@ public protocol ExercisesStorage {
 
     /// Puts a removed link back as it was, in its place (Remove's Undo).
     func restoreLink(_ link: ExerciseLink) throws
+
+    /// Resources' one-time line ("Press and hold a link to edit or remove it.") has gone for good.
+    func hasSeenLinkHint() throws -> Bool
+
+    /// Keeps that the line has gone. Seen again, nothing changes.
+    func seeLinkHint() throws
 }

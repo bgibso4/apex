@@ -29,8 +29,9 @@ import Training
             browse: browse,
             changed: changed
         )
-        overview.content.readHistory = { [storage, programs] in
-            try Self.historyEntries(of: storage, programs: programs)
+        // The programs as of each read, so an exercise edited since is named as edited.
+        overview.content.readHistory = { [storage] in
+            try Self.historyEntries(of: storage, programs: self.programs)
         }
         return overview
     }
@@ -83,7 +84,7 @@ import Training
     private var programs: [Program]
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
-        HistoryModel(storage: storage, programs: programs)
+        HistoryModel(storage: storage, programs: self.programs)
     }
 
     /// Calendar over History's storage and programs, shown the run this model read last at each of its reads. With
@@ -143,12 +144,12 @@ import Training
 
     /// Home's check-in over the same storage and programs, on the same day and clock.
     package func checkIn() -> CheckInModel {
-        CheckInModel(storage: storage, programs: programs, today: today, now: now, zone: zone)
+        CheckInModel(storage: storage, programs: self.programs, today: today, now: now, zone: zone)
     }
 
     /// Session detail of the finished workout `id`, its That day read from `recovery`.
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
-        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: programs)
+        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: self.programs)
     }
 
     private let storage: any AppStorage

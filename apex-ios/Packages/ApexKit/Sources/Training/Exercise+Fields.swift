@@ -27,4 +27,15 @@ extension Exercise {
             note: note
         )
     }
+
+    /// Whether the progression prompt treats it as an accessory (APEX README, the prompt's rule: "any exercise
+    /// whose lift type works out to Accessory"): Main lift or Accessory from Edit exercise, whatever the program;
+    /// Automatic is what the program it is done in wrote (`writtenAsOne`).
+    package func isAccessory(writtenAsOne: Bool) -> Bool {
+        switch liftType {
+        case .mainLift: false
+        case .accessory: true
+        case .automatic, nil: writtenAsOne
+        }
+    }
 }

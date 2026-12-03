@@ -69,8 +69,29 @@ struct ExerciseResourcesTests: ProgressTesting {
         model.openEdit(try #require(model.links.first))
         model.linkBeingEdited?.title = " "
         model.linkBeingEdited?.address = "no address"
+        // An address that is no web address greys Save: nothing is kept and the alert stays.
+        #expect(!model.canSaveLink)
+        model.saveLink()
+        #expect(model.linkBeingEdited != nil && model.links.first?.title == "Bracing cues")
+        model.linkBeingEdited?.address = "c.com"
+        #expect(model.canSaveLink)
         model.saveLink()
         #expect(model.links.first?.title == "c.com" && model.links.first?.address == "https://c.com")
+    }
+
+    /// The line under the card shows while there are links and the menu was never used; using it keeps that, so a
+    /// page opened after has no line.
+    @Test func theHintGoesForGoodOnceTheMenuIsUsed() throws {
+        let model = try detail()
+        #expect(!model.showsLinkHint)
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        #expect(model.showsLinkHint)
+        model.linkMenuUsed()
+        #expect(!model.showsLinkHint)
+        #expect(try !detail().showsLinkHint)
+        #expect(try fixture.store.hasSeenLinkHint())
     }
 
     @Test func removeTakesItAtOnceAndUndoPutsItBackInItsPlace() throws {

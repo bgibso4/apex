@@ -29,7 +29,10 @@ struct SessionEditTests {
 
     /// Each set field's name in the keyboard's bar.
     @Test func eachSetFieldHasItsNameForTheKeyboardBar() {
-        #expect([SetField.pounds, .reps, .seconds, .meters].map(\.name) == ["Weight", "Reps", "Time", "Distance"])
+        #expect(
+            [SetField.weight(.standard), .reps, .seconds, .meters].map(\.name) == [
+                "Weight", "Reps", "Time", "Distance",
+            ])
     }
 
     @Test func editingStartsUnchangedAndASaveWithNoChangeWritesNothing() throws {
@@ -202,14 +205,14 @@ struct SessionEditTests {
     /// number changes nothing.
     @Test func aSetFieldReadsAndWritesItsNumber() {
         var values = SetValues(pounds: 162.5, reps: 8)
-        #expect(SetField.pounds.text(of: values) == "162.5")
+        #expect(SetField.weight(.standard).text(of: values) == "162.5")
         #expect(SetField.reps.text(of: values) == "8")
         #expect(SetField.seconds.text(of: values).isEmpty)
 
-        SetField.pounds.write("170", to: &values)
+        SetField.weight(.standard).write("170", to: &values)
         SetField.reps.write("x", to: &values)
         #expect(values == SetValues(pounds: 170, reps: 8))
-        SetField.pounds.write("10000", to: &values)
+        SetField.weight(.standard).write("10000", to: &values)
         #expect(values.pounds == 170)
         SetField.reps.write("", to: &values)
         SetField.seconds.write("45", to: &values)
@@ -219,7 +222,7 @@ struct SessionEditTests {
     /// Each card says which of a set's numbers its columns edit: weight and reps, or a time alone.
     @Test func aCardNamesTheFieldsOfItsColumns() throws {
         let page = try page(model(try done()))
-        #expect(page.exercises[0].loadField == .pounds)
+        #expect(page.exercises[0].loadField == .weight(.standard))
         #expect(page.exercises[0].valueField == .reps)
         #expect(page.exercises[2].loadField == nil)
         #expect(page.exercises[2].valueField == .seconds)

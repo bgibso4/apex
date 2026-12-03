@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Training
 
 /// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
 /// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
@@ -43,6 +44,15 @@ public nonisolated struct Measures: Equatable, Sendable {
         switch units.weight {
         case .pounds: value
         case .kilograms: value / Self.kilogramsPerPound
+        }
+    }
+
+    /// The weight a program plans at `percent` of `max` (pounds), in pounds: to a bar's step in the Weight setting's
+    /// unit, 5 lb or 2.5 kg (`PlannedWeight`), so "117.5 kg" is shown, never 117.9 (units plan, NEEDS BEN 1).
+    public func plannedWeight(percent: Double, of max: Double) -> Double {
+        switch units.weight {
+        case .pounds: Double(PlannedWeight.pounds(percent: percent, of: max))
+        case .kilograms: pounds(ofWeight: PlannedWeight.kilograms(weightValue(percent * max / 100)))
         }
     }
 

@@ -43,7 +43,7 @@ import Training
     /// The run's finished workouts, as the last read found them: a done session's row reads them.
     private var workouts: [WorkoutRecord]
     private let program: Program
-    private let storage: any ProgramsStorage
+    private let storage: any ProgramsStorage & UnitsStorage
     private let today: () -> Day
     private let browse: () -> Void
     private let changed: () -> Void
@@ -58,7 +58,7 @@ import Training
         program: Program,
         run: ProgramRun,
         workouts: [WorkoutRecord],
-        storage: any ProgramsStorage,
+        storage: any ProgramsStorage & UnitsStorage,
         today: @escaping () -> Day,
         browse: @escaping () -> Void,
         changed: @escaping () -> Void

@@ -20,18 +20,16 @@ struct WeeksBlockTests {
         #expect(weeks.map(\.fill) == [.done, .done, .current] + Array(repeating: .upcoming, count: 8))
     }
 
-    /// A week behind says how many of its sessions a finished workout did, and has the check once all of them are
-    /// (the overview demo's "5 of 5" and moss check). One with any missed has no check, and nor has one with none
-    /// done (Ben, 2026-12-01: the check is "for all the ones that we actually completed"). A week behind is done by
-    /// its workouts, not by the calendar; the week the run is in still says "This week".
-    @Test func aWeekBehindSaysWhatWasDoneAndIsCheckedOnlyWhenAllWas() throws {
+    /// A week behind says how many of its sessions a finished workout did ("5 of 5"), with no check on its row: an
+    /// opened week's sessions carry theirs (Ben, 2026-12-03). A week behind is done by its workouts, not by the
+    /// calendar; the week the run is in still says "This week".
+    @Test func aWeekBehindSaysWhatWasDone() throws {
         let done =
             (0..<5).map { (week: 1, index: $0) } + [(week: 2, index: 0), (week: 2, index: 3)]
             + [(week: 3, index: 0), (week: 3, index: 1)]
         let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(done: done)).flatMap(\.weeks)
 
         #expect(weeks.prefix(4).map(\.note) == ["5 of 5", "2 of 5", "This week", "Aug 24"])
-        #expect(weeks.map(\.isDone) == [true] + Array(repeating: false, count: 10))
     }
 
     /// Past its last week every week is behind: each says its count, and the block rows none, no block being the
@@ -44,16 +42,14 @@ struct WeeksBlockTests {
             .flatMap(\.weeks)
 
         #expect(weeks.map(\.note) == Array(repeating: "5 of 5", count: 10) + ["4 of 5"])
-        #expect(weeks.map(\.isDone) == Array(repeating: true, count: 10) + [false])
     }
 
-    /// A week ahead keeps its date and no check, even with a session done ahead of its day.
+    /// A week ahead keeps its date, even with a session done ahead of its day.
     @Test func aWeekAheadKeepsItsDateWhateverIsDone() throws {
         let weeks = WeeksBlock.all(of: try .sample("pillars"), progress: try .pillars(done: [(week: 4, index: 0)]))
             .flatMap(\.weeks)
 
         #expect(weeks[3].note == "Aug 24")
-        #expect(!weeks[3].isDone)
         #expect(weeks[3].sessions.first?.workout != nil)
     }
 

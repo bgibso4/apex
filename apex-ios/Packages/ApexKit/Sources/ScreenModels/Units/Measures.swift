@@ -32,11 +32,19 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "225 lb", "102.1 kg".
     public func weightWithUnit(_ pounds: Double) -> String { "\(weight(pounds)) \(weightUnit)" }
 
-    /// "209", "95": to the nearest whole pound or kilogram, as an est. 1RM is shown.
+    /// "209", "95": to the nearest whole pound or kilogram, without the unit, as an est. 1RM is shown.
     public func wholeWeight(_ pounds: Double) -> String { "\(Int(weightValue(pounds).rounded()))" }
 
-    /// "209 lb", "95 kg".
+    /// "209 lb", "95 kg": to the nearest whole pound or kilogram, as an est. 1RM is shown.
     public func wholeWeightWithUnit(_ pounds: Double) -> String { "\(wholeWeight(pounds)) \(weightUnit)" }
+
+    /// The pounds of `value`, a weight in the Weight setting's unit: a chart's scale line, back in pounds.
+    func pounds(ofWeight value: Double) -> Double {
+        switch units.weight {
+        case .pounds: value
+        case .kilograms: value / Self.kilogramsPerPound
+        }
+    }
 
     /// "+2.5", "+1.1": a weight gained, without the unit.
     public func gain(_ pounds: Double) -> String { "+\(weight(pounds))" }
@@ -88,7 +96,8 @@ public nonisolated struct Measures: Equatable, Sendable {
     private static let kilogramsPerPound = 0.453_592_37
     private static let metersPerMile = 1_609.344
 
-    /// A weight in the Weight setting's unit, unrounded: what a number counted up to it counts to.
+    /// A weight in the Weight setting's unit, unrounded: what every weight here is written from, and what a chart's
+    /// scale is taken on round values of.
     func weightValue(_ pounds: Double) -> Double {
         switch units.weight {
         case .pounds: pounds

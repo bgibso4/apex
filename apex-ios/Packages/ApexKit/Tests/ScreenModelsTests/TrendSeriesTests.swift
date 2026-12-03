@@ -20,12 +20,13 @@ struct TrendSeriesTests {
             rpe: 8,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false)
+            hasRecord: false,
+            measures: .standard)
     }
 
     /// `sessions` the oldest first, given the newest first as the page holds them.
     private func series(_ sessions: [ExerciseSession], runs: [ProgressRun] = []) -> TrendSeries {
-        TrendSeries(of: sessions.reversed(), runs: runs, over: start...end)
+        TrendSeries(of: sessions.reversed(), runs: runs, over: start...end, measures: .standard)
     }
 
     @Test func sessionsArePlacedAlongThePeriodAndThoseOutsideItAreLeftOut() {
@@ -95,8 +96,8 @@ struct TrendSeriesTests {
 
     /// A month's label sits at its first day; with fewer than two, the period's ends are labelled.
     @Test func monthsAreLabelledAtTheirFirstDay() {
-        let half = TrendSeries(of: [], runs: [], over: day("2026-05-14")...day("2026-11-10"))
-        let short = TrendSeries(of: [], runs: [], over: day("2026-10-29")...day("2026-11-10"))
+        let half = TrendSeries(of: [], runs: [], over: day("2026-05-14")...day("2026-11-10"), measures: .standard)
+        let short = TrendSeries(of: [], runs: [], over: day("2026-10-29")...day("2026-11-10"), measures: .standard)
 
         #expect(half.months.map(\.text) == ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"])
         #expect(half.months.allSatisfy { $0.anchor == .center })
@@ -107,7 +108,7 @@ struct TrendSeriesTests {
 
     /// Past fourteen months, the quarters, January with its year (the demo's All: "Jul · Oct · Jan '26 · Apr").
     @Test func aLongRangeLabelsTheQuartersWithTheYearOnJanuary() {
-        let all = TrendSeries(of: [], runs: [], over: day("2024-06-02")...day("2026-11-11"))
+        let all = TrendSeries(of: [], runs: [], over: day("2024-06-02")...day("2026-11-11"), measures: .standard)
 
         #expect(
             all.months.map(\.text) == [
@@ -124,13 +125,14 @@ struct TrendSeriesTests {
             rpe: 8,
             program: "Pillars",
             isDeload: false,
-            hasRecord: false)
+            hasRecord: false,
+            measures: .standard)
 
         #expect(series([session]).readout(of: .session(0)).context == "Top set 175 × 2")
     }
 
     @Test func aYearLabelsEveryOtherMonth() {
-        let year = TrendSeries(of: [], runs: [], over: day("2025-11-12")...day("2026-11-11"))
+        let year = TrendSeries(of: [], runs: [], over: day("2025-11-12")...day("2026-11-11"), measures: .standard)
 
         #expect(year.months.map(\.text) == ["Dec", "Feb", "Apr", "Jun", "Aug", "Oct"])
     }

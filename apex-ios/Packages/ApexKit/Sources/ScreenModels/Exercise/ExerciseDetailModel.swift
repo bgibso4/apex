@@ -65,7 +65,7 @@ import Training
 
     /// The exercise as the last read found it: Ben's edit of a built-in is laid over the program's there.
     private(set) var exercise: Exercise
-    let storage: any HistoryStorage & ExercisesStorage
+    let storage: any HistoryStorage & ExercisesStorage & UnitsStorage
     /// The app's programs as written: each read lays the edits over them (`ExerciseCatalog`).
     private let definitions: [Program]
     let source: () -> ProgressModel.Source
@@ -82,7 +82,7 @@ import Training
 
     init(
         exercise: Exercise,
-        storage: any HistoryStorage & ExercisesStorage,
+        storage: any HistoryStorage & ExercisesStorage & UnitsStorage,
         programs: [Program],
         source: @escaping () -> ProgressModel.Source
     ) {
@@ -213,7 +213,7 @@ import Training
     /// edited programs; any of them failing fails the page.
     private static func read(
         _ exercise: Exercise,
-        _ storage: any HistoryStorage & ExercisesStorage,
+        _ storage: any HistoryStorage & ExercisesStorage & UnitsStorage,
         _ definitions: [Program],
         _ now: ProgressModel.Source
     ) -> Read {

@@ -21,7 +21,7 @@ nonisolated extension PersonalRecord.Kind {
 }
 
 nonisolated extension PersonalRecord {
-    /// "+20": pounds over the record beaten, without the unit; "First" for a first of its kind (Exercise detail's
-    /// rep records).
-    static func gainText(_ gain: Double?) -> String { gain.map(Measures.standard.gain) ?? "First" }
+    /// "+20", "+9.1": pounds over the record beaten, in `measures`' unit and without it; "First" for a first of its
+    /// kind (Exercise detail's rep records).
+    static func gainText(_ gain: Double?, in measures: Measures) -> String { gain.map(measures.gain) ?? "First" }
 }

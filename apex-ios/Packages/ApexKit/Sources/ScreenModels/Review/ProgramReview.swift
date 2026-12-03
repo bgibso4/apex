@@ -61,11 +61,20 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
         /// The big number and the grey unit after it on its baseline: "52" "/55", "+60" " lb", "9" "", "4" " of 5".
         public let hero: String
         public let unit: String
+        /// The hero's number, as shown, and its sign: what it counts up to from 0 as the frame arrives (r3).
+        public let count: Double
+        public let sign: String
         /// The grey line under it.
         public let line: String
         public let rows: [Row]
         /// The rows behind "and N more", opened in place (4c): the Personal records frame's past its first three.
         public let more: [Row]
+
+        /// The hero part way through its count (r3): its number at `fraction` of its value, rounded to a whole one
+        /// as the demo rounds each frame; the hero itself once it has counted.
+        public func hero(counted fraction: Double) -> String {
+            fraction >= 1 ? hero : sign + "\(Int((count * max(fraction, 0)).rounded()))"
+        }
     }
 
     /// A row: the name, a grey detail and the value at the right.
@@ -97,6 +106,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
     private static let recordsShown = 3
     /// The main lifts under the biggest gain.
     private static let liftsShown = 3
+    /// A gain's sign, the demo's "+60": the Stronger hero's, and what its count-up keeps in front.
+    private static let gainSign = "+"
 
     /// The review of `program`'s run, from its summary, weights worded through `measures`. A frame with nothing to
     /// show is left out (NEEDS BEN 3): Stronger with no main lift gained, Personal records with none, The extra work
@@ -128,6 +139,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             eyebrow: "You showed up",
             hero: "\(summary.top.done)",
             unit: "/\(summary.top.planned)",
+            count: Double(summary.top.done),
+            sign: "",
             line: "sessions done",
             rows: [
                 Row(name: "Adherence", detail: "", value: "\(summary.adherencePercent)%", ink: .text),
@@ -160,8 +173,10 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             kind: .stronger,
             eyebrow: "Stronger",
             // Signed, as the demo's "+60".
-            hero: "+" + measures.weight(biggest.endPounds - biggest.startPounds),
+            hero: Self.gainSign + measures.weight(biggest.endPounds - biggest.startPounds),
             unit: " " + measures.weightUnit,
+            count: measures.weightValue(biggest.endPounds - biggest.startPounds),
+            sign: Self.gainSign,
             line: "\(biggest.name), \(measures.weight(biggest.startPounds)) → \(measures.weight(biggest.endPounds)). "
                 + "Your biggest jump.",
             rows: Array(rows),
@@ -191,6 +206,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             eyebrow: "Personal records",
             hero: "\(all.count)",
             unit: "",
+            count: Double(all.count),
+            sign: "",
             line: all.count == 1 ? "PR this program" : "PRs this program",
             rows: Array(all.prefix(recordsShown)),
             more: Array(all.dropFirst(recordsShown))
@@ -218,6 +235,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             eyebrow: "The extra work",
             hero: "\(met)",
             unit: " of \(rows.count)",
+            count: Double(met),
+            sign: "",
             line: "protocols done in 75%+ of sessions",
             rows: rows,
             more: []

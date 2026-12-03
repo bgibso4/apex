@@ -8,9 +8,14 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     public let sections: [PlanSection]
 
     /// `sessions` in week `number` of `program`. More than one is a day that plans several: their lists follow
-    /// each other. `maxes` are the est. 1RMs in pounds by exercise: a main lift with one shows its weight.
+    /// each other. `maxes` are the est. 1RMs in pounds by exercise: a main lift with one shows its weight, in
+    /// `measures`.
     package init(
-        of sessions: [Program.Session], inWeek number: Int, of program: Program, maxes: [Exercise.ID: Double]
+        of sessions: [Program.Session],
+        inWeek number: Int,
+        of program: Program,
+        maxes: [Exercise.ID: Double],
+        measures: Measures = .standard
     ) {
         // A number that is no week's asks nothing: no warm-up stands alone over no exercises.
         guard program.blockIndex(ofWeek: number) != nil else {
@@ -20,7 +25,7 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
         let slots = sessions.flatMap { program.planned($0, inWeek: number) }
         sections = [
             Self.protocols("Warm-up", sessions.flatMap(\.warmUp), saysHowLong: true),
-            Self.exercises(slots, maxes: maxes),
+            Self.exercises(slots, maxes: maxes, measures: measures),
             Self.protocols("Post-workout", sessions.flatMap(\.postWorkout), saysHowLong: false),
         ].compactMap(\.self)
     }
@@ -51,14 +56,14 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
 
     /// The exercises as the card's groups: plain rows run together, and each superset is a group of its own.
     private static func exercises(
-        _ slots: [ExerciseSlot<PlannedExercise>], maxes: [Exercise.ID: Double]
+        _ slots: [ExerciseSlot<PlannedExercise>], maxes: [Exercise.ID: Double], measures: Measures
     ) -> PlanSection? {
         guard !slots.isEmpty else { return nil }
         var groups: [PlanSection.Group] = []
         for slot in slots {
             switch slot {
             case .single(let exercise):
-                let row = row(exercise, maxes: maxes, isOneRound: false)
+                let row = row(exercise, maxes: maxes, measures: measures, isOneRound: false)
                 if case .rows(let rows) = groups.last {
                     groups[groups.count - 1] = .rows(rows + [row])
                 } else {
@@ -71,7 +76,7 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
                 groups.append(
                     .superset(
                         rounds: shared.map { $0 == 1 ? "1 round" : "\($0) rounds" },
-                        rows: members.map { row($0, maxes: maxes, isOneRound: shared != nil) }
+                        rows: members.map { row($0, maxes: maxes, measures: measures, isOneRound: shared != nil) }
                     ))
             }
         }
@@ -79,12 +84,12 @@ public nonisolated struct SessionPlan: Hashable, Sendable {
     }
 
     private static func row(
-        _ planned: PlannedExercise, maxes: [Exercise.ID: Double], isOneRound: Bool
+        _ planned: PlannedExercise, maxes: [Exercise.ID: Double], measures: Measures, isOneRound: Bool
     ) -> PlanRow {
         // A weight is planned only for a main lift with an est. 1RM. An accessory's comes from his own last
         // session, which nothing records yet; no weight is ever estimated (workout-decisions, Review).
         let weight = planned.percent.flatMap { percent in
-            maxes[planned.exercise.id].map { ProgressionText.pounds(PlannedWeight.pounds(percent: percent, of: $0)) }
+            maxes[planned.exercise.id].map { measures.weightWithUnit(measures.plannedWeight(percent: percent, of: $0)) }
         }
         let note = [
             planned.percent.map(ProgressionText.percent), planned.rpeCap.map { "RPE ≤ \($0)" }, planned.note,

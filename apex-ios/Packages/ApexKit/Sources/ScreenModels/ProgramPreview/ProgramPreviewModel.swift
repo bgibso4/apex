@@ -30,7 +30,7 @@ import Training
 
     private let program: Program
     private let catalog: [Program]
-    private let storage: any ProgramsStorage & ExercisesStorage
+    private let storage: any ProgramsStorage & ExercisesStorage & UnitsStorage
     private let today: () -> Day
     private let started: () -> Void
     private var hasStarted = false
@@ -41,7 +41,7 @@ import Training
     init(
         program: Program,
         catalog: [Program],
-        storage: any ProgramsStorage & ExercisesStorage,
+        storage: any ProgramsStorage & ExercisesStorage & UnitsStorage,
         today: @escaping () -> Day,
         started: @escaping () -> Void
     ) {

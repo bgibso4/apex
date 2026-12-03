@@ -1,0 +1,60 @@
+# Notifications and the Settings rows they unblock (fix1, 2026-12-03)
+
+**Brief:** `lead-durable/briefs/notifications.md`. **Ben, 2026-12-03:** "Yes, use Apple's notification permission" (`docs/decisions/2026-12-03-notifications/`). Two PRs: `feat/ios-notifications` (the gateway, the permission, Rest timer and Pain check-in's switch), then the reminders.
+
+## What exists
+
+- **The gateway exists in part.** `Screens/RestBanner/RestBannerPresence.swift` is the only place that imports `UserNotifications` (`scripts/gateways.txt`). It schedules the rest-over banner (one local notification, `rest-over`) and asks the permission the first time a rest starts.
+- The Live Activity (`Screens/LockScreen/`, ActivityKit) needs no permission and is not a notification: not touched.
+- **I extend it, not add a second.** The folder becomes `Screens/Notifications/`, with its `gateways.txt` row, and holds the banner and the permission's gateway.
+- The README and the Settings demo say:
+  - Rest timer: "when a rest ends with APEX closed". That is the rest-over banner, which already exists; the switch turns it on or off.
+  - Pain check-in: "the morning after a run". That is the 8:00 reminder (PR 2). In PR 1, the brief has the switch hide Home's check-in when off.
+
+## PR 1
+
+- **Storage:**
+  - `setting` gains `rest_timer` and `pain_check_in` (`on` | `off`). No row means on: the mock draws both on, and both work today.
+  - `NotificationSettings` and `NotificationSettingsStorage` go in Training; `Store+Settings.swift` implements them.
+- **The migration** (v22 while being worked on; at merge it takes the next number main lacks, per RULES.md):
+  - `setting`'s CHECK listed every name and value, so each new setting cost a table rebuild. Several are coming (Cardio focus, Apple Health, WHOOP).
+  - The store's typed setters are the only writer, and a read falls back to the default on a value it does not know. So this rebuild keeps the shape checks (id, times, a name and a value not empty) and stops listing names in SQL: the last rebuild for a new setting. `data.md` says so.
+- **The gateway:**
+  - `ScreenModels/Notifications/NotificationPermissions.swift` holds the protocol: `permission() async -> NotificationPermission` (`undecided` | `allowed` | `declined`) and `ask() async -> NotificationPermission`.
+  - `Screens/Notifications/SystemNotifications.swift` is the one conformer, on `UNUserNotificationCenter`.
+  - Mac tests use a fake of the protocol, because the real centre needs an iOS app bundle and the system's prompt.
+  - The pictures use a fixed one (TestSupport), because a picture can't show the system's state.
+- **Settings** (`SettingsModel`):
+  - Rest timer reads on when stored on and allowed.
+  - Switching it on asks only when undecided. Allowed: stored on. Declined, now or before: stays off, and the line shows.
+  - Switching it off stores off.
+  - The permission is read again each time Settings shows, so one revoked in iOS Settings reads off there.
+  - Pain check-in: stored as switched, with no permission in PR 1.
+  - The declined line goes under the Notifications footer: "Notifications are off for APEX. Allow them in iOS Settings." The link is the system's notification settings (`UIApplication.openNotificationSettingsURLString`). The words are mine: NEEDS BEN.
+- **The banner obeys:**
+  - A `WorkoutPresence` in ScreenModels passes the banner its glance only while Rest timer is stored on, and ends it otherwise. It is Mac-tested.
+  - `RestBannerPresence` no longer asks: without permission the system drops the banner.
+- **The check-in obeys:** `CheckInModel` reads `pain_check_in`. Off: no card. It is Mac-tested.
+- **Pictures:** `settings.general` and `settings.kilograms`. The switches are live and on (permission allowed in the designed state), as the mock draws them.
+
+## PR 2
+
+- The check-in's 8:00 reminder, built to `docs/plans/2026-12-03-run-check-in.md` part 2.
+- Issue 283's two-hour alert.
+
+## NEEDS BEN
+
+- The declined line's words.
+- Both switches default to on.
+- Pain check-in's switch hides Home's card (the brief); its morning reminder comes in PR 2.
+
+## PHONE-ONLY
+
+- The system prompt on the first Rest timer switch.
+- Declining it.
+- Revoking in iOS Settings.
+- A banner delivered with the app closed.
+
+## Hand-off
+
+- 2026-12-03 ~17:40: plan and decision record written; nothing built. The migration's name is v22 for now.

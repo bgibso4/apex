@@ -68,7 +68,7 @@ enum SnapshotHost {
     /// A picture to take: its reference's name, whether its view presents something over its screen itself (a
     /// state's sheet), and the view with what it does once its screen is shown, which says whether it asked for
     /// something presented over the screen (the system's dialog). The picture waits for either.
-    private struct Picture {
+    struct Picture {
         let name: String
         let presents: Bool
         let make: () -> (view: AnyView, afterShown: () -> Bool)
@@ -92,32 +92,9 @@ enum SnapshotHost {
 
     /// The picture's view in a new window in the host app's scene, compared with the reference it names.
     private static func assert(_ picture: Picture, in scene: UIWindowScene, file: StaticString, line: UInt) {
-        let (view, afterShown) = picture.make()
         let window = UIWindow(windowScene: scene)
-        defer {
-            // Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
-            window.rootViewController?.dismiss(animated: false)
-            window.rootViewController = nil
-            window.isHidden = true
-        }
-        // No field takes real focus in a picture, so none draws the caret, which blinks (`takesFocusOnAppear`).
-        window.rootViewController = UIHostingController(rootView: view.environment(\.takesFocusOnAppear, false))
-        window.makeKeyAndVisible()
-        settle(window)
-        if afterShown() || picture.presents {
-            guard settle(window, untilPresented: true) else {
-                // A picture of the screen without its sheet or dialog must never be compared, nor become a reference.
-                XCTFail("\(picture.name): nothing was presented within \(stillTimeout) s", file: file, line: line)
-                return
-            }
-        } else if window.rootViewController?.presentedViewController != nil {
-            // Its picture would have depended on how fast the Mac was: it must wait for what it presents.
-            XCTFail(
-                "\(picture.name) presents over its screen: add it to DesignedState.presentsOverScreen",
-                file: file,
-                line: line)
-            return
-        }
+        defer { tearDown(window) }
+        guard show(picture, in: window, file: file, line: line) else { return }
         assertSnapshot(
             of: Self.picture(of: window, file: file, line: line),
             as: strategy,
@@ -126,6 +103,52 @@ enum SnapshotHost {
             testName: "state",
             line: line
         )
+        // Drawing the window runs the run loop once more, so a sheet that came too late to be caught before is
+        // often up by now (the review of #280).
+        failIfUnlisted(picture, presentsIn: window, file: file, line: line)
+    }
+
+    /// Shows the picture's view in `window` and waits until it is still, with what it presents over its screen in
+    /// place: a listed state's sheet (`DesignedState.presentsOverScreen`) is waited for from the start, a system
+    /// dialog once asked for. False, after a failure, when no picture of it may be taken: a picture of the screen
+    /// without its sheet or dialog must never be compared, nor become a reference.
+    static func show(_ picture: Picture, in window: UIWindow, file: StaticString, line: UInt) -> Bool {
+        let (view, afterShown) = picture.make()
+        // No field takes real focus in a picture, so none draws the caret, which blinks (`takesFocusOnAppear`).
+        window.rootViewController = UIHostingController(rootView: view.environment(\.takesFocusOnAppear, false))
+        window.makeKeyAndVisible()
+        if !picture.presents {
+            settle(window)
+            guard afterShown() else {
+                return !failIfUnlisted(picture, presentsIn: window, file: file, line: line)
+            }
+        }
+        guard settle(window, untilPresented: true) else {
+            XCTFail("\(picture.name): nothing was presented within \(stillTimeout) s", file: file, line: line)
+            return false
+        }
+        return true
+    }
+
+    /// Fails a picture whose view presents over its screen without being listed: it would have depended on how fast
+    /// the Mac was. Says whether it failed.
+    @discardableResult
+    private static func failIfUnlisted(
+        _ picture: Picture, presentsIn window: UIWindow, file: StaticString, line: UInt
+    ) -> Bool {
+        guard !picture.presents, window.rootViewController?.presentedViewController != nil else { return false }
+        XCTFail(
+            "\(picture.name) presents over its screen: add it to DesignedState.presentsOverScreen",
+            file: file,
+            line: line)
+        return true
+    }
+
+    /// Torn down, so windows do not pile up across states. A sheet the state had open is closed first.
+    static func tearDown(_ window: UIWindow) {
+        window.rootViewController?.dismiss(animated: false)
+        window.rootViewController = nil
+        window.isHidden = true
     }
 }
 
@@ -139,7 +162,7 @@ extension SnapshotHost {
     /// settled. With `untilPresented`, also until something is presented over the window's root; false when it
     /// never is before the timeout.
     @discardableResult
-    static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
+    private static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
         let deadline = Date(timeIntervalSinceNow: stillTimeout)
         var last = frames(in: window, of: window)
         while Date.now < deadline {

@@ -1,41 +1,47 @@
+import SwiftUI
 import UIKit
 import XCTest
 
-/// The picture host's wait for what a state presents over its screen, proven with a presentation made late on
+/// The picture host's wait for what a state presents over its screen, proven with a sheet made to arrive late on
 /// purpose, never by loading the Mac: on a busy Mac a picture once caught `overview.block` without its sheet.
 @MainActor
 final class SnapshotHostTests: XCTestCase {
-    /// Longer than two of `settle`'s reads, so a settle that does not wait returns before it.
-    private static let lateBy: TimeInterval = 1
+    /// A screen whose sheet comes a second after it appears: longer than two of the host's reads of a still window,
+    /// so a picture that does not wait for it is taken without it. The wait is a task of the view, cancelled when the
+    /// view goes, so no sheet arrives in a later test.
+    private struct LateSheet: View {
+        @State private var isShown = false
 
-    private func windowPresentingLate() throws -> UIWindow {
+        var body: some View {
+            Color.black
+                .task {
+                    // try?: cancelled when the view goes, and then the sheet is not shown.
+                    try? await Task.sleep(for: .seconds(1))
+                    if !Task.isCancelled { isShown = true }
+                }
+                .sheet(isPresented: $isShown) { Color.white }
+        }
+    }
+
+    private func shown(presents: Bool) throws -> UIWindow {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
-        let root = UIViewController()
-        window.rootViewController = root
-        window.makeKeyAndVisible()
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.lateBy) {
-            root.present(UIViewController(), animated: false)
-        }
-        addTeardownBlock { @MainActor in
-            root.dismiss(animated: false)
-            window.isHidden = true
-        }
+        addTeardownBlock { @MainActor in SnapshotHost.tearDown(window) }
+        let picture = SnapshotHost.Picture(name: "late", presents: presents) { (AnyView(LateSheet()), { false }) }
+        XCTAssertTrue(SnapshotHost.show(picture, in: window, file: #filePath, line: #line))
         return window
     }
 
-    /// The race: a settle that only waits for still frames is done before the late sheet is up.
-    func testASettleThatDoesNotWaitMissesALateSheet() throws {
-        let window = try windowPresentingLate()
-        SnapshotHost.settle(window)
-        XCTAssertNil(window.rootViewController?.presentedViewController)
+    /// The fix: a picture listed as presenting is shown with its late sheet up and done arriving.
+    func testAListedPictureWaitsForItsLateSheet() throws {
+        let window = try shown(presents: true)
+        let sheet = try XCTUnwrap(window.rootViewController?.presentedViewController)
+        XCTAssertFalse(sheet.isBeingPresented)
     }
 
-    /// The fix: waiting until presented returns with the sheet in place.
-    func testASettleUntilPresentedWaitsForALateSheet() throws {
-        let window = try windowPresentingLate()
-        XCTAssertTrue(SnapshotHost.settle(window, untilPresented: true))
-        let presented = try XCTUnwrap(window.rootViewController?.presentedViewController)
-        XCTAssertFalse(presented.isBeingPresented)
+    /// The race the fix closes: shown without waiting for it, the same screen is ready before its sheet is.
+    func testAPictureNotListedIsReadyBeforeItsLateSheet() throws {
+        let window = try shown(presents: false)
+        XCTAssertNil(window.rootViewController?.presentedViewController)
     }
 }

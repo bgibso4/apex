@@ -13,6 +13,7 @@
     { "name": "overview.progression", "page": "design/export/app/program.dc.html", "taps": ["Progression"] },
     { "name": "overview.lift", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Back Squat"] },
     { "name": "overview.block", "page": "design/export/app/program.dc.html", "taps": ["Progression", "Hypertrophy"] },
+    { "name": "overview.accessories", "page": "design/export/app/program.dc.html", "taps": ["Progression", "8 accessories"] },
     {
       "name": "overview.paused",
       "page": "design/export/app/program.dc.html",
@@ -56,6 +57,13 @@
     { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.ended", "page": "design/export/app/summaryEnded.dc.html" },
     { "name": "summary.recordsExpanded", "page": "design/export/app/summary.dc.html", "taps": ["Show 2 more"] },
+    { "name": "review.program", "page": "design/export/app/review.dc.html" },
+    { "name": "review.showedUp", "page": "design/export/app/review.dc.html", "taps": ["right half"] },
+    { "name": "review.stronger", "page": "design/export/app/review.dc.html", "taps": ["right half", "right half"] },
+    { "name": "review.records", "page": "design/export/app/review.dc.html", "taps": ["right half", "right half", "right half"] },
+    { "name": "review.recordsMore", "page": "design/export/app/review.dc.html", "taps": ["right half", "right half", "right half", "and 6 more"] },
+    { "name": "review.extraWork", "page": "design/export/app/review.dc.html", "taps": ["right half", "right half", "right half", "right half"] },
+    { "name": "review.end", "page": "design/export/app/review.dc.html", "taps": ["right half", "right half", "right half", "right half", "right half"] },
     { "name": "exercises.list", "page": "design/export/app/exercises.dc.html" },
     { "name": "exercises.filter", "page": "design/export/app/exercises.dc.html", "taps": ["filter"] },
     { "name": "exercises.newMatches", "page": "design/export/app/exercises.dc.html", "clicks": ["“Press”"] },
@@ -80,6 +88,9 @@
     { "name": "calendar.missed", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "calendar.upcoming", "page": "design/export/app/calendar.dc.html", "clicks": ["Upcoming"] },
     { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] },
+    { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
+    { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
+    { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
     { "name": "run.tab", "page": "design/export/app/run.dc.html" }
   ]
 }

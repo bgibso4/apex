@@ -98,6 +98,10 @@ struct ProgramOverviewScreen: View {
     RootScreen(model: DesignedState.overviewBlock.appModel())
 }
 
+#Preview("overview.accessories") {
+    RootScreen(model: DesignedState.overviewAccessories.appModel())
+}
+
 #Preview("overview.paused") {
     RootScreen(model: DesignedState.overviewPaused.appModel())
 }

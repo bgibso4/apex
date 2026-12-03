@@ -29,7 +29,9 @@ extension LiveWorkout {
                 swaps[plannedID] = exercise
                 replaced[exercise.id] = standsFor
             } else {
-                added.append(.single(PlannedExercise.added(exercise, last: last[exercise.id])))
+                // An add kept before `v20` has no plan: worked out from last time, as it was then.
+                let plan = change.plan ?? WorkoutChange.Plan(last: last[exercise.id])
+                added.append(.single(PlannedExercise.added(exercise, plan: plan)))
             }
         }
         let slots = planned.compactMap { slot in

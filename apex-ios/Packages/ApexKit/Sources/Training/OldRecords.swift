@@ -170,12 +170,39 @@ public struct OldRecords: Sendable {
         }
     }
 
+    /// A row of `exercises`: the old app's library, which names an exercise and says what it trains.
+    public struct LibraryExercise: Sendable {
+        public var id: String
+        public var name: String
+        /// `main` or `accessory`, among others.
+        public var type: String
+        /// JSON of the old app's words for muscles, `["quads","glutes"]`.
+        public var muscleGroups: String
+        /// Pounds a step of its progression.
+        public var weightIncrement: Double?
+
+        public init(
+            id: String,
+            name: String,
+            type: String,
+            muscleGroups: String,
+            weightIncrement: Double? = nil
+        ) {
+            self.id = id
+            self.name = name
+            self.type = type
+            self.muscleGroups = muscleGroups
+            self.weightIncrement = weightIncrement
+        }
+    }
+
     public var programs: [Program]
     public var sessions: [Session]
     public var sets: [SetLog]
     public var protocols: [ProtocolRow]
     public var exerciseNotes: [ExerciseNote]
     public var adjustments: [Adjustment]
+    public var exercises: [LibraryExercise]
     /// The rows of each table this app has no home for, by the old table's name (`run_logs`).
     public var unhomed: [String: Int]
 
@@ -186,6 +213,7 @@ public struct OldRecords: Sendable {
         protocols: [ProtocolRow] = [],
         exerciseNotes: [ExerciseNote] = [],
         adjustments: [Adjustment] = [],
+        exercises: [LibraryExercise] = [],
         unhomed: [String: Int] = [:]
     ) {
         self.programs = programs
@@ -194,6 +222,7 @@ public struct OldRecords: Sendable {
         self.protocols = protocols
         self.exerciseNotes = exerciseNotes
         self.adjustments = adjustments
+        self.exercises = exercises
         self.unhomed = unhomed
     }
 
@@ -203,7 +232,7 @@ public struct OldRecords: Sendable {
             [
                 "programs": programs.count, "sessions": sessions.count, "set_logs": sets.count,
                 "session_protocols": protocols.count, "exercise_notes": exerciseNotes.count,
-                "weight_adjustments": adjustments.count,
+                "weight_adjustments": adjustments.count, "exercises": exercises.count,
             ]
         ) { $1 }
     }

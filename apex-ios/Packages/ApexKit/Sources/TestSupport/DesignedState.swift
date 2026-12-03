@@ -20,6 +20,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case overviewProgression = "overview.progression"
     case overviewLift = "overview.lift"
     case overviewBlock = "overview.block"
+    case overviewAccessories = "overview.accessories"
     case overviewPaused = "overview.paused"
     case overviewSchedule = "overview.schedule"
     case sessionPreview = "session.preview"
@@ -51,10 +52,21 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarMissed = "calendar.missed"
     case calendarUpcoming = "calendar.upcoming"
     case calendarRest = "calendar.rest"
+    /// Not a demo of its own (issue 234): the Missed demo's day after its run ended, drawn beside that mock.
+    case calendarEndedRun = "calendar.endedRun"
+    case settingsGeneral = "settings.general"
+    case settingsKilograms = "settings.kilograms"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case reviewProgram = "review.program"
+    case reviewShowedUp = "review.showedUp"
+    case reviewStronger = "review.stronger"
+    case reviewRecords = "review.records"
+    case reviewRecordsMore = "review.recordsMore"
+    case reviewExtraWork = "review.extraWork"
+    case reviewEnd = "review.end"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
@@ -85,7 +97,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
-        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn:
+        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .settingsGeneral, .settingsKilograms:
+            // Settings is pushed over Home.
             return home()
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
@@ -97,8 +110,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             )
         case .previewWeeks, .previewProgression, .previewLift, .previewBlock:
             return summitPreview(arrange)
-        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewSchedule, .sessionPreview,
-            .overviewPaused:
+        case .overviewWeeks, .overviewProgression, .overviewLift, .overviewBlock, .overviewAccessories,
+            .overviewSchedule, .sessionPreview, .overviewPaused:
             // Paused: the overview demo after ••• › Pause program › Pause Program, on the day the mocks are drawn.
             return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
@@ -108,10 +121,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
-            .calendarMissed, .calendarUpcoming, .calendarRest:
+            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded:
-            return summary()
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
+            return reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,

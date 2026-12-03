@@ -17,6 +17,10 @@ extension Store: OldRecordsImport {
                 try Bool.fetchOne(database, sql: "SELECT EXISTS (SELECT 1 FROM \($0.quotedDatabaseIdentifier))") == true
             }
             guard !anyRow else { throw StoreError.notEmpty }
+            // Before the workouts, whose sets name them.
+            for exercise in carried.added {
+                try Self.insert(exercise.fields, id: exercise.id, changed: made, in: database)
+            }
             for run in carried.runs { try Self.insert(run, made: made, in: database) }
             for (liftID, pounds) in carried.estimatedMaxes.sorted(by: { $0.key < $1.key }) {
                 try database.execute(
@@ -98,7 +102,7 @@ extension Store: OldRecordsImport {
 
     /// The old app's tables with no home here, counted.
     private static let unhomedTables = [
-        "run_logs", "weekly_checkins", "daily_health", "exercise_resources", "exercises", "personal_records",
+        "run_logs", "weekly_checkins", "daily_health", "exercise_resources", "personal_records",
     ]
 
     /// Reads a copy of the old app's file on a connection of its own. A copy, in a folder of its own:
@@ -135,6 +139,7 @@ extension Store: OldRecordsImport {
                 protocols: try oldProtocols(in: database),
                 exerciseNotes: try oldExerciseNotes(in: database),
                 adjustments: try oldAdjustments(in: database),
+                exercises: try oldExercises(in: database),
                 unhomed: unhomed)
         }
     }
@@ -146,6 +151,22 @@ extension Store: OldRecordsImport {
             if count > 0 { unhomed[table] = count }
         }
         return unhomed
+    }
+
+    private static func oldExercises(in database: Database) throws -> [OldRecords.LibraryExercise] {
+        try Row.fetchAll(
+            database,
+            sql: """
+                SELECT id, name, type, muscle_groups, weight_increment FROM exercises
+                """
+        ).map {
+            OldRecords.LibraryExercise(
+                id: $0["id"],
+                name: $0["name"],
+                type: $0["type"],
+                muscleGroups: $0["muscle_groups"],
+                weightIncrement: $0["weight_increment"])
+        }
     }
 
     private static func oldPrograms(in database: Database) throws -> [OldRecords.Program] {

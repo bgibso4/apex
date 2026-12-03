@@ -61,8 +61,8 @@ struct WorkoutCompleteTests {
             ])
         #expect(
             complete.records == [
-                WorkoutComplete.Row(name: "Weighted Pull-up", kind: "5-rep record", value: "45 lb"),
-                WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "209 lb"),
+                WorkoutComplete.Row(name: "Weighted Pull-up", kind: "5-rep record", value: "45 lb", gain: "+2.5"),
+                WorkoutComplete.Row(name: "Barbell Row", kind: "Est. 1RM PR", value: "209 lb", gain: "+6"),
             ])
     }
 
@@ -80,7 +80,8 @@ struct WorkoutCompleteTests {
         #expect(complete.records.isEmpty)
     }
 
-    /// A rep record's weight as entered, never rounded.
+    /// A rep record's weight as entered, never rounded, and its gain over the record it beat (42.5 lb for 3 reps or
+    /// more), as entered too.
     @Test func aRepRecordSaysItsWeightAsEntered() throws {
         let (app, live) = try startedAfterLastWeek()
         try log("weighted-pull-up", 1, SetValues(pounds: 47.5, reps: 3))
@@ -89,7 +90,7 @@ struct WorkoutCompleteTests {
 
         #expect(
             app.workout.complete?.records
-                == [WorkoutComplete.Row(name: "Weighted Pull-up", kind: "3-rep record", value: "47.5 lb")])
+                == [WorkoutComplete.Row(name: "Weighted Pull-up", kind: "3-rep record", value: "47.5 lb", gain: "+5")])
     }
 
     /// Done saves nothing and returns to the Workout tab, on today, which shows the session done.

@@ -11,11 +11,14 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         public let name: String
         public let kind: String
         public let value: String
+        /// How much it beat the record before by: "+6" (Ben, 2026-12-02).
+        public let gain: String
 
-        public init(name: String, kind: String, value: String) {
+        public init(name: String, kind: String, value: String, gain: String) {
             self.name = name
             self.kind = kind
             self.value = value
+            self.gain = gain
         }
     }
 
@@ -66,12 +69,17 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             SummaryStat([.number(rpe ?? RunProgress.undated)], label: "Avg RPE"),
         ]
         records = summary.records.map { record in
-            switch record.kind {
-            case .estimatedMax:
-                Row(name: record.exercise.name, kind: "Est. 1RM PR", value: record.kind.value)
-            case .reps(let count, _):
-                Row(name: record.exercise.name, kind: "\(count)-rep record", value: record.kind.value)
-            }
+            let kind =
+                switch record.kind {
+                case .estimatedMax: "Est. 1RM PR"
+                case .reps(let count, _): "\(count)-rep record"
+                }
+            return Row(
+                name: record.exercise.name,
+                kind: kind,
+                value: record.kind.value,
+                gain: record.kind.gain(over: record.beaten)
+            )
         }
         skipped = summary.skipped.map { Skipped(name: $0.exercise.name, reason: $0.reason?.title) }
     }

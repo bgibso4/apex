@@ -9,8 +9,6 @@ enum DayRing {
     case notLogged
     /// The moss circle, ringed in blue when it is today's.
     case done(isToday: Bool)
-    /// An earlier program's done day: the moss ring.
-    case doneEarlier
 
     private enum Metric {
         static let todayRing: CGFloat = 2
@@ -37,8 +35,6 @@ enum DayRing {
             Circle()
                 .fill(Tokens.Color.moss)
                 .strokeBorder(isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
-        case .doneEarlier:
-            Circle().strokeBorder(Tokens.Color.moss, lineWidth: Metric.ring)
         }
     }
 }

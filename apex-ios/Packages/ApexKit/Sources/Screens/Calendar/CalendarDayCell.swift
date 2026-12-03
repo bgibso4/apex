@@ -47,7 +47,6 @@ struct CalendarDayCell: View {
     @ViewBuilder private var circle: some View {
         switch day.mark {
         case .done: DayRing.done(isToday: day.isToday).circle
-        case .doneEarlier: DayRing.doneEarlier.circle
         case .today: DayRing.today.circle
         case .planned: DayRing.planned.circle
         case .notLogged: DayRing.notLogged.circle
@@ -60,7 +59,6 @@ struct CalendarDayCell: View {
     private var numberColor: Color {
         switch day.mark {
         case .done: Tokens.Color.onAccent
-        case .doneEarlier: Tokens.Color.moss
         case .today: Tokens.Color.text
         case .planned: Tokens.Color.textSecondary
         case .notLogged, .none: Tokens.Color.textMuted

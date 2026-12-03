@@ -173,8 +173,7 @@ import Training
     private func cell(_ day: Day, done: [HistoryEntry]) -> CalendarDay {
         let mark: CalendarDay.Mark =
             if !done.isEmpty {
-                done.contains { entry in progress.map { entry.run.isSameRun(as: $0.run) } ?? false }
-                    ? .done : .doneEarlier
+                .done
             } else if day == today {
                 .today
             } else if let progress, planned[day] != nil {

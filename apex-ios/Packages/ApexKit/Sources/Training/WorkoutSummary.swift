@@ -7,6 +7,8 @@ public struct WorkoutSummary: Equatable, Sendable {
     public struct Record: Equatable, Sendable {
         public let exercise: Exercise
         public let kind: PersonalRecord.Kind
+        /// The record it beat (`PersonalRecord.beaten`).
+        public let beaten: Double
     }
 
     /// An exercise with nothing logged, and why, if Ben said.
@@ -44,7 +46,7 @@ public struct WorkoutSummary: Equatable, Sendable {
         let rows = workout.exercises.flatMap(\.rows)
         self.minutes = minutes
         records = workout.exercises.compactMap { entry in
-            entry.record.map { Record(exercise: entry.exercise, kind: $0.kind) }
+            entry.record.map { Record(exercise: entry.exercise, kind: $0.kind, beaten: $0.beaten) }
         }
         setsLogged = rows.filter(\.isLogged).count
         setsPlanned = rows.count

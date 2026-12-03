@@ -13,9 +13,21 @@ extension LiveWorkoutModel {
         self.record = record
         readMeasures()
         readHistories(of: record.changes.map(\.exerciseID).filter { !historiesRead.contains($0) })
-        workout = LiveWorkout(
-            program: self.program, session: session, record: record, maxes: maxes, last: last, histories: histories)
+        rebuild()
         askIfOld()
+    }
+
+    /// The workout from what has been read: a main lift's weight planned to the Weight setting's step
+    /// (`Measures.plannedWeight`: 5 lb, 2.5 kg), so a kg weight filled in is the one the plan shows.
+    func rebuild() {
+        workout = LiveWorkout(
+            program: program,
+            session: session,
+            record: record,
+            maxes: maxes,
+            last: last,
+            histories: histories,
+            plannedWeight: measures.plannedWeight)
     }
 
     /// Reads the Weight setting into `measures`. A failed read keeps the unit the weights were shown in (a workout

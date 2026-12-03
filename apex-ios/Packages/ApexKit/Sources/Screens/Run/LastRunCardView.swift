@@ -8,6 +8,7 @@ import SwiftUI
 /// `margin-top:12px;padding-top:11px;gap:14px`; the button `margin-top:16px`).
 struct LastRunCardView: View {
     let lastRun: LastRun?
+    let log: () -> Void
 
     private enum Metric {
         static let padding = EdgeInsets.card(top: 14, bottom: 16)
@@ -48,8 +49,7 @@ struct LastRunCardView: View {
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .padding(.top, Metric.headerToHero)
                 }
-                // Opens Log a run in the segment's next pull request.
-                Button("Log a run") {}
+                Button("Log a run", action: log)
                     .buttonStyle(.primary)
                     .padding(.top, Metric.statsToButton)
             }

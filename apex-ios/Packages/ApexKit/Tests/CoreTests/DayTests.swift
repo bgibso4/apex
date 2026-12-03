@@ -31,6 +31,13 @@ struct DayTests {
         #expect(Day(instant, in: try #require(TimeZone(identifier: "Asia/Tokyo"))).iso == "2027-01-01")
     }
 
+    @Test func itsMidnightInGMTIsTheSameDayReadInGMT() throws {
+        let day = try #require(Day(iso: "2026-08-18"))
+
+        #expect(Day(day.midnightInGMT, in: .gmt) == day)
+        #expect(try calendar(in: "GMT").component(.day, from: day.midnightInGMT) == 18)
+    }
+
     @Test func isoRoundTrips() {
         #expect(Day(iso: "2026-08-03")?.iso == "2026-08-03")
     }

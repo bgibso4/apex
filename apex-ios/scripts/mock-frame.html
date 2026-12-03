@@ -88,11 +88,22 @@
   // the click goes up to the row. The mark matters: a screen shows the same word as a plain label too (a block's
   // name is on the preview's top card and is a row under Blocks), and a click on a label changes nothing, so the
   // picture would be of the state before the tap.
+  // Whether it is across the screen, not beside it. A page a demo keeps beside the screen, slid out of sight until it
+  // is pushed (the Run demo's Runs, `translateX(100%)`), still has its rows laid out: they are not on screen. Only
+  // the sides count: a row below the fold of a scrolling page is on its screen, and a tap still reaches it. The
+  // screen is the phone's (`data-screen-label`), not the window, which can be wider.
+  function onScreen(element) {
+    const box = element.getBoundingClientRect();
+    const screen = element.closest("[data-screen-label]").getBoundingClientRect();
+    return box.right > screen.left && box.left < screen.right;
+  }
+
   function tappable(text) {
     return named(text).filter(
       (element) =>
         element.closest("[data-screen-label]") &&
         element.getClientRects().length > 0 &&
+        onScreen(element) &&
         frame.contentWindow.getComputedStyle(element).cursor === "pointer"
     );
   }

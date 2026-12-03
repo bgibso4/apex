@@ -8,7 +8,7 @@ import SwiftUI
 /// Design: APEX README, Actions › Sheets. The header's measurements are the preview demo's
 /// (design/export/app/preview.dc.html); the line under the title is the type scale's 12/500, where the demo draws
 /// 13 (overview-decisions, turn 5).
-struct SheetFrame<Content: View>: View {
+struct SheetFrame<Content: View, Trailing: View>: View {
     enum Height {
         /// The large sheet, which stops under the status bar. Its content scrolls.
         case large
@@ -27,7 +27,10 @@ struct SheetFrame<Content: View>: View {
     var done: (() -> Void)?
     /// The ✓ is greyed and does nothing while what the sheet holds cannot be kept.
     var canBeDone = true
-    @ViewBuilder let content: Content
+    /// A sheet's own glass button at the top right in the ✓'s place: a run's detail sheet's ••• menu (the Run demo's
+    /// `ddOpen`). Drawn as the close button is.
+    let trailing: Trailing?
+    let content: Content
 
     @Environment(\.dismiss) private var dismiss
     /// The height of everything in the sheet, once it is laid out. Only a sheet as tall as its content asks.
@@ -41,6 +44,24 @@ struct SheetFrame<Content: View>: View {
     private let lineToContent: CGFloat = 12
     private let contentBottom: CGFloat = 24
     private let rimWidth: CGFloat = 1
+
+    init(
+        title: String?,
+        line: String?,
+        height: Height = .large,
+        done: (() -> Void)? = nil,
+        canBeDone: Bool = true,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.line = line
+        self.height = height
+        self.done = done
+        self.canBeDone = canBeDone
+        self.trailing = trailing()
+        self.content = content()
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,15 +101,12 @@ struct SheetFrame<Content: View>: View {
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget)
             .overlay(alignment: .leading) {
                 // The system's glass, so the phone's transparency setting applies to it.
-                Button("Close", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .font(Tokens.Typography.cardName)
-                    .foregroundStyle(Tokens.Color.text)
-                    .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                glassButton(Button("Close", systemImage: "xmark") { dismiss() })
             }
             .overlay(alignment: .trailing) {
-                if let done {
+                if let trailing {
+                    glassButton(trailing)
+                } else if let done {
                     Button("Done", systemImage: "checkmark", action: done)
                         .labelStyle(.iconOnly)
                         .font(Tokens.Typography.cardName)
@@ -99,6 +117,15 @@ struct SheetFrame<Content: View>: View {
                 }
             }
             .padding(.horizontal, headerInset)
+    }
+
+    private func glassButton(_ button: some View) -> some View {
+        button
+            .labelStyle(.iconOnly)
+            .font(Tokens.Typography.cardName)
+            .foregroundStyle(Tokens.Color.text)
+            .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 
     private var padded: some View {
@@ -114,5 +141,25 @@ struct SheetFrame<Content: View>: View {
         // Until the content has been measured, the system's own half sheet.
         case .content: [contentHeight.map(PresentationDetent.height) ?? .medium]
         }
+    }
+}
+
+extension SheetFrame where Trailing == Never {
+    /// A sheet with its close button and, where it keeps a change, the ✓.
+    init(
+        title: String?,
+        line: String?,
+        height: Height = .large,
+        done: (() -> Void)? = nil,
+        canBeDone: Bool = true,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.line = line
+        self.height = height
+        self.done = done
+        self.canBeDone = canBeDone
+        trailing = nil
+        self.content = content()
     }
 }

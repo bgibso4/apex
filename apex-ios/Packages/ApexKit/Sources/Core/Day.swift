@@ -40,6 +40,10 @@ public struct Day: Hashable, Comparable, Sendable {
 
     public var iso: String { midnight.formatted(Self.isoStyle) }
 
+    /// The day's midnight in GMT: the instant a system date picker shows as this day when it reads in GMT, and that
+    /// `Day(_:in: .gmt)` turns back into it.
+    public var midnightInGMT: Date { midnight }
+
     /// How many days after `other` this day is. Negative when it is earlier.
     public func days(since other: Self) -> Int {
         // Both are GMT midnights, so the calendar always has a whole number of days to give.

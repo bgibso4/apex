@@ -93,7 +93,7 @@ A control that shows no text is named by what it draws, written as the design's 
 
 The phone-only pages hand some taps to the app around them: the pause dialog's button and Resume program change the program's state for Home too, so the page sends the tap up and changes when the state comes back. `scripts/mock-frame.html` plays the app's part for that one message. What a page asks for that opens another screen (Browse programs, the red End Program) is not answered: a picture is of one page. The frame taps nothing until the page has finished loading, so what answers a tap is there: a screen can be laid out before its page's scripts have run, and a tap then changed nothing (issue 178).
 
-A tap lands on the one thing of that name the demo marks as answering a tap (a pointer cursor, on it or on the row around it). A screen shows the same word as a plain label too: "Base" is on the preview's top card and is a row under Blocks, and only the row is tapped. A state fails, with a message that names it and the text, when the screen has nothing to tap of that name, or more than one.
+A tap lands on the one thing of that name the demo marks as answering a tap (a pointer cursor, on it or on the row around it) and is on screen: a page a demo keeps beside the screen until it is pushed (the Run demo's Runs, `translateX(100%)`, with the tab's rows on it) is out of sight, and its rows are not counted. A screen shows the same word as a plain label too: "Base" is on the preview's top card and is a row under Blocks, and only the row is tapped. A state fails, with a message that names it and the text, when the screen has nothing to tap of that name, or more than one.
 
 No mock is captured by hand, so `make design-import` refreshes every image.
 

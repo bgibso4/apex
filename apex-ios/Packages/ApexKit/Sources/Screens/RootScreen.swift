@@ -30,6 +30,13 @@ public struct RootScreen: View {
         #if DEBUG
             .labSheet(model.lab)
         #endif
+        // The Program review covers the whole app, the tab bar too, from the last session's Done until ✕ or View
+        // program summary (3c): a layer, not a presentation (plan 2026-12-03-program-review).
+        .overlay {
+            if let review = model.review {
+                ProgramReviewScreen(model: review)
+            }
+        }
     }
 
     @ViewBuilder private func screen(for tab: AppTab) -> some View {

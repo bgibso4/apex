@@ -82,8 +82,22 @@ struct ProgramSummaryTests: SummaryTesting {
 
         #expect(
             lifts == [
-                LiftChange(exercise: try .sample("back-squat"), start: "250", end: "300", change: .gain("+50")),
-                LiftChange(exercise: try .sample("weighted-pull-up"), start: "35", end: "30", change: .loss("−5")),
+                LiftChange(
+                    exercise: try .sample("back-squat"),
+                    start: "250",
+                    end: "300",
+                    change: .gain("+50"),
+                    startPounds: 250,
+                    endPounds: 300
+                ),
+                LiftChange(
+                    exercise: try .sample("weighted-pull-up"),
+                    start: "35",
+                    end: "30",
+                    change: .loss("−5"),
+                    startPounds: 35,
+                    endPounds: 30
+                ),
             ])
     }
 
@@ -93,7 +107,14 @@ struct ProgramSummaryTests: SummaryTesting {
 
         #expect(
             try summary(on: home()).mainLifts == [
-                LiftChange(exercise: try .sample("back-squat"), start: "242.5", end: "242.5", change: .same)
+                LiftChange(
+                    exercise: try .sample("back-squat"),
+                    start: "242.5",
+                    end: "242.5",
+                    change: .same,
+                    startPounds: 242.5,
+                    endPounds: 242.5
+                )
             ])
     }
 
@@ -119,7 +140,8 @@ struct ProgramSummaryTests: SummaryTesting {
             minutes: 70
         )
 
-        let lines = try summary(on: home()).adherence
+        let summary = try summary(on: home())
+        let lines = summary.adherence
         let planned =
             try plannedSets(week: 1, session: "lower-strength-squat")
             + plannedSets(week: 7, session: "upper-strength-heavy-pull")
@@ -134,6 +156,9 @@ struct ProgramSummaryTests: SummaryTesting {
                 ProgramSummary.Line(label: "Missed", strong: "53", rest: " sessions"),
                 ProgramSummary.Line(label: "Most missed", strong: nil, rest: "Tuesday · 11 of the 53"),
             ])
+        // The Program review's "mostly Tuesdays" and Best streak: each done session stands alone.
+        #expect(summary.mostMissedDay == .tuesday)
+        #expect(summary.bestSessionStreak == 1)
     }
 
     /// With nothing rated there is no average; with one block rated, no "across blocks".
@@ -150,9 +175,11 @@ struct ProgramSummaryTests: SummaryTesting {
     @Test func withNothingMissedThereIsNoMostMissed() throws {
         for week in 1...11 { try doAll(ofWeek: week) }
 
-        let lines = try summary(on: home()).adherence
+        let summary = try summary(on: home())
 
-        #expect(lines.last == ProgramSummary.Line(label: "Missed", strong: "0", rest: " sessions"))
+        #expect(summary.adherence.last == ProgramSummary.Line(label: "Missed", strong: "0", rest: " sessions"))
+        #expect(summary.mostMissedDay == nil)
+        #expect(summary.bestSessionStreak == 55)
     }
 
     /// The report is of its own run: an earlier run's workouts, of the same program, count for nothing in it.
@@ -171,7 +198,14 @@ struct ProgramSummaryTests: SummaryTesting {
         #expect(summary.adherence.first?.strong == "1")
         #expect(
             summary.mainLifts == [
-                LiftChange(exercise: try .sample("back-squat"), start: "300", end: "300", change: .same)
+                LiftChange(
+                    exercise: try .sample("back-squat"),
+                    start: "300",
+                    end: "300",
+                    change: .same,
+                    startPounds: 300,
+                    endPounds: 300
+                )
             ])
     }
 

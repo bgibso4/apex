@@ -36,6 +36,9 @@ import Training
     var resume: () -> Void = {}
     /// Reads the app's data again. The app sets it: the read is one for every tab.
     var readAgain: () -> Void = {}
+    /// Set by the app: Done on Workout complete of workout `id`, after the tab is back on today. The app opens the
+    /// Program review when it did the run's last session (3c).
+    var finished: (UUID) -> Void = { _ in }
     /// Makes a workout's Session detail. The app sets it: Home holds where That day reads from.
     var sessionDetail: ((UUID) -> SessionDetailModel)?
     /// What is pushed over the tab: History, and Session detail (`WorkoutDestination`).
@@ -159,9 +162,12 @@ import Training
     }
 
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,
-    /// which shows it done.
+    /// which shows it done; the app then opens the Program review over it when the workout was the run's last
+    /// session (3c).
     public func done() {
+        let workout = complete?.workoutID
         showToday()
+        if let workout { finished(workout) }
     }
 
     /// The tab appeared: the app reads again, the day and the run with it.

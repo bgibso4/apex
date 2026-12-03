@@ -151,6 +151,18 @@ import Training
         }
     }
 
+    /// The Program review of the run the app is on, when finished workout `id` did its last session
+    /// (`RunProgress.didLastSession`): Workout complete's Done opens it (3c). Its Program summary, which View
+    /// program summary opens, is the same run's, read mid-run (the summary's own way in waits for the run's last
+    /// week to end), its Recovery card read from `recovery`. Nil for any other workout, and with no run.
+    package func review(after id: UUID, recovery: (any RecoverySource)?) -> ProgramReviewModel? {
+        guard let active = activeProgress, active.didLastSession(id) else { return nil }
+        let summary = ProgramSummaryModel(
+            progress: active, endedOn: nil, storage: storage, programs: programs, recovery: recovery)
+        let units = Loaded.reading("The units", logger: logger) { try storage.units() }
+        return ProgramReviewModel(summary: summary, of: active.program, units: units)
+    }
+
     /// Home's check-in over the same storage and programs, on the same day and clock.
     package func checkIn() -> CheckInModel {
         CheckInModel(storage: storage, programs: self.programs, today: today, now: now, zone: zone)

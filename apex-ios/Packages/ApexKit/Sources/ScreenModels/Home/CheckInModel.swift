@@ -5,10 +5,10 @@ import Observation
 import Training
 
 /// Home's next-day pain check-in: the card while one is due, the sheet it opens, the value picked there, Save and
-/// Not now. Due from 18 h to 48 h after the latest finished workout of any run, while it has no answer
-/// (`PainCheckIn.isDue(at:)`; home-decisions turns 21 and 22), whatever the program. Read with each read of Home, on
-/// the moment of the read: a window that opens while the app sits open shows at the next read (the bell, or the app
-/// coming back to the foreground).
+/// Not now. It asks about the newest run logged on the Run tab, on the day after its day and the day after that,
+/// while its Pain after is not given (`PainCheckIn.isDue`; home-decisions turns 21 and 22; Ben, 2026-12-03: "runs
+/// only"), whatever the program. Save writes that run's Pain after. Read with each read of Home, on the day of the
+/// read: a run logged or edited since shows at the next read (the bell, or the app coming back to the foreground).
 @Observable public final class CheckInModel {
     /// The card, nil when nothing is due, or the failure of the read that would say which.
     public private(set) var card: Loaded<CheckInCard?> = .loaded(nil)
@@ -25,27 +25,13 @@ import Training
     /// check-in"), on Home, since the sheet goes as it plays.
     public private(set) var saves = 0
 
-    private let storage: any CheckInStorage
-    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
-    /// made is named as edited (`ExerciseCatalog`).
-    private let programs: () -> [Program]
+    private let storage: any RunLogStorage & UnitsStorage
     private let today: () -> Day
-    private let now: () -> Date
-    private let zone: () -> TimeZone
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(
-        storage: any CheckInStorage,
-        programs: @autoclosure @escaping () -> [Program],
-        today: @escaping () -> Day,
-        now: @escaping () -> Date,
-        zone: @escaping () -> TimeZone
-    ) {
+    init(storage: any RunLogStorage & UnitsStorage, today: @escaping () -> Day) {
         self.storage = storage
-        self.programs = programs
         self.today = today
-        self.now = now
-        self.zone = zone
         refresh()
     }
 
@@ -69,13 +55,15 @@ import Training
         asking = nil
     }
 
-    /// Save: keeps the value picked as the workout's answer, now, where the phone is; the sheet closes and the card
-    /// goes with the read after it (no toast: the collapse is the confirmation, the owner on 2026-11-10). With
+    /// Save: keeps the value picked as the run's Pain after, read again so an edit made meanwhile is kept; the sheet
+    /// closes and the card goes with the read after it (no toast: the collapse is the confirmation, the owner on 2026-11-10). With
     /// nothing picked it does nothing. A write that fails is said, and the sheet and the card stay.
     public func save() {
         guard let pain, let asking else { return }
         let failed = StorageFailure.writing(failureTitle, logger: logger) {
-            try storage.ratePain(pain, ofWorkout: asking.workoutID, at: now(), in: zone())
+            guard var run = try storage.loggedRuns().first(where: { $0.id == asking.runID }) else { return }
+            run.painAfter = pain
+            try storage.saveRun(run)
         }
         guard let failed else {
             saves += 1
@@ -86,24 +74,13 @@ import Training
         failure = failed
     }
 
-    /// Reads the latest finished workout again, on the moment it is now. A workout of a program or session this
-    /// build lacks costs only the card and is logged, as the evening card's does: Home is not taken away for it.
+    /// Reads the newest run and the units again, on the day it is now.
     func refresh() {
-        let moment = now()
-        card = Loaded.reading("The check-in", logger: logger) { try storage.latestFinishedWorkout() }
-            .map { check in
-                guard let check, check.isDue(at: moment) else { return nil }
-                guard
-                    let session = programs().first(where: { $0.id == check.programID })?.sessions
-                        .first(where: { $0.id == check.workout.sessionID })
-                else {
-                    logger.error(
-                        "The check-in's workout is of a session this build lacks: \(check.programID, privacy: .public) \(check.workout.sessionID, privacy: .public)"
-                    )
-                    return nil
-                }
-                return CheckInCard(check.workout, session: session.name, today: today())
-            }
+        let today = today()
+        card = Loaded.reading("The check-in", logger: logger) {
+            guard let run = try storage.loggedRuns().first, PainCheckIn.isDue(run, on: today) else { return nil }
+            return CheckInCard(run, measures: Measures(try storage.units()), today: today)
+        }
         // With nothing to ask, or a read that failed, no sheet stays open on it.
         guard case .loaded(.some) = card else {
             asking = nil

@@ -57,6 +57,7 @@ struct ExerciseDetailModelTests: ProgressTesting {
         #expect(page.best == "373 · Aug 17")
         #expect(page.change == nil)
         #expect(page.isMainLift)
+        #expect(page.weight == nil)
     }
 
     /// The sessions newest first, and the records that stand.
@@ -99,7 +100,10 @@ struct ExerciseDetailModelTests: ProgressTesting {
         let accessory = try #require(
             program.sessions.flatMap(\.exercises).map(\.exercise).first { !mains.contains($0.id) && $0.takesWeight })
 
-        #expect(try page(detail(accessory)).isMainLift == false)
+        let shown = try page(detail(accessory))
+        #expect(shown.isMainLift == false)
+        #expect(shown.trend == nil)
+        #expect(shown.weight != nil)
     }
 
     /// Progress's lift tile pushes its Exercise detail on the tab (rule 6).

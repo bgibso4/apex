@@ -3,7 +3,10 @@
 This project’s pages, files, and uploads as this browser tab had them at export.
 Anything left out is listed below.
 
-## Contents
+This is zip 2 of 2. Unpack all 2 into one folder to get the whole project: a page in
+one zip can need files from another.
+
+## Contents of all 2 zips
 
 - `APEX App Demo.dc.html`
 - `APEX README.md`
@@ -23,20 +26,26 @@ Anything left out is listed below.
 - `History Explorations.dc.html`
 - `Home Demo.dc.html`
 - `Home Explorations.dc.html`
+- `Launch Screen Explorations.dc.html`
 - `Library Demo.dc.html`
 - `Library Explorations.dc.html`
 - `Motion Explorations.dc.html`
+- `Program Complete Explorations.dc.html`
 - `Program Overview Demo.dc.html`
 - `Program Overview Explorations.dc.html`
 - `Program Preview Demo.dc.html`
+- `Program Review Demo.dc.html`
 - `Program Summary Demo · Ended.dc.html`
 - `Program Summary Demo.dc.html`
 - `Program Summary Explorations.dc.html`
 - `Progress Demo.dc.html`
 - `Progress Explorations.dc.html`
+- `Run Demo.dc.html`
 - `Run Explorations.dc.html`
 - `Session Detail Demo.dc.html`
 - `Session Detail Explorations.dc.html`
+- `Settings Demo.dc.html`
+- `Settings Explorations.dc.html`
 - `Today Card Demo.dc.html`
 - `Workout Explorations.dc.html`
 - `Workout Landing Demo.dc.html`
@@ -58,11 +67,15 @@ Anything left out is listed below.
 - `app/preview.dc.html`
 - `app/program.dc.html`
 - `app/progress.dc.html`
+- `app/review.dc.html`
+- `app/run.dc.html`
 - `app/session.dc.html`
+- `app/settings.dc.html`
 - `app/summary.dc.html`
 - `app/summaryEnded.dc.html`
 - `app/workout.dc.html`
 - `calendar-decisions.md`
+- `complete-decisions.md`
 - `exercise-decisions.md`
 - `exercise-detail-notes.md`
 - `exercises-decisions.md`
@@ -93,6 +106,7 @@ Anything left out is listed below.
 - `ios27/t1.jpg`
 - `ios27/t1_s.jpg`
 - `ios27/t2.jpg`
+- `launch-decisions.md`
 - `logging-decisions.md`
 - `logo-mark.png`
 - `motion-decisions.md`
@@ -100,6 +114,7 @@ Anything left out is listed below.
 - `progress-decisions.md`
 - `run-decisions.md`
 - `session-decisions.md`
+- `settings-decisions.md`
 - `shots/audit/calendar.png`
 - `shots/audit/exercise.png`
 - `shots/audit/history.png`
@@ -107,6 +122,37 @@ Anything left out is listed below.
 - `shots/audit/ses.png`
 - `shots/audit/session.png`
 - `shots/audit/summary.png`
+- `shots/complete-t1-1a.png`
+- `shots/complete-t1-1b.png`
+- `shots/complete-t1-1c.png`
+- `shots/complete-t2-2a-1.png`
+- `shots/complete-t2-2a-2.png`
+- `shots/complete-t2-2a-3.png`
+- `shots/complete-t2-2a-4.png`
+- `shots/complete-t2-2a-5.png`
+- `shots/complete-t2-2a-6.png`
+- `shots/complete-t2-2b-1.png`
+- `shots/complete-t2-2b-2.png`
+- `shots/complete-t2-2b-3.png`
+- `shots/complete-t2-2b-4.png`
+- `shots/complete-t2-2b-5.png`
+- `shots/complete-t2-2b-6.png`
+- `shots/complete-t3-3a.png`
+- `shots/complete-t3-home.png`
+- `shots/complete-t3-wc.png`
+- `shots/complete-t4-4a-1.png`
+- `shots/complete-t4-4a-2.png`
+- `shots/complete-t4-4a-3.png`
+- `shots/complete-t4-4b-1.png`
+- `shots/complete-t4-4b-2.png`
+- `shots/complete-t4-4b-3.png`
+- `shots/complete-t4-4c-1.png`
+- `shots/complete-t4-4c-2.png`
+- `shots/complete-t5-5a-top.png`
+- `shots/complete-t5-5a.png`
+- `shots/complete-t5-5b-top.png`
+- `shots/complete-t5-5b.png`
+- `shots/complete-t5-glass-top.png`
 - `shots/exercise-35a.png`
 - `shots/exercise-35b.png`
 - `shots/exercise-35c.png`
@@ -255,6 +301,12 @@ Anything left out is listed below.
 - `shots/home-37b.png`
 - `shots/home-37c.png`
 - `shots/home-37d.png`
+- `shots/launch-t1-1a.png`
+- `shots/launch-t1-1b.png`
+- `shots/launch-t1-1c.png`
+- `shots/launch-t1-home.png`
+- `shots/launch-t2-2a.png`
+- `shots/launch-t2-2b.png`
 - `shots/library-1a.png`
 - `shots/library-1b.png`
 - `shots/library-1c.png`
@@ -267,6 +319,9 @@ Anything left out is listed below.
 - `shots/library-t3-3c.png`
 - `shots/library-t4-4a.png`
 - `shots/library-t4-4b.png`
+- `shots/motion-t6-home.png`
+- `shots/motion-t6-summary.png`
+- `shots/motion-t6-wc.png`
 - `shots/overview-1a-s.png`
 - `shots/overview-1a.png`
 - `shots/overview-1b.png`
@@ -399,17 +454,99 @@ Anything left out is listed below.
 - `shots/run-t1-1b-trends.png`
 - `shots/run-t1-1b.png`
 - `shots/run-t1-1c.png`
+- `shots/run-t10-12b-time.png`
+- `shots/run-t10-14a.png`
+- `shots/run-t10-14b.png`
+- `shots/run-t11-15a.png`
+- `shots/run-t11-15b.png`
+- `shots/run-t11-15c.png`
+- `shots/run-t11-16a-scrolled.png`
+- `shots/run-t11-16a.png`
+- `shots/run-t11-16b.png`
+- `shots/run-t11-17a.png`
+- `shots/run-t12-16a.png`
+- `shots/run-t12-18a-distance.png`
+- `shots/run-t12-18a-scrolled.png`
+- `shots/run-t12-18a.png`
+- `shots/run-t12-closed.png`
+- `shots/run-t13-19a.png`
+- `shots/run-t13-19b.png`
+- `shots/run-t13-19c.png`
+- `shots/run-t14-12a-now.png`
+- `shots/run-t14-12b-now.png`
+- `shots/run-t14-20a-menu.png`
+- `shots/run-t14-20a.png`
+- `shots/run-t14-20b-end.png`
+- `shots/run-t14-20b.png`
+- `shots/run-t16-21a.png`
+- `shots/run-t16-21b.png`
+- `shots/run-t16-6b-tab.png`
+- `shots/run-t17-log-backdated.png`
+- `shots/run-t17-log.png`
+- `shots/run-t17-tab.png`
+- `shots/run-t18-22a.png`
+- `shots/run-t18-22b.png`
+- `shots/run-t18-22c.png`
+- `shots/run-t18-22d.png`
+- `shots/run-t19-23a.png`
+- `shots/run-t19-23b.png`
+- `shots/run-t19-23c.png`
+- `shots/run-t19-23d.png`
 - `shots/run-t2-2a.png`
 - `shots/run-t2-2b.png`
 - `shots/run-t2-2c.png`
 - `shots/run-t2-4a.png`
 - `shots/run-t2-4b.png`
+- `shots/run-t20-23e.png`
+- `shots/run-t21-25a-dist.png`
+- `shots/run-t21-25a-time.png`
+- `shots/run-t21-25b-dist.png`
+- `shots/run-t21-25b-time.png`
+- `shots/run-t21-rest.png`
+- `shots/run-t22-26a.png`
+- `shots/run-t22-26b.png`
+- `shots/run-t23-27a.png`
+- `shots/run-t23-27b.png`
+- `shots/run-t23-27c.png`
+- `shots/run-t23-27d.png`
+- `shots/run-t24-28a.png`
+- `shots/run-t24-28b.png`
 - `shots/run-t3-5a.png`
 - `shots/run-t3-5b-open.png`
 - `shots/run-t3-5b.png`
 - `shots/run-t3-6a.png`
 - `shots/run-t3-6b.png`
+- `shots/run-t4-7a-drag.png`
+- `shots/run-t4-7a.png`
+- `shots/run-t4-7b-drag.png`
+- `shots/run-t4-7b.png`
+- `shots/run-t5-8a-drag.png`
+- `shots/run-t5-8a.png`
+- `shots/run-t6-9a.png`
+- `shots/run-t6-9b.png`
+- `shots/run-t7-10a-empty.png`
+- `shots/run-t7-10a.png`
+- `shots/run-t7-10b.png`
+- `shots/run-t8-11a-time.png`
+- `shots/run-t8-11a.png`
+- `shots/run-t8-11b.png`
+- `shots/run-t8-11c.png`
+- `shots/run-t9-12a.png`
+- `shots/run-t9-12b.png`
+- `shots/run-t9-12c.png`
+- `shots/run-t9-13-distance.png`
+- `shots/run-t9-13a.png`
+- `shots/run-t9-13b.png`
 - `shots/session-14a.png`
+- `shots/settings-t1-1a.png`
+- `shots/settings-t1-1b.png`
+- `shots/settings-t2-2a.png`
+- `shots/settings-t2-2b.png`
+- `shots/settings-t3-3a.png`
+- `shots/settings-t3-3b.png`
+- `shots/settings-t3-disconnect.png`
+- `shots/settings-t3-import.png`
+- `shots/settings-t3-whoop-off.png`
 - `shots/summary-11-1a.png`
 - `shots/summary-11-1b.png`
 - `shots/summary-11-2a.png`
@@ -466,10 +603,14 @@ Anything left out is listed below.
 - `support.js`
 - `workout-decisions.md`
 - `workout-notes.md`
+- `_runtime/` — what runs the pages in a browser; not part of the design
 
 ## Viewing
 
-To view a page, start a local web server in this folder (for example `python3 -m http.server`), then open a page through it. These are the project’s own files, so a page that relies on the editor may not run from a folder.
+Unpack all the zips into one folder, then double-click a page to open it. Each page has one added script tag, which loads `_runtime/open-from-disk.js`.
+`_runtime/` holds copies of the text files as they were at export, so a page opened this way doesn’t show later edits to them. Files over 8 MB have no copy, and copies stop at 128 MB in all.
+After editing, or if a page looks empty or broken, start a local web server in this folder (for example `python3 -m http.server`) and open the page through it.
+A page that relies on the editor, or calls Claude, may not run from a folder.
 
 ## Left out of this export
 

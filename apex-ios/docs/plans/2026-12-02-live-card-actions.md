@@ -232,3 +232,17 @@ step 3, `LiveWorkoutModel+Swap.swift` (`swapLabel`, `swapTapped`, `openAdd`, `pi
 `closePicker`), `ExercisePicker`, `AllExercisesModel.page` shared, `sections(…excluding:)`, History's read carries
 changes, `LiveWorkoutModel+Reading.swift` (moved for the 250-line limit), tests `LiveWorkoutSwapTests`. Next: run
 `make fast`, then step 4 (views).
+
+## Hand-off (seg5v, 2026-12-02 23:45): C coded, pictures to re-record, not pushed
+
+Steps 1-4 are built (`20d15f0f`, main merged `e61f1bbc`, AGENTS.md `84e1b63c`): `make fast` green, `make build` green,
+lint clean. `make affected` (mac before the run: CPU 60% idle, load 3.70 · calm): 34 passed, 1 failed:
+`LivePictureTests` states `live.exercises`, `live.rpe`, `live.prompt` differ because the open card's foot now
+draws Swap in its middle place (the demo's Detail · Swap · Note). Next: shut down and boot this checkout's simulator
+fresh, `make snapshots-record ONLY=ApexSnapshotTests/LivePictureTests`, `make retest`, `make compare` for the three
+and open them; pictures for Ben into `~/projects/apex/apex-ios/build/seg5v/` (the foot, the picker, Workout
+complete's Added and Swapped, by eye: no designed state reaches them); `make unused`; review; push; gate.
+NEEDS BEN: the picker has no suggestions, reasons or filter; Swap only while nothing is logged; Reorder's bin is a
+button (the demo swipes); Workout complete lists Added, Swapped, Skipped in that order; an added exercise with nothing
+logged counts as skipped; Session detail's target for an added exercise reads its last time's reps ("3 × 0" when
+never done).

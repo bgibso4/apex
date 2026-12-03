@@ -42,7 +42,6 @@ struct ReorderSheetView: View {
                     name(row, color: Tokens.Color.text)
                 }
             }
-            .padding(.horizontal, Tokens.Spacing.screenPadding)
         }
     }
 

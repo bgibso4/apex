@@ -4,7 +4,7 @@ enum WorkoutOrder {
     /// slot has is passed over.
     static func arranged<Slot>(_ slots: [Slot], by order: [Exercise.ID], id: (Slot) -> Exercise.ID) -> [Slot] {
         let place = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
-        let key = { (offset: Int, slot: Slot) in (place[id(slot)] ?? order.count + offset, offset) }
+        func key(_ offset: Int, _ slot: Slot) -> (Int, Int) { (place[id(slot)] ?? order.count + offset, offset) }
         return slots.enumerated().sorted { key($0.offset, $0.element) < key($1.offset, $1.element) }.map(\.element)
     }
 }

@@ -27,10 +27,6 @@ extension DesignedState {
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.
             live.show(.postWorkout)
             live.askToFinish()
-        case .liveReorder:
-            // The demo's ••• › Reorder, over the Exercises part.
-            live.show(.exercises)
-            live.openReorder()
         default: break
         }
     }

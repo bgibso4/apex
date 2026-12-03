@@ -39,7 +39,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveFailure = "live.failure"
     case liveComplete = "live.complete"
     case liveSkip = "live.skip"
-    case liveReorder = "live.reorder"
     case sessionRead = "session.read"
     case sessionEdit = "session.edit"
     case historyList = "history.list"
@@ -96,8 +95,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
-            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .liveReorder, .sessionRead,
-            .sessionEdit:
+            .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionEdit:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest:

@@ -30,7 +30,7 @@ What Add planned is a fact of that workout, like the order. So it is stored, not
 
 - Migration **v20** (the lead's number: the Run tab holds v19; merge main before the gate so v19 is under it): `ALTER TABLE workout_change ADD COLUMN
   planned_sets INTEGER` and `planned_kind TEXT`, with CHECKs: NULL for a swap (`replaces IS NOT NULL`); for an add,
-  `planned_sets` 1 to 20 and `planned_kind` IN ('reps', 'seconds', 'meters'). Rows from before v19 stay NULL, and
+  `planned_sets` 1 or more (built: no upper cap, as no other set count has one) and `planned_kind` IN ('reps', 'seconds', 'meters'). Rows from before v19 stay NULL, and
   `LiveWorkout` falls back to today's `added(_:last:)` for them. `schema.sql`, `MigrationTests`, data.md.
 - `Training/WorkoutChange.swift`: `planned: Plan?` (`sets: Int`, `kind: SetWork.Kind`, or the `Amount` with 0).
 - `WorkoutStorage.addToWorkout(_:order:)` becomes `addToWorkout(_:planned:order:)`. `LiveWorkoutModel+Swap.addPicked`
@@ -126,7 +126,15 @@ Not built, so not listed: Set est. 1RM (decimal pad, short sheet) and Log a run.
   which pictures move.
 - HOLD until the lead says go (CI takes one PR at a time).
 
+## Review of PR 1 (second agent), taken
+
+- A failed read of last time no longer adds the exercise (its plan would be kept for good): fixed, tested.
+- The fallback for an add with no plan kept is tested.
+- Not taken: holding `SetWork.Amount` in the plan instead of `PlanKind`: an amount has five cases and the columns
+  hold three, so the plan's own kind keeps the other two out. No upper cap on `planned_sets` (above).
+
 ## Hand-off
 
 - 2026-12-03, seg5v: plan written, nothing built. Approved; held. On go: PR 1 (section 1, v20, red test first), then
   PR 2 (section 2: three shared pieces, then each sheet; name the pictures that move).
+- 2026-12-03 04:58, seg5v: PR 1 built (58a5835 + review fixes), Mac tests green; next push, PR, gate, then PR 2.

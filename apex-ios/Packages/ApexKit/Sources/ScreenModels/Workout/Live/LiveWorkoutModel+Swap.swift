@@ -53,8 +53,9 @@ extension LiveWorkoutModel {
             slots.insert(id, at: current)
             order = slots
         }
-        // Its plan is kept with it, from its last time, read now if the workout has not read it yet.
-        readHistories(of: [id].filter { !historiesRead.contains($0) })
+        // Its plan is kept with it, from its last time, read now if the workout has not read it yet: a plan from a
+        // failed read would be kept for good, so then nothing is added.
+        guard readHistories(of: [id].filter { !historiesRead.contains($0) }) else { return }
         let plan = WorkoutChange.Plan(last: last[id])
         guard write("Could not add the exercise", { try storage.addToWorkout(id, plan: plan, order: order) })
         else { return }
@@ -80,15 +81,20 @@ extension LiveWorkoutModel {
 
     /// Reads what `ids` did the last time and their PR histories, for exercises that came into the workout. A read
     /// that fails is said; the card then starts empty.
-    func readHistories(of ids: [Exercise.ID]) {
-        guard !ids.isEmpty else { return }
-        historiesRead.formUnion(ids)
+    /// Reads the last times and lift histories of `ids`; false, said, when the read fails, so they are read again
+    /// next time.
+    @discardableResult
+    func readHistories(of ids: [Exercise.ID]) -> Bool {
+        guard !ids.isEmpty else { return true }
         do {
             last.merge(try storage.lastTimes(of: ids)) { _, new in new }
             histories.merge(try storage.liftHistories(of: ids)) { _, new in new }
+            historiesRead.formUnion(ids)
+            return true
         } catch {
             failureTitle = "Could not read your last sets"
             failure = StorageFailure(reason: String(describing: error))
+            return false
         }
     }
 }

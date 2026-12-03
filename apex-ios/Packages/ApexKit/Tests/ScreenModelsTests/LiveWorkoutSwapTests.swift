@@ -112,6 +112,19 @@ struct LiveWorkoutSwapTests {
         #expect(live.picker?.picked == nil)
     }
 
+    /// A plan from a failed read of last time would be kept for good: nothing is added, the picker stays open.
+    @Test func addWhoseLastTimeCannotBeReadAddsNothing() throws {
+        let failing = FailingStorage(fixture.store)
+        let (_, live) = try fixture.started(failing)
+        live.openAdd()
+        live.pickRow("lat-pulldown")
+        failing.failsLastTimesRead = true
+        live.addPicked(next: false)
+        #expect(live.failure != nil)
+        #expect(live.picker?.picked == "lat-pulldown")
+        #expect(try fixture.store.openWorkout()?.changes.isEmpty == true)
+    }
+
     @Test func aSwapThatFailsIsSaidAndChangesNothing() throws {
         let failing = FailingStorage(fixture.store)
         let (_, live) = try fixture.started(failing)

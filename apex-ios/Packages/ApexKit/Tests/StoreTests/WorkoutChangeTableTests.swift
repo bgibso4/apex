@@ -5,9 +5,8 @@ import Testing
 @testable import Store
 
 /// The table migrations `v17` and `v20` make, `workout_change`: an exercise swapped in for a planned one, or added
-/// with what Add planned. What it
-/// takes, and each shape it refuses. Rows go in as SQL, past the store's own statements, as a restore or a later
-/// writer could.
+/// with what Add planned. What it takes, and each shape it refuses. Rows go in as SQL, past the store's own
+/// statements, as a restore or a later writer could.
 struct WorkoutChangeTableTests {
     private static let run = "0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b"
     private static let workoutID = "00000000-0000-4000-8000-000000000001"

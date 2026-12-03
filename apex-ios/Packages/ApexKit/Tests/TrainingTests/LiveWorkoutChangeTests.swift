@@ -131,6 +131,15 @@ struct LiveWorkoutChangeTests {
         #expect(summary.added.map(\.sets) == [4])
     }
 
+    /// An add kept before `v20` has no plan: it is worked out from last time, as it was before.
+    @Test func anAddedExerciseWithNoPlanKeptIsPlannedFromLastTime() throws {
+        let last = LastTime(sets: [1: SetValues(seconds: 45), 2: SetValues(seconds: 40)], rpe: nil)
+        let live = workout([add(Self.sled)], last: ["sled": last])
+        let entry = try #require(live.exercises.last)
+        #expect(entry.planned.sets == 2)
+        #expect(entry.planned.amount == .seconds(45))
+    }
+
     @Test func anAddedExercisesPlanIsWorkedOutFromLastTime() {
         let last = LastTime(sets: [1: SetValues(seconds: 45), 2: SetValues(seconds: 40)], rpe: nil)
         #expect(WorkoutChange.Plan(last: last) == WorkoutChange.Plan(sets: 2, kind: .seconds, amount: 45))

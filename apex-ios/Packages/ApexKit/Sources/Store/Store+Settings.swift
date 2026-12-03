@@ -17,8 +17,10 @@ extension Store: UnitsStorage {
             distance: values["distance"].flatMap(DistanceUnit.init(rawValue:)) ?? Units.standard.distance)
     }
 
+    /// Keeps the Weight setting, changed in place; the Distance setting is left as it is.
     public func setWeightUnit(_ unit: WeightUnit) throws { try set("weight", to: unit.rawValue) }
 
+    /// Keeps the Distance setting, changed in place; the Weight setting is left as it is.
     public func setDistanceUnit(_ unit: DistanceUnit) throws { try set("distance", to: unit.rawValue) }
 
     /// The setting's one row, made or changed in place; a value it already holds changes nothing.

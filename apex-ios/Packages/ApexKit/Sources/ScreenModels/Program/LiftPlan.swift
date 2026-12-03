@@ -57,21 +57,29 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
     public let line: String
     public let blocks: [Block]
 
-    /// `max` is the lift's est. 1RM in pounds. Nil when it has none: its weeks then read in percentages.
-    /// `progress` is a run of the program. Nil for a program with none.
-    package init(of lift: MainLift, in program: Program, max: Double?, progress: RunProgress? = nil) {
+    /// `max` is the lift's est. 1RM in pounds. Nil when it has none: its weeks then read in percentages. Weights
+    /// are shown in `measures`. `progress` is a run of the program. Nil for a program with none.
+    package init(
+        of lift: MainLift,
+        in program: Program,
+        max: Double?,
+        progress: RunProgress? = nil,
+        measures: Measures = .standard
+    ) {
         id = lift.lift.id
         title = lift.lift.name
-        let source = max.map { "from your est. 1RM \(ProgressionText.pounds(Int($0.rounded())))" } ?? "no est. 1RM yet"
+        let source = max.map { "from your est. 1RM \(measures.wholeWeightWithUnit($0))" } ?? "no est. 1RM yet"
         line = "\(progress == nil ? "In" : "Planned in") \(program.name) · \(source)"
         blocks = program.blocks.enumerated().map { index, block in
             let weeks = program.weeks(of: lift, inBlock: index)
             return Block(
                 id: index,
                 name: block.name,
-                note: progress == nil ? ProgressionText.span(of: weeks, max: nil) : ProgressionText.schemes(of: weeks),
+                note: progress == nil
+                    ? ProgressionText.span(of: weeks, max: nil, measures: measures)
+                    : ProgressionText.schemes(of: weeks),
                 rows: zip(program.weeks(ofBlock: index), weeks).map { number, week in
-                    Row(number: number, week: week, max: max, progress: progress)
+                    Row(number: number, week: week, max: max, progress: progress, measures: measures)
                 }
             )
         }
@@ -79,11 +87,17 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
 }
 
 nonisolated extension LiftPlan.Row {
-    fileprivate init(number: Int, week: ProgressionText.Week, max: Double?, progress: RunProgress?) {
+    fileprivate init(
+        number: Int,
+        week: ProgressionText.Week,
+        max: Double?,
+        progress: RunProgress?,
+        measures: Measures
+    ) {
         let planned = ProgressionText.planned(week.work)
         let percent = planned.map { ProgressionText.percent($0.percent) }
         let weight = planned.flatMap { planned in
-            max.map { ProgressionText.pounds(PlannedWeight.pounds(percent: planned.percent, of: $0)) }
+            max.map { measures.weightWithUnit(measures.plannedWeight(percent: planned.percent, of: $0)) }
         }
         self.init(
             id: number,

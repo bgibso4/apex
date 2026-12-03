@@ -21,6 +21,14 @@ struct PlannedWeightTests {
         #expect(PlannedWeight.pounds(percent: 50, of: 205) == 105)
     }
 
+    /// In kilograms the step is 2.5 kg, a half going up (units plan, NEEDS BEN 1).
+    @Test func aPlannedWeightInKilogramsIsTheNearestTwoAndAHalf() {
+        #expect(PlannedWeight.kilograms(116.85) == 117.5)
+        #expect(PlannedWeight.kilograms(101.24) == 100)
+        #expect(PlannedWeight.kilograms(101.25) == 102.5)
+        #expect(PlannedWeight.kilograms(1) == 0)
+    }
+
     @Test func aWeightUnderHalfAStepIsNothing() {
         #expect(PlannedWeight.pounds(percent: 10, of: 20) == 0)
     }

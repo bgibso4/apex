@@ -9,7 +9,7 @@ extension LiveWorkoutModel {
     /// The card's middle foot pill (`ExerciseCard.swap`).
     func swapLabel(of exerciseID: Exercise.ID) -> String? {
         workout.exercises.first { $0.exercise.id == exerciseID }.flatMap {
-            ExerciseCard($0, running: workout.running).swap
+            ExerciseCard($0, running: workout.running, measures: measures).swap
         }
     }
 
@@ -66,6 +66,13 @@ extension LiveWorkoutModel {
 
     /// ✕, a swipe down: nothing changes.
     public func closePicker() { picker = nil }
+
+    /// The sheet's change to the picker (its search): taken only while that picker is open. A field writes once
+    /// more as its sheet leaves; taken after a pick or ✕, that late change opened the picker again (`changeNote`).
+    public func changePicker(_ changed: ExercisePicker) {
+        guard picker?.purpose == changed.purpose else { return }
+        picker = changed
+    }
 
     private func openPicker(_ purpose: ExercisePicker.Purpose) {
         do {

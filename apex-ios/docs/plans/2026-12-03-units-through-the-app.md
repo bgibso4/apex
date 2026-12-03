@@ -1,11 +1,11 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
-**Where this stands (rev1, 2026-12-03):** U1 built on `feat/ios-units-exercise` (the lead's go, 2026-12-03: U1 only;
-U2 after U1 merges, U3 after #273, U4 after perf1's review PR 1, which already draws its weights through `Measures`;
-U5 waits for Ben's answer on issue 262, where the defaults below are recorded). Sources:
-`docs/decisions/2026-12-02-design-export/changes.md` (follow-ups 7 and 11, the README's **Units** rule), issue 262 (the
-defaults taken), PR 260 (the foundation: `Measures`, `Units`, `UnitsStorage`), PR 268 (Settings). File:line is `main` at
-f2e7ae34, paths under `Packages/ApexKit/Sources/` unless they start with `apex-ios/`.
+**Where this stands (rev1, 2026-12-03):** U1 merged (#278). U2 is PR #287. U3 is docs1's, on a branch from main. U4
+after perf1's review PR 1, which already draws its weights through `Measures`. U5 is unblocked (Ben on issue 262, 4:
+a weight typed in kg is kept exactly in its own column). Sources: `docs/decisions/2026-12-02-design-export/changes.md`
+(follow-ups 7 and 11, the README's **Units** rule), issue 262 (the defaults taken), PR 260 (the foundation: `Measures`,
+`Units`, `UnitsStorage`), PR 268 (Settings). File:line is `main` at f2e7ae34, paths under `Packages/ApexKit/Sources/`
+unless they start with `apex-ios/`.
 
 ## The rule and what is already done
 
@@ -194,3 +194,11 @@ model's failing-read test still giving `.failed`, its kilograms state in `design
   steps). Until U2, in kg the Swap/Add picker's best is in kg while the live cards are in lb, and a failed read of the
   setting blocks opening the picker. Until U5, Set est. 1RM's sheet is in pounds beside Exercise detail's kg (NEEDS BEN
   at hand-over).
+- 2026-12-03: U1's gate failed on `live.rpe` alone (issue 256), #278 waits for Ben. U2 built on `feat/ios-units-live`,
+  stacked on U1: `LiveWorkoutModel.measures` (read on open and every read), cards, prompt, Workout complete, the
+  glance; `live.kilograms`, `live.completeKilograms`; `LiveUnitsTests`. Scope narrowed with the lead: the set
+  editor's "lb" caption and wheel labels move to U5 with the wheel (a kg caption over pound values would be wrong).
+- 2026-12-03: #282 raised the picture limit to delta E 2.5 (issue 256, Ben's A). U1 (#278) merged as 2dff37ec after
+  the one allowed re-run (the first run's two journeys slowed inside another checkout's index build). U2 takes main.
+  Ben on issue 262, 4: a weight typed in kg is kept exactly in its own column, so U5 is unblocked; it adds a Mac test
+  that fails on a unit written outside `Measures` in Screens and ScreenModels, and a last sweep.

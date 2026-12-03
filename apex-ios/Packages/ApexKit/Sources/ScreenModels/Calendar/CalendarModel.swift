@@ -30,7 +30,7 @@ import Training
     /// Today's card and an upcoming one: open the session's preview. Whoever pushed Calendar sets it.
     var showSession: (SessionPreview) -> Void = { _ in }
 
-    private let storage: any HistoryStorage & ProgramsStorage
+    private let storage: any HistoryStorage & ProgramsStorage & UnitsStorage
     private let programs: [Program]
     private let recovery: (any RecoverySource)?
     private let source: () -> Source
@@ -46,7 +46,7 @@ import Training
 
     /// `recovery` is where a card's Recovery · Sleep · Strain are read from; nil for none.
     init(
-        storage: any HistoryStorage & ProgramsStorage,
+        storage: any HistoryStorage & ProgramsStorage & UnitsStorage,
         programs: [Program],
         recovery: (any RecoverySource)?,
         source: @escaping () -> Source
@@ -99,7 +99,7 @@ import Training
     }
 
     /// A card tapped: a done one opens its workout's Session detail, today's and an upcoming one the preview of
-    /// its session, the est. 1RMs read as it opens (a failed read is said on the preview). A missed or rest
+    /// its session, the est. 1RMs and the units read as it opens (a failed read is said on the preview). A missed or rest
     /// card opens nothing.
     public func open(_ card: CalendarDayCard) {
         switch card.target {
@@ -108,8 +108,14 @@ import Training
         case .session(let planned, let day):
             // A card has a session to open only from the run read with it.
             guard let progress else { return }
-            let maxes = storage.readEstimatedMaxes(logger: logger)
-            showSession(SessionPreview(of: planned.session, inWeek: planned.week, day: day, in: progress, maxes: maxes))
+            showSession(
+                SessionPreview(
+                    of: planned.session,
+                    inWeek: planned.week,
+                    day: day,
+                    in: progress,
+                    maxes: storage.readEstimatedMaxes(logger: logger),
+                    measures: storage.readMeasures(logger: logger)))
         case nil:
             break
         }

@@ -17,6 +17,8 @@ struct ExerciseRollers: UIViewRepresentable {
 
     /// The demo's row sizes by distance from the pick: 19, 16, then 14.
     private static let rowSizes: [CGFloat] = [19, 16, 14]
+    /// The demo's row colours by distance from the pick (`fcol`).
+    private static let rowColors = [Tokens.Color.text, Tokens.Color.textSecondary, Tokens.Color.textMuted]
 
     func makeUIView(context: Context) -> UIPickerView {
         let picker = UIPickerView()
@@ -59,8 +61,9 @@ struct ExerciseRollers: UIViewRepresentable {
             columns[component].count
         }
 
-        /// The demo's type: the picked row 19/700 in the text colour, the next 16 and the rest 14, both regular and
-        /// muted (Ben, 2026-12-03: decisions page, card 32). A row's size follows the pick once the wheel settles.
+        /// The demo's type: the picked row 19/700 in the text colour, the next 16 in the secondary grey, the rest 14 in
+        /// the muted one, both regular (Ben, 2026-12-03: decisions page, card 32). A row follows the pick once the
+        /// wheel settles.
         func pickerView(
             _ pickerView: UIPickerView,
             viewForRow row: Int,
@@ -75,7 +78,7 @@ struct ExerciseRollers: UIViewRepresentable {
             label.font = .systemFont(
                 ofSize: ExerciseRollers.rowSizes[min(distance, ExerciseRollers.rowSizes.count - 1)],
                 weight: distance == 0 ? .bold : .regular)
-            label.textColor = UIColor(distance == 0 ? Tokens.Color.text : Tokens.Color.textSecondary)
+            label.textColor = UIColor(ExerciseRollers.rowColors[min(distance, ExerciseRollers.rowColors.count - 1)])
             return label
         }
 

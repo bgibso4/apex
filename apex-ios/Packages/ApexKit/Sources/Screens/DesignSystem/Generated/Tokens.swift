@@ -124,6 +124,7 @@ enum Tokens {
         static let celebrationTitle = Font.system(size: 32, weight: .heavy).monospacedDigit()
         static let celebrationTitleTracking: CGFloat = -0.6
         static let completeTitle = Font.system(size: 26, weight: .heavy).monospacedDigit()
+        static let completeTitleTracking: CGFloat = -0.4
         static let dayTitle = Font.system(size: 16, weight: .bold).monospacedDigit()
         static let earnedEyebrow = Font.system(size: 10, weight: .bold).monospacedDigit()
         static let earnedEyebrowTracking: CGFloat = 1.1

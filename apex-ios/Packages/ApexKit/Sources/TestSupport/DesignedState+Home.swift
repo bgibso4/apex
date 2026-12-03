@@ -18,7 +18,7 @@ extension DesignedState {
                         today: .mockToday,
                         now: .mockNow,
                         workout: { store in
-                            try Self.tuesday(in: store)
+                            try Self.record(in: store)
                             try store.pauseRun(on: .mockToday)
                         }
                     ),
@@ -27,7 +27,7 @@ extension DesignedState {
             // The Home demo's `Ended` state: Pillars, ended on the day the mocks are drawn on, with its record, and
             // the check-in of its last session, Tuesday's, done in the demo's 32 minutes.
             let programs = ProgramsModel.samples(run: .pillars, today: .mockToday, now: .mockNow) { store in
-                try Self.done(in: store, except: [.fixture("2026-08-14"), .fixture("2026-08-17")], minutes: 32)
+                try Self.record(in: store)
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
@@ -38,21 +38,21 @@ extension DesignedState {
             return app
         default:
             // The Home demo as it opens: Pillars in week 3 of 11, on the Thursday the mocks are drawn on, at its
-            // clock's 7:52, with the demo's recovery and its check-in: Tuesday's session done (This week's moss 18)
-            // and not yet rated.
+            // clock's 7:52, with the demo's recovery, its record (`record(in:)`) and its check-in: Tuesday's
+            // session done (This week's moss 18) and not yet rated.
             return AppModel(
                 home: HomeModel(
-                    programs: .samples(run: .pillars, today: .mockToday, now: .mockNow, workout: Self.tuesday),
+                    programs: .samples(run: .pillars, today: .mockToday, now: .mockNow, workout: Self.record),
                     recovery: SampleRecovery()))
         }
     }
 
-    /// The Home demo's check-in: Tuesday's session of week 3 done at 5:30 pm in the demo's 32 minutes ("Tue’s run ·
-    /// 32 min"), 37 h 50 m before the demo's clock, with no answer.
-    private static func tuesday(in store: Store) throws {
-        guard let start = ISO8601DateFormatter().date(from: "2026-08-18T17:30:00Z") else { return }
-        try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-push", at: start, in: .gmt)
-        try store.finishWorkout(at: start.addingTimeInterval(32 * 60))
+    /// The Home demo's record, as its `Ended` state has it (`done(in:except:minutes:)`): every session before the
+    /// day the mocks are drawn on done but a Friday of week 2, which the demo's columns miss, and this week's
+    /// Monday, which its This week draws dashed. Its check-in is Tuesday's session of week 3, done at 5:30 pm in
+    /// the demo's 32 minutes ("Tue’s run · 32 min"), 37 h 50 m before the demo's clock, with no answer.
+    private static func record(in store: Store) throws {
+        try done(in: store, except: [.fixture("2026-08-14"), .fixture("2026-08-17")], minutes: 32)
     }
 }
 

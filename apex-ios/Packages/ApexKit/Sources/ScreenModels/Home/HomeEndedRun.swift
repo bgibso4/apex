@@ -10,17 +10,21 @@ public nonisolated struct HomeEndedRun: Equatable, Sendable {
     /// This week: seven days of the calendar's week, as with the run active, but nothing after its last day is
     /// planned, so nothing there is ringed.
     public let week: [WeekStripDay]
-    /// The ended program's card: its name, and each week's bar filled by the share of its sessions done.
+    /// The ended program's card: its name, and each week's column filled by the share of its sessions done.
     public let card: ProgramCard
     /// At the card's right: "Ended Aug 20".
     public let note: String
+    /// Under the card's columns: Adherence · PRs · Sessions, counted up to the day it ended (`RunStats`).
+    public let stats: [Stat]
 
-    init(_ ended: EndedProgram) {
+    /// `history` is the run's finished workouts as History knows them; nil when they were not read.
+    init(_ ended: EndedProgram, history: [HistoryEntry]?) {
         let progress = ended.progress
         let last = ended.endedOn
         eyebrow = ended.line
         week = WeekStripDay.week(of: progress, planned: progress.planned.filter { $0.key <= last }, meaning: .date)
-        card = ProgramCard(ended: progress, on: last)
+        card = ProgramCard(ended: progress)
         note = "Ended \(last.monthAndDay)"
+        stats = RunStats.of(progress, endingOn: last, history: history)
     }
 }

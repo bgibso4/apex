@@ -31,6 +31,8 @@ extension DesignedState {
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
+        case .settingsGeneral, .settingsKilograms:
+            return settings()
         case .homeCheckIn:
             // The demo's Rate tapped on the state it opens in: the sheet over Home, nothing picked.
             let app = Self.homeWorkoutDay.home()

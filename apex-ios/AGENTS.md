@@ -19,6 +19,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
 | Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 4.0 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |
+| Settings | `docs/areas/settings.md` | new | 2.2 KB |
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
 | The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.2 KB |
 | A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.9 KB |
@@ -105,7 +106,7 @@ Debug builds only, so APEX Dev only; a Release build ignores them. Parsed in `Co
 | `-UITest` | no animations (UIKit's are switched off, and what arrives with motion is in place from the start: `docs/areas/pushed-screens-and-motion.md`), and the database is `uitest.sqlite`, the UI tests' own, beside APEX Dev's `apex.sqlite`: a UI test never opens the data he tries things on, and no Debug build opens APEX's ("Two apps") |
 | `-FreshData` | with `-UITest` only: that database is removed before it is opened, so the app starts from nothing. Alone it does nothing: no flag removes the real database |
 | `-State <name>` | opens the app in a designed state (`make run STATE=`), or with the device lab open at an exhibit (`lab.motion`). An unknown name stops the app with a message listing the known ones |
-| `-Weight lb\|kg`, `-Distance mi\|km` | the real app stores that units setting at launch, and it stays until a flag changes it again: there is no Settings screen yet. A value that is no unit is ignored |
+| `-Weight lb\|kg`, `-Distance mi\|km` | the real app stores that units setting at launch, and it stays until a flag or Settings changes it. A value that is no unit is ignored |
 
 ## Import line
 

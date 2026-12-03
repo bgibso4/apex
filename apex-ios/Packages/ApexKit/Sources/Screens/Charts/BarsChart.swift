@@ -48,8 +48,9 @@ struct BarsChart: View {
                             } body: { view in
                                 view.opacity(bar == nil ? 0 : 1)
                             }
-                            // The bars grow once, on arrival (motion 23a).
-                            .animation(Tokens.Motion.chartRange) { growing in
+                            // The bars grow once, on arrival, in 500 ms as every bar in the app grows (Ben,
+                            // 2026-12-03: decisions page, card 25, over motion 23a's 600).
+                            .animation(Tokens.Motion.chartBars) { growing in
                                 growing.scaleEffect(y: hasArrived ? 1 : 0, anchor: .bottom)
                             }
                             .offset(x: bar == nil ? size.width : slot * CGFloat(index) + (slot - width) / 2)

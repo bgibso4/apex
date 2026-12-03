@@ -43,8 +43,10 @@ struct WorkoutCompleteView: View {
     var body: some View {
         Arrives { hasArrived in
             TabPage {
+                // 26, the demo's, not the tabs' 28 (Ben, 2026-12-03: decisions page, card 10).
                 Text(Self.title)
-                    .font(Tokens.Typography.tabTitle)
+                    .font(Tokens.Typography.completeTitle)
+                    .tracking(Tokens.Typography.completeTitleTracking)
                     .foregroundStyle(Tokens.Color.text)
                     .story(Tokens.Motion.Duration.storyTitleDelay, when: hasArrived, skipped: skipped)
             } small: {

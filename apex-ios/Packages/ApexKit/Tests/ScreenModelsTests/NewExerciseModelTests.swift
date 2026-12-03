@@ -30,21 +30,23 @@ struct NewExerciseModelTests: ProgressTesting {
 
     @Test func itOpensEmptyAndCannotBeKeptUntilItHasAName() throws {
         let form = try opened(list())
-        #expect(form.name.isEmpty && form.muscles.isEmpty && form.equipment == nil && form.note.isEmpty)
-        #expect(form.liftType == .automatic && form.progressionStep == 5)
-        #expect(!form.canSave)
-        form.name = "   "
-        #expect(!form.canSave)
-        form.name = "Pec Deck"
-        #expect(form.canSave)
+        #expect(
+            form.draft.name.isEmpty && form.draft.muscles.isEmpty && form.draft.equipment == nil
+                && form.draft.note.isEmpty)
+        #expect(form.draft.liftType == .automatic && form.draft.progressionStep == 5)
+        #expect(!form.draft.canSave)
+        form.draft.name = "   "
+        #expect(!form.draft.canSave)
+        form.draft.name = "Pec Deck"
+        #expect(form.draft.canSave)
     }
 
     @Test func matchesStartingWithWhatIsTypedComeFirstThreeThenHowManyMore() throws {
         for name in ["Big Zq Row", "Zq Curl", "Zq Press", "Zq Raise", "Zq Squat"] {
-            try fixture.store.add(NewExercise(name: name))
+            try fixture.store.add(ExerciseFields(name: name))
         }
         let form = try opened(list())
-        form.name = "zq"
+        form.draft.name = "zq"
 
         #expect(form.matches.shown.map(\.name) == ["Zq Curl", "Zq Press", "Zq Raise"])
         #expect(form.matches.more == 2)
@@ -54,7 +56,7 @@ struct NewExerciseModelTests: ProgressTesting {
     @Test func amongTheRestTheMostRecentlyLoggedComesFirstAndSaysWhen() throws {
         try squat(week: 2, on: "2026-08-17", 285)
         let form = try opened(list())
-        form.name = "Squat"
+        form.draft.name = "Squat"
 
         let first = try #require(form.matches.shown.first)
         #expect(first.name == "Back Squat")
@@ -63,10 +65,10 @@ struct NewExerciseModelTests: ProgressTesting {
     }
 
     @Test func anArchivedMatchIsListedLastAndTaggedArchived() throws {
-        try fixture.store.archive(try fixture.store.add(NewExercise(name: "Zq Fly")), on: day("2026-08-19"))
-        try fixture.store.add(NewExercise(name: "Zq Row"))
+        try fixture.store.archive(try fixture.store.add(ExerciseFields(name: "Zq Fly")), on: day("2026-08-19"))
+        try fixture.store.add(ExerciseFields(name: "Zq Row"))
         let form = try opened(list())
-        form.name = "Zq"
+        form.draft.name = "Zq"
 
         #expect(form.matches.shown.map(\.name) == ["Zq Row", "Zq Fly"])
         #expect(form.matches.shown.map(\.isArchived) == [false, true])
@@ -81,14 +83,14 @@ struct NewExerciseModelTests: ProgressTesting {
     @Test func aNewNameIsKeptWithWhatTheFormSaysAndListedAtOnce() throws {
         let list = list()
         let form = try opened(list)
-        form.name = "  Pec Deck "
-        form.toggle(.chest)
-        form.toggle(.frontDelts)
-        form.toggle(.frontDelts)
-        form.equipment = .machine
-        form.liftType = .accessory
-        form.progressionStep = 2.5
-        form.note = "Seat on 4"
+        form.draft.name = "  Pec Deck "
+        form.draft.toggle(.chest)
+        form.draft.toggle(.frontDelts)
+        form.draft.toggle(.frontDelts)
+        form.draft.equipment = .machine
+        form.draft.liftType = .accessory
+        form.draft.progressionStep = 2.5
+        form.draft.note = "Seat on 4"
         form.save()
 
         #expect(list.newExercise == nil)
@@ -100,8 +102,8 @@ struct NewExerciseModelTests: ProgressTesting {
 
     @Test func anEmptyNoteIsKeptAsNone() throws {
         let form = try opened(list())
-        form.name = "Pec Deck"
-        form.note = "  "
+        form.draft.name = "Pec Deck"
+        form.draft.note = "  "
         form.save()
         #expect(try fixture.store.exercises().added.first?.note == nil)
     }
@@ -110,7 +112,7 @@ struct NewExerciseModelTests: ProgressTesting {
         try squat(week: 2, on: "2026-08-17", 285)
         let list = list()
         let form = try opened(list)
-        form.name = "back squat "
+        form.draft.name = "back squat "
         form.save()
 
         let duplicate = try #require(form.duplicate)
@@ -125,18 +127,18 @@ struct NewExerciseModelTests: ProgressTesting {
     }
 
     @Test func oneNeverLoggedSaysSo() throws {
-        try fixture.store.add(NewExercise(name: "Deadlift"))
+        try fixture.store.add(ExerciseFields(name: "Deadlift"))
         let form = try opened(list())
-        form.name = "Deadlift"
+        form.draft.name = "Deadlift"
         form.save()
         #expect(form.duplicate?.message == "Not logged yet. Open it, or add a second Deadlift.")
     }
 
     @Test func openClosesTheFormAndAddsNothing() throws {
-        try fixture.store.add(NewExercise(name: "Deadlift"))
+        try fixture.store.add(ExerciseFields(name: "Deadlift"))
         let list = list()
         let form = try opened(list)
-        form.name = "Deadlift"
+        form.draft.name = "Deadlift"
         form.save()
         form.keepDuplicate(try #require(form.duplicate))
         #expect(list.newExercise == nil)
@@ -144,11 +146,11 @@ struct NewExerciseModelTests: ProgressTesting {
     }
 
     @Test func theSameNameAsAnArchivedOneOffersToBringItBack() throws {
-        let id = try fixture.store.add(NewExercise(name: "Zq Pallof"))
+        let id = try fixture.store.add(ExerciseFields(name: "Zq Pallof"))
         try fixture.store.archive(id, on: day("2026-07-02"))
         let list = list()
         let form = try opened(list)
-        form.name = "Zq Pallof"
+        form.draft.name = "Zq Pallof"
         form.save()
 
         let duplicate = try #require(form.duplicate)
@@ -167,13 +169,13 @@ struct NewExerciseModelTests: ProgressTesting {
         let storage = FailingStorage(fixture.store)
         let list = list(storage)
         let form = try opened(list)
-        form.name = "Pec Deck"
+        form.draft.name = "Pec Deck"
         storage.failsWrites = true
         form.save()
 
         #expect(form.failure != nil)
         #expect(list.newExercise === form)
-        #expect(form.name == "Pec Deck")
+        #expect(form.draft.name == "Pec Deck")
     }
 
     @Test func openAndAMatchTappedOpenTheExerciseDetailOverTheList() throws {
@@ -184,7 +186,7 @@ struct NewExerciseModelTests: ProgressTesting {
             return
         }
         let form = try opened(list)
-        form.name = "Back Squat"
+        form.draft.name = "Back Squat"
         form.save()
         form.keepDuplicate(try #require(form.duplicate))
         #expect(list.newExercise == nil)
@@ -205,10 +207,10 @@ struct NewExerciseModelTests: ProgressTesting {
     }
 
     @Test func aNameWithAnArchivedAndAnActiveTwinAsksAboutTheActiveOne() throws {
-        try fixture.store.archive(try fixture.store.add(NewExercise(name: "Zq Fly")), on: day("2026-07-02"))
-        try fixture.store.add(NewExercise(name: "Zq Fly"))
+        try fixture.store.archive(try fixture.store.add(ExerciseFields(name: "Zq Fly")), on: day("2026-07-02"))
+        try fixture.store.add(ExerciseFields(name: "Zq Fly"))
         let form = try opened(list())
-        form.name = "Zq Fly"
+        form.draft.name = "Zq Fly"
         form.save()
         #expect(form.duplicate?.title == "Zq Fly already exists")
     }

@@ -76,7 +76,11 @@ import Training
     /// run is past its last week; else nil (`readRunHistory()`).
     private(set) var runHistory: [HistoryEntry]?
 
-    private let programs: [Program]
+    /// The app's programs as written (`Program.builtIn`).
+    private let definitions: [Program]
+    /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
+    /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
+    private var programs: [Program]
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
         HistoryModel(storage: storage, programs: programs)
@@ -96,13 +100,13 @@ import Training
 
     /// All exercises over History's storage and programs (Progress's All exercises card).
     package func allExercises() -> AllExercisesModel {
-        AllExercisesModel(storage: storage, programs: programs, today: today)
+        AllExercisesModel(storage: storage, programs: definitions, today: today)
     }
 
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {
-        let progress = ProgressModel(storage: storage, programs: programs) { self.progressSource() }
+        let progress = ProgressModel(storage: storage) { self.progressSource() }
         progress.exerciseDetail = { self.exerciseDetail(of: $0) }
         progress.makeAllExercises = { self.allExercises() }
         return progress
@@ -110,7 +114,7 @@ import Training
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
-        ExerciseDetailModel(exercise: exercise, storage: storage, programs: programs) { self.progressSource() }
+        ExerciseDetailModel(exercise: exercise, storage: storage, programs: definitions) { self.progressSource() }
     }
 
     /// What Home's read knows that History's does not, at each read of Progress and of Exercise detail.
@@ -118,7 +122,8 @@ import Training
         let active = activeProgress
         let ended = lastEnded?.progress
         let opens = active?.weekOpens ?? ended?.weekOpens ?? .sunday
-        return ProgressModel.Source(today: today(), active: active, lastEnded: ended, weekOpens: opens)
+        return ProgressModel.Source(
+            today: today(), active: active, lastEnded: ended, weekOpens: opens, programs: programs)
     }
 
     /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
@@ -162,6 +167,7 @@ import Training
         now: @escaping () -> Date = { .now },
         zone: @escaping () -> TimeZone = { .autoupdatingCurrent }
     ) {
+        definitions = programs
         self.programs = programs
         self.storage = storage
         self.today = today
@@ -208,6 +214,7 @@ import Training
         openWorkout = nil
         runHistory = nil
         do {
+            programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
             let run = try storage.currentRun()
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil

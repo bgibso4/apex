@@ -20,7 +20,7 @@
             try store.pauseRun(on: try #require(Day(iso: "2026-08-18")))
             try store.resumeRun(on: try #require(Day(iso: "2026-08-19")))
             try store.setEstimatedMax(300, for: "back-squat")
-            try store.add(NewExercise(name: "Pec Deck", muscles: [.chest]))
+            try store.add(ExerciseFields(name: "Pec Deck", muscles: [.chest]))
             try store.archive("back-squat", on: try #require(Day(iso: "2026-08-19")))
             try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: .gmt)
             try store.logSet(

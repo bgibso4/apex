@@ -293,7 +293,7 @@ extension DesignedState {
     /// What the exercise states add to the sample: the Long Name demo's exercise, and for the Archived screen Back
     /// Squat archived the day before and Hammer Curl in July.
     private func exercisesAddedAndArchived(in store: Store) throws {
-        if self == .exerciseLongName { try store.add(NewExercise(name: Self.longName)) }
+        if self == .exerciseLongName { try store.add(ExerciseFields(name: Self.longName)) }
         if self == .exercisesArchived {
             try store.archive("back-squat", on: .fixture("2026-09-23"))
             try store.archive("hammer-curl", on: .fixture("2026-07-02"))

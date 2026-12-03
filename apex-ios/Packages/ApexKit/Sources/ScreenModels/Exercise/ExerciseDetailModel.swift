@@ -8,11 +8,20 @@ import Training
 /// and the arrows pick (plan 2026-12-02-exercise-detail). It stores nothing and changes nothing; the bell marks it
 /// stale and it reads again when next shown, as Progress does.
 @Observable public final class ExerciseDetailModel: Identifiable {
-    /// The exercise's name: the page's title, whatever its read did.
-    public let title: String
-    /// "Legs": the body parts it trains, the line under the large title. Equipment waits for the exercise library
-    /// (NEEDS BEN 2).
-    public let subheader: String
+    /// The exercise's name as Ben last saved it: the page's title, whatever its read did.
+    public var title: String { exercise.name }
+    /// "Legs · Barbell": the body parts it trains and its equipment, the line under the large title (APEX README,
+    /// "Editing an exercise": "Quads · Glutes · Barbell", which names muscles where the app names body parts).
+    public var subheader: String {
+        let parts = BodyPart.allCases.filter(exercise.bodyParts.contains).map(\.name)
+        return (parts + [exercise.equipment?.name].compactMap(\.self)).joined(separator: " · ")
+    }
+    /// The Note card's text (no note, no card).
+    public var note: String? { exercise.note }
+    /// Resources' links, in the order they were added, read with the page.
+    public internal(set) var links: [ExerciseLink] = []
+    /// Edit exercise's sheet, while it is open.
+    public var editing: EditExerciseModel?
     /// The page, or the failure of the read it comes from: never an empty page.
     public private(set) var page: Loaded<ExerciseDetailPage>
     /// 6M is the chip first shown, as Progress's.
@@ -39,16 +48,18 @@ import Training
         case records, sessions
     }
 
-    private let exercise: Exercise
-    private let storage: any HistoryStorage & ExercisesStorage
-    private let programs: [Program]
+    /// The exercise as the last read found it: Ben's edit of a built-in is laid over the program's there.
+    private(set) var exercise: Exercise
+    let storage: any HistoryStorage & ExercisesStorage
+    /// The app's programs as written: each read lays the edits over them (`ExerciseCatalog`).
+    private let definitions: [Program]
     private let source: () -> ProgressModel.Source
     private var history: Loaded<ProgressHistory>
     private var isMainLift: Bool
     /// Which of the chip's pages, 0 the latest.
     private var index = 0
     private var isStale = false
-    private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+    static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     init(
         exercise: Exercise,
@@ -56,20 +67,17 @@ import Training
         programs: [Program],
         source: @escaping () -> ProgressModel.Source
     ) {
-        self.exercise = exercise
         self.storage = storage
-        self.programs = programs
+        definitions = programs
         self.source = source
-        title = exercise.name
-        subheader = BodyPart.allCases.filter(exercise.bodyParts.contains).map(\.name).joined(separator: " · ")
-        let now = source()
-        let isMainLift = Self.isMainLift(exercise, on: now.active?.program, of: programs)
-        let (history, archivedOn) = Self.read(exercise, storage, programs, now)
-        self.isMainLift = isMainLift
-        self.history = history
-        self.archivedOn = archivedOn
-        page = history.map {
-            ExerciseDetailPage(of: exercise, isMainLift: isMainLift, in: $0, chip: .sixMonths, index: 0)
+        let read = Self.read(exercise, storage, programs, source())
+        self.exercise = read.exercise
+        isMainLift = read.isMainLift
+        history = read.history
+        archivedOn = read.archivedOn
+        links = read.links
+        page = read.history.map {
+            ExerciseDetailPage(of: read.exercise, isMainLift: read.isMainLift, in: $0, chip: .sixMonths, index: 0)
         }
     }
 
@@ -147,33 +155,57 @@ import Training
     }
 
     /// A write he asked for, then the page read again at once: its own writes do not wait to be shown again.
-    private func write(_ title: String, _ write: () throws -> Void) {
+    func write(_ title: String, _ write: () throws -> Void) {
         writeFailure = .writing(title, logger: Self.logger, write)
         if writeFailure == nil { reload() }
     }
 
     private func reload() {
         isStale = false
-        let now = source()
-        isMainLift = Self.isMainLift(exercise, on: now.active?.program, of: programs)
-        (history, archivedOn) = Self.read(exercise, storage, programs, now)
+        let read = Self.read(exercise, storage, definitions, source())
+        exercise = read.exercise
+        isMainLift = read.isMainLift
+        history = read.history
+        archivedOn = read.archivedOn
+        links = read.links
         show(index)
     }
 
-    /// Progress's read and the day it was archived; either failing fails the page.
+    /// What one read of the page finds.
+    private struct Read {
+        var exercise: Exercise
+        var isMainLift = false
+        var history: Loaded<ProgressHistory>
+        var archivedOn: Day?
+        var links: [ExerciseLink] = []
+    }
+
+    /// The catalog (the exercise as Ben edited it, the day it was archived), its links and Progress's read over the
+    /// edited programs; any of them failing fails the page.
     private static func read(
         _ exercise: Exercise,
         _ storage: any HistoryStorage & ExercisesStorage,
-        _ programs: [Program],
+        _ definitions: [Program],
         _ now: ProgressModel.Source
-    ) -> (Loaded<ProgressHistory>, Day?) {
-        let archived = Loaded.reading("Exercise detail", logger: logger) {
-            try storage.exercises().archived[exercise.id]
+    ) -> Read {
+        let stored = Loaded.reading("Exercise detail", logger: logger) {
+            (try storage.exercises(), try storage.links(of: exercise.id))
         }
-        switch archived {
-        case .loaded(let day): return (ProgressModel.read(storage, programs, now), day)
-        case .failed(let failure): return (.failed(failure), nil)
+        let exercises: StoredExercises
+        let links: [ExerciseLink]
+        switch stored {
+        case .loaded(let read): (exercises, links) = read
+        case .failed(let failure): return Read(exercise: exercise, history: .failed(failure))
         }
+        let catalog = ExerciseCatalog(programs: definitions, stored: exercises)
+        let current = catalog.exercise(exercise.id) ?? exercise
+        return Read(
+            exercise: current,
+            isMainLift: catalog.isMainLift(current, on: now.active?.program),
+            history: ProgressModel.read(storage, catalog.programs, now),
+            archivedOn: catalog.archivedOn(exercise.id),
+            links: links
+        )
     }
 
     private func show(_ index: Int) {
@@ -181,15 +213,6 @@ import Training
         page = history.map {
             ExerciseDetailPage(of: exercise, isMainLift: isMainLift, in: $0, chip: chip, index: index)
         }
-    }
-
-    /// Lift type "Automatic" (exercise turn 37a; plan rule 3): the program the app is on decides when it holds the
-    /// exercise; else a main lift when any of the app's programs has it as one.
-    static func isMainLift(_ exercise: Exercise, on program: Program?, of programs: [Program]) -> Bool {
-        if let program, program.sessions.contains(where: { $0.exercises.contains { $0.exercise.id == exercise.id } }) {
-            return program.mainLifts.contains { $0.lift.id == exercise.id }
-        }
-        return programs.contains { $0.mainLifts.contains { $0.lift.id == exercise.id } }
     }
 }
 

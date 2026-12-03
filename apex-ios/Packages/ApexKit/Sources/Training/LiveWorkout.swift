@@ -151,7 +151,8 @@ public struct LiveWorkout: Equatable, Sendable {
                     planned, stored: stored[id] ?? [], maxes: maxes, last: kind == .mainLift ? nil : last[id])
                 let offer = Progression.offer(
                     planned,
-                    isAccessory: kind == .accessory,
+                    // Lift type set to Main lift in Edit exercise: never asked (APEX README, the prompt's rule).
+                    isAccessory: kind == .accessory && planned.exercise.liftType != .mainLift,
                     rows: rows,
                     rpe: record.ratings[id],
                     lastWasHard: Progression.wasHard(last[id], of: id, among: programs)

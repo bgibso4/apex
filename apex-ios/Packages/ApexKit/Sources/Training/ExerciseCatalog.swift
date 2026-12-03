@@ -1,33 +1,48 @@
 import Core
 
 /// Every exercise the app knows: each exercise the app's programs hold (code), once, and each one Ben added
-/// (storage), with the day each archived one was archived (plan 2026-12-02-all-exercises, rules 1, 2 and 7). An
-/// archived exercise keeps its history; it is only left out of what lists exercises to pick or browse (`archivedOn(_:)` is nil for the rest).
-public struct ExerciseCatalog: Hashable, Sendable {
-    /// The built-in exercises in the order the programs first hold them, then the added ones.
+/// (storage), with the day each archived one was archived (plan 2026-12-02-all-exercises, rules 1, 2 and 7), and
+/// each built-in one as Ben edited it (plan 2026-12-02-exercise-detail, PR 5). It is the one place an edit is laid
+/// over the programs: everything that names or classifies an exercise reads `programs` or `exercises` from here.
+/// An archived exercise keeps its history; it is only left out of what lists exercises to pick or browse
+/// (`archivedOn(_:)` is nil for the rest).
+public struct ExerciseCatalog: Equatable, Sendable {
+    /// The app's programs with every exercise as Ben edited it.
+    public let programs: [Program]
+    /// The built-in exercises in the order the programs first hold them, edited, then the added ones.
     public let exercises: [Exercise]
     private let archived: [Exercise.ID: Day]
-    private let mainLifts: Set<Exercise.ID>
 
     public init(programs: [Program], stored: StoredExercises) {
-        let held = programs.flatMap { $0.sessions.flatMap(\.exercises) }
+        self.programs = programs.map { program in
+            program.replacingExercises { exercise in stored.edited[exercise.id].map(exercise.edited(by:)) ?? exercise }
+        }
         var seen = Set<Exercise.ID>()
-        let builtIn = held.map(\.exercise).filter { seen.insert($0.id).inserted }
+        let builtIn = self.programs.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise).filter {
+            seen.insert($0.id).inserted
+        }
         exercises = builtIn + stored.added.filter { seen.insert($0.id).inserted }
         archived = stored.archived
-        mainLifts = Set(held.filter { !$0.isAccessory }.map(\.exercise.id))
     }
+
+    /// The exercise `id` as it is now: nil for one the app does not know.
+    public func exercise(_ id: Exercise.ID) -> Exercise? { exercises.first { $0.id == id } }
 
     /// The day `id` was archived; nil while it is not.
     public func archivedOn(_ id: Exercise.ID) -> Day? { archived[id] }
 
-    /// A main lift: one Ben added as one, or, for a built-in and for Automatic, one a program has as a main lift
-    /// (an added one is in no program yet, so Automatic is an accessory).
-    public func isMainLift(_ exercise: Exercise) -> Bool {
+    /// Lift type (exercise turns 36b and 37a; plan rule 3): Main lift or Accessory, whatever the program; Automatic
+    /// follows `program` (the one the app is on) when it holds the exercise, else a main lift when any of the
+    /// app's programs has it as one (an added one is in none, so an accessory).
+    public func isMainLift(_ exercise: Exercise, on program: Program? = nil) -> Bool {
         switch exercise.liftType {
-        case .mainLift: true
-        case .accessory: false
-        case .automatic, nil: mainLifts.contains(exercise.id)
+        case .mainLift: return true
+        case .accessory: return false
+        case .automatic, nil: break
         }
+        if let program, program.sessions.contains(where: { $0.exercises.contains { $0.exercise.id == exercise.id } }) {
+            return program.mainLifts.contains { $0.lift.id == exercise.id }
+        }
+        return programs.contains { $0.mainLifts.contains { $0.lift.id == exercise.id } }
     }
 }

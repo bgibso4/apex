@@ -98,6 +98,27 @@ Steps (TDD: each test written and seen failing first):
 
 - ••• at the top right (Apple's menu, icons per "Decided by Ben"): what the demo puts in it that exists today. Edit exercise needs a table (name, body parts, equipment, lift type, step, note): not built here, reported to the lead. Archive is segment 14's (`seg14a`), its place left. If nothing in the menu can act, the button is not drawn and this is reported.
 
+### PR 5 · `feat/ios-exercise-edit`: Edit exercise, the Note card, Resources (worker `seg13e`)
+
+What the demo shows (`exercise.dc.html`; README "Editing an exercise", "Link rows"; turns 31 to 37): ••• › Edit exercise opens a sheet as tall as its fields: Name, Body part (pills, several), Equipment (one, Apple's menu), Lift type (Automatic · Main lift · Accessory, with its line), Progression step (2.5 · 5 · 10 lb, or 5 · 10 · 15 sec for a timed exercise, with its line), Note. The line under the large title is the body parts and the equipment ("Legs · Barbell"). The note shows in a Note card above Resources (no note, no card). Resources: one card, a row per link (tile, title on two lines, source), Add link as its last row opening a field in place (Paste, ✓); press and hold a row for Edit link · Remove, Remove with Undo; the one-time hint under the card.
+
+**The table (migration `v16`, not resting on `v15`).** `exercise_edit`: one row per edited built-in exercise, keyed by its id (the slug, no `REFERENCES`: a built-in has no row), holding the whole form as saved (name, equipment, lift type, step, note) and `exercise_edit_muscle`, its muscles. Why an override row with every field, not a copy of the definition nor a row per changed field: the sheet saves every field together, so a row is what Ben saved and nothing is merged field by field; a built-in's timing and whether it takes a weight stay the program's, never stored. An added exercise is edited in its own `exercise` row (it is already Ben's). `exercise_link`: a link under a UUID, the exercise's id, the address, its title, `created_at` (order). The cost: a built-in corrected in code later (its muscles) does not reach one Ben has edited (stated).
+
+**One place reads it.** `ExerciseCatalog(programs:stored:)` applies the edits: its `exercises` and its `programs` (every session's exercise and every main lift replaced by the edited one). `ProgramsModel` builds the catalog at each read and hands `catalog.programs` to everything it makes, so each reader below sees the edit with no code of its own:
+
+| Reader | How it gets the edit | Proof |
+|---|---|---|
+| The live card (and lock screen) | `RunProgress.program` from `ProgramsModel`'s edited programs | `ProgramsModelEditTests` |
+| History, Session detail, Calendar, Program summary (body-part balance), check-in | made by `ProgramsModel` with its edited programs | `ProgramsModelEditTests` (History's row, body parts) |
+| Progress | `ProgressModel.Source.programs`, read at each of its reads | `ProgramsModelEditTests` |
+| Exercise detail | its own read builds the catalog (it reads `exercises()` already), so its title, line and graph change on Save | `ExerciseEditTests` |
+| All exercises | `ExerciseCatalog` | `ExerciseCatalogTests` |
+| Lift type | `ExerciseCatalog.isMainLift(_:on:)`, the one rule (Exercise detail's graph, All exercises' filter); the progression prompt skips one set to Main lift | `ExerciseCatalogTests`, `LiveWorkoutTests` |
+
+Left: `LiveWorkout`'s `Program.builtIn` for "the last time was hard" reads only targets, never a name; the old records' import (`CarryOver`) reads definitions, as it must.
+
+**States:** `exercise.edit` (the sheet open on Back Squat), `exercise.note` (the Note card and Resources with links: the state builds its own note and links). Resources empty is the Add link row alone, in `exercise.main`'s below-the-fold (checked by a throwaway scroll).
+
 ## NEEDS BEN (defaults built)
 
 1. A row opens Session detail at its top, not scrolled to the exercise (rule 5).

@@ -11,6 +11,19 @@ extension Program {
         }
     }
 
+    /// Every accessory week `number` plans, once each, in the order of the week's sessions, with its first
+    /// session's sets and amount (Progression's Accessories sheet). Nothing for a number that is no week's.
+    public func accessories(inWeek number: Int) -> [PlannedExercise] {
+        guard let blockIndex = blockIndex(ofWeek: number) else { return [] }
+        let block = blocks[blockIndex]
+        let week = block.weeks[number - weeks(ofBlock: blockIndex).lowerBound]
+        var seen = Set<Exercise.ID>()
+        return sessionsInOrder.flatMap(\.exercises).filter(\.isAccessory).compactMap { item in
+            guard seen.insert(item.exercise.id).inserted else { return nil }
+            return planned(item, inWeek: number, week, of: block)
+        }
+    }
+
     private func planned(_ item: SessionExercise, inWeek number: Int, _ week: Week, of block: Block) -> PlannedExercise?
     {
         switch item.plan {

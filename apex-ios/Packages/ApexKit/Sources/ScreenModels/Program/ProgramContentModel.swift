@@ -77,6 +77,7 @@ import Training
         switch sheet {
         case .lift(let plan): open(lift: plan.id)
         case .block(let plan): open(block: plan.id)
+        case .accessories: openAccessories()
         case nil: break
         }
     }
@@ -96,14 +97,25 @@ import Training
             .map(ProgramSheet.block)
     }
 
-    /// The history So far is made from, read only for the block the run is in. A read that fails leaves So far out
-    /// and is logged: the plan is not made from it, and stays.
+    /// Progression's Accessories row: opens its sheet, with what the run lifted of each (a preview's has the plan
+    /// alone).
+    public func openAccessories() {
+        sheet = .accessories(AccessoriesPlan(of: program, progress: progress, entries: history() ?? []))
+    }
+
+    /// The history So far is made from, read only for the block the run is in.
     private func entries(forBlock id: BlockRow.ID) -> [HistoryEntry]? {
-        guard let readHistory, progress?.block == id else { return nil }
+        progress?.block == id ? history() : nil
+    }
+
+    /// The app's finished workouts, read only with a run. A read that fails leaves out what is made from it and is
+    /// logged: the plan is not made from it, and stays.
+    private func history() -> [HistoryEntry]? {
+        guard let readHistory, progress != nil else { return nil }
         do {
             return try readHistory()
         } catch {
-            logger.error("The block's So far could not be read: \(error, privacy: .public)")
+            logger.error("The history could not be read: \(error, privacy: .public)")
             return nil
         }
     }

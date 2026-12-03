@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><script src="../_runtime/open-from-disk.js" data-key="25016d35-1e5e-4a83-aa4e-8f8c92f382b5"></script>
+<head><script src="../_runtime/open-from-disk.js" data-key="0e8ed3d5-d098-4411-8400-1962bbd4a701"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="../support.js"></script>
@@ -32,8 +32,8 @@ a{color:#659BC8;text-decoration:none} a:hover{color:#8FB6D9}
 <sc-if value="{{ o.filterInline }}" hint-placeholder-val="{{ false }}"><div onClick="{{ o.openSheet }}" aria-label="Filter" style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ o.fIconBg }};color:{{ o.fIconFg }};cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><sc-if value="{{ o.fActive }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#659BC8"></span></sc-if></div></sc-if>
 </div></sc-if>
 <div style="display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:0 20px">
-<sc-for list="{{ o.chips }}" as="ch" hint-placeholder-count="5"><div onClick="{{ ch.pick }}" style="flex:none;min-height:32px;display:flex;align-items:center;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;border:1px solid {{ ch.bd }};color:{{ ch.fg }};background:{{ ch.bg }}">{{ ch.label }}</div></sc-for>
-<sc-if value="{{ o.hasFilter }}" hint-placeholder-val="{{ false }}"><div onClick="{{ o.openSheet }}" style="flex:none;min-height:32px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;border:1px solid {{ o.fBd }};color:{{ o.fFg }};background:{{ o.fBg }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>{{ o.fLabel }}</div></sc-if>
+<sc-for list="{{ o.chips }}" as="ch" hint-placeholder-count="5"><div onClick="{{ ch.pick }}" style="flex:none;min-height:32px;display:flex;align-items:center;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;border:1px solid {{ ch.bd }};color:{{ ch.fg }};background:{{ ch.bg }}">{{ ch.label }}</div></sc-for>
+<sc-if value="{{ o.hasFilter }}" hint-placeholder-val="{{ false }}"><div onClick="{{ o.openSheet }}" style="flex:none;min-height:32px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;border:1px solid {{ o.fBd }};color:{{ o.fFg }};background:{{ o.fBg }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>{{ o.fLabel }}</div></sc-if>
 </div>
 <sc-if value="{{ o.empty }}" hint-placeholder-val="{{ false }}"><div style="color:#8F9098;font-size:13px;text-align:center;padding:40px 0">Nothing matches this filter.</div></sc-if>
 <sc-for list="{{ o.groups }}" as="g" hint-placeholder-count="3">
@@ -50,9 +50,9 @@ a{color:#659BC8;text-decoration:none} a:hover{color:#8FB6D9}
 <sc-for list="{{ cd.rows }}" as="r" hint-placeholder-count="3">
 <sc-if value="{{ r.line }}" hint-placeholder-val="{{ false }}">
 <div data-nav="session" onClick="{{ r.tap }}" style="min-height:44px;display:flex;align-items:center;gap:10px;border-top:{{ r.bt }};cursor:pointer;font-variant-numeric:tabular-nums" style-active="opacity:0.7">
-<span style="flex:none;width:46px;color:#7C7E86;font-size:12px;font-weight:600">{{ r.short }}</span>
+<span style="flex:none;width:46px;color:#7C7E86;font-size:12px;font-weight:500">{{ r.short }}</span>
 <span style="flex:1;min-width:0;color:{{ r.tfg }};font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span>
-<span style="flex:none;color:#8F9098;font-size:12px;font-weight:600">{{ r.meta1 }}</span>
+<span style="flex:none;color:#8F9098;font-size:12px;font-weight:500">{{ r.meta1 }}</span>
 <sc-if value="{{ r.hasPr }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#6CA383;font-size:11px;font-weight:700;letter-spacing:0.8px">PR</span></sc-if>
 </div>
 </sc-if>
@@ -60,11 +60,11 @@ a{color:#659BC8;text-decoration:none} a:hover{color:#8FB6D9}
 <div data-nav="session" onClick="{{ r.tap }}" style="padding:12px 0;display:flex;gap:12px;border-top:{{ r.bt }};cursor:pointer;font-variant-numeric:tabular-nums" style-active="opacity:0.7">
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
 <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="color:{{ r.tfg }};font-size:14px;font-weight:700">{{ r.title }}</span><sc-if value="{{ r.moved }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(237,238,240,0.08);color:#8F9098;font-size:11px;font-weight:700">Moved</span></sc-if></span>
-<span style="color:#8F9098;font-size:12px;font-weight:600">{{ r.sub }}<sc-if value="{{ r.hasPr }}" hint-placeholder-val="{{ false }}"><span style="color:#6CA383"> · {{ r.pr }}</span></sc-if></span>
-<sc-if value="{{ r.hasLifts }}" hint-placeholder-val="{{ false }}"><span style="color:#7C7E86;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.lifts }}</span></sc-if>
-<sc-if value="{{ r.hasRun }}" hint-placeholder-val="{{ false }}"><span style="color:#8F9098;font-size:12px;font-weight:600"><span style="color:#EDEEF0">Run</span> · {{ r.run }}</span></sc-if>
+<span style="color:#8F9098;font-size:12px;font-weight:500">{{ r.sub }}<sc-if value="{{ r.hasPr }}" hint-placeholder-val="{{ false }}"><span style="color:#6CA383"> · {{ r.pr }}</span></sc-if></span>
+<sc-if value="{{ r.hasLifts }}" hint-placeholder-val="{{ false }}"><span style="color:#7C7E86;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.lifts }}</span></sc-if>
+<sc-if value="{{ r.hasRun }}" hint-placeholder-val="{{ false }}"><span style="color:#8F9098;font-size:12px;font-weight:500"><span style="color:#EDEEF0">Run</span> · {{ r.run }}</span></sc-if>
 </div>
-<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#7C7E86;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums"><span>{{ r.date }}</span><sc-if value="{{ r.hasAt }}" hint-placeholder-val="{{ false }}"><span>{{ r.at }}</span></sc-if></span>
+<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#7C7E86;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums"><span>{{ r.date }}</span><sc-if value="{{ r.hasAt }}" hint-placeholder-val="{{ false }}"><span>{{ r.at }}</span></sc-if></span>
 </div>
 </sc-if>
 </sc-for>
@@ -108,7 +108,7 @@ a{color:#659BC8;text-decoration:none} a:hover{color:#8FB6D9}
 <div style="position:absolute;top:110px;right:16px;width:250px;z-index:9;border-radius:22px;padding:6px 0;background:rgba(36,38,44,0.9);border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2),0 0 0 1px rgba(0,0,0,0.5),0 18px 40px rgba(0,0,0,0.5);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8)">
 <sc-for list="{{ o.fsec }}" as="fs" hint-placeholder-count="2">
 <div style="border-top:{{ fs.mbt }};margin-top:{{ fs.mmt }};padding-top:{{ fs.mmt }}">
-<div style="color:#8F9098;font-size:12px;font-weight:600;padding:6px 16px 4px">{{ fs.label }}</div>
+<div style="color:#8F9098;font-size:12px;font-weight:500;padding:6px 16px 4px">{{ fs.label }}</div>
 <sc-for list="{{ fs.opts }}" as="fo" hint-placeholder-count="6"><div onClick="{{ fo.pick }}" style="height:40px;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;cursor:pointer"><span style="flex:none;width:18px;display:flex;color:#EDEEF0;opacity:{{ fo.ckOp }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="color:#EDEEF0;font-size:15px;font-weight:500">{{ fo.label }}</span></div></sc-for>
 </div>
 </sc-for>

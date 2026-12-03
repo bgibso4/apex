@@ -1,0 +1,155 @@
+<!-- @dsCard group="Foundations" -->
+<meta charset="utf-8">
+<title>APEX Foundations — Typography</title>
+<style>
+  :root {
+    /* === CANONICAL — from cadre generated/css/apex-tokens.css. Do not edit here. === */
+    --field-base:#090A0C;
+    --field-mid:#0C0E11;
+    --halo:#141A22;
+    --card-top:#14161B;
+    --card-base:#0E1013;
+    --border:#20232A;
+    --border-lt:#2C3039;
+    --text:#EDEEF0;
+    --text-2:#8F9098;
+    --text-muted:#7C7E86;
+    --accent:#659BC8;
+    --on-accent:#0B0C0E;
+    --logged:#6CA383;
+    --accent-tint:#659BC81A;
+    --logged-tint:#6CA3831A;
+    --r-card:10px;
+    --r-nested:6px;
+    --r-pill:999px;
+
+    /* === page chrome only (not an app token) === */
+    --page:#050506;
+  }
+
+  * { margin:0; box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; }
+  body { background:var(--page); color:var(--text); padding:48px 28px 90px; max-width:860px; margin:0 auto; }
+
+  h1 { font-size:26px; font-weight:800; letter-spacing:-0.4px; }
+  .sub { color:var(--text-2); font-size:14px; line-height:1.6; margin-top:10px; max-width:660px; }
+
+  h2 { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.3px; color:var(--text-muted);
+       margin:42px 0 14px; }
+  .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-left:6px; }
+  .tag.locked { color:var(--logged); }
+
+  p, li { color:var(--text-2); font-size:14px; line-height:1.62; }
+  b { color:var(--text); font-weight:600; }
+  ul { padding-left:18px; display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+
+  code { color:var(--text-2); font-size:12.5px; background:var(--card-top); padding:1px 5px; border-radius:4px; }
+
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px; }
+  th { text-align:left; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px;
+       color:var(--text-muted); padding:7px 10px; border-bottom:1px solid var(--border); }
+  td { padding:10px 10px; border-bottom:1px solid var(--border); color:var(--text-2); vertical-align:middle; }
+  td:first-child { min-width:160px; }
+
+  .callout { background:linear-gradient(180deg, var(--card-top) 0%, var(--card-base) 100%);
+             border:1px solid var(--border); border-top-color:var(--border-lt);
+             border-radius:var(--r-card); padding:16px 18px; margin-top:14px; }
+  .callout p { margin:0; }
+  .callout p + p { margin-top:8px; }
+
+  /* --- the type scale (owner-approved sizes; README Type) --- */
+  .t { color:var(--text); font-variant-numeric:tabular-nums; }
+  .num-hero { font-size:34px; font-weight:800; letter-spacing:-0.5px; }
+  .rec-large { font-size:30px; font-weight:800; letter-spacing:-0.5px; }
+  .tab-title { font-size:28px; font-weight:800; letter-spacing:-0.4px; }
+  .readout { font-size:24px; font-weight:800; letter-spacing:-0.3px; }
+  .tile-day { font-size:18px; font-weight:700; }
+  .screen-title { font-size:17px; font-weight:700; }
+  .rec-val { font-size:15px; font-weight:700; }
+  .card-name { font-size:14px; font-weight:700; }
+  .val { font-size:13px; font-weight:600; }
+  .helper { color:var(--text-2); font-size:12px; font-weight:500; }
+  .body-txt { color:var(--text-2); font-size:11px; font-weight:400; }
+  .eyebrow { color:var(--text-muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; }
+  .idx-txt { color:var(--text-muted); font-size:11px; font-weight:700; }
+  .chart { color:var(--text-muted); font-size:10px; font-weight:600; }
+  .chart-blk { color:var(--text-muted); font-size:9.5px; font-weight:600; }
+
+  /* --- wordmark: system-stack approximation only, see §3 --- */
+  .wordmark-demo { color:var(--text); font-size:34px; font-weight:800; letter-spacing:4px; margin-top:14px; }
+
+  .cap { color:var(--text-muted); font-size:11px; line-height:1.5; max-width:660px; margin-top:10px; }
+</style>
+
+<h1>Foundations — Typography</h1>
+<p class="sub">The APEX type scale, updated 2026-11-25 to match the README’s Type section (first locked
+  2026-07-21). Hierarchy is carried by the size and weight of numerals — never by color. If a screen
+  disagrees with this page, the screen is wrong. Owner, 2026-11-25: “Standardizing the fonts is key to
+  this design system.”</p>
+
+<h2>1. The scale — live, largest first <span class="tag locked">· locked</span></h2>
+<p>Each row is rendered at its real size, weight and tracking. System stack (SF) throughout; every
+  numeral is tabular.</p>
+<table>
+  <tr><th>Specimen</th><th>Spec</th><th>Role</th></tr>
+  <tr><td><span class="t num-hero">315 lb</span></td><td><code>34px · 800 · −0.5px</code></td><td>Hero numeral — the biggest number on a screen. Home’s wordmark is also 34.</td></tr>
+  <tr><td><span class="t rec-large">285 lb</span></td><td><code>30px · 800 · −0.5px</code></td><td>Record large — the latest record on Rep records; Home’s recovery number is also 30. Owner 2026-11-25, Exercise turn 50 r4a.</td></tr>
+  <tr><td><span class="t tab-title">Progress</span></td><td><code>28px · 800 · −0.4px</code></td><td>Tab title — a tab’s large title, and a pushed screen’s large title (Apple’s Title 1).</td></tr>
+  <tr><td><span class="t readout">368 lb</span></td><td><code>24px · 800 · −0.3px</code></td><td>Readout — a graph card’s number. Turn 50 r4a.</td></tr>
+  <tr><td><span class="t tile-day">10</span></td><td><code>18px · 700</code></td><td>Tile day — the day in a date tile. Turn 50 r4a.</td></tr>
+  <tr><td><span class="t screen-title">Bench Press</span></td><td><code>17px · 700</code></td><td>Screen title — the small title in the bar on pushed screens and sheets (iOS standard inline size).</td></tr>
+  <tr><td><span class="t rec-val">345</span></td><td><code>15px · 700</code></td><td>Record value — record weights, Best, the right-hand number on Sessions rows. Turn 50 r4a.</td></tr>
+  <tr><td><span class="t card-name">Bench Press</span></td><td><code>14px · 700</code></td><td>Card name — the exercise or entity named at the top of a card.</td></tr>
+  <tr><td><span class="t val">185 lb × 5</span></td><td><code>13px · 600</code></td><td>Value — a logged or prescribed set’s weight × reps.</td></tr>
+  <tr><td><span class="t helper">What “Felt easy” adds and “Felt hard” takes off.</span></td><td><code>12px · 500 · var(--text-2)</code></td><td>Helper — every 12px text: lines under a sheet’s fields, row dates and meta (Program summary turn 11 r7b).</td></tr>
+  <tr><td><span class="t body-txt">4 × 6 · RPE 8</span></td><td><code>11px · 400 · var(--text-2)</code></td><td>Body — prescriptions, captions, secondary sentences.</td></tr>
+  <tr><td><span class="t eyebrow">Estimated 1RM</span></td><td><code>11px · 700 · uppercase · +0.6px · var(--text-muted)</code></td><td>Eyebrow — section labels and the note at their right (Program summary turn 11 r1b, r2b).</td></tr>
+  <tr><td><span class="t idx-txt">2</span></td><td><code>11px · 700 · var(--text-muted)</code></td><td>Index / muted — set numbers, disabled state.</td></tr>
+  <tr><td><span class="t chart">Jun · 340</span></td><td><code>10px · 600 (block names 9.5px)</code></td><td>Chart labels — graph months and scale numbers; block names in a graph’s strip are 9.5px.</td></tr>
+</table>
+<div class="callout">
+  <p><b>11px is the smallest text in the app</b>, with one exception: a graph’s labels stay small
+    (owner 2026-11-25, Exercise turn 50 r1c: “The one I dont think we should move are the graph related
+    ones”). The tab bar’s labels stay system size.</p>
+</div>
+
+<h2>2. Laws in type <span class="tag locked">· locked</span></h2>
+<p>Three rules govern every numeral and label in the system — restated from the charter's mindset
+  laws with nothing added.</p>
+<ul>
+  <li><b>The biggest number wins.</b> Hierarchy is carried by the size and weight of numerals —
+    tabular, tight — never by color. The most important number on a screen should be findable with
+    peripheral vision; a hero numeral is never recolored to compete, it simply outsizes and
+    outweighs everything around it.</li>
+  <li><b>Numerals are always tabular.</b> Every numeral in §1 sets
+    <code>font-variant-numeric: tabular-nums</code>. Digits never reflow a row as they change
+    mid-set.</li>
+  <li><b>Titles track tight, eyebrows track wide — the signature tension.</b> Large titles and
+    hero numerals pull their tracking in (<code>−0.4px</code> / <code>−0.5px</code>); eyebrows push
+    theirs out (<code>+0.6px</code>). The two directions never meet in the middle — that opposition
+    is the typographic signature of the whole system.</li>
+</ul>
+<div class="callout">
+  <p><b>If a screen needs a colored badge to show what matters most</b>, the type hierarchy has
+    failed — restructure with size and weight instead, per the charter's structure law. A third hue
+    is never the fix for a typography problem.</p>
+</div>
+
+<h2>3. Wordmark <span class="tag locked">· locked</span></h2>
+<p>The one exception to the system stack. <b>Exo2 ExtraBold</b> is reserved exclusively for the
+  <b>ΛPEX</b> wordmark — app icon, splash screen, home header — and appears nowhere else in the
+  type system; no role in §1 ever borrows it. On Home it is 34px under the gear at rest and
+  17px centred in the bar once scrolled. The lockup is not pure text: the Λ is
+  a fixed chevron logo mark (an image), and only the "PEX" letters are typeset. Orbitron ExtraBold
+  is bundled in the app as an unused alternate (see the wordmark comparison page); the face is
+  swappable via <code>APEX_FONT_FAMILY</code>. Exo2 is not loaded on this page (this document is
+  self-contained, zero external requests); the specimen below approximates its character using the
+  system stack plus letter-spacing only.</p>
+<div class="wordmark-demo">ΛPEX</div>
+<p class="cap">System-stack approximation only — 800 weight, wide positive tracking, no italic or
+  condensed substitute. The production face is Exo2 ExtraBold (confirmed 2026-08-11, correcting an
+  earlier Orbitron notation), reserved exclusively for this wordmark; it is never substituted into
+  a screen title, a card name, or any other role on this page.</p>
+
+<h2>4. Accessibility <span class="tag locked">· out of scope</span></h2>
+<p>Dynamic Type and Reduce Motion are out of scope (owner 2026-11-25: “This is a personal app and we
+  don’t really need all these additional accessibility things.”). The sizes in §1 are fixed points.</p>

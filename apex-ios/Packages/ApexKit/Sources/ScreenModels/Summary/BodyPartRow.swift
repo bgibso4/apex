@@ -2,7 +2,8 @@ import Training
 
 /// A row of the Program summary's Body part balance (design/export/app/summary.dc.html; summary-decisions 3b, locked,
 /// and turns 4 and 5): a group, "Legs", 278 working sets, and the muscles under it, "Quads" 132, each with a grey bar.
-/// A working set is a logged set; it counts where its exercise's muscles are primary movers (`Exercise.muscles`).
+/// A working set is a logged set; it counts where its exercise's muscles are primary movers (`Exercise.muscles`),
+/// but for mobility and conditioning, which count nowhere (`Exercise.countsTowardBalance`).
 public nonisolated struct BodyPartRow: Equatable, Sendable, Identifiable {
     public let name: String
     public let sets: Int
@@ -23,7 +24,7 @@ public nonisolated struct BodyPartRow: Equatable, Sendable, Identifiable {
         for entry in workouts {
             let trained = Dictionary(entry.trained.map { ($0.id, $0) }) { first, _ in first }
             for set in entry.record.sets where set.isLogged {
-                guard let exercise = trained[set.exerciseID] else { continue }
+                guard let exercise = trained[set.exerciseID], exercise.countsTowardBalance else { continue }
                 for part in exercise.bodyParts { groups[part, default: 0] += 1 }
                 for muscle in exercise.muscles { muscles[muscle, default: 0] += 1 }
             }

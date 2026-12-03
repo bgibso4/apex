@@ -60,6 +60,12 @@ public nonisolated struct RunTrendsPage: Equatable, Sendable {
         self.graphs = [graphs.distance, graphs.count, graphs.pace, graphs.pain(after: false), graphs.pain(after: true)]
     }
 
+    /// The week under a finger `along` the graph (0 at its left, 1 at its right), kept to the weeks shown: the
+    /// demo's `floor(x / width * weeks)`, clamped (8a).
+    package func week(at along: Double) -> Int {
+        min(max(Int((along * Double(weeks)).rounded(.down)), 0), max(weeks - 1, 0))
+    }
+
     /// A month's name at the week it begins in, by the week's last day: none closer than three weeks to the next,
     /// and every second past 30 weeks, every third past 60 (the demo's).
     package static func months(last: Day, weeks: Int) -> [RunChart.MonthLabel] {
@@ -94,8 +100,10 @@ private nonisolated struct Graphs {
             "Distance / week",
             value: value,
             unit: trend.measures.distanceUnit,
-            chart: trend.chart(.bars, values: trend.distances, hasRun: true) { $0 / top },
-            ticks: [0, top / 2, top].map { Tick(level: $0 / top, text: Self.trimmed($0)) })
+            legend: Self.eachWeek,
+            chart: marked(
+                trend.chart(.bars, values: trend.distances, hasRun: true) { $0 / top },
+                ticks: [0, top / 2, top].map { Tick(level: $0 / top, text: Self.trimmed($0)) }))
     }
 
     var count: RunGraph {
@@ -107,8 +115,10 @@ private nonisolated struct Graphs {
             "Runs / week",
             value: value,
             unit: nil,
-            chart: trend.chart(.bars, values: trend.counts, hasRun: true) { $0 / top },
-            ticks: (0...Int(top)).map { Tick(level: Double($0) / top, text: "\($0)") })
+            legend: nil,
+            chart: marked(
+                trend.chart(.bars, values: trend.counts, hasRun: true) { $0 / top },
+                ticks: (0...Int(top)).map { Tick(level: Double($0) / top, text: "\($0)") }))
     }
 
     var pace: RunGraph {
@@ -120,10 +130,12 @@ private nonisolated struct Graphs {
             "Pace",
             value: value,
             unit: trend.measures.paceUnit,
-            chart: trend.chart(.dots, values: trend.paces, level: trend.paceLevel),
-            ticks: [scale.upperBound, middle, scale.lowerBound].map {
-                Tick(level: trend.paceLevel($0), text: clock($0) ?? "")
-            })
+            legend: Self.eachWeek,
+            chart: marked(
+                trend.chart(.dots, values: trend.paces, level: trend.paceLevel),
+                ticks: [scale.upperBound, middle, scale.lowerBound].map {
+                    Tick(level: trend.paceLevel($0), text: clock($0) ?? "")
+                }))
     }
 
     /// Pain during, or with `after` Pain after: a dot a week and its 4-week line, on one scale for both (27c).
@@ -135,18 +147,28 @@ private nonisolated struct Graphs {
             after ? "Pain after" : "Pain during",
             value: value,
             unit: nil,
-            chart: trend.chart(.dots, values: values) { $0 / top },
-            ticks: [0, top / 2, top].map { Tick(level: $0 / top, text: Self.trimmed($0)) })
+            legend: after ? nil : "each run",
+            chart: marked(
+                trend.chart(.dots, values: values) { $0 / top },
+                ticks: [0, top / 2, top].map { Tick(level: $0 / top, text: Self.trimmed($0)) }))
     }
 
     private typealias Tick = RunChart.Tick
 
-    private func graph(_ title: String, value: String?, unit: String?, chart: RunChart, ticks: [Tick]) -> RunGraph {
+    /// The key's word for a mark a week.
+    private static let eachWeek = "each week"
+
+    private func graph(_ title: String, value: String?, unit: String?, legend: String?, chart: RunChart) -> RunGraph {
+        RunGraph(title: title, value: value ?? "–", unit: unit, chart: chart, legend: legend)
+    }
+
+    /// `chart` with its y-axis `ticks`, the page's months and the picked week.
+    private func marked(_ chart: RunChart, ticks: [Tick]) -> RunChart {
         var chart = chart
         chart.ticks = ticks
         chart.months = months
         chart.picked = picked
-        return RunGraph(title: title, value: value ?? "–", unit: unit, chart: chart)
+        return chart
     }
 
     /// "4.5", "6": a scale's step or a week's pain, with a decimal only when it has one.

@@ -96,6 +96,25 @@ import Training
         #expect(try page(trends).caption == "Averages")
     }
 
+    @Test func aFingerAlongTheGraphIsTheWeekUnderItKeptToTheWeeksShown() throws {
+        let page = try page(try trends())
+
+        // Eleven weeks: each an eleventh of the width.
+        #expect(page.week(at: 0) == 0)
+        #expect(page.week(at: 0.5 / 11) == 0)
+        #expect(page.week(at: 1 / 11 + 0.001) == 1)
+        #expect(page.week(at: 0.999) == 10)
+        #expect(page.week(at: 1) == 10)
+        #expect(page.week(at: -0.2) == 0)
+        #expect(page.week(at: 1.4) == 10)
+    }
+
+    @Test func distancePaceAndPainDuringHaveAKeyTheOthersNone() throws {
+        let graphs = try page(try trends()).graphs
+
+        #expect(graphs.map(\.legend) == ["each week", nil, "each week", "each run", nil])
+    }
+
     @Test func eachScaleHasItsTicksAndTheMonthsAreUnderTheGraphs() throws {
         let graphs = try page(try trends()).graphs
 

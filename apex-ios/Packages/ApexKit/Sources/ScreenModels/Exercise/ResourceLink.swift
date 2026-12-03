@@ -3,7 +3,7 @@ import Foundation
 /// What Resources makes of an address with nothing fetched (exercise-detail-notes, "Resources": "No title: built
 /// from the link (Instagram reel, TikTok video, YouTube video, otherwise the site's address), with the start of the
 /// address under it"). Nothing is fetched yet (NEEDS BEN: the preview's fetch), so every row is this.
-public enum ResourceLink {
+public nonisolated enum ResourceLink {
     /// The address as it is kept: what was typed or pasted, trimmed, with `https://` in front when it has no scheme.
     /// Nil for one that is no web address (no host with a dot in it): ✓ stays grey.
     public static func address(_ typed: String) -> String? {

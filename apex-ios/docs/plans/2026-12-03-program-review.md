@@ -92,8 +92,19 @@ Pictures for Ben after each: `~/projects/apex/apex-ios/build/review/`.
 4. **Home after the review**, before the run's last week is over, looks as it did (mid-program); the program-complete card comes when the week ends, as built.
 5. **The button's tint** takes the demo's 250 ms over the README's 180 ms (the mock wins).
 
+## Taken while building PR 1 (perf1, 2026-12-03)
+
+Where building met something the plan did not foresee, the plainest reading, noted here:
+
+- **The renderer cannot reach frames 2 to 6 by a text.** `scripts/mock-frame.html` taps only what the demo marks with a pointer cursor, and the review's two halves are marked `w-resize` and `e-resize` and show no text; the frames' text is not tappable (`pointer-events: none`). So the renderer learns two names drawn by their cursor, `right half` and `left half` (design/README.md, "Reaching a state"), and the states tap `right half`.
+- **The hero's count-up in the mocks.** The demo counts the hero up on `requestAnimationFrame`, which Chrome's virtual clock barely runs, so a mock would show it near 0. The renderer runs a script's frame loop to its end, as it already gives CSS motion no length; every existing mock is rendered again and must not change.
+- **Weights through `Measures`** (the lead: units, pull request 260). Program summary still writes its own pounds (follow-up 7's), so `LiftChange` and `RunRecords`' rows also carry their pounds, and the review words them through `Measures` read with the summary. The demo's rows show no unit ("275 → 335", "388"); the Stronger hero's unit is the setting's.
+- **Best streak in sessions and the most-missed weekday** are worked out where the summary works out its other numbers (`ProgramSummary.bestSessionStreak`, `mostMissedDay`, from `RunProgress.bestSessionStreak(endingOn:)`), so the review still computes nothing.
+- **The last session** (`RunProgress.didLastSession(_:)`): the workout did a session no workout did before it, no session is left after it (none dated today or later, nor undated, undone), and its session is dated today or later, or is the run's last-dated one (done late). A catch-up of an older missed session after the end never opens it.
+- **Shown over the app, not presented.** The review is a layer over `RootScreen`'s tabs (a `ZStack`, the whole screen, the tab bar under it), not a `fullScreenCover`: the cover slides up by itself, and r1 and r5 (PR 2) are fades through; a layer is also in every picture with nothing to wait for.
+
 ## Hand-off
 
-- Done: reading, this plan (committed).
-- In flight: nothing.
-- Next: on the lead's go, PR 1 from this plan.
+- Done: reading, this plan (committed); perf1 has the go for PR 1 (2026-12-03), main merged in.
+- In flight: PR 1, model first (RunProgress, the summary's additions, `ProgramReview`, its model), then the wiring, the views, tokens, the renderer and states.
+- Next: PR 1's pictures and gate; then PR 2.

@@ -14,8 +14,10 @@ import Training
     public let latestDay: Day
     /// The distance as typed ("3.4").
     public var distance: String
-    /// The time's digits as typed ("3200"); `timeShown` says it.
-    public var time: String
+    /// The time's digits as typed ("3200"); `timeShown` says it. A key past the sixth is not taken.
+    public var time: String {
+        didSet { if time.count > RunTimeDigits.most { time = oldValue } }
+    }
     public var place: LoggedRun.Place
     public var hasIntervals: Bool
     public var painDuring: Int?
@@ -37,7 +39,7 @@ import Training
     init(editing run: LoggedRun?, today: Day, measures: Measures, keep: @escaping (LoggedRun) -> StorageFailure?) {
         title = run == nil ? "Log a run" : "Edit run"
         latestDay = today
-        chosenDay = run?.day ?? today
+        chosenDay = min(run?.day ?? today, today)
         kept = run
         keptDistance = run.map { measures.distance($0.meters) }
         runID = run?.id ?? UUID()

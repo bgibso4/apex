@@ -40,9 +40,14 @@ public struct Day: Hashable, Comparable, Sendable {
 
     public var iso: String { midnight.formatted(Self.isoStyle) }
 
-    /// The day's midnight in GMT: the instant a system date picker shows as this day when it reads in GMT, and that
-    /// `Day(_:in: .gmt)` turns back into it.
-    public var midnightInGMT: Date { midnight }
+    /// The day's start in `timeZone`: the instant a system date picker reading that zone shows as this day, and that
+    /// `Day(_:in:)` turns back into it. Where a zone's clocks skip midnight, the day's first moment.
+    public func midnight(in timeZone: TimeZone) -> Date {
+        var there = Calendar(identifier: .gregorian)
+        there.timeZone = timeZone
+        let parts = Self.gmt.dateComponents([.year, .month, .day], from: midnight)
+        return there.date(from: parts).map(there.startOfDay) ?? midnight
+    }
 
     /// How many days after `other` this day is. Negative when it is earlier.
     public func days(since other: Self) -> Int {

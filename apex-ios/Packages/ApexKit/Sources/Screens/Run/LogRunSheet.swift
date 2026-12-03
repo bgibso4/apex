@@ -20,6 +20,8 @@ struct LogRunSheet: View {
     }
 
     @FocusState private var focus: Field?
+    /// The phone's zone: the calendar's today is read there.
+    @Environment(\.timeZone) private var timeZone
     @State private var isCalendarOpen = false
     /// Days picked on the calendar: each closes it after the demo's beat.
     @State private var picks = 0
@@ -110,23 +112,22 @@ struct LogRunSheet: View {
         .padding(.top, Metric.chipTop)
     }
 
-    /// The system's calendar, read in GMT, where a day's midnight is that day (`Day.midnightInGMT`).
+    /// The system's calendar in the phone's zone, so its "today" is his today (`Day.midnight(in:)`).
     private var calendar: some View {
         DatePicker(
             "Date",
             selection: Binding {
-                form.day.midnightInGMT
+                form.day.midnight(in: timeZone)
             } set: {
-                form.day = Day($0, in: .gmt)
+                form.day = Day($0, in: timeZone)
                 picks += 1
             },
-            in: ...form.latestDay.midnightInGMT,
+            in: ...form.latestDay.midnight(in: timeZone),
             displayedComponents: .date
         )
         .datePickerStyle(.graphical)
         .labelsHidden()
         .tint(Tokens.Color.accent)
-        .environment(\.timeZone, .gmt)
         .padding(Metric.calendar)
         .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
         .padding(.top, Metric.chipToCard)

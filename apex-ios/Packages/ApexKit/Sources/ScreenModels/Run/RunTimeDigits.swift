@@ -3,7 +3,8 @@
 /// "10530" is 1:05:30. `SetEditor`'s typing reads minutes and seconds only; a run can take hours.
 nonisolated enum RunTimeDigits {
     /// Up to 99:59:59.
-    private static let most = 6
+    /// The most digits a time has: "99:59:59" less its colons.
+    static let most = 6
 
     /// The seconds `digits` say; nil for no time, a seconds part of 60 or more, or minutes of 60 or more beside
     /// hours. With no hours, minutes may pass 59: "6000" is an hour.

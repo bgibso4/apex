@@ -195,20 +195,25 @@ struct Fitting {
 
     mutating func runs() -> [FittedRun] {
         var started: [Started] = []
+        let sessions = Dictionary(grouping: old.sessions.filter { !$0.isSample }, by: \.programID)
         for row in old.programs where !row.isSample {
             guard let day = row.activatedOn.flatMap(Day.init(iso:)) else {
-                drop(.neverStarted)
+                drop(.neverStarted(name: row.name))
                 continue
             }
             guard let id = OldIDs.program(bundledID: row.bundledID, name: row.name),
                 let program = programs.first(where: { $0.id == id })
             else {
-                drop(.programNotHere)
+                let held = sessions[row.id] ?? []
+                let last = row.completedOn.flatMap(Day.init(iso:)) ?? held.compactMap { Day(iso: $0.date) }.max()
+                drop(
+                    .programNotHere(
+                        CarryOverReport.LeftOutRun(
+                            name: row.name, firstDay: day, lastDay: max(last ?? day, day), sessions: held.count)))
                 continue
             }
             started.append(Started(row: row, program: program, day: day))
         }
-        let sessions = Dictionary(grouping: old.sessions.filter { !$0.isSample }, by: \.programID)
         let runIDs = Set(started.map(\.row.id))
         for session in sessions.filter({ !runIDs.contains($0.key) }).values.joined() {
             drop(.withWhatHeldIt, 1 + held(by: session.id))

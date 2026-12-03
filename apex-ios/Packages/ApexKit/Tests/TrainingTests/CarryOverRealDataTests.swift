@@ -170,4 +170,50 @@ struct CarryOverRealDataTests {
         #expect(carried.added.isEmpty)
         #expect(carried.report.leftOut[.libraryNotNeeded] == 2)
     }
+
+    /// Ben, of the real report: "i dont know what run this was." A run of a program this build lacks is named, with
+    /// its days and its sessions; so is a program never started.
+    @Test func whatIsLeftOutIsNamed() {
+        let held = (1...6).map { number in
+            Rows.session("v2-\(number)", program: "v2", week: number, date: "2026-03-0\(number)")
+        }
+        let old = OldRecords(
+            programs: [
+                Rows.run(
+                    "v2",
+                    bundled: nil,
+                    status: "completed",
+                    on: "2026-03-02",
+                    completed: "2026-04-10",
+                    name: "Functional Athlete — v2"),
+                Rows.run("hyp", bundled: nil, status: "inactive", on: nil, name: "Pillars — Hypertrophy"),
+            ],
+            sessions: held)
+
+        let lines = CarryOver(old, zone: Rows.zone).report.lines
+
+        #expect(
+            lines.contains(
+                "Left out a run of Functional Athlete — v2 · Mar 2 – Apr 10, 2026 · 6 sessions"
+                    + " (a program this build does not have)"))
+        #expect(lines.contains("Left out Pillars — Hypertrophy · never started (not brought over)"))
+    }
+
+    /// A run with no day it ended reads its last session's; one with no sessions, its first day alone.
+    @Test func aLeftOutRunWithNoEndReadsItsLastSession() {
+        let old = OldRecords(
+            programs: [
+                Rows.run("a", bundled: nil, on: "2026-03-02", name: "Old A"),
+                Rows.run("b", bundled: nil, on: "2025-12-29", name: "Old B"),
+            ],
+            sessions: [
+                Rows.session("a1", program: "a", date: "2026-03-02"),
+                Rows.session("a2", program: "a", date: "2026-03-20"),
+            ])
+
+        let lines = CarryOver(old, zone: Rows.zone).report.lines
+
+        #expect(lines.contains { $0.hasPrefix("Left out a run of Old A · Mar 2 – Mar 20, 2026 · 2 sessions") })
+        #expect(lines.contains { $0.hasPrefix("Left out a run of Old B · Dec 29, 2025 · 0 sessions") })
+    }
 }

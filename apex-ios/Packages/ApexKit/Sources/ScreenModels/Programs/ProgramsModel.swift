@@ -86,6 +86,11 @@ import Training
     /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
     /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
     private var programs: [Program]
+    /// Settings over the same storage.
+    package func settings(version: String) -> SettingsModel {
+        SettingsModel(storage: storage, version: version)
+    }
+
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
         HistoryModel(storage: storage, programs: self.programs)

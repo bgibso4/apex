@@ -8,8 +8,8 @@ public struct LaunchOptions: Sendable, Equatable {
     public private(set) var startsFresh = false
     /// `-State <name>`: the state the app opens in. A designed state, or the device lab at one exhibit.
     public private(set) var stateName: String?
-    /// `-Weight lb|kg`: the Weight setting the real app stores at launch, until a flag changes it again. There is
-    /// no Settings screen yet; a value that is no unit is ignored.
+    /// `-Weight lb|kg`: the Weight setting the real app stores at launch, as Settings would. A value
+    /// that is no unit is ignored.
     public private(set) var weightUnit: WeightUnit?
     /// `-Distance mi|km`: the Distance setting, as `-Weight` is.
     public private(set) var distanceUnit: DistanceUnit?

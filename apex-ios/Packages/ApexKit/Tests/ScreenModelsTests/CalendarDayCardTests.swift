@@ -72,6 +72,19 @@ struct CalendarDayCardTests {
         return try #require(model.cards.first)
     }
 
+    /// A day an ended run planned, with nothing logged that date, is that run's missed day, never rest: Ben's
+    /// skipped Sunday in his imported Functional Athlete run read "Rest day" (2026-12-02, issue 234).
+    @Test func anEndedRunsMissedDaySaysNotLoggedUnderItsProgram() throws {
+        try store.startRun(of: "pillars", on: try Self.day("2026-07-05"))
+        try done(Self.sunday, week: 1, on: "2026-07-05")
+        try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-08-02"))
+        let card = try card("2026-07-06", in: try calendar())
+        #expect(card.eyebrow == "Mon, Jul 6 · Pillars")
+        #expect(card.title == (try Self.session(on: .monday)).name)
+        #expect(card.line == "Not logged")
+        #expect(!card.opens)
+    }
+
     @Test func itOpensOnTodayWithTodaysPlannedCard() throws {
         try fill()
         let model = try calendar()

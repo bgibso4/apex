@@ -18,8 +18,9 @@ import Training
     private var progress: RunProgress?
     private var weekOpens: Weekday = .sunday
     private var today: Day
-    /// The run's sessions by day, worked out once a read (`RunProgress.planned`).
-    private var planned: [Day: [RunSession]] = [:]
+    /// The sessions each run planned by day, with the run that planned them, worked out once a read
+    /// (`RunProgress.planned`): the run the app is on's, and each ended run's up to its last day.
+    private var planned: [Day: PlannedDay] = [:]
     private var isStale = false
 
     /// History's button. Whoever pushed Calendar sets it.
@@ -131,10 +132,17 @@ import Training
         today = source.today
         progress = source.progress
         weekOpens = source.weekOpens
-        planned = source.progress?.planned ?? [:]
+        var planned: [Day: PlannedDay] = [:]
         entries = .reading("Calendar", logger: logger) {
-            try HistoryEntry.entries(of: storage.history(), programs: programs)
+            let history = try storage.history()
+            planned = PlannedDay.ended(in: history, programs: programs, on: today)
+            return try HistoryEntry.entries(of: history, programs: programs)
         }
+        // The run the app is on wins a day an ended run also planned (the day one ended and the next started).
+        for (day, sessions) in source.progress?.planned ?? [:] {
+            if let progress = source.progress { planned[day] = PlannedDay(progress: progress, sessions: sessions) }
+        }
+        self.planned = planned
         month = min(max(month, first), last)
         cards = cards(on: selected)
     }
@@ -177,8 +185,8 @@ import Training
                     ? .done : .doneEarlier
             } else if day == today {
                 .today
-            } else if let progress, planned[day] != nil {
-                progress.isNotLogged(plannedOn: day) ? .notLogged : .planned
+            } else if let plan = planned[day] {
+                plan.progress.isNotLogged(plannedOn: day) ? .notLogged : .planned
             } else {
                 .none
             }
@@ -202,12 +210,17 @@ import Training
             }
         }
         let week = progress.flatMap { $0.run.week(on: day, of: $0.program) }
-        let eyebrow = eyebrow(on: day, week: week)
-        guard let progress, let runSessions = planned[day], let first = runSessions.first else {
-            return [CalendarDayCard(eyebrow: eyebrow, title: "Rest day", line: nil, recovery: nil)]
+        guard let plan = planned[day], let first = plan.sessions.first else {
+            return [CalendarDayCard(eyebrow: eyebrow(on: day, week: week), title: "Rest day", line: nil, recovery: nil)]
         }
-        let sessions = runSessions.map(\.session)
-        let missed = progress.isNotLogged(plannedOn: day)
+        // An ended run's day is headed by its program's name, as its done cards are (`eyebrow(of:)`).
+        let isCurrent = progress.map { plan.progress.run.isSameRun(as: $0.run) } ?? false
+        let eyebrow =
+            isCurrent
+            ? eyebrow(on: day, week: week)
+            : SessionCard.eyebrow(on: day, today: today, after: [plan.progress.program.name])
+        let sessions = plan.sessions.map(\.session)
+        let missed = plan.progress.isNotLogged(plannedOn: day)
         // Two sessions planned on one day share a card; it opens the first's preview (a default: not designed).
         return [
             CalendarDayCard(
@@ -215,7 +228,8 @@ import Training
                 title: SessionCard.title(of: sessions),
                 line: missed ? "Not logged" : SessionPlan.count(of: sessions),
                 recovery: day == today ? recovery(on: day) : nil,
-                target: missed ? nil : .session(first, day: day)
+                // Only the run the app is on opens a session's preview (`open(_:)`).
+                target: missed || !isCurrent ? nil : .session(first, day: day)
             )
         ]
     }
@@ -261,6 +275,29 @@ import Training
             }
         }
         return runs.flatMap(\.labels)
+    }
+}
+
+/// A day's planned sessions and the run that planned them, whose record says whether the day was missed.
+private nonisolated struct PlannedDay {
+    let progress: RunProgress
+    let sessions: [RunSession]
+
+    /// Each ended run's plan, up to its last day, a later run winning a day two planned: nothing after an ended run's
+    /// last day is planned, as on Home's This week (`HomeEndedRun`). A day it planned and nothing was logged on is
+    /// then missed, never rest (Ben, 2026-12-02, issue 234). A run of a program this build lacks plans nothing.
+    static func ended(in history: [RunHistory], programs: [Program], on today: Day) -> [Day: Self] {
+        var planned: [Day: Self] = [:]
+        for run in history.sorted(by: { $0.run.startedOn < $1.run.startedOn }) {
+            guard let last = run.endedOn, let program = programs.first(where: { $0.id == run.run.programID }) else {
+                continue
+            }
+            let progress = RunProgress(run: run.run, of: program, on: today, workouts: run.workouts)
+            for (day, sessions) in progress.planned where day <= last {
+                planned[day] = Self(progress: progress, sessions: sessions)
+            }
+        }
+        return planned
     }
 }
 

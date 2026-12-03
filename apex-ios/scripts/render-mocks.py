@@ -8,7 +8,9 @@ tap inside it ("taps"), each by the text it shows or, showing none, by what it d
 page is served from this machine, because a frame loaded from file:// cannot be reached by the page around it,
 and headless Chrome loads scripts/mock-frame.html, which frames the demo, clicks the switches, makes the taps and
 reports in its title.
-An image replaces the old one only when the state was reached.
+An image replaces the old one only when the state was reached. A state drawn only as a picture in the export (its
+"picture" names the export's file, as `shots/exercise-t54-e2a.png`; no demo page reaches it) keeps the copy in
+OUT_DIR as it is: nothing renders it.
 """
 
 import functools
@@ -104,6 +106,9 @@ def main(states_path, out_dir, names):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             for name in names or states:
+                if "picture" in states[name]:
+                    print(f"kept {out_dir}/{name}.png: {states[name]['picture']}, a picture, not rendered")
+                    continue
                 render(states[name], server.server_address[1], out_dir)
         finally:
             server.shutdown()

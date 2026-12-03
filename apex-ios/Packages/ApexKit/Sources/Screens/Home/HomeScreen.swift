@@ -97,7 +97,8 @@ extension HomeScreen {
                 CheckInCardView(card: card, pulseDelay: opens + Tokens.Motion.Duration.checkInPulseDelay)
             }
             .buttonStyle(.cardPress)
-            .id(card.workoutID)
+            .accessibilityIdentifier("home.checkIn")
+            .id(card.runID)
             // The gap under it is its own, so it closes with it.
             .padding(.bottom, Tokens.Spacing.cardGap)
         }

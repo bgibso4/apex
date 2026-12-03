@@ -65,6 +65,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case summaryKilograms = "summary.kilograms"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -96,6 +97,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case runLog = "run.log"
     case runLogPast = "run.logPast"
     case runEdit = "run.edit"
+    case runRuns = "run.runs"
+    case runTrends = "run.trends"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -134,7 +137,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
+            .reviewShowedUp,
             .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
             return reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
@@ -143,7 +147,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:
             return progress()
-        case .runTab, .runDetail, .runLog, .runLogPast, .runEdit:
+        case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
             return runTab()
         }
     }

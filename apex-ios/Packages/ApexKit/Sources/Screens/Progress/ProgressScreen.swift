@@ -91,7 +91,8 @@ struct ProgressScreen: View {
                     } set: { chip in
                         withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
                     },
-                    segmentHeight: Metric.chip
+                    segmentHeight: Metric.chip,
+                    lit: Tokens.Color.chipLit
                 )
             }
             sections(page)

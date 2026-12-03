@@ -127,7 +127,9 @@ import Training
     }
 
     /// The Run tab over the same storage, on the same day.
-    package func runLog() -> RunModel { RunModel(storage: storage, today: today) }
+    package func runLog() -> RunModel {
+        RunModel(storage: storage, today: today, programs: definitions) { self.progressSource() }
+    }
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
@@ -170,9 +172,9 @@ import Training
         return ProgramReviewModel(summary: summary, of: active.program, units: units)
     }
 
-    /// Home's check-in over the same storage and programs, on the same day and clock.
+    /// Home's check-in over the same storage, on the same day.
     package func checkIn() -> CheckInModel {
-        CheckInModel(storage: storage, programs: self.programs, today: today, now: now, zone: zone)
+        CheckInModel(storage: storage, today: today)
     }
 
     /// Session detail of the finished workout `id`, its That day read from `recovery`.

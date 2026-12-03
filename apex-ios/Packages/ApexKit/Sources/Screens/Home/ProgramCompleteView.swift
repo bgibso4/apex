@@ -10,7 +10,7 @@ struct ProgramCompleteView: View {
 
     var body: some View {
         EarnedCard(eyebrow: card.eyebrow, title: card.name, size: .program, line: card.ran, stats: card.stats) {
-            BlockBars(blocks: card.blocks)
+            BlockBars(blocks: card.blocks, metric: .pills)
         }
     }
 }

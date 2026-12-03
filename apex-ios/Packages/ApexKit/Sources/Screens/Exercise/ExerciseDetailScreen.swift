@@ -66,16 +66,19 @@ struct ExerciseDetailScreen: View {
         }
         .tint(Tokens.Color.text)
         .accessibilityIdentifier("exercise.more")
-        // Apple's dialog on the menu's button, as the overview's and Session detail's: the demo's line and its
-        // Archive <name> in blue, not red, since nothing is lost.
+        // Apple's dialog on the menu's button, as the overview's and Session detail's. Its button reads "Archive", in
+        // blue, not red, since nothing is lost; the exercise's name goes in the message (Ben, 2026-12-03: decisions
+        // page, card 28).
         .confirmationDialog(
             "Archive \(model.title)?",
             isPresented: $model.isAskingToArchive,
             titleVisibility: .hidden
         ) {
-            Button("Archive \(model.title)", action: model.archive)
+            Button("Archive", action: model.archive)
         } message: {
-            Text("It leaves your lists and workouts. Its history and records stay; bring it back from Archived.")
+            Text(
+                "\(model.title) leaves your lists and workouts. Its history and records stay; bring it back from "
+                    + "Archived.")
         }
     }
 

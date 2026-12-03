@@ -5,7 +5,8 @@ import XCTest
 /// workout through the menu and the skip sheet (a reason picked in a row's menu) onto Workout complete, whose Skipped
 /// says it, Done, and the tab at rest with today done. The two were one journey until it took 21.1 s on a calm Mac
 /// (2026-12-03): two launches and a kill are most of a journey's time. Nothing depends on the weekday: a program
-/// started today has a session today (its first), and every control is found by its identifier.
+/// started today has a session today (its first), the live demo is drawn on the mocks' fixed day and clock, and
+/// every control is found by its identifier.
 @MainActor
 final class LiveWorkoutJourneyTests: XCTestCase {
     /// The pinned button's room over the tab bar: 16 pt in `pinnedFoot`, with some slack for the bar's own edge.
@@ -103,7 +104,11 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let field = app.descendants(matching: .any)["live.note.field"]
         XCTAssertTrue(field.appears(within: 5), failure(in: app, "The Note sheet did not open"))
         app.typeText("Grip")
-        app.buttons["Done"].tap()
+        // Ben's "Done" is the sheet's ✓ (its name is Done), tapped as he typed, with the keyboard up. The keyboard
+        // bar has a Done of its own, which only puts the keyboard away and leaves the sheet open: the ✓ is found by
+        // its identifier, never by that word.
+        XCTAssertTrue(app.keyboards.firstMatch.exists, failure(in: app, "The keyboard was not up as he typed"))
+        app.buttons["sheet.done"].tap()
 
         XCTAssertTrue(field.disappears(within: 5), failure(in: app, "✓ did not close the Note sheet"))
         XCTAssertFalse(field.appears(within: 2), failure(in: app, "The Note sheet opened again by itself"))

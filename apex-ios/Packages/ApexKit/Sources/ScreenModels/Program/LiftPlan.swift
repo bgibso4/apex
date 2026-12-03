@@ -75,7 +75,9 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
             return Block(
                 id: index,
                 name: block.name,
-                note: progress == nil ? ProgressionText.span(of: weeks, max: nil) : ProgressionText.schemes(of: weeks),
+                note: progress == nil
+                    ? ProgressionText.span(of: weeks, max: nil, measures: measures)
+                    : ProgressionText.schemes(of: weeks),
                 rows: zip(program.weeks(ofBlock: index), weeks).map { number, week in
                     Row(number: number, week: week, max: max, progress: progress, measures: measures)
                 }
@@ -86,7 +88,11 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
 
 nonisolated extension LiftPlan.Row {
     fileprivate init(
-        number: Int, week: ProgressionText.Week, max: Double?, progress: RunProgress?, measures: Measures
+        number: Int,
+        week: ProgressionText.Week,
+        max: Double?,
+        progress: RunProgress?,
+        measures: Measures
     ) {
         let planned = ProgressionText.planned(week.work)
         let percent = planned.map { ProgressionText.percent($0.percent) }

@@ -138,7 +138,8 @@ struct HomeCalendarTests {
             case .superset(_, let rows): rows
             }
         }.map(\.amount)
-        #expect(amounts.contains { $0.hasSuffix(" kg") })
+        // Week 4's Back Squat: 72.5% of 368 lb is 121.0 kg, 120 kg.
+        #expect(amounts.contains("4 × 6 · 120 kg"))
         #expect(!amounts.contains { $0.hasSuffix(" lb") })
     }
 

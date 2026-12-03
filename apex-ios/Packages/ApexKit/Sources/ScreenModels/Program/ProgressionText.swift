@@ -36,7 +36,7 @@ nonisolated enum ProgressionText {
     /// A lift's weeks from the first working week to the last, as weights of `max` (pounds) in the Weight
     /// setting's unit or, with none, in percentages: "5×5 · 260 lb → 3×2 · 340 lb". What the two ends share is
     /// said once: "4×8 · 79 → 84%", "3×3 · 90%".
-    static func span(of weeks: [Week], max: Double?, measures: Measures = .standard) -> String {
+    static func span(of weeks: [Week], max: Double?, measures: Measures) -> String {
         guard let (first, last) = ends(of: weeks) else { return heavySingle }
         let unit = max == nil ? "%" : " \(measures.weightUnit)"
         let amounts = [first, last].map { planned in

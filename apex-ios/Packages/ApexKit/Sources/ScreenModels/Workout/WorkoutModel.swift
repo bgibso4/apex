@@ -81,7 +81,11 @@ import Training
             case .workout, .rest, .resume, .evening:
                 return maxes.map { maxes in
                     let week = WorkoutWeek(
-                        progress, planned: planned, picked: pickedDay(in: progress), maxes: maxes, measures: measures)
+                        progress,
+                        planned: planned,
+                        picked: pickedDay(in: progress),
+                        maxes: maxes,
+                        measures: measures)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))
                 }
             }

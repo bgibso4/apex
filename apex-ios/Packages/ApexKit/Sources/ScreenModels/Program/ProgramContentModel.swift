@@ -32,8 +32,8 @@ import Training
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
     /// an est. 1RM while it is open.
     private let maxes: Loaded<[Exercise.ID: Double]>
-    /// The units every weight here is shown in, read with the est. 1RMs (the standard ones when that read fails,
-    /// logged).
+    /// The units every weight here is shown in, read with the est. 1RMs (the standard ones when their own read
+    /// fails, logged).
     private let measures: Measures
     /// The run and the day everything below is shown for. Nil for a program with no run.
     private var progress: RunProgress?

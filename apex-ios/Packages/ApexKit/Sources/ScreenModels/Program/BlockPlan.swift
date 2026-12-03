@@ -55,7 +55,7 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
     private static func mainLifts(ofBlock index: Int, in program: Program) -> String {
         let weeks = program.mainLifts.map { program.weeks(of: $0, inBlock: index) }
         guard !weeks.isEmpty else { return ProgressionText.none }
-        for wording in [{ ProgressionText.span(of: $0, max: nil) }, ProgressionText.schemes(of:)] {
+        for wording in [{ ProgressionText.span(of: $0, max: nil, measures: .standard) }, ProgressionText.schemes(of:)] {
             let said = Set(weeks.map(wording))
             if said.count == 1, let one = said.first { return one }
         }

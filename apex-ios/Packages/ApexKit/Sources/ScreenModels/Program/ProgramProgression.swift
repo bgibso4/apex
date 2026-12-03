@@ -36,7 +36,10 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
     /// `maxes` is the est. 1RM, in pounds, of every lift that has one, its weights shown in `measures`. With
     /// `progress`, a run of the program, each lift says the work of the week the run is in.
     package init(
-        of program: Program, maxes: [Exercise.ID: Double], progress: RunProgress? = nil, measures: Measures = .standard
+        of program: Program,
+        maxes: [Exercise.ID: Double],
+        progress: RunProgress? = nil,
+        measures: Measures = .standard
     ) {
         let currentStep = progress?.week.map { $0 - 1 }
         lifts = program.mainLifts.map { lift in

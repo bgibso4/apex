@@ -80,8 +80,47 @@ struct ProgramContentModelTests {
             Issue.record("Progression was not read: \(content.progression)")
             return
         }
-        #expect(line.hasPrefix("This week "))
-        #expect(line.hasSuffix(" kg"))
+        #expect(line == "This week 4×7 · 117.5 kg")
+    }
+
+    /// A session's preview from Weeks plans in the Weight setting too, with a run and with none (week 3's Back
+    /// Squat: 70.5% of 368 lb, 117.5 kg).
+    @Test func aSessionsPreviewFromWeeksPlansInTheWeightSetting() throws {
+        try store.setEstimatedMax(368, for: "back-squat")
+        try store.setWeightUnit(.kilograms)
+        for content in [try content(), ProgramContentModel(program: try .sample("pillars"), storage: store)] {
+            #expect(try amounts(inWeek: 3, of: content).contains("4 × 7 · 117.5 kg"))
+        }
+    }
+
+    /// A read of the units that fails leaves Progression in pounds, never a failure: its weights are still true.
+    @Test func aReadOfTheUnitsThatFailsLeavesProgressionInPounds() throws {
+        try store.setEstimatedMax(368, for: "back-squat")
+        let storage = FailingStorage(store)
+        storage.failsUnitsRead = true
+        let content = ProgramContentModel(program: try .sample("pillars"), storage: storage, progress: try .pillars())
+
+        guard case .loaded(let progression) = content.progression else {
+            Issue.record("Progression failed with the units: \(content.progression)")
+            return
+        }
+        #expect(progression.lifts.first?.line == "This week 4×7 · 260 lb")
+    }
+
+    /// Every row's amount in the previews of week `number`'s sessions.
+    private func amounts(inWeek number: Int, of content: ProgramContentModel) throws -> [String] {
+        var shown: [SessionPreview] = []
+        content.showSession = { shown.append($0) }
+        for index in 0..<5 { content.open(session: SessionLine.ID(week: number, index: index)) }
+        return shown.flatMap { preview -> [String] in
+            guard case .loaded(let plan) = preview.plan else { return [] }
+            return plan.sections.flatMap(\.groups).flatMap { group -> [PlanRow] in
+                switch group {
+                case .rows(let rows): rows
+                case .superset(_, let rows): rows
+                }
+            }.map(\.amount)
+        }
     }
 
     /// Review focus: a read that fails is a failure where Progression's lifts would be, never "no est. 1RM". What

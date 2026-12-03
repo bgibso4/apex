@@ -2,19 +2,16 @@
 
 ## Where I am
 
-- **Branch:** `feat/ios-units-planned`, with main merged at 123c037c (#267). Building since the lead's go after the restart.
-- **Written:**
-  - **Rounding:** `Measures`' weight hunks from c831aa84, `Measures.plannedWeight`, `PlannedWeight.kilograms`, and `UnitsStorage.readMeasures`.
-  - **Wiring:** SessionPlan, SessionPreview, WorkoutWeek, ProgressionText, ProgramProgression and LiftPlan take `measures`. WorkoutModel, CalendarModel and ProgramContentModel read it. `readUnits` is gone, read with the maxes instead.
-  - **The picture's state:** `overview.progressionKilograms`.
-  - **Mac tests**, and the docs: programs.md, workout-tab.md, calendar.md.
-- **Held by the lead** (09:10, an urgent phone fix has the build slot): committed locally, not pushed. `make fast` passes everything except `everyDesignedStateHasAReferenceImage`, which waits for the new state's mock and reference.
-- **Next, on go:**
-  1. `make lint` and `make build`.
-  2. `make mocks STATE=overview.progressionKilograms`.
-  3. Shut the simulator down, `make snapshots-record`, then `retest` and `compare`.
-  4. `make affected`, review, merge main, push, PR, gate.
-- **Stated debt:** the five value types' inits take `measures` with a `.standard` default, so the many lb test constructions stay as they are. Every production caller passes it, and each is tested in kg.
+- **Branch:** `feat/ios-units-planned`. Main is merged at 123c037c.
+- **Done:**
+  - Built.
+  - The new state's mock and reference (0688da39). The kg compare opened: `build/compare/overview.progressionKilograms.png`.
+  - The second agent's review, and its fixes.
+- **The record run's stray:** it also rewrote `overview.accessories` with no sheet. The sheet did not present in time, and the retest drew it right. The committed reference was put back, and the lead was told.
+- **Next:**
+  1. `make fast`, lint, unused.
+  2. Commit, then `make affected`.
+  3. Merge main if it moved, push, open the PR, gate once, merge, `make device`.
 
 ## What changes
 
@@ -34,14 +31,14 @@ A plan's weight rounds in the shown unit: 5 lb, or 2.5 kg. Unrounded, 260 lb is 
 
 - **`Measures` (ScreenModels):** gains `pounds(ofWeight:)` and `weightValue(_:)`, copied word for word from `feat/ios-units-exercise` (c831aa84) so the merge with U1 (#278) is identical text. That includes `shown(_:)` becoming `weightValue(_:)` at its three callers. Only the weight hunks are copied: main's #271 has since dropped the distance functions' `periphery:ignore` lines, which c831aa84 still carries, so those stay as main has them (rev1's merge, not U3's).
 - **`Measures.plannedWeight(percent:of:) -> Double`:** the pounds of the rounded weight. It works through `weightValue` of the unrounded weight, rounds to the unit's step with `PlannedWeight`'s half-up rule, and comes back through `pounds(ofWeight:)`. 117.5 kg is 259.04 lb. In pounds the result is exactly today's `PlannedWeight.pounds`, so no picture in lb changes.
-- **The steps:** stay in `PlannedWeight` (Training), next to today's 5 lb, as `step(for: WeightUnit)`: 5 lb, 2.5 kg. The half-up rounding becomes one function there that both use.
+- **The steps:** stay in `PlannedWeight` (Training). `pounds(percent:of:)` keeps its 5 lb arithmetic exactly as it was, with its one-division guard on an exact half. `kilograms(_:)` rounds to 2.5 kg, a half going up. The half-up rule is written twice, so that nothing in pounds can move (stated debt, from the review).
 - **Mac tests:**
-  - `PlannedWeightTests` unchanged.
+  - `PlannedWeightTests` keeps its pound cases and gains the 2.5 kg one.
   - New `Measures` tests: 70% of 371.4 lb in kg reads 117.5 kg; a half step rounds up in kg; lb equals `PlannedWeight.pounds` for the existing table.
 
 ## Reading the setting
 
-Each model reads it where it already reads the est. 1RMs, once per read and again on the storage bell, as Session detail does. A failed read is the screen's `.failed`. No model takes the units through `AppModel.swift`.
+Each model reads it where it already reads the est. 1RMs, through `UnitsStorage.readMeasures`. A failed read gives the standard units, logged, as the Accessories sheet has done since #273. It is never `.failed`, and a Mac test covers it. No model takes the units through `AppModel.swift`.
 
 | Model | Today | Gains |
 |---|---|---|
@@ -75,5 +72,18 @@ The units plan's 1 (2.5 kg), with nothing new. Picked as the plainest:
 - Kg's half step rounds up, as lb's does.
 
 ## Hand-off
+
+- **The review** (second agent, code only) found nothing serious. Fixed:
+  - kg tests for a session's preview from Weeks, with a run and without;
+  - exact strings in the Calendar and overview kg tests;
+  - a test that a failed units read leaves Progression in lb;
+  - `span` no longer defaults its `measures`;
+  - one argument per line in three wrapped calls;
+  - a comment;
+  - this file.
+- **Kept, as stated debt:**
+  - The live workout's fill (`LiveWorkout.swift:331`) is U2's, and already passed to rev1.
+  - `PlannedWeight`'s half-up rule is written twice, so pounds cannot move.
+  - The value types' inits default `measures` to `.standard`, for the lb tests. Every production caller passes it.
 
 - Plan written and committed; nothing built. Waiting for the lead's go.

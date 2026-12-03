@@ -87,4 +87,38 @@ struct LiveWorkoutNoteTests {
         #expect(live.failureTitle == "Could not keep the note")
         #expect(live.noteSheet?.draft == "felt heavy")
     }
+
+    /// Ben on the phone (2026-12-03): "it is just continuously popping up after I click done." The sheet's field
+    /// ends its editing as the sheet leaves and writes the note once more, after ✓ or ✕ had closed it. That late
+    /// change opens nothing, as the set editor's does not (`change(_:)`).
+    @Test func aChangeAfterTheSheetClosedOpensNothing() throws {
+        let (_, live) = try fixture.started()
+        live.openNote("barbell-row")
+        var late = try #require(live.noteSheet)
+        late.draft = "felt heavy"
+        live.changeNote(late)
+
+        live.saveNote()
+        live.changeNote(late)
+        #expect(live.noteSheet == nil)
+
+        live.openNote("barbell-row")
+        live.cancelNote()
+        live.changeNote(late)
+        #expect(live.noteSheet == nil)
+    }
+
+    /// A late change from another exercise's sheet leaves the one open as it is.
+    @Test func aChangeFromAnotherExercisesSheetLeavesTheOpenOne() throws {
+        let (_, live) = try fixture.started()
+        live.openNote("barbell-row")
+        var late = try #require(live.noteSheet)
+        late.draft = "felt heavy"
+        live.openNote("weighted-pull-up")
+        let open = live.noteSheet
+
+        live.changeNote(late)
+
+        #expect(live.noteSheet == open)
+    }
 }

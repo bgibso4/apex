@@ -214,4 +214,24 @@ struct LiveWorkoutSwapTests {
             exerciseID: "copenhagen-plank", number: 1, values: SetValues(seconds: 30), at: fixture.clock.now, in: .gmt)
         #expect(card(live, "copenhagen-plank")?.swap == nil)
     }
+
+    /// A field writes once more as its sheet leaves (the Note sheet, Ben, 2026-12-03): the picker's search, written
+    /// after the picker closed, opens nothing, and one from the other picker leaves the open one as it is.
+    @Test func aChangeAfterThePickerClosedOpensNothing() throws {
+        let (_, live) = try fixture.started()
+        live.openAdd()
+        var late = try #require(live.picker)
+        late.search = "row"
+        live.changePicker(late)
+        #expect(live.picker?.search == "row")
+
+        live.closePicker()
+        live.changePicker(late)
+        #expect(live.picker == nil)
+
+        live.swapTapped("barbell-row")
+        let open = live.picker
+        live.changePicker(late)
+        #expect(live.picker == open)
+    }
 }

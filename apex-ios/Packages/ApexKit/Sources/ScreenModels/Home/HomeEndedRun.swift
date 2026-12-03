@@ -22,7 +22,7 @@ public nonisolated struct HomeEndedRun: Equatable, Sendable {
         let progress = ended.progress
         let last = ended.endedOn
         eyebrow = ended.line
-        week = WeekStripDay.week(of: progress, planned: progress.planned.filter { $0.key <= last }, meaning: .date)
+        week = WeekStripDay.week(of: progress, planned: progress.planned(through: last), meaning: .date)
         card = ProgramCard(ended: progress)
         note = "Ended \(last.monthAndDay)"
         stats = RunStats.of(progress, endingOn: last, history: history)

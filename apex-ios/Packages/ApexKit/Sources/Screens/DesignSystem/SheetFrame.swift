@@ -110,9 +110,12 @@ struct SheetFrame<Content: View, Trailing: View>: View {
                     Button("Done", systemImage: "checkmark", action: done)
                         .labelStyle(.iconOnly)
                         .font(Tokens.Typography.cardName)
-                        .foregroundStyle(Tokens.Color.onAccent)
+                        // Greyed while nothing can be kept: the run demo's ✓ (`okBg`, `okFg`).
+                        .foregroundStyle(canBeDone ? Tokens.Color.onAccent : Tokens.Color.textMuted)
                         .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-                        .glassEffect(.regular.tint(Tokens.Color.accent).interactive(), in: .circle)
+                        .glassEffect(
+                            canBeDone ? .regular.tint(Tokens.Color.accent).interactive() : .regular, in: .circle
+                        )
                         .disabled(!canBeDone)
                 }
             }

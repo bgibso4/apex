@@ -97,3 +97,20 @@ extension AllExercisesPage.Item {
             id: exercise.id, name: exercise.name, line: row.line, lastDay: lastDay, archivedOn: archivedOn)
     }
 }
+
+/// The index jumps when touched and follows a finger dragged down it, as Contacts' does (Ben, 2026-12-03,
+/// decisions page card 30).
+extension AllExercisesPage {
+    /// The index's letter `depth` points down it, its lines `pitch` apart: past either end, that end's letter.
+    public static func letter(at depth: Double, pitch: Double) -> String {
+        let line = Int((depth / pitch).rounded(.down))
+        return index[min(max(line, 0), index.count - 1)]
+    }
+
+    /// The section `letter` scrolls to, among those shown (`letters`, in the index's order): its own, else the next
+    /// one down the index, else the last. None when nothing is shown.
+    public static func section(for letter: String, among letters: [String]) -> String? {
+        guard let place = index.firstIndex(of: letter) else { return letters.last }
+        return letters.first { (index.firstIndex(of: $0) ?? 0) >= place } ?? letters.last
+    }
+}

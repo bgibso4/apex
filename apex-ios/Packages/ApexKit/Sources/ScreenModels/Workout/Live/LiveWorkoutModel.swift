@@ -61,8 +61,7 @@ import Training
     /// Every weight the workout shows goes through it: the Weight setting, read as the workout opens and on every
     /// read after (`show(_:of:)`), so a change in Settings shows on the next read.
     var measures: Measures = .standard
-    /// The last read of the Weight setting failed: its alert has been raised, and is not raised again until a read
-    /// works.
+    /// The Weight setting's read is failing and its alert has been raised: it is not raised again until a read works.
     var unitsUnread = false
     let now: () -> Date
     let zone: () -> TimeZone

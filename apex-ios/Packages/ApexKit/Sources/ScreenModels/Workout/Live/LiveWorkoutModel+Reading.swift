@@ -27,9 +27,9 @@ extension LiveWorkoutModel {
             unitsUnread = false
         } catch {
             logger.error("Could not read the units: \(String(describing: error), privacy: .public)")
-            guard !unitsUnread else { return }
+            // Not while another alert is up: it is said on the first read after that one is dismissed.
+            guard !unitsUnread, failure == nil else { return }
             unitsUnread = true
-            guard failure == nil else { return }
             failureTitle = "Could not read your Weight setting"
             failure = StorageFailure(reason: String(describing: error))
         }

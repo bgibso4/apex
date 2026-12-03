@@ -137,14 +137,18 @@ struct LiveUnitsTests {
         #expect(try card(live).lastLine == "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8")
     }
 
-    /// A failed read of the last sets, said as the workout opens, is not replaced by a failed read of the setting.
+    /// A failed read of the last sets, said as the workout opens, is not replaced by a failed read of the setting,
+    /// which is said on the next read once that alert is dismissed.
     @Test func aFailedReadOfTheSettingDoesNotHideAnEarlierFailure() throws {
         let storage = FailingStorage(store)
         storage.failsLastTimesRead = true
         storage.failsUnitsRead = true
 
-        let (_, live) = try fixture.started(storage)
-
+        let (app, live) = try fixture.started(storage)
         #expect(live.failureTitle == "Could not read your last sets")
+
+        live.failure = nil
+        app.refresh()
+        #expect(live.failureTitle == "Could not read your Weight setting")
     }
 }

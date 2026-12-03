@@ -307,3 +307,48 @@ Ben: "Yeah, we definately will need to improve the motion on these pages/transit
 Where to look: p1: APEX App Demo only: Jump to › Program overview, then ••• › End program › End Program. · p2: Program Overview Demo: ••• › Pause program › Pause Program, then Resume program on the card. · p3: Home Demo: the Active / Paused / Ended buttons beside the phone (or the Program state switch in the APEX App Demo). · p4: Program Overview Demo or Program Preview Demo: the Weeks | Progression switch under the top card. · p5: Library Demo: reload the page to replay (or APEX App Demo: Program overview › ••• › Browse programs). · p6: Program Overview Demo: ••• › Change schedule, then tap the day pills.
 Ben: "just do it on the motion explorations like you did for all the rest. We did it so that you can watch it and reset it right on the screen here. I don't want to be flipping between all these". Turn 5 is now live on Motion Explorations: one phone per moment (p1–p6), both options as pills, replay/reset buttons (gen_motion5.py).
 Ben: "Honestly, all of the built ones are the ones I want, so we're good, I think." **Locked:** p1–p6 as built.
+
+### Turn 6 · 2026-12-02 · the program review
+Ben (2026-12-02), after the Run, Settings and review demos: "Should we do a motion pass on these first before we move on though?", then "Yes". Order: the review (6), Run (7), Settings (8). Live on Motion Explorations (gen_motion6.py), one phone per moment, Claude's pick first.
+Applied from the locked rules: a bar turns white with its frame (150ms); View program summary turns blue on the last frame (180ms colour fade); haptics: none new.
+
+| Id | Moment | Claude's pick | Alternative | Stamp |
+|---|---|---|---|---|
+| r1 | Arriving from Workout complete's Done | Fade-through (Workout complete out 200ms, the review's ground in 260ms, frame 1's content rises 12px, 420ms) | Rises over Workout complete as a full-screen cover (350ms) | **Locked** (Claude's pick) |
+| r2 | Moving between frames | The new frame's content rises in (12px, 360ms) | Quick crossfade (200ms), as the demo now | **Locked** (Claude's pick) |
+| r3 | The big number | Counts up from 0 as the frame arrives (700ms, easing out), hero only | No count | **Locked** (Claude's pick) |
+| r4 | "and 6 more" | The list grows open in place (350ms smooth), the six rows fading in | At once | **Locked** (Claude's pick) |
+| r5 | Leaving (✕ → Home, View program summary → summary) | Fade-through (300ms), as it arrived | ✕ drops it down like a sheet; the summary pushes in over it | **Locked** (Claude's pick) |
+Why the fade on r1 and r5: under the review sits Workout complete, but ✕ goes Home, so a sheet dropping away would show the wrong screen for a moment.
+Ben (2026-12-02): "All of your picks are good. Lock them all in. But r4 needs a smoother transition"
+**Locked:** r1–r5 as Claude's picks. r4 redrawn smoother: one list whose last six rows sit in a grid row opening 0fr → 1fr to its real height (450ms, cubic-bezier(.25,.8,.25,1)), the rows fading in 320ms after a 140ms beat, "and 6 more" folding away on the same timing (before: max-height 0 → 400px over 350ms, which ran ahead of the real height and stopped abruptly). Built into the Program Review Demo (and the APEX App Demo's review); README motion rule added. The app demo's own fades in and out of the review are the shell's 420ms fade, close to r1/r5.
+Ben (2026-12-02): "Yup r4 looks good now" (the smoother r4 confirmed).
+
+### Turn 7 · 2026-12-02 · the Run tab and Trends
+Live on Motion Explorations (gen_motion7.py), Claude's pick first. Already in the Run Demo from locked rules: sheets rise and sink (iOS); the calendar grows open under the date chip (350ms); keyboards rise with the system; the ••• menu and the delete dialog are Apple's own; Trends' rule and numbers follow the finger; Trends' bars grow from the axis once per visit (m9). Haptics: saving a run is a success haptic, as saving an edit.
+
+| Id | Moment | Claude's pick | Alternative | Stamp |
+|---|---|---|---|---|
+| u1 | Trends: changing the range | Progress's locked chip move (23a): bars resize and re-space, the 4-week line reshapes, the number counts, 600ms | Crossfade (200ms) | **Locked** (Claude's pick) |
+| u2 | Trends: the stepper | Progress's locked arrows (23a): content slides 40px in from the side you step toward, 420ms | Crossfade (200ms) | **Locked** (Claude's pick) |
+| u3 | Saving a new run | The new run grows open at the top of Recent runs (300ms) with a blue tint fading 600ms, the oldest folds away; Last run fades over (240ms) (w21) | All at once | **Locked** (Claude's pick, smoother) |
+| u4 | Deleting a run | The row slides out left (180ms), then the gap closes over 300ms (m3); Last run fades over | Fades (150ms), then the gap closes (280ms) | **Locked** (Claude's pick, smoother) |
+| u5 | Pain after appearing (date before today) | Grows open under Pain during (350ms), fading in a beat later | At once | **Locked** (Claude's pick, smoother) |
+Ben (2026-12-02): "U3 u4 and u5 need some improvements. Definitely your pick but we need to make them smoother"
+Picked u3, u4, u5 (Claude's picks), redrawn smoother, waiting on his look; u1, u2 not commented on, still Unreviewed.
+- u3: the new run's row opens over 450ms (cubic-bezier(.25,.8,.25,1)) and fades in after a 160ms beat (320ms), its tint fading after (700ms); the oldest fades (200ms), then folds (450ms, 80ms later); Last run crossfades 300ms. Before: 300ms open, content shown at once.
+- u4: the row slides 60% left while fading (260ms, cubic-bezier(.4,0,.2,1)); the gap starts closing at 160ms over 420ms soft; the run coming up from below fades in (300ms, 120ms beat); Last run crossfades 300ms. Before: 180ms slide, then a 300ms close, the new bottom row popping in.
+- u5: opens over 450ms soft, fades in after 160ms; closing fades (160ms) then folds (400ms, 100ms later). Before: 350ms open.
+Ben (2026-12-02): "Much better" → **Locked:** u3, u4, u5 as redrawn smoother. u1, u2 still Unreviewed.
+Ben (2026-12-02): "U1 and u2 looked good" … "Keep that same motion" → **Locked:** u1, u2 as Progress's (23a), unchanged. Turn 7 complete.
+Built into the Run Demo (and the APEX App Demo's Run tab): Trends draws every week's bar, dot and line point at once so a range button morphs them (600ms, cubic-bezier(.65,0,.35,1)) and counts the numbers; the arrows slide the graphs and the range label 40px from the side you step toward (420ms). A logged run opens at the top of Recent runs after the sheet sinks, the oldest folding away, Last run crossfading; a deleted run slides out after the dialog and the sheet, the gap closing and the next run fading up; Pain after opens and folds in the sheet. README motion line updated.
+
+### Turn 8 · 2026-12-02 · Settings
+Ben (2026-12-02): "lets do it". Live on Motion Explorations (gen_motion8.py), Claude's pick first. Apple's own, nothing to decide: the switches, the Cardio focus pull-down, the Disconnect and Import dialogs, the share sheet and the Files picker; Settings pushes from Home's gear. Haptics: none new.
+
+| Id | Moment | Claude's pick | Alternative | Stamp |
+|---|---|---|---|---|
+| g1 | Weight / Distance segmented controls | Apple's: the thumb slides to the tapped side (250ms, gentle spring, no bounce), labels' colours fade | The tapped segment fills, the other empties (180ms), as the demo now | **Locked** (Claude's pick) |
+| g2 | WHOOP Connect → Connecting… → Connected | The right side crossfades (200ms); a small system spinner before "Connecting…" | Words change at once, no spinner | **Locked** (Claude's pick) |
+| g3 | "Last export" after the share sheet | Fades in (240ms, the content-swap fade) | Rolls up (10px, 280ms) | **Locked** (Claude's pick) |
+Ben (2026-12-02): "yeah your 3 picks are good" → **Locked:** g1–g3. Built into the Settings Demo (and the APEX App Demo's Settings); README Settings rule updated. The motion pass on Run, Settings and the program review is done.

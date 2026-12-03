@@ -26,10 +26,24 @@ import Training
         self.programRuns = programRuns
         self.today = today
         self.measures = measures
+        // The first page: 6M's latest, no week picked.
+        page = programRuns.map {
+            RunTrendsPage(
+                runs: runs,
+                programRuns: $0,
+                chip: .sixMonths,
+                index: 0,
+                picked: nil,
+                today: today,
+                measures: measures)
+        }
     }
 
-    /// The page shown, or the failure of the read of the program runs: never an empty page.
-    public var page: Loaded<RunTrendsPage> {
+    /// The page shown, or the failure of the read of the program runs: never an empty page. Built again only when
+    /// a chip, an arrow or the picked week changes.
+    public private(set) var page: Loaded<RunTrendsPage>
+
+    private func build() -> Loaded<RunTrendsPage> {
         programRuns.map {
             RunTrendsPage(
                 runs: runs,
@@ -48,6 +62,7 @@ import Training
         self.chip = chip
         index = 0
         picked = nil
+        page = build()
     }
 
     /// ‹: the page before this one.
@@ -56,6 +71,7 @@ import Training
         turns.turn(back: true)
         index = page.index + 1
         picked = nil
+        self.page = build()
     }
 
     /// ›: the page after this one.
@@ -64,16 +80,21 @@ import Training
         turns.turn(back: false)
         index = page.index - 1
         picked = nil
+        self.page = build()
     }
 
     /// A finger on a graph, over week `week` of those shown: every graph shows that week (8a).
     public func pick(week: Int) {
+        guard week != picked else { return }
         picked = week
+        page = build()
     }
 
     /// The finger lifted: the averages again.
     public func release() {
+        guard picked != nil else { return }
         picked = nil
+        page = build()
     }
 }
 

@@ -17,6 +17,10 @@ struct RunTrendGraph: View {
     let pick: (Int) -> Void
     let release: () -> Void
 
+    /// A finger on the plot. It is reset when the system cancels the drag (a scroll taking the touch over), and the
+    /// pick is let go then too, not only when the finger lifts.
+    @GestureState private var isTouching = false
+
     private enum Metric {
         static let plotToEdge: CGFloat = 32
         static let tickWidth: CGFloat = 1
@@ -36,6 +40,7 @@ struct RunTrendGraph: View {
                         .contentShape(.rect)
                         .gesture(
                             DragGesture(minimumDistance: 0)
+                                .updating($isTouching) { _, touching, _ in touching = true }
                                 .onChanged { drag in
                                     let week = week(drag.location.x / max(plot, 1))
                                     if week != chart.picked { pick(week) }
@@ -44,6 +49,9 @@ struct RunTrendGraph: View {
                 }
             }
             .frame(height: height)
+            .onChange(of: isTouching) { _, touching in
+                if !touching { release() }
+            }
             months
                 .padding(.trailing, Metric.plotToEdge)
         }

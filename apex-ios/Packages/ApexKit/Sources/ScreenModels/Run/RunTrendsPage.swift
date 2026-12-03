@@ -31,19 +31,13 @@ public nonisolated struct RunTrendsPage: Equatable, Sendable {
         today: Day,
         measures: Measures
     ) {
-        let periods = ProgressPeriod.periods(of: chip, today: today, since: runs.last?.day, runs: programRuns)
-        self.index = min(max(index, 0), periods.count - 1)
-        let period = periods[self.index]
-        label = period.label
-        canGoBack = self.index + 1 < periods.count
-        canGoForward = self.index > 0
-
-        // The last week ending on or before the page's last day, and as many before it as end in the page (6M and
-        // 1Y: their 26 and 52).
-        let lastDay = min(period.days.upperBound, today)
-        let last = today.adding(days: -7 * ((today.days(since: lastDay) + 6) / 7))
-        let ending = last >= period.days.lowerBound ? last.days(since: period.days.lowerBound) / 7 + 1 : 1
-        let weeks = min(ending, chip.span.map { ($0 + 1) / 7 } ?? ending)
+        let window = Window(of: chip, page: index, runs: runs, programRuns: programRuns, today: today)
+        self.index = window.index
+        label = window.label
+        canGoBack = window.canGoBack
+        canGoForward = window.index > 0
+        let last = window.last
+        let weeks = window.weeks
         self.weeks = weeks
         let trend = RunTrend(runs: runs, weeks: weeks, endingOn: last, measures: measures)
 
@@ -79,6 +73,42 @@ public nonisolated struct RunTrendsPage: Equatable, Sendable {
             .map { _, week in
                 RunChart.MonthLabel(along: (Double(week) + 0.5) / Double(weeks), text: ends[week].shortMonth)
             }
+    }
+}
+
+/// The weeks a page shows: a week is seven days ending on today, or a whole number of weeks before it. 6M and 1Y
+/// page by 26 and 52 whole weeks, so their pages meet with no week between them (the demo's), the label written from
+/// the weeks; Program and All show every week that holds a day of the page, their label `ProgressPeriod`'s.
+private nonisolated struct Window {
+    let index: Int
+    let label: String
+    let canGoBack: Bool
+    /// The last day of the last week shown.
+    let last: Day
+    let weeks: Int
+
+    init(of chip: ProgressChip, page: Int, runs: [LoggedRun], programRuns: [ProgressRun], today: Day) {
+        let first = min(runs.last?.day ?? today, today)
+        if let span = chip.span {
+            let size = (span + 1) / 7
+            // A page is there while its last week ends on or after the first run's day.
+            let pages = today.days(since: first) / (7 * size) + 1
+            index = min(max(page, 0), pages - 1)
+            last = today.adding(days: -7 * size * index)
+            weeks = min(size, last.days(since: first) / 7 + 1)
+            label = ProgressPeriod.written(last.adding(days: -7 * weeks + 1)...last, today: today)
+            canGoBack = index + 1 < pages
+        } else {
+            let periods = ProgressPeriod.periods(of: chip, today: today, since: runs.last?.day, runs: programRuns)
+            index = min(max(page, 0), periods.count - 1)
+            let days = periods[index].days
+            // The week that holds the page's last day, and each before it that holds a day of the page.
+            let lastDay = min(days.upperBound, today)
+            last = today.adding(days: -7 * (today.days(since: lastDay) / 7))
+            weeks = last.days(since: days.lowerBound) / 7 + 1
+            label = periods[index].label
+            canGoBack = index + 1 < periods.count
+        }
     }
 }
 

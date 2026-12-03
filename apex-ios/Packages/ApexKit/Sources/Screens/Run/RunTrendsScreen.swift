@@ -10,7 +10,7 @@ import TestSupport
 /// page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall; the caption `margin:2px 2px -2px`, white while a week
 /// is picked (`capFg`); the plots 84, 52, 84, 72 and 72 high.
 struct RunTrendsScreen: View {
-    @Bindable var model: RunTrendsModel
+    let model: RunTrendsModel
 
     private enum Metric {
         static let gap: CGFloat = 8
@@ -20,7 +20,6 @@ struct RunTrendsScreen: View {
         static let captionInset: CGFloat = 2
         /// Distance / week, Runs / week, Pace, Pain during, Pain after.
         static let heights: [CGFloat] = [84, 52, 84, 72, 72]
-        static let height: CGFloat = 72
     }
 
     var body: some View {
@@ -60,10 +59,10 @@ struct RunTrendsScreen: View {
             .padding(.horizontal, Metric.captionInset)
             .padding(.top, Metric.captionInset)
             .padding(.bottom, -Metric.captionInset)
-        ForEach(Array(page.graphs.enumerated()), id: \.element.id) { index, graph in
+        ForEach(Array(zip(page.graphs, Metric.heights)), id: \.0.id) { graph, height in
             RunGraphCard(
                 graph: graph,
-                height: Metric.heights.indices.contains(index) ? Metric.heights[index] : Metric.height,
+                height: height,
                 week: page.week(at:),
                 pick: model.pick(week:),
                 release: model.release)

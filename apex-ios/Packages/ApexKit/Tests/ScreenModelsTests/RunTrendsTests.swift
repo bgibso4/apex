@@ -51,7 +51,8 @@ import Training
         let page = try page(trends)
 
         #expect(trends.chip == .sixMonths)
-        #expect(page.label == "Jun 6 – Aug 20")
+        // The week that holds the first run, Jun 6, begins on Jun 5.
+        #expect(page.label == "Jun 5 – Aug 20")
         #expect(page.weeks == 11)
         #expect(!page.canGoBack && !page.canGoForward)
         #expect(page.caption == "Averages")
@@ -147,14 +148,15 @@ import Training
         try store.saveRun(LoggedRun(day: today.adding(days: -300), meters: 5_000, seconds: 1_500))
         let trends = try trends()
         #expect(try page(trends).weeks == 26)
-        #expect(try page(trends).label == "Feb 19 – Aug 20")
+        #expect(try page(trends).label == "Feb 20 – Aug 20")
         #expect(try page(trends).canGoBack)
 
         trends.pick(week: 3)
         trends.back()
         let earlier = try page(trends)
         #expect(earlier.label == "Oct ’25 – Feb ’26")
-        #expect(earlier.weeks == 16)
+        // Oct 24 to Feb 19: the page after it begins on Feb 20.
+        #expect(earlier.weeks == 17)
         #expect(!earlier.canGoBack && earlier.canGoForward)
         #expect(trends.picked == nil)
         #expect(trends.turns.count == 1 && trends.turns.lastWentBack)
@@ -163,7 +165,30 @@ import Training
         #expect(try page(trends).caption == "Week of Oct 24, 2025")
 
         trends.forward()
-        #expect(try page(trends).label == "Feb 19 – Aug 20")
+        #expect(try page(trends).label == "Feb 20 – Aug 20")
+    }
+
+    @Test func everyWeekIsOnOnePageOfSixMonthsAndOfAYear() throws {
+        // A run 400 days back: 58 weeks hold a day since it.
+        try store.saveRun(LoggedRun(day: today.adding(days: -400), meters: 5_000, seconds: 1_500))
+        let trends = try trends()
+        var weeks: [Int] = []
+        for chip in [ProgressChip.sixMonths, .year] {
+            trends.pick(chip)
+            var counted = try page(trends).weeks
+            while try page(trends).canGoBack {
+                trends.back()
+                counted += try page(trends).weeks
+            }
+            weeks.append(counted)
+        }
+
+        #expect(weeks == [58, 58])
+        // Back to 1Y's latest page.
+        trends.pick(.all)
+        trends.pick(.year)
+        #expect(try page(trends).weeks == 52)
+        #expect(try page(trends).label == "Aug ’25 – Aug ’26")
     }
 
     @Test func aChipOpensOnItsLatestPage() throws {

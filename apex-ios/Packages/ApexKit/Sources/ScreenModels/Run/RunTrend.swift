@@ -21,6 +21,11 @@ nonisolated struct RunTrend {
         all = RunWeek.weeks(of: runs, count: weeks + Self.before, endingOn: last)
         self.measures = measures
         self.weeks = weeks
+        let perUnit = Measures.meters(1, in: measures.units.distance)
+        let shown = all.suffix(weeks).compactMap { $0.secondsPerMeter.map { $0 * perUnit } } + [Self.paceAnchor]
+        let low = ((shown.min() ?? Self.paceAnchor) / 60).rounded(.down) * 60
+        let high = max(low + 120, ((shown.max() ?? Self.paceAnchor) / 60).rounded(.up) * 60)
+        paceScale = low...high
     }
 
     /// The last week shown.
@@ -45,13 +50,9 @@ nonisolated struct RunTrend {
     var distanceTop: Double { Self.top(of: shown(distances).compactMap(\.self), step: 3, least: 3) }
     /// Runs' scale top: the most in a shown week, at least 2.
     var countTop: Double { max(2, shown(counts).compactMap(\.self).max() ?? 0) }
-    /// Pace's scale, fastest to slowest: whole minutes, at least two apart, reaching 10:00 (the demo's).
-    var paceScale: ClosedRange<Double> {
-        let shown = shown(paces).compactMap(\.self) + [Self.paceAnchor]
-        let low = ((shown.min() ?? Self.paceAnchor) / 60).rounded(.down) * 60
-        let high = max(low + 120, ((shown.max() ?? Self.paceAnchor) / 60).rounded(.up) * 60)
-        return low...high
-    }
+    /// Pace's scale, fastest to slowest: whole minutes, at least two apart, reaching 10:00 (the demo's). Worked out
+    /// once: every pace's level reads it.
+    let paceScale: ClosedRange<Double>
     /// Pain's scale top, During's and After's: even, at least 6.
     var painTop: Double {
         Self.top(of: (shown(painsDuring) + shown(painsAfter)).compactMap(\.self), step: 2, least: 6)
@@ -59,8 +60,7 @@ nonisolated struct RunTrend {
 
     /// Where `pace` sits on `paceScale`: faster is higher.
     func paceLevel(_ pace: Double) -> Double {
-        let scale = paceScale
-        return (scale.upperBound - pace) / (scale.upperBound - scale.lowerBound)
+        (paceScale.upperBound - pace) / (paceScale.upperBound - paceScale.lowerBound)
     }
 
     /// The shown weeks' part of `values`, a value a week of `all`.

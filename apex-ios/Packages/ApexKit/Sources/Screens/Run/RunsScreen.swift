@@ -8,7 +8,7 @@ import TestSupport
 /// Design: design/export/app/run.dc.html, the Runs page: the column `gap:8px`; a month `gap:10px`, its label
 /// `margin:0 2px -2px` (8 more above every month but the first: `8px 2px -2px`); the card `padding:0 16px`.
 struct RunsScreen: View {
-    @Bindable var model: RunModel
+    let model: RunModel
 
     private enum Metric {
         static let gap: CGFloat = 8

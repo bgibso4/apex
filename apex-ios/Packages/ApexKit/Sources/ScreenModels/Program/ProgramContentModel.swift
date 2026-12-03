@@ -22,6 +22,9 @@ import Training
     /// Shows the Session detail of the finished workout with this id. Whoever holds the screens pushed over this
     /// one sets it.
     package var showWorkout: (UUID) -> Void = { _ in }
+    /// Reads the app's finished workouts as History knows them, for the So far of the block the run is in. Whoever
+    /// holds the overview sets it; with none, a block's sheet has no So far.
+    package var readHistory: (() throws -> [HistoryEntry])?
 
     private let program: Program
     /// The est. 1RMs, or the failure of their read. Read once, when the screen opens: nothing in the app changes
@@ -87,9 +90,22 @@ import Training
         sheet = .lift(LiftPlan(of: lift, in: program, max: maxes[id], progress: progress))
     }
 
-    /// A block's row: opens its plan.
+    /// A block's row: opens its plan, and for the block the run is in its So far.
     public func open(block id: BlockRow.ID) {
-        sheet = BlockPlan(ofBlock: id, in: program, progress: progress).map(ProgramSheet.block)
+        sheet = BlockPlan(ofBlock: id, in: program, progress: progress, entries: entries(forBlock: id))
+            .map(ProgramSheet.block)
+    }
+
+    /// The history So far is made from, read only for the block the run is in. A read that fails leaves So far out
+    /// and is logged: the plan is not made from it, and stays.
+    private func entries(forBlock id: BlockRow.ID) -> [HistoryEntry]? {
+        guard let readHistory, progress?.block == id else { return nil }
+        do {
+            return try readHistory()
+        } catch {
+            logger.error("The block's So far could not be read: \(error, privacy: .public)")
+            return nil
+        }
     }
 
     /// A session's row: opens its preview, or, for a session done, its workout's Session detail (Ben, 2026-12-01:

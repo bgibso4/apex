@@ -127,7 +127,8 @@ struct SheetFrame<Content: View>: View {
         case .large: [.large]
         // Until the content has been measured, the system's own half sheet.
         case .content:
-            [headerHeight.flatMap { header in contentHeight.map { .height(header + $0) } } ?? .medium]
+            // Rounded up: a fraction of a point short would let a sheet at rest scroll by it.
+            [headerHeight.flatMap { header in contentHeight.map { .height((header + $0).rounded(.up)) } } ?? .medium]
         }
     }
 }

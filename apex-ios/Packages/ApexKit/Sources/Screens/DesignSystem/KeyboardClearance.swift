@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Keeps the field being typed in at least `Tokens.Spacing.keyboardClear` above the keyboard's bar: when a field
-/// takes the keyboard, or the keyboard comes up or changes, and the field would sit closer than that, its scroll
+/// takes the keyboard, or the keyboard comes up, and the field would sit closer than that, its scroll
 /// view moves it up to there; a field already clear stays where it is. Put it on the content of a scroll view, and
 /// mark each field with `keyboardClearField(_:)`.
 /// Design: APEX README, "Forms and editing" › Keyboard (owner 2026-11-28, Run Explorations turn 13): "With a

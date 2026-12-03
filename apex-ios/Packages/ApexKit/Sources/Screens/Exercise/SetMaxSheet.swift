@@ -10,8 +10,6 @@ import SwiftUI
 struct SetMaxSheet: View {
     @Bindable var model: SetMaxModel
     @FocusState private var typing: Bool
-    /// The one field, for the keyboard's clearance.
-    private static let field = "pounds"
     @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
@@ -31,8 +29,7 @@ struct SetMaxSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .keyboardClearance(typing ? Self.field : nil)
-            .keyboardBar($typing, name: "Est. 1RM")
+            .keyboardForm($typing, name: "Est. 1RM")
         }
         .onAppear { typing = takesFocusOnAppear }
         .failureAlert("Could not keep the est. 1RM", failure: $model.failure)
@@ -61,7 +58,7 @@ struct SetMaxSheet: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Metric.boxVertical)
         .editFieldLook(isFocused: true)
-        .keyboardClearField(Self.field)
+        .keyboardClearField()
         .contentShape(Rectangle())
         .onTapGesture { typing = true }
     }

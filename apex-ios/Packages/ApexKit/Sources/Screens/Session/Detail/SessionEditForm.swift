@@ -70,8 +70,7 @@ struct SessionEditForm: View {
                 section("Protocols", note: "Tap to change") { protocols }
             }
         }
-        .keyboardClearance(focus)
-        .keyboardBar($focus, order: order, name: fieldName)
+        .keyboardForm($focus, order: order, name: fieldName)
     }
 
     /// Every field in the order the arrows walk them: the workout's note, then each card's RPE, its sets row by
@@ -93,14 +92,7 @@ struct SessionEditForm: View {
             return "Note"
         }
         guard key.set > 0, let field = key.column == 1 ? card.loadField : card.valueField else { return "RPE" }
-        let column =
-            switch field {
-            case .pounds: "Weight"
-            case .reps: "Reps"
-            case .seconds: "Time"
-            case .meters: "Distance"
-            }
-        return "Set \(key.set) · \(column)"
+        return "Set \(key.set) · \(field.name)"
     }
 
     private var protocols: some View {

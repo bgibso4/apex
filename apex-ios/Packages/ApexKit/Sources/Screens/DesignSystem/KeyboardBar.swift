@@ -56,20 +56,31 @@ private struct KeyboardBarEnd: View {
     }
 }
 
-extension View {
-    /// The keyboard's bar for a sheet's one field: its name and Done.
-    func keyboardBar(_ typing: FocusState<Bool>.Binding, name: String) -> some View {
-        toolbar {
-            if typing.wrappedValue {
-                ToolbarItemGroup(placement: .keyboard) { KeyboardBarEnd(name: name) { typing.wrappedValue = false } }
-            }
-        }
-    }
+/// A one-field form's field, for its clearance: the form has no keys of its own.
+private enum OneField: Hashable { case field }
 
-    /// The keyboard's bar for the fields `focus` moves through, in `order`, each shown by `name`.
-    func keyboardBar<Key: Hashable>(
+extension View {
+    /// A form's keyboard: its bar (`KeyboardBar`) for the fields `focus` moves through in `order`, each shown by
+    /// `name`, and the focused one kept clear of it (`KeyboardClearance`). Mark each field `keyboardClearField(_:)`.
+    func keyboardForm<Key: Hashable>(
         _ focus: FocusState<Key?>.Binding, order: [Key], name: @escaping (Key) -> String
     ) -> some View {
-        modifier(KeyboardBar(focus: focus, order: order, name: name))
+        keyboardClearance(focus.wrappedValue).modifier(KeyboardBar(focus: focus, order: order, name: name))
     }
+
+    /// A one-field form's keyboard: its bar, the field's name and Done, and the field kept clear of it. Mark the
+    /// field `keyboardClearField()`.
+    func keyboardForm(_ typing: FocusState<Bool>.Binding, name: String) -> some View {
+        keyboardClearance(typing.wrappedValue ? OneField.field : nil)
+            .toolbar {
+                if typing.wrappedValue {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        KeyboardBarEnd(name: name) { typing.wrappedValue = false }
+                    }
+                }
+            }
+    }
+
+    /// Marks a one-field form's field for the clearance around it.
+    func keyboardClearField() -> some View { keyboardClearField(OneField.field) }
 }

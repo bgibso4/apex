@@ -48,8 +48,7 @@ struct SetEditorSheet: View {
                     .frame(width: Metric.modeWidth)
                 }
             }
-            .keyboardClearance(focus)
-            .keyboardBar(
+            .keyboardForm(
                 $focus,
                 order: editor.takesWeight ? [.weight, .amount] : [.amount],
                 name: { $0 == .weight ? "Weight" : editor.amountCaption.capitalized })

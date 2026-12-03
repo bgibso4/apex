@@ -11,8 +11,6 @@ struct NoteSheetView: View {
     let save: () -> Void
 
     @FocusState private var isTyping: Bool
-    /// The one field, for the keyboard's clearance.
-    private static let field = "note"
     @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
@@ -39,7 +37,7 @@ struct NoteSheetView: View {
                 .padding(.vertical, Metric.fieldVertical)
                 .padding(.horizontal, Metric.fieldHorizontal)
                 .editFieldLook(isFocused: isTyping || !takesFocusOnAppear)
-                .keyboardClearField(Self.field)
+                .keyboardClearField()
                 .accessibilityIdentifier("live.note.field")
                 HStack(spacing: Metric.chipGap) {
                     ForEach(NoteSheet.chips, id: \.self) { chip in
@@ -55,8 +53,7 @@ struct NoteSheetView: View {
                     }
                 }
             }
-            .keyboardClearance(isTyping ? Self.field : nil)
-            .keyboardBar($isTyping, name: "Note")
+            .keyboardForm($isTyping, name: "Note")
         }
         .onAppear { isTyping = takesFocusOnAppear }
     }

@@ -19,8 +19,14 @@ import Training
     public private(set) var failureTitle = ""
     /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
     public var version = ""
+    /// Whether iOS lets APEX notify, which Settings asks (`NotificationPermissions`). The app sets the system's; a
+    /// designed state its own.
+    public var notifications: any NotificationPermissions = NoNotifications()
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
+    /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
+    /// app sets it.
+    var startWorkout: () -> Void = {}
 
     /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
     /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
@@ -74,13 +80,15 @@ import Training
         }
     }
 
-    /// The button of the card in Today's place. Start Workout opens the Workout tab, as the Home demo wires it and
-    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. Resume Workout
-    /// opens it too, where the workout runs. The evening card is its own button: it opens the workout's Session
+    /// The button of the card in Today's place. Start Workout starts today's session, as the Workout tab's does
+    /// (Ben, 2026-12-03, on the phone: "if you press start workout, it should just start the workout"; the demo
+    /// opened the tab, home-decisions 4c); Preview session is what opens the tab. Resume Workout opens it too, where
+    /// the workout runs. The evening card is its own button: it opens the workout's Session
     /// detail (Home Explorations 13c, 20e). A rest day has no button.
     public func primary(of today: TodayCard) {
         switch today {
-        case .workout, .resume: showWorkout()
+        case .workout: startWorkout()
+        case .resume: showWorkout()
         case .evening(let card): openSession(card.workoutID)
         case .paused: resume()
         case .upNext: openPrograms()
@@ -164,7 +172,7 @@ import Training
 
     /// Home's gear: Settings.
     public func openSettings() {
-        path.append(.settings(programs.settings(version: version)))
+        path.append(.settings(programs.settings(version: version, notifications: notifications)))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens

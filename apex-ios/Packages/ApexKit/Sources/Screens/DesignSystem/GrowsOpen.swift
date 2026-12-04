@@ -19,6 +19,10 @@ struct GrowsOpen<Item: Equatable, Card: View>: View {
     /// and closes once its sheet has gone (the Home demo's motion).
     var openDelay: TimeInterval = 0
     var closeDelay: TimeInterval = 0
+    /// How the card fades in once the place has begun to open, and out as it closes: the overview demo's, unless
+    /// given its own (Log a run's Pain after, motion u5).
+    var fadeIn = Tokens.Motion.revealFadeIn.delay(Tokens.Motion.Duration.revealFadeDelay)
+    var fadeOut = Tokens.Motion.revealFadeOut
     @ViewBuilder let card: (Item) -> Card
 
     /// The item last shown: what is drawn while the place closes, and what stays, unseen, once it has.
@@ -30,14 +34,15 @@ struct GrowsOpen<Item: Equatable, Card: View>: View {
             if let shown = item ?? last {
                 card(shown)
                     .animation(
-                        isOpen ? fadeIn.delay(openDelay) : Tokens.Motion.revealFadeOut.delay(closeDelay)
+                        isOpen ? fadeIn.delay(openDelay) : fadeOut.delay(closeDelay)
                     ) { card in
                         card.opacity(isOpen ? 1 : 0)
                     }
                     .allowsHitTesting(isOpen)
             }
         }
-        .clipped()
+        // Cut above and below only: what reaches past its sides (a scale's thumb at an end) is drawn whole.
+        .clipShape(RowsClip())
         // The height's own timing. On this view alone: what is under it follows the height at every step without being
         // animated itself, so whatever else changes there with the item changes at once.
         .animation(isOpen ? opening.delay(openDelay) : closing.delay(closeDelay), value: isOpen)
@@ -45,28 +50,11 @@ struct GrowsOpen<Item: Equatable, Card: View>: View {
             if let item { last = item }
         }
     }
-
-    /// An instance constant: a generic type cannot hold a static one.
-    private let fadeIn = Tokens.Motion.revealFadeIn.delay(Tokens.Motion.Duration.revealFadeDelay)
 }
 
-/// Gives its one view all of its own height when `shown` is 1 and none at 0, from the top down. A layout, because
-/// a layout's own number is what the page is laid out again from at every step of an animation.
-private nonisolated struct Reveal: Layout {
-    var shown: CGFloat
-
-    var animatableData: CGFloat {
-        get { shown }
-        set { shown = newValue }
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let size = subviews.first?.sizeThatFits(proposal) else { return .zero }
-        return CGSize(width: size.width, height: size.height * shown)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(
-            at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+/// Its rect, and as much again to each side.
+private nonisolated struct RowsClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: -rect.width, dy: 0))
     }
 }

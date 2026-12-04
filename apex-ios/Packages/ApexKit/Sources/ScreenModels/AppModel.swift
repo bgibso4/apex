@@ -35,11 +35,17 @@ import Training
         run = home.programs.runLog()
         // A workout in progress opens the app on it (decision 4, default A).
         self.selectedTab = workout.live == nil ? selectedTab : .workout
-        // The tabs do not know each other: what one asks of another goes through here. Home's Start Workout and
-        // Preview session land on the Workout tab, on today (home-decisions 4c). The Workout tab's cards do what
-        // Home's do: Programs is pushed over Home, and Resume is Home's write.
+        // The tabs do not know each other: what one asks of another goes through here. Home's Preview session lands
+        // on the Workout tab, on today (home-decisions 4c), and its Start Workout starts today's session there, the
+        // tab's own Start (Ben, 2026-12-03). The Workout tab's cards do what Home's do: Programs is pushed over
+        // Home, and Resume is Home's write.
         home.showWorkout = { [weak self] in
             self?.workout.showToday()
+            self?.selectedTab = .workout
+        }
+        home.startWorkout = { [weak self] in
+            self?.workout.showToday()
+            self?.workout.start()
             self?.selectedTab = .workout
         }
         workout.choosePrograms = { [weak self] in

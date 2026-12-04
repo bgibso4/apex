@@ -25,11 +25,11 @@ import Training
     /// check-in"), on Home, since the sheet goes as it plays.
     public private(set) var saves = 0
 
-    private let storage: any RunLogStorage & UnitsStorage
+    private let storage: any RunLogStorage & UnitsStorage & NotificationSettingsStorage
     private let today: () -> Day
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(storage: any RunLogStorage & UnitsStorage, today: @escaping () -> Day) {
+    init(storage: any RunLogStorage & UnitsStorage & NotificationSettingsStorage, today: @escaping () -> Day) {
         self.storage = storage
         self.today = today
         refresh()
@@ -81,6 +81,8 @@ import Training
     func refresh() {
         let today = today()
         card = Loaded.reading("The check-in", logger: logger) {
+            // Settings' Pain check-in off: never shown (the notifications brief, 2026-12-03).
+            guard try storage.notificationSettings().painCheckIn else { return nil }
             guard let run = try storage.loggedRuns().first, PainCheckIn.isDue(run, on: today) else { return nil }
             return CheckInCard(run, measures: Measures(try storage.units()), today: today)
         }

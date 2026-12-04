@@ -23,6 +23,8 @@ final class FailingStorage: AppStorage {
     var failsRunsRead = false
     /// Fails the read of the Weight and Distance settings, alone.
     var failsUnitsRead = false
+    /// Fails the read of the Notifications switches, alone.
+    var failsNotificationSettingsRead = false
     /// How many runs it has started.
     private(set) var starts = 0
     private let store: Store
@@ -304,5 +306,20 @@ final class FailingStorage: AppStorage {
     func setDistanceUnit(_ unit: DistanceUnit) throws {
         if failsWrites { throw Failed() }
         try store.setDistanceUnit(unit)
+    }
+
+    func notificationSettings() throws -> NotificationSettings {
+        if failsReads || failsNotificationSettingsRead { throw Failed() }
+        return try store.notificationSettings()
+    }
+
+    func setRestTimer(_ isOn: Bool) throws {
+        if failsWrites { throw Failed() }
+        try store.setRestTimer(isOn)
+    }
+
+    func setPainCheckIn(_ isOn: Bool) throws {
+        if failsWrites { throw Failed() }
+        try store.setPainCheckIn(isOn)
     }
 }

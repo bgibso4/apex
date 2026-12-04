@@ -9,7 +9,7 @@ extension DesignedState {
         case .homeCheckIn, .previewLift, .previewBlock, .previewStartAsks, .overviewLift, .overviewBlock,
             .overviewSchedule, .overviewAccessories, .historyFilter, .exercisesFilter, .exercisesNewMatches,
             .exerciseEdit, .exerciseSetMax, .liveSetEditor, .liveSetEditorKilograms, .liveTimeEditor, .liveSkip,
-            .liveAdd, .liveAddPicked, .liveAddFilter,
+            .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramPicker,
             .runDetail, .runLog,
             .runLogPast, .runEdit:
             true

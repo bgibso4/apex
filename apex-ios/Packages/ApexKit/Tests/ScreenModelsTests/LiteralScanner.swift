@@ -1,8 +1,14 @@
 /// The string literals of Swift source, for a test that holds a rule from the sources (`UnitsOnlyThroughMeasuresTests`):
 /// the text of each, with the line it starts on. The pieces between interpolations are read, of one-line, `"""` and
 /// raw literals, and so are the literals inside an interpolation. Comments are skipped. Escapes are kept as written,
-/// so `\"` never ends a literal.
+/// so `\"` never ends a literal. Source that ends inside a literal or an interpolation was not read as Swift is, so
+/// it throws: a mis-parse fails the test that reads it, never passes it.
 struct LiteralScanner {
+    /// The source ended inside a literal or an interpolation opened on `line`.
+    struct Unfinished: Error, Equatable {
+        let line: Int
+    }
+
     /// Where the scanner is: in code (its open parentheses counted, to find where an interpolation ends), or in a
     /// literal (its `#`s, and whether it is a `"""` block).
     private enum Context {
@@ -18,7 +24,7 @@ struct LiteralScanner {
     private var start = 1
     private var found: [(line: Int, text: String)] = []
 
-    static func literals(in source: String) -> [(line: Int, text: String)] {
+    static func literals(in source: String) throws -> [(line: Int, text: String)] {
         var scanner = Self(characters: Array(source))
         while scanner.index < scanner.characters.count {
             switch scanner.stack[scanner.stack.count - 1] {
@@ -26,6 +32,7 @@ struct LiteralScanner {
             case .literal(let hashes, let isBlock): scanner.stepInLiteral(hashes: hashes, isBlock: isBlock)
             }
         }
+        guard scanner.stack.count == 1 else { throw Unfinished(line: scanner.start) }
         return scanner.found
     }
 
@@ -55,6 +62,8 @@ struct LiteralScanner {
                 found.append((start, text))
                 stack.append(.code(parentheses: 0))
             } else {
+                // A `\` ending a line in a `"""` block continues it: the line still ends here.
+                if characters[after] == "\n" { line += 1 }
                 text += String(characters[index...after])
             }
             index = after + 1

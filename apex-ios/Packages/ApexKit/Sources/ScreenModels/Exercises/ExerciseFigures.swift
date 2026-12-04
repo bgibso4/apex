@@ -34,8 +34,11 @@ package struct ExerciseFigures: Sendable {
     /// The heaviest weight, in `measures`' unit; with none, the most reps; then the longest time; then the longest
     /// distance, in meters under either Distance setting (issue 262, 3).
     package static func best(of sets: [SetValues], in measures: Measures) -> ExerciseRow.Best? {
-        if let pounds = sets.compactMap(\.pounds).max() {
-            return .init(value: measures.weight(pounds), unit: measures.weightUnit)
+        // The heaviest set, the first on a tie, with its kilograms as typed (issue 262, 4).
+        if let heaviest = sets.filter({ $0.pounds != nil }).max(by: { $0.pounds ?? 0 < $1.pounds ?? 0 }),
+            let weight = measures.weight(of: heaviest)
+        {
+            return .init(value: weight, unit: measures.weightUnit)
         }
         if let reps = sets.compactMap(\.reps).max() { return .init(value: "\(reps)", unit: "reps") }
         if let seconds = sets.compactMap(\.seconds).max() {

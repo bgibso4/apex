@@ -140,6 +140,11 @@ struct PushedPage<Content: View>: View {
             if abs(scrolled - held) > BarEdge.restTolerance {
                 position.scrollTo(y: held)
             }
+            // Held at a part of itself, content is under the bar from the start: the edge shows, as on a page moved
+            // there. A page at rest shows none, as before.
+            if target != nil, BarEdge.shows(scrolled: held, rest: rest) != showsEdge {
+                showsEdge.toggle()
+            }
             return
         }
         let shown = TitleReveal(scrolled: scrolled, rest: rest)

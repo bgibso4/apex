@@ -5,7 +5,7 @@ import Training
 /// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
 /// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
 /// following the Weight and Distance settings, pace following distance.
-public nonisolated struct Measures: Equatable, Sendable {
+public nonisolated struct Measures: Hashable, Sendable {
     public let units: Units
 
     public init(_ units: Units) { self.units = units }

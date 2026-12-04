@@ -19,8 +19,13 @@ import Training
     private let keep: (ExerciseFields) -> StorageFailure?
 
     /// `keep` writes the form and closes the sheet once it went through; it returns the failure otherwise.
-    init(_ exercise: Exercise, automatic: Automatic, keep: @escaping (ExerciseFields) -> StorageFailure?) {
-        draft = ExerciseDraft(exercise.fields, isTimed: exercise.timing != nil)
+    init(
+        _ exercise: Exercise,
+        automatic: Automatic,
+        measures: Measures,
+        keep: @escaping (ExerciseFields) -> StorageFailure?
+    ) {
+        draft = ExerciseDraft(exercise.fields, isTimed: exercise.timing != nil, measures: measures)
         self.automatic = automatic
         self.keep = keep
     }

@@ -1,6 +1,6 @@
 /// The units every number that carries one is shown in (README "Units"; settings-decisions 2b, Locked): two
 /// settings, each switching the whole app. The database holds pounds and meters whatever they say.
-public struct Units: Equatable, Sendable {
+public struct Units: Hashable, Sendable {
     public var weight: WeightUnit
     /// Pace follows it.
     public var distance: DistanceUnit

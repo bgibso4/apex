@@ -40,12 +40,20 @@ public protocol ExercisesStorage {
     /// A lift's est. 1RM as Ben last stated it, with when (`StatedMax`). Nil when he has stated none.
     func statedMax(of liftID: Exercise.ID) throws -> StatedMax?
 
-    /// States a lift's est. 1RM, in pounds (Set est. 1RM). Above nothing and under 10,000 lb.
-    func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws
+    /// States a lift's est. 1RM, in pounds (Set est. 1RM), with the number as typed when it was typed in kilograms
+    /// (`StatedMax.kilograms`); stated with none, it holds none. Above nothing and under 10,000 lb.
+    func setEstimatedMax(_ pounds: Double, kilograms: Double?, for liftID: Exercise.ID) throws
 
     /// Resources' one-time line ("Press and hold a link to edit or remove it.") has gone for good.
     func hasSeenLinkHint() throws -> Bool
 
     /// Keeps that the line has gone. Seen again, nothing changes.
     func seeLinkHint() throws
+}
+
+extension ExercisesStorage {
+    /// States a lift's est. 1RM typed in pounds: it holds no kilograms.
+    public func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
+        try setEstimatedMax(pounds, kilograms: nil, for: liftID)
+    }
 }

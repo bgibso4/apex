@@ -41,7 +41,9 @@
                     }
                     tile("Est. 1RM") {
                         Text(
-                            pick.map { trend.readout(of: $0) }.map { "\($0.label) · \($0.value) lb" }
+                            pick.map { trend.readout(of: $0) }.map {
+                                "\($0.label) · \($0.value) \(Measures.standard.weightUnit)"
+                            }
                                 ?? "Press and drag"
                         )
                         .font(Tokens.Typography.metricLabel)

@@ -13,8 +13,11 @@ extension ExerciseDetailModel {
         guard canSetMax else { return }
         let today = todaysPage()
         let lift = exercise
-        let mine = today?.isStated == true ? stated?.pounds : nil
-        settingMax = SetMaxModel(lift: lift, stated: mine, sets: today?.setsNow, storage: storage) { [weak self] in
+        let mine = today?.isStated == true ? stated : nil
+        let measures = storage.readMeasures(logger: Self.logger)
+        settingMax = SetMaxModel(
+            lift: lift, stated: mine, sets: today?.setsNow, measures: measures, storage: storage
+        ) { [weak self] in
             self?.settingMax = nil
             self?.reload()
         }

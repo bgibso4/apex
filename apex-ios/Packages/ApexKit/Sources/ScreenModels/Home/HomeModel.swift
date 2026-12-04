@@ -23,7 +23,7 @@ import Training
     /// Home schedules after every read. The app sets the system's; a designed state its own.
     public var notifications: any Notifications = NoNotifications() {
         didSet {
-            reminders = Self.reminders(notifications)
+            reminders = NoticeQueue(.painCheckIn, notifications: notifications)
             remind()
         }
     }
@@ -39,7 +39,7 @@ import Training
     public private(set) var recovery: RecoveryCard?
     private let recoverySource: (any RecoverySource)?
     /// The check-in's reminder on its way to the system: in order, once (`PlugQueue`).
-    @ObservationIgnored private var reminders = HomeModel.reminders(NoNotifications())
+    @ObservationIgnored private var reminders = NoticeQueue(.painCheckIn, notifications: NoNotifications())
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `recovery` is where the Recovery card reads from, through its gateway; nil for none, which gives no card.
@@ -53,17 +53,10 @@ import Training
         readRecovery()
     }
 
-    private static func reminders(_ notifications: any Notifications) -> PlugQueue<Notice?> {
-        PlugQueue { asked in
-            if case .show(let notice) = asked { return await notifications.replace(.painCheckIn, with: notice) }
-            return await notifications.replace(.painCheckIn, with: nil)
-        }
-    }
-
     /// Asks for the check-in's reminder as the last read found it: every save, answer, edit, delete and switch
     /// rings the bell and comes through `refresh`, so it never outlives what it is about.
     private func remind() {
-        reminders.ask(.show(checkIn.reminder))
+        reminders.ask(checkIn.reminder)
     }
 
     // periphery:ignore - awaited by the Mac tests, which check what reached the gateway

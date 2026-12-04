@@ -35,6 +35,19 @@ import Training
         #expect(app.home.checkIn.asking != nil)
     }
 
+    /// From a screen pushed over Home, Home itself: the sheet is Home's.
+    @Test func theCheckInsEmptiesHomesPath() throws {
+        try store.saveRun(
+            LoggedRun(day: try #require(Day(iso: "2026-08-19")), meters: 5_000, seconds: 30 * 60))
+        let app = app()
+        app.home.openSettings()
+
+        app.open(.painCheckIn)
+
+        #expect(app.home.path.isEmpty)
+        #expect(app.home.checkIn.asking != nil)
+    }
+
     @Test func aCheckInNoLongerDueOpensHomeAlone() {
         let app = app()
 
@@ -44,11 +57,13 @@ import Training
         #expect(app.home.checkIn.asking == nil)
     }
 
-    @Test func theTwoHourAlertOpensTheWorkout() {
-        let app = app()
+    @Test func theWorkoutsOpenTheWorkout() {
+        for kind in [Notice.Kind.longWorkout, .restOver] {
+            let app = app()
 
-        app.open(.longWorkout)
+            app.open(kind)
 
-        #expect(app.selectedTab == .workout)
+            #expect(app.selectedTab == .workout)
+        }
     }
 }

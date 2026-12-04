@@ -61,7 +61,9 @@ public nonisolated struct Notice: Equatable, Sendable {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         let morning = run.day.adding(days: PainCheckIn.daysAfter.lowerBound).midnight(in: zone)
-        let firesAt = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: morning) ?? morning
+        // The calendar finds 8:00 whatever the day's clock change; the plain eight hours are only its fallback.
+        let firesAt =
+            calendar.date(bySettingHour: 8, minute: 0, second: 0, of: morning) ?? morning.addingTimeInterval(8 * 3600)
         self.init(
             .painCheckIn,
             title: "How’s the pain today?",

@@ -104,6 +104,31 @@ import Training
         #expect(await reminder() == nil)
     }
 
+    /// Deleted after it was scheduled: the next read takes it away.
+    @Test func deletingTheRunTakesItAway() async throws {
+        let run = try logRun(on: "2026-08-20")
+        let home = await home()
+
+        try store.deleteRun(run.id)
+        home.refresh()
+        await home.reminded()
+
+        #expect(await notifications.scheduled[.painCheckIn] == nil)
+    }
+
+    /// Pain check-in switched off after it was scheduled: the next read takes it away.
+    @Test func switchingPainCheckInOffTakesItAway() async throws {
+        try logRun(on: "2026-08-20")
+        let home = await home()
+        #expect(await notifications.scheduled[.painCheckIn] != nil)
+
+        try store.setPainCheckIn(false)
+        home.refresh()
+        await home.reminded()
+
+        #expect(await notifications.scheduled[.painCheckIn] == nil)
+    }
+
     /// Answered after it was scheduled: the next read takes it away.
     @Test func answeringTakesItAway() async throws {
         var run = try logRun(on: "2026-08-20")

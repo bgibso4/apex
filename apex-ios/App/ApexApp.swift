@@ -124,6 +124,10 @@ struct ApexApp: App {
                     seconds: 32 * 60
                 ))
         }
+        // `-Running` (a fresh UI test database only): that program started today, the write Start makes.
+        if let id = options.runningProgramID, Program.builtIn.contains(where: { $0.id == id }) {
+            try store.startRun(of: id, on: today())
+        }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.

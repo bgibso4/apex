@@ -16,7 +16,7 @@
 - **Storage:**
   - `setting` gains `rest_timer` and `pain_check_in` (`on` | `off`). No row means on: the mock draws both on, and both work today.
   - `NotificationSettings` and `NotificationSettingsStorage` go in Training; `Store+Settings.swift` implements them.
-- **The migration** (v22 while being worked on; at merge it takes the next number main lacks, per RULES.md):
+- **The migration** is v21 (worked on as v22; at merge it took the next number main lacked, per RULES.md):
   - `setting`'s CHECK listed every name and value, so each new setting cost a table rebuild. Several are coming (Cardio focus, Apple Health, WHOOP).
   - The store's typed setters are the only writer, and a read falls back to the default on a value it does not know. So this rebuild keeps the shape checks (id, times, a name and a value not empty) and stops listing names in SQL: the last rebuild for a new setting. `data.md` says so.
 - **The gateway:**
@@ -60,3 +60,4 @@
 
 - 2026-12-03 ~17:40: plan and decision record written; nothing built. The migration's name is v22 for now.
 - 2026-12-03 ~19:50: PR 1 built (1d0ff8c, 7d03632, 20ad44f), second review taken (NoNotifications undecided, three tests added, NEEDS BEN caveat). make fast green; make affected: only settings.* changed, re-recorded. Next: merge main, renumber the migration, push, PR, gate, merge, make device, report; then PR 2.
+- 2026-12-03 ~19:55: merged origin/main (75798e2); main still ends at v20, so the migration is renamed v22 → v21.

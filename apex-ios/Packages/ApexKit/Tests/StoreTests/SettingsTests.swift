@@ -6,7 +6,7 @@ import Training
 
 @testable import Store
 
-/// The `setting` table (migrations `v18` and `v22`): what it refuses, and the store's statements over it (`UnitsStorage`).
+/// The `setting` table (migrations `v18` and `v21`): what it refuses, and the store's statements over it (`UnitsStorage`).
 struct SettingsTests {
     /// A row the table accepts. A test changes one value and expects the table to refuse it.
     private struct Setting {
@@ -27,7 +27,7 @@ struct SettingsTests {
 
     private static let otherID = "00000000-0000-4000-8000-000000000002"
 
-    /// Migration `v22` stopped listing names and values in SQL: the store's typed setters are the only writer, and a
+    /// Migration `v21` stopped listing names and values in SQL: the store's typed setters are the only writer, and a
     /// read takes the default for a value it does not know. A new setting is no longer a table rebuild.
     @Test(arguments: [
         ("weight", "lb"), ("weight", "kg"), ("distance", "mi"), ("distance", "km"), ("rest_timer", "off"),
@@ -44,14 +44,14 @@ struct SettingsTests {
         #expect(throws: DatabaseError.self) { try Setting(name: name, value: value).insert(into: queue) }
     }
 
-    /// `v22` rebuilds the table without the list: what `v18`'s held comes through, one row a setting still.
-    @Test func v22KeepsTheSettingsItHeld() throws {
+    /// `v21` rebuilds the table without the list: what `v18`'s held comes through, one row a setting still.
+    @Test func v21KeepsTheSettingsItHeld() throws {
         let queue = try DatabaseQueue()
         try Migrations.migrator.migrate(queue, upTo: "v20")
         try Setting().insert(into: queue)
         try Setting(id: Self.otherID, name: "distance", value: "km").insert(into: queue)
 
-        try Migrations.migrator.migrate(queue, upTo: "v22")
+        try Migrations.migrator.migrate(queue, upTo: "v21")
 
         let rows = try queue.read { database in
             try Row.fetchAll(database, sql: "SELECT id, name, value, created_at FROM setting ORDER BY name")

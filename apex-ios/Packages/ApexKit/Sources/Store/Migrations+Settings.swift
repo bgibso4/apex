@@ -22,7 +22,7 @@ extension Migrations {
     /// its only writer and a read takes the default for a value it does not know, so the list guarded nothing those
     /// do not: this rebuild keeps the row's shape (an id, a name and a value, the times) and drops the list, the last
     /// rebuild a new setting costs. The rows are copied as they are.
-    static let settingsNamesV22 = """
+    static let settingsNamesV21 = """
         CREATE TABLE setting_new (
             id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
             name TEXT NOT NULL CHECK (name <> ''),

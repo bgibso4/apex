@@ -38,6 +38,9 @@ public protocol ProgramsStorage {
     /// which run it is: a clock is not an order.
     func lastEndedRun() throws -> EndedRun?
 
+    /// Every run that has ended, the one `lastEndedRun()` gives first, then in the same order: Past programs.
+    func endedRuns() throws -> [EndedRun]
+
     /// The est. 1RM of every lift that has one, in pounds, by the lift's id. A lift that is not there has none.
     /// Each is above nothing and under 10,000 lb: a planned weight is worked out from it.
     func estimatedMaxes() throws -> [Exercise.ID: Double]

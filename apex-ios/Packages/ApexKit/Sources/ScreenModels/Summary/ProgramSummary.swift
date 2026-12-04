@@ -74,13 +74,10 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     ) {
         let program = progress.program
         let run = progress.run
-        let planned = run.lastDay(of: program)
-        // A run ended before its last planned day ran short; one ended on or after it ran in full.
-        let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
-        let last = (endedEarly ? endedOn : planned) ?? endedOn ?? progress.today
+        let last = Self.lastDay(of: progress, endedOn: endedOn).day
         let oldestFirst = workouts.sorted { $0.record.startedAt < $1.record.startedAt }
         top = Top(
-            dates: "\(run.startedOn.monthAndDay) – \(last.monthAndDay)" + (endedEarly ? " · Ended" : ""),
+            dates: Self.dates(of: progress, endedOn: endedOn),
             done: progress.workouts.count,
             planned: progress.sessionCount,
             blocks: ProgramCard(ended: progress).blocks,
@@ -99,6 +96,26 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         // A finished run with none due (none planned) says 0%, as the top card does.
         adherencePercent = progress.adherencePercent(endingOn: last) ?? 0
         missedCount = progress.missed(endingOn: last).count
+    }
+
+    /// The run's last day as the summary counts it, and whether it ended early: a run ended before its last planned
+    /// day ran short, and stops there; one ended on or after it ran in full, to its plan's last day. A run still on
+    /// (`endedOn` nil) runs to its plan's last day, or to today with none.
+    static func lastDay(of progress: RunProgress, endedOn: Day?) -> (day: Day, endedEarly: Bool) {
+        let planned = progress.run.lastDay(of: progress.program)
+        let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
+        return ((endedEarly ? endedOn : planned) ?? endedOn ?? progress.today, endedEarly)
+    }
+
+    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended early: the top card's line.
+    static func dates(of progress: RunProgress, endedOn: Day?) -> String {
+        let last = lastDay(of: progress, endedOn: endedOn)
+        return range(of: progress, to: last.day) + (last.endedEarly ? " · Ended" : "")
+    }
+
+    /// "Aug 3 – Oct 18": the run's first day to `last`. Past programs' cards say it alone, with their own tag.
+    static func range(of progress: RunProgress, to last: Day) -> String {
+        "\(progress.run.startedOn.monthAndDay) – \(last.monthAndDay)"
     }
 
     // MARK: - Cardio

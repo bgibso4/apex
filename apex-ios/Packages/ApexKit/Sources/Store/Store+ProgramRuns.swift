@@ -43,25 +43,39 @@ extension Store: ProgramsStorage {
         }
     }
 
-    /// The run that ended last: by the day it ended, then by when it was made, then by id, so the answer is the
-    /// same every time. With its pauses, its chosen week days and its finished workouts, in one read. Nil when none
-    /// has ended.
+    /// The run that ended last: the first of `endedRuns()`. Nil when none has ended.
     public func lastEndedRun() throws -> EndedRun? {
+        try endedRuns(limit: 1).first
+    }
+
+    /// Every run that has ended, the one that ended last first: by the day it ended, then by when it was made, then
+    /// by id, so the order is the same every time. Each with its pauses, its chosen week days and its finished
+    /// workouts, in one read. One read of workouts a run: at a few runs a year, that stays small.
+    public func endedRuns() throws -> [EndedRun] {
+        try endedRuns(limit: nil)
+    }
+
+    /// The first `limit` ended runs in that order, every one with none: the one place the order is written.
+    private func endedRuns(limit: Int?) throws -> [EndedRun] {
         try queue.read { database in
-            let row = try Row.fetchOne(
+            let rows = try Row.fetchAll(
                 database,
                 sql: """
                     SELECT id, program_id, started_on, ended_on FROM program_run WHERE ended_on IS NOT NULL
-                    ORDER BY ended_on DESC, created_at DESC, id DESC LIMIT 1
-                    """
+                    ORDER BY ended_on DESC, created_at DESC, id DESC LIMIT ?
+                    """,
+                // SQLite reads a negative limit as none.
+                arguments: [limit ?? -1]
             )
-            guard let row else { return nil }
-            let workouts = try Self.finishedWorkouts(ofRun: row["id"], in: database)
-            return EndedRun(
-                run: try Self.run(row, in: database, workouts: workouts),
-                endedOn: try Self.day(row["ended_on"]),
-                workouts: workouts
-            )
+            return try rows.map { row in
+                let workouts = try Self.finishedWorkouts(ofRun: row["id"], in: database)
+                return EndedRun(
+                    id: row["id"],
+                    run: try Self.run(row, in: database, workouts: workouts),
+                    endedOn: try Self.day(row["ended_on"]),
+                    workouts: workouts
+                )
+            }
         }
     }
 

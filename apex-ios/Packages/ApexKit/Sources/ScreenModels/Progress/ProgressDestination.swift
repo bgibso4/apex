@@ -8,4 +8,8 @@ public enum ProgressDestination: Hashable {
     case exercise(ExerciseDetailModel, ExerciseDetailModel.Subpage?)
     /// A session row of Exercise detail.
     case sessionDetail(SessionDetailModel)
+    /// Every run that has ended, from the Past programs card's footer row.
+    case pastPrograms(PastProgramsModel)
+    /// A run's Program summary, from the Past programs card or a card on Past programs.
+    case summary(ProgramSummaryModel)
 }

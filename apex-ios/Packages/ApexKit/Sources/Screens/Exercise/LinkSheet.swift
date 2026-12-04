@@ -104,12 +104,14 @@ struct LinkSheet: View {
             .font(Tokens.Typography.fieldEntry)
             .foregroundStyle(Tokens.Color.text)
             .focused($focus, equals: .address)
+            // ExercisesJourneyTests finds it (issue 357).
+            .accessibilityIdentifier("linkSheet.address")
             // Return keeps an added link; in Edit link it goes on to the title.
             .onSubmit {
                 if mode == .add { done() } else { focus = .title }
             }
             PasteButton(payloadType: String.self) { strings in
-                if let text = strings.first { address.wrappedValue = text }
+                if let text = strings.first { model.pasteLink(text) }
             }
             .labelStyle(.titleOnly)
             .buttonBorderShape(.capsule)
@@ -121,8 +123,14 @@ struct LinkSheet: View {
         .frame(height: Metric.fieldHeight)
         .linkFieldLook(isTyping: focus == .address, ringWidth: Metric.ringWidth)
         .keyboardClearField(Field.address)
-        .contentShape(.rect)
-        .onTapGesture { focus = .address }
+        // A tap on the box around the text types in it. The tap is the box's background's, under the text and
+        // Paste: on the row itself it took Paste's touch, so Paste only brought up the keys (issue 357, "the paste
+        // button doesnt work").
+        .background {
+            Color.clear
+                .contentShape(.rect)
+                .onTapGesture { focus = .address }
+        }
     }
 
     private var titleField: some View {

@@ -180,4 +180,35 @@ struct ExerciseResourcesTests: ProgressTesting {
 
         #expect(model.linkBeingAdded == nil)
     }
+
+    /// Paste (issue 357): what was copied goes in trimmed. Text that is no web address still goes in, so he can fix
+    /// it; ✓ stays grey until he does.
+    @Test func pastePutsWhatWasCopiedInTheFieldTrimmed() throws {
+        let model = try detail()
+        model.openAddLink()
+        model.pasteLink(" youtu.be/abc\n")
+        #expect(model.linkBeingAdded == "youtu.be/abc" && model.canAddLink)
+        model.pasteLink("https://www.strongerbyscience.com/squat")
+        #expect(model.linkBeingAdded == "https://www.strongerbyscience.com/squat")
+        model.pasteLink("squat cues")
+        #expect(model.linkBeingAdded == "squat cues" && !model.canAddLink)
+    }
+
+    /// Edit link's Paste goes into its address, the title left as it is.
+    @Test func editLinksPasteChangesTheAddress() throws {
+        let model = try detail()
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        model.openEdit(try #require(model.links.first))
+        model.pasteLink("https://b.com/x")
+        #expect(model.linkBeingEdited?.address == "https://b.com/x" && model.linkBeingEdited?.title == "a.com")
+    }
+
+    /// A paste that lands after the sheet closed opens nothing.
+    @Test func aPasteAfterTheSheetClosedOpensNothing() throws {
+        let model = try detail()
+        model.pasteLink("https://a.com")
+        #expect(model.linkBeingAdded == nil && model.linkBeingEdited == nil)
+    }
 }

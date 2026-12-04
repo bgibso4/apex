@@ -25,6 +25,11 @@ import Training
     public private(set) var change: RunChange?
     /// The tab's pushed pages.
     public var path: [RunDestination] = []
+    /// The sheets have all gone, this many times: the tab's held page is let go then, so what a sheet wrote moves
+    /// on the tab after its close (u3, u4), wherever the sheets are presented from.
+    public private(set) var sheetsClosed = 0
+    /// Whoever opened the sheet up from outside the tab, told once the last sheet has gone (History reads again).
+    private var whenClosed: (() -> Void)?
 
     /// What the page was made of: the sheets open on it.
     private var runs: [LoggedRun] = []
@@ -82,6 +87,24 @@ import Training
     /// A row: its run's detail sheet.
     public func open(_ id: UUID) {
         detail = runs.first { $0.id == id }.map { RunDetail($0, today: today(), measures: measures) }
+    }
+
+    /// A run's detail sheet opened from outside the tab (History's run row): the runs read if they never were or
+    /// storage changed since, then the run opened; `closed` once the last sheet it leads to has gone.
+    public func show(_ id: UUID, then closed: @escaping () -> Void) {
+        appear()
+        open(id)
+        whenClosed = detail == nil ? nil : closed
+    }
+
+    /// A sheet has gone (its presentation's dismiss). Unless another took its place (Edit run, from the detail), the
+    /// sheets have all gone.
+    public func sheetClosed() {
+        guard logging == nil, detail == nil else { return }
+        sheetsClosed += 1
+        let closed = whenClosed
+        whenClosed = nil
+        closed?()
     }
 
     /// The detail sheet's ••• › Edit run: the detail closes, Edit run opens on the run.

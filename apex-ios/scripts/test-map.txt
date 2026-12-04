@@ -82,7 +82,7 @@ Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTe
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
 # Notifications: the gateway and its notices, shown with the app closed; Settings' switches ask through it.
 Packages/ApexKit/Sources/ScreenModels/Notifications/ SettingsPictureTests AppJourneyTests
-Packages/ApexKit/Sources/Screens/Notifications/ NONE
+Packages/ApexKit/Sources/Screens/Notifications/ NotificationTapTests
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests EditSetsJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests
 # Settings: pushed over Home from its gear; the app journey changes Weight there.
 Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests AppJourneyTests

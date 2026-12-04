@@ -161,6 +161,10 @@ public struct CarryOverReport: Equatable, Sendable {
                 "\(made.loggedRuns) \(made.loggedRuns == 1 ? "run" : "runs") for the Run tab · \(made.links) "
                     + (made.links == 1 ? "resource" : "resources"))
         }
+        if made.addedToWorkouts > 0 {
+            lines.append(
+                "\(made.addedToWorkouts) \(made.addedToWorkouts == 1 ? "exercise" : "exercises") added mid-workout")
+        }
         if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }
         if capped > 0 { lines.append("\(capped) \(capped == 1 ? "workout" : "workouts") capped at two hours") }
         lines += leftOut.sorted { ($1.value, $0.key.description) < ($0.value, $1.key.description) }

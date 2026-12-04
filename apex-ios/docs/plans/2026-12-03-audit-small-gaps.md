@@ -146,3 +146,9 @@ and frames opened for Tasks 2 and 4, and the recording of the slide (Task 4) cop
 
 - 2026-12-03: plan committed (a296f7d4). Tasks 6 and 7 added from Ben's picks-page answers; Task 7's record
   committed (docs only). Builds held until the lead's go; next on the go: Task 6, then 5 → 4 → 3 → 2.
+- 2026-12-03 22:40: build go. Merged origin/main (1276638e). Committed: Task 3 (3b8dc020; the history is
+  also read for a block behind, `ProgramContentModel.entries(forBlock:)`, which the plan missed), Task 2
+  (ad12b3b2), Task 4 (fd6cbb08), Task 6 (ae2b8af9). Red seen for 2 (compile) and 3 (`soFar` nil); `make fast`
+  1957 green; `make build` green; `make affected` 26 picture classes green, none re-recorded: About is below
+  Settings' picture, so Task 6 changes no reference. Next: simulator proof (slide, About, Session at exercise),
+  `make unused`, review, push, PR.

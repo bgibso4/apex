@@ -69,7 +69,7 @@ struct LiveUnitsTests {
         live.rate("barbell-row", rpe: 7)
 
         // 170 lb offered: 77.1 kg.
-        #expect(try card(live).progression == .asking(words: "Felt easy. Go to", weight: "77.1 kg", isUp: true))
+        #expect(try card(live).progression == .asking(words: "Felt easy. Go to", amount: "77.1 kg", isUp: true))
         live.answer("barbell-row", taken: false)
         // 165 lb kept: 74.8 kg.
         #expect(try card(live).progression == .answered(words: "Next session · 74.8 kg", isMoss: false))

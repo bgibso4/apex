@@ -20,13 +20,13 @@ struct ProgressionPromptView: View {
 
     var body: some View {
         switch line {
-        case .asking(let words, let weight, let isUp): asking(words, weight, isUp: isUp)
+        case .asking(let words, let amount, let isUp): asking(words, amount, isUp: isUp)
         case .answered(let words, let isMoss): answered(words, isMoss: isMoss)
         }
     }
 
-    private func asking(_ words: String, _ weight: String, isUp: Bool) -> some View {
-        let offered = Text(weight)
+    private func asking(_ words: String, _ amount: String, isUp: Bool) -> some View {
+        let offered = Text(amount)
             .font(Tokens.Typography.promptStrong)
             .foregroundStyle(isUp ? Tokens.Color.moss : Tokens.Color.text)
         return HStack(spacing: Metric.gap) {

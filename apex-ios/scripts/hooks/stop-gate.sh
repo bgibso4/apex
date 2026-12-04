@@ -54,8 +54,12 @@ turn_poll="${APEX_TURN_POLL:-5}"
 turn_cap="${APEX_TURN_CAP:-720}"
 main_checkout="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
 turn_lock="$main_checkout/apex-ios/build/gate-turn/lock"
+this_checkout="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
+# A lock's second line, when written, is the holder's checkout: its own session never waits on it, or a holder whose
+# turn ended while its gate ran would wait on itself.
 turn_is_fresh() {
-	[ -f "$turn_lock" ] && [ $(($(date +%s) - $(stat -f %m "$turn_lock" 2>/dev/null || echo 0))) -lt "$turn_cap" ]
+	[ -f "$turn_lock" ] && [ $(($(date +%s) - $(stat -f %m "$turn_lock" 2>/dev/null || echo 0))) -lt "$turn_cap" ] &&
+		[ "$(sed -n 2p "$turn_lock" 2>/dev/null)" != "$this_checkout" ]
 }
 if turn_is_fresh; then
 	printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \

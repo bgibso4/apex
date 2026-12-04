@@ -31,12 +31,13 @@ Moved word for word from `apex-ios/AGENTS.md` on 2026-12-02. AGENTS.md is the co
 Why: with six checkouts building, gates ran at load 80 to 160 and failed on time alone (#306 four times, #312 once).
 The same heads passed first time in a quiet window (305 s and 332 s), so a failed gate costs more than the wait.
 
-The lock is one untracked file in the main checkout: `apex-ios/build/gate-turn/lock`, holding one line (who, the
-pull request, the time). It is a courtesy between workers, not part of `make gate` or `scripts/mac-turn.sh`.
+The lock is one untracked file in the main checkout: `apex-ios/build/gate-turn/lock`. Its first line says who, the
+pull request and the time; its second, the holder's checkout, so the holder's own stop hook does not wait on it. It
+is a courtesy between workers, not part of `make gate` or `scripts/mac-turn.sh`.
 
 - **Before `make gate`:** wait until the lock is absent or older than 12 minutes. Write it
-  (`echo "<name> #<PR> $(date +%H:%M:%S)" > …/lock`), wait for calm twice a minute apart, then gate. Remove the lock
-  the moment the gate ends, pass or fail.
+  (`printf '%s\n%s\n' "<name> #<PR> $(date +%H:%M:%S)" "$(cd "$(git rev-parse --show-toplevel)" && pwd -P)" > …/lock`),
+  wait for calm twice a minute apart, then gate. Remove the lock the moment the gate ends, pass or fail.
 - **Calm** is the gate's own test, not the load average: CPU at least 60% idle and no other `xcodebuild` or
   `swift-frontend` running.
 - **Before any other build** (`make fast`, `build`, `affected`, `steady`, `device`, any `xcodebuild`, and a

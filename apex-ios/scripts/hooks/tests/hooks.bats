@@ -627,3 +627,27 @@ take_turn() {
   [ $((SECONDS - start)) -ge 2 ]
   [[ "$output" == *"rev1 #320"* ]] || false
 }
+
+@test "the checkout that holds the gate turn never waits on its own lock" {
+  set_swift 'let a = 2'
+  mkdir -p "$(dirname "$(turn_lock)")"
+  printf 'seg5v #319 21:00:00\n%s\n' "$(cd "$CLAUDE_PROJECT_DIR" && pwd -P)" >"$(turn_lock)"
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -lt 3 ]
+}
+
+@test "another checkout's lock with its path still makes the stop hook wait" {
+  set_swift 'let a = 2'
+  mkdir -p "$(dirname "$(turn_lock)")"
+  printf 'rev1 #320 21:00:00\n/somewhere/else\n' >"$(turn_lock)"
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -ge 2 ]
+}

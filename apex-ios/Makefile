@@ -22,7 +22,7 @@ bundle_id = $$(plutil -extract CFBundleIdentifier raw '$(1)/Info.plist')
 # the one iPhone paired with this Mac (scripts/paired-iphone.sh).
 DEVICE         ?=
 
-.PHONY: setup sim boot generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
+.PHONY: setup sim boot shutdown generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
 	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
 
 # Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
@@ -62,7 +62,8 @@ RESOLVED_DEST := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm
 # for updates on every call: measured on 2026-11-27, that took 1.9 s of a 4.3 s `make fast`, and needed the network.
 XCB_FLAGS     := -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates
 
-# Boot this checkout's simulator, return when it has finished booting, and leave it running: a cold boot takes
+# Boot this checkout's simulator, return when it has finished booting, and leave it running (a test run shuts it
+# down as it ends, `make shutdown`): a cold boot takes
 # about 10 s on Ben's Mac, a boot that finds it running under a second. Every simulator test run calls this after
 # its build (scripts/sim-tests.sh). Left to xcodebuild, a shut-down simulator is booted and shut down again by
 # every run.
@@ -75,6 +76,14 @@ boot: sim
 	@udid="$$($(SIM_LISTED) | head -1 | grep -oE '[0-9A-F-]{36}')"; mkdir -p .build; \
 		xcrun simctl bootstatus "$$udid" -b >.build/boot.log 2>&1 || \
 		{ cat .build/boot.log >&2; echo "error: $(SIM_DEVICE) on iOS $(SIM_OS) did not boot" >&2; exit 1; }
+
+# Shut this checkout's simulator down, by ID, never another's. Every simulator test run ends with it
+# (scripts/sim-tests.sh), because a booted simulator holds 9 to 10 GB (measured 2026-12-03, build/perf1/mac-memory.md).
+# One already shut down, or missing, is no error. `make run` and `make frames` leave it up for looking: shut it down
+# by hand when done.
+shutdown:
+	@udid="$$($(SIM_LISTED) | head -1 | grep -oE '[0-9A-F-]{36}')"; \
+		[ -z "$$udid" ] || xcrun simctl shutdown "$$udid" >/dev/null 2>&1 || true
 
 # Everything generated: the tokens (design/tokens.json to Generated/Tokens.swift), the wordmark's font and logo mark
 # (copied from the export only when they differ: a rewritten file would recompile Screens), then the Xcode project

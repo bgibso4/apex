@@ -106,7 +106,7 @@ struct SettingsScreen: View {
                 liveSwitch(isOn: model.restTimer) { isOn in Task { await model.setRestTimer(isOn) } }
             }
             SettingsRow(name: "Pain check-in") {
-                liveSwitch(isOn: model.painCheckIn) { model.setPainCheckIn($0) }
+                liveSwitch(isOn: model.painCheckIn) { isOn in Task { await model.setPainCheckIn(isOn) } }
             }
         }
     }

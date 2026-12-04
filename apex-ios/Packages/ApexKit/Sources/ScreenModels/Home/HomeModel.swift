@@ -19,9 +19,14 @@ import Training
     public private(set) var failureTitle = ""
     /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
     public var version = ""
-    /// Whether iOS lets APEX notify, which Settings asks (`NotificationPermissions`). The app sets the system's; a
-    /// designed state its own.
-    public var notifications: any NotificationPermissions = NoNotifications()
+    /// The system's notifications (`Notifications`): the permission Settings asks, and the check-in's reminder
+    /// Home schedules after every read. The app sets the system's; a designed state its own.
+    public var notifications: any Notifications = NoNotifications() {
+        didSet {
+            reminders = Self.reminders(notifications)
+            remind()
+        }
+    }
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
     /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
@@ -33,6 +38,8 @@ import Training
     /// design has no form without one, so the card is left out and no number is made up.
     public private(set) var recovery: RecoveryCard?
     private let recoverySource: (any RecoverySource)?
+    /// The check-in's reminder on its way to the system: in order, once (`PlugQueue`).
+    @ObservationIgnored private var reminders = HomeModel.reminders(NoNotifications())
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `recovery` is where the Recovery card reads from, through its gateway; nil for none, which gives no card.
@@ -45,6 +52,23 @@ import Training
         recoverySource = recovery
         readRecovery()
     }
+
+    private static func reminders(_ notifications: any Notifications) -> PlugQueue<Notice?> {
+        PlugQueue { asked in
+            if case .show(let notice) = asked { return await notifications.replace(.painCheckIn, with: notice) }
+            return await notifications.replace(.painCheckIn, with: nil)
+        }
+    }
+
+    /// Asks for the check-in's reminder as the last read found it: every save, answer, edit, delete and switch
+    /// rings the bell and comes through `refresh`, so it never outlives what it is about.
+    private func remind() {
+        reminders.ask(.show(checkIn.reminder))
+    }
+
+    // periphery:ignore - awaited by the Mac tests, which check what reached the gateway
+    /// Waits for the reminder asked last.
+    public func reminded() async { await reminders.settled() }
 
     /// The program the app is on as Home's cards show its run, or that none is active, or the failure of the read
     /// that would say which. Never "no program" without a read that found none.
@@ -124,6 +148,7 @@ import Training
     public func refresh() {
         programs.refresh()
         checkIn.refresh()
+        remind()
         readRecovery()
         for case .history(let history) in path {
             history.storageChanged()

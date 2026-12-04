@@ -24,14 +24,26 @@ import Training
     /// How many Saves have been written: the success haptic's trigger (APEX README, Haptics: "saving the
     /// check-in"), on Home, since the sheet goes as it plays.
     public private(set) var saves = 0
+    /// The check-in's reminder at 8:00 the morning after the newest run (plan 2026-12-03-run-check-in, part 2):
+    /// while its Pain after is not given, Pain check-in is on, and that morning is still ahead. Home schedules it.
+    public private(set) var reminder: Notice?
 
     private let storage: any RunLogStorage & UnitsStorage & NotificationSettingsStorage
     private let today: () -> Day
+    private let now: () -> Date
+    private let zone: () -> TimeZone
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(storage: any RunLogStorage & UnitsStorage & NotificationSettingsStorage, today: @escaping () -> Day) {
+    init(
+        storage: any RunLogStorage & UnitsStorage & NotificationSettingsStorage,
+        today: @escaping () -> Day,
+        now: @escaping () -> Date,
+        zone: @escaping () -> TimeZone
+    ) {
         self.storage = storage
         self.today = today
+        self.now = now
+        self.zone = zone
         refresh()
     }
 
@@ -77,15 +89,21 @@ import Training
         failure = failed
     }
 
-    /// Reads the newest run and the units again, on the day it is now.
+    /// Reads the newest run and the units again, on the day it is now: the card, and the reminder from the same read.
     func refresh() {
         let today = today()
+        var reminder: Notice?
         card = Loaded.reading("The check-in", logger: logger) {
-            // Settings' Pain check-in off: never shown (the notifications brief, 2026-12-03).
+            // Settings' Pain check-in off: never shown, never reminded (the notifications brief, 2026-12-03).
             guard try storage.notificationSettings().painCheckIn else { return nil }
-            guard let run = try storage.loggedRuns().first, PainCheckIn.isDue(run, on: today) else { return nil }
-            return CheckInCard(run, measures: Measures(try storage.units()), today: today)
+            guard let run = try storage.loggedRuns().first, run.painAfter == nil else { return nil }
+            let measures = Measures(try storage.units())
+            let morning = Notice(painCheckIn: run, measures: measures, zone: zone())
+            if morning.firesAt > now() { reminder = morning }
+            guard PainCheckIn.isDue(run, on: today) else { return nil }
+            return CheckInCard(run, measures: measures, today: today)
         }
+        self.reminder = reminder
         // With nothing to ask, or a read that failed, no sheet stays open on it.
         guard case .loaded(.some) = card else {
             asking = nil

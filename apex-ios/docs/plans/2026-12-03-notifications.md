@@ -40,15 +40,15 @@
 ## PR 2 (branch `feat/ios-notification-reminders`, stacked on PR 1 until it merges)
 
 - **One way to schedule (DRY with the banner).**
-  - ScreenModels gets `Notice` (an identifier, when it fires, title, body) and a gateway method `replace(_ id:, with: Notice?) async -> Bool` on the notifications gateway. `SystemNotifications` implements it: the banner's remove-then-add moves there from `RestBannerPresence`. So does the delegate that shows nothing in front.
-  - The rest banner becomes a ScreenModels `WorkoutPresence` through the gateway, keeping its `PlugQueue`. It is Mac-tested with the fake. `Screens/Notifications/` keeps only the system conformer.
+  - ScreenModels gets `Notice` (its kind, which is its identifier, title, body, when it fires). The gateway, renamed `Notifications` since it is more than the permission now, gains `replace(_ kind:, with: Notice?) async -> Bool`. `SystemNotifications` implements it: the banner's remove-then-add moves there from `RestBannerPresence`. So does the delegate that shows nothing in front.
+  - The rest banner and the two-hour alert are each a `NoticePresence` (ScreenModels, a `WorkoutPresence` with a `PlugQueue`), Mac-tested with the fake. `RestOverNotice` became `Notice(restOver:)`. `Screens/Notifications/` keeps only the system conformer, which also passes a tapped notice to `AppModel.open`.
 - **The two-hour alert (issue 283)** is a `WorkoutPresence` (`LongWorkoutAlert`).
   - Each glance asks for one notice, `long-workout`, at the workout's start + 2 h: "Still training?" / "<session> has been open for two hours." Ending the workout takes it away.
   - No switch of its own. It is delivered only while iOS allows.
   - A plain reminder: tapping opens the app. Issue 283 left buttons (end at the last set / keep going) undecided: NEEDS BEN.
 - **The check-in's 8:00 reminder** (run-check-in part 2).
   - The rule is pure and Mac-tested. Newest logged run, Pain after not given, Pain check-in on: a notice `pain-check-in` at 8:00 in the phone's zone on the day after its day, when that is still ahead. Otherwise none.
-  - It is set again whenever the app becomes active or goes to the background (one place, the app's scene phase). Every save, edit, answer, delete and switch happens while the app is open, so leaving the app always settles it.
+  - It comes from the check-in's own read (`CheckInModel.reminder`), and Home asks for it after every read (`HomeModel.refresh`). Every write rings the store's bell, and the app refreshes on each ring and on each return to the foreground, so one place sees every save, edit, answer, delete and switch. That's simpler than the scene phase first planned here.
   - Tapping it opens Home with the check-in sheet open.
   - Words: "How did your run feel?" / "Rate yesterday's <distance> run, the pain after." (NEEDS BEN).
 - **The Pain check-in switch now needs the permission** for its reminder.
@@ -75,3 +75,4 @@
 - 2026-12-03 ~19:50: PR 1 built (1d0ff8c, 7d03632, 20ad44f), second review taken (NoNotifications undecided, three tests added, NEEDS BEN caveat). make fast green; make affected: only settings.* changed, re-recorded. Next: merge main, renumber the migration, push, PR, gate, merge, make device, report; then PR 2.
 - 2026-12-03 ~19:55: merged origin/main (75798e2); main still ends at v20, so the migration is renamed v22 → v21.
 - 2026-12-03 ~20:05: PR #312 open; the first gate failed on time only (load 91). The lead allowed one quiet re-run, which waits for two calm readings. PR 2 planned above; nothing of it built yet.
+- 2026-12-03 ~20:35: #312 merged (47ca01cb). make device installed, but the launch failed (phone locked). PR 2 written on feat/ios-notification-reminders (gateway rename and replace, Notice, NoticePresence, the reminder from Home, Pain check-in asks, taps), not compiled yet: make fast waits for seg5v's gate lock.

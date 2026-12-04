@@ -80,6 +80,21 @@ import Training
         self.review = review
     }
 
+    /// A notification tapped: the check-in's opens Home with its sheet open (plan 2026-12-03-run-check-in, part 2),
+    /// the two-hour alert and the rest's end the workout. A check-in no longer due opens Home alone.
+    public func open(_ kind: Notice.Kind) {
+        review = nil
+        switch kind {
+        case .painCheckIn:
+            selectedTab = .home
+            home.path = []
+            home.refresh()
+            home.checkIn.ask()
+        case .longWorkout, .restOver:
+            selectedTab = .workout
+        }
+    }
+
     /// Reads again what the screens show. Called when the app comes back from the background: it may have been
     /// left open overnight.
     public func refresh() {

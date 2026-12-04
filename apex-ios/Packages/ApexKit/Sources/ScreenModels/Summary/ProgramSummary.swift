@@ -133,22 +133,23 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     ) -> [LiftChange] {
         let changes = program.mainLifts.map(\.lift).compactMap { lift -> (LiftChange, Double)? in
             let heaviest = workouts.compactMap { entry in
-                entry.record.sets.filter { $0.exerciseID == lift.id && $0.isLogged }.compactMap(\.values.pounds).max()
+                entry.record.sets.filter { $0.exerciseID == lift.id && $0.isLogged }.map(\.values)
+                    .compactMap { values in values.pounds.map { (pounds: $0, kilograms: values.kilograms) } }
+                    .max { $0.pounds < $1.pounds }
             }
             guard let first = heaviest.first, let last = heaviest.last else { return nil }
-            let change = last - first
-            let words: LiftChange.Change =
-                change > 0
-                ? .gain("+" + measures.weight(change))
-                : change < 0 ? .loss("−" + measures.weight(-change)) : .same
+            let change = last.pounds - first.pounds
             return (
                 LiftChange(
                     exercise: lift,
-                    start: measures.weight(first),
-                    end: measures.weight(last),
-                    change: words,
-                    startPounds: first,
-                    endPounds: last
+                    start: measures.weight(first.pounds, typed: first.kilograms),
+                    end: measures.weight(last.pounds, typed: last.kilograms),
+                    change: LiftChange.Change(
+                        change, typed: LiftChange.typedChange(from: first.kilograms, to: last.kilograms), measures),
+                    startPounds: first.pounds,
+                    endPounds: last.pounds,
+                    startKilograms: first.kilograms,
+                    endKilograms: last.kilograms
                 ),
                 change
             )

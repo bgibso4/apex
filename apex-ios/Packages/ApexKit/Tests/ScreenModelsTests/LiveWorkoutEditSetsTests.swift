@@ -209,4 +209,40 @@ struct LiveWorkoutEditSetsTests {
         let sets = try #require(app.workout.complete?.stats.first { $0.label == "Sets" })
         #expect(sets == SummaryStat([.number("1"), .unit(" / \(planned - 3)")], label: "Sets"))
     }
+
+    // MARK: Each row its own while sets close up (the README's locked moment: the removed set slides out, the rows
+    // below rise into its place)
+
+    private func keys(_ live: LiveWorkoutModel) -> [Int] {
+        rows(live).map { live.setKey(Self.row, $0.number) }
+    }
+
+    /// Outside the edit view, and in it before a change, a set's key is its number.
+    @Test func aSetsKeyIsItsNumberUntilAChange() throws {
+        let (_, live) = try fixture.started()
+        #expect(keys(live) == [1, 2, 3, 4])
+        live.editSets()
+        #expect(keys(live) == [1, 2, 3, 4])
+    }
+
+    /// Set 2 removed: the sets after it close up to 2 and 3 but keep their keys, so the row that leaves is set 2's
+    /// and the rows below it are the ones that rise.
+    @Test func theSetsAfterARemovedOneKeepTheirKeys() throws {
+        let (_, live) = try fixture.started()
+        live.editSets()
+        live.removeSet(Self.row, 2)
+        #expect(keys(live) == [1, 3, 4])
+    }
+
+    /// An added set's key is past every set there before, and never one a set kept has.
+    @Test func anAddedSetHasAKeyOfItsOwn() throws {
+        let (_, live) = try fixture.started()
+        live.editSets()
+        live.removeSet(Self.row, 1)
+        live.addSet(Self.row)
+        let shown = keys(live)
+        #expect(shown.prefix(3) == [2, 3, 4])
+        #expect(Set(shown).count == 4)
+        #expect(shown[3] > 4)
+    }
 }

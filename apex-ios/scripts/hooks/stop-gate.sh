@@ -52,13 +52,19 @@ cd "${CLAUDE_PROJECT_DIR:-$PWD}/apex-ios"
 # APEX_TURN_CAP are shortened by the tests.
 turn_poll="${APEX_TURN_POLL:-5}"
 turn_cap="${APEX_TURN_CAP:-720}"
+# Both clocks of the wait (the lock's age, and how long this hook has waited) read in fractions of a second: in whole
+# seconds a wait of the cap could end just over one second short of it (issue 302; macOS's bash 3.2 has no
+# EPOCHREALTIME, its date no %N, so perl's clock, as stock as bash).
+now() { /usr/bin/perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
+under_cap() { awk -v since="$1" -v now="$(now)" -v cap="$turn_cap" 'BEGIN { exit !(now - since < cap) }'; }
+waiting_since="$(now)"
 main_checkout="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
 turn_lock="$main_checkout/apex-ios/build/gate-turn/lock"
 this_checkout="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
 # A lock's second line, when written, is the holder's checkout: its own session never waits on it, or a holder whose
 # turn ended while its gate ran would wait on itself.
 turn_is_fresh() {
-	[ -f "$turn_lock" ] && [ $(($(date +%s) - $(stat -f %m "$turn_lock" 2>/dev/null || echo 0))) -lt "$turn_cap" ] &&
+	[ -f "$turn_lock" ] && under_cap "$(stat -f %Fm "$turn_lock" 2>/dev/null || echo 0)" &&
 		[ "$(sed -n 2p "$turn_lock" 2>/dev/null)" != "$this_checkout" ]
 }
 # The hook's own deadline (the lead's option b, 2026-12-03): Claude Code stops a hook at its 1200 s timeout
@@ -108,7 +114,7 @@ wait_while() {
 		sleep "$turn_poll"
 	done
 }
-gate_turn_waits() { turn_is_fresh && [ "$SECONDS" -lt "$turn_cap" ]; }
+gate_turn_waits() { turn_is_fresh && under_cap "$waiting_since"; }
 wait_while gate gate_turn_waits
 
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.

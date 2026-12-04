@@ -101,40 +101,6 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(story.rows == [ProgramReview.Row(name: "Weighted Pull-up", detail: "35 → 30", value: "−5", ink: .grey)])
     }
 
-    /// Weights go through the Weight setting.
-    @Test func strongerIsInTheWeightSetting() throws {
-        try fixture.store.setWeightUnit(.kilograms)
-        try doRun(
-            but: [],
-            sets: [
-                "1 lower-strength-squat": ["back-squat": [1: lift(245, 5)]],
-                "11 lower-strength-squat": ["back-squat": [1: lift(295, 5)]],
-            ])
-
-        let story = try story(.stronger)
-
-        #expect(story.hero == "+22.7")
-        #expect(story.unit == " kg")
-        #expect(story.line == "Back Squat, 111.1 → 133.8. Your biggest jump.")
-    }
-
-    @Test func theHeroCountsUpInWholeNumbersToItself() throws {
-        try fixture.store.setWeightUnit(.kilograms)
-        try doRun(
-            but: [],
-            sets: [
-                "1 lower-strength-squat": ["back-squat": [1: lift(245, 5)]],
-                "11 lower-strength-squat": ["back-squat": [1: lift(295, 5)]],
-            ])
-
-        let story = try story(.stronger)
-
-        #expect(story.hero(counted: 0) == "+0")
-        #expect(story.hero(counted: 0.5) == "+11")
-        #expect(story.hero(counted: 0.99) == "+22")
-        #expect(story.hero(counted: 1) == "+22.7")
-    }
-
     /// No main lift gained: no Stronger frame, and its bar goes with it (NEEDS BEN 3).
     @Test func withNoGainThereIsNoStrongerFrame() throws {
         try doRun(
@@ -319,6 +285,70 @@ struct ProgramReviewTests: SummaryTesting {
         }
 
         #expect(opening.line == "12 weeks · Aug 3 – Oct 25")
+    }
+}
+
+// MARK: - In kilograms
+
+extension ProgramReviewTests {
+    /// Weights go through the Weight setting.
+    @Test func strongerIsInTheWeightSetting() throws {
+        try fixture.store.setWeightUnit(.kilograms)
+        try doRun(
+            but: [],
+            sets: [
+                "1 lower-strength-squat": ["back-squat": [1: lift(245, 5)]],
+                "11 lower-strength-squat": ["back-squat": [1: lift(295, 5)]],
+            ])
+
+        let story = try story(.stronger)
+
+        #expect(story.hero == "+22.7")
+        #expect(story.unit == " kg")
+        #expect(story.line == "Back Squat, 111.1 → 133.8. Your biggest jump.")
+    }
+
+    @Test func theHeroCountsUpInWholeNumbersToItself() throws {
+        try fixture.store.setWeightUnit(.kilograms)
+        try doRun(
+            but: [],
+            sets: [
+                "1 lower-strength-squat": ["back-squat": [1: lift(245, 5)]],
+                "11 lower-strength-squat": ["back-squat": [1: lift(295, 5)]],
+            ])
+
+        let story = try story(.stronger)
+
+        #expect(story.hero(counted: 0) == "+0")
+        #expect(story.hero(counted: 0.5) == "+11")
+        #expect(story.hero(counted: 0.99) == "+22")
+        #expect(story.hero(counted: 1) == "+22.7")
+    }
+
+    /// Lifts typed in kilograms read as typed (issue 262, 4): 100 → 112.25 kg is "+12.25", counted up to it, never
+    /// its pounds back to one decimal ("+12.3").
+    @Test func strongerReadsKilogramsAsTyped() throws {
+        let typed = { (kilograms: Double) in SetValues(pounds: kilograms / 0.453_592_37, reps: 5, kilograms: kilograms)
+        }
+        try fixture.store.setWeightUnit(.kilograms)
+        try doRun(
+            but: [],
+            sets: [
+                "1 lower-strength-squat": ["back-squat": [1: typed(100)]],
+                "1 upper-strength-heavy-pull": ["weighted-pull-up": [1: typed(15)]],
+                "11 lower-strength-squat": ["back-squat": [1: typed(112.25)]],
+                "11 upper-strength-heavy-pull": ["weighted-pull-up": [1: typed(16.25)]],
+            ])
+
+        let story = try story(.stronger)
+
+        #expect(story.hero == "+12.25")
+        #expect(story.hero(counted: 1) == "+12.25")
+        #expect(story.line == "Back Squat, 100 → 112.25. Your biggest jump.")
+        #expect(
+            story.rows == [
+                ProgramReview.Row(name: "Weighted Pull-up", detail: "15 → 16.25", value: "+1.25", ink: .moss)
+            ])
     }
 }
 

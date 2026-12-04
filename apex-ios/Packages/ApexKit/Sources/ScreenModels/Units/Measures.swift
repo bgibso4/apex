@@ -36,6 +36,12 @@ public nonisolated struct Measures: Hashable, Sendable {
         return Self.asTyped(kilograms)
     }
 
+    /// The number `weight(_:typed:)` writes, as a plain number: what a count rises to.
+    func weightValue(_ pounds: Double, typed kilograms: Double?) -> Double {
+        guard units.weight == .kilograms, let kilograms else { return weightValue(pounds) }
+        return kilograms
+    }
+
     /// `weight(_:typed:)` with the unit: "20.25 kg".
     func weightWithUnit(_ pounds: Double, typed kilograms: Double?) -> String {
         "\(weight(pounds, typed: kilograms)) \(weightUnit)"

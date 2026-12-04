@@ -13,14 +13,19 @@ import SwiftUI
 /// Design: the Settings demo (design/export/app/settings.dc.html); the words are its own.
 struct SettingsScreen: View {
     @Bindable var model: SettingsModel
+    /// Backup's Bring over old records: its file importer and its failure.
+    @Bindable private var bringOver: BringOverModel
     @Environment(\.scenePhase) private var scenePhase
+
+    init(model: SettingsModel) {
+        self.model = model
+        bringOver = model.bringOver
+    }
 
     private enum Metric {
         /// The unit controls' width and segment height (`width:110px`, `height:28px`).
         static let unitsWidth: CGFloat = 110
         static let segmentHeight: CGFloat = 28
-        /// The label's `margin-top:14px` and the page's `gap:8px`, between one group's foot and the next label.
-        static let groupGap: CGFloat = 22
         /// Cardio focus's value and its chevron (`gap:6px`).
         static let menuGap: CGFloat = 6
     }
@@ -30,7 +35,7 @@ struct SettingsScreen: View {
             Group {
                 switch (model.units, model.switches) {
                 case (.loaded(let units), .loaded):
-                    VStack(spacing: Metric.groupGap) {
+                    VStack(spacing: GroupMetric.groupGap) {
                         general(units)
                         notifications
                         connections
@@ -45,6 +50,8 @@ struct SettingsScreen: View {
         }
         .background { ScreenField() }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        // On the page, not the row: the row goes the moment anything is recorded.
+        .failureAlert("Could not bring the old records over", failure: $bringOver.failure)
         // Read again each time it shows, and when the app comes back from iOS Settings.
         .task { await model.appear() }
         .onChange(of: scenePhase) { _, phase in
@@ -143,10 +150,23 @@ struct SettingsScreen: View {
 
     private var backup: some View {
         SettingsGroup(label: "Backup") {
-            SettingsRow(name: "Export backup") { waitingIcon("square.and.arrow.up") }
+            if model.offersBringOver { bringOverRow }
+            SettingsRow(name: "Export backup") { rowIcon("square.and.arrow.up") }
             SettingsRow(name: "Import backup", hint: "Replaces everything with the backup") {
-                waitingIcon("square.and.arrow.down")
+                rowIcon("square.and.arrow.down")
             }
+        }
+    }
+
+    /// Bring over old records (Ben's pick 8, 2026-12-04), while APEX holds no record: the old app's Export Backup,
+    /// picked in the system's file importer. What came over is pushed over Settings by Home, not tied to this row,
+    /// which the import's own write takes away. No mock draws it; its words are the plan's, for Ben's eye.
+    private var bringOverRow: some View {
+        SettingsRow(name: "Bring over old records", hint: "From the old app's Export Backup") {
+            rowIcon("square.and.arrow.down") { bringOver.isPicking = true }
+        }
+        .fileImporter(isPresented: $bringOver.isPicking, allowedContentTypes: [.data]) { result in
+            if case .success(let file) = result { bringOver.bringOver(from: file) }
         }
     }
 
@@ -170,15 +190,16 @@ struct SettingsScreen: View {
             .disabled(true)
     }
 
-    /// A row's blue icon whose action is not built: dimmed, taking no tap.
-    private func waitingIcon(_ symbol: String) -> some View {
+    /// A row's blue icon; with no action built, dimmed and taking no tap.
+    private func rowIcon(_ symbol: String, action: (() -> Void)? = nil) -> some View {
         Button {
+            action?()
         } label: {
             Image(systemName: symbol)
                 .font(Tokens.Typography.lead)
         }
         .buttonStyle(.borderless)
         .tint(Tokens.Color.accent)
-        .disabled(true)
+        .disabled(action == nil)
     }
 }

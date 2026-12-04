@@ -23,7 +23,6 @@ import Training
     public private(set) var failureTitle = "Could not change the units"
     /// The app's version and build, "0.1.0 (1)", as the app was given it.
     public let version: String
-    // periphery:ignore - Settings' Bring over old records row reads it (import plan, PR 3, the screen).
     /// Backup's Bring over old records (Ben's pick 8, 2026-12-04): the old app's records, once.
     public let bringOver: BringOverModel
     /// Whether Bring over old records shows: whenever APEX holds no record, by the store's own refusal rule. Read

@@ -217,7 +217,9 @@ import Training
 
     /// Home's gear: Settings.
     public func openSettings() {
-        path.append(.settings(programs.settings(version: version, notifications: notifications)))
+        let settings = programs.settings(version: version, notifications: notifications)
+        settings.bringOver.showReport = { [weak self] in self?.path.append(.bringOverReport($0)) }
+        path.append(.settings(settings))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens

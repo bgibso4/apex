@@ -6,6 +6,7 @@ import Training
 extension FailingStorage {
     func bringOver(from file: URL, zone: TimeZone) throws -> CarryOverReport {
         if failsWrites { throw Failed() }
+        if let oldFile { return try oldFile(store) }
         return try store.bringOver(from: file, zone: zone)
     }
 

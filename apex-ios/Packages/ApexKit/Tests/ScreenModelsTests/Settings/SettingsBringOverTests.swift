@@ -59,6 +59,29 @@ struct SettingsBringOverTests {
         #expect(!settings.offersBringOver)
     }
 
+    /// The import's own write rings the bell, which takes the row away before the report is ready: the report is
+    /// pushed on Home's path, over Settings, and not tied to the row, so it shows all the same (plan
+    /// import-in-the-real-app, PR 3).
+    @Test func theReportShowsThoughTheImportsOwnWriteTookTheRowAway() throws {
+        let bell = StorageBell()
+        let store = try Store(.inMemory, bell: bell)
+        let storage = FailingStorage(store)
+        let carried = CarryOverReport(
+            read: ["sessions": 1], written: CarryOver.Counts(loggedRuns: 1), leftOut: [:], daysThatDisagree: 0)
+        storage.oldFile = { store in
+            try store.saveRun(LoggedRun(day: try #require(Day(iso: "2026-08-18")), meters: 5_000, seconds: 1_800))
+            return carried
+        }
+        let app = AppModel(home: try home(storage), bell: bell)
+        let settings = try settings(on: app.home)
+        #expect(settings.offersBringOver)
+
+        settings.bringOver.bringOver(from: URL(filePath: "/old/apex.db"))
+
+        #expect(!settings.offersBringOver)
+        #expect(app.home.path == [.settings(settings), .bringOverReport(BringOverReport(carried))])
+    }
+
     /// A read that fails hides the row: the store refuses a database holding a record anyway.
     @Test func aFailedReadHidesTheRow() throws {
         #expect(try !settings(on: home(FailingStorage(store, failsReads: true))).offersBringOver)

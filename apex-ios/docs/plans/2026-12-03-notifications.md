@@ -37,10 +37,23 @@
 - **The check-in obeys:** `CheckInModel` reads `pain_check_in`. Off: no card. It is Mac-tested.
 - **Pictures:** `settings.general` and `settings.kilograms`. The switches are live and on (permission allowed in the designed state), as the mock draws them.
 
-## PR 2
+## PR 2 (branch `feat/ios-notification-reminders`, stacked on PR 1 until it merges)
 
-- The check-in's 8:00 reminder, built to `docs/plans/2026-12-03-run-check-in.md` part 2.
-- Issue 283's two-hour alert.
+- **One way to schedule (DRY with the banner).**
+  - ScreenModels gets `Notice` (an identifier, when it fires, title, body) and a gateway method `replace(_ id:, with: Notice?) async -> Bool` on the notifications gateway. `SystemNotifications` implements it: the banner's remove-then-add moves there from `RestBannerPresence`. So does the delegate that shows nothing in front.
+  - The rest banner becomes a ScreenModels `WorkoutPresence` through the gateway, keeping its `PlugQueue`. It is Mac-tested with the fake. `Screens/Notifications/` keeps only the system conformer.
+- **The two-hour alert (issue 283)** is a `WorkoutPresence` (`LongWorkoutAlert`).
+  - Each glance asks for one notice, `long-workout`, at the workout's start + 2 h: "Still training?" / "<session> has been open for two hours." Ending the workout takes it away.
+  - No switch of its own. It is delivered only while iOS allows.
+  - A plain reminder: tapping opens the app. Issue 283 left buttons (end at the last set / keep going) undecided: NEEDS BEN.
+- **The check-in's 8:00 reminder** (run-check-in part 2).
+  - The rule is pure and Mac-tested. Newest logged run, Pain after not given, Pain check-in on: a notice `pain-check-in` at 8:00 in the phone's zone on the day after its day, when that is still ahead. Otherwise none.
+  - It is set again whenever the app becomes active or goes to the background (one place, the app's scene phase). Every save, edit, answer, delete and switch happens while the app is open, so leaving the app always settles it.
+  - Tapping it opens Home with the check-in sheet open.
+  - Words: "How did your run feel?" / "Rate yesterday's <distance> run, the pain after." (NEEDS BEN).
+- **The Pain check-in switch now needs the permission** for its reminder.
+  - Switching it on asks while undecided, as Rest timer does. It is stored on whatever the answer, because Home's card needs no permission. Declined shows the same line.
+  - NEEDS BEN: the switch reading on while the reminder can't be delivered.
 
 ## NEEDS BEN
 
@@ -61,3 +74,4 @@
 - 2026-12-03 ~17:40: plan and decision record written; nothing built. The migration's name is v22 for now.
 - 2026-12-03 ~19:50: PR 1 built (1d0ff8c, 7d03632, 20ad44f), second review taken (NoNotifications undecided, three tests added, NEEDS BEN caveat). make fast green; make affected: only settings.* changed, re-recorded. Next: merge main, renumber the migration, push, PR, gate, merge, make device, report; then PR 2.
 - 2026-12-03 ~19:55: merged origin/main (75798e2); main still ends at v20, so the migration is renamed v22 → v21.
+- 2026-12-03 ~20:05: PR #312 open; the first gate failed on time only (load 91). The lead allowed one quiet re-run, which waits for two calm readings. PR 2 planned above; nothing of it built yet.

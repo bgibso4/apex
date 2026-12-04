@@ -47,18 +47,18 @@ The mock's pill is the same component as History's "Moved" tag, which is what th
 - **Preview states** (`preview.weeks`, `.progression`, `.lift`, `.block`, `.startAsks`): **no change**. The preview demo is Summit, and Summit has no focus.
   - t-b-preview's "Legs, Back" is sample text the lead put on Summit; t-b-card draws Summit with no pills, so the two mocks disagree.
   - The default is to give Summit no focus.
-  - The proof that the preview draws its pills is a Mac test on `ProgramPreviewModel.focus`, plus a new designed state `preview.focus` that opens Pillars' preview, checked by eye against `t-b-preview.png`. That adds one picture and one `states.json` entry with no mock, recorded as the lead's mock.
+  - The proof that the preview draws its pills is the Mac test on `ProgramPreviewModel.focus` and the shared `FocusTags` view `programs.active` shows (no `preview.focus` state: see "Where I am").
 - Home states: no change.
 
 ## Tests first (Mac, `make fast`)
 
-1. `Program.focusTags`: Pillars gives ["Hips", "Core", "Back"], and Functional Athlete gives [].
+1. `Program.focus` of the built-in programs: Functional Athlete [], both Pillars ["hips", "core", "back"].
 2. `ProgramCard` for the sample Pillars carries the tags, and Anchor's carries none.
 3. `ProgramPreviewModel` for Pillars Hypertrophy carries them, and Summit's carries none.
 
 ## Size and order
 
-- One PR: about 7 files and two pictures (`programs.active` re-recorded, `preview.focus` new).
+- One PR: about 10 files and one picture (`programs.active` re-recorded; `preview.focus` dropped, see "Where I am").
 - Steps, in order:
   1. Write the red tests.
   2. Add the type and the values.
@@ -81,5 +81,6 @@ The mock's pill is the same component as History's "Moved" tag, which is what th
 - 2. Red tests written (BuiltInProgramsTests.theirFocusIsTheOldApps, ProgramsModelTests.aCardCarriesItsProgramsFocusAsTags, ProgramPreviewModelTests.itShowsTheProgramsFocusAsTags): red on `make fast`, no member 'focus'. Program.focus, the values, the sample Pillars and `Program.focusTags` (ScreenModels/Programs/Program+FocusTags.swift) written; green run waits on design1's lock.
 - Change from the plan: no `preview.focus` state. `states.json` takes a mock by page or picture, and no mock draws Pillars' preview (t-b-preview is Summit with sample text), so the state would have nothing to compare with. The preview's pills are the same `FocusTags` view `programs.active` proves, its model is Mac-tested, and a `make run` screenshot of Pillars' preview goes on the PR.
 - 3. Green on `make fast` (exit 0). Found on the way: `Program.replacingExercises` (Training/Program+Exercises.swift) rebuilds a Program with every field by name, so a new defaulted field there falls silently to its default; focus is now carried, and ProgramsModelTests' focus test catches it.
-- HOLD (lead, Ben's three-builders rule): pushed here. Next, when the lead says go: copy /private/tmp/claude-501/s/561099739612/scratchpad/FocusTags.swift (or rewrite: FlowRows(spacing: 6) of Tag(text:, isQuiet: true)) into Screens/DesignSystem/; add `FocusTags(tags: card.focus)` 10 pt under the line in ProgramCardView and PreviewTopCard (bars stay 16 under, only when focus is non-empty); `make build`; re-record programs.active; `make affected`; a `make run` screenshot of Pillars Hypertrophy's preview for the PR; `make unused`; open the PR; gate; merge; closing checklist.
+- HOLD (lead, Ben's three-builders rule): pushed here. Next, when the lead says go: write FocusTags (FlowRows(spacing: 6) of Tag(text:, isQuiet: true)) into Screens/DesignSystem/; add `FocusTags(tags: card.focus)` 10 pt under the line in ProgramCardView and PreviewTopCard (bars stay 16 under, only when focus is non-empty); `make build`; re-record programs.active; `make affected`; a `make run` screenshot of Pillars Hypertrophy's preview for the PR; `make unused`; open the PR; gate; merge; closing checklist.
 - 4. FocusTags drawn on both cards, make build green, programs.active re-recorded (checked by eye against t-b-card: matches). Next: affected, unused, PR, review, gate.
+- 5. PR #348 open (3f149874), affected 51 passed, unused clean; second-agent review running. Next: gate under the lock, merge, make device from origin/main, close.

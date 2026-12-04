@@ -9,8 +9,11 @@ public nonisolated struct CardioLine: Equatable, Sendable {
     /// (`WorkoutRecord.minutes`).
     public let detail: String
 
+    /// A run's kind: what a run's own row in History is titled, and what its search matches.
+    static let runKind = "Run"
+
     package init(_ run: LoggedRun, measures: Measures) {
-        kind = "Run"
+        kind = Self.runKind
         let minutes = max(1, Int((Double(run.seconds) / 60).rounded()))
         detail = "\(measures.distanceWithUnit(run.meters)) · \(minutes) min"
     }

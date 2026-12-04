@@ -16,7 +16,18 @@ public nonisolated struct HistoryFilter: Equatable, Sendable {
     /// Nothing is picked.
     public var isEmpty: Bool { bodyParts.isEmpty && kinds.isEmpty && programs.isEmpty && exercises.isEmpty }
 
-    func keeps(_ entry: HistoryEntry) -> Bool {
+    /// Whether `item` passes the picks. A run's own row has no body part, session or exercise, so a pick in those
+    /// drops it; Program keeps it by the program run it is grouped in (History Demo `:403–406`).
+    func keeps(_ item: HistoryItem) -> Bool {
+        switch item {
+        case .workout(let entry, _): keeps(entry)
+        case .run(_, let place):
+            bodyParts.isEmpty && kinds.isEmpty && exercises.isEmpty
+                && (programs.isEmpty || place.map { programs.contains($0.program.id) } == true)
+        }
+    }
+
+    private func keeps(_ entry: HistoryEntry) -> Bool {
         let trained = entry.trained
         return (bodyParts.isEmpty || trained.contains { !$0.bodyParts.isDisjoint(with: bodyParts) })
             && (kinds.isEmpty || entry.session.kind.map(kinds.contains) == true)

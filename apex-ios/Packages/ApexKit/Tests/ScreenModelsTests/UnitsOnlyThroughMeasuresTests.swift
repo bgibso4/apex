@@ -4,8 +4,9 @@ import Testing
 /// Every number that carries a unit goes through `Measures` (AGENTS.md, Hard rules; README "Units"): no screen and
 /// no screen model writes a weight's or a distance's unit itself, so the Weight and Distance settings reach every
 /// word. This holds the line from the sources: a string literal in `Screens` or `ScreenModels` that says lb, lbs,
-/// kg, mi or km, outside `ScreenModels/Units`, fails. Comments are not read. A set's meters are no setting's, and are
-/// not looked for.
+/// kg, mi or km, in any case and after a number or not, outside `ScreenModels/Units`, fails. Every literal is read:
+/// one line or many, raw, and those inside another's interpolation. Comments are not read. A unit built from pieces
+/// (`"l" + "b"`) is not seen. A set's meters are no setting's, and are not looked for.
 struct UnitsOnlyThroughMeasuresTests {
     /// `Packages/ApexKit/Sources`, three folders up from this file and one down.
     private static let sources = (1...3)
@@ -15,8 +16,8 @@ struct UnitsOnlyThroughMeasuresTests {
     /// The one place that writes them.
     private static let measures = "ScreenModels/Units/"
 
-    /// A unit as a word of its own: "lb" in "100 lb" or "min/mi", never in "climb" or `.kg`.
-    private static let unit = #/(?:^|[^A-Za-z0-9_.])(?:lb|lbs|kg|mi|km)(?![A-Za-z0-9_])/#
+    /// A unit as a word of its own: "lb" in "100 lb", "100lb", "Lb" or "min/mi", never in "climb" or `.kg`.
+    private static let unit = #/(?:^|[^A-Za-z_.])(?:lb|lbs|kg|mi|km)(?![A-Za-z0-9_])/#.ignoresCase()
 
     @Test func noScreenWritesAUnitItself() throws {
         var written: [String] = []
@@ -25,10 +26,9 @@ struct UnitsOnlyThroughMeasuresTests {
             for case let path as String in walker where path.hasSuffix(".swift") {
                 let file = "\(folder)/\(path)"
                 guard !file.hasPrefix(Self.measures) else { continue }
-                let text = try String(contentsOf: Self.sources.appending(path: file), encoding: .utf8)
-                for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
-                where Self.literals(in: line).contains(where: { $0.firstMatch(of: Self.unit) != nil }) {
-                    written.append("\(file):\(index + 1)")
+                let source = try String(contentsOf: Self.sources.appending(path: file), encoding: .utf8)
+                for piece in LiteralScanner.literals(in: source) where Self.saysAUnit(piece.text) {
+                    written.append("\(file):\(piece.line)")
                 }
             }
         }
@@ -36,43 +36,25 @@ struct UnitsOnlyThroughMeasuresTests {
         #expect(written == [], "write the unit through Measures (weightUnit, weightWithUnit, distanceUnit …)")
     }
 
-    /// The scanner itself: a literal's unit is found, a comment's and a name's are not.
-    @Test func theScanReadsLiteralsAlone() {
-        #expect(Self.literals(in: #"Text("lb") // in kg"#) == ["lb"])
-        #expect(Self.literals(in: #"let a = "\(n) min/mi", b = "climb""#) == [#"\(n) min/mi"#, "climb"])
-        #expect(Self.literals(in: #"/// "100 lb" in a comment"#).isEmpty)
-        #expect(Self.literals(in: #"units.kg"#).isEmpty)
-        let found = ["100 lb", "min/mi", "climb", "kilograms", "mile"].filter { $0.firstMatch(of: Self.unit) != nil }
-        #expect(found == ["100 lb", "min/mi"])
+    /// The scanner itself: every literal's text is found, a comment's is not.
+    @Test func theScanReadsEveryLiteralAndNoComment() {
+        #expect(Self.texts(#"Text("lb") // in kg"#) == ["lb"])
+        #expect(Self.texts(#"Text("\(w) \(isKg ? "kg" : "lb")")"#) == ["", " ", "kg", "lb", ""])
+        #expect(
+            Self.texts("let a = \"\"\"\n    Your squat is 100 lb.\n    \"\"\"") == ["\n    Your squat is 100 lb.\n    "]
+        )
+        #expect(Self.texts(##"let b = #"say "lb" here"#"##) == [#"say "lb" here"#])
+        #expect(Self.texts(#"/* "lb" */ let c = "ok", d = "\"lb\"""#) == ["ok", #"\"lb\""#])
+        #expect(Self.texts(#"#if DEBUG units.kg"#).isEmpty)
     }
 
-    /// The string literals on one line of Swift, before any comment: escapes kept, so `\"` never ends one.
-    static func literals(in line: Substring) -> [String] {
-        var found: [String] = []
-        var current: String?
-        var escaped = false
-        var previous: Character?
-        for character in line {
-            if var literal = current {
-                if escaped {
-                    escaped = false
-                } else if character == "\\" {
-                    escaped = true
-                } else if character == "\"" {
-                    found.append(literal)
-                    current = nil
-                    previous = character
-                    continue
-                }
-                literal.append(character)
-                current = literal
-            } else if character == "/" && previous == "/" {
-                break
-            } else if character == "\"" {
-                current = ""
-            }
-            previous = character
-        }
-        return found
+    @Test func theScanFindsAUnitInAnyCaseAfterANumberOrNot() {
+        let said = ["100 lb", "100lb", "+5kg", "Lb", "KM", "min/mi", "climb", "kilograms", "mile", "units.kg"]
+
+        #expect(said.filter(Self.saysAUnit) == ["100 lb", "100lb", "+5kg", "Lb", "KM", "min/mi"])
     }
+
+    private static func saysAUnit(_ text: String) -> Bool { text.firstMatch(of: unit) != nil }
+
+    private static func texts(_ source: String) -> [String] { LiteralScanner.literals(in: source).map(\.text) }
 }

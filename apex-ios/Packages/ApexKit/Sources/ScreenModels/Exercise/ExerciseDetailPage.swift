@@ -13,8 +13,6 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
     public let now: String
     /// "lb", "kg": the unit of Now, Best and the readouts.
     public let unit: String
-    /// The Weight setting the page was read with: Set est. 1RM and Edit exercise are typed and written in it.
-    let measures: Measures
     /// "Now", or "Now · set by hand" while `now` is his stated number (e3c).
     public var nowLabel: String { isStated ? "Now · set by hand" : "Now" }
     /// `now` is his stated number.
@@ -73,7 +71,6 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         canGoForward = page.canGoForward
         self.isMainLift = isMainLift
         let measures = history.measures
-        self.measures = measures
         unit = measures.weightUnit
         sessions = history.entries.compactMap { ExerciseSession(of: exercise.id, in: $0, measures: measures) }
         records = RepRecords(of: sessions, today: history.today, measures: measures)

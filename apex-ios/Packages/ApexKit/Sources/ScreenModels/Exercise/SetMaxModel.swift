@@ -4,8 +4,8 @@ import Observation
 import Training
 
 /// Set est. 1RM's sheet (exercise-decisions turn 54, e2a): one number in the Weight setting's unit, typed on the
-/// decimal pad, for one lift, and a line saying what the sets say and how long his number lasts. ✓ keeps it; ✕ keeps nothing. Start
-/// opens the same sheet for each main lift with none (e4a), with a heading over its line.
+/// decimal pad, for one lift, and a line saying what the sets say and how long his number lasts. ✓ keeps it; ✕
+/// keeps nothing. Start opens the same sheet for each main lift with none (e4a), with a heading over its line.
 @Observable public final class SetMaxModel: Identifiable {
     /// "Set est. 1RM", or "Start Summit".
     public let title: String

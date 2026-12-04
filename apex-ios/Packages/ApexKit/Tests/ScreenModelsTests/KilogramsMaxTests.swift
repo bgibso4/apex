@@ -18,9 +18,60 @@ struct KilogramsMaxTests: ProgressTesting {
         try fixture.store.setWeightUnit(.kilograms)
     }
 
-    private func detail() throws -> ExerciseDetailModel {
+    private func detail(_ storage: (any AppStorage)? = nil) throws -> ExerciseDetailModel {
         let squat = try #require(try Program.sample("pillars").mainLifts.first { $0.lift.id == "back-squat" }?.lift)
-        return home().programs.exerciseDetail(of: squat)
+        return home(storage).programs.exerciseDetail(of: squat)
+    }
+
+    /// The sheet opened and ✓ with nothing typed: what it keeps.
+    private func keptUnchanged() throws -> StatedMax {
+        let model = try detail()
+        model.openSetMax()
+        model.settingMax?.save()
+        return try #require(try fixture.store.statedMax(of: "back-squat"))
+    }
+
+    /// A number typed in kilograms, kept again without a change, keeps its kilograms and its pounds whole.
+    @Test func aKilogramNumberKeptUnchangedKeepsBoth() throws {
+        try fixture.store.setEstimatedMax(311.4, kilograms: 141.25, for: "back-squat")
+
+        let kept = try keptUnchanged()
+
+        #expect(kept.kilograms == 141.25 && kept.pounds == 311.4)
+    }
+
+    /// In pounds, his kilogram number kept without a change keeps its kilograms: nothing new was typed (the rule a
+    /// set's weight follows, `Measures.holding`).
+    @Test func inPoundsAKilogramNumberKeptUnchangedKeepsItsKilograms() throws {
+        try fixture.store.setEstimatedMax(311.4, kilograms: 141.25, for: "back-squat")
+        try fixture.store.setWeightUnit(.pounds)
+
+        let kept = try keptUnchanged()
+
+        #expect(kept.kilograms == 141.25 && kept.pounds == 311.4)
+    }
+
+    /// Opened on the sets' Now ("158.8") and kept as it is: their pounds, with no kilograms, since none was typed.
+    @Test func theSetsNumberKeptUnchangedIsTheirPounds() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+
+        let kept = try keptUnchanged()
+
+        #expect(kept.kilograms == nil && kept.pounds == 350)
+    }
+
+    /// The sheet and Edit exercise open whatever the page's read did: the setting is read on its own (a failed read
+    /// of it is pounds, logged).
+    @Test func bothOpenWhenThePagesReadFailed() throws {
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+        let model = try detail(storage)
+
+        model.openSetMax()
+        model.openEdit()
+
+        #expect(model.settingMax?.unit == "kg")
+        #expect(model.editing?.draft.steps.first?.title == "1.1 kg")
     }
 
     @Test func theSheetIsInKilograms() throws {

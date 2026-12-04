@@ -26,7 +26,7 @@ extension ExercisePicker {
     }
 
     /// Recent's and Most done's one label ("All exercises", "All chest") with the order as its note, or A to Z's
-    /// letter. Its rows are empty when nothing passes: "No exercises match this filter."
+    /// letter. Its rows are empty when nothing passes (`emptyLine`).
     public struct Section: Identifiable, Hashable, Sendable {
         public let label: String
         public let note: String?
@@ -36,7 +36,7 @@ extension ExercisePicker {
 
     /// Add exercise's list, in `order`.
     public var list: [Section] {
-        let items = page.shown(matching: search, filter: filter)
+        let items = page.shown(matching: search, filter: filter).filter { !swappedOut.contains($0.exercise.id) }
         let label = filter.bodyPart.map { "All \($0.name.lowercased())" } ?? "All exercises"
         guard !items.isEmpty else { return [Section(label: label, note: order.rawValue, rows: [])] }
         switch order {
@@ -105,9 +105,14 @@ extension ExercisePicker {
         return "\(sets.count) sets of \(what.joined(separator: " ")), from last time"
     }
 
-    /// A set's weight in the Weight setting, with its unit: "135 lb"; nil for none.
+    /// A set's weight in the Weight setting, with its unit, as typed: "135 lb"; nil for none.
     private func weight(_ set: SetValues) -> String? {
-        page.measures.weight(of: set).map { "\($0) \(page.measures.weightUnit)" }
+        set.pounds.map { page.measures.weightWithUnit($0, typed: set.kilograms) }
+    }
+
+    /// What the list says when nothing passes: the demo's words for a filter; for a search alone, the search's.
+    public var emptyLine: String {
+        filter.isOn ? "No exercises match this filter." : "No exercises match this search."
     }
 
     /// A set's reps, time or distance, as `WorkoutChange.Plan(last:)` reads its kind: the time first, the meters

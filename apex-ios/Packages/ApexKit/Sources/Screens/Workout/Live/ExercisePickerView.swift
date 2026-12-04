@@ -102,7 +102,7 @@ struct ExercisePickerView: View {
             ForEach(picker.list) { section in
                 label(section)
                 if section.rows.isEmpty {
-                    Text("No exercises match this filter.")
+                    Text(picker.emptyLine)
                         .font(Tokens.Typography.helper)
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .padding(Metric.empty)

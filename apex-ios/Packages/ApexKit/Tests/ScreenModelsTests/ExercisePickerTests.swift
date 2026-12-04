@@ -153,6 +153,36 @@ struct ExercisePickerTests {
         #expect(try !row("lat-pulldown", try #require(live.picker)).isPicked)
     }
 
+    /// A timed set reads as a clock, with its weight when it has one; a set with no weight has no "at".
+    @Test func aTimedOrBodyweightRowSaysItsOwnAmount() throws {
+        let carry = [1: SetValues(pounds: 70, seconds: 45), 2: SetValues(pounds: 70, seconds: 40)]
+        let dips = [1: SetValues(reps: 12), 2: SetValues(reps: 10)]
+        try done(daysAgo: 3, week: 1, ["farmers-carry": carry, "dips": dips])
+        let (live, picker) = try picker()
+        #expect(try row("farmers-carry", picker).history == "2 × 70 lb × 0:45")
+        #expect(try row("dips", picker).history == "2 × 12")
+        live.pickRow("farmers-carry")
+        #expect(try row("farmers-carry", try #require(live.picker)).line == "2 sets of 0:45 at 70 lb, from last time")
+        live.pickRow("dips")
+        #expect(try row("dips", try #require(live.picker)).line == "2 sets of 12, from last time")
+    }
+
+    /// Done on the same day, Recent puts them A to Z.
+    @Test func recentPutsADaysExercisesAToZ() throws {
+        let set = [1: SetValues(pounds: 50, reps: 10)]
+        try done(daysAgo: 2, week: 1, ["tricep-pushdown": set, "face-pulls": set, "lat-pulldown": set])
+        let (_, picker) = try picker()
+        #expect(rows(picker).prefix(3).map(\.id) == ["face-pulls", "lat-pulldown", "tricep-pushdown"])
+    }
+
+    @Test func nothingFoundSaysWhetherTheFilterOrTheSearchFoundNothing() throws {
+        var (_, picker) = try picker()
+        picker.search = "zzz"
+        #expect(picker.emptyLine == "No exercises match this search.")
+        picker.filter = ExerciseFilter(bodyPart: .chest)
+        #expect(picker.emptyLine == "No exercises match this filter.")
+    }
+
     @Test func aRowAlreadyInTheWorkoutSaysSoAndPicksNothing() throws {
         let (live, picker) = try picker()
         let inWorkout = try row("barbell-row", picker)

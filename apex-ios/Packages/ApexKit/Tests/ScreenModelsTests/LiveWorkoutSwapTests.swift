@@ -181,15 +181,18 @@ struct LiveWorkoutSwapTests {
         #expect(live.workout.exercises.first?.exercise.id == "weighted-pull-up")
     }
 
-    /// Add exercise lists them as already in today's workout, and they cannot be picked (issue 316's default).
+    /// Add exercise leaves the planned exercise swapped out of its list, and lists the one standing in for it as
+    /// already in today's workout, which cannot be picked (issue 316's default).
     @Test func thePlannedExerciseStoodInForIsNeverOfferedAgain() throws {
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
         live.pickRow("lat-pulldown")
         live.openAdd()
-        let rows = (live.picker?.list ?? []).flatMap(\.rows).filter { ["barbell-row", "lat-pulldown"].contains($0.id) }
-        #expect(rows.count == 2 && rows.allSatisfy(\.isInWorkout))
+        let rows = (live.picker?.list ?? []).flatMap(\.rows)
+        #expect(!rows.contains { $0.id == "barbell-row" })
+        #expect(rows.first { $0.id == "lat-pulldown" }?.isInWorkout == true)
         live.pickRow("barbell-row")
+        live.pickRow("lat-pulldown")
         #expect(live.picker?.picked == nil)
     }
 

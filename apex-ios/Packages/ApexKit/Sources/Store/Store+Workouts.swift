@@ -44,8 +44,6 @@ extension Store: WorkoutStorage {
         }
     }
 
-    // periphery:ignore - its tests use it now; Home's and the Workout tab's way in calls it (PR B of plan
-    // 2026-12-04-workout-without-a-program)
     /// A workout without a program, run or none. With a workout in progress, nothing is written, and it throws.
     public func startWorkoutWithoutProgram(at moment: Date, in zone: TimeZone) throws {
         let made = Stored.instant(now())

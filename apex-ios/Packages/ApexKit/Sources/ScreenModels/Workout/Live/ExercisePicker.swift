@@ -15,6 +15,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public let purpose: Purpose
     let page: AllExercisesPage
     let excluded: Set<Exercise.ID>
+    /// The planned exercises swapped out today, among `excluded`: Add exercise leaves them out of its list, since
+    /// they are not in the workout and Undo swap brings them back.
+    let swappedOut: Set<Exercise.ID>
     /// What is typed in the search field.
     public var search = ""
     /// Add exercise's filter, from its Filter page: it opens on all, and only it lights the button's dot.
@@ -26,10 +29,16 @@ public struct ExercisePicker: Equatable, Sendable {
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
 
-    init(_ purpose: Purpose, page: AllExercisesPage, excluding excluded: Set<Exercise.ID>) {
+    init(
+        _ purpose: Purpose,
+        page: AllExercisesPage,
+        excluding excluded: Set<Exercise.ID>,
+        swappedOut: Set<Exercise.ID>
+    ) {
         self.purpose = purpose
         self.page = page
-        self.excluded = excluded
+        self.excluded = excluded.union(swappedOut)
+        self.swappedOut = swappedOut
     }
 
     /// "Swap for today", "Add exercise".

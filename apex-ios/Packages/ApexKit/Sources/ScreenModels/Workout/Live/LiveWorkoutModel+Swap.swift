@@ -81,8 +81,9 @@ extension LiveWorkoutModel {
             let page = try AllExercisesModel.page(
                 storage, (program.map { [$0] } ?? []) + Program.builtIn, Day(now(), in: zone()))
             // The planned exercises stood in for are the workout's still: Undo swap brings them back.
-            let held = workout.exercises.flatMap { [$0.exercise.id] + ($0.replaced.map { [$0.id] } ?? []) }
-            picker = ExercisePicker(purpose, page: page, excluding: Set(held))
+            let held = workout.exercises.map(\.exercise.id)
+            let swappedOut = workout.exercises.compactMap(\.replaced?.id)
+            picker = ExercisePicker(purpose, page: page, excluding: Set(held), swappedOut: Set(swappedOut))
         } catch {
             failureTitle = "Could not read your exercises"
             failure = StorageFailure(reason: String(describing: error))

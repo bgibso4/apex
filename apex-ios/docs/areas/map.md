@@ -71,8 +71,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                the island's IslandMark and IslandNumber, LockScreenPicture for its pictures), and
                                the Live Activity's gateway, the only place that names ActivityKit (WorkoutActivity,
                                LiveActivityPresence, the plug into ScreenModels' WorkoutPresence)
-  Sources/Screens/Notifications/  the notifications' gateway, the only place that names UserNotifications: the
-                               rest-over banner's plug (RestBannerPresence) and the permission (SystemNotifications)
+  Sources/Screens/Notifications/  the notifications' gateway, the only place that names UserNotifications
+                               (SystemNotifications: the permission, the notices, the taps)
   Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
                                sheet (SheetFrame), the page a pushed screen is built on (PushedPage), what plays
                                when a screen arrives (Arrives, risesIn), the fade when a card is replaced

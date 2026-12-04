@@ -14,7 +14,7 @@ import Training
         store = try Store(.inMemory)
     }
 
-    private func settings(_ notifications: some NotificationPermissions, storage: (any AppStorage)? = nil) async throws
+    private func settings(_ notifications: some Notifications, storage: (any AppStorage)? = nil) async throws
         -> SettingsModel
     {
         let today = try #require(Day(iso: "2026-08-20"))
@@ -113,16 +113,41 @@ import Training
         #expect(model.isDeclined)
     }
 
-    /// Pain check-in asks nothing (its reminder comes later): switched, it is stored and read back.
-    @Test func painCheckInIsStoredAsSwitched() async throws {
+    /// Pain check-in off is stored, asking nothing.
+    @Test func painCheckInOffIsStoredAskingNothing() async throws {
         let notifications = FakeNotifications(.undecided)
         let model = try await settings(notifications)
 
-        model.setPainCheckIn(false)
+        await model.setPainCheckIn(false)
 
         #expect(!model.painCheckIn)
         #expect(try !store.notificationSettings().painCheckIn)
         #expect(await notifications.asks == 0)
+    }
+
+    /// On, its morning reminder needs the permission: Apple's prompt while undecided.
+    @Test func painCheckInOnAsksWhileUndecided() async throws {
+        try store.setPainCheckIn(false)
+        let notifications = FakeNotifications(.undecided, replies: .allowed)
+        let model = try await settings(notifications)
+
+        await model.setPainCheckIn(true)
+
+        #expect(model.painCheckIn)
+        #expect(await notifications.asks == 1)
+        #expect(!model.isDeclined)
+    }
+
+    /// Declined, it is still stored on: Home's card needs no permission. The line says the reminder cannot come.
+    @Test func painCheckInDeclinedIsStillOnWithTheLine() async throws {
+        try store.setPainCheckIn(false)
+        let model = try await settings(FakeNotifications(.undecided, replies: .declined))
+
+        await model.setPainCheckIn(true)
+
+        #expect(model.painCheckIn)
+        #expect(try store.notificationSettings().painCheckIn)
+        #expect(model.isDeclined)
     }
 
     /// A switch that could not be written is said, and the switch shows what is stored.

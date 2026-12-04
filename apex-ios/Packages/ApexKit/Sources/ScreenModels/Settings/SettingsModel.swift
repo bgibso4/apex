@@ -25,12 +25,12 @@ import Training
     public let version: String
 
     private let storage: any UnitsStorage & NotificationSettingsStorage
-    private let notifications: any NotificationPermissions
+    private let notifications: any Notifications
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     init(
         storage: any UnitsStorage & NotificationSettingsStorage,
-        notifications: any NotificationPermissions,
+        notifications: any Notifications,
         version: String
     ) {
         self.storage = storage
@@ -65,17 +65,24 @@ import Training
     /// declined answer leaves it off with the line. Off is stored as it is switched.
     public func setRestTimer(_ isOn: Bool) async {
         if isOn {
-            var answer = await notifications.permission()
-            if answer == .undecided { answer = await notifications.ask() }
+            let answer = await askIfUndecided()
             permission = answer
             guard answer == .allowed else { return }
         }
         writeSwitch { try storage.setRestTimer(isOn) }
     }
 
-    /// Pain check-in: stored as switched.
-    public func setPainCheckIn(_ isOn: Bool) {
+    /// Pain check-in: stored as switched. On asks Apple's permission while it is undecided, for its morning reminder;
+    /// it is stored on whatever the answer, since Home's card needs none, and a declined answer shows the line.
+    public func setPainCheckIn(_ isOn: Bool) async {
+        if isOn { permission = await askIfUndecided() }
         writeSwitch { try storage.setPainCheckIn(isOn) }
+    }
+
+    /// The permission, asking Apple's prompt only while undecided.
+    private func askIfUndecided() async -> NotificationPermission {
+        let answer = await notifications.permission()
+        return answer == .undecided ? await notifications.ask() : answer
     }
 
     private func writeSwitch(_ change: () throws -> Void) {

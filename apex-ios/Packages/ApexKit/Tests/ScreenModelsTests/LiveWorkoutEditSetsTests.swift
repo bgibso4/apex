@@ -170,6 +170,20 @@ struct LiveWorkoutEditSetsTests {
         #expect(rows(live).count == 3)
     }
 
+    /// In kilograms a main lift is planned to the 2.5 kg step; the edit view draws it, and Add set copies it, at
+    /// that step, not the pound default (review of #313).
+    @Test func inKilogramsTheEditViewKeepsTheKilogramStep() throws {
+        try fixture.store.setWeightUnit(.kilograms)
+        try fixture.store.setEstimatedMax(260, for: "weighted-pull-up")
+        let (_, live) = try fixture.started()
+        let planned = rows(live, "weighted-pull-up").map(\.values)
+        live.editSets()
+        live.addSet("weighted-pull-up")
+        let drawn = rows(live, "weighted-pull-up").map(\.values)
+        #expect(Array(drawn.prefix(planned.count)) == planned)
+        #expect(drawn.last == planned.last)
+    }
+
     /// Workout complete counts what was done: a set removed is not a set skipped.
     @Test func workoutCompleteCountsTheKeptSets() throws {
         let (_, live) = try fixture.started()

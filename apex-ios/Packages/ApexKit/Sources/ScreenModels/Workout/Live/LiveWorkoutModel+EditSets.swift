@@ -9,14 +9,7 @@ extension LiveWorkoutModel {
     /// The workout as the edit view draws it: as ✓ would keep it. Outside the edit view, the workout.
     public var shownWorkout: LiveWorkout {
         guard let setsDraft, !setsDraft.isEmpty else { return workout }
-        return LiveWorkout(
-            program: program,
-            session: session,
-            record: record.applying(Array(setsDraft.values)),
-            maxes: maxes,
-            last: last,
-            histories: histories
-        )
+        return built(record.applying(Array(setsDraft.values)))
     }
 
     /// ✓ is blue once something would change, grey until then.
@@ -31,12 +24,13 @@ extension LiveWorkoutModel {
     /// Whether set `number` of `exerciseID`, as the edit view shows it, can be taken away: one not logged and not
     /// running, while the exercise keeps at least one set.
     public func canRemoveSet(_ exerciseID: Exercise.ID, _ number: Int) -> Bool {
+        guard isEditingSets else { return false }
+        let shown = shownWorkout
         guard
-            isEditingSets,
-            let entry = shownWorkout.exercises.first(where: { $0.exercise.id == exerciseID }),
+            let entry = shown.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number }), !row.isLogged, entry.rows.count > 1
         else { return false }
-        let running = shownWorkout.running
+        let running = shown.running
         return !(running?.exerciseID == exerciseID && running?.number == number)
     }
 
@@ -82,7 +76,7 @@ extension LiveWorkoutModel {
         guard var draft = setsDraft,
             let rows = workout.exercises.first(where: { $0.exercise.id == exerciseID })?.rows
         else { return }
-        var changed = draft[exerciseID] ?? SetsEdit(unchanged: exerciseID, count: rows.count)
+        var changed = draft[exerciseID] ?? SetsEdit(exerciseID: exerciseID, count: rows.count)
         edit(&changed)
         draft[exerciseID] = changed
         setsDraft = draft

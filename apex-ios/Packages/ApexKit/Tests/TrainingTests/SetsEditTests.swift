@@ -20,14 +20,14 @@ struct SetsEditTests {
         WorkoutRecord(week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, sets: sets, timer: timer)
     }
 
-    @Test func anUnchangedDraftIsNoChange() {
-        let edit = SetsEdit(unchanged: "row", count: 4)
+    @Test func aDraftWithNothingRemovedOrAddedIsNoChange() {
+        let edit = SetsEdit(exerciseID: "row", count: 4)
         #expect(!edit.isChange)
         #expect(edit.count == 4)
     }
 
     @Test func aRemovedSetIsKnownByTheNumberItHad() {
-        var edit = SetsEdit(unchanged: "row", count: 4)
+        var edit = SetsEdit(exerciseID: "row", count: 4)
         edit.remove(3)
         #expect(edit.removed == [3])
         #expect(edit.count == 3)
@@ -38,7 +38,7 @@ struct SetsEditTests {
     }
 
     @Test func anAddedSetRemovedAgainIsNoChange() {
-        var edit = SetsEdit(unchanged: "row", count: 4)
+        var edit = SetsEdit(exerciseID: "row", count: 4)
         edit.add(SetValues(pounds: 165, reps: 8))
         #expect(edit.isChange)
         #expect(edit.count == 5)
@@ -48,7 +48,7 @@ struct SetsEditTests {
     }
 
     @Test func removingASetBeforeAnAddedOneKeepsTheAddedOne() {
-        var edit = SetsEdit(unchanged: "row", count: 3)
+        var edit = SetsEdit(exerciseID: "row", count: 3)
         edit.add(SetValues(pounds: 165, reps: 9))
         edit.remove(2)
         #expect(edit.removed == [2])
@@ -57,7 +57,7 @@ struct SetsEditTests {
     }
 
     @Test func aNumberPastTheLastDoesNothing() {
-        var edit = SetsEdit(unchanged: "row", count: 2)
+        var edit = SetsEdit(exerciseID: "row", count: 2)
         edit.remove(3)
         edit.remove(0)
         #expect(!edit.isChange)
@@ -65,7 +65,7 @@ struct SetsEditTests {
 
     /// The workout as ✓ will keep it: set 3 removed, logged set 4 moved down with its tick, a set added after.
     @Test func theWorkoutIsDrawnAsCheckWillKeepIt() {
-        var edit = SetsEdit(unchanged: "row", count: 4)
+        var edit = SetsEdit(exerciseID: "row", count: 4)
         edit.remove(3)
         edit.add(SetValues(pounds: 165, reps: 10))
         let drawn = record([set(1, reps: 8, logged: true), set(3, reps: 6), set(4, reps: 5, logged: true)])
@@ -77,14 +77,14 @@ struct SetsEditTests {
     }
 
     @Test func theSetRunningMovesDownWithItsSet() {
-        var edit = SetsEdit(unchanged: "row", count: 3)
+        var edit = SetsEdit(exerciseID: "row", count: 3)
         edit.remove(1)
         let running = WorkoutTimer(exerciseID: "row", number: 3, startedAt: Self.start)
         #expect(record([], timer: running).applying([edit]).timer?.number == 2)
     }
 
     @Test func anotherExercisesSetsAreLeftAsTheyWere() {
-        var edit = SetsEdit(unchanged: "curl", count: 2)
+        var edit = SetsEdit(exerciseID: "curl", count: 2)
         edit.remove(1)
         let sets = [set(2, reps: 8)]
         #expect(record(sets).applying([edit]).sets == sets)

@@ -18,11 +18,6 @@ public struct SetsEdit: Equatable, Sendable {
         self.added = added
     }
 
-    /// An exercise of `count` sets, nothing changed yet: the draft Edit sets starts from.
-    public init(unchanged exerciseID: Exercise.ID, count: Int) {
-        self.init(exerciseID: exerciseID, count: count)
-    }
-
     /// Whether ✓ has anything of this exercise's to keep. An added set removed again is no change.
     public var isChange: Bool { !removed.isEmpty || !added.isEmpty }
 
@@ -31,7 +26,8 @@ public struct SetsEdit: Equatable, Sendable {
 
     /// The number set `number` (as the edit shows it) had before the edit; nil for an added one.
     func numberBefore(_ number: Int) -> Int? {
-        let kept = (1...max(before, 1)).filter { !removed.contains($0) && $0 <= before }
+        guard before >= 1 else { return nil }
+        let kept = (1...before).filter { !removed.contains($0) }
         return kept.indices.contains(number - 1) ? kept[number - 1] : nil
     }
 

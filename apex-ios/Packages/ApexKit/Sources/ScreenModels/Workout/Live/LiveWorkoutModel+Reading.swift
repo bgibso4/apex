@@ -19,8 +19,12 @@ extension LiveWorkoutModel {
 
     /// The workout from what has been read: a main lift's weight planned to the Weight setting's step
     /// (`Measures.plannedWeight`: 5 lb, 2.5 kg), so a kg weight filled in is the one the plan shows.
-    func rebuild() {
-        workout = LiveWorkout(
+    func rebuild() { workout = built(record) }
+
+    /// `record` as a workout, from what has been read: the one way the model builds one, so the edit view's draw
+    /// (`shownWorkout`) plans weights as the workout does.
+    func built(_ record: WorkoutRecord) -> LiveWorkout {
+        LiveWorkout(
             program: program,
             session: session,
             record: record,

@@ -132,6 +132,31 @@ struct EditSetsStoreTests {
         #expect(try sets(store).map(\.number) == [3])
     }
 
+    /// The sets changed, so the progression prompt asks again, as after a set logged (`forgetAnswer`). Another
+    /// exercise's answer stays.
+    @Test func editedSetsForgetTheExercisesAnswer() throws {
+        let store = try open()
+        let answer = ProgressionAnswer(Progression(direction: .stepUp, pounds: 170), taken: true)
+        try store.answer(exerciseID: Self.row, answer)
+        try store.answer(exerciseID: "overhead-press", answer)
+        try store.editSets([SetsEdit(exerciseID: Self.row, count: 5, added: [SetValues(pounds: 165, reps: 8)])])
+        #expect(try record(store).answers == ["overhead-press": answer])
+    }
+
+    /// Last time is judged against the count it kept: `LastTime.plannedSets` is the finished workout's column, and
+    /// nil where it kept none.
+    @Test func lastTimeCarriesTheCountItKept() throws {
+        let store = try open()
+        try log(store, 1, pounds: 165, reps: 8, minute: 3)
+        try log(store, 2, pounds: 165, reps: 8, minute: 6)
+        try store.editSets([SetsEdit(exerciseID: Self.row, count: 2, removed: [3, 4])])
+        try store.saveSets(exerciseID: "overhead-press", [1: SetValues(pounds: 95, reps: 6)])
+        try store.finishWorkout(at: Self.started.addingTimeInterval(3600))
+        let last = try store.lastTimes(of: [Self.row, "overhead-press"])
+        #expect(last[Self.row]?.plannedSets == 2)
+        #expect(last["overhead-press"]?.plannedSets == nil)
+    }
+
     @Test func withNoWorkoutInProgressNothingIsKept() throws {
         let store = try Store(.inMemory)
         #expect(throws: StoreError.noWorkout) { try store.editSets([SetsEdit(exerciseID: Self.row, count: 3)]) }

@@ -133,10 +133,11 @@ struct OldRecordsStoreTests {
     }
 
     /// A write that fails midway, at its last insert (the est. 1RMs), takes back everything written before it in
-    /// the same transaction: the database holds no record, and the import can be tried again.
+    /// the same transaction: the database holds no record, and the import tried again brings everything over.
     @Test func aWriteFailingMidwayLeavesTheDatabaseHoldingNoRecord() throws {
         let folder = TemporaryFolder()
         defer { folder.remove() }
+        let file = try Self.oldFile(in: folder)
         let store = try Store(.inMemory)
         try store.queue.write { database in
             try database.execute(
@@ -147,12 +148,19 @@ struct OldRecordsStoreTests {
         }
 
         #expect(throws: DatabaseError.self) {
-            try store.bringOver(from: try Self.oldFile(in: folder), zone: Self.zone)
+            try store.bringOver(from: file, zone: Self.zone)
         }
         #expect(try !store.holdsRecords())
         #expect(try Self.count("program_run", in: store) == 0)
         #expect(try Self.count("workout", in: store) == 0)
         #expect(try Self.count("exercise", in: store) == 0)
+
+        try store.queue.write { try $0.execute(sql: "DROP TRIGGER refuse_max") }
+        let report = try store.bringOver(from: file, zone: Self.zone)
+
+        #expect(report.written.workouts == 1)
+        #expect(try Self.count("workout", in: store) == 1)
+        #expect(try store.holdsRecords())
     }
 
     /// What decides both Settings' row and the import's refusal: any row of any table but `setting`.

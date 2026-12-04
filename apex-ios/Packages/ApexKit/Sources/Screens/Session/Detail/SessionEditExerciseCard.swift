@@ -3,8 +3,10 @@ import SwiftUI
 import Training
 
 /// An exercise in Edit session: its name and target, its RPE as a field at the top right, a row of fields for each
-/// set under the read page's column headings, each swiped to its trash, then Add set (tonal, full width) beside
-/// the remove-exercise trash, then its note (session-decisions, turns 9a and 10a, Locked).
+/// set under the read page's column headings, each ending in its own trash and swiped to the demo's, then Add set
+/// (tonal, full width) beside the remove-exercise trash, then its note (session-decisions, turns 9a and 10a,
+/// Locked). The set's own trash is not in the demo: Ben asked how to delete a set (decisions page, card 15), and the
+/// lead chose a visible one, the remove-exercise trash's look, with the swipe kept (NEEDS BEN).
 /// Design: the demo's edit card (`padding:14px 16px 4px`; the RPE label 8 from its 52-wide field; headings
 /// `margin:12px 0 2px`; columns `48px 1fr 104px`, or `48px 104px`, 12 apart; Add set's row `margin:6px 0 0`,
 /// `gap:8px`, 40 high, the accent at a tenth; the trash 40 square, `tonalFill`, `textSecondary`); its note field
@@ -38,7 +40,8 @@ struct SessionEditExerciseCard: View {
                 columns(
                     Eyebrow(text: "Set"),
                     card.loadHeading.map { Eyebrow(text: $0) },
-                    Eyebrow(text: card.valueHeading ?? "")
+                    Eyebrow(text: card.valueHeading ?? ""),
+                    trash: Color.clear.frame(height: 0)
                 )
                 .padding(.top, Metric.headingsTop)
                 .padding(.bottom, Metric.headingsBottom)
@@ -92,7 +95,10 @@ struct SessionEditExerciseCard: View {
                 .font(Tokens.Typography.cardName)
                 .foregroundStyle(Tokens.Color.textMuted),
             card.loadField.map { field(number: number, column: 1, field: $0, values: values, unit: card.loadUnit) },
-            card.valueField.map { field(number: number, column: 2, field: $0, values: values, unit: card.valueUnit) }
+            card.valueField.map { field(number: number, column: 2, field: $0, values: values, unit: card.valueUnit) },
+            trash: BinButton(title: "Delete set") {
+                withAnimation(Tokens.Motion.smooth) { draft.removeSet(of: card.id, number: number) }
+            }
         )
     }
 
@@ -117,8 +123,11 @@ struct SessionEditExerciseCard: View {
         }
     }
 
-    /// Set, the load column when there is one, then the value when there is one, on the demo's grid.
-    private func columns(_ set: some View, _ load: (some View)?, _ value: (some View)?) -> some View {
+    /// Set, the load column when there is one, then the value when there is one, on the demo's grid; the set's
+    /// trash last, at the row's end.
+    private func columns(
+        _ set: some View, _ load: (some View)?, _ value: (some View)?, trash: some View
+    ) -> some View {
         HStack(spacing: Metric.columnGap) {
             set.frame(width: Metric.setColumn, alignment: .leading)
             if let load {
@@ -128,6 +137,7 @@ struct SessionEditExerciseCard: View {
                 value.frame(width: Metric.valueColumn, alignment: .leading)
             }
             if load == nil { Spacer(minLength: 0) }
+            trash.frame(width: AddSetButton.height)
         }
     }
 }

@@ -20,10 +20,10 @@ public struct LaunchOptions: Sendable, Equatable {
     /// before today and no Pain after, so Home's check-in asks about it (`CheckInJourneyTests`). Alone, or on kept
     /// data, it does nothing.
     public private(set) var logsRunTwoDaysAgo = false
-    /// `-WorkoutUnderWay`, with `-UITest` and `-FreshData`: the fresh database starts with Pillars Hypertrophy begun
-    /// today and its first session's workout under way, as Start program and Start Workout leave it
-    /// (`EditSetsJourneyTests`). Alone, or on kept data, it does nothing.
-    public private(set) var startsWorkout = false
+    /// `-Running <program id>`, with `-UITest` and `-FreshData`: the fresh database starts with that program
+    /// running from today, as Start leaves it, so a journey that only needs a running program does not walk Start
+    /// (Start's own journeys do). An id that names no program starts nothing.
+    public private(set) var runningProgramID: String?
 
     public init(arguments: [String], isDebugBuild: Bool) {
         guard isDebugBuild else { return }
@@ -31,7 +31,7 @@ public struct LaunchOptions: Sendable, Equatable {
         startsFresh = isUITest && arguments.contains("-FreshData")
         storesMaxes = startsFresh && arguments.contains("-Maxes")
         logsRunTwoDaysAgo = startsFresh && arguments.contains("-RunTwoDaysAgo")
-        startsWorkout = startsFresh && arguments.contains("-WorkoutUnderWay")
+        runningProgramID = startsFresh ? Self.value(after: "-Running", in: arguments) : nil
         stateName = Self.value(after: "-State", in: arguments)
         weightUnit = Self.value(after: "-Weight", in: arguments).flatMap(WeightUnit.init(rawValue:))
         distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))

@@ -124,9 +124,10 @@ struct ApexApp: App {
                     seconds: 32 * 60
                 ))
         }
-        // `-WorkoutUnderWay` (a fresh UI test database only): Pillars Hypertrophy begun today; its workout is started
-        // below, by Start Workout's own rule.
-        if options.startsWorkout { try store.startRun(of: "pillars-hypertrophy", on: today()) }
+        // `-Running` (a fresh UI test database only): that program started today, the write Start makes.
+        if let id = options.runningProgramID, Program.builtIn.contains(where: { $0.id == id }) {
+            try store.startRun(of: id, on: today())
+        }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
@@ -139,7 +140,6 @@ struct ApexApp: App {
                 ? NoPresence()
                 : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
         app.home.version = Self.version
-        if options.startsWorkout { app.workout.start() }
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.

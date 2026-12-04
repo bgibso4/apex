@@ -130,14 +130,18 @@ public struct LiveWorkout: Equatable, Sendable {
 
     /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
     /// done in each exercise the last time, which any other weight starts from (5A); `histories` what each
-    /// exercise's PRs are judged against.
+    /// exercise's PRs are judged against; `plannedWeight` the pounds a main lift is planned at, `percent` of its
+    /// est. 1RM: to 5 lb unless the screen gives its Weight setting's step (`Measures.plannedWeight`, 2.5 kg).
     public init(
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
         maxes: [Exercise.ID: Double],
         last: [Exercise.ID: LastTime] = [:],
-        histories: [Exercise.ID: LiftHistory] = [:]
+        histories: [Exercise.ID: LiftHistory] = [:],
+        plannedWeight: (_ percent: Double, _ max: Double) -> Double = {
+            Double(PlannedWeight.pounds(percent: $0, of: $1))
+        }
     ) {
         rests = program.rests
         sets = record.sets
@@ -163,6 +167,7 @@ public struct LiveWorkout: Equatable, Sendable {
                     planned,
                     stored: stored[id] ?? [],
                     maxes: maxes,
+                    plannedWeight: plannedWeight,
                     last: kind == .mainLift && standsIn == nil ? nil : last[id],
                     fromLast: changed.added.contains(id)
                 )
@@ -326,13 +331,14 @@ public struct LiveWorkout: Equatable, Sendable {
         _ planned: PlannedExercise,
         stored: [LoggedSet],
         maxes: [Exercise.ID: Double],
+        plannedWeight: (_ percent: Double, _ max: Double) -> Double,
         last: LastTime?,
         fromLast: Bool = false
     ) -> [Row] {
-        let plannedWeight = planned.percent.flatMap { percent in
-            maxes[planned.exercise.id].map { Double(PlannedWeight.pounds(percent: percent, of: $0)) }
+        let plannedPounds = planned.percent.flatMap { percent in
+            maxes[planned.exercise.id].map { plannedWeight(percent, $0) }
         }
-        var carried = plannedWeight
+        var carried = plannedPounds
         // A set past the plan is drawn when one is stored: Edit session's Add set on a finished workout.
         let count = max(planned.sets, 1, stored.map(\.number).max() ?? 0)
         return (1...count).map { number in

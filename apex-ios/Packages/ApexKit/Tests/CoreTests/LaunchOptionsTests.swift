@@ -98,16 +98,18 @@ struct LaunchOptionsTests {
             !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: false).logsRunTwoDaysAgo)
     }
 
-    /// `-WorkoutUnderWay`: a fresh UI test database starts with Pillars Hypertrophy begun today and its first
-    /// session's workout under way (`EditSetsJourneyTests`; plan 2026-12-03-edit-sets).
-    @Test func workoutUnderWayIsReadOnlyWithAFreshUITestDatabase() {
-        let flag = "-WorkoutUnderWay"
+    /// `-Running <program id>`: a fresh UI test database starts with that program running, so a journey that only
+    /// needs one does not walk Start.
+    @Test func runningIsReadOnlyWithAFreshUITestDatabase() {
+        let fresh = ["Apex", "-UITest", "-FreshData", "-Running", "pillars"]
+        #expect(LaunchOptions(arguments: fresh, isDebugBuild: true).runningProgramID == "pillars")
         #expect(
-            LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: true).startsWorkout)
-        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", flag], isDebugBuild: true).startsWorkout)
-        #expect(!LaunchOptions(arguments: ["Apex", flag], isDebugBuild: true).startsWorkout)
-        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData"], isDebugBuild: true).startsWorkout)
+            LaunchOptions(arguments: ["Apex", "-UITest", "-Running", "pillars"], isDebugBuild: true).runningProgramID
+                == nil)
+        #expect(LaunchOptions(arguments: ["Apex", "-Running", "pillars"], isDebugBuild: true).runningProgramID == nil)
         #expect(
-            !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: false).startsWorkout)
+            LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", "-Running"], isDebugBuild: true).runningProgramID
+                == nil)
+        #expect(LaunchOptions(arguments: fresh, isDebugBuild: false).runningProgramID == nil)
     }
 }

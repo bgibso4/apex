@@ -32,7 +32,6 @@ extension Store: OldRecordsImport {
         return carried.report
     }
 
-    // periphery:ignore - Settings' Bring over old records row reads it (import plan, PR 2, after Ben's pick 8).
     /// Whether this database holds any record: the one rule for whether the old records may still come over, both
     /// where they are offered and in the import's own refusal.
     public func holdsRecords() throws -> Bool {

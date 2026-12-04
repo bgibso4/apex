@@ -24,6 +24,7 @@ extension Program {
             goal: "Hybrid",
             level: "Intermediate",
             line: "Functional Athlete with more for hips, core and back.",
+            focus: ["hips", "core", "back"],
             blocks: functionalAthleteBlocks,
             weekStart: .sunday,
             sessions: pillarsWeek(.elevenWeeks, hipFlexorCurl: false),
@@ -36,6 +37,7 @@ extension Program {
             goal: "Hypertrophy",
             level: "Intermediate",
             line: "Six weeks of Pillars' hypertrophy block, no deload.",
+            focus: ["hips", "core", "back"],
             blocks: [
                 Block(
                     "Hypertrophy",

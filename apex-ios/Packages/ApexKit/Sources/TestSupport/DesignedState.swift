@@ -13,6 +13,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case homeCheckIn = "home.checkIn"
     case homeEvening = "home.evening"
     case homeProgramComplete = "home.programComplete"
+    /// Not a demo of its own (issue 134): Ben's screenshot of 2026-12-04, the Home demo with his longest program's
+    /// name, scrolled until the bar shows the small wordmark and its line. Compared with the demo by eye.
+    case homeScrolledLongName = "home.scrolledLongName"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
     case previewProgression = "preview.progression"
@@ -131,11 +134,19 @@ public enum DesignedState: String, CaseIterable, Sendable {
         "Unknown state \(name). Known states: \(allCases.map(\.rawValue).joined(separator: ", "))"
     }
 
+    /// How far the picture scrolls the page from its top, in points, once it is drawn. 0, at its top, for every
+    /// state but Home's scrolled one: a scroll view cannot be told where to start, so the picture host scrolls it
+    /// (`make run STATE=` opens at the top).
+    public var scrolled: Double {
+        // Ben's screenshot: Today's title half under the bar, where the bar's line is whole.
+        self == .homeScrolledLongName ? 200 : 0
+    }
+
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
-            .settingsGeneral, .settingsKilograms:
+            .homeScrolledLongName, .settingsGeneral, .settingsKilograms:
             // Settings is pushed over Home.
             return home()
         case .programsActive:

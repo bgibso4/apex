@@ -14,6 +14,20 @@ struct TabTitleRevealTests {
         #expect(reveal(scrolled: 0).line == 0)
     }
 
+    /// The bar's dark band comes in over the first 30 pt the page scrolls, as the Home demo's edge does (`stdEdge`):
+    /// whole well before the small title shows, so the title and its line are never drawn over the content's own
+    /// text (Ben, 2026-12-04: "It's also quite hard to see that line"). Pulled down, it shows nothing.
+    @Test(arguments: [(-20.0, 0.0), (0, 0), (15, 0.5), (30, 1), (300, 1)])
+    func theBandComesInOverTheFirst30Points(scrolled: Double, band: Double) {
+        #expect(TabTitleReveal(scrolled: scrolled, titleHeight: 52, headerHeight: 71, intoBar: 12).band == band)
+    }
+
+    @Test func theBandIsWholeBeforeTheSmallTitleStarts() {
+        let shown = TabTitleReveal(scrolled: 32, titleHeight: 52, headerHeight: 71, intoBar: 12)
+        #expect(shown.small == 0)
+        #expect(shown.band == 1)
+    }
+
     /// It starts to show 8 pt before the large title has gone, and is whole 8 pt after.
     @Test(arguments: [(43.0, 0.0), (44, 0), (48, 0.25), (52, 0.5), (56, 0.75), (60, 1), (300, 1)])
     func theSmallTitleFadesInAsTheLargeOneGoesUnderTheBar(scrolled: Double, small: Double) {

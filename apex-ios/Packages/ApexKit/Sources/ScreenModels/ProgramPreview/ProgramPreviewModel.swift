@@ -9,9 +9,12 @@ import Training
 @Observable public final class ProgramPreviewModel {
     /// The program's name.
     public let title: String
-    /// The top card: the goal, the one line, a bar per week with no progress, the week's days, Weeks and Level.
+    /// The top card: the goal, the one line, its focus, a bar per week with no progress, the week's days, Weeks and
+    /// Level.
     public let goal: String
     public let line: String
+    /// The program's focus as Programs' card shows it.
+    public let focus: [String]
     public let bars: [ProgramCard.Block]
     public let days: [DayTile]
     public let stats: [Stat]
@@ -53,6 +56,7 @@ import Training
         title = program.name
         goal = program.goal
         line = program.line
+        focus = program.focusTags
         bars = ProgramCard.Block.all(of: program, progress: nil)
         days = DayTile.week(of: program)
         stats = [

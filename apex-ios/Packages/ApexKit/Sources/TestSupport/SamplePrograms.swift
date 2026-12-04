@@ -131,6 +131,8 @@ extension Program {
             goal: "Strength",
             level: "Intermediate",
             line: "Get stronger on the big four, with size along the way.",
+            // The focus mock t-b-card draws on it (docs/decisions/2026-12-04-focus-tags).
+            focus: ["hips", "core", "back"],
             blocks: [
                 Block(
                     "Hypertrophy",

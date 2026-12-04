@@ -44,7 +44,7 @@ enum SnapshotHost {
         }
         // Each state's app is built when its picture is drawn, not all of them first.
         let pictures = states.map { state in
-            Picture(name: state.rawValue, presents: state.presentsOverScreen) {
+            Picture(name: state.rawValue, presents: state.presentsOverScreen, scrolled: state.scrolled) {
                 let app = state.appModel()
                 return (AnyView(RootScreen(model: app)), { state.openSystemDialog(in: app) })
             }
@@ -71,6 +71,8 @@ enum SnapshotHost {
     struct Picture {
         let name: String
         let presents: Bool
+        /// How far the screen's page is scrolled from its top before the picture is taken (`DesignedState.scrolled`).
+        var scrolled = 0.0
         let make: () -> (view: AnyView, afterShown: () -> Bool)
     }
 
@@ -119,6 +121,13 @@ enum SnapshotHost {
         window.makeKeyAndVisible()
         if !picture.presents {
             settle(window)
+            if picture.scrolled > 0 {
+                guard scroll(window, by: picture.scrolled) else {
+                    XCTFail("\(picture.name): no page to scroll", file: file, line: line)
+                    return nil
+                }
+                settle(window)
+            }
             guard afterShown() else {
                 return failIfUnlisted(picture, presentsIn: window, file: file, line: line) ? nil : .alone
             }
@@ -180,6 +189,23 @@ extension SnapshotHost {
             last = next
         }
         return !untilPresented
+    }
+
+    /// Scrolls the page on the screen `distance` points from its top, as a finger would leave it: the tallest
+    /// scroll view that scrolls vertically, so a row of chips or a week strip is never taken for it. False when
+    /// there is none.
+    private static func scroll(_ window: UIWindow, by distance: Double) -> Bool {
+        let page = scrollViews(in: window)
+            .filter { !$0.isHidden && $0.window != nil && $0.contentSize.height > $0.bounds.height }
+            .max { $0.bounds.height < $1.bounds.height }
+        guard let page else { return false }
+        page.setContentOffset(
+            CGPoint(x: page.contentOffset.x, y: distance - page.adjustedContentInset.top), animated: false)
+        return true
+    }
+
+    private static func scrollViews(in view: UIView) -> [UIScrollView] {
+        ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
     }
 
     private static func frames(in window: UIWindow, of view: UIView) -> [CGRect] {

@@ -1,6 +1,7 @@
 /// The string literals of Swift source, for a test that holds a rule from the sources (`UnitsOnlyThroughMeasuresTests`):
 /// the text of each, with the line it starts on. The pieces between interpolations are read, of one-line, `"""` and
-/// raw literals, and so are the literals inside an interpolation. Comments are skipped. Escapes are kept as written,
+/// raw literals, and so are the literals inside an interpolation, and regex literals (`/…/`, `#/…/#`) whole. Comments
+/// are skipped. Escapes are kept as written,
 /// so `\"` never ends a literal. Source that ends inside a literal or an interpolation was not read as Swift is, so
 /// it throws: a mis-parse fails the test that reads it, never passes it.
 struct LiteralScanner {
@@ -39,7 +40,7 @@ struct LiteralScanner {
     private init(characters: [Character]) { self.characters = characters }
 
     private mutating func stepInCode(parentheses: Int) {
-        if skipsComment() || opensLiteral() { return }
+        if skipsComment() || readsRegex() || opensLiteral() { return }
         let character = characters[index]
         index += 1
         if character == ")" && parentheses == 0 && stack.count > 1 {
@@ -91,6 +92,48 @@ struct LiteralScanner {
         line += characters[index..<end].filter { $0 == "\n" }.count
         index = end
         return true
+    }
+
+    /// Past a regex literal, if one starts here, kept as a literal: `#/…/#` (any `#`s, across lines), or a bare `/…/`
+    /// on one line where a value may start (not after a name, a number or a closing bracket, so `a/b` divides, but after a
+    /// keyword such as `return`) and
+    /// not before a space (`a / b`). Its escapes are kept as written, so `\/` never ends it; a bare one with no end on
+    /// its line was a division.
+    private mutating func readsRegex() -> Bool {
+        let hashes = characters[index...].prefix { $0 == "#" }.count
+        let open = index + hashes
+        guard open + 1 < characters.count, characters[open] == "/" else { return false }
+        if hashes == 0 {
+            let before = characters[..<index].last { $0 != " " && $0 != "\t" }
+            if let before, before.isNumber || "_)]}\"".contains(before) { return false }
+            if let before, before.isLetter, !Self.valueKeywords.contains(wordBefore()) { return false }
+            if characters[open + 1].isWhitespace { return false }
+        }
+        let close = "/" + String(repeating: "#", count: hashes)
+        var end = open + 1
+        while end < characters.count, !starts(close, at: end) {
+            if hashes == 0 && characters[end] == "\n" { return false }
+            end += characters[end] == "\\" ? 2 : 1
+        }
+        guard end < characters.count else { return false }
+        found.append((line, String(characters[open + 1..<end])))
+        line += characters[index..<end].filter { $0 == "\n" }.count
+        index = end + close.count
+        return true
+    }
+
+    /// Words after which a value starts, so a `/` there opens a regex (`return /a/`); after any other name it divides.
+    private static let valueKeywords: Set<String> = [
+        "return", "case", "try", "await", "throw", "in", "where", "if", "guard", "while", "else", "switch", "is", "as",
+    ]
+
+    /// The word that ends just before `index`, past spaces.
+    private func wordBefore() -> String {
+        var end = index
+        while end > 0, characters[end - 1] == " " || characters[end - 1] == "\t" { end -= 1 }
+        var start = end
+        while start > 0, characters[start - 1].isLetter { start -= 1 }
+        return String(characters[start..<end])
     }
 
     /// Into a literal, if one opens here: `"`, `"""`, or either after `#`s. A `#` that opens none (`#if`) is passed.

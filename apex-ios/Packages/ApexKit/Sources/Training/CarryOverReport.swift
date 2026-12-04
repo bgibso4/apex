@@ -19,19 +19,10 @@ public struct CarryOverReport: Equatable, Sendable {
             self.lastDay = lastDay
             self.sessions = sessions
         }
-
-        /// "Mar 2 – Apr 10, 2026", "Dec 29, 2025 – Jan 4, 2026", "Dec 29, 2025".
-        var days: String {
-            let withYear = Date.FormatStyle.dateTime.month(.abbreviated).day().year()
-            guard lastDay != firstDay else { return firstDay.formatted(withYear) }
-            let sameYear = firstDay.formatted(.dateTime.year()) == lastDay.formatted(.dateTime.year())
-            let first = firstDay.formatted(sameYear ? .dateTime.month(.abbreviated).day() : withYear)
-            return "\(first) – \(lastDay.formatted(withYear))"
-        }
     }
 
     /// Why a row did not come over.
-    public enum LeftOut: Hashable, Sendable, CustomStringConvertible {
+    public enum LeftOut: Hashable, Sendable {
         /// The old app's own sample data.
         case sample
         /// A program row never started, by its name: no run.
@@ -80,44 +71,6 @@ public struct CarryOverReport: Equatable, Sendable {
         case noDistance
         /// A pain outside 0 to 10 (its run came over without it).
         case painOutside
-
-        /// A reason that names its row, written once with no count.
-        var isNamed: Bool {
-            switch self {
-            case .neverStarted, .programNotHere: true
-            default: false
-            }
-        }
-
-        public var description: String {
-            switch self {
-            case .sample: "the old app's sample data"
-            case .neverStarted(let name): "\(name) · never started (not brought over)"
-            case .programNotHere(let run):
-                "a run of \(run.name) · \(run.days) · \(run.sessions) \(run.sessions == 1 ? "session" : "sessions")"
-                    + " (a program this build does not have)"
-            case .withWhatHeldIt: "rows of a run or session left out"
-            case .sessionNotInProgram: "sessions on a day or week the program does not have"
-            case .noStart: "sessions with no start time"
-            case .neverDone: "sessions never finished, nothing logged"
-            case .doneTwice: "a session done twice in one week (the fuller one came over)"
-            case .notDone: "sets and protocols not done"
-            case .libraryNotNeeded: "old library exercises not needed (built in here, or never logged)"
-            case .setNumberTwice: "sets with a set number taken"
-            case .ratingOutside: "RPEs outside 6 to 10 (their sets came over)"
-            case .outsideTable: "rows with a value the new tables cannot hold"
-            case .repeated: "rows repeating one that came over"
-            case .blank: "exercise notes with no words"
-            case .protocolNotInSession: "protocols the session does not list"
-            case .maxNotHere: "est. 1RMs of no main lift here, or of no weight"
-            case .workedOut: "PRs (worked out from the sets here)"
-            case .noHome(let table): "\(table): no home in this app"
-            case .fieldNoHome(let field): "\(field): no home in this app"
-            case .blankResource: "resources with no title or address"
-            case .noDistance: "runs with no distance (the Run tab needs one)"
-            case .painOutside: "pains outside 0 to 10 (their runs came over)"
-            }
-        }
     }
 
     /// Rows read, by the old table's name.
@@ -143,32 +96,5 @@ public struct CarryOverReport: Equatable, Sendable {
         self.leftOut = leftOut
         self.daysThatDisagree = daysThatDisagree
         self.capped = capped
-    }
-
-    /// The report as lines, for the lab: what was read, what came over, then each reason with its count, most first.
-    public var lines: [String] {
-        let made = written
-        let sessions = read["sessions"] ?? 0
-        let sets = read["set_logs"] ?? 0
-        var lines = [
-            "Read \(read["programs"] ?? 0) programs · \(sessions) sessions · \(sets) sets",
-            "Wrote \(made.runs) runs · \(made.workouts) workouts · \(made.sets) sets · \(made.estimatedMaxes) est. 1RMs"
-                + " · \(made.exercises) exercises added",
-            "\(made.ratings) RPEs · \(made.protocols) protocols · \(made.notes) notes · \(made.answers) progressions",
-        ]
-        if made.loggedRuns + made.links > 0 {
-            lines.append(
-                "\(made.loggedRuns) \(made.loggedRuns == 1 ? "run" : "runs") for the Run tab · \(made.links) "
-                    + (made.links == 1 ? "resource" : "resources"))
-        }
-        if made.addedToWorkouts > 0 {
-            lines.append(
-                "\(made.addedToWorkouts) \(made.addedToWorkouts == 1 ? "exercise" : "exercises") added mid-workout")
-        }
-        if daysThatDisagree > 0 { lines.append("\(daysThatDisagree) workouts fall on another day in this zone") }
-        if capped > 0 { lines.append("\(capped) \(capped == 1 ? "workout" : "workouts") capped at two hours") }
-        lines += leftOut.sorted { ($1.value, $0.key.description) < ($0.value, $1.key.description) }
-            .map { $0.key.isNamed ? "Left out \($0.key)" : "Left out \($0.value) · \($0.key)" }
-        return lines
     }
 }

@@ -22,10 +22,10 @@ public struct SetsEdit: Equatable, Sendable {
     public var isChange: Bool { !removed.isEmpty || !added.isEmpty }
 
     /// The count before the edit.
-    var before: Int { count + removed.count - added.count }
+    package var before: Int { count + removed.count - added.count }
 
     /// The number set `number` (as the edit shows it) had before the edit; nil for an added one.
-    func numberBefore(_ number: Int) -> Int? {
+    package func numberBefore(_ number: Int) -> Int? {
         guard before >= 1 else { return nil }
         let kept = (1...before).filter { !removed.contains($0) }
         return kept.indices.contains(number - 1) ? kept[number - 1] : nil

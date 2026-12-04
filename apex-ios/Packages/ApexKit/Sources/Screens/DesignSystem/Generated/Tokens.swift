@@ -28,6 +28,8 @@ enum Tokens {
             .sRGB, red: 0x2C / 255, green: 0x30 / 255, blue: 0x39 / 255, opacity: 1)
         static let cardBase = SwiftUI.Color(
             .sRGB, red: 0x0E / 255, green: 0x10 / 255, blue: 0x13 / 255, opacity: 1)
+        static let cardLogFill = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let cardTop = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x16 / 255, blue: 0x1B / 255, opacity: 1)
         static let chartDot = SwiftUI.Color(
@@ -58,6 +60,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x8C / 255)
         static let halo = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
+        static let listLine = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let moss = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 1)
         static let mossEdge = SwiftUI.Color(
@@ -86,6 +90,8 @@ enum Tokens {
             .sRGB, red: 0x3A / 255, green: 0x3D / 255, blue: 0x45 / 255, opacity: 1)
         static let rowLine = SwiftUI.Color(
             .sRGB, red: 0x1A / 255, green: 0x1D / 255, blue: 0x22 / 255, opacity: 1)
+        static let rowPicked = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x12 / 255)
         static let runArrivalTint = SwiftUI.Color(
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let segmentLit = SwiftUI.Color(
@@ -188,6 +194,7 @@ enum Tokens {
 
     enum Spacing {
         static let cardGap: CGFloat = 12
+        static let cardLogPadding: CGFloat = 9
         static let cardPaddingHorizontal: CGFloat = 16
         static let cardPaddingVertical: CGFloat = 14
         static let contentTop: CGFloat = 24
@@ -247,6 +254,8 @@ enum Tokens {
         static let runSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.26)
         static let runTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.7)
         static let segmentSlide = Animation.spring(duration: 0.25, bounce: 0)
+        static let setGapClose = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.3)
+        static let setSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.18)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
@@ -279,6 +288,7 @@ enum Tokens {
             static let runFoldDelay: TimeInterval = 0.08
             static let runGapCloseDelay: TimeInterval = 0.16
             static let runTintDelay: TimeInterval = 0.45
+            static let setGapCloseDelay: TimeInterval = 0.18
             static let storyEdgeDelay: TimeInterval = 0.6
             static let storyRecordRowsDelay: TimeInterval = 1.1
             static let storyRecordStagger: TimeInterval = 0.24

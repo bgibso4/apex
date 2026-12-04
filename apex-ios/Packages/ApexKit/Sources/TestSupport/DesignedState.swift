@@ -56,6 +56,14 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveComplete = "live.complete"
     case liveCompleteKilograms = "live.completeKilograms"
     case liveSkip = "live.skip"
+    /// ••• › Add exercise as it opens: Recent, every exercise, those already in today's workout last.
+    case liveAdd = "live.add"
+    /// Add exercise with Lat Pulldown picked: "3 sets of 10 at 120 lb, from last time", Do it next and Add to end.
+    case liveAddPicked = "live.addPicked"
+    /// Add exercise's Filter, a page pushed inside its sheet: the rollers, the Sort and Reset. Its mock is the demo's
+    /// Filter sheet over the Add sheet, which Ben ruled out (2026-12-03, "no sheet on a sheet"; issue 316): the page
+    /// is compared with it by eye.
+    case liveAddFilter = "live.addFilter"
     case sessionRead = "session.read"
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
@@ -150,7 +158,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
-            .liveEditSets:
+            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
@@ -223,6 +231,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         ) { store in
             try setUp(store, isSession: isSession)
             try Self.lastWeek(in: store, before: started)
+            if isAddExercise { try Self.otherLifts(in: store, before: started) }
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started
             func log(_ id: String, _ sets: ClosedRange<Int>, _ values: SetValues) throws {

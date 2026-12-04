@@ -36,6 +36,8 @@ public struct CarryOver: Sendable {
         public var loggedRuns = 0
         /// Resources' links.
         public var links = 0
+        /// Exercises the old app's Add exercise put into a workout, each kept as that workout's change.
+        public var addedToWorkouts = 0
 
         public init(
             runs: Int = 0,
@@ -48,7 +50,8 @@ public struct CarryOver: Sendable {
             estimatedMaxes: Int = 0,
             exercises: Int = 0,
             loggedRuns: Int = 0,
-            links: Int = 0
+            links: Int = 0,
+            addedToWorkouts: Int = 0
         ) {
             self.runs = runs
             self.workouts = workouts
@@ -61,6 +64,7 @@ public struct CarryOver: Sendable {
             self.exercises = exercises
             self.loggedRuns = loggedRuns
             self.links = links
+            self.addedToWorkouts = addedToWorkouts
         }
     }
 
@@ -126,7 +130,8 @@ public struct CarryOver: Sendable {
                 estimatedMaxes: maxes.count,
                 exercises: added.count,
                 loggedRuns: loggedRuns.count,
-                links: links.count),
+                links: links.count,
+                addedToWorkouts: workouts.map(\.changes.count).reduce(0, +)),
             leftOut: fitting.leftOut,
             daysThatDisagree: fitting.daysThatDisagree,
             capped: fitting.capped)
@@ -321,7 +326,8 @@ struct Fitting {
                 ticked: ticks(of: session.id, in: planned[0]),
                 ratings: ratings,
                 answers: answers(of: session.id),
-                notes: workoutNotes(of: session)),
+                notes: workoutNotes(of: session),
+                changes: Self.added(to: program.planned(planned[0], inWeek: session.week), from: logged)),
             oldDay: session.date,
             isCapped: finish > longest)
     }

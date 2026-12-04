@@ -17,8 +17,10 @@ struct LockScreenLogSetTests {
     }
 
     /// Barbell Row planned at 165 lb × 8, then 162.5 for the sets after, with set 1 logged: the card is on set 2.
-    private func onBarbellRowSetTwo() throws -> (AppModel, LiveWorkoutModel) {
-        let (app, live) = try fixture.started()
+    private func onBarbellRowSetTwo(
+        presence: any WorkoutPresence = NoPresence()
+    ) throws -> (AppModel, LiveWorkoutModel) {
+        let (app, live) = try fixture.started(presence: presence)
         try fixture.store.saveSets(
             exerciseID: Self.row,
             [
@@ -213,6 +215,20 @@ struct LockScreenLogSetTests {
 
         #expect(drawn == "Log set 3 · 162.5 × 8")
         #expect(rows(live).map(\.isLogged) == [true, true, false])
+    }
+
+    /// The app the system launched in the background for the tap may be suspended once the intent returns: the
+    /// tap returns only after the card and the banner were told the new glance and have reached the system.
+    @Test func theTapReturnsOnceTheCardHasTheNextSet() async throws {
+        let told = PresenceRecorder()
+        let (app, live) = try onBarbellRowSetTwo(presence: told)
+        let words = try #require(live.glance.exercise?.logButton)
+
+        await app.workout.logFromCard(Self.row, set: 2, button: words)
+
+        #expect(rows(live)[1].isLogged)
+        #expect(told.lastGlance?.exercise?.set == 3)
+        #expect(told.settledThrough == told.events.count)
     }
 
     /// A superset's member logged from the card hands on, and starts or skips the round's rest, exactly as a tick in

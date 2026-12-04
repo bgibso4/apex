@@ -52,6 +52,17 @@
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.completeKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
+    { "name": "live.add", "page": "design/export/app/live.dc.html", "taps": ["Exercises", "•••", "Add exercise"] },
+    {
+      "name": "live.addPicked",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "•••", "Add exercise", "Lat Pulldown"]
+    },
+    {
+      "name": "live.addFilter",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "•••", "Add exercise", "filter"]
+    },
     { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",

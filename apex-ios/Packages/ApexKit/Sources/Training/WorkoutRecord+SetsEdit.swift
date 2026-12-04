@@ -35,8 +35,7 @@ extension WorkoutRecord {
             counts[edit.exerciseID] = edit.count
         }
         return WorkoutRecord(
-            week: week,
-            sessionID: sessionID,
+            place: place,
             startedAt: startedAt,
             zone: zone,
             finishedAt: finishedAt,

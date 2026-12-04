@@ -167,7 +167,7 @@ struct EditSetsStoreTests {
         let store = try open()
         try store.editSets([SetsEdit(exerciseID: Self.row, count: 2)])
         try store.finishWorkout(at: Self.started.addingTimeInterval(3600))
-        #expect(try store.history().first?.workouts.first?.setCounts == [Self.row: 2])
+        #expect(try store.history().runs.first?.workouts.first?.setCounts == [Self.row: 2])
         let id = try #require(try store.finishedWorkouts().first?.id)
         #expect(try store.finishedWorkout(id)?.record.setCounts == [Self.row: 2])
     }

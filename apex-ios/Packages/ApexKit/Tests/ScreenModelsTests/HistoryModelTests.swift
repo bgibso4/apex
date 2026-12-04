@@ -73,7 +73,7 @@ struct HistoryModelTests {
         try store.endRun(on: try #require(Day(iso: "2026-08-10")))
         try start("pillars-hypertrophy", on: "2026-08-30")
         try store.endRun(on: try #require(Day(iso: "2026-08-20")))
-        #expect(try store.history().map(\.run.programID) == ["pillars"])
+        #expect(try store.history().runs.map(\.run.programID) == ["pillars"])
         #expect(try groups(HistoryModel(storage: store)).count == 1)
     }
 

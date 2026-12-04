@@ -46,6 +46,10 @@ extension DesignedState {
 
 // Session detail's states: the live demo's workout, finished and opened from History.
 extension DesignedState {
+    /// When the demo's finished Upper Strength · Heavy Pull started: 7:02 on the day the mocks are drawn on. Workout
+    /// complete's, Session detail's and Home's evening card's.
+    static let demosSessionStart = Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
+
     /// The workout finished and Done, then its History row tapped from Home.
     @MainActor func openSession(in app: AppModel) {
         app.workout.done()

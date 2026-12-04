@@ -55,7 +55,7 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
 
     /// Of `record`, finished, its PRs' weights through `measures`, the Weight setting. Nil for a workout in progress.
     init?(
-        program: Program,
+        program: Program?,
         session: Program.Session,
         record: WorkoutRecord,
         histories: [Exercise.ID: LiftHistory],
@@ -66,15 +66,22 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             let summary = WorkoutSummary(program: program, session: session, record: record, histories: histories)
         else { return nil }
         workoutID = record.id
-        eyebrow = [program.name, "Week \(record.week)", program.blockName(ofWeek: record.week)]
-            .compactMap(\.self).joined(separator: " · ")
+        if let program, let week = record.place?.week {
+            eyebrow = [program.name, "Week \(week)", program.blockName(ofWeek: week)]
+                .compactMap(\.self).joined(separator: " · ")
+        } else {
+            eyebrow = WithoutProgram.line
+        }
         title = session.name
         when = "\(Self.time(record.startedAt, in: record.zone)) – \(Self.time(finishedAt, in: record.zone))"
         let rpe = summary.averageRPE.map(SummaryStat.rpe)
         stats = [
             SummaryStat.time(minutes: summary.minutes),
             SummaryStat([.number("\(summary.records.count)")], label: "PRs"),
-            SummaryStat([.number("\(summary.setsLogged)"), .unit(" / \(summary.setsPlanned)")], label: "Sets"),
+            // Without a program there is no plan to count against: "10", not "10 / 21" (mock 6).
+            SummaryStat(
+                [.number("\(summary.setsLogged)")] + (summary.hasPlan ? [.unit(" / \(summary.setsPlanned)")] : []),
+                label: "Sets"),
             SummaryStat([.number(rpe ?? RunProgress.undated)], label: "Avg RPE"),
         ]
         records = summary.records.map { record in

@@ -82,7 +82,7 @@ extension Store: ProgramsStorage {
             startedOn: try day(startedOn),
             pauses: try pauses(ofRun: runID, in: database),
             weekStarts: try weekStarts(ofRun: runID, in: database),
-            done: workouts.map(DoneSession.init)
+            done: workouts.compactMap(DoneSession.init)
         )
     }
 
@@ -106,7 +106,9 @@ extension Store: ProgramsStorage {
     /// it.
     private static func endCurrentRun(on day: Day, at moment: Date, in database: Database) throws {
         let instant = Stored.instant(moment)
-        try stopTimers(at: moment, changed: instant, in: database)
+        // The run's own: a workout without a program has none, and goes on (plan 2026-12-04-workout-without-a-program).
+        let ofTheRun = "finished_at IS NULL AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)"
+        try stopTimers(at: moment, changed: instant, of: "SELECT id FROM workout WHERE \(ofTheRun)", in: database)
         try database.execute(
             sql: """
                 UPDATE workout SET
@@ -114,7 +116,7 @@ extension Store: ProgramsStorage {
                         started_at,
                         COALESCE((SELECT MAX(logged_at) FROM workout_set WHERE workout_id = workout.id), started_at)),
                     updated_at = MAX(?, created_at)
-                WHERE finished_at IS NULL AND run_id = (SELECT id FROM program_run WHERE ended_on IS NULL)
+                WHERE \(ofTheRun)
                 """,
             arguments: [instant]
         )

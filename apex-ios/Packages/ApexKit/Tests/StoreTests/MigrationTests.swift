@@ -191,7 +191,7 @@ struct MigrationTests {
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations ORDER BY identifier")
         }
         // Every migration this build has, and the newer one, untouched; in the order of their names as text.
-        #expect(Migrations.migrator.migrations.count >= 22)
+        #expect(Migrations.migrator.migrations.count >= 25)
         #expect(applied == (Migrations.migrator.migrations + ["v999"]).sorted())
     }
 

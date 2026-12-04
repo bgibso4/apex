@@ -215,8 +215,7 @@ struct WorkoutCardTests {
 
         let started = try #require(try store.openWorkout())
         let expected = try #require(try tabs.openWorkout())
-        #expect(started.sessionID == expected.sessionID)
-        #expect(started.week == expected.week)
+        #expect(started.place == expected.place)
         #expect(appModel.selectedTab == .workout)
         #expect(appModel.workout.live != nil)
     }

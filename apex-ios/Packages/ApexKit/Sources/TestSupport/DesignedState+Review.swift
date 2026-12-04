@@ -15,7 +15,7 @@ extension DesignedState {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: Self.reviewDay) { store in
             try HistoryFixture.write(
                 into: store, programs: Program.samplesForHistory, through: Self.reviewDay, forSummary: true)
-            lastWorkout = try store.history().last?.workouts.last?.id
+            lastWorkout = try store.history().runs.last?.workouts.last?.id
         }
         let app = AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
         guard let last = lastWorkout else { fatalError("The fixture run has no workout") }

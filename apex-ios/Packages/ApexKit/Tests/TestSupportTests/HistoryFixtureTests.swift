@@ -33,7 +33,7 @@ struct HistoryFixtureTests {
     @Test func aDrillThatTakesNoWeightIsLoggedWithNone() throws {
         let store = try Store(.inMemory)
         try HistoryFixture.write(into: store, programs: Program.samplesForHistory)
-        let sets = try store.history().flatMap(\.workouts).flatMap(\.sets).filter { $0.exerciseID == "hip-cars" }
+        let sets = try store.history().runs.flatMap(\.workouts).flatMap(\.sets).filter { $0.exerciseID == "hip-cars" }
 
         #expect(!sets.isEmpty)
         #expect(sets.allSatisfy { $0.values.pounds == nil })

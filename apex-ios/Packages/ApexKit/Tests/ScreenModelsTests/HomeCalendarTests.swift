@@ -86,7 +86,7 @@ struct HomeCalendarTests {
         let home = try app().home
         try finishAWorkout()
         home.openCalendar()
-        let finished = try #require(store.history().first?.workouts.first?.id)
+        let finished = try #require(store.history().runs.first?.workouts.first?.id)
         let (calendar, card) = try card("2026-08-17", on: home)
         #expect(card.opens)
 

@@ -90,7 +90,7 @@
             #expect(try store.currentRun()?.programID == "pillars")
             // The same workouts, written again: new rows, so new ids.
             let again = try store.finishedWorkouts()
-            #expect(again.map(\.sessionID) == first.map(\.sessionID))
+            #expect(again.map(\.place) == first.map(\.place))
             #expect(again.map(\.startedAt) == first.map(\.startedAt))
             #expect(again.map(\.finishedAt) == first.map(\.finishedAt))
             #expect(Set(again.map(\.id)).isDisjoint(with: first.map(\.id)))

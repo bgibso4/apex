@@ -50,7 +50,7 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
             day: entry.day,
             sets: logged.map(\.values),
             rpe: entry.record.ratings[exercise],
-            program: entry.program.name,
+            program: entry.ofRun?.program.name ?? WithoutProgram.line,
             isDeload: entry.isDeload,
             hasRecord: entry.summary.records.contains { $0.exercise.id == exercise },
             measures: measures

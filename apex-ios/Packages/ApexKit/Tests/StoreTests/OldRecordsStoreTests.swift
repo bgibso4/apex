@@ -88,7 +88,7 @@ struct OldRecordsStoreTests {
                 .notDone: 1, .noDistance: 1, .fieldNoHome("run_logs.session_id"): 1, .libraryNotNeeded: 1,
             ])
         #expect(report.read["set_logs"] == 3)
-        let history = try store.history()
+        let history = try store.history().runs
         #expect(history.map(\.run.programID) == ["pillars"])
         let workout = try #require(history.first?.workouts.first)
         #expect(workout.zone == Self.zone)
@@ -202,7 +202,7 @@ struct OldRecordsStoreTests {
 
         _ = try store.bringOver(from: file, zone: Self.zone)
 
-        let workout = try #require(try store.history().first?.workouts.first)
+        let workout = try #require(try store.history().runs.first?.workouts.first)
         #expect(workout.sets.map(\.values.reps) == [5, 5])
     }
 
@@ -232,7 +232,7 @@ struct OldRecordsStoreTests {
         let added = try #require(try store.exercises().added.first)
         #expect(added.name == "Leg Extension")
         #expect(added.muscles == [.quads])
-        let workout = try #require(try store.history().first?.workouts.first)
+        let workout = try #require(try store.history().runs.first?.workouts.first)
         #expect(workout.sets.map(\.exerciseID).contains(added.id))
         #expect(workout.finishedAt == workout.startedAt.addingTimeInterval(CarryOver.longestWorkout))
         #expect(report.written.exercises == 1)

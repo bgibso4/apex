@@ -32,7 +32,7 @@ public nonisolated struct BlockSoFar: Equatable, Sendable {
         let weeks = program.weeks(ofBlock: index)
         let ids = Set(progress.workouts.compactMap(\.id))
         let workouts = entries.filter { entry in
-            weeks.contains(entry.record.week) && entry.record.id.map(ids.contains) == true
+            entry.record.place.map { weeks.contains($0.week) } == true && entry.record.id.map(ids.contains) == true
         }
         let sessions = WeeksBlock.all(of: program, progress: progress)[index].weeks.flatMap(\.sessions)
         self.note = note

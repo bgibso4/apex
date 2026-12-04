@@ -71,7 +71,7 @@ struct RunProgressReviewTests {
         let missed = try Self.session(week: 5, index: 2)
         var run = try Self.Run(on: last.day.adding(days: 2))
         try run.doAll(but: [])
-        run.workouts.removeAll { $0.week == missed.week && $0.sessionID == missed.id }
+        run.workouts.removeAll { $0.place == SessionPlace(week: missed.week, sessionID: missed.id) }
         try run.done(missed.week, missed.index)
 
         #expect(try run.progress().didLastSession(run.id(of: missed.week, missed.index)) == false)
@@ -241,7 +241,7 @@ struct RunProgressReviewTests {
         /// The workout that did session `index` of week `week` last.
         func id(of week: Int, _ index: Int) throws -> UUID {
             let session = try RunProgressReviewTests.session(week: week, index: index)
-            let workout = workouts.last { $0.week == week && $0.sessionID == session.id }
+            let workout = workouts.last { $0.place == SessionPlace(week: week, sessionID: session.id) }
             return try #require(workout?.id)
         }
 

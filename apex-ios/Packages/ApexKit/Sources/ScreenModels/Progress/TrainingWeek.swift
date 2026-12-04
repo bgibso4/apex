@@ -71,7 +71,7 @@ nonisolated struct TrainingWeek: Equatable, Sendable {
         let weeks = progress.program.blocks.flatMap(\.weeks)
         return weeks.enumerated().compactMap { index, week in
             let number = index + 1
-            let done = entries.filter { $0.record.week == number }
+            let done = entries.filter { $0.record.place?.week == number }
             let opens = progress.run.firstDay(ofWeek: number, of: progress.program)
             // A run that ended early has the weeks it reached, and any it did a workout of. The day it ended is
             // the day the next may start, so a week that only opens that day was not reached.

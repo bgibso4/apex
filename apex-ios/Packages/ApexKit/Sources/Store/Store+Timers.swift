@@ -12,10 +12,15 @@ extension Store {
     /// with no set (one started before ▶ kept its numbers) goes, logging nothing. Issue 152, item 17: Ben, "a
     /// half-done set should be saved".
     /// Its exercise's answer and skip reason go, as with `logSet`; the row is changed at `changed`, the store's
-    /// clock. Returns the moment the set is logged at; nil with none running.
+    /// clock. Returns the moment the set is logged at; nil with none running. `open` is which workouts: the one in
+    /// progress, or only the run's (`Store+ProgramRuns.swift`: a run's end leaves a workout without a program as it is).
     @discardableResult
-    static func stopTimers(at moment: Date, changed: String, in database: Database) throws -> Date? {
-        let open = "SELECT id FROM workout WHERE finished_at IS NULL"
+    static func stopTimers(
+        at moment: Date,
+        changed: String,
+        of open: String = "SELECT id FROM workout WHERE finished_at IS NULL",
+        in database: Database
+    ) throws -> Date? {
         let row = try Row.fetchOne(
             database,
             sql: """

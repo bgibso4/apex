@@ -148,7 +148,7 @@ import Training
         entries = .reading("Calendar", logger: logger) {
             let history = try storage.history()
             runs = try storage.loggedRuns()
-            planned = PlannedDay.ended(in: history, before: source.progress?.run, programs: programs, on: today)
+            planned = PlannedDay.ended(in: history.runs, before: source.progress?.run, programs: programs, on: today)
             return try HistoryEntry.entries(of: history, programs: programs)
         }
         self.runs = runs
@@ -268,10 +268,13 @@ import Training
 
     /// A done card's eyebrow: the day, the week and block its date falls in (a session moved into the next week
     /// is headed by that week, as the grid's rows are) in the run the app is on, its program's name in an earlier
-    /// one (the demo's "Thu, Jul 16 · Foundations").
+    /// one (the demo's "Thu, Jul 16 · Foundations"), and "Without a program" for a workout of none.
     private func eyebrow(of entry: HistoryEntry) -> String {
-        guard let progress, entry.run.isSameRun(as: progress.run) else {
-            return SessionCard.eyebrow(on: entry.day, today: today, after: [entry.program.name])
+        guard let ofRun = entry.ofRun else {
+            return SessionCard.eyebrow(on: entry.day, today: today, after: [WithoutProgram.line])
+        }
+        guard let progress, ofRun.run.isSameRun(as: progress.run) else {
+            return SessionCard.eyebrow(on: entry.day, today: today, after: [ofRun.program.name])
         }
         return eyebrow(on: entry.day, week: progress.run.week(on: entry.day, of: progress.program))
     }
@@ -299,11 +302,13 @@ import Training
     private func labels(of entries: [HistoryEntry]) -> [(day: Day, row: CalendarRow)] {
         var runs: [LabelledRun] = []
         if let progress { runs.append(LabelledRun(run: progress.run, program: progress.program, lastDone: nil)) }
+        // A workout without a program labels no run.
         for entry in entries {
-            if let index = runs.firstIndex(where: { $0.run.isSameRun(as: entry.run) }) {
+            guard let ofRun = entry.ofRun else { continue }
+            if let index = runs.firstIndex(where: { $0.run.isSameRun(as: ofRun.run) }) {
                 if let lastDone = runs[index].lastDone { runs[index].lastDone = max(lastDone, entry.day) }
             } else {
-                runs.append(LabelledRun(run: entry.run, program: entry.program, lastDone: entry.day))
+                runs.append(LabelledRun(run: ofRun.run, program: ofRun.program, lastDone: entry.day))
             }
         }
         return runs.flatMap(\.labels)

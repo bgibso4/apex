@@ -266,7 +266,7 @@ struct Fitting {
 
     /// One workout of each session of a week: the one with more logged, then the earlier. Oldest first.
     private mutating func kept(_ candidates: [Candidate]) -> [WorkoutRecord] {
-        let bySession = Dictionary(grouping: candidates) { "\($0.record.week) \($0.record.sessionID)" }
+        let bySession = Dictionary(grouping: candidates) { $0.record.place }
         var kept: [WorkoutRecord] = []
         for group in bySession.values {
             let ranked = group.sorted {

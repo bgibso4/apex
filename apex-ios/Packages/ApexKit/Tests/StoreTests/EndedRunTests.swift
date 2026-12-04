@@ -59,7 +59,7 @@ struct EndedRunTests {
         try store.endRun(on: try day("2026-08-20"))
 
         let workouts = try #require(try store.lastEndedRun()).workouts
-        #expect(workouts.map(\.sessionID) == ["lower-strength", "upper-strength-heavy-pull"])
+        #expect(workouts.map(\.place?.sessionID) == ["lower-strength", "upper-strength-heavy-pull"])
         #expect(workouts.allSatisfy { $0.finishedAt != nil })
     }
 

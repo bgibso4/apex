@@ -31,7 +31,7 @@ struct HistoryStoreTests {
     }
 
     @Test func anEmptyStoreHasNoHistory() throws {
-        #expect(try Store(.inMemory).history().isEmpty)
+        #expect(try Store(.inMemory).history() == WorkoutHistory(runs: []))
     }
 
     @Test func aWorkoutInProgressIsNotHistory() throws {
@@ -39,7 +39,7 @@ struct HistoryStoreTests {
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
         try workout(store, week: 1, "upper", days: 0, finished: false)
 
-        #expect(try store.history().isEmpty)
+        #expect(try store.history() == WorkoutHistory(runs: []))
     }
 
     /// A run says the day it ended, and the run the app is on that it has not: Progress counts no session of a run
@@ -52,7 +52,7 @@ struct HistoryStoreTests {
         try store.startRun(of: "pillars", on: Self.day("2026-08-23"))
         try workout(store, week: 1, "upper", days: 4)
 
-        let history = try store.history()
+        let history = try store.history().runs
 
         #expect(history.map(\.endedOn) == [try Self.day("2026-08-22"), nil])
     }
@@ -68,11 +68,11 @@ struct HistoryStoreTests {
         try store.startRun(of: "pillars", on: Self.day("2026-08-23"))
         try workout(store, week: 1, "upper", days: 4)
 
-        let history = try store.history()
+        let history = try store.history().runs
 
         #expect(history.map(\.run.programID) == ["foundations", "pillars"])
-        #expect(history[0].workouts.map(\.sessionID) == ["a", "b"])
-        #expect(history[1].workouts.map(\.sessionID) == ["upper"])
+        #expect(history[0].workouts.map(\.place?.sessionID) == ["a", "b"])
+        #expect(history[1].workouts.map(\.place?.sessionID) == ["upper"])
         let sets = history[1].workouts[0].sets
         #expect(sets.map(\.values) == [SetValues(pounds: 225, reps: 5)])
         #expect(sets.map(\.isLogged) == [true])
@@ -89,7 +89,7 @@ struct HistoryStoreTests {
         try store.addToWorkout(made, plan: WorkoutChange.Plan(last: nil), order: nil)
         try store.finishWorkout(at: Self.moment(days: 0, minutes: 60))
 
-        let changes = try #require(try store.history().first?.workouts.first).changes
+        let changes = try #require(try store.history().runs.first?.workouts.first).changes
         // Two changes made in one millisecond have no order of their own: each is looked for.
         #expect(changes.count == 2)
         #expect(changes.contains(WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row")))
@@ -115,9 +115,9 @@ struct HistoryStoreTests {
             try store.finishWorkout(at: Self.moment(days: days, minutes: 60))
         }
 
-        let workouts = try store.history().flatMap(\.workouts)
+        let workouts = try store.history().runs.flatMap(\.workouts)
 
-        #expect(workouts.map(\.sessionID) == ["day-0", "day-1"])
+        #expect(workouts.map(\.place?.sessionID) == ["day-0", "day-1"])
         #expect(workouts.map { $0.sets.map(\.values.pounds) } == [[225], [235]])
         #expect(workouts.map(\.ratings) == [["back-squat": 8], ["back-squat": 9]])
         #expect(
@@ -131,7 +131,7 @@ struct HistoryStoreTests {
         try workout(store, week: 1, "lower", days: 1)
         try store.deleteFinished("upper")
 
-        #expect(try store.history().flatMap(\.workouts).map(\.sessionID) == ["lower"])
+        #expect(try store.history().runs.flatMap(\.workouts).map(\.place?.sessionID) == ["lower"])
     }
 
     /// A workout's planned day is worked out from its run's pauses and week starts, so they come with it.
@@ -143,7 +143,7 @@ struct HistoryStoreTests {
         try store.resumeRun(on: Self.day("2026-08-25"))
         try store.chooseWeekStart(.monday, on: Self.day("2026-08-26"))
 
-        let history = try store.history()
+        let history = try store.history().runs
         let run = try #require(history.first).run
         let current = try store.currentRun()
         #expect(run == current)
@@ -193,7 +193,7 @@ struct HistoryStoreTests {
                 if case .statement = event { counted.withLock { $0 += 1 } }
             }
         }
-        let history = try store.history()
+        let history = try store.history().runs
         #expect(history.flatMap(\.workouts).flatMap(\.sets).count == count * 27)
         return counted.withLock { $0 }
     }

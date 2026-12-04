@@ -91,8 +91,8 @@ import Training
     /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
     private var programs: [Program]
     /// Settings over the same storage.
-    package func settings(version: String) -> SettingsModel {
-        SettingsModel(storage: storage, version: version)
+    package func settings(version: String, notifications: any NotificationPermissions) -> SettingsModel {
+        SettingsModel(storage: storage, notifications: notifications, version: version)
     }
 
     /// History over the same storage and the same programs (`HistoryModel`).

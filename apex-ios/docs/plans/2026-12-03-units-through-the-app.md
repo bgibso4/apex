@@ -1,10 +1,10 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
 **Where this stands (rev1, 2026-12-03):** U1 (#278), U2 (#287), U3 (docs1, #293), U4 (#295) and U5a (#301, the
-planned-weight fill) merged. U5 is three PRs (agreed with the lead): U5a; U5b, the kilograms columns (`v21`), the set
-editor and Edit session's field; U5c, the Set est. 1RM sheet (its `estimated_max.kilograms` is in `v21` already), the
+planned-weight fill) merged. U5 is three PRs (agreed with the lead): U5a; U5b, the kilograms columns (`v22`; main's `v21` is #312's setting table), the set
+editor and Edit session's field; U5c, the Set est. 1RM sheet (its `estimated_max.kilograms` is in `v22` already), the
 progression step (NEEDS BEN 3), the source-scanning Mac test and the last sweep, with the AGENTS.md clause dropped.
-seg13e's Edit sets also plans a `v21`: whichever merges second renumbers (a one-line change). Sources: `docs/decisions/2026-12-02-design-export/changes.md`
+seg13e's Edit sets also adds a migration: whichever merges second takes the next number (a one-line change). Sources: `docs/decisions/2026-12-02-design-export/changes.md`
 (follow-ups 7 and 11, the README's **Units** rule), issue 262 (the defaults taken), PR 260 (the foundation: `Measures`,
 `Units`, `UnitsStorage`), PR 268 (Settings). File:line is `main` at f2e7ae34, paths under `Packages/ApexKit/Sources/`
 unless they start with `apex-ios/`.

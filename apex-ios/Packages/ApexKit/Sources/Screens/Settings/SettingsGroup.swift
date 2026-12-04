@@ -6,6 +6,8 @@ import SwiftUI
 struct SettingsGroup<Rows: View>: View {
     let label: String
     var footer: String?
+    /// A line under the footer, in its style, that may hold a link (Notifications' line to iOS Settings).
+    var notice: AttributedString?
     @ViewBuilder let rows: Rows
 
     var body: some View {
@@ -22,16 +24,22 @@ struct SettingsGroup<Rows: View>: View {
                     }
                 }
             }
-            if let footer {
-                Text(footer)
-                    .font(Tokens.Typography.helper.weight(.regular))
-                    .lineSpacing(GroupMetric.footerLeading)
-                    .foregroundStyle(Tokens.Color.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, GroupMetric.footerSides)
-                    .padding(.top, GroupMetric.cardToFooter)
-            }
+            if let footer { foot(Text(footer)) }
+            if let notice { foot(Text(notice)).tint(Tokens.Color.accent) }
         }
+    }
+}
+
+extension SettingsGroup {
+    /// A line under the card, as iOS draws a grouped list's footer.
+    private func foot(_ text: Text) -> some View {
+        text
+            .font(Tokens.Typography.helper.weight(.regular))
+            .lineSpacing(GroupMetric.footerLeading)
+            .foregroundStyle(Tokens.Color.textMuted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, GroupMetric.footerSides)
+            .padding(.top, GroupMetric.cardToFooter)
     }
 }
 

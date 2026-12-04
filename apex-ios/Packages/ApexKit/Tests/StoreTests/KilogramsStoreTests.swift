@@ -6,7 +6,7 @@ import Training
 
 @testable import Store
 
-/// A weight typed in kilograms, kept as typed beside its pounds (migration `v21`; issue 262, 4).
+/// A weight typed in kilograms, kept as typed beside its pounds (migration `v22`; issue 262, 4).
 struct KilogramsStoreTests {
     private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
     private static let start = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
@@ -65,10 +65,10 @@ struct KilogramsStoreTests {
         #expect(try store.history().flatMap(\.workouts).flatMap(\.sets).map(\.values) == [Self.typed])
     }
 
-    /// `v21` adds the columns and leaves every row before it in pounds, with none.
-    @Test func v21KeepsEveryRowBeforeItInPounds() throws {
+    /// `v22` adds the columns and leaves every row before it in pounds, with none.
+    @Test func v22KeepsEveryRowBeforeItInPounds() throws {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v20")
+        try Migrations.migrator.migrate(queue, upTo: "v21")
         try insertWorkout(into: queue)
         try queue.write { database in
             try database.execute(
@@ -82,7 +82,7 @@ struct KilogramsStoreTests {
                 arguments: [Self.workout, Self.moment, Self.moment, Self.moment, Self.moment])
         }
 
-        try Migrations.migrator.migrate(queue, upTo: "v21")
+        try Migrations.migrator.migrate(queue, upTo: "v22")
 
         let set = try #require(
             try queue.read { try Row.fetchOne($0, sql: "SELECT pounds, kilograms FROM workout_set") })

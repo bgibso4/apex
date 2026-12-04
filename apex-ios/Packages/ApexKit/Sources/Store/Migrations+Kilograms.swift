@@ -4,7 +4,7 @@ extension Migrations {
     /// typed; `kilograms` holds the number as typed, only when it was typed in kilograms, so 100 kg reads back
     /// "100", never "99.9". Every row stored before this keeps its pounds and has none: nothing was typed in
     /// kilograms before it. A set's kilograms never stands without its pounds. Under the pounds' 10,000 lb.
-    static let kilogramsV21 = """
+    static let kilogramsV22 = """
         ALTER TABLE workout_set ADD COLUMN kilograms REAL
             CHECK (kilograms IS NULL OR (kilograms >= 0 AND kilograms < 4536 AND pounds IS NOT NULL));
         ALTER TABLE estimated_max ADD COLUMN kilograms REAL

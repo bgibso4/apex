@@ -203,6 +203,14 @@ import Training
         path = [.history(history)]
     }
 
+    /// The lock-screen card's Log set (layout "5+"): the live workout's rule (`LiveWorkoutModel.logFromCard`), then
+    /// a wait until the card and the rest-over banner have the glance after it. The system may have launched the
+    /// app in the background for the tap and suspends it once the tap returns, so the card must move before then.
+    public func logFromCard(_ exerciseID: Exercise.ID, set number: Int, button: String) async {
+        live?.logFromCard(exerciseID, set: number, button: button)
+        await presence.settled()
+    }
+
     /// The live workout as the last read found it: the same model, shown what was read, while it is the same
     /// workout; a new one when another started; none when it finished or was discarded. Every write reaches here
     /// through the bell, so the lock-screen card and the rest-over banner are told here, and only here.

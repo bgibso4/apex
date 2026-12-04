@@ -3,7 +3,7 @@ import SwiftUI
 /// A page of the app's sheet (`SheetFrame`): a glass close button at the top left, the title centred and one line
 /// under it, then what it holds, scrolling, with the keyboard's bar under it while a field types. The sheet's first
 /// page; a sheet with two (Ben, 2026-12-03: "no sheet on a sheet") pushes its second in the sheet's own navigation
-/// container.
+/// container, which has a glass back chevron in the close button's place (`isPushed`; the lead, 2026-12-03).
 /// Design: APEX README, Actions › Sheets. The header's measurements are the preview demo's
 /// (design/export/app/preview.dc.html); the line under the title is the type scale's 12/500, where the demo draws
 /// 13 (overview-decisions, turn 5).
@@ -25,6 +25,8 @@ struct SheetPage<Content: View, Trailing: View>: View {
     @Binding var headerHeight: CGFloat?
     @Binding var contentHeight: CGFloat?
     let content: Content
+    /// A page pushed inside the sheet: its button at the top left goes back to the first page.
+    let isPushed: Bool
 
     @Environment(\.dismiss) private var dismiss
 
@@ -44,6 +46,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
         trailing: Trailing?,
         headerHeight: Binding<CGFloat?>,
         contentHeight: Binding<CGFloat?>,
+        isPushed: Bool = false,
         content: Content
     ) {
         self.title = title
@@ -54,6 +57,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
         _headerHeight = headerHeight
         _contentHeight = contentHeight
         self.content = content
+        self.isPushed = isPushed
     }
 
     var body: some View {
@@ -91,7 +95,10 @@ struct SheetPage<Content: View, Trailing: View>: View {
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget)
             .overlay(alignment: .leading) {
                 // The system's glass, so the phone's transparency setting applies to it.
-                glassButton(Button("Close", systemImage: "xmark") { dismiss() })
+                // `dismiss` closes the sheet from its first page and pops a page pushed in it.
+                glassButton(
+                    Button(isPushed ? "Back" : "Close", systemImage: isPushed ? "chevron.left" : "xmark") { dismiss() }
+                )
             }
             .overlay(alignment: .trailing) {
                 if let trailing {

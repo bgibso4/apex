@@ -13,4 +13,8 @@ public struct PresenceGroup: WorkoutPresence {
     public func end() {
         for plug in plugs { plug.end() }
     }
+
+    public func settled() async {
+        for plug in plugs { await plug.settled() }
+    }
 }

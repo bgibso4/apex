@@ -14,8 +14,11 @@ struct SessionEditField: View {
         /// A note's field: the workout's own for nil.
         static func note(_ exerciseID: String?) -> Self { Self(exercise: exerciseID ?? "", set: -1, column: 0) }
 
+        // periphery:ignore - read through the synthesized Hashable: together they tell the keys apart
         let exercise: String
+        // periphery:ignore - read through the synthesized Hashable: together they tell the keys apart
         let set: Int
+        // periphery:ignore - read through the synthesized Hashable: together they tell the keys apart
         let column: Int
     }
 

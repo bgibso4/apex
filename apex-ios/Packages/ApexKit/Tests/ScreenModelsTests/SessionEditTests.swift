@@ -27,14 +27,6 @@ struct SessionEditTests {
         return model
     }
 
-    /// Each set field's name in the keyboard's bar.
-    @Test func eachSetFieldHasItsNameForTheKeyboardBar() {
-        #expect(
-            [SetField.weight(.standard), .reps, .seconds, .meters].map(\.name) == [
-                "Weight", "Reps", "Time", "Distance",
-            ])
-    }
-
     @Test func editingStartsUnchangedAndASaveWithNoChangeWritesNothing() throws {
         let id = try done()
         let model = try editing(id)

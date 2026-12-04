@@ -8,16 +8,6 @@ public nonisolated enum SetField: Equatable, Sendable {
     case weight(Measures)
     case reps, seconds, meters
 
-    /// The field's name in the keyboard's bar ("Set 2 · Reps").
-    public var name: String {
-        switch self {
-        case .weight: "Weight"
-        case .reps: "Reps"
-        case .seconds: "Time"
-        case .meters: "Distance"
-        }
-    }
-
     /// Typed with a decimal point: a weight.
     public var isDecimal: Bool { if case .weight = self { true } else { false } }
 

@@ -46,7 +46,7 @@ extension Store: HistoryStorage {
     /// Every finished workout with its sets, ratings and ticks, by its run's id, each run's by when they started.
     private static func finishedWorkouts(in database: Database) throws -> [String: [WorkoutRecord]] {
         let sets = try setsOfFinishedWorkouts(in: database)
-        let ratings = try ratingsOfFinishedWorkouts(in: database)
+        let (ratings, setCounts) = try exercisesOfFinishedWorkouts(in: database)
         let ticks = try ticksOfFinishedWorkouts(in: database)
         let changes = try changes(ofWorkouts: "workout_id IN (\(finished))", in: database)
         var workouts: [String: [WorkoutRecord]] = [:]
@@ -70,6 +70,7 @@ extension Store: HistoryStorage {
                     ticked: ticks[id] ?? [],
                     ratings: ratings[id] ?? [:],
                     changes: changes[id] ?? [],
+                    setCounts: setCounts[id] ?? [:],
                     id: bare.id
                 ))
         }
@@ -92,19 +93,23 @@ extension Store: HistoryStorage {
         return sets
     }
 
-    /// The ratings of every finished workout, by the workout's id.
-    private static func ratingsOfFinishedWorkouts(in database: Database) throws -> [String: [Exercise.ID: Int]] {
+    /// The ratings and Edit sets' counts of every finished workout, by the workout's id: one statement.
+    private static func exercisesOfFinishedWorkouts(
+        in database: Database
+    ) throws -> (ratings: [String: [Exercise.ID: Int]], setCounts: [String: [Exercise.ID: Int]]) {
         var ratings: [String: [Exercise.ID: Int]] = [:]
+        var setCounts: [String: [Exercise.ID: Int]] = [:]
         for row in try Row.fetchAll(
             database,
             sql: """
-                SELECT workout_id, exercise_id, rpe FROM workout_exercise
-                WHERE rpe IS NOT NULL AND workout_id IN (\(finished))
+                SELECT workout_id, exercise_id, rpe, sets FROM workout_exercise
+                WHERE (rpe IS NOT NULL OR sets IS NOT NULL) AND workout_id IN (\(finished))
                 """)
         {
-            ratings[row["workout_id"], default: [:]][row["exercise_id"]] = row["rpe"]
+            if let rpe = row["rpe"] as Int? { ratings[row["workout_id"], default: [:]][row["exercise_id"]] = rpe }
+            if let sets = row["sets"] as Int? { setCounts[row["workout_id"], default: [:]][row["exercise_id"]] = sets }
         }
-        return ratings
+        return (ratings, setCounts)
     }
 
     /// The ticked protocols of every finished workout, by the workout's id.

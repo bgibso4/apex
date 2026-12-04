@@ -45,8 +45,8 @@ import Training
     public private(set) var turns = PeriodTurns()
     /// "What is est. 1RM?" open in place (turn 8a).
     public var explanationOpen = false
-    /// Whoever pushed the page opens a workout's Session detail.
-    package var openSession: (UUID) -> Void = { _ in }
+    /// Whoever pushed the page opens a workout's Session detail, at this exercise.
+    package var openSession: (UUID, Exercise.ID) -> Void = { _, _ in }
     /// The Rep records page's History, narrowed to one count by its menu; nil is All reps.
     public var recordsReps: Int?
     /// The day it was archived, read with the page; nil while it is in the lists.
@@ -114,7 +114,7 @@ import Training
     /// `openSession`, the tab's Session detail.
     package func push(
         onto push: @escaping (ExerciseDetailModel, Subpage?) -> Void,
-        openingSessions openSession: @escaping (UUID) -> Void
+        openingSessions openSession: @escaping (UUID, Exercise.ID) -> Void
     ) {
         self.push = push
         self.openSession = openSession
@@ -143,10 +143,10 @@ import Training
     }
 
     /// A row of Sessions or of the rep records: its workout's Session detail.
-    public func open(_ session: ExerciseSession) { openSession(session.workoutID) }
+    public func open(_ session: ExerciseSession) { openSession(session.workoutID, exercise.id) }
 
     /// A rep record: the workout that set it.
-    public func open(_ record: RepRecords.Record) { openSession(record.workoutID) }
+    public func open(_ record: RepRecords.Record) { openSession(record.workoutID, exercise.id) }
 
     /// Rep records' Show all.
     public func showAllRecords() { push(self, .records) }

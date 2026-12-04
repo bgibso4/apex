@@ -12,15 +12,20 @@ public nonisolated enum QuickPill: CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Whether `entry` is listed with this pill on. Upper, Lower and Runs are the session's kind as its program
-    /// states it; with no cardio logged apart from a session yet, Runs is the run days.
-    func keeps(_ entry: HistoryEntry) -> Bool {
-        switch self {
-        case .all: true
-        case .records: !entry.summary.records.isEmpty
-        case .upper: entry.session.kind == .upper
-        case .lower: entry.session.kind == .lower
-        case .runs: entry.session.kind == .run
+    /// Whether `item` is listed with this pill on. Upper, Lower and Runs are the session's kind as its program
+    /// states it; Runs also keeps a run's own row and a session with a run folded in (History Demo `:402`). A run
+    /// row is never a PR, Upper or Lower.
+    func keeps(_ item: HistoryItem) -> Bool {
+        switch item {
+        case .run: self == .all || self == .runs
+        case .workout(let entry, let cardio):
+            switch self {
+            case .all: true
+            case .records: !entry.summary.records.isEmpty
+            case .upper: entry.session.kind == .upper
+            case .lower: entry.session.kind == .lower
+            case .runs: entry.session.kind == .run || !cardio.isEmpty
+            }
         }
     }
 }

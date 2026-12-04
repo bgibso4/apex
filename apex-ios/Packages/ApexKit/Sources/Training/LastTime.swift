@@ -24,12 +24,18 @@ public struct LastTime: Equatable, Sendable {
     /// The weight Ben took for next session at the progression prompt (✓), which every set of an accessory then
     /// starts from. Nil when he took none.
     public let taken: Double?
+    /// How many sets Edit sets left it then, in place of its plan's; nil for the plan's count. What "a planned set
+    /// not done" is counted against (`Progression.wasHard`).
+    public let plannedSets: Int?
 
-    public init(sets: [Int: SetValues], rpe: Int?, origin: Origin? = nil, taken: Double? = nil) {
+    public init(
+        sets: [Int: SetValues], rpe: Int?, origin: Origin? = nil, taken: Double? = nil, plannedSets: Int? = nil
+    ) {
         self.sets = sets
         self.rpe = rpe
         self.origin = origin
         self.taken = taken
+        self.plannedSets = plannedSets
     }
 
     /// The sets in their order.

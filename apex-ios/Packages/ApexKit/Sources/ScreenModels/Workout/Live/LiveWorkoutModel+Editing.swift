@@ -6,9 +6,11 @@ extension LiveWorkoutModel {
     // MARK: The set editor
 
     /// A tap on a set's weight, reps, distance or time: the editor opens on its numbers. The set running opens
-    /// nothing: its time is the clock's until it stops.
+    /// nothing: its time is the clock's until it stops; nor does any set in Edit sets, where they are plain numbers.
     public func edit(_ exerciseID: Exercise.ID, set number: Int) {
-        guard workout.running.map({ $0.exerciseID != exerciseID || $0.number != number }) ?? true else { return }
+        guard !isEditingSets, workout.running.map({ $0.exerciseID != exerciseID || $0.number != number }) ?? true else {
+            return
+        }
         openEditor(exerciseID, set: number, ticksOnKeep: false)
     }
 

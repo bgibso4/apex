@@ -25,4 +25,6 @@ public nonisolated struct CalendarDay: Equatable, Sendable {
     public let mark: Mark
     /// Today keeps its blue ring once done, round the moss, as This week draws it.
     public let isToday: Bool
+    /// A run was logged that date: the grey dot under the circle, whatever its mark (Calendar Demo `:52`, `:234`).
+    public let hasCardio: Bool
 }

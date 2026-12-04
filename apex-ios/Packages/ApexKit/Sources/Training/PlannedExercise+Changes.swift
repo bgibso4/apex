@@ -11,4 +11,20 @@ extension PlannedExercise {
     static func added(_ exercise: Exercise, plan: WorkoutChange.Plan) -> PlannedExercise {
         PlannedExercise(exercise: exercise, sets: plan.sets, amount: plan.work)
     }
+
+    /// This exercise with `count` sets in place of its plan's: Edit sets' count (`WorkoutRecord.setCounts`), with
+    /// everything else as planned (plan 2026-12-03-edit-sets).
+    func withSets(_ count: Int?) -> PlannedExercise {
+        guard let count, count != sets else { return self }
+        return PlannedExercise(
+            exercise: exercise,
+            sets: count,
+            amount: amount,
+            percent: percent,
+            rpeCap: rpeCap,
+            note: note,
+            perSide: perSide,
+            isHeavySingle: isHeavySingle
+        )
+    }
 }

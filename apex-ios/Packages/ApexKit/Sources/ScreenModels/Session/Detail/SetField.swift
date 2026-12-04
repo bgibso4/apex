@@ -2,15 +2,19 @@ import Foundation
 import Training
 
 /// One of a set's numbers, as Edit session's field for it reads and writes it (session-decisions, turn 9: "tap a
-/// number, the number pad"). Pounds as entered and never rounded; an empty field clears the number; text that is
-/// not a number changes nothing.
+/// number, the number pad"). A weight in the Weight setting's unit, as entered and never rounded, and kept as typed
+/// (issue 262, 4); an empty field clears the number; text that is not a number changes nothing.
 public nonisolated enum SetField: Equatable, Sendable {
-    case pounds, reps, seconds, meters
+    case weight(Measures)
+    case reps, seconds, meters
 
-    /// "162.5", "8"; empty when the set has no such number.
+    /// Typed with a decimal point: a weight.
+    public var isDecimal: Bool { if case .weight = self { true } else { false } }
+
+    /// "162.5", "101.25", "8"; empty when the set has no such number.
     public func text(of values: SetValues) -> String {
         switch self {
-        case .pounds: values.pounds.map(ExerciseCard.pounds) ?? ""
+        case .weight(let measures): measures.shownWeight(of: values).map(measures.typedWeight) ?? ""
         case .reps: values.reps.map(String.init) ?? ""
         case .seconds: values.seconds.map(String.init) ?? ""
         case .meters: values.meters.map(String.init) ?? ""
@@ -21,10 +25,12 @@ public nonisolated enum SetField: Equatable, Sendable {
     public func write(_ text: String, to values: inout SetValues) {
         let text = text.trimmingCharacters(in: .whitespaces)
         switch self {
-        case .pounds:
+        case .weight(let measures):
             // Under 10,000 lb, as the set editor and the table take it.
-            if let pounds = Self.number(text, as: Double.self), pounds.map({ (0..<10_000).contains($0) }) ?? true {
-                values.pounds = pounds
+            if let weight = Self.number(text, as: Double.self),
+                weight.map({ $0 >= 0 && measures.pounds(ofWeight: $0) < 10_000 }) ?? true
+            {
+                values = measures.holding(weight, in: values)
             }
         case .reps: if let reps = Self.number(text, as: Int.self) { values.reps = reps }
         case .seconds: if let seconds = Self.number(text, as: Int.self) { values.seconds = seconds }

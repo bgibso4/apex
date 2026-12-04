@@ -32,10 +32,15 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     public let number: Int
     /// The exercise takes a weight: the weight wheel shows.
     public let takesWeight: Bool
+    /// The Weight setting: the weight is on its wheel and typed in its unit, and kept as typed (issue 262, 4).
+    let measures: Measures
     public let produces: Produces
     /// ✓ needs what it produces: its reps (`LiveWorkout.Entry.takesReps`), its meters or its time.
     private let needsAmount: Bool
+    /// In the Weight setting's unit.
     public var weight: Double?
+    /// The set opened: its weight, pounds and kilograms whole, is what a weight left as it opened keeps.
+    private let opened: SetValues
     /// Its reps, its meters, or its time in seconds.
     public var amount: Int?
     public var scope = Scope.thisSet
@@ -61,10 +66,11 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     public private(set) var weightText = ""
     public private(set) var amountText = ""
 
-    /// The wheel's step (Ben, 2026-12-01, 10: the lead's reading).
-    static let step = 2.5
-    /// The heaviest weight on the wheel; a heavier one is typed.
-    static let heaviest = 1000.0
+    /// The wheel's step: 2.5 lb (Ben, 2026-12-01, 10: the lead's reading), 1.25 kg (units plan, NEEDS BEN 2: the
+    /// smallest pair of plates).
+    var step: Double { measures.units.weight == .kilograms ? 1.25 : 2.5 }
+    /// The heaviest weight on the wheel, 1000 lb or 450 kg; a heavier one is typed.
+    var heaviest: Double { measures.units.weight == .kilograms ? 450 : 1000 }
     /// Reps on the wheel.
     static let repsOnWheel = 0...50
     /// How many steps of meters the wheel runs past the distance there; more is typed.
@@ -79,8 +85,12 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// Minutes on the wheel; more are typed.
     static let minutesOnWheel = 0...59
 
-    init(_ entry: LiveWorkout.Entry, number: Int, values: SetValues, ticksOnKeep: Bool = false) {
+    init(
+        _ entry: LiveWorkout.Entry, number: Int, values: SetValues, measures: Measures, ticksOnKeep: Bool = false
+    ) {
         exerciseID = entry.exercise.id
+        self.measures = measures
+        opened = values
         self.number = number
         self.ticksOnKeep = ticksOnKeep
         takesWeight = entry.exercise.takesWeight
@@ -99,7 +109,7 @@ public nonisolated struct SetEditor: Equatable, Sendable {
             amount = values.reps
         }
         anchor = amount ?? 0
-        weight = values.pounds
+        weight = measures.shownWeight(of: values)
         // A weight not known yet has no place on the wheel to start from: it is typed (NEEDS BEN).
         mode = takesWeight && values.pounds == nil ? .typing : .wheels
         fillFields()
@@ -124,10 +134,13 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// "Set 1".
     public var title: String { "Set \(number)" }
 
-    /// The weight wheel: every 2.5 lb from 0, and the weight there when it is off that grid, in its place. Never
-    /// rounded onto the grid.
+    /// "lb", "kg": under the weight's wheel and field.
+    public var weightCaption: String { measures.weightUnit }
+
+    /// The weight wheel: every 2.5 lb (1.25 kg) from 0, and the weight there when it is off that grid, in its place.
+    /// Never rounded onto the grid.
     public var weights: [Double] {
-        let grid = stride(from: 0, through: Self.heaviest, by: Self.step).map(\.self)
+        let grid = stride(from: 0, through: heaviest, by: step).map(\.self)
         guard let weight, !grid.contains(weight) else { return grid }
         return (grid + [weight]).sorted()
     }
@@ -187,10 +200,14 @@ public nonisolated struct SetEditor: Equatable, Sendable {
         }
     }
 
-    /// The weight field: any weight under the table's 10,000 lb. What is not one is no weight.
+    /// A weight on the wheel, or one typed, as written: "162.5", "101.25".
+    public func written(_ weight: Double) -> String { measures.typedWeight(weight) }
+
+    /// The weight field: any weight under the table's 10,000 lb, in the setting's unit. What is not one is no
+    /// weight.
     public mutating func type(weight text: String) {
         weightText = text
-        weight = Double(text).flatMap { (0..<10_000).contains($0) ? $0 : nil }
+        weight = Double(text).flatMap { $0 >= 0 && measures.pounds(ofWeight: $0) < 10_000 ? $0 : nil }
     }
 
     /// The reps, meters or time field. What is not a number is none. A time is typed as digits, the last two its
@@ -207,7 +224,7 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     }
 
     private mutating func fillFields() {
-        weightText = weight.map(ExerciseCard.pounds) ?? ""
+        weightText = weight.map(written) ?? ""
         amountText =
             amount.map { amount in
                 produces == .seconds ? String(amount / 60 * 100 + amount % 60) : String(amount)
@@ -217,7 +234,16 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// The numbers it keeps in a set that held `values`: its weight and what it produces, the rest as they were.
     func applied(to values: SetValues) -> SetValues {
         var kept = values
-        if takesWeight { kept.pounds = weight }
+        if takesWeight {
+            // A weight left as it opened is the opened set's own, given whole to every set it keeps; one typed or
+            // spun is held as typed (issue 262, 4).
+            if measures.holding(weight, in: opened) == opened {
+                kept.pounds = opened.pounds
+                kept.kilograms = opened.kilograms
+            } else {
+                kept = measures.holding(weight, in: kept)
+            }
+        }
         switch produces {
         case .reps: kept.reps = amount
         case .meters: kept.meters = amount

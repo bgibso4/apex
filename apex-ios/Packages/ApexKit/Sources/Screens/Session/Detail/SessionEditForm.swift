@@ -33,7 +33,7 @@ struct SessionEditForm: View {
 
     /// The exercises still holding a set: removing the last set of one takes its card.
     private var cards: [SessionExerciseCard] {
-        page.editExercises.filter { !draft.sets(of: $0.id).isEmpty }
+        page.exercises.filter { !draft.sets(of: $0.id).isEmpty }
     }
 
     var body: some View {

@@ -123,12 +123,12 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// "Last 160 lb × 8 · 8 · 8 · 8 · RPE 8" (or "72.6 kg × 8 …"), "Last 8 · 8 · 7", "Last 70 lb × 0:45 · 0:45": each
     /// set's value, the weight written before the first set that has it and again wherever it changes.
     static func lastLine(_ last: LastTime, takesWeight: Bool, measures: Measures) -> String? {
-        var weight: Double?
+        var weight: String?
         let sets = last.inOrder.map { set in
             let shown = value(set)
-            guard takesWeight, let pounds = set.pounds, pounds != weight else { return shown }
-            weight = pounds
-            return "\(measures.weightWithUnit(pounds)) × \(shown)"
+            guard takesWeight, let written = measures.weight(of: set), written != weight else { return shown }
+            weight = written
+            return "\(written) \(measures.weightUnit) × \(shown)"
         }
         let words = sets.filter { !$0.isEmpty } + (last.rpe.map { ["RPE \($0)"] } ?? [])
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
@@ -184,7 +184,7 @@ private nonisolated struct Columns {
 
     func load(_ values: SetValues) -> String {
         if isDistanceAlone { return values.meters.map(String.init) ?? "" }
-        return takesWeight ? values.pounds.map(measures.weight) ?? "" : ""
+        return takesWeight ? measures.weight(of: values) ?? "" : ""
     }
 
     func value(_ values: SetValues) -> String {

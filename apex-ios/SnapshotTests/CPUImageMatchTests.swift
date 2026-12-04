@@ -53,6 +53,20 @@ final class CPUImageMatchTests: XCTestCase {
         XCTAssertNotNil(diff(Self.image(fill: 255), Self.image(fill: 255, oddPixel: 0)))
     }
 
+    /// The byte check that settles most pictures: identical buffers are the same, and any one byte off or a
+    /// different length is not, so the picture goes on to the per-pixel comparison as before.
+    func testOnlyIdenticalBuffersAreTheSameBytes() {
+        let buffer: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
+        XCTAssertTrue(CPUImageMatch.sameBytes(buffer, buffer))
+        XCTAssertTrue(CPUImageMatch.sameBytes([], []))
+        for index in buffer.indices {
+            var changed = buffer
+            changed[index] &+= 1
+            XCTAssertFalse(CPUImageMatch.sameBytes(buffer, changed), "byte \(index)")
+        }
+        XCTAssertFalse(CPUImageMatch.sameBytes(buffer, Array(buffer.dropLast())))
+    }
+
     /// A square grey image at scale 1 in standard range, with an optional differing pixel at (1, 1).
     private static func image(fill: CGFloat, oddPixel: CGFloat? = nil, side: Int = 4) -> UIImage {
         let format = UIGraphicsImageRendererFormat()

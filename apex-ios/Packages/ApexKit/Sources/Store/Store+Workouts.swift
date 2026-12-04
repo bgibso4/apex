@@ -262,11 +262,11 @@ extension Store: WorkoutStorage {
         try database.execute(
             sql: """
                 INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                    logged_at, logged_zone, created_at, updated_at)
-                SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
+                    kilograms, logged_at, logged_zone, created_at, updated_at)
+                SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
                 ON CONFLICT (workout_id, exercise_id, set_number) DO UPDATE SET
                     pounds = excluded.pounds, reps = excluded.reps, seconds = excluded.seconds,
-                    meters = excluded.meters,
+                    meters = excluded.meters, kilograms = excluded.kilograms,
                     logged_at = COALESCE(excluded.logged_at, logged_at),
                     logged_zone = COALESCE(excluded.logged_zone, logged_zone),
                     rest_skipped = CASE WHEN excluded.logged_at IS NULL THEN rest_skipped ELSE 0 END,
@@ -274,7 +274,7 @@ extension Store: WorkoutStorage {
                 """,
             arguments: [
                 Stored.id(UUID()), exerciseID, number, values.pounds, values.reps, values.seconds, values.meters,
-                logged?.moment, logged?.zone, made, made,
+                values.kilograms, logged?.moment, logged?.zone, made, made,
             ]
         )
     }
@@ -320,7 +320,7 @@ extension Store: WorkoutStorage {
         let rows = try Row.fetchAll(
             database,
             sql: """
-                SELECT exercise_id, set_number, pounds, reps, seconds, meters, logged_at, rest_skipped
+                SELECT exercise_id, set_number, pounds, reps, seconds, meters, kilograms, logged_at, rest_skipped
                 FROM workout_set WHERE workout_id = ? ORDER BY exercise_id, set_number
                 """,
             arguments: [id]

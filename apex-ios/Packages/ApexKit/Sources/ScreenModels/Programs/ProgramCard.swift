@@ -15,6 +15,8 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     public let eyebrow: String
     public let name: String
     public let line: String
+    /// The program's focus, a tag per area ("Hips", "Core", "Back"); empty when it states none.
+    public let focus: [String]
     /// True for the program the app is on.
     public let isActive: Bool
     /// "Week 3 of 11", on the active program while one of its weeks is running; "Paused · Week 3 of 11" while that
@@ -72,6 +74,7 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
+        focus = program.focusTags
         self.tag = tag
         stats = [
             Stat(value: String(program.weekCount), label: "Weeks"),

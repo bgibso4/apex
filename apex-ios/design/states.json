@@ -31,6 +31,7 @@
     { "name": "workout.restDay", "page": "design/export/app/workout.dc.html", "clicks": ["Rest day today"] },
     { "name": "workout.noProgram", "page": "design/export/app/workout.dc.html", "clicks": ["No program"] },
     { "name": "live.warmUp", "page": "design/export/app/live.dc.html" },
+    { "name": "live.warmUpSteps", "page": "design/export/app/live.dc.html", "taps": ["Ankle Protocol"] },
     { "name": "live.exercises", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
     { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },

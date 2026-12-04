@@ -98,6 +98,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
     case summaryKilograms = "summary.kilograms"
+    /// Not in the export (issue 285): fix1's mocks of a past run's summary, with Replay the story, and its story.
+    case summaryPastRun = "summary.pastRun"
+    case summaryEndedEarlyReplay = "summary.endedEarlyReplay"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -105,6 +108,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case reviewRecordsMore = "review.recordsMore"
     case reviewExtraWork = "review.extraWork"
     case reviewEnd = "review.end"
+    case reviewReplay = "review.replay"
+    case reviewEndedEarly = "review.endedEarly"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
@@ -179,8 +184,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return fromHistorySample()
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
             .reviewShowedUp,
-            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
-            return reviewFrame.map { review(at: $0) } ?? summary()
+            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd, .summaryPastRun,
+            .summaryEndedEarlyReplay, .reviewReplay, .reviewEndedEarly:
+            // A past run's summary and its replayed story have a sample of their own.
+            return isReplayed ? replayed() : reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,

@@ -31,6 +31,39 @@ extension DesignedState {
         return app
     }
 
+    /// A state drawn from Replay the story's sample (`replayed()`).
+    var isReplayed: Bool {
+        [.summaryPastRun, .summaryEndedEarlyReplay, .reviewReplay, .reviewEndedEarly].contains(self)
+    }
+
+    /// Replay the story (decisions 2026-12-04-past-programs; fix1's mocks h-summary-past-run, h-summary-ended-early,
+    /// h-story-replay, h-story-ended-early): the Program summary's sample run, ended, its summary opened from
+    /// Progress's Past programs card. `summary.pastRun` ended on its last day, Sunday Oct 18, seen the Monday after;
+    /// `summary.endedEarlyReplay` ended early as `summary.ended` is, on Thursday Aug 20, seen two days later. For
+    /// `review.replay` and `review.endedEarly`, its Replay the story tapped, the story on frame 1.
+    @MainActor func replayed() -> AppModel {
+        let early = self == .summaryEndedEarlyReplay || self == .reviewEndedEarly
+        let last = Day.fixture(early ? "2026-08-19" : "2026-10-18")
+        let programs = ProgramsModel.samples(
+            programs: Program.samplesForHistory, today: .fixture(early ? "2026-08-22" : "2026-10-19")
+        ) {
+            try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, through: last, forSummary: true)
+            try HistoryFixture.writeRuns(into: $0, through: last)  // the Cardio section's
+            try $0.endRun(on: early ? .mockToday : last)
+        }
+        let app = AppModel(selectedTab: .progress, home: HomeModel(programs: programs, recovery: SampleRecovery()))
+        app.progress.appear()
+        app.progress.openLatestProgram()
+        guard case .summary(let summary)? = app.progress.path.last else {
+            fatalError("The fixture summary did not open: \(app.progress.path)")
+        }
+        if self == .reviewReplay || self == .reviewEndedEarly {
+            summary.replay()
+            guard app.review != nil else { fatalError("The fixture replay did not open") }
+        }
+        return app
+    }
+
     /// The day of the run's last session, Saturday.
     private static let reviewDay = Day.fixture("2026-10-17")
 

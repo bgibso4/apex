@@ -17,6 +17,10 @@ import Training
     public let recovery: RunRecovery?
     /// Pushes a lift's Exercise detail on the path the summary is on. Home sets it.
     var showExercise: (Exercise) -> Void = { _ in }
+    /// The program the run is of: the story a replay tells.
+    let program: Program
+    /// Opens the run's story as a replay over the app. Whoever builds the summary sets it.
+    var replays: (ProgramSummaryModel) -> Void = { _ in }
 
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -32,6 +36,7 @@ import Training
         recovery: (any RecoverySource)?
     ) {
         title = progress.program.name
+        program = progress.program
         self.recovery = recovery.flatMap { Self.recovery(of: progress, endedOn: endedOn, from: $0) }
         let ids = Set(progress.workouts.compactMap(\.id))
         page = .reading("The Program summary", logger: Self.logger) {
@@ -47,6 +52,11 @@ import Training
                 runs: try storage.loggedRuns(),
                 measures: Measures(try storage.units()))
         }
+    }
+
+    /// "Replay the story": the run's Program review, as a replay (decisions 2026-12-04-past-programs).
+    public func replay() {
+        replays(self)
     }
 
     /// A Main lifts, est. 1RM or rep-record row: that lift's Exercise detail (follow-up 2 of the 2026-12-02 export).

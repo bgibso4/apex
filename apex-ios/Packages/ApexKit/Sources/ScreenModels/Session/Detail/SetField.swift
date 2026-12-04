@@ -7,16 +7,6 @@ import Training
 public nonisolated enum SetField: Equatable, Sendable {
     case pounds, reps, seconds, meters
 
-    /// The field's name in the keyboard's bar ("Set 2 · Reps").
-    public var name: String {
-        switch self {
-        case .pounds: "Weight"
-        case .reps: "Reps"
-        case .seconds: "Time"
-        case .meters: "Distance"
-        }
-    }
-
     /// "162.5", "8"; empty when the set has no such number.
     public func text(of values: SetValues) -> String {
         switch self {

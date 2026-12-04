@@ -72,15 +72,17 @@ struct WeekStripCalendarTests {
         return week.strip
     }
 
+    /// This week is Calendar's record, day for day. The Workout strip keeps its session meaning (a session done on
+    /// another day ticks its own day), but every day Calendar has done is done there too.
     @Test func bothStripsAreDoneWhereCalendarIsDone() throws {
         let app = try switchedMidWeek()
         let calendar = try calendarDone(app)
 
-        for strip in [try homeWeek(app), try strip(app)] {
-            #expect(strip.count == 7)
-            for day in strip {
-                #expect((day.mark == .done) == calendar[day.day.iso], "\(day.day.iso)")
-            }
+        for day in try homeWeek(app) {
+            #expect((day.mark == .done) == calendar[day.day.iso], "\(day.day.iso)")
+        }
+        for day in try strip(app) where calendar[day.day.iso] == true {
+            #expect(day.mark == .done, "\(day.day.iso)")
         }
         #expect(calendar["2026-08-17"] == true)
         #expect(calendar["2026-08-19"] == true)
@@ -94,5 +96,10 @@ struct WeekStripCalendarTests {
             let wednesday = try #require(strip.first { $0.day.iso == "2026-08-19" })
             #expect(wednesday.mark == .done)
         }
+        app.workout.pick(try Self.day("2026-08-19"))
+        guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body,
+            case .session(let card, _) = week.card
+        else { throw Unexpected() }
+        #expect(card.eyebrow == "Wednesday, Aug 19")
     }
 }

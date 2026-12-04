@@ -13,9 +13,8 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
         case today
         /// A day ahead that the run dates a session on: the hollow ring.
         case planned
-        /// A day behind today that the run dated a session on, with nothing logged: the dashed ring. On Home,
-        /// nothing that date (`RunProgress.isNotLogged`); on the Workout tab, its session not done
-        /// (`RunProgress.isMissed`).
+        /// A day behind today that the run dated a session on and that is not done: the dashed ring. The Workout
+        /// tab's day card says "Not logged" from it.
         case notLogged
         /// A rest day, and any day the run gives nothing: the bare date.
         case none
@@ -53,10 +52,11 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// sessions by the day each is on; `days` the days a finished workout counts for, of any run or none, and the
     /// days a run was logged on.
     ///
-    /// A day with a finished workout is done in both meanings, whichever run it was of, and never missed: the strips
-    /// are a snapshot of Calendar (APEX README, Week circles; Ben, 2026-12-04, Home blank where Calendar was done after
-    /// a program was switched). On the Workout tab a day is also done when its planned session was done on another
-    /// day; a day with only the run's own moved workout keeps the session's meaning.
+    /// On Home a day is done when a finished workout counts for it, whichever run it was of or none, as in Calendar:
+    /// This week is a snapshot of Calendar (APEX README, Week circles; Ben, 2026-12-04, Home blank where Calendar was
+    /// done after a program was switched). The Workout tab keeps the session's meaning, a day done when its planned
+    /// session is, on whatever day; a day holding a workout of another run, or of none, is done there too, so it is
+    /// never drawn missed. A day holding only this run's moved workout still reads by its own session.
     static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning, days: Days) -> [Self] {
         progress.calendarWeek.map { day in
             let isDone =

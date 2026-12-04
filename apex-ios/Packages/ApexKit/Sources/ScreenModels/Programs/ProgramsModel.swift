@@ -284,7 +284,6 @@ import Training
             activeProgress = nil
             openWorkout = nil
             lastEnded = nil
-            workoutDays = []
             content = .failed(StorageFailure(reason: String(describing: error)))
         }
         if case .failed(let failure) = content {

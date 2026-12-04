@@ -207,7 +207,7 @@ import Training
             } else {
                 .none
             }
-        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, isToday: day == today, hasCardio: hasCardio)
+        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, hasCardio: hasCardio)
     }
 
     /// The cards of `day`: a card for each workout done that date, in the order done (the second "Same day"),

@@ -85,7 +85,8 @@ import Training
                         planned: planned,
                         picked: pickedDay(in: progress),
                         maxes: maxes,
-                        measures: measures)
+                        measures: measures,
+                        runDays: programs.runDays)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))
                 }
             }

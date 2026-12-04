@@ -17,12 +17,14 @@ public nonisolated struct HomeEndedRun: Equatable, Sendable {
     /// Under the card's columns: Adherence · PRs · Sessions, counted up to the day it ended (`RunStats`).
     public let stats: [Stat]
 
-    /// `history` is the run's finished workouts as History knows them; nil when they were not read.
-    init(_ ended: EndedProgram, history: [HistoryEntry]?) {
+    /// `history` is the run's finished workouts as History knows them; nil when they were not read. `runDays` are
+    /// the days a run was logged on.
+    init(_ ended: EndedProgram, history: [HistoryEntry]?, runDays: Set<Day>) {
         let progress = ended.progress
         let last = ended.endedOn
         eyebrow = ended.line
-        week = WeekStripDay.week(of: progress, planned: progress.planned(through: last), meaning: .date)
+        week = WeekStripDay.week(
+            of: progress, planned: progress.planned(through: last), meaning: .date, runDays: runDays)
         card = ProgramCard(ended: progress)
         note = "Ended \(last.monthAndDay)"
         stats = RunStats.of(progress, endingOn: last, history: history)

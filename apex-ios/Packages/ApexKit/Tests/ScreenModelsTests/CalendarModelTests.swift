@@ -100,7 +100,6 @@ struct CalendarModelTests {
         #expect(try mark("2026-08-11", in: model) == .notLogged)
         #expect(try mark("2026-08-17", in: model) == .notLogged)
         #expect(try mark("2026-08-20", in: model) == .today)
-        #expect(try days(model)[try Self.day("2026-08-20")]?.isToday == true)
         #expect(try mark("2026-08-24", in: model) == .planned)
         #expect(try mark("2026-08-22", in: model) == .none)
         #expect(try mark("2026-08-01", in: model) == .none)
@@ -111,12 +110,11 @@ struct CalendarModelTests {
         #expect(try mark("2026-08-15", in: try calendar()) == .done)
     }
 
-    @Test func todayDoneIsDoneAndStillToday() throws {
+    /// Ben, 2026-12-04, after four rounds of the day circle: once done, today is drawn as any done day.
+    @Test func todayDoneIsDoneAsAnyDay() throws {
         try fill()
         try done("lower-strength-development", week: 3, on: "2026-08-20")
-        let today = try #require(try days(try calendar())[try Self.day("2026-08-20")])
-        #expect(today.mark == .done)
-        #expect(today.isToday)
+        #expect(try mark("2026-08-20", in: try calendar()) == .done)
     }
 
     /// Ben, 2026-12-02: "just be green fill all the time ... we actually have a nice separator in the ... calendar

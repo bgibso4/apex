@@ -40,6 +40,10 @@ import Training
     /// they and the active program's card here are of one read and one day. Nil when none is active, and when
     /// that read failed.
     private(set) var activeProgress: RunProgress?
+    /// The days a run was logged on, for the dots under This week's and the Workout strip's circles. Empty when the
+    /// read failed, which is logged: the dots are context, as `runHistory`'s cards are, and Home is that read's
+    /// failure through its check-in.
+    private(set) var runDays: Set<Day> = []
 
     /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
     /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
@@ -253,6 +257,7 @@ import Training
         openWorkout = nil
         runHistory = nil
         historyFailure = nil
+        runDays = []
         do {
             programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
             let run = try storage.currentRun()
@@ -280,6 +285,11 @@ import Training
         } catch {
             historyFailure = StorageFailure(reason: String(describing: error))
             logger.error("The run's history could not be read: \(String(describing: error), privacy: .public)")
+        }
+        do {
+            runDays = Set(try storage.loggedRuns().map(\.day))
+        } catch {
+            logger.error("The runs could not be read: \(String(describing: error), privacy: .public)")
         }
     }
 

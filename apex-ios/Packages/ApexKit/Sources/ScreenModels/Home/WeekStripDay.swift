@@ -27,8 +27,12 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// The day of the month: "20".
     public let number: String
     public let mark: Mark
-    /// Today keeps its blue ring once done, round the moss (the Workout demo's "Today done").
+    /// Whether it is today, done or not: Done's hold and the tick's pop are today's. Once done, today is drawn as any
+    /// done day (Ben, 2026-12-04; docs/decisions/2026-12-04-day-circle/).
     public let isToday: Bool
+    /// A run was logged that date, whatever the circle, in both meanings: the dot under it, as Calendar's
+    /// (`CalendarDay.hasCardio`; Ben, 2026-12-04, the day circle's round 2).
+    public let hasCardio: Bool
 
     /// Which of the two meanings a strip's circles have.
     enum Meaning {
@@ -39,8 +43,10 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     }
 
     /// The seven days of the calendar's week that holds today (`RunProgress.calendarWeek`). `planned` is the run's
-    /// sessions by the day each is on.
-    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning) -> [Self] {
+    /// sessions by the day each is on; `runDays` the days a run was logged on.
+    static func week(
+        of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning, runDays: Set<Day>
+    ) -> [Self] {
         progress.calendarWeek.map { day in
             let isDone =
                 switch meaning {
@@ -67,7 +73,8 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 letter: day.weekday.letter,
                 number: day.dayOfMonth,
                 mark: mark,
-                isToday: day == progress.today
+                isToday: day == progress.today,
+                hasCardio: runDays.contains(day)
             )
         }
     }

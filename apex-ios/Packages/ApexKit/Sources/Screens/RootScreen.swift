@@ -20,6 +20,7 @@ public struct RootScreen: View {
             }
         }
         .tint(Tokens.Color.accent)
+        .keyboardDismissal()
         // A Resume that could not be written is said wherever he is: Home's paused card and the Workout tab's both
         // resume through Home's model.
         .failureAlert(home.failureTitle, failure: $home.failure)

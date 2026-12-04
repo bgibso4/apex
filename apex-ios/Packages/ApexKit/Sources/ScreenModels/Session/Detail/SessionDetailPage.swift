@@ -30,11 +30,9 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     public let thatDay: ThatDay?
     /// The workout's own note, under Notes; nil hides the section (the demo's `d_hasWnote`).
     public let note: String?
-    /// Each exercise with a set logged, in the session's order, its weights in the Weight setting.
+    /// Each exercise with a set logged, in the session's order, its weights in the Weight setting: shown, and in
+    /// Edit session's form typed (issue 262, 4).
     public let exercises: [SessionExerciseCard]
-    /// The same, for Edit session's form: in pounds whatever the setting, as its fields take pounds until entering
-    /// kilograms is built (follow-up 7 of the 2026-12-02 export).
-    public let editExercises: [SessionExerciseCard]
     /// Empty for a session with none: the section is hidden (10b).
     public let protocols: [SessionProtocolGroup]
     /// "4 of 5": the protocols done, at the section's right.
@@ -66,9 +64,6 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         note = record.notes.read(nil)
         let started = live.exercises.filter(\.isStarted)
         exercises = started.map { SessionExerciseCard($0, note: record.notes.read($0.planned.exercise.id), measures) }
-        editExercises = started.map {
-            SessionExerciseCard($0, note: record.notes.read($0.planned.exercise.id), .standard)
-        }
         let groups: [(ProtocolPart, [TrainingProtocol])] = [
             (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),
         ]

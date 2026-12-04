@@ -90,6 +90,8 @@ struct PushedPage<Content: View>: View {
         // the system would draw the edge at rest, over the top card's top edge: it is hidden until content is under.
         .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollEdgeEffectHidden(!showsEdge, for: .top)
+        // The keyboard's bar, on the keys while a field on the page types: the page scrolls to its top.
+        .keyboardBarHost()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

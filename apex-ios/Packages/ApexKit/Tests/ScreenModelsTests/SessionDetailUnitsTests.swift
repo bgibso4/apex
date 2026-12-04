@@ -46,16 +46,26 @@ struct SessionDetailUnitsTests {
         #expect(pullUp.rows.map(\.load) == ["45", "45", "45", "45"])
     }
 
-    @Test func editSessionStaysInPoundsWhateverTheSetting() throws {
+    /// Edit session's weight field is in the setting: a 45 lb set reads "20.4"; kept as it reads, the set keeps its
+    /// pounds; typed "20.25", it holds 20.25 kg as typed and the pounds that is (issue 262, 4).
+    @Test func editSessionTypesInTheSetting() throws {
         let fixture = try LiveFixture()
         let id = try fixture.finishedSession()
         try fixture.store.setWeightUnit(.kilograms)
 
         let page = try LiveFixture.page(of: fixture.sessionDetail(id))
 
-        let pullUp = try #require(page.editExercises.first { $0.id == "weighted-pull-up" })
-        #expect(pullUp.loadUnit == "lb")
-        #expect(pullUp.rows.map(\.load) == ["45", "45", "45", "45"])
+        let pullUp = try #require(page.exercises.first { $0.id == "weighted-pull-up" })
+        #expect(pullUp.loadUnit == "kg")
+        let field = try #require(pullUp.loadField)
+        var values = SetValues(pounds: 45, reps: 5)
+        #expect(field.text(of: values) == "20.4")
+        field.write("20.4", to: &values)
+        #expect(values == SetValues(pounds: 45, reps: 5))
+        field.write("20.25", to: &values)
+        #expect(values.kilograms == 20.25)
+        #expect(abs((values.pounds ?? 0) - 20.25 / 0.453_592_37) < 0.000_001)
+        #expect(field.text(of: values) == "20.25")
     }
 
     @Test func aSettingTheStoreCannotReadFailsThePage() throws {

@@ -34,6 +34,14 @@ extension LiveWorkoutModel {
         return !(running?.exerciseID == exerciseID && running?.number == number)
     }
 
+    /// What keeps each of the edit view's rows its own while the sets after a removed one close up (the README's
+    /// locked moment: the removed set slides out, the rows below rise into its place): the number a set had before
+    /// the edit, one past them all for an added set. Outside the edit view, its number.
+    public func setKey(_ exerciseID: Exercise.ID, _ number: Int) -> Int {
+        guard let edit = setsDraft?[exerciseID] else { return number }
+        return edit.numberBefore(number) ?? edit.before + number
+    }
+
     /// A set's bin: the set goes from the draft and the sets after it close up.
     public func removeSet(_ exerciseID: Exercise.ID, _ number: Int) {
         guard canRemoveSet(exerciseID, number) else { return }

@@ -233,18 +233,4 @@ struct HistoryCardioTests {
         storage.failsRunsRead = true
         guard case .failed = HistoryModel(storage: storage).content else { throw Unexpected() }
     }
-
-    /// A run row's tap opens the run; a workout's never does.
-    @Test func aRunRowOpensTheRun() throws {
-        try start("pillars", on: "2026-08-16")
-        try done(Self.power, week: 1, on: "2026-08-16")
-        let run = try ran(on: "2026-08-17")
-        let model = HistoryModel(storage: store)
-        var runs: [UUID] = []
-        model.openRun = { runs.append($0) }
-
-        for row in try rows(model) { model.open(row) }
-
-        #expect(runs == [run.id])
-    }
 }

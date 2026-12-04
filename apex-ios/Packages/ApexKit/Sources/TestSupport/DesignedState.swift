@@ -57,6 +57,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarMissed = "calendar.missed"
     case calendarUpcoming = "calendar.upcoming"
     case calendarRest = "calendar.rest"
+    case calendarRunDay = "calendar.runDay"
+    case calendarRestRun = "calendar.restRun"
     /// Not a demo of its own (issue 234): the Missed demo's day after its run ended, drawn beside that mock.
     case calendarEndedRun = "calendar.endedRun"
     case settingsGeneral = "settings.general"
@@ -135,7 +137,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .sessionEdit, .liveKilograms, .liveCompleteKilograms:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
-            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
+            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
             return fromHistorySample()
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
             .reviewShowedUp,

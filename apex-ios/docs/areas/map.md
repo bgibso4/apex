@@ -42,7 +42,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                on, every session of the run with its day, and its last day (ProgramRun: the one
                                place a run's dates are worked out, pauses and chosen week starts included); a
                                planned weight (PlannedWeight); where a day's recovery is read from (RecoverySource,
-                               the gateway a wearable's service plugs in behind, and RecoveryReport).
+                               the gateway a wearable's service plugs in behind, and RecoveryReport); where a
+                               logged run goes, with its day's first workout or on its own (CardioFold).
                                Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
                                SQL or GRDB (see "Data"). Mac-buildable
@@ -53,8 +54,9 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                card). Session/ is a session laid out (SessionPlan: its lists as rows) and a
                                session's preview (SessionPreview). Workout/ is the Workout tab at rest
                                (WorkoutModel: this week, the day picked on its strip). History/ is History
-                               (HistoryModel: every finished workout as rows and groups, the pills, search and
-                               filter). Mac-buildable
+                               (HistoryModel: every finished workout and logged run as rows and groups, the pills,
+                               search and filter). CardioLine is a run in words, for every screen that lists one.
+                               Mac-buildable
   Sources/TestSupport/         DesignedState, the Swift side of the state catalog, and fixtures (the mocks' sample
                                programs; the sample recovery, SampleRecovery, and the app's one switch for it,
                                RecoverySources). Mac-buildable

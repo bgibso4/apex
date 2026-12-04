@@ -14,10 +14,11 @@ struct CalendarDayCell: View {
     private enum Metric {
         static let row: CGFloat = 50
         static let circle: CGFloat = 36
-        /// The circle's gap to the dot's row, and that row (`gap:3px`, `height:7px`): kept so the circle sits
-        /// where the demo draws it, though no dot is drawn until cardio is logged.
+        /// The circle's gap to the dot's row, and that row (`gap:3px`, `height:7px`), whose 4 pt dot says a run
+        /// was logged that day (`width:4px;height:4px;border-radius:999px`, `#8F9098`).
         static let dotGap: CGFloat = 3
         static let dotRow: CGFloat = 7
+        static let dot: CGFloat = 4
         /// The picked day's ring: 1.5 pt wide, 2 pt outside the circle.
         static let selectionGap: CGFloat = 2
         static let selectionWidth: CGFloat = 1.5
@@ -37,7 +38,15 @@ struct CalendarDayCell: View {
                             .padding(-(Metric.selectionGap + Metric.selectionWidth))
                     }
                 }
-            Color.clear.frame(height: Metric.dotRow)
+            Color.clear
+                .frame(height: Metric.dotRow)
+                .overlay {
+                    if day.hasCardio {
+                        Capsule()
+                            .fill(Tokens.Color.textSecondary)
+                            .frame(width: Metric.dot, height: Metric.dot)
+                    }
+                }
         }
         .frame(maxWidth: .infinity)
         .frame(height: Metric.row)

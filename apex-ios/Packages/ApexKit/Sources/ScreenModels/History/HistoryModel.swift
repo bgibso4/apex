@@ -32,8 +32,6 @@ import Training
 
     /// Opens a workout's Session detail. Whoever pushed History sets it.
     var openSession: (UUID) -> Void = { _ in }
-    /// Opens a logged run (a run's own row). Whoever pushed History sets it.
-    package var openRun: (UUID) -> Void = { _ in }
 
     private let storage: any HistoryStorage & RunLogStorage & UnitsStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
@@ -63,10 +61,10 @@ import Training
     /// Every finished workout, newest first, or the failure of the read.
     public var entries: Loaded<[HistoryEntry]> { items.map { $0.compactMap(\.entry) } }
 
-    /// A row's tap: a workout's Session detail, a run row's run.
+    /// A row's tap: a workout's Session detail. A run's own row opens nothing yet: its detail sheet is the Run tab's,
+    /// presented from that tab (plan 2026-12-03-runs-everywhere, PR A task 6, NEEDS BEN 8).
     public func open(_ row: HistoryRow) {
         if let id = row.workoutID { openSession(id) }
-        if let id = row.runID { openRun(id) }
     }
 
     /// Storage changed (the bell): read again when next shown.

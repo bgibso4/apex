@@ -122,7 +122,7 @@ public struct WorkoutRecord: Equatable, Sendable {
 
     /// The workout as Finish leaves it at `moment`: finished then, never before it started, and the set `running`,
     /// if one is, logged as it stopped (`LiveWorkout.Running.stopped(at:)`) with its timer gone: as the store writes
-    /// it.
+    /// it. Everything else it holds is kept, Edit sets' counts among them (Workout complete counts against them).
     public func finished(at moment: Date, running: LiveWorkout.Running? = nil) -> Self {
         let stopped = running.map { ($0, $0.stopped(at: moment)) }
         return Self(
@@ -148,6 +148,7 @@ public struct WorkoutRecord: Equatable, Sendable {
             notes: notes,
             order: order,
             changes: changes,
+            setCounts: setCounts,
             id: id
         )
     }

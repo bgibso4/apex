@@ -193,4 +193,20 @@ struct LiveWorkoutEditSetsTests {
         try log(1)
         #expect(live.shownWorkout.exercises.first { $0.exercise.id == Self.row }?.isFinished == true)
     }
+
+    /// Workout complete's Sets are counted against the sets Edit sets left, as the live workout counted them: Barbell
+    /// Row cut from four to one takes three from what was planned.
+    @Test func workoutCompletesSetsAreOfTheEditedPlan() throws {
+        let (app, live) = try fixture.started()
+        let planned = live.workout.exercises.flatMap(\.rows).count
+        live.editSets()
+        for number in [4, 3, 2] { live.removeSet(Self.row, number) }
+        live.keepSets()
+        try log(1)
+
+        try #require(app.workout.live).confirmFinish()
+
+        let sets = try #require(app.workout.complete?.stats.first { $0.label == "Sets" })
+        #expect(sets == SummaryStat([.number("1"), .unit(" / \(planned - 3)")], label: "Sets"))
+    }
 }

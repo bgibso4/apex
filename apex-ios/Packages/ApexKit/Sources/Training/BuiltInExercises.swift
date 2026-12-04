@@ -3,9 +3,10 @@
 /// the name in lowercase with hyphens, and stays as it is when a name changes. An exercise takes a weight when his
 /// definitions plan one (a percentage, or a starting weight), and Hammer Row and Standing Calf Raises, machines
 /// whose definitions state no starting weight. What each trains is the muscles it moves as a primary mover,
-/// written by hand (summary-decisions 3b); its body parts, as the History Demo tags its own (`PARTS`), are their
-/// groups. What it is done with is written by hand too (plan 2026-12-02-all-exercises,
-/// rule 6). The run trains none.
+/// written by hand (summary-decisions 3b, and the movers Ben added on 2026-12-03: decisions page, card 18); its
+/// body parts, as the History Demo tags its own (`PARTS`), are their groups. What it is done with is written by
+/// hand too (plan 2026-12-02-all-exercises, rule 6; Dips are Other, as they take weight: card 29). The run trains
+/// none.
 extension Exercise {
     // The main lifts.
     package static let backSquat = Exercise(
@@ -19,21 +20,21 @@ extension Exercise {
         id: "bench-press",
         name: "Bench Press",
         takesWeight: true,
-        trains: [.chest, .triceps],
+        trains: [.chest, .triceps, .frontDelts],
         equipment: .barbell
     )
     package static let inclineBenchPress = Exercise(
         id: "incline-bench-press",
         name: "Incline Bench Press",
         takesWeight: true,
-        trains: [.chest, .frontDelts],
+        trains: [.chest, .frontDelts, .triceps],
         equipment: .barbell
     )
     package static let barbellRow = Exercise(
         id: "barbell-row",
         name: "Barbell Row",
         takesWeight: true,
-        trains: [.lats, .upperBack],
+        trains: [.lats, .upperBack, .biceps],
         equipment: .barbell
     )
     package static let overheadPress = Exercise(
@@ -122,15 +123,15 @@ extension Exercise {
         id: "db-hang-high-pull",
         name: "DB Hang High Pull",
         takesWeight: true,
-        trains: [.upperBack, .sideDelts],
+        trains: [.upperBack, .sideDelts, .glutes, .hamstrings],
         equipment: .dumbbell
     )
     package static let dips = Exercise(
         id: "dips",
         name: "Dips",
         takesWeight: true,
-        trains: [.chest, .triceps],
-        equipment: .bodyweight
+        trains: [.chest, .triceps, .frontDelts],
+        equipment: .other
     )
     package static let easyRun = Exercise(id: "easy-run", name: "Easy Run", equipment: .other)
     package static let facePulls = Exercise(
@@ -151,7 +152,7 @@ extension Exercise {
         id: "hammer-row",
         name: "Hammer Row",
         takesWeight: true,
-        trains: [.lats, .upperBack],
+        trains: [.lats, .upperBack, .biceps],
         equipment: .machine
     )
     package static let hipAbduction = Exercise(
@@ -193,7 +194,7 @@ extension Exercise {
         id: "incline-db-press",
         name: "Incline DB Press",
         takesWeight: true,
-        trains: [.chest, .frontDelts],
+        trains: [.chest, .frontDelts, .triceps],
         equipment: .dumbbell
     )
     package static let heavyKBSwings = Exercise(
@@ -207,7 +208,7 @@ extension Exercise {
         id: "landmine-explosive-row",
         name: "Landmine Explosive Row",
         takesWeight: true,
-        trains: [.lats, .upperBack],
+        trains: [.lats, .upperBack, .biceps],
         equipment: .other
     )
     package static let landmineRotation = Exercise(
@@ -220,7 +221,7 @@ extension Exercise {
         id: "lat-pulldown",
         name: "Lat Pulldown",
         takesWeight: true,
-        trains: [.lats],
+        trains: [.lats, .biceps],
         equipment: .cable
     )
     package static let lateralRaises = Exercise(
@@ -253,7 +254,7 @@ extension Exercise {
     package static let plyoPushUp = Exercise(
         id: "plyo-push-up",
         name: "Plyo Push-up",
-        trains: [.chest, .triceps],
+        trains: [.chest, .triceps, .frontDelts],
         equipment: .bodyweight
     )
     package static let pogoHops = Exercise(
@@ -272,7 +273,7 @@ extension Exercise {
         id: "snatch-grip-high-pull",
         name: "Snatch-Grip High Pull",
         takesWeight: true,
-        trains: [.upperBack, .sideDelts],
+        trains: [.upperBack, .sideDelts, .glutes, .hamstrings],
         equipment: .barbell
     )
     package static let sprints = Exercise(

@@ -317,6 +317,10 @@ enum Migrations {
         migrator.registerMigration("v19") { database in try database.execute(sql: loggedRunsV19) }
         // v20 needs only v17; a database migrated by a build without v19 takes v19 after v20 (separate tables).
         migrator.registerMigration("v20") { database in try database.execute(sql: workoutChangePlanV20) }
+        // setting without its list of names and values (Notifications, 2026-12-03).
+        migrator.registerMigration("v21") { database in try database.execute(sql: settingsNamesV21) }
+        migrator.registerMigration("v22") { database in try database.execute(sql: kilogramsV22) }
+        migrator.registerMigration("v23") { database in try database.execute(sql: workoutExerciseSets) }
         return migrator
     }()
 }

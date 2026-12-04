@@ -46,12 +46,17 @@ struct HistoryGroupView: View {
                             if index > 0 { Hairline() }
                             // The card press every card takes (Ben, 2026-12-03, on the phone: "We probably should
                             // align the clicks together").
-                            Button {
-                                open(row)
-                            } label: {
-                                HistoryRowView(row: row).contentShape(.rect)
+                            if row.workoutID != nil {
+                                Button {
+                                    open(row)
+                                } label: {
+                                    HistoryRowView(row: row).contentShape(.rect)
+                                }
+                                .buttonStyle(.cardPress)
+                            } else {
+                                // A run's own row: no press until it can open the run (HistoryModel.open).
+                                HistoryRowView(row: row)
                             }
-                            .buttonStyle(.cardPress)
                         }
                     }
                 }

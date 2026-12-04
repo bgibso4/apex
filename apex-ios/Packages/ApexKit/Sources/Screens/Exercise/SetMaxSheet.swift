@@ -38,7 +38,7 @@ struct SetMaxSheet: View {
                     line
                 }
             }
-            .keyboardForm($typing, name: "Est. 1RM")
+            .keyboardForm($typing)
         }
         .onAppear { typing = takesFocusOnAppear }
         .failureAlert(model.failureTitle, failure: $model.failure)

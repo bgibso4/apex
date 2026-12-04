@@ -35,6 +35,9 @@ public struct WorkoutRecord: Equatable, Sendable {
     public let order: [Exercise.ID]
     /// The exercises swapped in and added (Swap, Add exercise), by when each was made.
     public let changes: [WorkoutChange]
+    /// Each exercise's count of sets as Edit sets left it, in place of its plan's. An exercise not here has the
+    /// plan's count (plan 2026-12-03-edit-sets).
+    public let setCounts: [Exercise.ID: Int]
 
     public init(
         week: Int,
@@ -51,6 +54,7 @@ public struct WorkoutRecord: Equatable, Sendable {
         notes: WorkoutNotes = WorkoutNotes(),
         order: [Exercise.ID] = [],
         changes: [WorkoutChange] = [],
+        setCounts: [Exercise.ID: Int] = [:],
         id: UUID? = nil
     ) {
         self.id = id
@@ -68,16 +72,17 @@ public struct WorkoutRecord: Equatable, Sendable {
         self.notes = notes
         self.order = order
         self.changes = changes
+        self.setCounts = setCounts
     }
 
     /// The day it counts for: the date it started, where he was (Ben, 2026-12-01, 9A). Home's This week and the
     /// Calendar mark this day; the Workout tab marks the session's own.
     public var day: Day { Day(startedAt, in: zone) }
 
-    /// How long it took, in minutes: rounded, and at least 1 (the live demo's `Math.max(1, Math.round(clock / 60))`).
+    /// How long it took, in whole minutes (`WholeMinutes`).
     /// Nil while it is in progress. Workout complete's Time and the done card's length.
     public var minutes: Int? {
-        finishedAt.map { max(1, Int(($0.timeIntervalSince(startedAt) / 60).rounded())) }
+        finishedAt.map { WholeMinutes.of($0.timeIntervalSince(startedAt)) }
     }
 
     /// The workout as Finish leaves it at `moment`: finished then, never before it started, and the set `running`,

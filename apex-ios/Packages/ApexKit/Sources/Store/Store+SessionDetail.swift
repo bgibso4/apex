@@ -73,17 +73,18 @@ extension Store: SessionDetailStorage {
             try database.execute(
                 sql: """
                     INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                        logged_at, logged_zone, created_at, updated_at)
-                    SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
+                        kilograms, logged_at, logged_zone, created_at, updated_at)
+                    SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
                     ON CONFLICT (workout_id, exercise_id, set_number) DO UPDATE SET
                         pounds = excluded.pounds, reps = excluded.reps, seconds = excluded.seconds,
-                        meters = excluded.meters, logged_at = excluded.logged_at,
+                        meters = excluded.meters, kilograms = excluded.kilograms, logged_at = excluded.logged_at,
                         logged_zone = COALESCE(logged_zone, excluded.logged_zone),
                         updated_at = MAX(excluded.updated_at, created_at)
                     """,
                 arguments: [
                     Stored.id(UUID()), set.exerciseID, set.number, set.values.pounds, set.values.reps,
-                    set.values.seconds, set.values.meters, set.loggedAt.map(Stored.instant), changed, changed, workout,
+                    set.values.seconds, set.values.meters, set.values.kilograms, set.loggedAt.map(Stored.instant),
+                    changed, changed, workout,
                 ])
         }
         try database.execute(
@@ -103,9 +104,17 @@ extension Store: SessionDetailStorage {
     static func replaceRatings(
         of workout: String, with ratings: [Exercise.ID: Int], changed: String, in database: Database
     ) throws {
+        // A row that holds Edit sets' count stays, its RPE emptied: the count is not the form's to change.
         try database.execute(
             sql: """
-                DELETE FROM workout_exercise WHERE workout_id = ?
+                UPDATE workout_exercise SET rpe = NULL, updated_at = MAX(?, created_at)
+                WHERE workout_id = ? AND sets IS NOT NULL
+                    AND exercise_id NOT IN (\(databaseQuestionMarks(count: ratings.count)))
+                """,
+            arguments: StatementArguments([changed, workout] + Array(ratings.keys)))
+        try database.execute(
+            sql: """
+                DELETE FROM workout_exercise WHERE workout_id = ? AND sets IS NULL
                     AND exercise_id NOT IN (\(databaseQuestionMarks(count: ratings.count)))
                 """,
             arguments: StatementArguments([workout] + Array(ratings.keys)))

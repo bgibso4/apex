@@ -2,20 +2,24 @@ import Foundation
 import OSLog
 import Training
 
-/// History (History Demo; history-decisions): every finished workout, newest first, grouped by run, narrowed by a
-/// quick pill, the search and the filter. Read whole when it appears and when storage rings (decision 3).
+/// History (History Demo; history-decisions): every finished workout and every logged run, newest first, grouped by
+/// run, narrowed by a quick pill, the search and the filter. A run goes with its day's first workout, or has its own
+/// row on a day with none (`CardioFold`). Read whole when it appears and when storage rings (decision 3).
 @Observable public final class HistoryModel: Identifiable {
     /// What the list's place holds.
     public enum Content: Equatable {
         case groups([HistoryGroup])
-        /// No workout has been finished yet.
+        /// No workout has been finished and no run logged yet.
         case noHistory
         /// Nothing passes the pill, the search and the filter.
         case nothingMatches
         case failed(StorageFailure)
     }
 
-    public private(set) var entries: Loaded<[HistoryEntry]> = .loaded([])
+    /// What History lists, newest first, or the failure of its read.
+    private var items: Loaded<[HistoryItem]> = .loaded([])
+    /// The units the runs are written in, read with the rest.
+    private var measures = Measures.standard
     public var pill: QuickPill = .all
     public var query = ""
     public private(set) var filter = HistoryFilter()
@@ -29,13 +33,16 @@ import Training
     /// Opens a workout's Session detail. Whoever pushed History sets it.
     var openSession: (UUID) -> Void = { _ in }
 
-    private let storage: HistoryStorage
+    private let storage: any HistoryStorage & RunLogStorage & UnitsStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
     /// made is named as edited (`ExerciseCatalog`).
     private let programs: () -> [Program]
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    public init(storage: HistoryStorage, programs: @autoclosure @escaping () -> [Program] = Program.builtIn) {
+    public init(
+        storage: any HistoryStorage & RunLogStorage & UnitsStorage,
+        programs: @autoclosure @escaping () -> [Program] = Program.builtIn
+    ) {
         self.storage = storage
         self.programs = programs
         read()
@@ -44,12 +51,19 @@ import Training
     /// Reads it all again.
     public func read() {
         isStale = false
-        entries = .reading("History", logger: logger) {
-            try HistoryEntry.entries(of: storage.history(), programs: programs())
+        items = .reading("History", logger: logger) {
+            try HistoryItem.items(
+                of: HistoryEntry.entries(of: storage.history(), programs: programs()), runs: storage.loggedRuns())
         }
+        measures = storage.readMeasures(logger: logger)
     }
 
-    /// A row's tap: its Session detail.
+    // periphery:ignore - the Mac tests' way in: History's workouts without its runs (WorkoutHistoryTests)
+    /// Every finished workout, newest first, or the failure of the read.
+    public var entries: Loaded<[HistoryEntry]> { items.map { $0.compactMap(\.entry) } }
+
+    /// A row's tap: a workout's Session detail. A run's own row opens nothing yet: its detail sheet is the Run tab's,
+    /// presented from that tab (plan 2026-12-03-runs-everywhere, PR A task 6, NEEDS BEN 8).
     public func open(_ row: HistoryRow) {
         if let id = row.workoutID { openSession(id) }
     }
@@ -63,20 +77,20 @@ import Training
     }
 
     public var content: Content {
-        switch entries {
+        switch items {
         case .failed(let failure): return .failed(failure)
         case .loaded(let all):
             guard !all.isEmpty else { return .noHistory }
             let shown = all.filter(keeps)
             guard !shown.isEmpty else { return .nothingMatches }
             let narrowed = pill != .all || !searched.isEmpty || !filter.isEmpty
-            return .groups(HistoryGroup.groups(of: shown, all: all, counted: !narrowed))
+            return .groups(HistoryGroup.groups(of: shown, all: all, counted: !narrowed, measures: measures))
         }
     }
 
-    /// "Show 12 sessions": how many the list holds with the picks made.
+    /// "Show 12 sessions": how many rows the list holds with the picks made, run rows too (the demo's `nSess`).
     public var showLabel: String {
-        let count = loaded.filter(keeps).count
+        let count = loadedItems.filter(keeps).count
         return count == 1 ? "Show 1 session" : "Show \(count) sessions"
     }
 
@@ -137,22 +151,25 @@ import Training
 
     public func reset() { filter = HistoryFilter() }
 
-    private var loaded: [HistoryEntry] {
-        if case .loaded(let all) = entries { all } else { [] }
+    private var loadedItems: [HistoryItem] {
+        if case .loaded(let all) = items { all } else { [] }
     }
+
+    private var loaded: [HistoryEntry] { loadedItems.compactMap(\.entry) }
 
     private var searched: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Whether `entry` passes the pill, the search (its session's name or an exercise logged in it, ignoring case;
-    /// the export leaves what it matches open) and the filter.
-    private func keeps(_ entry: HistoryEntry) -> Bool {
+    /// Whether `item` passes the pill, the search (a workout's session name or an exercise logged in it, a run
+    /// row's title "Run", ignoring case; the export leaves what it matches open: NEEDS BEN 4) and the filter.
+    private func keeps(_ item: HistoryItem) -> Bool {
         let words = searched
-        let found =
-            words.isEmpty
-            || ([entry.session.name] + entry.trained.map(\.name)).contains {
-                $0.localizedCaseInsensitiveContains(words)
+        let names =
+            switch item {
+            case .workout(let entry, _): [entry.session.name] + entry.trained.map(\.name)
+            case .run: [CardioLine.runKind]
             }
-        return found && pill.keeps(entry) && filter.keeps(entry)
+        let found = words.isEmpty || names.contains { $0.localizedCaseInsensitiveContains(words) }
+        return found && pill.keeps(item) && filter.keeps(item)
     }
 
     private func section(_ group: FilterSection.Group, _ options: [FilterSection.Option]) -> FilterSection {

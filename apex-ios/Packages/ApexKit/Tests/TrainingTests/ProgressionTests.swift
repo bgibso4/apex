@@ -47,6 +47,7 @@ struct ProgressionTests {
         ratings: [Exercise.ID: Int],
         last: [Exercise.ID: LastTime] = [:],
         answers: [Exercise.ID: ProgressionAnswer] = [:],
+        setCounts: [Exercise.ID: Int] = [:],
         program: Program = Self.program
     ) -> LiveWorkout {
         let logged = sets.flatMap { id, values in
@@ -64,7 +65,8 @@ struct ProgressionTests {
                 zone: .gmt,
                 sets: logged,
                 ratings: ratings,
-                answers: answers
+                answers: answers,
+                setCounts: setCounts
             ),
             maxes: ["squat": 300],
             last: last
@@ -80,12 +82,43 @@ struct ProgressionTests {
     }
 
     /// The last time of `row`, in week `week` of this program.
-    private static func last(_ sets: [SetValues], rpe: Int?, week: Int = 1, taken: Double? = nil) -> LastTime {
+    private static func last(
+        _ sets: [SetValues], rpe: Int?, week: Int = 1, taken: Double? = nil, plannedSets: Int? = nil
+    ) -> LastTime {
         LastTime(
             sets: Dictionary(uniqueKeysWithValues: sets.enumerated().map { ($0.offset + 1, $0.element) }),
             rpe: rpe,
             origin: LastTime.Origin(programID: "test", week: week, sessionID: "day"),
-            taken: taken)
+            taken: taken,
+            plannedSets: plannedSets)
+    }
+
+    // MARK: Edit sets (plan 2026-12-03-edit-sets)
+
+    /// A set removed in Edit sets is not a set missed: two of a planned three, the count two, all at their reps.
+    @Test func aSetRemovedInEditSetsIsNotMissed() {
+        let live = workout(["row": Self.sets(165, 8, 8)], ratings: ["row": 7], setCounts: ["row": 2])
+        #expect(entry(live, "row")?.offer == Progression(direction: .stepUp, pounds: 170))
+    }
+
+    /// An added set counts as any other: four at their reps finish the exercise and offer the step up; one under
+    /// its reps is a missed rep.
+    @Test func aSetAddedInEditSetsCountsAsAnyOther() {
+        let done = workout(["row": Self.sets(165, 8, 8, 8, 8)], ratings: ["row": 7], setCounts: ["row": 4])
+        #expect(entry(done, "row")?.offer == Progression(direction: .stepUp, pounds: 170))
+        let short = workout(["row": Self.sets(165, 8, 8, 8, 6)], ratings: ["row": 7], setCounts: ["row": 4])
+        #expect(entry(short, "row")?.offer == nil)
+    }
+
+    /// Last time's count is what its sets are counted against: two done of two kept was not hard, so a hard day
+    /// today does not drop.
+    @Test func lastTimesSetsAreCountedAgainstItsOwnCount() {
+        let last = Self.last(Self.sets(165, 8, 8), rpe: 9, plannedSets: 2)
+        let live = workout(["row": Self.sets(165, 8, 7, 7)], ratings: ["row": 9], last: ["row": last])
+        #expect(entry(live, "row")?.offer == nil)
+        let missed = Self.last(Self.sets(165, 8, 8), rpe: 9)
+        let dropped = workout(["row": Self.sets(165, 8, 7, 7)], ratings: ["row": 9], last: ["row": missed])
+        #expect(entry(dropped, "row")?.offer?.direction == .stepDown)
     }
 
     /// A program's main lift set to Accessory keeps its program's work, planned from percentages with no RPE cap,

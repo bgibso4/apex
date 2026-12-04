@@ -24,7 +24,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
 | The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.2 KB |
 | A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.9 KB |
-| The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
+| The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), the gate-turn lock, a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
 | A make target's behaviour, the run log, a package's version | `docs/areas/commands.md` | "Commands", in full | 6.0 KB |
 | CI's workflow (`ios.yml`, `main-run`) | `docs/areas/ci.md` | part of "Merging" | 1.7 KB |
 | A new dependency or framework import, an outside system reached through Foundation (`URLSession`, `UserDefaults`, iCloud), `scripts/gateways.txt`, a review for gateways | `docs/areas/gateways.md` | part of "Hard rules" | 1.5 KB |
@@ -109,6 +109,7 @@ Debug builds only, so APEX Dev only; a Release build ignores them. Parsed in `Co
 | `-State <name>` | opens the app in a designed state (`make run STATE=`), or with the device lab open at an exhibit (`lab.motion`). An unknown name stops the app with a message listing the known ones |
 | `-Maxes` | with `-UITest -FreshData` only: the fresh database starts with 200 lb for every main lift, so Start asks for no est. 1RM (only `StartAsksJourneyTests` walks the ask) |
 | `-RunTwoDaysAgo` | with `-UITest -FreshData` only: the fresh database starts with a run two days back and no Pain after, so Home's check-in asks about it (`CheckInJourneyTests`) |
+| `-Running <program id>` | with `-UITest -FreshData` only: the fresh database starts with that program running from today, so only Start's own journeys walk Start |
 | `-Weight lb\|kg`, `-Distance mi\|km` | the real app stores that units setting at launch, and it stays until a flag or Settings changes it. A value that is no unit is ignored |
 
 ## Import line
@@ -124,7 +125,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are fourteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are sixteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -156,7 +157,7 @@ A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.pn
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.
-- Keep the simulator booted: a test run boots it after its build and leaves it running, because a run that finds it shut down takes longer (about 10 s on Ben's Mac).
+- Every test run shuts this checkout's simulator down as it ends, pass or fail (`make shutdown`): a booted one holds 9 to 10 GB, and three left up made the Mac swap (2026-12-03). The next run boots it again, about 10 s. `make run` and `make frames` leave it up for looking: shut it down by hand (`make shutdown`) when done.
 - **A simulator test run waits its turn** (Ben, 2026-11-30; `scripts/mac-turn.sh`): one at a time on the Mac across every checkout, then for a calm Mac (the CPU 60% idle or more, no other `xcodebuild`), going ahead marked BUSY after 120 s. Builds, `make fast`, a checkout's setup, `generate` (but as a run's first step), `boot` run by hand and `mocks` wait while a run holds the Mac. Build and test whenever you like, in any checkout, and never arrange turns by hand.
 - **A run marked BUSY that failed only on time limits may be run again, once** (Ben, 2026-11-30): every test passed and its only failures are over time. The worker decides, and reports both runs with their `mac before the run:` lines. The time report says when a run qualifies, and says so on a repeat too: the count of one is yours to keep. A repeat is never repeated, and the limits do not change.
 - Quote the `mac before the run:` line, printed under the time report, beside any time you report.

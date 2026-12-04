@@ -61,7 +61,7 @@ public struct Progression: Equatable, Sendable {
             let planned = program.planned(session, inWeek: origin.week).flatMap(\.members)
                 .first(where: { $0.exercise.id == exerciseID })
         else { return false }
-        return isHard(last.inOrder, planned: planned, rpe: last.rpe)
+        return isHard(last.inOrder, planned: planned.withSets(last.plannedSets), rpe: last.rpe)
     }
 }
 

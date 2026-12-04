@@ -34,6 +34,7 @@
     { "name": "live.exercises", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
     { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
+    { "name": "live.setEditorKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
     { "name": "live.rpe", "page": "design/export/app/live.dc.html", "clicks": ["Effort slider"] },
     { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.kilograms", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
@@ -48,6 +49,7 @@
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.completeKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
+    { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",
@@ -56,6 +58,11 @@
     { "name": "session.read", "page": "design/export/app/session.dc.html" },
     { "name": "session.readKilograms", "page": "design/export/app/session.dc.html" },
     { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
+    {
+      "name": "session.editKilograms",
+      "page": "design/export/app/session.dc.html",
+      "taps": ["•••", "Edit session"]
+    },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
     { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
@@ -95,6 +102,8 @@
     { "name": "calendar.missed", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "calendar.upcoming", "page": "design/export/app/calendar.dc.html", "clicks": ["Upcoming"] },
     { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] },
+    { "name": "calendar.runDay", "page": "design/export/app/calendar.dc.html", "clicks": ["Run day"] },
+    { "name": "calendar.restRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest + run"] },
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },

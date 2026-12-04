@@ -51,7 +51,7 @@ struct ResourcesCard: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
         }
-        .keyboardForm($typing, name: "Link")
+        .keyboardForm($typing)
         .alert("Edit link", isPresented: Binding(holding: $model.linkBeingEdited)) {
             TextField("Title", text: draft(\.title))
             TextField("Address", text: draft(\.address))

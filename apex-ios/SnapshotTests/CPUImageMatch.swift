@@ -30,7 +30,7 @@ enum CPUImageMatch {
         else { return false }
 
         // Within one simulator session a picture matches byte for byte: one comparison settles it.
-        if oldPixels == newPixels { return true }
+        if sameBytes(oldPixels, newPixels) { return true }
 
         // One 32-bit read per pixel: the tests build without optimisation, where a slice per pixel cost about a
         // second a picture.
@@ -45,6 +45,19 @@ enum CPUImageMatch {
                     if deltaE > threshold { return false }
                 }
                 return true
+            }
+        }
+    }
+
+    /// Whether two buffers hold the same bytes, in one `memcmp`: the tests build without optimisation, where
+    /// `Array`'s `==` walked the 12.7 MB of a picture's two buffers element by element, about 0.09 s a picture. It
+    /// can only say they are the same; anything else goes on to the per-pixel comparison.
+    static func sameBytes(_ old: [UInt8], _ new: [UInt8]) -> Bool {
+        guard old.count == new.count else { return false }
+        return old.withUnsafeBytes { oldBytes in
+            new.withUnsafeBytes { newBytes in
+                guard let oldBase = oldBytes.baseAddress, let newBase = newBytes.baseAddress else { return true }
+                return memcmp(oldBase, newBase, oldBytes.count) == 0
             }
         }
     }

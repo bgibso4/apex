@@ -33,7 +33,7 @@ struct SessionEditForm: View {
 
     /// The exercises still holding a set: removing the last set of one takes its card.
     private var cards: [SessionExerciseCard] {
-        page.editExercises.filter { !draft.sets(of: $0.id).isEmpty }
+        page.exercises.filter { !draft.sets(of: $0.id).isEmpty }
     }
 
     var body: some View {
@@ -70,7 +70,7 @@ struct SessionEditForm: View {
                 section("Protocols", note: "Tap to change") { protocols }
             }
         }
-        .keyboardForm($focus, order: order, name: fieldName)
+        .keyboardForm($focus, order: order)
     }
 
     /// Every field in the order the arrows walk them: the workout's note, then each card's RPE, its sets row by
@@ -84,15 +84,6 @@ struct SessionEditForm: View {
                 }
                 return [SessionEditField.Key(exercise: card.id, set: 0, column: 0)] + sets + [.note(card.id)]
             }
-    }
-
-    /// The keyboard bar's name of a field: "Note", "RPE", "Set 2 · Reps".
-    private func fieldName(_ key: SessionEditField.Key) -> String {
-        guard key.set >= 0, let card = cards.first(where: { $0.id == key.exercise }) else {
-            return "Note"
-        }
-        guard key.set > 0, let field = key.column == 1 ? card.loadField : card.valueField else { return "RPE" }
-        return "Set \(key.set) · \(field.name)"
     }
 
     private var protocols: some View {

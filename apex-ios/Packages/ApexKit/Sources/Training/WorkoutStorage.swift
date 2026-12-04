@@ -51,6 +51,10 @@ public protocol WorkoutStorage {
     /// workout is refused.
     func addToWorkout(_ exerciseID: Exercise.ID, plan: WorkoutChange.Plan, order: [Exercise.ID]?) throws
 
+    /// Edit sets' ✓: every exercise's change in one transaction, or none of them (plan 2026-12-03-edit-sets). With no
+    /// workout in progress it throws.
+    func editSets(_ edits: [SetsEdit]) throws
+
     /// Keeps Ben's answer to `exerciseID`'s progression prompt (✓ or ✕), or takes it back with nil (Undo). Answered
     /// again, it changes. A change to the exercise's sets or its rating takes the answer away in the same write.
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws

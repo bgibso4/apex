@@ -1,58 +1,128 @@
+import Core
 import SwiftUI
 
-/// The bar above the keys: previous and next through `order`, the field's name, and Done, which puts the keyboard
-/// away. The arrows are left out when there is one field. SwiftUI's own keyboard toolbar.
+/// The bar above the keys: previous and next at the left when the form has two fields or more, Done at the right,
+/// nothing between, each a glass capsule as iOS draws a keyboard's bar, with no fill behind them. It is ours, not
+/// SwiftUI's keyboard toolbar: that one floats outside the page, so how far to keep a field from it had to be guessed
+/// from what iOS reports of the keyboard, and on Ben's phone (2026-12-03) the guess left Resources' field under it.
+/// A page or sheet insets this one at its bottom (`keyboardBarHost()`), so what it scrolls ends at the bar's top and
+/// the field being typed in is kept clear of it (`KeyboardClearance`).
 /// Design: APEX README, "Forms and editing" › Keyboard (owner 2026-11-09): "The bar above the keys (previous, next,
-/// field name, Done) is the standard SwiftUI keyboard toolbar."
-struct KeyboardBar<Key: Hashable>: ViewModifier {
-    let focus: FocusState<Key?>.Binding
-    /// Every field in the order the arrows walk them.
-    let order: [Key]
-    /// The name the bar shows for a field.
-    let name: (Key) -> String
+/// field name, Done)". The field's name is left out: Ben, 2026-12-03, of its capsule in the middle: "what even is the
+/// link button? And why is it in the middle of the screen?"; of the glass: "The Done looks good".
+struct KeyboardBar: View {
+    let form: KeyboardBarModel.Form
 
-    func body(content: Content) -> some View {
-        content.toolbar {
-            // Only while one of its own fields has the keyboard: a screen's bar would otherwise show over a sheet's.
-            if focus.wrappedValue != nil {
-                ToolbarItemGroup(placement: .keyboard) { items }
+    var body: some View {
+        HStack(spacing: 0) {
+            if form.steps {
+                HStack(spacing: 0) {
+                    arrow("Previous", systemImage: "chevron.up", enabled: form.canGoBack) { form.step(-1) }
+                    arrow("Next", systemImage: "chevron.down", enabled: form.canGoOn) { form.step(1) }
+                }
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .keepsTyping()
             }
+            Spacer()
+            Button("Done", action: form.done)
+                .font(Tokens.Typography.button)
+                .foregroundStyle(Tokens.Color.accent)
+                .padding(.horizontal, Tokens.Spacing.screenPadding)
+                .frame(minHeight: Tokens.Size.tapTarget)
+                .contentShape(.capsule)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .keepsTyping()
         }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Tokens.Spacing.screenPadding)
+        .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder
-    private var items: some View {
-        if order.count > 1 {
-            Button("Previous", systemImage: "chevron.up") { step(by: -1) }
-                .disabled(order.first == focus.wrappedValue)
-            Button("Next", systemImage: "chevron.down") { step(by: 1) }
-                .disabled(order.last == focus.wrappedValue)
-        }
-        KeyboardBarEnd(name: focus.wrappedValue.map(name)) { focus.wrappedValue = nil }
-    }
-
-    private func step(by offset: Int) {
-        guard let field = focus.wrappedValue, let index = order.firstIndex(of: field),
-            order.indices.contains(index + offset)
-        else { return }
-        focus.wrappedValue = order[index + offset]
+    private func arrow(
+        _ title: String, systemImage: String, enabled: Bool, action: @escaping () -> Void
+    ) -> some View {
+        Button(title, systemImage: systemImage, action: action)
+            .labelStyle(.iconOnly)
+            .font(Tokens.Typography.button)
+            .foregroundStyle(enabled ? Tokens.Color.text : Tokens.Color.textMuted)
+            .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+            .contentShape(.rect)
+            .disabled(!enabled)
     }
 }
 
-/// The bar's field name, centred, and Done.
-private struct KeyboardBarEnd: View {
-    let name: String?
+/// The form whose field has the keyboard, for the bar of the page or sheet it is on. Nil while none has.
+@MainActor
+@Observable
+final class KeyboardBarModel {
+    /// What the bar offers the focused form.
+    struct Form {
+        /// Which form this is, so that one leaving clears only its own.
+        let id: UUID
+        /// Whether the form has two fields or more, and so arrows.
+        let steps: Bool
+        let canGoBack: Bool
+        let canGoOn: Bool
+        let step: (Int) -> Void
+        let done: () -> Void
+    }
+
+    var form: Form?
+
+    func leave(_ id: UUID) {
+        if form?.id == id { form = nil }
+    }
+}
+
+extension EnvironmentValues {
+    /// The bar of the page or sheet a form is on; nil outside one.
+    @Entry var keyboardBar: KeyboardBarModel?
+}
+
+/// A page's or sheet's bar: shown at its bottom while one of its forms has the keyboard.
+private struct KeyboardBarHost: ViewModifier {
+    @State private var bar = KeyboardBarModel()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.keyboardBar, bar)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let form = bar.form { KeyboardBar(form: form) }
+            }
+    }
+}
+
+/// A form telling its page's bar it has the keyboard, and what its arrows and Done do.
+private struct KeyboardBarForm: ViewModifier {
+    let steps: KeyboardSteps
+    /// Changes whenever the form's fields do, so the arrows never walk an old order.
+    let order: Int
+    /// Moves the keyboard to the field at that place.
+    let moveTo: (Int) -> Void
     let done: () -> Void
 
-    var body: some View {
-        Spacer()
-        if let name {
-            Text(name)
-                .font(Tokens.Typography.value)
-                .foregroundStyle(Tokens.Color.textSecondary)
+    @Environment(\.keyboardBar) private var bar
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: [steps.position, steps.count, order], initial: true) { show() }
+            .onDisappear { bar?.leave(id) }
+    }
+
+    private func show() {
+        guard steps.showsBar else {
+            bar?.leave(id)
+            return
         }
-        Spacer()
-        Button("Done", action: done)
+        bar?.form = .init(
+            id: id,
+            steps: steps.hasArrows,
+            canGoBack: steps.target(-1) != nil,
+            canGoOn: steps.target(1) != nil,
+            step: { offset in steps.target(offset).map(moveTo) },
+            done: done
+        )
     }
 }
 
@@ -60,25 +130,37 @@ private struct KeyboardBarEnd: View {
 private enum OneField: Hashable { case field }
 
 extension View {
-    /// A form's keyboard: its bar (`KeyboardBar`) for the fields `focus` moves through in `order`, each shown by
-    /// `name`, and the focused one kept clear of it (`KeyboardClearance`). Mark each field `keyboardClearField(_:)`.
-    func keyboardForm<Key: Hashable>(
-        _ focus: FocusState<Key?>.Binding, order: [Key], name: @escaping (Key) -> String
-    ) -> some View {
-        keyboardClearance(focus.wrappedValue).modifier(KeyboardBar(focus: focus, order: order, name: name))
+    /// Insets the keyboard's bar at the bottom of this page's or sheet's scroll view while one of its forms types.
+    func keyboardBarHost() -> some View { modifier(KeyboardBarHost()) }
+
+    /// A form's keyboard: the bar's arrows walk `order`, Done ends typing, and the focused field is kept clear of the
+    /// bar (`KeyboardClearance`). Mark each field `keyboardClearField(_:)`. Every field goes through one of these two
+    /// (`scripts/tests/keyboard-fields.bats`): Log a run's bar of its own drew no Done on Ben's phone.
+    func keyboardForm<Key: Hashable>(_ focus: FocusState<Key?>.Binding, order: [Key]) -> some View {
+        keyboardClearance(focus.wrappedValue)
+            .modifier(
+                KeyboardBarForm(
+                    steps: KeyboardSteps(
+                        position: focus.wrappedValue.flatMap(order.firstIndex(of:)), count: order.count),
+                    order: order.hashValue,
+                    moveTo: { focus.wrappedValue = order[$0] },
+                    done: { focus.wrappedValue = nil }
+                )
+            )
     }
 
-    /// A one-field form's keyboard: its bar, the field's name and Done, and the field kept clear of it. Mark the
-    /// field `keyboardClearField()`.
-    func keyboardForm(_ typing: FocusState<Bool>.Binding, name: String) -> some View {
+    /// A one-field form's keyboard: the bar with Done alone, and the field kept clear of it. Mark the field
+    /// `keyboardClearField()`.
+    func keyboardForm(_ typing: FocusState<Bool>.Binding) -> some View {
         keyboardClearance(typing.wrappedValue ? OneField.field : nil)
-            .toolbar {
-                if typing.wrappedValue {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        KeyboardBarEnd(name: name) { typing.wrappedValue = false }
-                    }
-                }
-            }
+            .modifier(
+                KeyboardBarForm(
+                    steps: KeyboardSteps(position: typing.wrappedValue ? 0 : nil, count: 1),
+                    order: 0,
+                    moveTo: { _ in },
+                    done: { typing.wrappedValue = false }
+                )
+            )
     }
 
     /// Marks a one-field form's field for the clearance around it.

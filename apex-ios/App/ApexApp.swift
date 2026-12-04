@@ -124,18 +124,26 @@ struct ApexApp: App {
                     seconds: 32 * 60
                 ))
         }
+        // `-Running` (a fresh UI test database only): that program started today, the write Start makes.
+        if let id = options.runningProgramID, Program.builtIn.contains(where: { $0.id == id }) {
+            try store.startRun(of: id, on: today())
+        }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
-        // A workout in progress is shown on the lock screen, and a rest's end in a banner (issue 153); a UI test's app
-        // shows neither.
+        // A workout in progress is shown on the lock screen; notifications, through their one gateway: a rest's end
+        // while Settings' Rest timer is on (issue 153), a workout open two hours (issue 283), and the check-in's
+        // morning, which Home schedules. A UI test's app shows none of them, and asks no permission.
+        let notifications = options.isUITest ? nil : SystemNotifications()
         let app = AppModel(
             home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
             bell: bell,
-            presence: options.isUITest
-                ? NoPresence()
-                : PresenceGroup([LiveActivityPresence(), RestBannerPresence()]))
+            presence: Self.presence(notifications, settings: store))
         app.home.version = Self.version
+        if let notifications {
+            notifications.opened = { [weak app] kind in app?.open(kind) }
+            app.home.notifications = notifications
+        }
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.
@@ -145,6 +153,19 @@ struct ApexApp: App {
             app.lab.oldRecords = OldRecordsModel(importer: store, zone: { .autoupdatingCurrent })
         #endif
         return app
+    }
+
+    /// What shows the workout in progress: the lock screen's card and, through the notifications' gateway, a
+    /// rest's end while Settings' Rest timer is on and a workout open two hours. None without the gateway.
+    private static func presence(
+        _ notifications: SystemNotifications?, settings: any NotificationSettingsStorage
+    ) -> any WorkoutPresence {
+        guard let notifications else { return NoPresence() }
+        return PresenceGroup([
+            LiveActivityPresence(),
+            RestTimerSwitch(banner: NoticePresence.restOver(notifications), settings: settings),
+            NoticePresence.longWorkout(notifications),
+        ])
     }
 
     private static func stop(_ message: String) -> Never {

@@ -12,7 +12,7 @@ struct RestOverNoticeTests {
     @Test func aRestHasItsBannerAtItsEnd() throws {
         let glance = WorkoutGlance(session: "Lower", startedAt: .distantPast, exercise: squat, restEndsAt: ends)
 
-        let notice = try #require(RestOverNotice(glance))
+        let notice = try #require(Notice(restOver: glance))
 
         #expect(notice.title == "Rest over")
         #expect(notice.body == "Back Squat · set 3 · 245 lb × 8")
@@ -22,13 +22,13 @@ struct RestOverNoticeTests {
     @Test func noRestHasNoBanner() {
         let glance = WorkoutGlance(session: "Lower", startedAt: .distantPast, exercise: squat, restEndsAt: nil)
 
-        #expect(RestOverNotice(glance) == nil)
+        #expect(Notice(restOver: glance) == nil)
     }
 
     @Test func noSetLeftHasNoBanner() {
         let glance = WorkoutGlance(session: "Lower", startedAt: .distantPast, exercise: nil, restEndsAt: ends)
 
-        #expect(RestOverNotice(glance) == nil)
+        #expect(Notice(restOver: glance) == nil)
     }
 
     /// Several plugs are told the same, in order: the card and the banner.

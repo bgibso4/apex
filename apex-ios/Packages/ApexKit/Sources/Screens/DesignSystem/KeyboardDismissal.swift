@@ -54,13 +54,27 @@ private final class TapAway: UITapGestureRecognizer, UIGestureRecognizerDelegate
         // An alert's own fields type until its buttons close it.
         guard !(front is UIAlertController), let screen = front.view else { return false }
         let point = touch.location(in: screen)
-        return !Self.markers(in: screen).contains { $0.convert($0.bounds, to: screen).contains(point) }
+        return !Self.markers(in: screen).contains { Self.shown(of: $0, in: screen).contains(point) }
     }
 
     func gestureRecognizer(
         _ gestureRecognizer: UIGestureRecognizer,
         shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
     ) -> Bool { true }
+
+    /// Where a marker can be seen: its frame within the scroll view it is in, so a field scrolled under a header or a
+    /// bar counts for nothing there.
+    private static func shown(of marker: UIView, in screen: UIView) -> CGRect {
+        let area = marker.convert(marker.bounds, to: screen)
+        var ancestor = marker.superview
+        while let view = ancestor {
+            if let scrollView = view as? UIScrollView {
+                return area.intersection(scrollView.convert(scrollView.bounds, to: screen))
+            }
+            ancestor = view.superview
+        }
+        return area
+    }
 
     private static func markers(in view: UIView) -> [KeepsTypingMarker.MarkerView] {
         view.subviews.flatMap { subview in

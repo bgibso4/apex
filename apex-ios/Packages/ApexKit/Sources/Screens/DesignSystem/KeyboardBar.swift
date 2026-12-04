@@ -21,6 +21,7 @@ struct KeyboardBar: View {
                     arrow("Next", systemImage: "chevron.down", enabled: form.canGoOn) { form.step(1) }
                 }
                 .glassEffect(.regular.interactive(), in: .capsule)
+                .keepsTyping()
             }
             Spacer()
             Button("Done", action: form.done)
@@ -30,11 +31,11 @@ struct KeyboardBar: View {
                 .frame(minHeight: Tokens.Size.tapTarget)
                 .contentShape(.capsule)
                 .glassEffect(.regular.interactive(), in: .capsule)
+                .keepsTyping()
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Tokens.Spacing.screenPadding)
         .frame(maxWidth: .infinity)
-        .keepsTyping()
     }
 
     private func arrow(

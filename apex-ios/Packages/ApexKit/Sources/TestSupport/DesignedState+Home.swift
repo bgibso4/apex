@@ -58,7 +58,7 @@ extension DesignedState {
     /// finished 54 minutes later with 18 sets, seen that evening. Tuesday's run has its Pain after, so no check-in
     /// asks, as 13c draws none.
     @MainActor private static func evening() -> AppModel {
-        let started = Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
+        let started = Self.demosSessionStart
         let programs = ProgramsModel.samples(
             run: .pillars,
             today: .mockToday,
@@ -90,7 +90,8 @@ extension DesignedState {
     @MainActor private static func programComplete() -> AppModel {
         let monday = Day.fixture("2026-10-19")
         let now = Date(timeIntervalSince1970: 1_792_396_320)  // 2026-10-19T07:52:00Z
-        let missed = Set(["2026-08-14", "2026-08-17", "2026-09-04", "2026-09-22", "2026-10-09"].map(Day.fixture))
+        // The mock's bar: weeks 2, 7 and 11 each one session short, the week-9 deload two.
+        let missed = Set(["2026-08-14", "2026-09-18", "2026-09-28", "2026-09-29", "2026-10-16"].map(Day.fixture))
         let programs = ProgramsModel.samples(run: .pillars, today: monday, now: now) { store in
             try Self.done(in: store, except: missed, weeks: 1...11, before: monday)
         }

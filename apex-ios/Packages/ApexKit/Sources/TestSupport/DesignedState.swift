@@ -212,7 +212,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor private func liveWorkout() -> AppModel {
         let started =
             isComplete
-            ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
+            ? Self.demosSessionStart
             : Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let programs = ProgramsModel.samples(
             programs: livePrograms,
@@ -265,8 +265,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     }
 
     /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
-    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as the demo's columns
-    /// miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's moss.
+    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
+    /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
+    /// moss.
     /// Each in `minutes`, with what `logging` logs in it while it is open.
     static func done(
         in store: Store,

@@ -33,5 +33,7 @@ struct HomeEarnedStatesTests {
         #expect(card.name == "Pillars")
         #expect(card.ran == "11 weeks · Aug 3 – Oct 18")
         #expect(card.stats.first == SummaryStat([.number("91"), .unit("%")], label: "Adherence"))
+        // The mock's misses, weeks 2, 7, 9 and 11, leave weeks 3 to 6 the longest run of full weeks.
+        #expect(card.stats.last == SummaryStat([.number("4"), .unit(" wks")], label: "Best streak"))
     }
 }

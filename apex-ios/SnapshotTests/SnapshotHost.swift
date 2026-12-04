@@ -191,16 +191,17 @@ extension SnapshotHost {
         return !untilPresented
     }
 
-    /// Scrolls the page on the screen `distance` points from its top, as a finger would leave it: the tallest
-    /// scroll view that scrolls vertically, so a row of chips or a week strip is never taken for it. False when
-    /// there is none.
+    /// Scrolls the page on the screen `distance` points from its top, as a finger would leave it, and no further
+    /// than its end: the tallest scroll view that scrolls vertically, so a row of chips or a week strip is never
+    /// taken for it. False when there is none.
     private static func scroll(_ window: UIWindow, by distance: Double) -> Bool {
         let page = scrollViews(in: window)
             .filter { !$0.isHidden && $0.window != nil && $0.contentSize.height > $0.bounds.height }
             .max { $0.bounds.height < $1.bounds.height }
         guard let page else { return false }
+        let end = page.contentSize.height - page.bounds.height + page.adjustedContentInset.bottom
         page.setContentOffset(
-            CGPoint(x: page.contentOffset.x, y: distance - page.adjustedContentInset.top), animated: false)
+            CGPoint(x: page.contentOffset.x, y: min(distance - page.adjustedContentInset.top, end)), animated: false)
         return true
     }
 

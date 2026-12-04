@@ -176,6 +176,9 @@ import Training
         for case .calendar(let calendar) in path {
             calendar.storageChanged()
         }
+        for case .pastPrograms(let past) in path {
+            past.storageChanged()
+        }
         for case .sessionDetail(let detail) in path {
             detail.storageChanged()
         }
@@ -230,6 +233,21 @@ import Training
         calendar.showWorkout = { [weak self] in self?.openSession($0) }
         calendar.showSession = { [weak self] in self?.show($0) }
         path.append(.calendar(calendar))
+    }
+
+    /// Programs' history button: Past programs over Home, a card's summary pushed after it.
+    public func openPastPrograms() {
+        let past = pastPrograms()
+        past.opens = { [weak self] summary in
+            summary.showExercise = { self?.openExercise($0) }
+            self?.path.append(.summary(summary))
+        }
+        path.append(.pastPrograms(past))
+    }
+
+    /// Past programs, their summaries' Recovery cards read from Home's source: Progress's card makes its own here.
+    func pastPrograms() -> PastProgramsModel {
+        programs.pastPrograms(recovery: recoverySource)
     }
 
     /// History, from Calendar's History button.

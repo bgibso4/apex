@@ -31,12 +31,15 @@ struct HomeScreen: View {
             .sensoryFeedback(.success, trigger: model.checkIn.saves)
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
-                case .programs: ProgramsScreen(model: model.programs, open: model.open(program:))
+                case .programs:
+                    ProgramsScreen(
+                        model: model.programs, open: model.open(program:), openPastPrograms: model.openPastPrograms)
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .session(let preview): SessionPreviewScreen(preview: preview)
                 case .calendar(let calendar): CalendarScreen(model: calendar)
                 case .history(let history): HistoryScreen(model: history)
+                case .pastPrograms(let past): PastProgramsScreen(model: past)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
                 case .summary(let summary): ProgramSummaryScreen(model: summary)
                 case .settings(let settings): SettingsScreen(model: settings)

@@ -42,7 +42,7 @@
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .programs, .session, .calendar, .history, .sessionDetail, .summary, .settings, .bringOverReport,
-                    .exercise:
+                    .exercise, .pastPrograms:
                     EmptyView()
                 }
             }

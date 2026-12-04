@@ -248,6 +248,8 @@ import Training
     /// Finish workout, on the last part or in the menu: opens the skip sheet first while an exercise has nothing
     /// logged (issue 152, item 6: Ben, "follow the mock").
     public func askToFinish() {
+        // An empty workout keeps nothing: it is discarded from •••, never finished (`canEnd`).
+        guard !isEmpty else { return }
         if case .left = workout.finish {
             isSkipping = true
         } else {

@@ -52,7 +52,7 @@ import Training
         app.home.secondary(of: home.today)
 
         #expect(try #require(app.workout.live).program == nil)
-        #expect(try fixture.store.currentRun()?.pause != nil)
+        #expect(try fixture.store.currentRun()?.openPause != nil)
     }
 
     // MARK: - Home while it is open
@@ -134,6 +134,63 @@ import Training
         live.addSet("barbell-row")
 
         #expect(rows(of: "barbell-row", in: live).count == before)
+    }
+
+    /// Mock 2a's line: "0 exercises", never "0 of 0 exercises".
+    @Test func anEmptyWorkoutCountsNoExercises() throws {
+        #expect(try begun().count == "0 exercises")
+    }
+
+    /// An empty workout cannot be finished: it would keep a workout with nothing in it. Discard leaves it.
+    @Test func anEmptyWorkoutCannotBeFinished() throws {
+        let app = fixture.appWithNoProgram()
+        app.home.logWithoutProgram()
+        let live = try #require(app.workout.live)
+
+        #expect(!live.canEnd)
+        live.askToFinish()
+
+        #expect(app.workout.complete == nil)
+        #expect(app.workout.live != nil)
+        #expect(!live.isSkipping)
+    }
+
+    /// The never-done set is the live demo's empty-weight card ("Never done falls back to the empty-weight card"):
+    /// its weight and reps are empty to fill in, never 0, and the card says it was never done. Mock 4a draws a dim
+    /// "–" there: NEEDS BEN, default the app's one empty cell.
+    @Test func theNeverDoneSetIsEmptyToFillIn() throws {
+        let live = try begun()
+        add("back-squat", to: live)
+
+        let card = try #require(live.cards.first { $0.card.id == "back-squat" }?.card)
+        let row = try #require(card.rows.first)
+
+        #expect(row.load.isEmpty)
+        #expect(row.value.isEmpty)
+        #expect(card.lastLine == "Never done")
+    }
+
+    /// Once an exercise is in, it can be finished as any workout: Workout complete follows.
+    @Test func itFinishesOnceAnExerciseIsIn() throws {
+        let app = fixture.appWithNoProgram()
+        app.home.logWithoutProgram()
+        let live = try #require(app.workout.live)
+        add("back-squat", to: live)
+
+        #expect(live.canEnd)
+        live.askToFinish()
+        live.confirmFinish()
+
+        #expect(app.workout.complete != nil)
+    }
+
+    /// A program's workout keeps three sets for a never-done exercise it adds (issue 316, point 3, default no).
+    @Test func aProgramsNeverDoneAddKeepsThreeSets() throws {
+        let (_, live) = try fixture.started()
+
+        add("hip-flexor-curl", to: live)
+
+        #expect(rows(of: "hip-flexor-curl", in: live).count == 3)
     }
 
     // MARK: -

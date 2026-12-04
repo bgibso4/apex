@@ -48,6 +48,11 @@ import Training
             self?.workout.start()
             self?.selectedTab = .workout
         }
+        home.startWithoutProgram = { [weak self] in
+            self?.workout.showToday()
+            self?.workout.logWithoutProgram()
+            self?.selectedTab = .workout
+        }
         workout.choosePrograms = { [weak self] in
             self?.selectedTab = .home
             self?.home.openPrograms()

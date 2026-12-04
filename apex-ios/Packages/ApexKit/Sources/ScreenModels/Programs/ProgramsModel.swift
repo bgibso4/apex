@@ -229,6 +229,15 @@ import Training
         }
     }
 
+    /// "Log a workout without a program", under No Active Program and the paused card: starts one now, where the
+    /// phone is, whether a run is on or not, and touches no run (Ben, pick 6: it stands alone). Nil when the write
+    /// went through; when it failed, the failure. The caller reads again.
+    func startWorkoutWithoutProgram() -> StorageFailure? {
+        StorageFailure.writing("Could not start the workout", logger: logger) {
+            try storage.startWorkoutWithoutProgram(at: now(), in: zone())
+        }
+    }
+
     /// The workout in progress as a live workout's model, or nil when none is, or its session is not in the
     /// program this build has. A workout without a program is one whatever run is on or paused. `ended` is called
     /// when it is finished, with Workout complete, or discarded.
@@ -275,7 +284,8 @@ import Training
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
             let workouts = run == nil ? [] : try storage.finishedWorkouts()
-            openWorkout = run == nil ? nil : try storage.openWorkout()
+            // A workout without a program is open with no run as well as with one.
+            openWorkout = try storage.openWorkout()
             workoutDays = try storage.finishedWorkoutDays()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)

@@ -12,7 +12,6 @@ public protocol WorkoutStorage {
     /// after it was finished, it throws.
     func startWorkout(week: Int, sessionID: String, at moment: Date, in zone: TimeZone) throws
 
-    // periphery:ignore - Home's and the Workout tab's way in calls it (PR B of the plan)
     /// Starts a workout without a program at `moment`, in `zone`, whether a run is on or not (plan
     /// 2026-12-04-workout-without-a-program). With a workout in progress, nothing changes and it throws.
     func startWorkoutWithoutProgram(at moment: Date, in zone: TimeZone) throws

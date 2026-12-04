@@ -14,7 +14,8 @@ public nonisolated struct ResumeCard: Equatable, Sendable {
     public let eyebrow: String
     /// The session's name.
     public let title: String
-    /// "Exercise 3 of 6 · Trap Bar Deadlift", or "All 6 exercises logged". The elapsed time follows it (`line(at:)`).
+    /// "Exercise 3 of 6 · Trap Bar Deadlift", "All 6 exercises logged", or "No exercises yet" for a workout
+    /// without a program with none in it yet. The elapsed time follows it (`line(at:)`).
     public let progress: String
     public let segments: [Segment]
     public let primary = "Resume Workout"
@@ -34,7 +35,7 @@ public nonisolated struct ResumeCard: Equatable, Sendable {
         progress =
             exercises.firstIndex { $0.exercise.id == current }
             .map { "Exercise \($0 + 1) of \(exercises.count) · \(exercises[$0].exercise.name)" }
-            ?? "All \(exercises.count) exercises logged"
+            ?? (exercises.isEmpty ? "No exercises yet" : "All \(exercises.count) exercises logged")
         segments = exercises.map { entry in
             entry.isFinished ? .done : entry.exercise.id == current ? .current : .ahead
         }

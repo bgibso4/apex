@@ -12,15 +12,23 @@ extension ExerciseCardView {
         let add: () -> Void
     }
 
-    /// The open card's foot: Add set in Edit sets (plan 2026-12-03-edit-sets), Detail · Swap · Note otherwise.
+    /// The open card's foot: Add set in Edit sets (plan 2026-12-03-edit-sets), Detail · Swap · Note otherwise, with
+    /// Add set above them in a workout without a program (its mock 4a).
     @ViewBuilder var foot: some View {
         if let editing {
-            AddSetButton(action: editing.add)
-                .padding(.top, Metric.footTop)
-                .accessibilityIdentifier("live.addSet.\(card.id)")
+            addSetButton(editing.add)
+        } else if let addSet {
+            addSetButton(addSet)
+            pills
         } else {
             pills
         }
+    }
+
+    private func addSetButton(_ action: @escaping () -> Void) -> some View {
+        AddSetButton(action: action)
+            .padding(.top, Metric.footTop)
+            .accessibilityIdentifier("live.addSet.\(card.id)")
     }
 
     /// Detail · Swap · Note, three tonal pills in a row (workout-decisions, the locked controls: "34pt tonal pills

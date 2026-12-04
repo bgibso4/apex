@@ -9,8 +9,18 @@ extension LiveWorkoutModel {
         return "\(program.name) · Week \(place.week)"
     }
 
-    /// "1 of 6 exercises": finished of all, each member of a superset one.
-    public var count: String { "\(workout.finishedCount) of \(workout.exercises.count) exercises" }
+    /// "1 of 6 exercises": finished of all, each member of a superset one. "0 exercises" while there are none
+    /// (mock 2a of a workout without a program).
+    public var count: String {
+        isEmpty ? "0 exercises" : "\(workout.finishedCount) of \(workout.exercises.count) exercises"
+    }
+
+    /// Nothing in the workout yet: a workout without a program, just started. The Exercises part is its empty card.
+    public var isEmpty: Bool { workout.exercises.isEmpty }
+
+    /// The end button can be tapped: not while Edit sets is open (it is kept or closed first), and not while the
+    /// workout is empty, which would keep a workout with nothing in it (••• › Discard workout leaves it instead).
+    public var canEnd: Bool { !isEmpty && !isEditingSets }
 
     /// What the lock-screen card and the rest-over banner say (`WorkoutPresence`).
     public var glance: WorkoutGlance {

@@ -39,12 +39,12 @@ public struct RootScreen: View {
             if let review = model.review {
                 ProgramReviewScreen(model: review)
                     // In through the last session's Done once Workout complete has started to fade (r1); out over
-                    // what it leaves for (r5).
+                    // what it leaves for (r5), which takes his touches from the start (`leavingLayer`).
                     .transition(
                         .asymmetric(
                             insertion: .opacity.animation(
                                 Tokens.Motion.reviewGroundIn.delay(Tokens.Motion.Duration.reviewGroundDelay)),
-                            removal: .opacity.animation(Tokens.Motion.revealFadeIn)
+                            removal: .opacity.animation(Tokens.Motion.revealFadeIn).combined(with: .leavingLayer)
                         ))
             }
         }

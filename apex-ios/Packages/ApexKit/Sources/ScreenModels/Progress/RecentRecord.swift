@@ -21,7 +21,7 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
             let kind: String =
                 switch record.kind {
                 case .estimatedMax: "Est. 1RM"
-                case .reps(let count, _): "\(count)-rep record"
+                case .reps(let count, _, _): "\(count)-rep record"
                 }
             return Self(
                 id: index,

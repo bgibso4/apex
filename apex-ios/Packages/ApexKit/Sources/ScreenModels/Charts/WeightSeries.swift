@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Training
 
 /// An accessory's weight over a period, as Exercise detail's Weight card draws it (APEX README, "Accessory graph";
 /// plan 2026-12-02-exercise-detail, PR 3; the Accessory demo, Hammer Curl): a step line of the weight used, a grey bar
@@ -57,8 +58,8 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         func along(_ day: Day) -> Double { min(max(Double(day.days(since: days.lowerBound)) / length, 0), 1) }
         let strip = TrendStrip(runs: runs, over: days)
         let inside = sessions.reversed().compactMap { session -> Weighed? in
-            guard days.contains(session.day), let pounds = session.weight, !session.reps.isEmpty else { return nil }
-            return Weighed(session: session, pounds: pounds)
+            guard days.contains(session.day), let set = session.heaviestSet, !session.reps.isEmpty else { return nil }
+            return Weighed(session: session, heaviest: set)
         }
         let bucket = Self.bucket(of: inside.count, over: days)
         let pieces: [Piece] =
@@ -127,10 +128,12 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
     /// The strip's segment a picked bar lights, and the column over the plot.
     public func segment(of bar: Int) -> Int? { strip.segment(on: bars[bar].day) }
 
-    /// A session with the weight it was done at.
+    /// A session with the weight it was done at: its heaviest set's, with its kilograms as typed.
     private struct Weighed: Equatable {
         let session: ExerciseSession
-        let pounds: Double
+        let heaviest: SetValues
+
+        var pounds: Double { heaviest.pounds ?? 0 }
     }
 
     /// A bar before it is scaled: its place, its sessions (the oldest first), and its readout's label.
@@ -199,7 +202,7 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         let context = [block ?? session.program, session.repsLine(), session.rpeText]
         return TrendReadout(
             label: session.day.weekdayMonthAndDay,
-            value: measures.weight(weighed.pounds),
+            value: measures.weight(weighed.pounds, typed: weighed.heaviest.kilograms),
             cornerLabel: "",
             corner: "",
             context: context.compactMap(\.self).joined(separator: " · "))
@@ -219,7 +222,7 @@ public nonisolated struct WeightSeries: Equatable, Sendable {
         ]
         return TrendReadout(
             label: piece.label,
-            value: measures.weight(piece.last.pounds),
+            value: measures.weight(piece.last.pounds, typed: piece.last.heaviest.kilograms),
             cornerLabel: "",
             corner: "",
             context: context.compactMap(\.self).joined(separator: " · "))

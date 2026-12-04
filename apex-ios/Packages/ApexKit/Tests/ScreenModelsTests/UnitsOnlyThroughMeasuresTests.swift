@@ -27,8 +27,12 @@ struct UnitsOnlyThroughMeasuresTests {
                 let file = "\(folder)/\(path)"
                 guard !file.hasPrefix(Self.measures) else { continue }
                 let source = try String(contentsOf: Self.sources.appending(path: file), encoding: .utf8)
-                for piece in LiteralScanner.literals(in: source) where Self.saysAUnit(piece.text) {
-                    written.append("\(file):\(piece.line)")
+                do {
+                    for piece in try LiteralScanner.literals(in: source) where Self.saysAUnit(piece.text) {
+                        written.append("\(file):\(piece.line)")
+                    }
+                } catch let unfinished as LiteralScanner.Unfinished {
+                    written.append("\(file):\(unfinished.line) not read to its end")
                 }
             }
         }
@@ -37,15 +41,31 @@ struct UnitsOnlyThroughMeasuresTests {
     }
 
     /// The scanner itself: every literal's text is found, a comment's is not.
-    @Test func theScanReadsEveryLiteralAndNoComment() {
-        #expect(Self.texts(#"Text("lb") // in kg"#) == ["lb"])
-        #expect(Self.texts(#"Text("\(w) \(isKg ? "kg" : "lb")")"#) == ["", " ", "kg", "lb", ""])
+    @Test func theScanReadsEveryLiteralAndNoComment() throws {
+        #expect(try Self.texts(#"Text("lb") // in kg"#) == ["lb"])
+        #expect(try Self.texts(#"Text("\(w) \(isKg ? "kg" : "lb")")"#) == ["", " ", "kg", "lb", ""])
         #expect(
-            Self.texts("let a = \"\"\"\n    Your squat is 100 lb.\n    \"\"\"") == ["\n    Your squat is 100 lb.\n    "]
+            try Self.texts("let a = \"\"\"\n    Your squat is 100 lb.\n    \"\"\"") == [
+                "\n    Your squat is 100 lb.\n    "
+            ]
         )
-        #expect(Self.texts(##"let b = #"say "lb" here"#"##) == [#"say "lb" here"#])
-        #expect(Self.texts(#"/* "lb" */ let c = "ok", d = "\"lb\"""#) == ["ok", #"\"lb\""#])
-        #expect(Self.texts(#"#if DEBUG units.kg"#).isEmpty)
+        #expect(try Self.texts(##"let b = #"say "lb" here"#"##) == [#"say "lb" here"#])
+        #expect(try Self.texts(#"/* "lb" */ let c = "ok", d = "\"lb\"""#) == ["ok", #"\"lb\""#])
+        #expect(try Self.texts(#"#if DEBUG units.kg"#).isEmpty)
+    }
+
+    /// A `\` continuing a line in a `"""` block still ends it: the literal after it is on its own line.
+    @Test func aLineContinuationKeepsTheLinesCounted() throws {
+        let source = "let a = \"\"\"\n    one \\\n    two\n    \"\"\"\nlet b = \"kg\""
+        #expect(try LiteralScanner.literals(in: source).map(\.line) == [1, 5])
+    }
+
+    /// Source that ends inside a literal or an interpolation was misread: it throws, so the scan fails.
+    @Test func aMisParseFailsTheScan() {
+        #expect(throws: LiteralScanner.Unfinished(line: 1)) {
+            try LiteralScanner.literals(in: #"let a = "never closed"#)
+        }
+        #expect(throws: LiteralScanner.Unfinished.self) { try LiteralScanner.literals(in: #"let a = "\(b"#) }
     }
 
     @Test func theScanFindsAUnitInAnyCaseAfterANumberOrNot() {
@@ -56,5 +76,7 @@ struct UnitsOnlyThroughMeasuresTests {
 
     private static func saysAUnit(_ text: String) -> Bool { text.firstMatch(of: unit) != nil }
 
-    private static func texts(_ source: String) -> [String] { LiteralScanner.literals(in: source).map(\.text) }
+    private static func texts(_ source: String) throws -> [String] {
+        try LiteralScanner.literals(in: source).map(\.text)
+    }
 }

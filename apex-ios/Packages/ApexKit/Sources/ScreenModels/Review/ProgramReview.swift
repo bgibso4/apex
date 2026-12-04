@@ -197,7 +197,7 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
                 Row(
                     name: $0.name,
                     detail: $0.count == 1 ? "1 rep" : "\($0.count) reps",
-                    value: measures.weight($0.pounds),
+                    value: $0.weight,
                     ink: .text
                 )
             }

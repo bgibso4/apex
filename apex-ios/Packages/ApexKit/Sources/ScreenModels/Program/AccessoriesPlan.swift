@@ -44,16 +44,18 @@ public nonisolated struct AccessoriesPlan: Equatable, Sendable {
             .sorted { $0.record.startedAt < $1.record.startedAt }
         rows = program.accessories(inWeek: week).map { planned in
             let id = planned.exercise.id
+            // Each workout's heaviest set, with its kilograms as typed (issue 262, 4).
             let lifted = workouts.filter { $0.session.plansAccessory(id) }.compactMap { entry in
-                entry.record.sets.filter { $0.exerciseID == id && $0.isLogged }.compactMap(\.values.pounds).max()
+                entry.record.sets.filter { $0.exerciseID == id && $0.isLogged && $0.values.pounds != nil }
+                    .map(\.values).max { $0.pounds ?? 0 < $1.pounds ?? 0 }
             }
             let work = progress?.week == nil ? planned.work(by: "×") : "This week \(planned.work(by: "×"))"
-            let weight = lifted.last.map { [measures.weightWithUnit($0)] } ?? []
+            let weight = lifted.last.map { [measures.weightWithUnit($0.pounds ?? 0, typed: $0.kilograms)] } ?? []
             return Row(
                 id: id,
                 name: planned.exercise.name,
                 line: ([work] + weight).joined(separator: " · "),
-                change: Self.change(from: lifted.first, to: lifted.last, in: measures)
+                change: Self.change(from: lifted.first?.pounds, to: lifted.last?.pounds, in: measures)
             )
         }
     }

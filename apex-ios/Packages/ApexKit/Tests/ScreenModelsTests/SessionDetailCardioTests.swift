@@ -2,6 +2,7 @@ import Core
 import Foundation
 import ScreenModels
 import Store
+import Synchronization
 import TestSupport
 import Testing
 import Training
@@ -39,13 +40,31 @@ struct SessionDetailCardioTests {
         #expect(page.thatDay?.recovery == "78%")
     }
 
+    /// Two runs that day, in the order logged. The fixture's store stamps each write with the real clock, to the
+    /// millisecond, so two saves can share an instant: this store's clock ticks a minute a write instead.
     @Test func twoRunsAreTwoRowsInTheOrderLogged() throws {
-        let id = try fixture.finishedSession()
-        try ran()
-        try ran(2, in: 20)
+        let tick = Mutex(fixture.clock.now)
+        let store = try Store(
+            .inMemory,
+            now: {
+                tick.withLock {
+                    $0 += 60; return $0
+                }
+            })
+        try store.startRun(of: "pillars", on: try Self.day("2026-08-03"))
+        let start = fixture.clock.now
+        try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: start, in: .gmt)
+        try store.logSet(
+            exerciseID: "weighted-pull-up", number: 1, values: SetValues(pounds: 45, reps: 5), at: start, in: .gmt)
+        let id = try #require(try store.openWorkout()?.id)
+        try store.finishWorkout(at: start.addingTimeInterval(3_600))
+        let day = try Self.day("2026-08-20")
+        try store.saveRun(LoggedRun(day: day, meters: Measures.meters(3.1, in: .miles), seconds: 28 * 60))
+        try store.saveRun(LoggedRun(day: day, meters: Measures.meters(2, in: .miles), seconds: 20 * 60))
 
-        #expect(try page(id).cardio.map(\.detail).sorted() == ["2 mi · 20 min", "3.1 mi · 28 min"])
-        #expect(try page(id).cardio.count == 2)
+        let page = try LiveFixture.page(of: SessionDetailModel(id: id, storage: store, programs: Program.samples))
+
+        #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2 mi · 20 min"])
     }
 
     @Test func aRunAnotherDayIsNotItsRow() throws {
@@ -87,6 +106,31 @@ struct SessionDetailCardioTests {
         try ran(3.1)
 
         #expect(try page(id).cardio.map(\.detail) == ["5 km · 28 min"])
+    }
+
+    /// A day with no run reads nothing more: History's read, which would fail, is never made.
+    @Test func noRunThatDayReadsNoHistory() throws {
+        let id = try fixture.finishedSession()
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+
+        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+
+        #expect(try LiveFixture.page(of: model).cardio.isEmpty)
+    }
+
+    @Test func aRunAndAFailedHistoryReadIsTheFailure() throws {
+        let id = try fixture.finishedSession()
+        try ran()
+        let storage = FailingStorage(fixture.store)
+        storage.failsHistoryRead = true
+
+        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+
+        guard case .failed = model.page else {
+            Issue.record("expected the page to fail, got \(model.page)")
+            return
+        }
     }
 
     @Test func aFailedRunsReadIsTheFailure() throws {

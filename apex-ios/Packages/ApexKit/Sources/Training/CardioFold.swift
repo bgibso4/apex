@@ -30,7 +30,8 @@ public struct CardioFold: Sendable {
     /// The day's runs, oldest first, when `workout` is that day's first (by its stored id, so a record read
     /// elsewhere matches); none otherwise.
     public func runs(with workout: WorkoutRecord) -> [LoggedRun] {
-        firsts[workout.day]?.id == workout.id ? runs(on: workout.day) : []
+        guard let id = workout.id, firsts[workout.day]?.id == id else { return [] }
+        return runs(on: workout.day)
     }
 
     /// Every run on `day`, oldest first: a day with no workout shows them on its own card.

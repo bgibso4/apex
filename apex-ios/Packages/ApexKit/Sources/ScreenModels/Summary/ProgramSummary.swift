@@ -90,7 +90,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         records = RunRecords(of: oldestFirst, earlier: earlier, measures: measures)
         protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
-        cardio = Self.cardio(of: runs.filter { (run.startedOn...last).contains($0.day) }, measures)
+        // A clock set back can put today, a paused run's last day, before its first: the range holds at one day.
+        cardio = Self.cardio(of: runs.filter { (run.startedOn...max(run.startedOn, last)).contains($0.day) }, measures)
         bodyParts = BodyPartRow.rows(of: oldestFirst)
         mostMissedDay = Self.mostMissed(progress.missed(endingOn: last))?.day
         bestSessionStreak = progress.bestSessionStreak(endingOn: last)
@@ -112,6 +113,7 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             Line(
                 label: "Time",
                 strong: SummaryStat.time(minutes: WholeMinutes.of(seconds)).text,
+                // A run always has a distance (Ben, 2026-12-03), so a pace is always there.
                 rest: measures.paceWithUnit(seconds: seconds, meters: meters).map { " · avg \($0)" } ?? ""
             ),
             Line(

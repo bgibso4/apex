@@ -7,8 +7,10 @@ enum DayRing {
     case today
     case planned
     case notLogged
-    /// The moss circle, ringed in blue when it is today's.
-    case done(isToday: Bool)
+    /// The moss circle, today's as any other's: once done, today is not told apart (Ben, 2026-12-04, after four
+    /// rounds of the day circle: "maybe we're just overthinking it and it should just be the same as the others";
+    /// docs/decisions/2026-12-04-day-circle/).
+    case done
 
     private enum Metric {
         static let todayRing: CGFloat = 2
@@ -31,10 +33,8 @@ enum DayRing {
                 .strokeBorder(
                     Tokens.Color.textMuted,
                     style: StrokeStyle(lineWidth: Metric.notLoggedRing, dash: Metric.notLoggedDash))
-        case .done(let isToday):
-            Circle()
-                .fill(Tokens.Color.moss)
-                .strokeBorder(isToday ? Tokens.Color.accent : .clear, lineWidth: Metric.todayRing)
+        case .done:
+            Circle().fill(Tokens.Color.moss)
         }
     }
 }

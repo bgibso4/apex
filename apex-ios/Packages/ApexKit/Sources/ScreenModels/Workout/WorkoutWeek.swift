@@ -7,7 +7,7 @@ import Training
 /// changed week moves them. Design: design/export/app/workout.dc.html; workout-notes, "The Workout tab at rest".
 ///
 /// A session done, on whatever day, is ticked and its card says so; one not done whose day is behind today reads as
-/// not logged, on the strip and on its card (`RunProgress.isMissed`), and any not done that is not today's offers
+/// not logged, on the strip and on its card (`WeekStripDay.Mark.notLogged`), and any not done that is not today's offers
 /// Do this today (workout-decisions, Locked 2026-11-21: "offered on every unfinished session of the current week").
 public nonisolated struct WorkoutWeek: Equatable, Sendable {
     /// The seven days of the calendar's week, as Home's This week card has them. Other weeks belong to Calendar.
@@ -22,16 +22,17 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
 
     /// `planned` is the run's sessions by the day each is on. `picked` is the day picked on the strip; a day that
     /// is not one of this week's seven is not shown, and the tab is on today. `maxes` are the est. 1RMs in pounds
-    /// by exercise, their weights shown in `measures`.
+    /// by exercise, their weights shown in `measures`. `days` are what was done on which day, whatever the run.
     init(
         _ progress: RunProgress,
         planned: [Day: [RunSession]],
         picked: Day?,
         maxes: [Exercise.ID: Double],
-        measures: Measures
+        measures: Measures,
+        days: WeekStripDay.Days
     ) {
         let today = progress.today
-        let strip = WeekStripDay.week(of: progress, planned: planned, meaning: .session)
+        let strip = WeekStripDay.week(of: progress, planned: planned, meaning: .session, days: days)
         let shown = picked.flatMap { day in strip.contains { $0.day == day } ? day : nil } ?? today
         self.strip = strip
         self.picked = shown
@@ -64,8 +65,9 @@ public nonisolated struct WorkoutWeek: Equatable, Sendable {
         doneWorkout = nil
         card = .session(
             SessionCard(
-                // The demo: "Monday, Aug 17 · Not logged" on a session whose day has passed.
-                eyebrow: progress.isMissed(plannedOn: shown, planned: planned) ? "\(eyebrow) · Not logged" : eyebrow,
+                // The demo: "Monday, Aug 17 · Not logged" on a session whose day has passed; read off the strip, so a
+                // day the strip ticks for another run's workout is never called not logged.
+                eyebrow: strip.first { $0.day == shown }?.mark == .notLogged ? "\(eyebrow) · Not logged" : eyebrow,
                 title: SessionCard.title(of: trained),
                 line: SessionPlan.count(of: trained)
             ),

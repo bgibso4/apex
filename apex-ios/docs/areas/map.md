@@ -82,7 +82,7 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                for a write that failed (failureAlert), a pill that is one of several to pick
                                from (PickPill), the page a tab is built on (TabPage), a card with one thing to do
                                (ActionCardView), a program as a column per week (BlockColumns), a day of a week's
-                               strip (WeekDayCell), what a rest day says (RestDayText), a card's eyebrow, title
+                               strip (WeekDayCell), the run dot under a day's circle (RunDot), what a rest day says (RestDayText), a card's eyebrow, title
                                and line (CardHeading), an earned card (Card(kind: .earned)) and its lap of
                                light (edgeLight), a story that plays as a screen arrives (story,
                                storyRow), the tonal button, a bin (BinButton) and Add set (AddSetButton), shared by

@@ -16,6 +16,9 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
     /// "58 min · 17 of 18 sets · 2 PRs", led by its time on a day of two ("6:10 AM · …"); "6 exercises" planned;
     /// "Not logged" missed. Nil on a rest day. No session's length is said ahead of it (Ben, issue 138).
     public let line: String?
+    /// The day's runs, one line each, after the line ("Run · 3.1 mi · 28 min", Calendar Demo `:66`, `:71`): on a
+    /// done day its first workout's card (`CardioFold`), on any other day its one card.
+    public let cardio: [CardioLine]
     /// The day's Recovery · Sleep · Strain, as Session detail's That day says them: on a done card and today's
     /// only (Locked "Rest days": none on a rest day). Nil with no source or nothing that day.
     public let recovery: SessionDetailPage.ThatDay?
@@ -33,7 +36,13 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
     }
 
     /// The card of `entry`, done that day: `showsTime` on a day of more than one.
-    init(done entry: HistoryEntry, eyebrow: String, showsTime: Bool, recovery: SessionDetailPage.ThatDay?) {
+    init(
+        done entry: HistoryEntry,
+        eyebrow: String,
+        showsTime: Bool,
+        cardio: [CardioLine],
+        recovery: SessionDetailPage.ThatDay?
+    ) {
         let summary = entry.summary
         let parts = [
             showsTime ? entry.record.timeOfDayAsWritten : nil,
@@ -44,6 +53,7 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
             title: entry.session.name,
             isMoved: entry.isMoved,
             line: parts.compactMap(\.self).joined(separator: " · "),
+            cardio: cardio,
             recovery: recovery,
             target: entry.record.id.map(Target.workout)
         )
@@ -54,6 +64,7 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
         title: String,
         isMoved: Bool = false,
         line: String?,
+        cardio: [CardioLine] = [],
         recovery: SessionDetailPage.ThatDay?,
         target: Target? = nil
     ) {
@@ -61,6 +72,7 @@ public nonisolated struct CalendarDayCard: Equatable, Sendable {
         self.title = title
         self.isMoved = isMoved
         self.line = line
+        self.cardio = cardio
         self.recovery = recovery
         self.target = target
     }

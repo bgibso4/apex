@@ -15,13 +15,11 @@ public nonisolated struct Notice: Equatable, Sendable {
         case painCheckIn = "pain-check-in"
     }
 
-    public let kind: Kind
     public let title: String
     public let body: String
     public let firesAt: Date
 
-    init(_ kind: Kind, title: String, body: String, at firesAt: Date) {
-        self.kind = kind
+    init(title: String, body: String, at firesAt: Date) {
         self.title = title
         self.body = body
         self.firesAt = firesAt
@@ -32,7 +30,6 @@ public nonisolated struct Notice: Equatable, Sendable {
     public init?(restOver glance: WorkoutGlance) {
         guard let firesAt = glance.restEndsAt, let exercise = glance.exercise else { return nil }
         self.init(
-            .restOver,
             title: "Rest over",
             body: "\(exercise.name) · set \(exercise.set) · \(exercise.words)",
             at: firesAt
@@ -44,7 +41,6 @@ public nonisolated struct Notice: Equatable, Sendable {
     /// that opens the app; buttons to end it or keep going are not decided (NEEDS BEN). The words are not designed.
     public init(longWorkout glance: WorkoutGlance) {
         self.init(
-            .longWorkout,
             title: "Still training?",
             body: "\(glance.session) has been open for two hours.",
             at: glance.startedAt.addingTimeInterval(Self.longWorkout)
@@ -65,7 +61,6 @@ public nonisolated struct Notice: Equatable, Sendable {
         let firesAt =
             calendar.date(bySettingHour: 8, minute: 0, second: 0, of: morning) ?? morning.addingTimeInterval(8 * 3600)
         self.init(
-            .painCheckIn,
             title: "How’s the pain today?",
             body: "Rate \(run.day.weekday.short)’s \(measures.distanceWithUnit(run.meters)) run.",
             at: firesAt

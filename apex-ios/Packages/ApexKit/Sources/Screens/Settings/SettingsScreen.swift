@@ -119,7 +119,7 @@ struct SettingsScreen: View {
     }
 
     /// A switch that shows the model's answer: a flip it does not take (declined) springs back.
-    private func liveSwitch(isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
+    private func liveSwitch(isOn: Bool, set: @escaping @Sendable (Bool) -> Void) -> some View {
         Toggle("", isOn: Binding(get: { isOn }, set: set))
             .labelsHidden()
             .tint(Tokens.Color.accent)

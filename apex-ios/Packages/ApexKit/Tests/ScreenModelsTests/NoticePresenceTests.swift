@@ -17,7 +17,6 @@ import Testing
     @Test func theLongWorkoutAlertComesTwoHoursAfterTheStart() {
         let notice = Notice(longWorkout: glance())
 
-        #expect(notice.kind == .longWorkout)
         #expect(notice.title == "Still training?")
         #expect(notice.body == "Lower has been open for two hours.")
         #expect(notice.firesAt == started.addingTimeInterval(2 * 60 * 60))

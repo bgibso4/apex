@@ -86,6 +86,8 @@ enum Tokens {
             .sRGB, red: 0x3A / 255, green: 0x3D / 255, blue: 0x45 / 255, opacity: 1)
         static let rowLine = SwiftUI.Color(
             .sRGB, red: 0x1A / 255, green: 0x1D / 255, blue: 0x22 / 255, opacity: 1)
+        static let runArrivalTint = SwiftUI.Color(
+            .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let segmentLit = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let sheet = SwiftUI.Color(
@@ -236,6 +238,14 @@ enum Tokens {
         static let reviewMoreOpen = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.45)
         static let reviewMoreRows = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.32)
         static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
+        static let runAfterFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.16)
+        static let runAfterFold = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.4)
+        static let runFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.32)
+        static let runGapClose = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.42)
+        static let runOpen = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.45)
+        static let runSlideFade = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.22)
+        static let runSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.26)
+        static let runTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.7)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
@@ -261,6 +271,11 @@ enum Tokens {
             static let reviewGroundDelay: TimeInterval = 0.16
             static let reviewMoreRowsDelay: TimeInterval = 0.14
             static let riseStagger: TimeInterval = 0.055
+            static let runAfterFoldDelay: TimeInterval = 0.1
+            static let runFadeInDelay: TimeInterval = 0.16
+            static let runFoldDelay: TimeInterval = 0.08
+            static let runGapCloseDelay: TimeInterval = 0.16
+            static let runTintDelay: TimeInterval = 0.45
             static let storyEdgeDelay: TimeInterval = 0.6
             static let storyRecordRowsDelay: TimeInterval = 1.1
             static let storyRecordStagger: TimeInterval = 0.24
@@ -286,6 +301,7 @@ enum Tokens {
 
         enum Scale {
             static let cardPress: CGFloat = 0.98
+            static let runSlideOut: CGFloat = 0.6
             static let tickPopPeak: CGFloat = 1.14
             static let tickPopStart: CGFloat = 0.84
         }

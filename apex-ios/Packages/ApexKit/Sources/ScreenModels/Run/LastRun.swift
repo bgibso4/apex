@@ -12,6 +12,8 @@ public nonisolated struct LastRun: Equatable, Sendable {
         public let isNewest: Bool
     }
 
+    /// The run's: a new newest run fades in on the card (motion u3, u4).
+    public let id: UUID
     /// "Tue, Aug 18".
     public let date: String
     /// "3.4", and its unit, "mi".
@@ -38,6 +40,7 @@ public nonisolated struct LastRun: Equatable, Sendable {
     /// The first of `runs` (newest first), with the bars of the first eight, on `today`; nil with none.
     init?(_ runs: [LoggedRun], today: Day, measures: Measures) {
         guard let run = runs.first else { return nil }
+        id = run.id
         date = run.day.weekdayMonthAndDay
         distance = measures.distance(run.meters)
         unit = measures.distanceUnit

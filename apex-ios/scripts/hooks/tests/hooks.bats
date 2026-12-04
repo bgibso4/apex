@@ -654,13 +654,14 @@ take_turn() {
 @test "another checkout's lock with its path still makes the stop hook wait" {
   set_swift 'let a = 2'
   mkdir -p "$(dirname "$(turn_lock)")"
+  # Taken before the lock is written, as in "a gate-turn lock that never goes".
+  start=$(now)
   printf 'rev1 #320 21:00:00\n/somewhere/else\n' >"$(turn_lock)"
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -ge 2 ]
+  waited_at_least "$start" 2
 }
 
 # The hook's JSON answer, after what it said on stderr while it waited (bats' run keeps both in $output).

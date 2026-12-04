@@ -76,7 +76,8 @@ extension LiveWorkoutModel {
 
     private func openPicker(_ purpose: ExercisePicker.Purpose) {
         do {
-            let page = try AllExercisesModel.page(storage, [program] + Program.builtIn, Day(now(), in: zone()))
+            let page = try AllExercisesModel.page(
+                storage, (program.map { [$0] } ?? []) + Program.builtIn, Day(now(), in: zone()))
             // The planned exercises stood in for are the workout's still: Undo swap brings them back.
             let held = workout.exercises.flatMap { [$0.exercise.id] + ($0.replaced.map { [$0.id] } ?? []) }
             picker = ExercisePicker(purpose, page: page, excluding: Set(held))

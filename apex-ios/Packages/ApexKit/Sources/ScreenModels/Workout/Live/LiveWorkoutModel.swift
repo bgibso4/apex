@@ -16,8 +16,9 @@ import Training
         case stale
     }
 
-    /// As Home's last read found it: an exercise edited while the workout runs is named as edited.
-    public internal(set) var program: Program
+    /// As Home's last read found it: an exercise edited while the workout runs is named as edited. Nil for a
+    /// workout without a program (`session` is then `Program.Session.withoutProgram`).
+    public internal(set) var program: Program?
     public internal(set) var session: Program.Session
     public internal(set) var record: WorkoutRecord
     /// What the program plans with what was logged laid over it.
@@ -81,7 +82,7 @@ import Training
     static let staleAfter: TimeInterval = 4 * 60 * 60
 
     package init(
-        program: Program,
+        program: Program?,
         session: Program.Session,
         record: WorkoutRecord,
         storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage,

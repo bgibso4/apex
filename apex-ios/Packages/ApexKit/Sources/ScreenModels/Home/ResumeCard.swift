@@ -21,11 +21,11 @@ public nonisolated struct ResumeCard: Equatable, Sendable {
     /// When the workout started: the elapsed time counts from it.
     public let startedAt: Date
 
-    /// The open `record` of `session` in `program`. Every member of a superset is an exercise, as the live workout
+    /// The open `record` of `session` in `program` (nil: without one, `Program.Session.withoutProgram`). Every member of a superset is an exercise, as the live workout
     /// counts them; done is every set logged (`LiveWorkout.Entry.isFinished`), and the current one is the one the
     /// live workout opens (`LiveWorkout.firstUnfinished`: in a superset, its open member), so Home names what
     /// Resume opens.
-    init(_ record: WorkoutRecord, of session: Program.Session, in program: Program) {
+    init(_ record: WorkoutRecord, of session: Program.Session, in program: Program?) {
         let workout = LiveWorkout(program: program, session: session, record: record, maxes: [:])
         let exercises = workout.exercises
         let current = workout.firstUnfinished

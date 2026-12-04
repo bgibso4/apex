@@ -56,6 +56,20 @@ import Training
         read()
     }
 
+    /// `workout`'s program and session: none and `Program.Session.withoutProgram` for a workout without a program.
+    private static func session(
+        of workout: FinishedWorkout, among programs: [Program]
+    ) throws -> (Program?, Program.Session) {
+        guard let run = workout.run else { return (nil, .withoutProgram) }
+        guard let program = programs.first(where: { $0.id == run.programID }),
+            let session = program.sessions.first(where: { $0.id == workout.record.place?.sessionID })
+        else {
+            throw HistoryEntry.NotInThisBuild(
+                description: "The session is of a program this build does not have: \(run.programID)")
+        }
+        return (program, session)
+    }
+
     /// Reads it again. A workout no longer there takes the page off the path.
     public func read() {
         isStale = false
@@ -63,12 +77,7 @@ import Training
         page = .reading("The session", logger: logger) {
             guard let workout = try storage.finishedWorkout(id) else { return nil }
             record = workout.record
-            guard let program = programs().first(where: { $0.id == workout.run.programID }),
-                let session = program.sessions.first(where: { $0.id == workout.record.sessionID })
-            else {
-                throw HistoryEntry.NotInThisBuild(
-                    description: "The session is of a program this build does not have: \(workout.run.programID)")
-            }
+            let (program, session) = try Self.session(of: workout, among: programs())
             return SessionDetailPage(
                 program: program,
                 session: session,

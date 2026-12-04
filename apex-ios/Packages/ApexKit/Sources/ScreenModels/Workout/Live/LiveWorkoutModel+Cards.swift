@@ -3,8 +3,11 @@ import Training
 /// Opening and closing an exercise's card, and the progression prompt under its RPE row (APEX README, "Workout
 /// session, progression prompt", "when the progression prompt shows"; plan 2026-12-01-workout-finishing, 6c).
 extension LiveWorkoutModel {
-    /// "Pillars · Week 3": the program and the week, over the session's name.
-    public var eyebrow: String { "\(program.name) · Week \(record.week)" }
+    /// "Pillars · Week 3": the program and the week, over the session's name. "Without a program" without one.
+    public var eyebrow: String {
+        guard let program, let place = record.place else { return WithoutProgram.line }
+        return "\(program.name) · Week \(place.week)"
+    }
 
     /// "1 of 6 exercises": finished of all, each member of a superset one.
     public var count: String { "\(workout.finishedCount) of \(workout.exercises.count) exercises" }

@@ -87,6 +87,11 @@ final class FailingStorage: AppStorage {
         try store.startWorkout(week: week, sessionID: sessionID, at: moment, in: zone)
     }
 
+    func startWorkoutWithoutProgram(at moment: Date, in zone: TimeZone) throws {
+        if failsWrites { throw Failed() }
+        try store.startWorkoutWithoutProgram(at: moment, in: zone)
+    }
+
     func logSet(exerciseID: Exercise.ID, number: Int, values: SetValues, at moment: Date, in zone: TimeZone) throws {
         if failsWrites { throw Failed() }
         try store.logSet(exerciseID: exerciseID, number: number, values: values, at: moment, in: zone)
@@ -194,7 +199,7 @@ final class FailingStorage: AppStorage {
         return try store.liftHistories(of: exerciseIDs)
     }
 
-    func history() throws -> [RunHistory] {
+    func history() throws -> WorkoutHistory {
         if failsReads || failsHistoryRead { throw Failed() }
         return try store.history()
     }

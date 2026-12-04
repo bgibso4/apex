@@ -128,12 +128,13 @@ public struct LiveWorkout: Equatable, Sendable {
     private let rests: RestLengths
     private let sets: [LoggedSet]
 
-    /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
+    /// `record` is the workout as stored, `program` its program (nil without one: `session` is then
+    /// `Program.Session.withoutProgram`, and every exercise is one Ben added); `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
     /// done in each exercise the last time, which any other weight starts from (5A); `histories` what each
     /// exercise's PRs are judged against; `plannedWeight` the pounds a main lift is planned at, `percent` of its
     /// est. 1RM: to 5 lb unless the screen gives its Weight setting's step (`Measures.plannedWeight`, 2.5 kg).
     public init(
-        program: Program,
+        program: Program?,
         session: Program.Session,
         record: WorkoutRecord,
         maxes: [Exercise.ID: Double],
@@ -143,14 +144,14 @@ public struct LiveWorkout: Equatable, Sendable {
             Double(PlannedWeight.pounds(percent: $0, of: $1))
         }
     ) {
-        rests = program.rests
+        rests = program?.rests ?? .byKind
         sets = record.sets
         let written = Dictionary(
             session.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
-        let programs = [program] + Program.builtIn
-        let changed = Self.changed(
-            program.planned(session, inWeek: record.week), by: record.changes, among: programs, last: last)
+        let programs = (program.map { [$0] } ?? []) + Program.builtIn
+        let planned = program.flatMap { program in record.place.map { program.planned(session, inWeek: $0.week) } }
+        let changed = Self.changed(planned ?? [], by: record.changes, among: programs, last: last)
         let placed = WorkoutOrder.arranged(
             Array(changed.slots.enumerated()), by: record.order, id: { $0.element.id })
         exercises = placed.flatMap { place, slot in

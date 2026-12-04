@@ -69,7 +69,9 @@ extension Store: OldRecordsImport {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
-                id, runID, workout.week, workout.sessionID, Stored.instant(workout.startedAt), workout.zone.identifier,
+                // An old workout always has its run's session: a place missing is refused by the table's check.
+                id, runID, workout.place?.week, workout.place?.sessionID, Stored.instant(workout.startedAt),
+                workout.zone.identifier,
                 finished, made,
                 made,
             ])

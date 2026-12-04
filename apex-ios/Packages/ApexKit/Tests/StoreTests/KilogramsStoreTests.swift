@@ -62,7 +62,7 @@ struct KilogramsStoreTests {
         try store.saveWorkout(id, edit)
 
         #expect(try #require(try store.finishedWorkout(id)).record.sets.map(\.values) == [Self.typed])
-        #expect(try store.history().flatMap(\.workouts).flatMap(\.sets).map(\.values) == [Self.typed])
+        #expect(try store.history().runs.flatMap(\.workouts).flatMap(\.sets).map(\.values) == [Self.typed])
     }
 
     /// `v22` adds the columns and leaves every row before it in pounds, with none.

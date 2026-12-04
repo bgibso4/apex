@@ -16,8 +16,9 @@ public struct DoneSession: Equatable, Sendable {
         self.day = day
     }
 
-    /// The session `workout` did, on the day it counts for.
-    public init(_ workout: WorkoutRecord) {
-        self.init(week: workout.week, sessionID: workout.sessionID, on: workout.day)
+    /// The session `workout` did, on the day it counts for. Nil for a workout without a program, which did none.
+    public init?(_ workout: WorkoutRecord) {
+        guard let place = workout.place else { return nil }
+        self.init(week: place.week, sessionID: place.sessionID, on: workout.day)
     }
 }

@@ -6,8 +6,9 @@ import Training
 /// change to an exercise's sets or rating, its answer in `workout_progression`: `Store+Progressions.swift`; for a set
 /// logged, its reason in `workout_skip_reason`: `Store+SkipReasons.swift`; the set running stopped at the end:
 /// `Store+Timers.swift`): every statement that reads or writes them. Each
-/// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one, and which is
-/// always of the run the app is on: ending a run, or starting the next, finishes it (`Store+ProgramRuns.swift`).
+/// write acts on the workout in progress (`finished_at IS NULL`), of which `workout_open` allows one: of the run
+/// the app is on (ending a run, or starting the next, finishes it: `Store+ProgramRuns.swift`), or of no program,
+/// which no run's end touches.
 extension Store: WorkoutStorage {
     public func openWorkout() throws -> WorkoutRecord? {
         try queue.read { database in
@@ -15,8 +16,8 @@ extension Store: WorkoutStorage {
                 database,
                 sql: """
                     SELECT workout.id, week, session_id, started_at, started_zone, finished_at FROM workout
-                    JOIN program_run AS run ON run.id = workout.run_id
-                    WHERE finished_at IS NULL AND run.ended_on IS NULL
+                    LEFT JOIN program_run AS run ON run.id = workout.run_id
+                    WHERE finished_at IS NULL AND (workout.run_id IS NULL OR run.ended_on IS NULL)
                     """)
             guard let row else { return nil }
             return try Self.workout(row, in: database, withWhatItHolds: true)
@@ -38,6 +39,24 @@ extension Store: WorkoutStorage {
                 arguments: [
                     Stored.id(UUID()), week, sessionID, Stored.instant(moment), zone.identifier, made, made,
                 ]
+            )
+            guard database.changesCount == 1 else { throw StoreError.notStarted }
+        }
+    }
+
+    // periphery:ignore - its tests use it now; Home's and the Workout tab's way in calls it (PR B of plan
+    // 2026-12-04-workout-without-a-program)
+    /// A workout without a program, run or none. With a workout in progress, nothing is written, and it throws.
+    public func startWorkoutWithoutProgram(at moment: Date, in zone: TimeZone) throws {
+        let made = Stored.instant(now())
+        try write { database in
+            try database.execute(
+                sql: """
+                    INSERT INTO workout (id, started_at, started_zone, created_at, updated_at)
+                    SELECT ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (SELECT 1 FROM workout WHERE finished_at IS NULL)
+                    """,
+                arguments: [Stored.id(UUID()), Stored.instant(moment), zone.identifier, made, made]
             )
             guard database.changesCount == 1 else { throw StoreError.notStarted }
         }
@@ -283,9 +302,12 @@ extension Store: WorkoutStorage {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }
         let id: String = row["id"]
+        // All three or none, as the table's check holds them (v24).
+        let week: Int? = row["week"]
+        let sessionID: String? = row["session_id"]
+        let place = week.flatMap { week in sessionID.map { SessionPlace(week: week, sessionID: $0) } }
         return WorkoutRecord(
-            week: row["week"],
-            sessionID: row["session_id"],
+            place: place,
             startedAt: try Stored.date(row["started_at"]),
             zone: zone,
             finishedAt: try (row["finished_at"] as String?).map(Stored.date),

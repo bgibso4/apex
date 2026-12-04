@@ -14,7 +14,7 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         public let rows: [HistoryRow]
     }
 
-    /// The run's stored id.
+    /// The run's stored id; `HistoryItem.withoutProgram` or `.runsAlone` for the groups of no run.
     public let id: String
     public let title: String
     /// "35 sessions": the workouts, never the run rows (the demo's lean build). Nil while a pill, the search or the
@@ -28,8 +28,8 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         var groups: [Self] = []
         var start = items.startIndex
         while start < items.endIndex {
-            let run = items[start].place?.runID
-            let end = items[start...].firstIndex { $0.place?.runID != run } ?? items.endIndex
+            let group = items[start].groupID
+            let end = items[start...].firstIndex { $0.groupID != group } ?? items.endIndex
             groups.append(Self(items[start..<end], counted: counted, twice: twice, measures: measures))
             start = end
         }
@@ -38,17 +38,18 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
 
     private init(_ items: ArraySlice<HistoryItem>, counted: Bool, twice: Set<Day>, measures: Measures) {
         let rows = { (item: HistoryItem) in HistoryRow(item, showsTime: twice.contains(item.day), measures: measures) }
-        guard let place = items[items.startIndex].place else {
+        let first = items[items.startIndex]
+        id = first.groupID
+        guard id != HistoryItem.runsAlone else {
             // Runs logged with no workout in any program run: one group of their own (not designed).
-            id = "runs"
             title = "Runs"
             count = nil
             cards = [Card(id: 0, label: nil, rows: items.map(rows))]
             return
         }
-        let program = place.program
-        id = place.runID
-        title = "\(program.name) · \(place.run.startedOn.monthAndDay)"
+        // Nil for workouts without a program: no date in the title, no blocks, a card a month.
+        let place = first.place
+        title = place.map { "\($0.program.name) · \($0.run.startedOn.monthAndDay)" } ?? WithoutProgram.line
         let sessions = items.count { $0.entry != nil }
         count = counted ? (sessions == 1 ? "1 session" : "\(sessions) sessions") : nil
         var cards: [Card] = []
@@ -58,15 +59,18 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         for item in items {
             // The block of the day it was done, as the demo dates a row: a session left from a week before
             // goes under the block it was done in.
-            let week = place.run.week(on: item.day, of: program) ?? item.entry?.record.week
-            let block = week.flatMap(program.blockIndex(ofWeek:))
+            let block = place.flatMap { place in
+                (place.run.week(on: item.day, of: place.program) ?? item.entry?.record.place?.week)
+                    .flatMap(place.program.blockIndex(ofWeek:))
+            }
             let month = String(item.day.iso.prefix(7))
             if let last, last == (block, month) {
                 shown.append(rows(item))
                 continue
             }
             if !shown.isEmpty { cards.append(Card(id: cards.count, label: label, rows: shown)) }
-            label = last?.block == block ? nil : Self.label(ofBlock: block, of: program, in: place.run)
+            label =
+                last?.block == block ? nil : place.flatMap { Self.label(ofBlock: block, of: $0.program, in: $0.run) }
             shown = [rows(item)]
             last = (block, month)
         }

@@ -1,26 +1,41 @@
 import Core
 import Training
 
-/// What History's one read says of each exercise: the last day it was logged and its best set (plan
-/// 2026-12-02-all-exercises, rule 3). Worked out once a read, for every exercise.
+/// What History's one read says of each exercise: the last day it was logged, its best set (plan
+/// 2026-12-02-all-exercises, rule 3), the sets of its last workout and how many workouts it was done in (Add
+/// exercise's rows and orders). Worked out once a read, for every exercise.
 package struct ExerciseFigures: Sendable {
     private var last: [Exercise.ID: Day] = [:]
     private var sets: [Exercise.ID: [SetValues]] = [:]
+    private var lastSets: [Exercise.ID: [SetValues]] = [:]
+    private var workouts: [Exercise.ID: Int] = [:]
     private let measures: Measures
 
     /// `entries` newest first, as History reads them; a best weight shown through `measures`.
     init(_ entries: [HistoryEntry], measures: Measures) {
         self.measures = measures
         for entry in entries {
-            for set in entry.record.sets where set.isLogged {
+            let logged = entry.record.sets.filter(\.isLogged).sorted { $0.number < $1.number }
+            for set in logged {
                 if last[set.exerciseID] == nil { last[set.exerciseID] = entry.day }
                 sets[set.exerciseID, default: []].append(set.values)
+            }
+            for id in Set(logged.map(\.exerciseID)) {
+                workouts[id, default: 0] += 1
+                // Newest first: the first workout met is the last one.
+                if lastSets[id] == nil { lastSets[id] = logged.filter { $0.exerciseID == id }.map(\.values) }
             }
         }
     }
 
     /// The last day `id` was logged; nil when never.
     func lastDay(of id: Exercise.ID) -> Day? { last[id] }
+
+    /// The sets logged of `id` in the last workout that did it, in their order; empty when never.
+    func lastSets(of id: Exercise.ID) -> [SetValues] { lastSets[id] ?? [] }
+
+    /// How many workouts logged a set of `id`.
+    func timesDone(_ id: Exercise.ID) -> Int { workouts[id] ?? 0 }
 
     func row(of exercise: Exercise, today: Day) -> ExerciseRow {
         ExerciseRow(

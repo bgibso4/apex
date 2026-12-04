@@ -1,8 +1,9 @@
 import Training
 
-/// The live workout's sheet of exercises to pick from (plan 2026-12-02-live-card-actions, section 5): All
-/// exercises' list and search, leaving out the archived and those already in the workout. Swap's ("Swap for
-/// today", the live demo's sheet with no suggestions and no reason: NEEDS BEN) swaps on a tap; Add exercise's picks
+/// The live workout's sheet of exercises to pick from (plan 2026-12-02-live-card-actions, section 5), leaving out
+/// the archived. Swap's ("Swap for today", the live demo's sheet with no suggestions and no reason yet) is All
+/// exercises' list and search without those already in the workout, and swaps on a tap. Add exercise's is its own
+/// list (`list`: the filter, the order and the README's rows, those already in the workout among them), and picks
 /// a row, then places it with Do it next or Add to end.
 public struct ExercisePicker: Equatable, Sendable {
     public enum Purpose: Equatable, Sendable {
@@ -16,6 +17,12 @@ public struct ExercisePicker: Equatable, Sendable {
     let excluded: Set<Exercise.ID>
     /// What is typed in the search field.
     public var search = ""
+    /// Add exercise's filter, from its Filter page: it opens on all, and only it lights the button's dot.
+    public var filter = ExerciseFilter()
+    /// Add exercise's order, from its Filter page: it opens on Recent.
+    public var order = Order.recent
+    /// Add exercise's Filter page is pushed in the sheet.
+    public var isFiltering = false
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
 
@@ -39,7 +46,13 @@ public struct ExercisePicker: Equatable, Sendable {
         return "\(planned.name) stays in the program"
     }
 
-    /// The rows, A–Z under their letters, narrowed by the search.
+    /// The Filter page opens: the row picked is let go, as the demo's (`aFOpenT`).
+    public mutating func openFilter() {
+        picked = nil
+        isFiltering = true
+    }
+
+    /// Swap's rows, A–Z under their letters, narrowed by the search.
     public var sections: [ExerciseSection] {
         page.sections(matching: search, filter: ExerciseFilter(), excluding: excluded)
     }

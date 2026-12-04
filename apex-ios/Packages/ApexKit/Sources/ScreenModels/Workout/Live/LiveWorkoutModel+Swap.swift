@@ -29,7 +29,8 @@ extension LiveWorkoutModel {
     /// ••• › Add exercise.
     public func openAdd() { openPicker(.add) }
 
-    /// A row tapped: Swap swaps at once and the sheet closes; Add exercise picks it, or lets it go when picked.
+    /// A row tapped: Swap swaps at once and the sheet closes; Add exercise picks it, or lets it go when picked. A row
+    /// already in the workout picks nothing.
     public func pickRow(_ id: Exercise.ID) {
         guard let picker else { return }
         switch picker.purpose {
@@ -38,6 +39,7 @@ extension LiveWorkoutModel {
             self.picker = nil
             openExercise = id
         case .add:
+            guard !picker.excluded.contains(id) else { return }
             self.picker?.picked = picker.picked == id ? nil : id
         }
     }

@@ -48,13 +48,15 @@ extension DesignedState {
             // its Pain after not given.
             return AppModel(
                 home: HomeModel(
-                    programs: .samples(run: .pillars, today: .mockToday, now: .mockNow, workout: Self.record),
+                    programs: .samples(
+                        run: .pillars, today: .mockToday, now: .mockNow, workout: { try Self.record(in: $0) }),
                     recovery: SampleRecovery()))
         }
     }
 
     /// Home Explorations 13c: the demo's record, then today's Upper Strength · Heavy Pull, started at 7:02 and
-    /// finished 54 minutes later, seen that evening. Its check-in is not due until the next day.
+    /// finished 54 minutes later with 18 sets, seen that evening. Tuesday's run has its Pain after, so no check-in
+    /// asks, as 13c draws none.
     @MainActor private static func evening() -> AppModel {
         let started = Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
         let programs = ProgramsModel.samples(
@@ -62,15 +64,21 @@ extension DesignedState {
             today: .mockToday,
             now: Date(timeIntervalSince1970: 1_787_260_680)  // 2026-08-20T21:18:00Z, 13c's clock
         ) { store in
-            try Self.record(in: store)
+            try Self.record(in: store, runAnswered: true)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
-            for number in 1...4 {
-                try store.logSet(
-                    exerciseID: "weighted-pull-up",
-                    number: number,
-                    values: SetValues(pounds: 45, reps: 5),
-                    at: started.addingTimeInterval(Double(number) * 60),
-                    in: .gmt)
+            // 13c's 18 sets: the session's lifts as the live demo logs them, but the Copenhagen Plank.
+            var moment = started
+            for (id, sets, values) in [
+                ("weighted-pull-up", 4, SetValues(pounds: 45, reps: 5)),
+                ("barbell-row", 4, SetValues(pounds: 165, reps: 8)),
+                ("overhead-press", 3, SetValues(pounds: 95, reps: 6)),
+                ("plyo-push-up", 3, SetValues(reps: 8)),
+                ("hammer-curl", 4, SetValues(pounds: 30, reps: 12)),
+            ] {
+                for number in 1...sets {
+                    moment.addTimeInterval(120)
+                    try store.logSet(exerciseID: id, number: number, values: values, at: moment, in: .gmt)
+                }
             }
             try store.finishWorkout(at: started.addingTimeInterval(54 * 60))
         }
@@ -94,10 +102,15 @@ extension DesignedState {
     /// Monday, which its This week draws dashed. Its check-in is the demo's run, Tuesday 18 August, 3.4 mi in 32
     /// min ("Tue’s run · 32 min · 3.4 mi"), logged on the Run tab with no Pain after: two days before the day the
     /// mocks are drawn on, so asked as "Run 2 days ago".
-    private static func record(in store: Store) throws {
+    /// `runAnswered` gives the run its Pain after, for a state whose design draws no check-in.
+    private static func record(in store: Store, runAnswered: Bool = false) throws {
         try done(in: store, except: [.fixture("2026-08-14"), .fixture("2026-08-17")], minutes: 32)
         try store.saveRun(
-            LoggedRun(day: .fixture("2026-08-18"), meters: Measures.meters(3.4, in: .miles), seconds: 32 * 60))
+            LoggedRun(
+                day: .fixture("2026-08-18"),
+                meters: Measures.meters(3.4, in: .miles),
+                seconds: 32 * 60,
+                painAfter: runAnswered ? 0 : nil))
     }
 }
 

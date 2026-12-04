@@ -17,6 +17,9 @@ struct HomeEarnedStatesTests {
         #expect(card.title == "Upper Strength · Heavy Pull")
         #expect(card.date == "Thursday, Aug 20")
         #expect(card.stats.first == SummaryStat([.number("54"), .unit(" min")], label: "Time"))
+        #expect(card.stats.dropFirst().first == SummaryStat([.number("18")], label: "Sets"))
+        // 13c draws no check-in: Tuesday's run has its Pain after.
+        #expect(model.home.checkIn.card == .loaded(nil))
     }
 
     /// Home Explorations 15a in 18a's Home: Pillars past its eleventh week, the celebration card above Up next.

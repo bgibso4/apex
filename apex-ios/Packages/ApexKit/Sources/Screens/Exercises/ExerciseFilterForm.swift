@@ -27,7 +27,7 @@ struct ExerciseFilterForm: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: 0) {
             labels
                 .padding(.top, Metric.labelsTop)
                 .padding(.bottom, Metric.labelToRollers)
@@ -37,6 +37,7 @@ struct ExerciseFilterForm: View {
             if let order {
                 Eyebrow(text: "Sort")
                     .padding(.horizontal, Metric.sortInset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, Metric.sortTop)
                     .padding(.bottom, Metric.sortToSwitch)
                 SegmentSwitch(segments: ExercisePicker.Order.allCases.map { ($0.rawValue, $0) }, selection: order)

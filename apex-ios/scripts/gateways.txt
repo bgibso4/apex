@@ -48,6 +48,9 @@ SnapshotTesting SnapshotTests/
 # The lock-screen card (issue 153): the Live Activity in Screens, drawn by the widget extension's one file.
 ActivityKit Packages/ApexKit/Sources/Screens/LockScreen/
 WidgetKit Widgets/
+# The card's Log set (issue 153, layout "5+"): the one intent, in Screens; the app lists the package's intents and
+# registers what a tap reaches, and the extension lists them too (Apple's build needs the list in each target).
+AppIntents Packages/ApexKit/Sources/Screens/LockScreen/ App/ApexIntents.swift Widgets/ApexWidgets.swift
 # Notifications: the rest-over banner (issue 153, 1c) and the permission Settings asks (SystemNotifications).
 UserNotifications Packages/ApexKit/Sources/Screens/Notifications/
 

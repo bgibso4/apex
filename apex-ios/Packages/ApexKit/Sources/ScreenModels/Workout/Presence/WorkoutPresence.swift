@@ -7,6 +7,8 @@ public protocol WorkoutPresence {
     func show(_ glance: WorkoutGlance)
     /// No workout is in progress: finished, discarded, its run ended, or none was.
     func end()
+    /// Waits until every change told so far has reached the system.
+    func settled() async
 }
 
 /// No plug: designed states, pictures and the Mac tests that are not about the card.
@@ -14,4 +16,5 @@ public struct NoPresence: WorkoutPresence {
     public init() {}
     public func show(_ glance: WorkoutGlance) {}
     public func end() {}
+    public func settled() async {}
 }

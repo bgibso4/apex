@@ -96,6 +96,26 @@ import Training
         #expect(row.sets == "2 sets")
     }
 
+    /// Done in the middle of a run, it splits the run's group in two: each its own id, each counting the run's every
+    /// workout.
+    @Test func historySplitsARunAroundIt() throws {
+        let app = try fixture.app()
+        let store = fixture.store
+        let session = "upper-strength-heavy-pull"
+        try store.startWorkout(week: 2, sessionID: session, at: start.addingTimeInterval(-7 * 86_400), in: .gmt)
+        try store.finishWorkout(at: start.addingTimeInterval(-7 * 86_400 + 3_600))
+        try store.startWorkoutWithoutProgram(at: start, in: .gmt)
+        try store.finishWorkout(at: start.addingTimeInterval(1_800))
+        try store.startWorkout(week: 3, sessionID: session, at: start.addingTimeInterval(7_200), in: .gmt)
+        try store.finishWorkout(at: start.addingTimeInterval(10_800))
+
+        guard case .groups(let groups) = app.home.programs.history().content else { throw Unexpected() }
+
+        #expect(groups.map(\.title) == ["Pillars · Aug 3", "Without a program", "Pillars · Aug 3"])
+        #expect(groups.map(\.count) == ["2 sessions", "1 session", "2 sessions"])
+        #expect(Set(groups.map(\.id)).count == 3)
+    }
+
     /// Picking a program in History's filter leaves it out: it is of none.
     @Test func historysProgramFilterLeavesItOut() throws {
         let (app, _) = try finished()

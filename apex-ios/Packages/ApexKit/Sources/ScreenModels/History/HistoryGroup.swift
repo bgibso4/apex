@@ -14,33 +14,40 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         public let rows: [HistoryRow]
     }
 
-    /// The run's stored id; `HistoryItem.withoutProgram` or `.runsAlone` for the groups of no run.
+    /// What it groups (`HistoryItem.groupID`: the run's stored id, or the groups of no run) and its first row's id: a
+    /// run's workouts split by one without a program are two groups, and SwiftUI tells them apart.
     public let id: String
     public let title: String
     /// "35 sessions": the workouts, never the run rows (the demo's lean build). Nil while a pill, the search or the
-    /// filter narrows the list: the count is of the run. Nil for the runs no program run holds.
+    /// filter narrows the list: the count is of the run, its every workout, however a workout without a program
+    /// splits it; workouts without a program are counted a stretch at a time. Nil for the runs no program run
+    /// holds.
     public let count: String?
     public let cards: [Card]
 
     /// `items`, newest first, as groups. A day with two workouts among `all` shows each one's time.
     static func groups(of items: [HistoryItem], all: [HistoryItem], counted: Bool, measures: Measures) -> [Self] {
         let twice = Set(Dictionary(grouping: all.compactMap(\.entry), by: \.day).filter { $0.value.count > 1 }.keys)
+        let ofRuns = Dictionary(grouping: all.compactMap(\.entry).compactMap(\.ofRun?.id), by: \.self)
+            .mapValues(\.count)
         var groups: [Self] = []
         var start = items.startIndex
         while start < items.endIndex {
             let group = items[start].groupID
             let end = items[start...].firstIndex { $0.groupID != group } ?? items.endIndex
-            groups.append(Self(items[start..<end], counted: counted, twice: twice, measures: measures))
+            let sessions = ofRuns[group] ?? items[start..<end].count { $0.entry != nil }
+            groups.append(
+                Self(items[start..<end], sessions: counted ? sessions : nil, twice: twice, measures: measures))
             start = end
         }
         return groups
     }
 
-    private init(_ items: ArraySlice<HistoryItem>, counted: Bool, twice: Set<Day>, measures: Measures) {
+    private init(_ items: ArraySlice<HistoryItem>, sessions: Int?, twice: Set<Day>, measures: Measures) {
         let rows = { (item: HistoryItem) in HistoryRow(item, showsTime: twice.contains(item.day), measures: measures) }
         let first = items[items.startIndex]
-        id = first.groupID
-        guard id != HistoryItem.runsAlone else {
+        id = "\(first.groupID) \(rows(first).id)"
+        guard first.groupID != HistoryItem.runsAlone else {
             // Runs logged with no workout in any program run: one group of their own (not designed).
             title = "Runs"
             count = nil
@@ -50,8 +57,7 @@ public nonisolated struct HistoryGroup: Identifiable, Equatable, Sendable {
         // Nil for workouts without a program: no date in the title, no blocks, a card a month.
         let place = first.place
         title = place.map { "\($0.program.name) · \($0.run.startedOn.monthAndDay)" } ?? WithoutProgram.line
-        let sessions = items.count { $0.entry != nil }
-        count = counted ? (sessions == 1 ? "1 session" : "\(sessions) sessions") : nil
+        count = sessions.map { $0 == 1 ? "1 session" : "\($0) sessions" }
         var cards: [Card] = []
         var shown: [HistoryRow] = []
         var label: String?

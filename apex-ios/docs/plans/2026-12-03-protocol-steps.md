@@ -153,3 +153,10 @@ Read first: `docs/areas/workout-tab.md`, `docs/areas/pushed-screens-and-motion.m
 4. An open row closes after a kill.
 
 ## Where I am
+
+- 2026-12-04 01:55, built (docs1): option (a) as planned. Steps compared with the three JSON files by script, all
+  the same. `live.warmUpSteps` recorded; `live.warmUp` unchanged; compare opened (matches the mock but for the
+  row height, 64 against 56, and the sample's 4 min, both from before). To stay under the type-length limit, the
+  model's protocol code is now `LiveWorkoutModel+Protocols.swift`, and Session detail's fixture helpers moved to
+  `DesignedState+Live.swift`. Not written: a test that a warm-up and a post-workout row of the same name open
+  apart, since no session has one (the key holds the part). Next: affected, unused, review, PR, gate.

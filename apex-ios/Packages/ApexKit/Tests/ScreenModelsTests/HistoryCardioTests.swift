@@ -98,7 +98,7 @@ struct HistoryCardioTests {
         try start("pillars", on: "2026-08-16")
         try done(Self.power, week: 1, on: "2026-08-16")
         try done(Self.heavyPull, week: 1, on: "2026-08-18")
-        let run = try ran(on: "2026-08-17")
+        try ran(on: "2026-08-17")
 
         let rows = try rows(HistoryModel(storage: store))
 
@@ -111,7 +111,6 @@ struct HistoryCardioTests {
         #expect(!row.isMoved)
         #expect(row.cardio.isEmpty)
         #expect(row.workoutID == nil)
-        #expect(row.runID == run.id)
     }
 
     /// A run row sits in the group of the program run its date falls in; one before every run, in the oldest

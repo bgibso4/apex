@@ -105,4 +105,31 @@ struct CardioFoldTests {
         #expect(landed.count == runs.count)
         #expect(Set(landed.map(\.id)) == Set(runs.map(\.id)))
     }
+
+    /// Two workouts started the same moment: the lower id, so the pick never depends on the read's order.
+    @Test func twoWorkoutsStartedTogetherGiveItToTheLowerID() throws {
+        let one = try Self.workout("2026-08-16", at: 7)
+        let other = WorkoutRecord(
+            week: 1, sessionID: "t", startedAt: one.startedAt, zone: one.zone, finishedAt: one.finishedAt, id: UUID())
+        let run = try Self.run("2026-08-16")
+        let (lower, higher) = (one.id?.uuidString ?? "") < (other.id?.uuidString ?? "") ? (one, other) : (other, one)
+
+        for workouts in [[one, other], [other, one]] {
+            let fold = CardioFold(runs: [run], workouts: workouts)
+            #expect(fold.runs(with: lower) == [run])
+            #expect(fold.runs(with: higher).isEmpty)
+        }
+    }
+
+    /// A day's runs, oldest first, whether or not a workout was done that day; the read gives them newest first.
+    @Test func aDaysRunsAreOldestFirst() throws {
+        let workout = try Self.workout("2026-08-16", at: 7)
+        let (first, second) = (try Self.run("2026-08-16"), try Self.run("2026-08-16"))
+        let (restFirst, restSecond) = (try Self.run("2026-08-15"), try Self.run("2026-08-15"))
+        let fold = CardioFold(runs: [restSecond, restFirst, second, first], workouts: [workout])
+
+        #expect(fold.runs(on: try Self.day("2026-08-16")) == [first, second])
+        #expect(fold.runs(on: try Self.day("2026-08-15")) == [restFirst, restSecond])
+        #expect(fold.runs(on: try Self.day("2026-08-14")).isEmpty)
+    }
 }

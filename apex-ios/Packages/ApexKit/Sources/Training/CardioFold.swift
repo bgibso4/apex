@@ -12,8 +12,8 @@ import Foundation
 public struct CardioFold: Sendable {
     /// The workout each day's runs go with: the one started first that day, in its own zone.
     private let firsts: [Day: WorkoutRecord]
-    /// Each day's runs that go with a workout, in the order logged (oldest first).
-    private let folded: [Day: [LoggedRun]]
+    /// Each day's runs, in the order logged (oldest first).
+    private let byDay: [Day: [LoggedRun]]
     /// The runs on a day with no finished workout, newest first.
     public let ownDays: [LoggedRun]
 
@@ -23,12 +23,17 @@ public struct CardioFold: Sendable {
             day.min { ($0.startedAt, $0.id?.uuidString ?? "") < ($1.startedAt, $1.id?.uuidString ?? "") }
         }
         let firsts = firsts
-        folded = Dictionary(grouping: runs.reversed().filter { firsts[$0.day] != nil }, by: \.day)
+        byDay = Dictionary(grouping: runs.reversed(), by: \.day)
         ownDays = runs.filter { firsts[$0.day] == nil }
     }
 
     /// The day's runs, oldest first, when `workout` is that day's first; none otherwise.
     public func runs(with workout: WorkoutRecord) -> [LoggedRun] {
-        firsts[workout.day] == workout ? folded[workout.day] ?? [] : []
+        firsts[workout.day] == workout ? runs(on: workout.day) : []
+    }
+
+    /// Every run on `day`, oldest first: a day with no workout shows them on its own card.
+    public func runs(on day: Day) -> [LoggedRun] {
+        byDay[day] ?? []
     }
 }

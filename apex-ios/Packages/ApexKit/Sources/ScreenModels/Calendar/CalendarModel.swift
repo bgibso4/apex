@@ -234,7 +234,7 @@ import Training
                     eyebrow: eyebrow(on: day, week: week),
                     title: "Rest day",
                     line: nil,
-                    cardio: lines(runs.filter { $0.day == day }),
+                    cardio: lines(fold.runs(on: day)),
                     recovery: nil
                 )
             ]
@@ -253,7 +253,7 @@ import Training
                 eyebrow: eyebrow,
                 title: SessionCard.title(of: sessions),
                 line: missed ? "Not logged" : SessionPlan.count(of: sessions),
-                cardio: lines(runs.filter { $0.day == day }),
+                cardio: lines(fold.runs(on: day)),
                 recovery: day == today ? recovery(on: day) : nil,
                 // Only the run the app is on opens a session's preview (`open(_:)`).
                 target: missed || !isCurrent ? nil : .session(first, day: day)
@@ -261,7 +261,7 @@ import Training
         ]
     }
 
-    /// Runs in words, in the order logged.
+    /// Runs in words, in the order given (`CardioFold`'s: oldest first).
     private func lines(_ runs: [LoggedRun]) -> [CardioLine] {
         runs.map { CardioLine($0, measures: measures) }
     }

@@ -10,8 +10,6 @@ public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
     public let id: String
     /// The workout's stored id: what a tap opens (Session detail). Nil for a run row.
     public let workoutID: UUID?
-    /// A run row's run: what a tap opens. Nil for a workout's row.
-    public let runID: UUID?
     public let title: String
     /// "17 of 17 sets"; a run row's "4.2 mi · 41 min".
     public let sets: String
@@ -30,7 +28,6 @@ public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
         case .workout(let entry, let runs):
             id = "\(entry.record.startedAt.timeIntervalSince1970) \(entry.session.id)"
             workoutID = entry.record.id
-            runID = nil
             title = entry.session.name
             sets = entry.summary.setsLine
             records = entry.summary.recordsLine
@@ -41,7 +38,6 @@ public nonisolated struct HistoryRow: Identifiable, Equatable, Sendable {
             let line = CardioLine(run, measures: measures)
             id = "run \(run.id)"
             workoutID = nil
-            runID = run.id
             title = line.kind
             sets = line.detail
             records = nil

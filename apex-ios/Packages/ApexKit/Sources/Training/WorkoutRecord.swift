@@ -74,10 +74,10 @@ public struct WorkoutRecord: Equatable, Sendable {
     /// Calendar mark this day; the Workout tab marks the session's own.
     public var day: Day { Day(startedAt, in: zone) }
 
-    /// How long it took, in minutes: rounded, and at least 1 (the live demo's `Math.max(1, Math.round(clock / 60))`).
+    /// How long it took, in whole minutes (`WholeMinutes`).
     /// Nil while it is in progress. Workout complete's Time and the done card's length.
     public var minutes: Int? {
-        finishedAt.map { max(1, Int(($0.timeIntervalSince(startedAt) / 60).rounded())) }
+        finishedAt.map { WholeMinutes.of($0.timeIntervalSince(startedAt)) }
     }
 
     /// The workout as Finish leaves it at `moment`: finished then, never before it started, and the set `running`,

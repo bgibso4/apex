@@ -98,7 +98,8 @@ import Training
         pick = Pick(day: day, madeOn: progress.today, run: progress.run)
     }
 
-    /// Puts the tab on today. Home's Start Workout and Preview session land here (home-decisions 4c), past a
+    /// Puts the tab on today. Home's Preview session lands here (home-decisions 4c), and its Start Workout lands
+    /// here and then starts today's session (Ben, 2026-12-03), past a
     /// Workout complete still showing, as Done would, and past History or a Session detail left open on the tab.
     public func showToday() {
         pick = nil

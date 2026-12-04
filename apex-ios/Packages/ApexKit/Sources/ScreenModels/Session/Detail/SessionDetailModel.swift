@@ -32,7 +32,7 @@ import Training
     /// Pushes an exercise's Exercise detail on the path the page is on. Whoever pushed it sets it.
     var showExercise: (Exercise) -> Void = { _ in }
 
-    private let storage: any SessionDetailStorage & UnitsStorage
+    private let storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
     /// made is named as edited (`ExerciseCatalog`).
     private let programs: () -> [Program]
@@ -42,7 +42,7 @@ import Training
     /// `recovery` is where That day reads from, through its gateway; nil for none, which leaves the card out.
     public init(
         id: UUID,
-        storage: any SessionDetailStorage & UnitsStorage,
+        storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage,
         recovery: (any RecoverySource)? = nil,
         programs: @autoclosure @escaping () -> [Program] = Program.builtIn
     ) {
@@ -71,6 +71,7 @@ import Training
                 session: session,
                 workout: workout,
                 recovery: recovery(on: workout.record.day),
+                runs: try runs(with: workout.record),
                 measures: Measures(try storage.units()))
         }
         if case .loaded(nil) = page { leave() }
@@ -146,6 +147,14 @@ import Training
             try storage.deleteWorkout(id)
         }
         if failure == nil { leave() }
+    }
+
+    /// The runs of the workout's day that go with it (`CardioFold`): a day with no run reads nothing more.
+    private func runs(with record: WorkoutRecord) throws -> [LoggedRun] {
+        let runs = try storage.loggedRuns().filter { $0.day == record.day }
+        guard !runs.isEmpty else { return [] }
+        let workouts = try storage.history().flatMap(\.workouts).filter { $0.day == record.day }
+        return CardioFold(runs: runs, workouts: workouts).runs(with: record)
     }
 
     /// The day's recovery: nil with no source, nothing that day, or a read that failed (logged: context from

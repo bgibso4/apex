@@ -32,7 +32,7 @@ extension ExerciseDetailModel {
     public func pasteLink(_ text: String) {
         let pasted = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if linkBeingAdded != nil {
-            linkBeingAdded = pasted
+            typeLink(pasted)
         } else {
             linkBeingEdited?.address = pasted
         }

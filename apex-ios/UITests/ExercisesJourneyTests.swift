@@ -3,10 +3,10 @@ import XCTest
 
 /// All exercises (plan 2026-12-02-all-exercises): Progress's card pushes the list; its + opens New exercise, whose ✓
 /// keeps an exercise the search then finds, never logged; the same name again asks in the system's alert, whose
-/// Open closes the form and pushes the exercise's Exercise detail, where Add link's field keeps its place as the keys
-/// come up (issue 357); its ••• Archive, confirmed in the dialog, says so
-/// under the small title, and back on the list it has gone to the Archived screen. Unarchive is held by Mac tests
-/// (`AllExercisesModelTests`, `ExerciseDetailArchiveTests`), not walked here.
+/// Open closes the form and pushes the exercise's Exercise detail, where Add link pastes and its field keeps its
+/// place as the keys come up (issue 357); its ••• Archive, confirmed in the dialog, says so under the small title,
+/// and back on the list it has gone to the Archived screen. Unarchive is held by Mac tests (`AllExercisesModelTests`,
+/// `ExerciseDetailArchiveTests`), not walked here.
 @MainActor
 final class ExercisesJourneyTests: XCTestCase {
     override func setUp() {
@@ -55,11 +55,11 @@ final class ExercisesJourneyTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Could not read your data"].exists, failure(in: app, "A read failed"))
     }
 
-    /// Issue 357 (Ben's phone, 2026-12-04): Resources' Add link, its field tapped. Once the keys, their bar and the
-    /// field have come to rest, the field is where it was under the sheet's header before the keys came: the sheet
-    /// grew for the keyboard's bar and nothing scrolled; a long link stays on one line. Paste
-    /// puts in a link copied as text and one copied as a web address. Without room for the bar, the field was scrolled up under the
-    /// header to keep 24 pt above the bar. Closed again, keeping nothing.
+    /// Issue 357 (Ben's phone, 2026-12-04): Resources' Add link. Paste puts in a link copied as text and one copied
+    /// as a web address. Once the keys, their bar and the field have come to rest, the field is where it was under
+    /// the sheet's header before the keys came: the sheet grew for the keyboard's bar and nothing scrolled (without
+    /// room for the bar, the field was scrolled up under the header to keep 24 pt above it). A long link stays on one
+    /// line, a guard: the field has never wrapped. Closed again, keeping nothing.
     private func typeInAddLink(in app: XCUIApplication) {
         app.buttons["Add link"].tap()
         let field = app.textFields["linkSheet.address"]

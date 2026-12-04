@@ -59,3 +59,4 @@
 ## Hand-off
 
 - 2026-12-03 ~17:40: plan and decision record written; nothing built. The migration's name is v22 for now.
+- 2026-12-03 ~19:50: PR 1 built (1d0ff8c, 7d03632, 20ad44f), second review taken (NoNotifications undecided, three tests added, NEEDS BEN caveat). make fast green; make affected: only settings.* changed, re-recorded. Next: merge main, renumber the migration, push, PR, gate, merge, make device, report; then PR 2.

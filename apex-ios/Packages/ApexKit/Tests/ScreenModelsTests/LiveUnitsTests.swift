@@ -9,7 +9,7 @@ import Training
 /// The live workout, Workout complete and the lock-screen card in the Weight setting (README "Units"; units plan U2),
 /// against the real store in memory (`LiveFixture`: the Workout demo's Pillars on Thursday 2026-08-20). Barbell Row
 /// was done last week at 160 × 8 and Weighted Pull-up at 42.5 × 8. In pounds every word is as the live tests say;
-/// here, the same in kilograms. The set editor stays in pounds until kilograms can be typed (U5).
+/// here, the same in kilograms. A weight typed in kilograms: `KilogramsTypedTests`.
 struct LiveUnitsTests {
     private let fixture: LiveFixture
     private var store: Store { fixture.store }

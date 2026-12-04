@@ -67,9 +67,9 @@ struct SetEditorSheet: View {
 
     private var weightWheel: some View {
         wheel(
-            "lb",
+            editor.weightCaption,
             Picker("Weight", selection: weight) {
-                ForEach(editor.weights, id: \.self) { Text(ExerciseCard.pounds($0)).tag($0) }
+                ForEach(editor.weights, id: \.self) { Text(editor.written($0)).tag($0) }
             })
     }
 
@@ -124,7 +124,7 @@ struct SetEditorSheet: View {
     private var fields: some View {
         HStack(spacing: Tokens.Spacing.cardGap) {
             if editor.takesWeight {
-                field("lb", text: Binding(get: { editor.weightText }, set: { editor.type(weight: $0) }))
+                field(editor.weightCaption, text: Binding(get: { editor.weightText }, set: { editor.type(weight: $0) }))
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .weight)
                     .keyboardClearField(Field.weight)

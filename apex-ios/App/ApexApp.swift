@@ -42,6 +42,9 @@ struct ApexApp: App {
         do {
             let app = try Self.model(for: options)
             launch = .loaded(app)
+            // The lock-screen card's Log set reaches the app through this, also when the system launches the app in
+            // the background for a tap.
+            ApexIntents.answer(with: app)
             if let state = options.stateName.flatMap(DesignedState.init(rawValue:)) {
                 afterShown = { _ = state.openSystemDialog(in: app) }
             }
@@ -51,6 +54,7 @@ struct ApexApp: App {
             let failure = StorageFailure(reason: "The database could not be opened: \(error)")
             Self.logger.fault("\(failure.reason, privacy: .public)")
             launch = .failed(failure)
+            ApexIntents.answer(with: nil)
         }
         self.afterShown = afterShown
     }

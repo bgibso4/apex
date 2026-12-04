@@ -28,6 +28,8 @@ enum Tokens {
             .sRGB, red: 0x2C / 255, green: 0x30 / 255, blue: 0x39 / 255, opacity: 1)
         static let cardBase = SwiftUI.Color(
             .sRGB, red: 0x0E / 255, green: 0x10 / 255, blue: 0x13 / 255, opacity: 1)
+        static let cardLogFill = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let cardTop = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x16 / 255, blue: 0x1B / 255, opacity: 1)
         static let chartDot = SwiftUI.Color(
@@ -188,6 +190,7 @@ enum Tokens {
 
     enum Spacing {
         static let cardGap: CGFloat = 12
+        static let cardLogPadding: CGFloat = 9
         static let cardPaddingHorizontal: CGFloat = 16
         static let cardPaddingVertical: CGFloat = 14
         static let contentTop: CGFloat = 24

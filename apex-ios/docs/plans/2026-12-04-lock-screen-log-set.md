@@ -166,7 +166,16 @@ What changed from the plan above while building:
 - **A failed write:** `log`'s usual `write`, so `failure` is set and the alert shows when the app is next opened. It is not tested again here, since `log`'s failure path is covered by the live workout's own tests.
 - `SampleGlance` carries the page's words, "Log set 3 · 245 × 8". PR 1 draws nothing new, so no picture changes until PR 2.
 
+## As built (PR 2, `feat/ios-lock-screen-log-set-button`)
+
+- **No `CardActions` seam:** the intent reaches the model through Apple's `AppDependencyManager` (`@Dependency`), the way Apple documents for an intent run on a cold launch. `ApexIntents.answer(with:)` (`App/ApexIntents.swift`: the package lint forbids `.shared`) registers it in `ApexApp.init`, in both branches: with the app, or nil when the database failed (a tap then logs nothing, where an unregistered dependency would trap). No singleton of ours.
+- **The gateway:** `LogSetIntent.swift` in `Screens/LockScreen/` is the intent and what a tap reaches (`LogSetTarget`). Apple's build reads intents from a package only through an `AppIntentsPackage` list in each target, so `App/ApexIntents.swift` (the list and the registration) and `Widgets/ApexWidgets.swift` (the list) name AppIntents too; the gateways row lists those two files and the folder.
+- **The intent:** `LiveActivityIntent`, `.requiresAuthentication`, `isDiscoverable = false`; parameters exerciseID, set and the button's words. `perform()` may run twice for one tap: the second finds the words changed and logs nothing.
+- **The button:** the page's values, two new tokens (`card-log-fill` #EDEEF014, `card-log-padding` 9), `Tokens.Typography.button` (15/700), a capsule the card's width, 12 under the exercise row (the card's own row gap).
+- **Pictures:** two new faces, not four. `card.resting` and `card.restOver` already are the page's "Resting, set 2 just logged" and "Rest finished, doing set 3", and now carry the button (re-recorded with `card.set`). New: `card.afterTheTap` (rest 2:00, set 4, "Log set 4 · 245 × 8") and `card.timed` (Copenhagen Plank 0:30, no button). The page's "245 lb × 8 · set 4" is not the card's words; the card keeps its own "245 lb × 8", the set shown by its dots.
+
 ## Hand-off
 
 - 2026-12-04 ~01:00: PR 1 written: glance fields, `logFromCard`, `LockScreenLogSetTests`, area file.
 - 2026-12-04 ~02:20: the second agent's review taken (the tap's words, `package`, two tests, docs). 15 tests; make fast (2442 passed), lint, unused and build green. Next: merge main, push, PR, gate. Then PR 2: the gateway row, `LogSetIntent`, the card's button, the pictures, the phone.
+- 2026-12-04 ~04:50: PR 1 merged as #327. PR 2 written on feat/ios-lock-screen-log-set-button from origin/main 61d07ac3 (intent, registration, button, tokens, two faces, gateway row, docs); not built yet: rev1's gate lock (#335) from 04:51. Next: xcodegen, make fast/build/lint/unused, record the lock-screen pictures, review, PR, gate, merge, device, phone checks.

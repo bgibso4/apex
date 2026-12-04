@@ -99,7 +99,9 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
         }
         skipped = summary.skipped.map { NameRow(name: $0.exercise.name, line: $0.reason?.title) }
         added = summary.added.map { NameRow(name: $0.exercise.name, line: $0.sets == 1 ? "1 set" : "\($0.sets) sets") }
-        swapped = summary.swapped.map { NameRow(name: $0.exercise.name, line: "for \($0.replaced.name)") }
+        swapped = summary.swapped.map {
+            NameRow(name: $0.exercise.name, line: ExerciseCard.standsFor($0.replaced, because: $0.reason))
+        }
     }
 
     /// "7:02 am", as the demo writes it (a plain space, where the system puts a narrow one), in the zone he was in.

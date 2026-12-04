@@ -13,7 +13,8 @@ extension LiveWorkoutModel {
         }
     }
 
-    /// The card's Swap: the sheet opens on every exercise not in the workout; Undo swap brings the planned one back.
+    /// The card's Swap: the sheet opens on every exercise not in the workout, with Add reason; Undo swap brings the
+    /// planned one back, and the reason goes with the swap.
     public func swapTapped(_ exerciseID: Exercise.ID) {
         guard swapLabel(of: exerciseID) != nil,
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID })
@@ -35,7 +36,13 @@ extension LiveWorkoutModel {
         guard let picker else { return }
         switch picker.purpose {
         case .swap(let planned):
-            guard write("Could not swap the exercise", { try storage.swap(planned.id, for: id) }) else { return }
+            guard
+                write(
+                    "Could not swap the exercise",
+                    {
+                        try storage.swap(planned.id, for: id, because: picker.reason)
+                    })
+            else { return }
             self.picker = nil
             openExercise = id
         case .add:

@@ -5,19 +5,20 @@ import Training
 /// The `workout_change` table (migration `v17`): the exercises swapped in for planned ones and those added to the
 /// workout in progress. Read with the workout (`WorkoutRecord.changes`).
 extension Store {
-    /// Swap: `exerciseID` stands in for the planned `planned`, and takes its place in the order Ben chose in the same
-    /// write. Refused for an exercise already in the workout as a change. With no workout in progress it throws.
-    public func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID) throws {
+    /// Swap: `exerciseID` stands in for the planned `planned`, with why when Ben picked a reason, and takes its place
+    /// in the order Ben chose in the same write. Refused for an exercise already in the workout as a change. With no
+    /// workout in progress it throws.
+    public func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID, because reason: SwapReason? = nil) throws {
         let changed = Stored.instant(now())
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)
             try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
             try database.execute(
                 sql: """
-                    INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO workout_change (id, workout_id, exercise_id, replaces, reason, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                arguments: [Stored.id(UUID()), workoutID, exerciseID, planned, changed, changed])
+                arguments: [Stored.id(UUID()), workoutID, exerciseID, planned, reason?.rawValue, changed, changed])
             try Self.renameSlot(planned, to: exerciseID, of: workoutID, at: changed, in: database)
         }
     }
@@ -80,7 +81,7 @@ extension Store {
         for row in try Row.fetchAll(
             database,
             sql: """
-                SELECT workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount
+                SELECT workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount, reason
                 FROM workout_change WHERE \(condition)
                 ORDER BY created_at, id
                 """,
@@ -91,7 +92,8 @@ extension Store {
                     exerciseID: row["exercise_id"],
                     replaces: row["replaces"],
                     stored: made[row["exercise_id"]],
-                    plan: plan(of: row)
+                    plan: plan(of: row),
+                    reason: try reason(of: row)
                 ))
         }
         return changes
@@ -105,6 +107,14 @@ extension Store {
         let amount: Int? = row["planned_amount"]
         guard let sets, let kind = kind.flatMap(WorkoutChange.PlanKind.init(rawValue:)), let amount else { return nil }
         return WorkoutChange.Plan(sets: sets, kind: kind, amount: amount)
+    }
+
+    /// Why a swap was made, from a row of `workout_change`; nil for none. A reason the menu does not have (a newer
+    /// build's) is said, never read as none.
+    private static func reason(of row: Row) throws -> SwapReason? {
+        guard let text: String = row["reason"] else { return nil }
+        guard let reason = SwapReason(rawValue: text) else { throw StoreError.notASwapReason(text) }
+        return reason
     }
 
     static func changes(ofWorkout id: String, in database: Database) throws -> [WorkoutChange] {

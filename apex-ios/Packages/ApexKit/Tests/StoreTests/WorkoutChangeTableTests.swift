@@ -4,8 +4,8 @@ import Testing
 
 @testable import Store
 
-/// The table migrations `v17` and `v20` make, `workout_change`: an exercise swapped in for a planned one, or added
-/// with what Add planned. What it takes, and each shape it refuses. Rows go in as SQL, past the store's own
+/// The table migrations `v17`, `v20` and `v26` make, `workout_change`: an exercise swapped in for a planned one, with
+/// why, or added with what Add planned. What it takes, and each shape it refuses. Rows go in as SQL, past the store's own
 /// statements, as a restore or a later writer could.
 struct WorkoutChangeTableTests {
     private static let run = "0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b"
@@ -20,6 +20,8 @@ struct WorkoutChangeTableTests {
         var updatedAt = WorkoutChangeTableTests.moment
         /// What Add planned. Nil leaves the columns out, so the row also goes into `v17`'s table.
         var plan: Plan?
+        /// Swap's reason. Nil leaves the column out, so the row also goes in before `v26`.
+        var reason: String?
 
         func insert(into queue: DatabaseQueue) throws {
             var columns = ["id", "workout_id", "exercise_id", "replaces", "created_at", "updated_at"]
@@ -29,6 +31,10 @@ struct WorkoutChangeTableTests {
             if let plan {
                 columns += ["planned_sets", "planned_kind", "planned_amount"]
                 values += [plan.sets, plan.kind, plan.amount]
+            }
+            if let reason {
+                columns.append("reason")
+                values.append(reason)
             }
             let marks = values.map { _ in "?" }.joined(separator: ", ")
             try queue.write { database in
@@ -70,6 +76,23 @@ struct WorkoutChangeTableTests {
         for plan in plans {
             #expect(throws: DatabaseError.self) { try Change(replaces: nil, plan: plan).insert(into: queue) }
         }
+    }
+
+    @Test(arguments: ["machine-busy", "it-hurts", "no-equipment", "prefer-another"])
+    func aSwapKeepsEachReasonTheMenuHas(reason: String) throws {
+        try Change(reason: reason).insert(into: try migrated())
+    }
+
+    /// A reason not in the menu, in another spelling, empty, or on an add (which no reason explains) is refused.
+    @Test(arguments: ["Machine busy", "machine_busy", "it-hurt", "", "ran-out-of-time"])
+    func aReasonNotInTheMenuIsRefused(reason: String) throws {
+        let queue = try migrated()
+        #expect(throws: DatabaseError.self) { try Change(reason: reason).insert(into: queue) }
+    }
+
+    @Test func anAddHasNoReason() throws {
+        let queue = try migrated()
+        #expect(throws: DatabaseError.self) { try Change(replaces: nil, reason: "machine-busy").insert(into: queue) }
     }
 
     @Test func anAddedExerciseAndAnExerciseBenMadeAreTaken() throws {
@@ -140,6 +163,24 @@ struct WorkoutChangeTableTests {
         #expect(rows.map { $0["replaces"] as String? } == ["barbell-row", nil])
         #expect(rows.allSatisfy { ($0["planned_sets"] as Int?) == nil })
         try Change(id: Self.id(4), exerciseID: "face-pulls", replaces: nil, plan: Plan(3, "reps", 0)).insert(
+            into: queue)
+    }
+
+    /// `v26` adds the reason and keeps every change before it, with none.
+    @Test func v26KeepsTheChangesBeforeIt() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v25")
+        try insertWorkout(into: queue)
+        try Change().insert(into: queue)
+        try Change(id: Self.id(3), exerciseID: "lat-pulldown", replaces: nil, plan: Plan(3, "reps", 8)).insert(
+            into: queue)
+        try Migrations.migrator.migrate(queue, upTo: "v26")
+
+        let rows = try queue.read { try Row.fetchAll($0, sql: "SELECT * FROM workout_change ORDER BY id") }
+        #expect(rows.map { $0["exercise_id"] as String } == ["dumbbell-row", "lat-pulldown"])
+        #expect(rows.allSatisfy { ($0["reason"] as String?) == nil })
+        #expect(rows.map { $0["planned_sets"] as Int? } == [nil, 3])
+        try Change(id: Self.id(4), exerciseID: "face-pulls", replaces: "hammer-curl", reason: "it-hurts").insert(
             into: queue)
     }
 

@@ -9,6 +9,8 @@ public struct TabTitleReveal: Equatable, Sendable {
     private static let early = 8.0
     /// And is whole once the page has scrolled this much further.
     private static let fade = 16.0
+    /// The bar's band is whole once the page has scrolled this far: the Home demo's `stdEdge`, `sy / 30`.
+    private static let bandFade = 30.0
 
     /// The small title's opacity, from 0 to 1.
     public let small: Double
@@ -19,6 +21,9 @@ public struct TabTitleReveal: Equatable, Sendable {
     public let large: Double
     /// The page's own line's opacity, gone before the bar's starts, as the title's.
     public let pageLine: Double
+    /// The opacity of the dark band the bar draws over the content under it (the Home demo's header edge), so the
+    /// small title and its line are read over the band and never over the content's own text (Ben, 2026-12-04).
+    public let band: Double
 
     /// - Parameters:
     ///   - scrolled: how far the page is scrolled from its top; negative when it is pulled down.
@@ -31,12 +36,14 @@ public struct TabTitleReveal: Equatable, Sendable {
     ///     blurred at the bar's left with nothing at its centre (Ben, 2026-12-01: "weirdly not centered").
     public init(scrolled: Double, titleHeight: Double, headerHeight: Double, intoBar: Double = 0) {
         guard titleHeight > 0, headerHeight > 0 else {
+            band = 0
             small = 0
             line = 0
             large = 1
             pageLine = 1
             return
         }
+        band = min(max(scrolled / Self.bandFade, 0), 1)
         small = Self.shown(scrolled: scrolled, past: titleHeight - intoBar)
         line = Self.shown(scrolled: scrolled, past: headerHeight - intoBar)
         large = Self.pages(scrolled: scrolled, past: titleHeight - intoBar)

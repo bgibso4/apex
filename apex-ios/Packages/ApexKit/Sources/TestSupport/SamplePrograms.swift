@@ -235,14 +235,42 @@ extension Program {
 
     /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
+    /// Their steps are the live demo's, word for word (`app/live.dc.html`, `warm` and `post`).
     private static let demoWarmUp = [
-        TrainingProtocol("Jump Rope", minutes: 3),
-        TrainingProtocol("Ankle Protocol", minutes: 5, detail: "5 exercises"),
-        TrainingProtocol("Dynamic Warm-up", minutes: 4, detail: "Pick 3 to 5"),
+        TrainingProtocol("Jump Rope", minutes: 3, steps: [.init("Jump Rope", dose: "3 min continuous")]),
+        TrainingProtocol(
+            "Ankle Protocol",
+            minutes: 5,
+            detail: "5 exercises",
+            steps: [
+                .init("Plantar Fascia Roll", dose: "30 sec a foot"),
+                .init("Short Foot Exercise", dose: "2 × 8 sec holds"),
+                .init("Toe Yoga", dose: "1 × 8"),
+                .init("Wall Ankle Mobilization", dose: "8 each way, each side"),
+                .init("Single-Leg Balance, Eyes Closed", dose: "2 × 15 sec a side"),
+            ]),
+        TrainingProtocol(
+            "Dynamic Warm-up",
+            minutes: 4,
+            detail: "Pick 3 to 5",
+            steps: [
+                .init("Leg Swing", dose: "10 a side"),
+                .init("World's Greatest Stretch", dose: "5 a side"),
+                .init("Inchworm", dose: "6"),
+                .init("Band Pull-Apart", dose: "15"),
+                .init("Scap Push-up", dose: "10"),
+            ]),
     ]
     private static let demoPostWorkout = [
-        TrainingProtocol("Hip Mobility", minutes: 6),
-        TrainingProtocol("Dead Hang", minutes: 2, detail: "2 × 45 sec"),
+        TrainingProtocol(
+            "Hip Mobility",
+            minutes: 6,
+            steps: [.init("90/90 Hip Switch", dose: "10"), .init("Couch Stretch", dose: "60 sec a side")]),
+        TrainingProtocol(
+            "Dead Hang",
+            minutes: 2,
+            detail: "2 × 45 sec",
+            steps: [.init("Dead Hang", dose: "2 × 45 sec")]),
     ]
 
     /// The Workout demo's Monday.

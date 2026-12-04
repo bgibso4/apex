@@ -208,6 +208,29 @@ struct ProgressModelTests: ProgressTesting {
             return
         }
         #expect(shown.title == "Mon, Aug 10")
+        // A Recent PRs row opens the workout at its top.
+        #expect(detail.focus == nil)
+    }
+
+    /// A session row on a lift's Exercise detail opens its Session detail at that exercise: "already scrolled to the
+    /// exercise. No highlight on arrival: position is the cue" (APEX README, Exercise detail; audit row 10).
+    @Test func aSessionRowOfExerciseDetailOpensSessionDetailAtTheExercise() throws {
+        try squat(week: 1, on: "2026-08-03", 300)
+        let progress = AppModel(home: home()).progress
+        progress.appear()
+        progress.open(try #require(try page(progress).lifts.first { $0.name == "Back Squat" }))
+        guard case .exercise(let exercise, nil) = progress.path.last, case .loaded(let shown) = exercise.page else {
+            Issue.record("No Exercise detail was pushed: \(progress.path)")
+            return
+        }
+
+        exercise.open(try #require(shown.sessions.first))
+
+        guard case .sessionDetail(let detail) = progress.path.last else {
+            Issue.record("No Session detail was pushed: \(progress.path)")
+            return
+        }
+        #expect(detail.focus == "back-squat")
     }
 
     /// On Progress's path, Session detail's exercise card opens its Exercise detail there too (follow-up 2 of the

@@ -111,9 +111,10 @@ import Training
             AccessoriesPlan(of: program, progress: progress, entries: history() ?? [], measures: measures))
     }
 
-    /// The history So far is made from, read only for the block the run is in.
+    /// The history So far is made from, read only for a block the run has reached: the one it is in or one behind.
     private func entries(forBlock id: BlockRow.ID) -> [HistoryEntry]? {
-        progress?.block == id ? history() : nil
+        guard let current = progress?.block, id <= current else { return nil }
+        return history()
     }
 
     /// The app's finished workouts, read only with a run. A read that fails leaves out what is made from it and is

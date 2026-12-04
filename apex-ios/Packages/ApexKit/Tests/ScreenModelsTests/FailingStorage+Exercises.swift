@@ -61,9 +61,9 @@ extension FailingStorage {
         return try store.statedMax(of: liftID)
     }
 
-    func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
+    func setEstimatedMax(_ pounds: Double, kilograms: Double?, for liftID: Exercise.ID) throws {
         if failsWrites { throw Failed() }
-        try store.setEstimatedMax(pounds, for: liftID)
+        try store.setEstimatedMax(pounds, kilograms: kilograms, for: liftID)
     }
 
     func hasSeenLinkHint() throws -> Bool {

@@ -212,9 +212,10 @@ import Training
 
     /// A History row, a done session's row in the overview, or Calendar's done card: the workout's Session detail,
     /// which leaves the path once it is deleted or found gone. A workout already gone pushes nothing.
-    func openSession(_ id: UUID) {
+    func openSession(_ id: UUID, at exercise: Exercise.ID? = nil) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }
+        detail.focus = exercise
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }
@@ -227,7 +228,7 @@ import Training
     private func openExercise(_ exercise: Exercise) {
         programs.exerciseDetail(of: exercise).push(
             onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
-            openingSessions: { [weak self] in self?.openSession($0) })
+            openingSessions: { [weak self] in self?.openSession($0, at: $1) })
     }
 
     /// The run's Program summary, its rows opening Exercise detail on Home's path.

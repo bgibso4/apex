@@ -171,6 +171,12 @@ extension Program {
         [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
         + samples.dropFirst()
 
+    // periphery:ignore - the Mac tests' way in: one protocol name in both parts (LiveWorkoutProtocolStepsTests)
+    /// The sample programs with Pillars' Upper Strength · Heavy Pull naming the Ankle Protocol after its workout as
+    /// well as before it: one name in both parts, whose rows open apart. Every other program is the same.
+    public static let samplesWithSharedProtocol: [Program] =
+        [pillars(heavyPull: pillarsHeavyPull.following(with: demoWarmUp[1]))] + samples.dropFirst()
+
     /// The sample programs with the live demo's Timed sets switch on "Plank, to failure": Pillars' Upper Strength ·
     /// Heavy Pull ends with a Plank, 3 sets to failure (`design/export/app/live.dc.html`, its timed card). Every
     /// other program is the same.
@@ -235,14 +241,42 @@ extension Program {
 
     /// The warm-up and the post-workout protocols the Workout demo lists under every session, "12 min" of
     /// warm-up among them.
+    /// Their steps are the live demo's, word for word (`app/live.dc.html`, `warm` and `post`).
     private static let demoWarmUp = [
-        TrainingProtocol("Jump Rope", minutes: 3),
-        TrainingProtocol("Ankle Protocol", minutes: 5, detail: "5 exercises"),
-        TrainingProtocol("Dynamic Warm-up", minutes: 4, detail: "Pick 3 to 5"),
+        TrainingProtocol("Jump Rope", minutes: 3, steps: [.init("Jump Rope", dose: "3 min continuous")]),
+        TrainingProtocol(
+            "Ankle Protocol",
+            minutes: 5,
+            detail: "5 exercises",
+            steps: [
+                .init("Plantar Fascia Roll", dose: "30 sec a foot"),
+                .init("Short Foot Exercise", dose: "2 × 8 sec holds"),
+                .init("Toe Yoga", dose: "1 × 8"),
+                .init("Wall Ankle Mobilization", dose: "8 each way, each side"),
+                .init("Single-Leg Balance, Eyes Closed", dose: "2 × 15 sec a side"),
+            ]),
+        TrainingProtocol(
+            "Dynamic Warm-up",
+            minutes: 4,
+            detail: "Pick 3 to 5",
+            steps: [
+                .init("Leg Swing", dose: "10 a side"),
+                .init("World's Greatest Stretch", dose: "5 a side"),
+                .init("Inchworm", dose: "6"),
+                .init("Band Pull-Apart", dose: "15"),
+                .init("Scap Push-up", dose: "10"),
+            ]),
     ]
     private static let demoPostWorkout = [
-        TrainingProtocol("Hip Mobility", minutes: 6),
-        TrainingProtocol("Dead Hang", minutes: 2, detail: "2 × 45 sec"),
+        TrainingProtocol(
+            "Hip Mobility",
+            minutes: 6,
+            steps: [.init("90/90 Hip Switch", dose: "10"), .init("Couch Stretch", dose: "60 sec a side")]),
+        TrainingProtocol(
+            "Dead Hang",
+            minutes: 2,
+            detail: "2 × 45 sec",
+            steps: [.init("Dead Hang", dose: "2 × 45 sec")]),
     ]
 
     /// The Workout demo's Monday.
@@ -343,5 +377,11 @@ extension Program.Session {
     /// The same session with `slot` after its exercises.
     fileprivate func adding(_ slot: ExerciseSlot<SessionExercise>) -> Self {
         Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
+    }
+
+    // periphery:ignore - builds `samplesWithSharedProtocol`, which only the Mac tests read
+    /// The same session with `training` after its post-workout protocols.
+    fileprivate func following(with training: TrainingProtocol) -> Self {
+        Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots, postWorkout: postWorkout + [training])
     }
 }

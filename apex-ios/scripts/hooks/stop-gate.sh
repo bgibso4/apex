@@ -53,11 +53,8 @@ cd "${CLAUDE_PROJECT_DIR:-$PWD}/apex-ios"
 # (issue 302). APEX_TURN_POLL and APEX_TURN_CAP are shortened by the tests.
 # shellcheck source=../gate-turn.sh
 . "$here/../gate-turn.sh"
-turn_poll="$gate_turn_poll"
-turn_cap="$gate_turn_cap"
 waiting_since="$(gate_turn_now)"
 turn_lock="$(gate_turn_lock)"
-turn_is_fresh() { gate_turn_held; }
 # The hook's own deadline (the lead's option b, 2026-12-03): Claude Code stops a hook at its 1200 s timeout
 # (.claude/settings.json) and counts that as no block, so the session would finish unverified. Every wait here comes
 # out of APEX_STOP_BUDGET, keeping APEX_FAST_RESERVE for the build. `make fast` itself waits for a simulator test run
@@ -96,20 +93,17 @@ wait_while() {
 		if [ -z "$said" ]; then
 			case "$kind" in
 			gate) printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
-				"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2 ;;
+				"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$gate_turn_cap" >&2 ;;
 			mac) printf 'stop gate: waiting for the simulator test run holding the Mac (%s), then make fast\n' \
 				"$(head -n 1 "$mac_lock" 2>/dev/null || true)" >&2 ;;
 			esac
 			said=yes
 		fi
-		sleep "$turn_poll"
+		sleep "$gate_turn_poll"
 	done
 }
-gate_turn_waits() { turn_is_fresh && gate_turn_under_cap "$waiting_since"; }
+gate_turn_waits() { gate_turn_held && gate_turn_under_cap "$waiting_since"; }
 wait_while gate gate_turn_waits
-# A turn still held after the hook's own cap (its holder rewrites the lock through a long turn): `make fast` itself
-# now waits for it (scripts/gate-turn.sh) with no limit, so the hook blocks here rather than be stopped mid-wait.
-! turn_is_fresh || too_late gate
 
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.
 lock="$tmp/apex-fast.lock.$(pwd -P | cksum | cut -d' ' -f1).d"
@@ -136,6 +130,13 @@ output="$(mktemp "$tmp/apex-fast-out.XXXXXX")"
 # The Mac is waited for here, right before the build, so `make fast`'s own wait (scripts/mac-turn.sh wait, with no
 # limit) finds no one: a run that takes the Mac in the moments between is the one gap left.
 wait_while mac mac_is_held
+
+# `make fast` itself waits for a gate turn with no limit (scripts/gate-turn.sh, issue 302), so the last look at the
+# turn comes right before it: one written while the hook waited for the Mac or for its own lock is waited for here,
+# within the cap, and one still held after that (a holder rewriting the lock through a long turn) is a block, never
+# a make fast that Claude Code would stop mid-wait.
+wait_while gate gate_turn_waits
+! gate_turn_held || too_late gate
 
 # The build starts only when it fits in what is left of the hook's time.
 fits_a_build || too_late deadline

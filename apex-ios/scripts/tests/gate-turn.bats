@@ -136,16 +136,6 @@ ran() { [ -s "$BATS_TEST_TMPDIR/ran" ]; }
   waited_under "$start" 2
 }
 
-@test "held answers whether another checkout's live lock stands, and path names the main checkout's lock" {
-  run "$SCRIPTS/gate-turn.sh" held
-  [ "$status" -eq 1 ]
-  others_turn
-  run "$SCRIPTS/gate-turn.sh" held
-  [ "$status" -eq 0 ]
-  run "$SCRIPTS/gate-turn.sh" path
-  [ "$output" = "$(cd "$MAIN" && pwd -P)/apex-ios/build/gate-turn/lock" ]
-}
-
 @test "outside a git checkout there is no lock to find: the target runs at once" {
   mkdir "$BATS_TEST_TMPDIR/plain"
   cd "$BATS_TEST_TMPDIR/plain"
@@ -157,6 +147,6 @@ ran() { [ -s "$BATS_TEST_TMPDIR/ran" ]; }
 @test "a wrong command is a usage error" {
   run "$SCRIPTS/gate-turn.sh" wait
   [ "$status" -eq 64 ]
-  run "$SCRIPTS/gate-turn.sh" skip
+  run "$SCRIPTS/gate-turn.sh" held
   [ "$status" -eq 64 ]
 }

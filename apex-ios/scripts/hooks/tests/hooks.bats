@@ -752,7 +752,7 @@ hook_json() { sed -n '/^{/,$p' <<<"$output"; }
 @test "a gate turn kept fresh past the hook's own cap: a block naming whose turn, no build" {
   set_swift 'let a = 2'
   take_turn
-  (while [ -e "$(turn_lock)" ]; do touch "$(turn_lock)"; sleep 0.2; done) &
+  (while [ -e "$(turn_lock)" ]; do touch -c "$(turn_lock)"; sleep 0.2; done) &
   refresher=$!
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
   start=$(now)
@@ -761,6 +761,27 @@ hook_json() { sed -n '/^{/,$p' <<<"$output"; }
   wait "$refresher" || true
   fast_did_not_run
   waited_at_least "$start" 2
+  [ "$(hook_json | jq -r .decision)" = block ]
+  [[ "$(hook_json | jq -r .reason)" == *"rev1 #320 20:51:00"* ]] || false
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
+}
+
+# The review of #349: a turn written while the hook waits for the Mac (or for this checkout's other stop gate) would
+# leave `make fast` waiting for it past the deadline. The last look at the gate turn comes right before the build.
+@test "a gate turn written while the hook waits for the Mac: a block before the build, never a make fast that waits" {
+  set_swift 'let a = 2'
+  mkdir -p "$(dirname "$APEX_TURN_LOCK")" "$(dirname "$(turn_lock)")"
+  /usr/bin/lockf -k "$APEX_TURN_LOCK" sleep 3 &
+  sleep 0.3
+  # The turn is taken a second into the hook's wait for the Mac, and kept fresh by its holder.
+  (sleep 1; echo "rev1 #320 20:51:00" >"$(turn_lock)"
+    while [ -e "$(turn_lock)" ]; do touch -c "$(turn_lock)"; sleep 0.2; done) &
+  refresher=$!
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  rm -f "$(turn_lock)"
+  wait "$refresher" || true
+  fast_did_not_run
   [ "$(hook_json | jq -r .decision)" = block ]
   [[ "$(hook_json | jq -r .reason)" == *"rev1 #320 20:51:00"* ]] || false
   [ ! -e "$TMPDIR/apex-stop-s1" ]

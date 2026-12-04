@@ -62,9 +62,10 @@ holder writes it by hand; `scripts/gate-turn.sh` reads it.
   command already running when the lock appears may finish.
 - **The stop hook waits too** (`scripts/hooks/stop-gate.sh`): when it would run `make fast`, a fresh lock makes it
   wait until the lock goes, 12 minutes at most in all, then it runs its tests as always. It never skips them. With
-  nothing to build it never waits, and the holder's own checkout (the lock's second line) never waits on it. A turn
-  still held when its 12 minutes of waiting are up (a holder rewriting the lock) ends in the block below: `make fast`
-  would wait for it with no limit. It also
+  nothing to build it never waits, and the holder's own checkout (the lock's second line) never waits on it. It looks
+  at the turn again right before the build, so one written while it waited for the Mac is waited for too; a turn still
+  held when its 12 minutes of waiting are up (a holder rewriting the lock) ends in the block below: `make fast` would
+  wait for it with no limit. It also
   waits there for a simulator test run that holds the Mac, which `make fast` would otherwise wait for with no limit.
   Both waits come out of the hook's own deadline (1100 s of Claude Code's 1200, keeping 360 s for the build): when
   what is left cannot fit a build, it blocks before starting one, naming whose turn it is and how old the lock is,

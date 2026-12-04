@@ -6,9 +6,8 @@
 #                            and since when, then returns 0: it never fails and never skips the work after it. Every
 #                            make target that loads the Mac calls it first (Ben, 2026-12-04, issue 302: "If it ends
 #                            the lock leaks."), through the Makefile's WAIT_TURN and scripts/sim-tests.sh.
-#   gate-turn.sh held        exit 0 when another checkout holds a live turn, 1 when not
-#   gate-turn.sh path        the lock's path, found from the checkout this runs in
-# The stop hook (scripts/hooks/stop-gate.sh) sources this file for the same answers, inside its own deadline.
+# The stop hook (scripts/hooks/stop-gate.sh) sources this file for the same answers (gate_turn_held, gate_turn_lock and
+# the clock), and waits inside its own deadline.
 # No lock, no git, no main checkout (CI, a copy outside git): no turn, so no wait and no error.
 # Inside the simulator test run that holds the Mac (scripts/mac-turn.sh marks it with APEX_TURN_HELD) wait returns at
 # once: that run boots through `make boot`, and waiting there would hold the Mac from the very gate it waits for.
@@ -47,6 +46,7 @@ gate_turn_wait() {
 	[ -z "${APEX_TURN_HELD:-}" ] || return 0
 	gate_turn_held || return 0
 	lock="$(gate_turn_lock)"
+	[ -f "$lock" ] || return 0
 	echo "gate-turn: $who waits for the gate turn of $(head -n 1 "$lock" 2>/dev/null)," \
 		"since $(date -r "$(stat -f %m "$lock" 2>/dev/null || date +%s)" +%H:%M:%S), and starts by itself when its lock" \
 		"goes or is $gate_turn_cap s old" >&2
@@ -60,11 +60,7 @@ gate_turn_wait() {
 set -uo pipefail
 if [ "${1:-}" = wait ] && [ $# -eq 2 ]; then
 	gate_turn_wait "$2"
-elif [ "${1:-}" = held ] && [ $# -eq 1 ]; then
-	gate_turn_held
-elif [ "${1:-}" = path ] && [ $# -eq 1 ]; then
-	gate_turn_lock
 else
-	echo "usage: gate-turn.sh wait <who> | gate-turn.sh held | gate-turn.sh path" >&2
+	echo "usage: gate-turn.sh wait <who>" >&2
 	exit 64
 fi

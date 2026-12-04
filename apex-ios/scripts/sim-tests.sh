@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every simulator test run goes through here (`make affected`, `make retest`, `make gate`, `make steady`,
-# `make snapshots-record`).
+# `make snapshots-record`), and ends with this checkout's simulator shut down (`make shutdown`).
 #   sim-tests.sh affected  the classes the branch's changes touch (scripts/affected-tests.sh, BASE=origin/main)
 #   sim-tests.sh retest    ONLY, or the affected classes, without building; refuses when the sources changed since
 #                          the last good build
@@ -39,6 +39,7 @@ affected="${APEX_AFFECTED_CMD:-scripts/affected-tests.sh}"
 beautify="${APEX_BEAUTIFY:-xcbeautify}"
 xcresulttool="${APEX_XCRESULTTOOL:-xcrun xcresulttool}"
 boot="${APEX_BOOT_CMD:-make --no-print-directory boot}"
+shutdown="${APEX_SHUTDOWN_CMD:-make --no-print-directory shutdown}"
 fingerprint="scripts/build-fingerprint.sh"
 turn="scripts/mac-turn.sh"
 app="$DERIVED/Build/Products/Debug-iphonesimulator/Apex.app"
@@ -95,6 +96,10 @@ if [ -z "${APEX_TURN_SINCE:-}" ]; then
 	APEX_TURN_SINCE="$(date +%s)" exec "$turn" hold "$mode in $(basename "$(dirname "$PWD")")" scripts/sim-tests.sh "$@"
 fi
 turn_seconds=$(($(date +%s) - APEX_TURN_SINCE))
+# Whatever happens from here, the run shuts this checkout's simulator down as it ends, once, pass or fail (Ben,
+# 2026-12-03: a booted simulator holds 9 to 10 GB; build/perf1/mac-memory.md). Silent, and its own failure (one
+# already shut down) is none: the run's exit status and last line stay its own.
+trap '$shutdown >/dev/null 2>&1 || true' EXIT
 
 build_seconds=0
 status=0

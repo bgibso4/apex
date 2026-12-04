@@ -197,14 +197,14 @@ struct WorkoutCardTests {
     /// there; the tab is then the live workout.
     @Test func homesStartWorkoutStartsTodaysSession() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
-        let home = app()
-        home.workout.pick(try day("2026-08-21"))
-        guard case .loaded(.active(let shown)) = home.home.program else {
+        let appModel = app()
+        appModel.workout.pick(try day("2026-08-21"))
+        guard case .loaded(.active(let shown)) = appModel.home.program else {
             Issue.record("Home does not show the run")
             return
         }
 
-        home.home.primary(of: shown.today)
+        appModel.home.primary(of: shown.today)
 
         // The same run on another store, started from the Workout tab on today.
         let tabs = try Store(.inMemory)
@@ -217,8 +217,25 @@ struct WorkoutCardTests {
         let expected = try #require(try tabs.openWorkout())
         #expect(started.sessionID == expected.sessionID)
         #expect(started.week == expected.week)
-        #expect(home.selectedTab == .workout)
-        #expect(home.workout.live != nil)
+        #expect(appModel.selectedTab == .workout)
+        #expect(appModel.workout.live != nil)
+    }
+
+    /// Home's Start Workout whose write fails says so on the Workout tab, where it lands, and starts nothing.
+    @Test func homesStartWorkoutThatCannotBeWrittenIsSaidOnTheTab() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let appModel = app(storage: FailingStorage(store, failsWrites: true))
+        guard case .loaded(.active(let shown)) = appModel.home.program else {
+            Issue.record("Home does not show the run")
+            return
+        }
+
+        appModel.home.primary(of: shown.today)
+
+        #expect(appModel.selectedTab == .workout)
+        #expect(appModel.workout.failure != nil)
+        #expect(appModel.workout.live == nil)
+        #expect(try store.openWorkout() == nil)
     }
 
     /// Programs is pushed over Home: the tab's Choose a program goes there.

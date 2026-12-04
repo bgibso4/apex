@@ -319,6 +319,7 @@ enum Migrations {
         migrator.registerMigration("v20") { database in try database.execute(sql: workoutChangePlanV20) }
         // setting without its list of names and values (Notifications, 2026-12-03).
         migrator.registerMigration("v21") { database in try database.execute(sql: settingsNamesV21) }
+        migrator.registerMigration("v22") { database in try database.execute(sql: kilogramsV22) }
         return migrator
     }()
 }

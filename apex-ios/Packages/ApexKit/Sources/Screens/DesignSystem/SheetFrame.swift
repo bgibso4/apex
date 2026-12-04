@@ -66,7 +66,8 @@ struct SheetFrame<Content: View, Trailing: View>: View {
     }
 
     var body: some View {
-        // A navigation container with no bar: SwiftUI shows the keyboard's bar (`KeyboardBar`) only inside one.
+        // A navigation container with no bar. It was for SwiftUI's keyboard toolbar, which `KeyboardBar` replaced on
+        // 2026-12-03; kept until the pictures show that removing it changes nothing.
         NavigationStack {
             sheet
                 .toolbar(.hidden, for: .navigationBar)
@@ -102,6 +103,8 @@ struct SheetFrame<Content: View, Trailing: View>: View {
                 padded.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // The keyboard's bar, on the keys while a field in the sheet types: the sheet scrolls to its top.
+            .keyboardBarHost()
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }

@@ -108,7 +108,7 @@ struct SessionEditExerciseCard: View {
             id: .init(exercise: card.id, set: number, column: column),
             value: field.text(of: values),
             unit: unit,
-            isDecimal: field == .pounds,
+            isDecimal: field.isDecimal,
             focus: focus
         ) { text in
             var changed = values

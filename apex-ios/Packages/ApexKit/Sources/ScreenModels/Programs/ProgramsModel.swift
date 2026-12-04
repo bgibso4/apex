@@ -104,7 +104,7 @@ import Training
     private var programs: [Program]
     /// Settings over the same storage.
     package func settings(version: String, notifications: any Notifications) -> SettingsModel {
-        SettingsModel(storage: storage, notifications: notifications, version: version)
+        SettingsModel(storage: storage, notifications: notifications, version: version, zone: zone)
     }
 
     /// History over the same storage and the same programs (`HistoryModel`).

@@ -7,7 +7,7 @@ import Training
 /// written as they are picked and each switches the whole app (README "Units"). Notifications' Rest timer and Pain
 /// check-in are stored switches; Rest timer asks Apple's permission the first time it is switched on, and reads on
 /// only while iOS allows it (Ben, 2026-12-03). The rest of the screen's rows wait on work not built yet and are the
-/// screen's alone (`docs/areas/settings.md`).
+/// screen's alone (`docs/areas/settings.md`). While APEX holds no record, Backup offers Bring over old records.
 @Observable public final class SettingsModel {
     /// The units as last read, or the failure of that read.
     public private(set) var units: Loaded<Units>
@@ -23,21 +23,42 @@ import Training
     public private(set) var failureTitle = "Could not change the units"
     /// The app's version and build, "0.1.0 (1)", as the app was given it.
     public let version: String
+    // periphery:ignore - Settings' Bring over old records row reads it (import plan, PR 3, the screen).
+    /// Backup's Bring over old records (Ben's pick 8, 2026-12-04): the old app's records, once.
+    public let bringOver: BringOverModel
+    /// Whether Bring over old records shows: whenever APEX holds no record, by the store's own refusal rule. Read
+    /// again at every write, so it goes the moment the import or a first workout writes, and comes back only if the
+    /// store is empty again (the last run or workout deleted). A read that fails hides it: the store refuses a
+    /// database holding a record anyway.
+    public private(set) var offersBringOver = false
 
-    private let storage: any UnitsStorage & NotificationSettingsStorage
+    private let storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport
     private let notifications: any Notifications
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     init(
-        storage: any UnitsStorage & NotificationSettingsStorage,
+        storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport,
         notifications: any Notifications,
-        version: String
+        version: String,
+        zone: @escaping () -> TimeZone
     ) {
         self.storage = storage
         self.notifications = notifications
         self.version = version
+        bringOver = BringOverModel(importer: storage, zone: zone)
         units = .reading("The units", logger: logger) { try storage.units() }
         switches = .reading("The notifications", logger: logger) { try storage.notificationSettings() }
+        readWhetherEmpty()
+    }
+
+    /// The store rang its bell: a write may have given APEX its first record.
+    public func storageChanged() {
+        readWhetherEmpty()
+    }
+
+    private func readWhetherEmpty() {
+        let holds = Loaded.reading("Whether APEX holds records", logger: logger) { try storage.holdsRecords() }
+        offersBringOver = holds == .loaded(false)
     }
 
     /// Rest timer reads on while it is stored on and iOS allows APEX to notify.

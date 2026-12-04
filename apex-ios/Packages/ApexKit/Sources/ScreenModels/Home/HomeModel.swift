@@ -153,6 +153,9 @@ import Training
         for case .history(let history) in path {
             history.storageChanged()
         }
+        for case .settings(let settings) in path {
+            settings.storageChanged()
+        }
         for case .calendar(let calendar) in path {
             calendar.storageChanged()
         }

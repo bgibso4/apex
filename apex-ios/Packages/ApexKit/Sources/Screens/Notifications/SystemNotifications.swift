@@ -9,12 +9,13 @@ import UserNotifications
 /// sets once it is made (the presences that schedule are made before it). Not marked
 /// time-sensitive, which needs a capability. This folder is the only place that names UserNotifications
 /// (scripts/gateways.txt).
-public nonisolated final class SystemNotifications: NSObject, Notifications, UNUserNotificationCenterDelegate {
+public nonisolated final class SystemNotifications: NSObject, Notifications {
     /// Where a tapped notice opens.
     @MainActor public var opened: (Notice.Kind) -> Void = { _ in }
 
-    /// The system's notification centre is one per app, and not Sendable: it is reached where it is used.
-    override public init() {
+    /// The system's notification centre is one per app, and not Sendable: it is reached where it is used. Made on the
+    /// main actor, where its delegate conformance is.
+    @MainActor override public init() {
         super.init()
         UNUserNotificationCenter.current().delegate = self
     }
@@ -55,19 +56,25 @@ public nonisolated final class SystemNotifications: NSObject, Notifications, UNU
             return false
         }
     }
+}
 
+/// The centre's delegate, on the main actor. The system calls these through Objective-C with a completion handler,
+/// which UIKit requires back on the main thread: nonisolated, Swift's bridge ran them on the concurrency pool and
+/// called the handler there, and UIKit's assertion closed the app on every tap (Ben, 2026-12-04). On the main actor,
+/// the bridge calls it on the main thread (SnapshotTests/NotificationTapTests).
+extension SystemNotifications: @MainActor UNUserNotificationCenterDelegate {
     /// Never while the app is open (Ben, 2026-12-01): in front, a notice shows nothing.
-    public func userNotificationCenter(
+    @MainActor public func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         []
     }
 
     /// A notice tapped opens where it is about.
-    public func userNotificationCenter(
+    @MainActor public func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         guard let kind = Notice.Kind(rawValue: response.notification.request.identifier) else { return }
-        await MainActor.run { self.opened(kind) }
+        opened(kind)
     }
 }

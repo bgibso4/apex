@@ -57,6 +57,18 @@ import Training
         #expect(try store.notificationSettings().restTimer)
     }
 
+    /// Already allowed: switching on stores it and asks nothing.
+    @Test func switchingOnWhenAllowedAsksNothing() async throws {
+        try store.setRestTimer(false)
+        let notifications = FakeNotifications(.allowed)
+        let model = try await settings(notifications)
+
+        await model.setRestTimer(true)
+
+        #expect(model.restTimer)
+        #expect(await notifications.asks == 0)
+    }
+
     /// Declined: the switch goes back off and the line to iOS Settings shows.
     @Test func switchingOnAndDecliningGoesBackOffWithTheLine() async throws {
         let model = try await settings(FakeNotifications(.undecided, replies: .declined))

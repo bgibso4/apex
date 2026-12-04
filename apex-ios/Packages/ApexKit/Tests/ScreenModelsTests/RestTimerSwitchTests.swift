@@ -29,6 +29,16 @@ import Testing
         #expect(banner.events == [.end])
     }
 
+    /// A read that fails sends no banner: a notification he may have switched off is never sent on a guess.
+    @Test func aFailedReadSendsNoBanner() {
+        let storage = FailingStorage(store)
+        storage.failsNotificationSettingsRead = true
+
+        RestTimerSwitch(banner: banner, settings: storage).show(glance)
+
+        #expect(banner.events == [.end])
+    }
+
     @Test func theWorkoutEndingEndsTheBanner() {
         RestTimerSwitch(banner: banner, settings: store).end()
 

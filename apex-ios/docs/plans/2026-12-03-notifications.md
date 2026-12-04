@@ -45,7 +45,7 @@
 ## NEEDS BEN
 
 - The declined line's words.
-- Both switches default to on.
+- Both switches default to on. That means stored on: Rest timer's banner still needs the permission, which only Settings asks. So until he switches Rest timer on once in Settings, no banner reaches him, though the default reads "on" in storage. Settings shows it off until then. APEX Dev may already be allowed from the old first-rest prompt.
 - Pain check-in's switch hides Home's card (the brief); its morning reminder comes in PR 2.
 
 ## PHONE-ONLY
@@ -54,6 +54,7 @@
 - Declining it.
 - Revoking in iOS Settings.
 - A banner delivered with the app closed.
+- While Apple's prompt is up, the switch shows off, then on after Allow.
 
 ## Hand-off
 

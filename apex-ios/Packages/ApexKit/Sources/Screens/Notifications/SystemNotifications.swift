@@ -4,7 +4,7 @@ import UserNotifications
 /// iOS's notification permission (`NotificationPermissions`): Apple's own prompt, asked for alerts and sounds, the
 /// rest-over banner's. The system shows the prompt only while undecided, so asking again after a decline changes
 /// nothing. This folder is the only place that names UserNotifications (scripts/gateways.txt).
-public struct SystemNotifications: NotificationPermissions {
+public nonisolated struct SystemNotifications: NotificationPermissions {
     public init() {}
 
     public func permission() async -> NotificationPermission {

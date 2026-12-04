@@ -18,10 +18,10 @@ public nonisolated protocol NotificationPermissions: Sendable {
     func ask() async -> NotificationPermission
 }
 
-/// No notifications: what a place that makes Home without the system's has (designed states set their own). Reads
-/// as declined, so nothing is asked and no switch reads on.
+/// No notifications: what a place that makes Home without the system's has (the UI tests' app; designed states set
+/// their own). Never decided and never asking, so no switch reads on and no line claims iOS declined.
 public nonisolated struct NoNotifications: NotificationPermissions {
     public init() {}
-    public func permission() async -> NotificationPermission { .declined }
-    public func ask() async -> NotificationPermission { .declined }
+    public func permission() async -> NotificationPermission { .undecided }
+    public func ask() async -> NotificationPermission { .undecided }
 }

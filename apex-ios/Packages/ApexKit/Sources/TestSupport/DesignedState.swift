@@ -11,6 +11,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case homeNoProgram = "home.noProgram"
     case homePaused = "home.paused"
     case homeCheckIn = "home.checkIn"
+    case homeEvening = "home.evening"
+    case homeProgramComplete = "home.programComplete"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
     case previewProgression = "preview.progression"
@@ -124,7 +126,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
-        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .settingsGeneral, .settingsKilograms:
+        case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
+            .settingsGeneral, .settingsKilograms:
             // Settings is pushed over Home.
             return home()
         case .programsActive:
@@ -209,7 +212,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor private func liveWorkout() -> AppModel {
         let started =
             isComplete
-            ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
+            ? Self.demosSessionStart
             : Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z
         let programs = ProgramsModel.samples(
             programs: livePrograms,
@@ -261,21 +264,24 @@ public enum DesignedState: String, CaseIterable, Sendable {
         return app
     }
 
-    /// Every session of Pillars done on its own day, at 5:30 pm, before the day the mocks are drawn on, but those
-    /// on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as the demo's columns
-    /// miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's moss.
+    /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
+    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
+    /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
+    /// moss.
     /// Each in `minutes`, with what `logging` logs in it while it is open.
     static func done(
         in store: Store,
         except missed: Set<Day> = [],
+        weeks: ClosedRange<Int> = 1...3,
+        before today: Day = .mockToday,
         minutes: Int = 60,
         logging: Logging = { _, _, _, _ in }
     ) throws {
         // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
         let program = Program.samples[0]
-        for week in 1...3 {
+        for week in weeks {
             for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
-                guard let day = scheduled.day, day < .mockToday, !missed.contains(day) else { continue }
+                guard let day = scheduled.day, day < today, !missed.contains(day) else { continue }
                 guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else {
                     fatalError("The fixture's start on \(day.iso) is not a moment")
                 }

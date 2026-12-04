@@ -1,6 +1,5 @@
 import ScreenModels
 import SwiftUI
-import TestSupport
 
 /// Past programs (issue 285; decisions 2026-12-04-past-programs, mock h-b-list): every run that has ended, one card
 /// each under the year it ended, the newest first. A card is the Programs card turned to the past (its dates as the
@@ -55,8 +54,11 @@ struct PastProgramsScreen: View {
 
 /// "None yet" over "A program shows here once it ends": the empty Past programs card's words (h-empty), and the page's.
 struct PastProgramsEmptyText: View {
+    /// All exercises' card's gap between its two lines (`ProgressScreen`'s `exercisesLine`), as the mock draws them.
+    private static let lineGap: CGFloat = 2
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Self.lineGap) {
             Text("None yet")
                 .font(Tokens.Typography.cardName)
                 .foregroundStyle(Tokens.Color.text)

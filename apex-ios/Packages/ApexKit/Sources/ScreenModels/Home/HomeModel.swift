@@ -216,7 +216,6 @@ import Training
         path.append(.calendar(calendar))
     }
 
-    /// History, from Calendar's History button.
     /// Programs' history button: Past programs over Home, a card's summary pushed after it.
     public func openPastPrograms() {
         let past = pastPrograms()
@@ -232,6 +231,7 @@ import Training
         programs.pastPrograms(recovery: recoverySource)
     }
 
+    /// History, from Calendar's History button.
     public func openHistory() {
         let history = programs.history()
         history.openSession = { [weak self] in self?.openSession($0) }

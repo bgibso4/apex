@@ -145,7 +145,7 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
                     start: measures.weight(first.pounds, typed: first.kilograms),
                     end: measures.weight(last.pounds, typed: last.kilograms),
                     change: LiftChange.Change(
-                        change, typed: first.kilograms.flatMap { start in last.kilograms.map { $0 - start } }, measures),
+                        change, typed: LiftChange.typedChange(from: first.kilograms, to: last.kilograms), measures),
                     startPounds: first.pounds,
                     endPounds: last.pounds,
                     startKilograms: first.kilograms,

@@ -50,6 +50,18 @@ struct SummaryUnitsTests: SummaryTesting {
         #expect(lifts.map(\.change) == [.gain("+2.5"), .gain("+0.4")])
     }
 
+    /// A loss between two sets typed in kilograms is their typed difference too: 101.25 → 100 kg, "−1.25".
+    @Test func aLossTypedInKilogramsReadsAsTyped() throws {
+        try done(week: 1, session: "lower-strength-squat", sets: ["back-squat": [1: Self.typed(101.25)]])
+        try done(week: 2, session: "lower-strength-squat", sets: ["back-squat": [1: Self.typed(100)]])
+        try fixture.store.setWeightUnit(.kilograms)
+
+        let squat = try #require(try summary(on: home()).mainLifts.first)
+
+        #expect([squat.start, squat.end] == ["101.25", "100"])
+        #expect(squat.change == .loss("−1.25"))
+    }
+
     /// `kilograms` as typed, beside the pounds it is, × 5.
     private static func typed(_ kilograms: Double) -> SetValues {
         SetValues(pounds: kilograms / 0.453_592_37, reps: 5, kilograms: kilograms)

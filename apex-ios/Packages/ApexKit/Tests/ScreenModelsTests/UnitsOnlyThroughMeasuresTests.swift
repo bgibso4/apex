@@ -54,7 +54,6 @@ struct UnitsOnlyThroughMeasuresTests {
         #expect(try Self.texts(#"#if DEBUG units.kg"#).isEmpty)
     }
 
-    /// A `\` continuing a line in a `"""` block still ends it: the literal after it is on its own line.
     /// A regex literal is read as one, never as the start of a comment: `\/\//` ends ResourceLink's scheme
     /// pattern, and what follows it on the line is still code. A `/` that divides opens none.
     @Test func theScanReadsARegexLiteral() throws {
@@ -62,8 +61,10 @@ struct UnitsOnlyThroughMeasuresTests {
         #expect(try Self.texts(##"let r = #/x//y/#; let k = "kg""##) == ["x//y", "kg"])
         #expect(try Self.texts(#"let x = a / b // "lb""#).isEmpty)
         #expect(try Self.texts(#"let y = a/b; let z = (c)/2; let k = "kg""#) == ["kg"])
+        #expect(try Self.texts(#"return /a:\/\//; let k = "kg""#) == [#"a:\/\/"#, "kg"])
     }
 
+    /// A `\` continuing a line in a `"""` block still ends it: the literal after it is on its own line.
     @Test func aLineContinuationKeepsTheLinesCounted() throws {
         let source = "let a = \"\"\"\n    one \\\n    two\n    \"\"\"\nlet b = \"kg\""
         #expect(try LiteralScanner.literals(in: source).map(\.line) == [1, 5])

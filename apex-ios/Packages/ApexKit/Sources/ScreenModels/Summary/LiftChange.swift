@@ -38,20 +38,23 @@ public nonisolated struct LiftChange: Equatable, Sendable, Identifiable {
     public let change: Change
     /// The heaviest set of the first workout, then of the last, in pounds: what the Program review words through
     /// `Measures`.
-    public let startPounds: Double
-    public let endPounds: Double
+    let startPounds: Double
+    let endPounds: Double
     /// The same sets' weights as typed in kilograms (issue 262, 4): nil for one typed in pounds.
-    public let startKilograms: Double?
-    public let endKilograms: Double?
+    let startKilograms: Double?
+    let endKilograms: Double?
 
     public var name: String { exercise.name }
     public var id: String { name }
 
     /// The change in kilograms as typed, when both sets were typed in kilograms: nil when either was typed in
     /// pounds, and the change is the pounds'.
-    var typedChange: Double? {
-        guard let startKilograms, let endKilograms else { return nil }
-        return endKilograms - startKilograms
+    var typedChange: Double? { Self.typedChange(from: startKilograms, to: endKilograms) }
+
+    /// `to` less `from`, when both are kilograms as typed.
+    static func typedChange(from start: Double?, to end: Double?) -> Double? {
+        guard let start, let end else { return nil }
+        return end - start
     }
 
     package init(

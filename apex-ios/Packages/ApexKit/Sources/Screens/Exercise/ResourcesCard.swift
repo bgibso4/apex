@@ -4,12 +4,12 @@ import Training
 
 /// Resources (exercise turns 22a, 24a, 27b, 30a; APEX README, "Link rows"): one card, a row per link (its tile,
 /// its title on up to two lines, the start of its address), then Add link, which opens the short sheet
-/// (`AddLinkSheet`; the in-place field was turned down, turn 25). A tap opens the link; press and hold opens Apple's
-/// menu, Edit link · Remove. Nothing is fetched yet, so every tile is the neutral one with the link mark (NEEDS BEN).
-/// The one-time line under the card goes for good once the menu has been used (a default: the menu's opening cannot
-/// be seen), kept in the database.
-/// Design: design/export/app/exercise.dc.html, Resources (rows `padding:10px 0;gap:12px`; the tile 84 × 52,
-/// radius 6, ringed; the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`).
+/// (`LinkSheet`; the in-place field was turned down, turn 25). A tap opens the link; press and hold opens Apple's
+/// menu, Edit link (the same sheet) · Remove. Nothing is fetched yet, so every tile is the neutral one with the link
+/// mark (NEEDS BEN). The one-time line under the card goes for good once the menu has been used (a default: the
+/// menu's opening cannot be seen), kept in the database.
+/// Design: design/export/app/exercise.dc.html, Resources (rows `padding:10px 0;gap:12px`; the tile `LinkTile`;
+/// the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`).
 struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
     @Environment(\.openURL) private var openURL
@@ -17,9 +17,6 @@ struct ResourcesCard: View {
     private enum Metric {
         static let rowVertical: CGFloat = 10
         static let rowGap: CGFloat = 12
-        static let tileWidth: CGFloat = 84
-        static let tileHeight: CGFloat = 52
-        static let linkMark: CGFloat = 18
         static let titleToSource: CGFloat = 3
         static let addHeight: CGFloat = 44
         static let addGap: CGFloat = 6
@@ -44,22 +41,6 @@ struct ResourcesCard: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
         }
-        .alert("Edit link", isPresented: Binding(holding: $model.linkBeingEdited)) {
-            TextField("Title", text: draft(\.title))
-            TextField("Address", text: draft(\.address))
-                .textInputAutocapitalization(.never)
-                .keyboardType(.URL)
-            Button("Cancel", role: .cancel) {}
-            Button("Save", action: model.saveLink).disabled(!model.canSaveLink)
-        }
-    }
-
-    private func draft(_ path: WritableKeyPath<LinkDraft, String>) -> Binding<String> {
-        Binding {
-            model.linkBeingEdited?[keyPath: path] ?? ""
-        } set: {
-            model.linkBeingEdited?[keyPath: path] = $0
-        }
     }
 
     private func row(_ link: ExerciseLink) -> some View {
@@ -67,16 +48,7 @@ struct ResourcesCard: View {
             if let url = URL(string: link.address) { openURL(url) }
         } label: {
             HStack(spacing: Metric.rowGap) {
-                RoundedRectangle(cornerRadius: Tokens.Radius.nested)
-                    .fill(Tokens.Color.tonalFill)
-                    .strokeBorder(Tokens.Color.border)
-                    .frame(width: Metric.tileWidth, height: Metric.tileHeight)
-                    .overlay {
-                        Image(systemName: "link")
-                            .font(Tokens.Typography.cardName)
-                            .frame(width: Metric.linkMark, height: Metric.linkMark)
-                            .foregroundStyle(Tokens.Color.textSecondary)
-                    }
+                LinkTile()
                 VStack(alignment: .leading, spacing: Metric.titleToSource) {
                     Text(link.title)
                         .font(Tokens.Typography.cardName)

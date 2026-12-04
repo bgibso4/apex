@@ -29,7 +29,7 @@ import Training
     private var linkHintSeen = true
     /// What Add link's sheet holds so far, while it is open; nil while it is closed.
     public var linkBeingAdded: String?
-    /// Edit link's alert, while it is up.
+    /// Edit link's sheet, while it is up.
     public var linkBeingEdited: LinkDraft?
     /// The link Remove took, while its Undo is offered.
     public internal(set) var removedLink: ExerciseLink?

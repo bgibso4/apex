@@ -69,7 +69,7 @@ struct ExerciseResourcesTests: ProgressTesting {
         model.openEdit(try #require(model.links.first))
         model.linkBeingEdited?.title = " "
         model.linkBeingEdited?.address = "no address"
-        // An address that is no web address greys Save: nothing is kept and the alert stays.
+        // An address that is no web address greys ✓: nothing is kept and the sheet stays.
         #expect(!model.canSaveLink)
         model.saveLink()
         #expect(model.linkBeingEdited != nil && model.links.first?.title == "Bracing cues")
@@ -118,6 +118,43 @@ struct ExerciseResourcesTests: ProgressTesting {
         model.linkBeingAdded = "a.com"
         model.addLink()
         #expect(model.writeFailure != nil && model.linkBeingAdded == "a.com" && model.links.isEmpty)
+    }
+
+    /// Edit link is a sheet: an edit that could not be kept is said over it, and it stays with what was typed.
+    @Test func anEditThatFailsIsSaidAndTheSheetStays() throws {
+        let failing = FailingStorage(fixture.store)
+        let model = try detail(failing)
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        failing.failsWrites = true
+        model.openEdit(try #require(model.links.first))
+        model.linkBeingEdited?.address = "b.com"
+        model.saveLink()
+        #expect(model.writeFailure != nil)
+        #expect(model.linkBeingEdited?.address == "b.com")
+        #expect(model.links.map(\.address) == ["https://a.com"])
+    }
+
+    /// The Title wraps on two lines but is one: a return typed in it keeps the edit, as the keyboard's Done would.
+    @Test func aReturnTypedInTheTitleKeepsTheEdit() throws {
+        let model = try detail()
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        model.openEdit(try #require(model.links.first))
+        model.typeLinkTitle("Bracing")
+        #expect(model.linkBeingEdited?.title == "Bracing")
+        model.typeLinkTitle("Bracing\n")
+        #expect(model.linkBeingEdited == nil)
+        #expect(model.links.map(\.title) == ["Bracing"])
+    }
+
+    /// Written after the sheet closed, a title opens nothing.
+    @Test func aTitleTypedAfterTheSheetClosedChangesNothing() throws {
+        let model = try detail()
+        model.typeLinkTitle("Late")
+        #expect(model.linkBeingEdited == nil)
     }
 
     @Test func aReadOfTheLinksThatFailsIsShownAsAFailure() throws {

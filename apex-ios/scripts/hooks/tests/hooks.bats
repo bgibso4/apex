@@ -552,6 +552,10 @@ nojq_path() {
 # The gate turn (Ben, 2026-12-03): the stop hook's build waits while another checkout's gate holds the lock in the
 # main checkout's apex-ios/build/gate-turn/lock, at most the cap, then builds as always. Poll and cap are shortened.
 turn_lock() { echo "$CLAUDE_PROJECT_DIR/apex-ios/build/gate-turn/lock"; }
+# The wall clock in fractions of a second, and whether at least $2 seconds have passed since $1: a wait measured in
+# whole seconds can read a second off either way (issue 302).
+now() { /usr/bin/perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
+waited_at_least() { awk -v since="$1" -v now="$(now)" -v want="$2" 'BEGIN { exit !(now - since >= want) }'; }
 take_turn() {
   mkdir -p "$(dirname "$(turn_lock)")"
   echo "rev1 #320 20:51:00" >"$(turn_lock)"
@@ -571,12 +575,13 @@ take_turn() {
   set_swift 'let a = 2'
   take_turn
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  # Taken before the lock's removal is set going, so the lock goes at least 2 s from here.
+  start=$(now)
   (sleep 2; rm -f "$(turn_lock)") &
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -ge 2 ]
+  waited_at_least "$start" 2
   [[ "$output" == *"rev1 #320 20:51:00"* ]] || false
 }
 
@@ -594,13 +599,14 @@ take_turn() {
 
 @test "a gate-turn lock that never goes: the stop hook builds after the cap, never skips" {
   set_swift 'let a = 2'
+  # Taken before the lock is written: the hook waits until the lock is the cap old, so at least the cap from here.
+  start=$(now)
   take_turn
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -ge 2 ]
+  waited_at_least "$start" 2
   [ -e "$(turn_lock)" ]
 }
 
@@ -617,16 +623,19 @@ take_turn() {
 
 @test "in a linked worktree the stop hook waits on the main checkout's lock" {
   take_turn
+  lock="$(turn_lock)"
   git -C "$CLAUDE_PROJECT_DIR" worktree add -q "$BATS_TEST_TMPDIR/wt" -b wt
   export CLAUDE_PROJECT_DIR="$BATS_TEST_TMPDIR/wt"
   cd "$CLAUDE_PROJECT_DIR"
   set_swift 'let a = 3'
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
-  start=$SECONDS
+  # The lock is written again after start, as in the test above: worktree add, before it, can take most of the cap.
+  start=$(now)
+  touch "$lock"
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -ge 2 ]
+  waited_at_least "$start" 2
   [[ "$output" == *"rev1 #320"* ]] || false
 }
 

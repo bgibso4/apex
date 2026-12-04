@@ -48,25 +48,16 @@ cd "${CLAUDE_PROJECT_DIR:-$PWD}/apex-ios"
 
 # The gate turn (docs/areas/keeping-it-fast.md, "Gate turns"; Ben, 2026-12-03): while another checkout's gate holds
 # the lock in the main checkout's apex-ios/build/gate-turn/lock, wait for it to end, at most the cap in all, then
-# build as always: never skipped. A lock older than the cap is stale and waits for nothing. APEX_TURN_POLL and
-# APEX_TURN_CAP are shortened by the tests.
-turn_poll="${APEX_TURN_POLL:-5}"
-turn_cap="${APEX_TURN_CAP:-720}"
-# Both clocks of the wait (the lock's age, and how long this hook has waited) read in fractions of a second: in whole
-# seconds a wait of the cap could end just over one second short of it (issue 302; macOS's bash 3.2 has no
-# EPOCHREALTIME, its date no %N, so perl's clock, as stock as bash).
-now() { /usr/bin/perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
-under_cap() { awk -v since="$1" -v now="$(now)" -v cap="$turn_cap" 'BEGIN { exit !(now - since < cap) }'; }
-waiting_since="$(now)"
-main_checkout="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
-turn_lock="$main_checkout/apex-ios/build/gate-turn/lock"
-this_checkout="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
-# A lock's second line, when written, is the holder's checkout: its own session never waits on it, or a holder whose
-# turn ended while its gate ran would wait on itself.
-turn_is_fresh() {
-	[ -f "$turn_lock" ] && under_cap "$(stat -f %Fm "$turn_lock" 2>/dev/null || echo 0)" &&
-		[ "$(sed -n 2p "$turn_lock" 2>/dev/null)" != "$this_checkout" ]
-}
+# build as always: never skipped. A lock older than the cap is stale and waits for nothing. What the lock is, where,
+# when it is stale and whose it is: scripts/gate-turn.sh, which every make target that loads the Mac waits on too
+# (issue 302). APEX_TURN_POLL and APEX_TURN_CAP are shortened by the tests.
+# shellcheck source=../gate-turn.sh
+. "$here/../gate-turn.sh"
+turn_poll="$gate_turn_poll"
+turn_cap="$gate_turn_cap"
+waiting_since="$(gate_turn_now)"
+turn_lock="$(gate_turn_lock)"
+turn_is_fresh() { gate_turn_held; }
 # The hook's own deadline (the lead's option b, 2026-12-03): Claude Code stops a hook at its 1200 s timeout
 # (.claude/settings.json) and counts that as no block, so the session would finish unverified. Every wait here comes
 # out of APEX_STOP_BUDGET, keeping APEX_FAST_RESERVE for the build. `make fast` itself waits for a simulator test run
@@ -114,8 +105,11 @@ wait_while() {
 		sleep "$turn_poll"
 	done
 }
-gate_turn_waits() { turn_is_fresh && under_cap "$waiting_since"; }
+gate_turn_waits() { turn_is_fresh && gate_turn_under_cap "$waiting_since"; }
 wait_while gate gate_turn_waits
+# A turn still held after the hook's own cap (its holder rewrites the lock through a long turn): `make fast` itself
+# now waits for it (scripts/gate-turn.sh) with no limit, so the hook blocks here rather than be stopped mid-wait.
+! turn_is_fresh || too_late gate
 
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.
 lock="$tmp/apex-fast.lock.$(pwd -P | cksum | cut -d' ' -f1).d"

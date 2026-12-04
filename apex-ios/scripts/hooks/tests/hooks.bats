@@ -746,3 +746,22 @@ hook_json() { sed -n '/^{/,$p' <<<"$output"; }
   [ -d "$other" ] # the other gate's lock is left as it was
   [ ! -e "$TMPDIR/apex-stop-s1" ]
 }
+
+# Issue 302: `make fast` itself now waits for a gate turn (scripts/gate-turn.sh) with no limit, so a turn its holder
+# keeps fresh past the hook's own cap ends in a block, never in a `make fast` that Claude Code would stop mid-wait.
+@test "a gate turn kept fresh past the hook's own cap: a block naming whose turn, no build" {
+  set_swift 'let a = 2'
+  take_turn
+  (while [ -e "$(turn_lock)" ]; do touch "$(turn_lock)"; sleep 0.2; done) &
+  refresher=$!
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
+  start=$(now)
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  rm -f "$(turn_lock)"
+  wait "$refresher" || true
+  fast_did_not_run
+  waited_at_least "$start" 2
+  [ "$(hook_json | jq -r .decision)" = block ]
+  [[ "$(hook_json | jq -r .reason)" == *"rev1 #320 20:51:00"* ]] || false
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
+}

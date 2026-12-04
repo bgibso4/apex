@@ -146,10 +146,27 @@ struct ExerciseCardView: View {
                 .padding(.top, Metric.targetToHeadings)
                 .padding(.bottom, Metric.headingsBelow)
             Hairline()
-            ForEach(card.rows, id: \.number) { row in
-                setRow(row)
-                Hairline()
+            // Keyed so a removed set's row is the one that leaves, and slides out to the left before the rows below
+            // rise into its place (the README's locked moment); clipped at the rows' own edge. The edit view's keys
+            // are the sets' numbers before the edit, the card's their numbers: the column is one view per mode, so ✓
+            // and ✕ swap it whole rather than re-keying rows under the animation (a kept removal's last row slid out).
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(card.rows.map { (key: editing?.key($0.number) ?? $0.number, row: $0) }, id: \.key) { keyed in
+                    VStack(alignment: .leading, spacing: 0) {
+                        setRow(keyed.row)
+                        Hairline()
+                    }
+                    .transition(
+                        .asymmetric(
+                            insertion: .opacity,
+                            removal: .move(edge: .leading).animation(Tokens.Motion.setSlideOut)
+                        )
+                    )
+                }
             }
+            .clipped()
+            .id(editing != nil)
+            .transition(.identity)
             // In Edit sets the RPE row and the progression prompt step aside (NEEDS BEN 6).
             if card.showsRating, editing == nil {
                 RPERow(

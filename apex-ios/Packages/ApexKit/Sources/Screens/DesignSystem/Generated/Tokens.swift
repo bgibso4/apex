@@ -254,6 +254,8 @@ enum Tokens {
         static let runSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.26)
         static let runTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.7)
         static let segmentSlide = Animation.spring(duration: 0.25, bounce: 0)
+        static let setGapClose = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.3)
+        static let setSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.18)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
@@ -286,6 +288,7 @@ enum Tokens {
             static let runFoldDelay: TimeInterval = 0.08
             static let runGapCloseDelay: TimeInterval = 0.16
             static let runTintDelay: TimeInterval = 0.45
+            static let setGapCloseDelay: TimeInterval = 0.18
             static let storyEdgeDelay: TimeInterval = 0.6
             static let storyRecordRowsDelay: TimeInterval = 1.1
             static let storyRecordStagger: TimeInterval = 0.24

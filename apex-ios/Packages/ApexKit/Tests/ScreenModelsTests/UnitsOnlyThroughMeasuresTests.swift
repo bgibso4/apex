@@ -27,8 +27,12 @@ struct UnitsOnlyThroughMeasuresTests {
                 let file = "\(folder)/\(path)"
                 guard !file.hasPrefix(Self.measures) else { continue }
                 let source = try String(contentsOf: Self.sources.appending(path: file), encoding: .utf8)
-                for piece in try LiteralScanner.literals(in: source) where Self.saysAUnit(piece.text) {
-                    written.append("\(file):\(piece.line)")
+                do {
+                    for piece in try LiteralScanner.literals(in: source) where Self.saysAUnit(piece.text) {
+                        written.append("\(file):\(piece.line)")
+                    }
+                } catch let unfinished as LiteralScanner.Unfinished {
+                    written.append("\(file):\(unfinished.line) not read to its end")
                 }
             }
         }

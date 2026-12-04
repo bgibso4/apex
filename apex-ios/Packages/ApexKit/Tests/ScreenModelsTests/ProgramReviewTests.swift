@@ -198,6 +198,23 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(story.more.isEmpty)
     }
 
+    /// A rep record typed in kilograms reads as typed, as on the summary it comes from (issue 262, 4): 70.25 kg,
+    /// never its pounds back to one decimal, 70.3.
+    @Test func aRepRecordTypedInKilogramsReadsAsTyped() throws {
+        let typed = SetValues(pounds: 70.25 / 0.453_592_37, reps: 2, kilograms: 70.25)
+        try doRun(
+            but: [],
+            sets: [
+                "1 lower-strength-squat": ["back-squat": [1: lift(200, 5)]],
+                "1 upper-strength-heavy-pull": ["overhead-press": [1: lift(150, 5)]],
+                "2 lower-strength-squat": ["back-squat": [1: lift(210, 5)]],
+                "2 upper-strength-heavy-pull": ["overhead-press": [1: typed]],
+            ])
+        try fixture.store.setWeightUnit(.kilograms)
+
+        #expect(try story(.records).rows.last == row("Overhead Press", "1 rep", "70.25"))
+    }
+
     /// One PR: "PR this program", nothing behind.
     @Test func onePersonalRecordIsSaidOnce() throws {
         try doRun(

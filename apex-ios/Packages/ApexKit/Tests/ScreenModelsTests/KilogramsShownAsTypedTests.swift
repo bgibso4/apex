@@ -88,4 +88,10 @@ struct KilogramsShownAsTypedTests: SummaryTesting {
         #expect(trend.readout(of: .session(0)).context == "Top set 101.25 × 5")
         #expect(weight.bars.first?.readout.value == "101.25")
     }
+
+    /// All exercises' best: the heaviest set, as typed.
+    @Test func theExercisesListsBestIsAsTyped() {
+        let best = ExerciseFigures.best(of: [Self.typed(100, 5), Self.typed(101.25, 3)], in: Self.measures)
+        #expect(best?.value == "101.25")
+    }
 }

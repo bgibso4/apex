@@ -31,13 +31,13 @@ public nonisolated struct Measures: Hashable, Sendable {
     }
 
     /// A set's weight from its pounds and, typed in kilograms, those as typed (`weight(of:)`): a record's.
-    public func weight(_ pounds: Double, typed kilograms: Double?) -> String {
+    func weight(_ pounds: Double, typed kilograms: Double?) -> String {
         guard units.weight == .kilograms, let kilograms else { return weight(pounds) }
         return Self.asTyped(kilograms)
     }
 
     /// `weight(_:typed:)` with the unit: "20.25 kg".
-    public func weightWithUnit(_ pounds: Double, typed kilograms: Double?) -> String {
+    func weightWithUnit(_ pounds: Double, typed kilograms: Double?) -> String {
         "\(weight(pounds, typed: kilograms)) \(weightUnit)"
     }
 

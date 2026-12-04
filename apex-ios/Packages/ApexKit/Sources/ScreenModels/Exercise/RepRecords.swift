@@ -10,6 +10,8 @@ public nonisolated struct RepRecords: Equatable, Sendable {
     public struct Record: Equatable, Sendable {
         public let reps: Int
         public let pounds: Double
+        /// Its set's weight typed in kilograms, if it was: shown as typed.
+        let kilograms: Double?
         /// Pounds over the record it beat; nil for the first of its count ("First").
         public let gain: Double?
         public let day: Day
@@ -24,7 +26,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         /// "1 rep", "8 reps".
         public var repsText: String { RepRecords.repsText(reps) }
         /// "345", "156.5": the weight without its unit.
-        public var weightText: String { measures.weight(pounds) }
+        public var weightText: String { measures.weight(pounds, typed: kilograms) }
         /// "lb", "kg".
         public var unit: String { measures.weightUnit }
         /// "+20" over the record it beat, or "First".
@@ -90,6 +92,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
     private struct Setting {
         let reps: Int
         let pounds: Double
+        let kilograms: Double?
         let gain: Double?
         let session: ExerciseSession
     }
@@ -104,19 +107,28 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         var best: [Int: Double] = [:]
         var set: [Setting] = []
         for session in sessions.reversed() {
-            var heaviest: [Int: Double] = [:]
+            // Each count's heaviest set, the first on a tie: its pounds, and its kilograms as typed.
+            var heaviest: [Int: SetValues] = [:]
             for values in session.sets {
                 guard let pounds = values.pounds, let reps = values.reps, pounds > 0,
-                    let count = counts.last(where: { $0 <= reps })
+                    let count = counts.last(where: { $0 <= reps }), pounds > heaviest[count]?.pounds ?? 0
                 else { continue }
-                heaviest[count] = max(heaviest[count] ?? 0, pounds)
+                heaviest[count] = values
             }
-            for (count, pounds) in heaviest.sorted(by: { $0.key < $1.key }) {
+            for (count, values) in heaviest.sorted(by: { $0.key < $1.key }) {
+                let pounds = values.pounds ?? 0
                 let prior = best.filter { $0.key >= count }.values.max()
                 if let prior, pounds <= prior { continue }
-                set.append(Setting(reps: count, pounds: pounds, gain: prior.map { pounds - $0 }, session: session))
+                set.append(
+                    Setting(
+                        reps: count,
+                        pounds: pounds,
+                        kilograms: values.kilograms,
+                        gain: prior.map { pounds - $0 },
+                        session: session
+                    ))
             }
-            for (count, pounds) in heaviest { best[count] = max(best[count] ?? 0, pounds) }
+            for (count, values) in heaviest { best[count] = max(best[count] ?? 0, values.pounds ?? 0) }
         }
         let records = set.enumerated().map { index, record in
             let beatenLater = set[(index + 1)...].contains { $0.reps >= record.reps && $0.pounds > record.pounds }
@@ -124,6 +136,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
             return Record(
                 reps: record.reps,
                 pounds: record.pounds,
+                kilograms: record.kilograms,
                 gain: record.gain,
                 day: record.session.day,
                 workoutID: record.session.workoutID,

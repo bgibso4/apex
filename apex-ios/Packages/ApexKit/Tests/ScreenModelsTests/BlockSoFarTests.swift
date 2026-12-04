@@ -6,7 +6,7 @@ import TestSupport
 import Testing
 import Training
 
-/// The block sheet's So far, for the block the run is in (design/export/app/program.dc.html, the Hypertrophy
+/// The block sheet's So far, for a block the run has reached (design/export/app/program.dc.html, the Hypertrophy
 /// sheet: "12 / 25" Sessions · "7.6" Avg RPE · "3" PRs, "Week 3 of 5" at the label's right; overview-decisions,
 /// turn 12a), on the sample Pillars run from Monday 2026-08-03, seen on Thursday 2026-08-20, in its week 3.
 struct BlockSoFarTests: SummaryTesting {
@@ -49,6 +49,32 @@ struct BlockSoFarTests: SummaryTesting {
         let plan = try block(0)
 
         #expect(plan.soFar?.stats == stats("0 / 25", "—", "0"))
+    }
+
+    /// A block the run has passed shows its So far over the whole block, with the day it ended at the label's right
+    /// (audit row 15: its sheet said nothing of how it went).
+    @Test func aBlockBehindSaysItsWholeSessionsRPEAndPRs() throws {
+        let squat = "lower-strength-squat"
+        try done(
+            week: 1,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 1, session: squat, lift(200, 5))],
+            ratings: ["back-squat": 8]
+        )
+        try done(week: 1, session: "upper-strength-heavy-pull")
+        try done(
+            week: 2,
+            session: squat,
+            sets: ["back-squat": try every("back-squat", week: 2, session: squat, lift(210, 5))],
+            ratings: ["back-squat": 7]
+        )
+        fixture.today.iso = "2026-09-10"
+
+        let plan = try block(0)
+
+        #expect(plan.soFar?.note == "Ended Sep 6")
+        #expect(plan.soFar?.stats == stats("3 / 25", "7.5", "1"))
+        #expect(plan.note == nil)
     }
 
     /// A block ahead has no So far: its plan says when it starts.

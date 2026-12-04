@@ -32,6 +32,13 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// Whether the bar shows its soft edge (`BarEdge`): the page starts into the bar, so left to the system the
     /// edge would be drawn over the title at rest.
     @State private var showsEdge = false
+    /// The page's width, once laid out: the line in the bar is held to the room the bar's buttons leave.
+    @State private var pageWidth = 0.0
+    /// The small title's own width, as laid out alone: it is framed to whole pixels from it (`PixelGrid`).
+    @State private var smallWidth = 0.0
+    @Environment(\.displayScale) private var scale
+    /// How far down the screen the bar ends: the page's top safe area, where the bar's band stops being whole.
+    @State private var barFoot = 0.0
 
     // Instance constants: a generic type cannot hold a static one.
 
@@ -50,6 +57,20 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private let intoBar: CGFloat = 12
     /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30.
     private let smallToLine: CGFloat = 1
+    /// The room the bar keeps on each side of its title: the gear's 44 pt glass 16 pt in from the screen's edge (APEX
+    /// README, "Large titles"), and the gap iOS keeps between a button and the title. Measured in the pictures (issue
+    /// 134): an item wider than the room left between the two sides is moved off the screen's centre by iOS, the
+    /// small title with it (Ben, 2026-12-04: "left adjusted again"). So the line is held to it, and cut.
+    private let barSide: CGFloat = 76
+    /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
+    /// the screen's top to 28 pt under the bar (`bottom:-28px`), the page's colour at 96% at its top and 92% at 72%
+    /// of its height, nothing at its foot, under a mask whole to 76% and clear at its foot. The demo's
+    /// `blur(16px)` is the system's soft edge under it.
+    private let bandBelow: CGFloat = 28
+    private let bandTop = 0.96
+    private let bandMiddle = 0.92
+    private let bandMiddleAt = 0.72
+    private let bandMaskEndsAt = 0.76
 
     /// Shows the bar's title and line for where the page is. Set only when what shows changes: at rest and far
     /// down the page every report gives the same answer.
@@ -112,6 +133,20 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
             .padding(.bottom, Tokens.Spacing.sectionGap)
         }
         .contentMargins(.top, -intoBar, for: .scrollContent)
+        .onGeometryChange(for: Double.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            pageWidth = width
+        }
+        .onGeometryChange(for: Double.self) { proxy in
+            proxy.safeAreaInsets.top
+        } action: { top in
+            barFoot = top
+        }
+        // Over the content, under the bar's title: the title and its line are read over the band, never over the
+        // content's own text (Ben, 2026-12-04: "quite hard to see that line"). The system's soft edge alone left
+        // the content under the line almost sharp.
+        .overlay(alignment: .top) { band }
         .onScrollGeometryChange(for: ScrollGeometry.self) { geometry in
             geometry
         } action: { _, geometry in
@@ -138,20 +173,77 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
                     if let subheader {
                         barLine(subheader).hidden()
                     }
-                    small.opacity(reveal.small)
+                    smallOnTheGrid.opacity(reveal.small)
                     if let subheader {
                         barLine(subheader).opacity(reveal.line)
                     }
                 }
+                // As wide as the room the buttons leave, whatever the line's length: iOS keeps an item no wider on
+                // the screen's centre, and the line is cut (Ben, 2026-12-04: "left adjusted again").
+                .frame(width: barRoom)
             }
         }
     }
 
-    /// The line in the bar: the scale's small label, as the Program card's "Week 3 of 11".
+    /// The line in the bar: the scale's small label, as the Program card's "Week 3 of 11". Cut at its end.
     private func barLine(_ text: String) -> some View {
         Text(text)
             .font(Tokens.Typography.metricLabel)
             .foregroundStyle(Tokens.Color.textSecondary)
             .lineLimit(1)
+    }
+
+    /// The width of the bar's centre item: the page's, less the room the buttons keep on each side. Nil until the
+    /// page has been laid out. Its pixels are odd or even as the screen's are (`barSide` is a whole number of
+    /// points on both sides), so centred on the screen it starts on a whole pixel.
+    private var barRoom: CGFloat? {
+        pageWidth > 0 ? max(pageWidth - 2 * barSide, 0) : nil
+    }
+
+    /// The width the small title is framed to: whole pixels, odd or even as the bar's item is. Nil until both are
+    /// laid out.
+    private var smallFrame: CGFloat? {
+        guard let barRoom, smallWidth > 0 else { return nil }
+        return PixelGrid.width(smallWidth, centredIn: barRoom, scale: scale)
+    }
+
+    /// The small title framed to whole pixels, odd or even as the item is, and drawn from the frame's leading edge,
+    /// so it starts on a whole pixel. Centred at a fractional x, the wordmark's raster mark was snapped half a pixel
+    /// one way or the other from one run to the next, while the letters beside it did not move (issue 134).
+    private var smallOnTheGrid: some View {
+        small
+            .fixedSize()
+            .onGeometryChange(for: Double.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                smallWidth = width
+            }
+            .frame(width: smallFrame, alignment: .leading)
+    }
+
+    /// The bar's dark band: from the screen's top to the bar's foot, then fading out under it. It comes in as the
+    /// page scrolls (`TabTitleReveal.band`), so a page at rest has none.
+    private var band: some View {
+        LinearGradient(
+            stops: [
+                .init(color: Tokens.Color.fieldBase.opacity(bandTop), location: 0),
+                .init(color: Tokens.Color.fieldBase.opacity(bandMiddle), location: bandMiddleAt),
+                .init(color: Tokens.Color.fieldBase.opacity(0), location: 1),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .mask {
+            LinearGradient(
+                stops: [.init(color: .black, location: bandMaskEndsAt), .init(color: .clear, location: 1)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .frame(height: barFoot + bandBelow)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(edges: .top)
+        .opacity(reveal.band)
+        .allowsHitTesting(false)
     }
 }

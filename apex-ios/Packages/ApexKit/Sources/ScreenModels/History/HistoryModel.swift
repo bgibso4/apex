@@ -58,6 +58,7 @@ import Training
         measures = storage.readMeasures(logger: logger)
     }
 
+    // periphery:ignore - the Mac tests' way in: History's workouts without its runs (WorkoutHistoryTests)
     /// Every finished workout, newest first, or the failure of the read.
     public var entries: Loaded<[HistoryEntry]> { items.map { $0.compactMap(\.entry) } }
 

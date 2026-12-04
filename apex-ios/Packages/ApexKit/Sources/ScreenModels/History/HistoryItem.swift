@@ -4,9 +4,9 @@ import Training
 
 /// What History lists, newest first (the README's last "Data rules" bullet): a finished workout with the runs folded
 /// into it (`CardioFold`), or a run on a day with no workout, on its own row.
-public nonisolated enum HistoryItem: Equatable, Sendable {
+nonisolated enum HistoryItem: Equatable, Sendable {
     /// The program run a run row is grouped in: the one its date falls in (History Demo `:268`).
-    public struct Place: Equatable, Sendable {
+    struct Place: Equatable, Sendable {
         /// The run's stored id (`HistoryEntry.runID`).
         let runID: String
         let program: Program

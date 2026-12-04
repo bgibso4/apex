@@ -4,7 +4,7 @@ import Training
 
 /// The `workout_progression` table: what Ben answered to an exercise's progression prompt in a workout. Written
 /// to the workout in progress; read with it, and with an exercise's last time as the weight or time he took. A
-/// weight is in `pounds`, a set time in `seconds` (migration `v25`), one or the other.
+/// weight is in `pounds`, a set time in `seconds` (migration `v24`), one or the other.
 extension Store {
     /// One row an exercise a workout: answered again, it is changed in place; nil (Undo) removes it. With no
     /// workout in progress nothing is written, and it throws.
@@ -78,7 +78,7 @@ extension Store {
         ).map(target(of:))
     }
 
-    /// A row's offer: its seconds, or its pounds (the table holds one or the other, `v25`).
+    /// A row's offer: its seconds, or its pounds (the table holds one or the other, `v24`).
     private static func target(of row: Row) -> Progression.Target {
         if let seconds: Int = row["seconds"] { .seconds(seconds) } else { .pounds(row["pounds"]) }
     }

@@ -128,6 +128,12 @@ struct TimedProgressionTests {
         #expect(offer == Progression(direction: .stepDown, target: .seconds(30)))
     }
 
+    /// A drop to no time at all is never offered: 0:15 less a step of 15 s.
+    @Test func nothingUnderAStepIsOffered() {
+        let last = Self.lastCarry([15, 10], rpe: 10)
+        #expect(entry("carry", Self.carried(15, 10), rpe: 10, last: last)?.offer == nil)
+    }
+
     @Test func oneShortSessionNeverDrops() {
         let last = Self.lastCarry([45, 45], rpe: 7)
         #expect(entry("carry", Self.carried(45, 40), rpe: 9, last: last)?.offer == nil)

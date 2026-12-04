@@ -17,7 +17,8 @@ public struct Progression: Equatable, Sendable {
         public var pounds: Double? { if case .pounds(let pounds) = self { pounds } else { nil } }
         public var seconds: Int? { if case .seconds(let seconds) = self { seconds } else { nil } }
 
-        /// `step` on, or back when negative: pounds, or whole seconds for a time.
+        /// `step` on, or back when negative: pounds, or whole seconds for a time (a weight's 2.5 kept by an
+        /// exercise made timed steps 2 s).
         func adding(_ step: Double) -> Self {
             switch self {
             case .pounds(let pounds): .pounds(pounds + step)
@@ -25,7 +26,12 @@ public struct Progression: Equatable, Sendable {
             }
         }
 
-        var isAboveNothing: Bool { (pounds ?? 0) > 0 || (seconds ?? 0) > 0 }
+        var isAboveNothing: Bool {
+            switch self {
+            case .pounds(let pounds): pounds > 0
+            case .seconds(let seconds): seconds > 0
+            }
+        }
     }
 
     public let direction: Direction

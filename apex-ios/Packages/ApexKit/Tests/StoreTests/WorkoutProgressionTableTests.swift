@@ -17,7 +17,7 @@ struct WorkoutProgressionTableTests {
         var exerciseID = "barbell-row"
         var direction = "up"
         var pounds: Double? = 170
-        /// A timed set's answer: its column is left out while nil, so the row also goes in before `v25`.
+        /// A timed set's answer: its column is left out while nil, so the row also goes in before `v24`.
         var seconds: Int?
         var taken = 1
         var createdAt = WorkoutProgressionTableTests.moment
@@ -93,8 +93,8 @@ struct WorkoutProgressionTableTests {
         #expect(throws: DatabaseError.self) { try Answer(pounds: nil, seconds: seconds).insert(into: queue) }
     }
 
-    /// `v25` rebuilds the table to let an answer be a time: every answer before it, in pounds, is kept as it was.
-    @Test func v25KeepsEveryAnswerInPounds() throws {
+    /// `v24` rebuilds the table to let an answer be a time: every answer before it, in pounds, is kept as it was.
+    @Test func v24KeepsEveryAnswerInPounds() throws {
         let queue = try DatabaseQueue()
         try Migrations.migrator.migrate(queue, upTo: "v23")
         try insertWorkout(into: queue)
@@ -102,7 +102,7 @@ struct WorkoutProgressionTableTests {
         try Answer(id: Self.id(3), exerciseID: "hammer-curl", direction: "down", pounds: 27.5, taken: 0)
             .insert(into: queue)
 
-        try Migrations.migrator.migrate(queue, upTo: "v25")
+        try Migrations.migrator.migrate(queue, upTo: "v24")
 
         let rows = try queue.read { database in
             try Row.fetchAll(

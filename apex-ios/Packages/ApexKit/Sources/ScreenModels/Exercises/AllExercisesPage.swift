@@ -10,6 +10,10 @@ public struct AllExercisesPage: Hashable, Sendable {
         let isMainLift: Bool
         let lastDay: Day?
         let archivedOn: Day?
+        /// The sets of its last workout, in their order; empty when never done.
+        let lastSets: [SetValues]
+        /// How many workouts it was done in.
+        let timesDone: Int
     }
 
     /// Every exercise, archived ones included, A–Z.
@@ -24,9 +28,12 @@ public struct AllExercisesPage: Hashable, Sendable {
 
     /// The Weight setting it was read with: New exercise's form writes its steps in it.
     let measures: Measures
+    /// The day it was read on: Add exercise's rows say how long ago each was done.
+    let today: Day
 
     init(catalog: ExerciseCatalog, figures: ExerciseFigures, measures: Measures, today: Day) {
         self.measures = measures
+        self.today = today
         everything = catalog.exercises
             .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
             .map {
@@ -35,7 +42,9 @@ public struct AllExercisesPage: Hashable, Sendable {
                     row: figures.row(of: $0, today: today),
                     isMainLift: catalog.isMainLift($0),
                     lastDay: figures.lastDay(of: $0.id),
-                    archivedOn: catalog.archivedOn($0.id)
+                    archivedOn: catalog.archivedOn($0.id),
+                    lastSets: figures.lastSets(of: $0.id),
+                    timesDone: figures.timesDone($0.id)
                 )
             }
         archived = everything.compactMap { item in
@@ -67,24 +76,34 @@ public struct AllExercisesPage: Hashable, Sendable {
     public func sections(
         matching search: String, filter: ExerciseFilter, excluding excluded: Set<Exercise.ID> = []
     ) -> [ExerciseSection] {
+        Self.byLetter(shown(matching: search, filter: filter).filter { !excluded.contains($0.exercise.id) }) {
+            $0.exercise.name
+        }
+        .map { ExerciseSection(letter: $0.letter, rows: $0.rows.map(\.row)) }
+    }
+
+    /// The exercises not archived, A–Z, whose name holds `search` (ignoring case) and that pass `filter`.
+    func shown(matching search: String, filter: ExerciseFilter) -> [Item] {
         let query = search.trimmingCharacters(in: .whitespaces)
-        let shown = items.filter { item in
-            !excluded.contains(item.exercise.id)
-                && (query.isEmpty || item.exercise.name.localizedCaseInsensitiveContains(query))
+        return items.filter { item in
+            (query.isEmpty || item.exercise.name.localizedCaseInsensitiveContains(query))
                 && filter.passes(item.exercise, isMainLift: item.isMainLift)
         }
-        var sections: [ExerciseSection] = []
-        for item in shown {
-            let first = item.exercise.name.first.map { String($0).uppercased() } ?? "#"
+    }
+
+    /// `rows`, in their order, under the first letter of their `name`: `#` for a name that starts with no letter,
+    /// last, after Z, as the index draws it.
+    static func byLetter<Row>(_ rows: [Row], name: (Row) -> String) -> [(letter: String, rows: [Row])] {
+        var sections: [(letter: String, rows: [Row])] = []
+        for row in rows {
+            let first = name(row).first.map { String($0).uppercased() } ?? "#"
             let letter = first.first?.isLetter == true && first.first?.isASCII == true ? first : "#"
             if sections.last?.letter == letter {
-                let last = sections.removeLast()
-                sections.append(ExerciseSection(letter: letter, rows: last.rows + [item.row]))
+                sections[sections.count - 1].rows.append(row)
             } else {
-                sections.append(ExerciseSection(letter: letter, rows: [item.row]))
+                sections.append((letter, [row]))
             }
         }
-        // `#` goes last, after Z, as the index draws it.
         return sections.filter { $0.letter != "#" } + sections.filter { $0.letter == "#" }
     }
 

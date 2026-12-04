@@ -73,17 +73,18 @@ extension Store: SessionDetailStorage {
             try database.execute(
                 sql: """
                     INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                        logged_at, logged_zone, created_at, updated_at)
-                    SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
+                        kilograms, logged_at, logged_zone, created_at, updated_at)
+                    SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, started_zone, ?, ? FROM workout WHERE id = ?
                     ON CONFLICT (workout_id, exercise_id, set_number) DO UPDATE SET
                         pounds = excluded.pounds, reps = excluded.reps, seconds = excluded.seconds,
-                        meters = excluded.meters, logged_at = excluded.logged_at,
+                        meters = excluded.meters, kilograms = excluded.kilograms, logged_at = excluded.logged_at,
                         logged_zone = COALESCE(logged_zone, excluded.logged_zone),
                         updated_at = MAX(excluded.updated_at, created_at)
                     """,
                 arguments: [
                     Stored.id(UUID()), set.exerciseID, set.number, set.values.pounds, set.values.reps,
-                    set.values.seconds, set.values.meters, set.loggedAt.map(Stored.instant), changed, changed, workout,
+                    set.values.seconds, set.values.meters, set.values.kilograms, set.loggedAt.map(Stored.instant),
+                    changed, changed, workout,
                 ])
         }
         try database.execute(

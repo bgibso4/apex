@@ -3,7 +3,7 @@ import GRDB
 import Training
 
 /// Edit sets' ✓ (plan 2026-12-03-edit-sets): each exercise's count in `workout_exercise.sets` (migration after
-/// `v21`), its removed sets' rows gone, the rows after them moved down, and its added sets written not logged, all
+/// `v22`), its removed sets' rows gone, the rows after them moved down, and its added sets written not logged, all
 /// in one transaction, so a kill finds the workout as it was before or as it was kept, never between.
 extension Store {
     public func editSets(_ edits: [SetsEdit]) throws {

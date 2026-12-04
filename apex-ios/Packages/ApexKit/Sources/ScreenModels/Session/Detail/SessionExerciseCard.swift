@@ -70,7 +70,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             case .meters: isDistanceAlone ? nil : "Meters"
             case .round: nil
             }
-        loadField = isDistanceAlone ? .meters : (takesWeight ? .pounds : nil)
+        loadField = isDistanceAlone ? .meters : (takesWeight ? .weight(measures) : nil)
         valueField =
             switch planned.amount {
             case .reps: .reps
@@ -82,7 +82,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
         let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
         let load: (SetValues) -> String? = { values in
             if isDistanceAlone { return values.meters.map(String.init) ?? RunProgress.undated }
-            return takesWeight ? values.pounds.map(measures.weight) ?? RunProgress.undated : nil
+            return takesWeight ? measures.weight(of: values) ?? RunProgress.undated : nil
         }
         rows = entry.rows.filter(\.isLogged).map { row in
             Self.row(

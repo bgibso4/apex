@@ -35,6 +35,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveExercises = "live.exercises"
     case livePostWorkout = "live.postWorkout"
     case liveSetEditor = "live.setEditor"
+    /// `live.setEditor` with the Weight setting at kilograms: its wheel, field and caption in kg; its mock is
+    /// `live.setEditor`'s, in pounds.
+    case liveSetEditorKilograms = "live.setEditorKilograms"
     case liveRPE = "live.rpe"
     case livePrompt = "live.prompt"
     case liveKilograms = "live.kilograms"
@@ -53,6 +56,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
     case sessionEdit = "session.edit"
+    /// `session.edit` with the Weight setting at kilograms: its mock is `session.edit`'s, in pounds.
+    case sessionEditKilograms = "session.editKilograms"
     case historyList = "history.list"
     case calendarToday = "calendar.today"
     case calendarOtherMonth = "calendar.otherMonth"
@@ -136,7 +141,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
-            .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveEditSets:
+            .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
+            .liveEditSets:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
@@ -166,8 +172,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
     /// Demo's) is that workout, finished, with the demo's notes, opened from its History row with the sample recovery as
-    /// That day; its edit page is ••• › Edit session there. Its read page in kilograms, its prompt
-    /// (`live.kilograms`) and its Workout complete in kilograms are the same with the Weight setting at kg.
+    /// That day; its edit page is ••• › Edit session there. Its read page and edit page in kilograms,
+    /// its set editor (`live.setEditorKilograms`), its prompt (`live.kilograms`) and its Workout complete in kilograms
+    /// are the same with the Weight setting at kg.
     /// The programs the live demo's switches draw: the carry (Timed sets, Time editor), the Plank to failure.
     private var livePrograms: [Program] {
         switch self {
@@ -181,10 +188,15 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
     /// A live or Session detail state drawn with the Weight setting at kg.
-    private var isKilograms: Bool { [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms].contains(self) }
+    private var isKilograms: Bool {
+        [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
+            .contains(self)
+    }
 
     /// A Session detail state: the live demo's workout finished, then opened from History.
-    private var isSession: Bool { [.sessionRead, .sessionReadKilograms, .sessionEdit].contains(self) }
+    private var isSession: Bool {
+        [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
+    }
 
     /// A state drawn after Finish: Workout complete, or Session detail.
     private var isComplete: Bool { self == .liveComplete || self == .liveCompleteKilograms || isSession }
@@ -255,7 +267,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         history.open(row)
         guard case .sessionDetail(let detail) = app.home.path.last else { fatalError("Session detail did not open") }
         Self.writeTheDemosNotes(on: detail)
-        if self == .sessionEdit { detail.startEditing() }
+        if self == .sessionEdit || self == .sessionEditKilograms { detail.startEditing() }
     }
 
     /// The demo's notes (`app/session.dc.html`), written as Edit session writes them: the workout's, Weighted

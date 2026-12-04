@@ -125,7 +125,7 @@ import Training
         openExercise = workout.firstUnfinished
         readMeasures()
         // The workout above was planned in pounds, before the setting could be read.
-        if measures != .standard { rebuild() }
+        if measures.units.weight != .pounds { rebuild() }
         askIfOld()
     }
 

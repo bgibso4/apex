@@ -6,7 +6,7 @@ import Training
 
 /// What Edit sets' ✓ writes (plan 2026-12-03-edit-sets): each exercise's new count, its removed sets gone, the sets
 /// after a removed one moved down with all they hold, and each added set not logged with the numbers it copied, in
-/// one transaction, kept with the workout in progress (migration `v22`, `workout_exercise.sets`).
+/// one transaction, kept with the workout in progress (migration `v23`, `workout_exercise.sets`).
 struct EditSetsStoreTests {
     private static let zone = TimeZone(identifier: "Pacific/Honolulu") ?? .gmt
     private static let started = Date(timeIntervalSince1970: 1_787_234_400)  // 2026-08-20T14:00:00Z

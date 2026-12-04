@@ -13,12 +13,13 @@ extension DesignedState {
         switch self {
         case .liveExercises, .liveAllLogged: live.show(.exercises)
         case .livePostWorkout: live.show(.postWorkout)
-        case .liveSetEditor:
+        case .liveSetEditor, .liveSetEditorKilograms:
             live.show(.exercises)
             live.edit("barbell-row", set: 1)
         case .liveTimeEditor: live.edit("suitcase-carry", set: 1)
         case .liveEditSets: live.editSets()
-        case .liveComplete, .liveCompleteKilograms, .sessionRead, .sessionReadKilograms, .sessionEdit:
+        case .liveComplete, .liveCompleteKilograms, .sessionRead, .sessionReadKilograms, .sessionEdit,
+            .sessionEditKilograms:
             live.confirmFinish()
         case .liveSkip:
             // The demo's Skip sheet: Finish workout on the last part, with five exercises not logged.

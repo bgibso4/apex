@@ -31,7 +31,11 @@ extension Store: HistoryStorage {
             exerciseID: row["exercise_id"],
             number: row["set_number"],
             values: SetValues(
-                pounds: row["pounds"], reps: row["reps"], seconds: row["seconds"], meters: row["meters"]),
+                pounds: row["pounds"],
+                reps: row["reps"],
+                seconds: row["seconds"],
+                meters: row["meters"],
+                kilograms: row["kilograms"]),
             loggedAt: try (row["logged_at"] as String?).map(Stored.date),
             restSkipped: row["rest_skipped"] as Int == 1
         )
@@ -79,7 +83,8 @@ extension Store: HistoryStorage {
         for row in try Row.fetchAll(
             database,
             sql: """
-                SELECT workout_id, exercise_id, set_number, pounds, reps, seconds, meters, logged_at, rest_skipped
+                SELECT workout_id, exercise_id, set_number, pounds, reps, seconds, meters, kilograms, logged_at,
+                    rest_skipped
                 FROM workout_set WHERE workout_id IN (\(finished)) ORDER BY exercise_id, set_number
                 """)
         {

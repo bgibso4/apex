@@ -75,6 +75,56 @@ struct SessionDetailWiringTests {
         #expect(history.content == .noHistory)
     }
 
+    /// From History a workout opens at its top; from its exercise's Exercise detail, a session row opens its workout
+    /// at that exercise (APEX README, Exercise detail: "already scrolled to the exercise"; audit row 10).
+    @Test func homesExerciseDetailOpensASessionAtTheExercise() throws {
+        let (app, _) = try finished()
+        app.home.openHistory()
+        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content else {
+            Issue.record("no History")
+            return
+        }
+        history.open(try #require(groups.first?.cards.first?.rows.first))
+        guard case .sessionDetail(let detail) = app.home.path.last, case .loaded(let shown?) = detail.page else {
+            Issue.record("no Session detail")
+            return
+        }
+        #expect(detail.focus == nil)
+        detail.open(try #require(shown.exercises.first { $0.id == "barbell-row" }))
+        guard case .exercise(let exercise, nil) = app.home.path.last, case .loaded(let page) = exercise.page else {
+            Issue.record("no Exercise detail")
+            return
+        }
+
+        exercise.open(try #require(page.sessions.first))
+
+        guard case .sessionDetail(let atExercise) = app.home.path.last else {
+            Issue.record("no Session detail from Exercise detail")
+            return
+        }
+        #expect(atExercise.focus == "barbell-row")
+    }
+
+    /// The Workout tab's Exercise detail opens a session at the exercise too.
+    @Test func theWorkoutTabsExerciseDetailOpensASessionAtTheExercise() throws {
+        let (app, _) = try finished()
+        app.workout.viewCompletedSession()
+        let detail = try #require(app.workout.details.last)
+        guard case .loaded(let shown?) = detail.page else {
+            Issue.record("no Session detail")
+            return
+        }
+        detail.open(try #require(shown.exercises.first { $0.id == "barbell-row" }))
+        guard case .exercise(let exercise, nil) = app.workout.path.last, case .loaded(let page) = exercise.page else {
+            Issue.record("no Exercise detail")
+            return
+        }
+
+        exercise.open(try #require(page.sessions.first))
+
+        #expect(app.workout.details.last?.focus == "barbell-row")
+    }
+
     /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off when next shown.
     @Test func aWorkoutDeletedElsewhereTakesItsPageOff() throws {
         let (app, id) = try finished()

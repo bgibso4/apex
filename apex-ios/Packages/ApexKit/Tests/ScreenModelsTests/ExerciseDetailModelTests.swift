@@ -128,13 +128,15 @@ struct ExerciseDetailModelTests: ProgressTesting {
     @Test func aRowOpensItsSession() throws {
         try threeWeeks()
         let model = detail(try squat())
-        var opened: UUID?
-        model.openSession = { opened = $0 }
+        var opened: (UUID, Exercise.ID)?
+        model.openSession = { opened = ($0, $1) }
         let row = try #require(try page(model).sessions.first)
 
         model.open(row)
 
-        #expect(opened == row.workoutID)
+        #expect(opened?.0 == row.workoutID)
+        // At the exercise: "already scrolled to the exercise" (APEX README, Exercise detail).
+        #expect(opened?.1 == "back-squat")
     }
 
     /// The bell marks it stale; shown again, it reads again.

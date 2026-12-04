@@ -22,6 +22,9 @@ import Training
     public var isAskingToDiscard = false
     /// The remove-exercise trash was tapped: the system's dialog asks about this card.
     public var removing: SessionExerciseCard?
+    /// The exercise whose card the page opens at: set when a row of its Exercise detail opened the workout ("already
+    /// scrolled to the exercise": APEX README, Exercise detail). Nil from every other way in, which opens at the top.
+    public var focus: Exercise.ID?
     /// Storage changed since the last read: it is read again when next shown, never at each write.
     private var isStale = false
     /// The workout as last read: what Edit session starts from.

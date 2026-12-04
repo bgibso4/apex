@@ -109,14 +109,14 @@ import Training
 
     /// A Recent PRs row: the workout that set it, its Session detail pushed on the tab's path.
     public func open(_ record: RecentRecord) {
-        record.workout.map(openSession)
+        record.workout.map { openSession($0) }
     }
 
     /// An exercise's Exercise detail: a lift's tile's, and All exercises' rows'.
     private func open(_ exercise: Exercise) {
         exerciseDetail?(exercise).push(
             onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
-            openingSessions: { [weak self] in self?.openSession($0) })
+            openingSessions: { [weak self] in self?.openSession($0, at: $1) })
     }
 
     /// Storage changed (the bell), or the day may have: read again when next shown, and so does what is pushed.
@@ -128,8 +128,9 @@ import Training
     }
 
     /// Pushes Session detail; deleted there, it leaves the path.
-    private func openSession(_ id: UUID) {
+    private func openSession(_ id: UUID, at exercise: Exercise.ID? = nil) {
         guard let detail = sessionDetail?(id), detail.page != .loaded(nil) else { return }
+        detail.focus = exercise
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }

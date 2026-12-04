@@ -144,8 +144,9 @@ import Training
 
     /// Pushes Session detail. Deleted there, it leaves the path, and the tab comes back on today when it was
     /// Workout complete's workout (Delete then has nothing left to show there).
-    private func openSession(_ id: UUID) {
+    private func openSession(_ id: UUID, at exercise: Exercise.ID? = nil) {
         guard let detail = sessionDetail?(id) else { return }
+        detail.focus = exercise
         // Already gone (deleted from History while Workout complete showed it): nothing to push, and nothing left
         // for Workout complete to show.
         guard detail.page != .loaded(nil) else {
@@ -166,7 +167,7 @@ import Training
     private func openExercise(_ exercise: Exercise) {
         programs.exerciseDetail(of: exercise).push(
             onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
-            openingSessions: { [weak self] in self?.openSession($0) })
+            openingSessions: { [weak self] in self?.openSession($0, at: $1) })
     }
 
     /// Done on Workout complete: saves nothing (the workout was saved at Finish) and returns to the tab on today,

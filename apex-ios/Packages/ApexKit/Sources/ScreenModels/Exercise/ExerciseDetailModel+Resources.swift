@@ -2,14 +2,14 @@ import Foundation
 import Training
 
 extension ExerciseDetailModel {
-    /// Add link (the demo's: the last row of the card opens a field in place, with Paste and ✓): the address being
-    /// typed, while the field is open; nil shows the Add link row.
+    /// Add link's ✓ (the README's short sheet, opened by the card's last row): blue once what is typed is a web
+    /// address.
     public var canAddLink: Bool { linkBeingAdded.flatMap(ResourceLink.address) != nil }
 
-    /// Add link tapped: the field opens in place, empty.
+    /// Add link tapped: the sheet opens, its field empty.
     public func openAddLink() { linkBeingAdded = "" }
 
-    /// ✓: keeps the link with its title made from the address (nothing is fetched yet), and the field closes.
+    /// ✓: keeps the link with its title made from the address (nothing is fetched yet), and the sheet closes.
     public func addLink() {
         guard let typed = linkBeingAdded, let address = ResourceLink.address(typed) else { return }
         write("Add link") {
@@ -18,11 +18,8 @@ extension ExerciseDetailModel {
         if writeFailure == nil { linkBeingAdded = nil }
     }
 
-    /// The field left with nothing kept.
-    public func cancelAddLink() { linkBeingAdded = nil }
-
-    /// The field's text: taken only while it is open. A field writes once more as it leaves; taken after ✓ or its
-    /// close, that late change opened the field again (`LiveWorkoutModel.changeNote`).
+    /// The field's text: taken only while the sheet is open. A field writes once more as it leaves; taken after ✓ or
+    /// the sheet's close, that late change opened the sheet again (`LiveWorkoutModel.changeNote`).
     public func typeLink(_ text: String) {
         guard linkBeingAdded != nil else { return }
         linkBeingAdded = text

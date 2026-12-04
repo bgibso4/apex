@@ -122,6 +122,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetMax = "exercise.setMax"
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exerciseAddLink = "exercise.addLink"
     case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
@@ -188,7 +189,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exercisesArchived:
+            .exerciseAddLink, .exercisesArchived:
             return progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
             return runTab()

@@ -3,18 +3,16 @@ import SwiftUI
 import Training
 
 /// Resources (exercise turns 22a, 24a, 27b, 30a; APEX README, "Link rows"): one card, a row per link (its tile,
-/// its title on up to two lines, the start of its address), then Add link, which opens a field in place with Paste
-/// and ✓. A tap opens the link; press and hold opens Apple's menu, Edit link · Remove. Nothing is fetched yet, so
-/// every tile is the neutral one with the link mark (NEEDS BEN). The field opens on the keyboard. The one-time line under the card goes for good once
-/// the menu has been used (a default: the menu's opening cannot be seen), kept in the database.
+/// its title on up to two lines, the start of its address), then Add link, which opens the short sheet
+/// (`AddLinkSheet`; the in-place field was turned down, turn 25). A tap opens the link; press and hold opens Apple's
+/// menu, Edit link · Remove. Nothing is fetched yet, so every tile is the neutral one with the link mark (NEEDS BEN).
+/// The one-time line under the card goes for good once the menu has been used (a default: the menu's opening cannot
+/// be seen), kept in the database.
 /// Design: design/export/app/exercise.dc.html, Resources (rows `padding:10px 0;gap:12px`; the tile 84 × 52,
-/// radius 6, ringed; the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`; the field
-/// 44 tall, radius 10, `padding:0 6px 0 14px`, Paste 32 tall `padding:0 12px` 14/600, ✓ 44 round).
+/// radius 6, ringed; the title 14/700, the source 12/500 3 under; Add link 44 tall, 13/600, `gap:6px`).
 struct ResourcesCard: View {
     @Bindable var model: ExerciseDetailModel
     @Environment(\.openURL) private var openURL
-    @FocusState private var typing: Bool
-    @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
     private enum Metric {
         static let rowVertical: CGFloat = 10
@@ -25,11 +23,6 @@ struct ResourcesCard: View {
         static let titleToSource: CGFloat = 3
         static let addHeight: CGFloat = 44
         static let addGap: CGFloat = 6
-        static let fieldHeight: CGFloat = 44
-        static let fieldLeading: CGFloat = 14
-        static let fieldTrailing: CGFloat = 6
-        static let fieldGap: CGFloat = 10
-        static let pasteHeight: CGFloat = 32
         static let hintTop: CGFloat = 2
     }
 
@@ -42,7 +35,7 @@ struct ResourcesCard: View {
                         row(link)
                     }
                     if !model.links.isEmpty { Hairline() }
-                    if model.linkBeingAdded != nil { field } else { addRow }
+                    addRow
                 }
             }
             if model.showsLinkHint {
@@ -51,7 +44,6 @@ struct ResourcesCard: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
         }
-        .keyboardForm($typing)
         .alert("Edit link", isPresented: Binding(holding: $model.linkBeingEdited)) {
             TextField("Title", text: draft(\.title))
             TextField("Address", text: draft(\.address))
@@ -125,55 +117,5 @@ struct ResourcesCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-    }
-
-    private var field: some View {
-        HStack(spacing: Metric.fieldGap) {
-            HStack(spacing: Metric.addGap) {
-                TextField(
-                    "Link",
-                    text: Binding {
-                        model.linkBeingAdded ?? ""
-                    } set: {
-                        model.typeLink($0)
-                    },
-                    prompt: Text("Paste a link").foregroundStyle(Tokens.Color.textMuted)
-                )
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.URL)
-                .font(Tokens.Typography.lead)
-                .foregroundStyle(Tokens.Color.text)
-                .focused($typing)
-                .onSubmit(model.addLink)
-                .onAppear { typing = takesFocusOnAppear }
-                // Left with nothing typed, the field closes and Add link is back (a default: the demo has no way out).
-                .onChange(of: typing) {
-                    if !typing && (model.linkBeingAdded ?? "").isEmpty { model.cancelAddLink() }
-                }
-                PasteButton(payloadType: String.self) { strings in
-                    if let text = strings.first { model.typeLink(text) }
-                }
-                .labelStyle(.titleOnly)
-                .buttonBorderShape(.capsule)
-                .tint(Tokens.Color.tonalFill)
-                .frame(height: Metric.pasteHeight)
-            }
-            .padding(.leading, Metric.fieldLeading)
-            .padding(.trailing, Metric.fieldTrailing)
-            .frame(height: Metric.fieldHeight)
-            .keyboardClearField()
-            .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
-            Button("Add", systemImage: "checkmark", action: model.addLink)
-                .labelStyle(.iconOnly)
-                .font(Tokens.Typography.cardName)
-                .foregroundStyle(model.canAddLink ? Tokens.Color.onAccent : Tokens.Color.textMuted)
-                .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-                .glassEffect(
-                    model.canAddLink ? .regular.tint(Tokens.Color.accent).interactive() : .regular, in: .circle
-                )
-                .disabled(!model.canAddLink)
-        }
-        .padding(.vertical, Metric.rowVertical)
     }
 }

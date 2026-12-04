@@ -6,7 +6,7 @@ import TestSupport
 import Testing
 import Training
 
-/// Exercise detail's Resources (exercise-detail-notes, "Resources"; the demo's Add link in place): links added,
+/// Exercise detail's Resources (exercise-detail-notes, "Resources"; Add link's short sheet): links added,
 /// edited, removed with Undo, each titled from its address while nothing is fetched (NEEDS BEN).
 struct ExerciseResourcesTests: ProgressTesting {
     let fixture: LiveFixture
@@ -39,7 +39,7 @@ struct ExerciseResourcesTests: ProgressTesting {
         #expect(ResourceLink.source(of: "https://www.instagram.com/reel/C9x") == "instagram.com/reel/C9x")
     }
 
-    @Test func addLinkOpensAFieldWhoseTickKeepsTheLink() throws {
+    @Test func addLinkOpensASheetWhoseTickKeepsTheLink() throws {
         let model = try detail()
         #expect(model.links.isEmpty && model.linkBeingAdded == nil)
         model.openAddLink()
@@ -131,14 +131,14 @@ struct ExerciseResourcesTests: ProgressTesting {
     }
 
     /// A field writes once more as it leaves (the Note sheet, Ben, 2026-12-03): the typed link, written after the
-    /// field closed, opens nothing.
-    @Test func aLinkTypedAfterTheFieldClosedOpensNothing() throws {
+    /// sheet closed, opens nothing.
+    @Test func aLinkTypedAfterTheSheetClosedOpensNothing() throws {
         let model = try detail()
         model.openAddLink()
         model.typeLink("youtube.com/watch?v=1")
         #expect(model.linkBeingAdded == "youtube.com/watch?v=1")
 
-        model.cancelAddLink()
+        model.linkBeingAdded = nil  // The sheet closed: close, a swipe down or a tap outside.
         model.typeLink("youtube.com/watch?v=1")
 
         #expect(model.linkBeingAdded == nil)

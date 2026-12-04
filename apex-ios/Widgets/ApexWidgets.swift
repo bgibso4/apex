@@ -1,3 +1,4 @@
+import AppIntents
 import Screens
 import SwiftUI
 import WidgetKit
@@ -13,16 +14,21 @@ struct ApexWidgets: WidgetBundle {
     }
 }
 
+/// The card's Log set button names an intent from Screens: Apple's build reads it for this target through this list.
+nonisolated struct ApexWidgetsIntents: AppIntentsPackage {
+    static var includedPackages: [any AppIntentsPackage.Type] { [LockScreenIntents.self] }
+}
+
 /// Layout 5 on the lock screen; in the island, the mark and the countdown (Ben, 2026-12-01).
 struct WorkoutCardWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivity.self) { context in
-            WorkoutCardView(glance: context.state, restIsOver: context.isStale)
+            WorkoutCardView(glance: context.state, restIsOver: context.isStale, offersLog: true)
                 .activityBackgroundTint(WorkoutCardLook.background)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    WorkoutCardView(glance: context.state, restIsOver: context.isStale)
+                    WorkoutCardView(glance: context.state, restIsOver: context.isStale, offersLog: false)
                 }
             } compactLeading: {
                 IslandMark()

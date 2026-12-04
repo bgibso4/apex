@@ -8,6 +8,7 @@ extension DesignedState {
     /// What the state's mock shows of the live workout: its part, and the card or sheet it has open; for Workout
     /// complete, Finish.
     @MainActor func show(on live: LiveWorkoutModel) {
+        showAddExercise(on: live)
         if let opened = openedExercise {
             live.show(.exercises)
             live.open(opened)

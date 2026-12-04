@@ -1,6 +1,6 @@
 /// The numbers of a set, each nil when the set has none: pounds as entered and never rounded (Ben, 2026-12-01,
 /// 10), reps, seconds, meters. A round of a circuit has none.
-public struct SetValues: Equatable, Sendable {
+public struct SetValues: Hashable, Sendable {
     public var pounds: Double?
     public var reps: Int?
     public var seconds: Int?

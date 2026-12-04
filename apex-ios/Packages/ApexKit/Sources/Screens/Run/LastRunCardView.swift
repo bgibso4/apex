@@ -2,7 +2,9 @@ import ScreenModels
 import SwiftUI
 
 /// The tab's first card: the newest run, its distance as the hero beside the last eight runs' bars, Time · Pace ·
-/// Pain · After, and Log a run (run-decisions, the tab; 6a). With no run yet it says so over Log a run.
+/// Pain · After, and Log a run (run-decisions, the tab; 6a). With no run yet it says so over Log a run. When the
+/// newest run is another (one kept, or the newest deleted), the run's date, hero and stats fade in over 300 ms
+/// (motion u3, u4: the demo's `lrAnim`, `rvXf .3s ease`); the eyebrow and the button stay.
 /// Design: design/export/app/run.dc.html (`padding:14px 16px 16px`; the hero row `margin-top:8px;gap:16px`, the line
 /// under the hero `margin-top:6px`; the bars `height:44px;gap:4px`, each `width:10px;border-radius:3px`; the stats
 /// `margin-top:12px;padding-top:11px;gap:14px`; the button `margin-top:16px`).
@@ -35,13 +37,17 @@ struct LastRunCardView: View {
                         Text(lastRun.date)
                             .font(Tokens.Typography.metricLabel)
                             .foregroundStyle(Tokens.Color.textMuted)
+                            .fadesIn(on: lastRun.id, by: Tokens.Motion.revealFadeIn)
                     }
                 }
                 if let lastRun {
-                    hero(lastRun)
-                        .padding(.top, Metric.headerToHero)
-                    stats(lastRun)
-                        .padding(.top, Metric.heroToStats)
+                    VStack(alignment: .leading, spacing: 0) {
+                        hero(lastRun)
+                            .padding(.top, Metric.headerToHero)
+                        stats(lastRun)
+                            .padding(.top, Metric.heroToStats)
+                    }
+                    .fadesIn(on: lastRun.id, by: Tokens.Motion.revealFadeIn)
                 } else {
                     // NEEDS BEN: the design draws no tab without a run.
                     Text("No runs yet")

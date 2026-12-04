@@ -4,12 +4,16 @@ import SwiftUI
 
 /// Settings, pushed from Home's gear: one page, the controls in the rows, grouped cards with iOS footers
 /// (settings-decisions 1a, 2b, 3a; README "Settings"). Weight and Distance work: each is stored as it is picked and
-/// switches the whole app. The other rows are drawn as the demo draws them and wait on work not built yet
+/// switches the whole app. Rest timer and Pain check-in are live switches: Rest timer asks Apple's permission the
+/// first time it is switched on, and a declined answer shows a line under the group linking to iOS Settings (Ben,
+/// 2026-12-03; the words are not designed, NEEDS BEN). The other rows are drawn as the demo draws them and wait on
+/// work not built yet
 /// (`docs/areas/settings.md`): each is disabled, so iOS dims its control and it takes no tap; a switch shows off,
 /// WHOOP its not-connected Connect, and Export no last export, since none of them has happened.
 /// Design: the Settings demo (design/export/app/settings.dc.html); the words are its own.
 struct SettingsScreen: View {
     @Bindable var model: SettingsModel
+    @Environment(\.scenePhase) private var scenePhase
 
     private enum Metric {
         /// The unit controls' width and segment height (`width:110px`, `height:28px`).
@@ -24,8 +28,8 @@ struct SettingsScreen: View {
     var body: some View {
         PushedPage(title: "Settings") {
             Group {
-                switch model.units {
-                case .loaded(let units):
+                switch (model.units, model.switches) {
+                case (.loaded(let units), .loaded):
                     VStack(spacing: Metric.groupGap) {
                         general(units)
                         notifications
@@ -33,7 +37,7 @@ struct SettingsScreen: View {
                         backup
                         about
                     }
-                case .failed(let failure):
+                case (.failed(let failure), _), (_, .failed(let failure)):
                     StorageFailedView(failure: failure)
                 }
             }
@@ -41,6 +45,11 @@ struct SettingsScreen: View {
         }
         .background { ScreenField() }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        // Read again each time it shows, and when the app comes back from iOS Settings.
+        .task { await model.appear() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.appear() } }
+        }
     }
 
     private func general(_ units: Units) -> some View {
@@ -90,11 +99,30 @@ struct SettingsScreen: View {
     private var notifications: some View {
         SettingsGroup(
             label: "Notifications",
-            footer: "Rest timer: when a rest ends with APEX closed. Pain check-in: the morning after a run."
+            footer: "Rest timer: when a rest ends with APEX closed. Pain check-in: the morning after a run.",
+            notice: model.isDeclined ? Self.declined : nil
         ) {
-            SettingsRow(name: "Rest timer") { waitingSwitch }
-            SettingsRow(name: "Pain check-in") { waitingSwitch }
+            SettingsRow(name: "Rest timer") {
+                liveSwitch(isOn: model.restTimer) { isOn in Task { await model.setRestTimer(isOn) } }
+            }
+            SettingsRow(name: "Pain check-in") {
+                liveSwitch(isOn: model.painCheckIn) { model.setPainCheckIn($0) }
+            }
         }
+    }
+
+    /// iOS declined: the way back is iOS Settings, which only it can change. The words are not in the demo.
+    private static var declined: AttributedString {
+        var link = AttributedString("Allow them in iOS Settings.")
+        link.link = URL(string: UIApplication.openNotificationSettingsURLString)
+        return AttributedString("Notifications are off for APEX. ") + link
+    }
+
+    /// A switch that shows the model's answer: a flip it does not take (declined) springs back.
+    private func liveSwitch(isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
+        Toggle("", isOn: Binding(get: { isOn }, set: set))
+            .labelsHidden()
+            .tint(Tokens.Color.accent)
     }
 
     private var connections: some View {

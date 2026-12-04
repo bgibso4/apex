@@ -79,7 +79,7 @@ struct WorkoutExerciseTableTests {
         try Rating().insert(into: queue)
     }
 
-    /// Edit sets' count (migration `v21`, plan 2026-12-03-edit-sets): none, the plan's count, or 1 and up.
+    /// Edit sets' count (migration `v22`, plan 2026-12-03-edit-sets): none, the plan's count, or 1 and up.
     @Test(arguments: [nil, 1, 3, 12] as [Int?])
     func anExerciseTakesASetCountOfOneAndUpOrNone(sets: Int?) throws {
         let queue = try migrated()
@@ -98,11 +98,11 @@ struct WorkoutExerciseTableTests {
         }
     }
 
-    /// The migration after `v20` adds the count and leaves every row before it with none: the plan's count, so
+    /// The migration after `v21` adds the count and leaves every row before it with none: the plan's count, so
     /// every workout already stored reads as it did.
     @Test func theSetCountKeepsTheRowsBeforeIt() throws {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v20")
+        try Migrations.migrator.migrate(queue, upTo: "v21")
         try insertWorkout(into: queue)
         try Rating().insert(into: queue)
         try Migrations.migrator.migrate(queue)

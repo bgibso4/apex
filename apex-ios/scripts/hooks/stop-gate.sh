@@ -46,6 +46,24 @@ cd "${CLAUDE_PROJECT_DIR:-$PWD}/apex-ios"
 "$fingerprint" untouched && exit 0
 "$fingerprint" current && exit 0
 
+# The gate turn (docs/areas/keeping-it-fast.md, "Gate turns"; Ben, 2026-12-03): while another checkout's gate holds
+# the lock in the main checkout's apex-ios/build/gate-turn/lock, wait for it to end, at most the cap in all, then
+# build as always: never skipped. A lock older than the cap is stale and waits for nothing. APEX_TURN_POLL and
+# APEX_TURN_CAP are shortened by the tests.
+turn_poll="${APEX_TURN_POLL:-5}"
+turn_cap="${APEX_TURN_CAP:-720}"
+main_checkout="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
+turn_lock="$main_checkout/apex-ios/build/gate-turn/lock"
+turn_is_fresh() {
+	[ -f "$turn_lock" ] && [ $(($(date +%s) - $(stat -f %m "$turn_lock" 2>/dev/null || echo 0))) -lt "$turn_cap" ]
+}
+if turn_is_fresh; then
+	printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
+		"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2
+	waited_since=$SECONDS
+	while turn_is_fresh && [ $((SECONDS - waited_since)) -lt "$turn_cap" ]; do sleep "$turn_poll"; done
+fi
+
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.
 lock="$tmp/apex-fast.lock.$(pwd -P | cksum | cut -d' ' -f1).d"
 acquire_lock() {

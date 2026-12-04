@@ -24,7 +24,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
 | The device lab | `docs/areas/device-lab.md` | "Device lab" | 6.2 KB |
 | A journey: a new one, or a step in one | `docs/areas/journeys.md` | part of "Where tests go" | 3.9 KB |
-| The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
+| The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), the gate-turn lock, a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
 | A make target's behaviour, the run log, a package's version | `docs/areas/commands.md` | "Commands", in full | 6.0 KB |
 | CI's workflow (`ios.yml`, `main-run`) | `docs/areas/ci.md` | part of "Merging" | 1.7 KB |
 | A new dependency or framework import, an outside system reached through Foundation (`URLSession`, `UserDefaults`, iCloud), `scripts/gateways.txt`, a review for gateways | `docs/areas/gateways.md` | part of "Hard rules" | 1.5 KB |

@@ -546,3 +546,84 @@ nojq_path() {
     [ -z "$output" ]
   done
 }
+
+# The gate turn (Ben, 2026-12-03): the stop hook's build waits while another checkout's gate holds the lock in the
+# main checkout's apex-ios/build/gate-turn/lock, at most the cap, then builds as always. Poll and cap are shortened.
+turn_lock() { echo "$CLAUDE_PROJECT_DIR/apex-ios/build/gate-turn/lock"; }
+take_turn() {
+  mkdir -p "$(dirname "$(turn_lock)")"
+  echo "rev1 #320 20:51:00" >"$(turn_lock)"
+}
+
+@test "no gate-turn lock: the stop hook builds at once" {
+  set_swift 'let a = 2'
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -lt 3 ]
+}
+
+@test "a fresh gate-turn lock: the stop hook waits, says whose turn, and builds once it is gone" {
+  set_swift 'let a = 2'
+  take_turn
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  (sleep 2; rm -f "$(turn_lock)") &
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -ge 2 ]
+  [[ "$output" == *"rev1 #320 20:51:00"* ]] || false
+}
+
+@test "a gate-turn lock older than twelve minutes is stale: the stop hook builds at once" {
+  set_swift 'let a = 2'
+  take_turn
+  touch -t "$(date -v-13M +%Y%m%d%H%M.%S)" "$(turn_lock)"
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -lt 3 ]
+}
+
+@test "a gate-turn lock that never goes: the stop hook builds after the cap, never skips" {
+  set_swift 'let a = 2'
+  take_turn
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -ge 2 ]
+  [ -e "$(turn_lock)" ]
+}
+
+@test "nothing to build: the stop hook never waits for a gate turn" {
+  "$HOOKS/swift-fingerprint.sh" record "$("$HOOKS/swift-fingerprint.sh")"
+  take_turn
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_did_not_run
+  [ $((SECONDS - start)) -lt 3 ]
+}
+
+@test "in a linked worktree the stop hook waits on the main checkout's lock" {
+  take_turn
+  git -C "$CLAUDE_PROJECT_DIR" worktree add -q "$BATS_TEST_TMPDIR/wt" -b wt
+  export CLAUDE_PROJECT_DIR="$BATS_TEST_TMPDIR/wt"
+  cd "$CLAUDE_PROJECT_DIR"
+  set_swift 'let a = 3'
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=2
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -ge 2 ]
+  [[ "$output" == *"rev1 #320"* ]] || false
+}

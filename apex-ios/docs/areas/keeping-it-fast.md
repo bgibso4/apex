@@ -26,6 +26,36 @@ Moved word for word from `apex-ios/AGENTS.md` on 2026-12-02. AGENTS.md is the co
     - What the wait buys, on the same code that morning, with two other checkouts building and testing: the slowest journey (15.1 s on a quiet Mac) took 24.4, 21.8, 19.7 and 17.7 s in four runs that did not wait, two of them over the limit; in two whole gates that waited 58 s and 35 s for another checkout's `xcodebuild` it took 16.1 and 15.9 s, and the gates 72.6 and 73.1 s of test time against 72.0 s on a quiet Mac.
     - The cap is 120 s because one command in another checkout is over by then (a warm `make ci-checks` is 69 to 98 s); a longer wait holds up every run queued behind it.
 
+## Gate turns: one gate at a time, and quiet while it runs
+
+Why: with six checkouts building, gates ran at load 80 to 160 and failed on time alone (#306 four times, #312 once).
+The same heads passed first time in a quiet window (305 s and 332 s), so a failed gate costs more than the wait.
+
+The lock is one untracked file in the main checkout: `apex-ios/build/gate-turn/lock`, holding one line (who, the
+pull request, the time). It is a courtesy between workers, not part of `make gate` or `scripts/mac-turn.sh`.
+
+- **Before `make gate`:** wait until the lock is absent or older than 12 minutes. Write it
+  (`echo "<name> #<PR> $(date +%H:%M:%S)" > …/lock`), wait for calm twice a minute apart, then gate. Remove the lock
+  the moment the gate ends, pass or fail.
+- **Calm** is the gate's own test, not the load average: CPU at least 60% idle and no other `xcodebuild` or
+  `swift-frontend` running.
+- **Before any other build** (`make fast`, `build`, `affected`, `steady`, `device`, any `xcodebuild`, and a
+  subagent's): while the lock exists and is younger than 12 minutes, do not start. Read, plan and write code
+  meanwhile. Make no Swift edit unless your tree already built green, because the stop hook would build. A command
+  already running when the lock appears may finish.
+- **The stop hook waits too** (`scripts/hooks/stop-gate.sh`): when it would run `make fast`, a fresh lock makes it
+  wait until the lock goes, 12 minutes at most in all, then it runs its tests as always. It never skips them. With
+  nothing to build it never waits.
+- **A turn longer than 10 minutes** (a steady x10, a long gate): the holder rewrites the lock every 8 minutes or so,
+  so it never looks stale while the work runs.
+- **A stale lock** (older than 12 minutes) is ignored and reported to the lead. If in doubt, look for the holder's
+  `xcodebuild` before ignoring it.
+- **Two ready at once:** the first lock written goes; the other waits. Do not queue a build behind a gate.
+- **A build that starts during your turn:** record whose it is before anything else
+  (`ps -Ao pid,etime,command | grep -E "xcodebuild|swift-frontend"`, then `lsof -a -p <pid> -d cwd` for the
+  checkout) and report it with the gate's result.
+- The time-only re-run rule is unchanged: one re-run when quiet.
+
 ## Which run, when
 
 Which run, when. Wall time on Ben's Mac on 2026-11-29. The first row was measured with 9 tests and other work on the Mac (load 4 to 8); the others with 11 tests, three runs each, and nothing else running:

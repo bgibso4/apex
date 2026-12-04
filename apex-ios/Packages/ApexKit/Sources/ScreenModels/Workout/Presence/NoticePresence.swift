@@ -30,7 +30,5 @@ public final class NoticePresence: WorkoutPresence {
 
     public func end() { queue.ask(nil) }
 
-    // periphery:ignore - awaited by the Mac tests, which check what reached the gateway
-    /// Waits for every change asked so far.
     public func settled() async { await queue.settled() }
 }

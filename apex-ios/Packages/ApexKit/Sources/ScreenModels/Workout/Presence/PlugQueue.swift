@@ -30,7 +30,6 @@ public final class PlugQueue<Value: Equatable & Sendable> {
         }
     }
 
-    // periphery:ignore - awaited by the Mac tests, which check what reached the system and in what order
     /// Waits for every change asked so far.
     public func settled() async {
         await chain?.value

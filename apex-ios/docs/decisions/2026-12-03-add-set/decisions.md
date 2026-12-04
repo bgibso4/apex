@@ -27,3 +27,5 @@
 **D's choices the mock made, his to overrule** (the lead's notes): the wording and place, "Edit sets" with Session detail's pencil as the menu's third row; the bin in view, not behind a swipe; Add set in place of Detail · Swap · Note so the card keeps its height; the part tabs dimmed while editing; weights and reps plain numbers (the set editor still changes them); only an open card shows the controls.
 
 **Not drawn, defaults taken in the build:** listed under NEEDS BEN in the plan, each with a picture.
+
+**As built** (`d-built.jpg`, the picture `live.editSets`, beside `d-editing.jpg`): as drawn, with one difference. The pinned Continue stays at the foot, disabled while editing; D draws no Continue in either picture (NEEDS BEN in the plan).

@@ -97,4 +97,17 @@ struct LaunchOptionsTests {
         #expect(
             !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: false).logsRunTwoDaysAgo)
     }
+
+    /// `-WorkoutUnderWay`: a fresh UI test database starts with Pillars Hypertrophy begun today and its first
+    /// session's workout under way (`EditSetsJourneyTests`; plan 2026-12-03-edit-sets).
+    @Test func workoutUnderWayIsReadOnlyWithAFreshUITestDatabase() {
+        let flag = "-WorkoutUnderWay"
+        #expect(
+            LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: true).startsWorkout)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", flag], isDebugBuild: true).startsWorkout)
+        #expect(!LaunchOptions(arguments: ["Apex", flag], isDebugBuild: true).startsWorkout)
+        #expect(!LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData"], isDebugBuild: true).startsWorkout)
+        #expect(
+            !LaunchOptions(arguments: ["Apex", "-UITest", "-FreshData", flag], isDebugBuild: false).startsWorkout)
+    }
 }

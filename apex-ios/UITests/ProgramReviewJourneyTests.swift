@@ -47,8 +47,8 @@ final class ProgramReviewJourneyTests: XCTestCase {
         XCTAssertFalse(app.buttons["View program summary"].exists, "The review is still up over the summary")
         // The summary is pushed as the review closes and Home comes forward. The bar takes the summary's title once
         // it has, and its Back is the summary's (the Workout tab's bar, where the state opened, stays in the tree).
-        // The review's layer, fading over it, takes no touch from the start (`leavingLayer`): before it did, a busy
-        // Mac kept the clear layer in place after its fade was seen to end, and it took this Back (2026-12-04).
+        // The review's layer, fading over it, takes no touch from the start (`leavingLayer`): before, it took this
+        // Back while it was still leaving, on a busy Mac (2026-12-04).
         let summaryBar = app.navigationBars["Pillars"]
         XCTAssertTrue(summaryBar.appears(within: 5), failure(in: app, "The summary's push did not end"))
         summaryBar.buttons["BackButton"].tap()

@@ -4,11 +4,10 @@ import SwiftUI
 /// it at once, and a finger on that is never caught by the layer fading over it.
 ///
 /// Why: View program summary closes the Program review on Home with the summary pushed, and the review's layer fades
-/// out over it. SwiftUI keeps a view that leaves through a transition until the transition's end, which the main
-/// thread marks: on a busy phone that is later than the fade is seen to end. Until then the clear layer took the
-/// touch, and its left half is the review's "back a frame", where the summary's Back sits: Back did nothing
-/// (issue 302's gate of pull request 349, 2026-12-04; proved with a 4 s fade, which failed the review's journey on a
-/// calm Mac and passed with this).
+/// out over it. A view leaving through a transition stays in the tree, and takes touches, until the transition ends.
+/// The fading layer's left half is the review's "back a frame", where the summary's Back sits: on a busy Mac the
+/// journey tapped Back while the layer was still there, and Back did nothing (pull request 349's gate, 2026-12-04;
+/// proved with a 4 s fade, which failed the review's journey on a calm Mac without this and passed with it).
 ///
 /// Combine it with the layer's own way out: `.asymmetric(insertion: …, removal: .opacity.combined(with: .leavingLayer))`.
 /// Arriving it changes nothing: the layer takes touches as before.

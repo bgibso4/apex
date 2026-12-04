@@ -87,6 +87,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarEndedRun = "calendar.endedRun"
     case settingsGeneral = "settings.general"
     case settingsKilograms = "settings.kilograms"
+    /// Not a demo of its own (Ben's pick 8, 2026-12-04): APEX holding no record, so Backup offers Bring over old
+    /// records, drawn beside the Settings demo, which has no such row.
+    case settingsEmpty = "settings.empty"
+    /// No demo draws it: what Bring over old records brought over, pushed over Settings, drawn beside the Settings
+    /// demo it is reached from.
+    case settingsBringOverReport = "settings.bringOverReport"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
@@ -146,7 +152,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
-            .homeScrolledLongName, .settingsGeneral, .settingsKilograms:
+            .homeScrolledLongName, .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             // Settings is pushed over Home.
             return home()
         case .programsActive:

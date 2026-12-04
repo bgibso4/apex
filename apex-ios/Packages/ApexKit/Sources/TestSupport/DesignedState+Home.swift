@@ -31,7 +31,7 @@ extension DesignedState {
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
-        case .settingsGeneral, .settingsKilograms:
+        case .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             return settings()
         case .homeEvening:
             return Self.evening()

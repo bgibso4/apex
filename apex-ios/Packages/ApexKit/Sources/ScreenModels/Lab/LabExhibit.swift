@@ -7,7 +7,6 @@
         case haptics
         case history
         case charts
-        case oldRecords = "old-records"
 
         public var title: String {
             switch self {
@@ -16,7 +15,6 @@
             case .haptics: "Haptics"
             case .history: "Sample history"
             case .charts: "Charts"
-            case .oldRecords: "Old records"
             }
         }
 
@@ -28,7 +26,6 @@
             case .haptics: "The live workout's nine moments · which tap, or none"
             case .history: "Weeks of Pillars done, to fill APEX Dev · or empty it"
             case .charts: "Training's bars and line, drawn · 6M to 1Y"
-            case .oldRecords: "The old app's database file, brought over into an empty APEX Dev"
             }
         }
 

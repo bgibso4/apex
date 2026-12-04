@@ -45,6 +45,8 @@ struct SettingsScreen: View {
         }
         .background { ScreenField() }
         .failureAlert(model.failureTitle, failure: $model.failure)
+        // On the page, not the row: the row goes the moment anything is recorded.
+        .failureAlert("Could not bring the old records over", failure: Bindable(model.bringOver).failure)
         // Read again each time it shows, and when the app comes back from iOS Settings.
         .task { await model.appear() }
         .onChange(of: scenePhase) { _, phase in
@@ -143,10 +145,31 @@ struct SettingsScreen: View {
 
     private var backup: some View {
         SettingsGroup(label: "Backup") {
+            if model.offersBringOver { bringOver }
             SettingsRow(name: "Export backup") { waitingIcon("square.and.arrow.up") }
             SettingsRow(name: "Import backup", hint: "Replaces everything with the backup") {
                 waitingIcon("square.and.arrow.down")
             }
+        }
+    }
+
+    /// Bring over old records (Ben's pick 8, 2026-12-04), while APEX holds no record: the old app's Export Backup,
+    /// picked in the system's file importer. What came over is pushed over Settings by Home, not tied to this row,
+    /// which the import's own write takes away. No mock draws it; its words are the plan's, for Ben's eye.
+    private var bringOver: some View {
+        @Bindable var bringOver = model.bringOver
+        return SettingsRow(name: "Bring over old records", hint: "From the old app's Export Backup") {
+            Button {
+                bringOver.isPicking = true
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+                    .font(Tokens.Typography.lead)
+            }
+            .buttonStyle(.borderless)
+            .tint(Tokens.Color.accent)
+        }
+        .fileImporter(isPresented: $bringOver.isPicking, allowedContentTypes: [.data]) { result in
+            if case .success(let file) = result { bringOver.bringOver(from: file) }
         }
     }
 

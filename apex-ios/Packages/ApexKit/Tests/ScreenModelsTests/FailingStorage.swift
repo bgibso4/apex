@@ -25,6 +25,9 @@ final class FailingStorage: AppStorage {
     var failsUnitsRead = false
     /// Fails the read of the Notifications switches, alone.
     var failsNotificationSettingsRead = false
+    /// Stands in for the old app's file, which only the store's tests can build: the import writes this through
+    /// the real store, ringing its bell as the real import's write does, and reports what it returns.
+    var oldFile: ((Store) throws -> CarryOverReport)?
     /// How many runs it has started.
     private(set) var starts = 0
     /// The real store it forwards to; internal for its extensions in other files.

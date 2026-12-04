@@ -49,6 +49,7 @@
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.completeKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
+    { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",

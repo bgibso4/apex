@@ -16,9 +16,11 @@ extension LiveWorkoutModel {
 
     /// The exercises' cards, in the session's order, with the place of the superset each is a member of.
     public var cards: [(card: ExerciseCard, superset: Int?)] {
-        workout.exercises.map {
+        // In Edit sets, the workout as ✓ would keep it.
+        let shown = shownWorkout
+        return shown.exercises.map {
             let note = record.notes.read($0.exercise.id)
-            return (ExerciseCard($0, running: workout.running, note: note, measures: measures), $0.superset)
+            return (ExerciseCard($0, running: shown.running, note: note, measures: measures), $0.superset)
         }
     }
 

@@ -82,4 +82,13 @@ extension LiveWorkoutModel {
         felt(.timedSet)
         handOn(from: running.exerciseID)
     }
+
+    /// "4:22", "1:04:22".
+    public nonisolated static func clock(_ interval: TimeInterval) -> String {
+        let seconds = max(0, Int(interval))
+        let (hours, rest) = seconds.quotientAndRemainder(dividingBy: 3600)
+        let (minutes, secs) = rest.quotientAndRemainder(dividingBy: 60)
+        let tail = String(format: "%02d", secs)
+        return hours > 0 ? "\(hours):" + String(format: "%02d", minutes) + ":\(tail)" : "\(minutes):\(tail)"
+    }
 }

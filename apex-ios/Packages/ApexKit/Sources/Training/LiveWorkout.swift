@@ -156,7 +156,9 @@ public struct LiveWorkout: Equatable, Sendable {
         exercises = placed.flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
-            return slot.members.map { planned in
+            return slot.members.map { asPlanned in
+                // Edit sets' count, where Ben changed it, in place of the plan's: every screen built on this agrees.
+                let planned = asPlanned.withSets(record.setCounts[asPlanned.exercise.id])
                 let id = planned.exercise.id
                 let standsIn = changed.replaced[id]
                 let kind = Self.kind(of: written[standsIn?.id ?? id])

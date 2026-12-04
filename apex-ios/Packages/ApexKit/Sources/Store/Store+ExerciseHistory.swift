@@ -27,16 +27,17 @@ extension Store {
                 let workoutID: String = workout["id"]
                 let sets = try Self.sets(ofWorkout: workoutID, in: database)
                     .filter { $0.exerciseID == exerciseID && $0.isLogged }
-                let rpe = try Int.fetchOne(
+                let exercise = try Row.fetchOne(
                     database,
-                    sql: "SELECT rpe FROM workout_exercise WHERE workout_id = ? AND exercise_id = ?",
+                    sql: "SELECT rpe, sets FROM workout_exercise WHERE workout_id = ? AND exercise_id = ?",
                     arguments: [workoutID, exerciseID])
                 found[exerciseID] = LastTime(
                     sets: Dictionary(uniqueKeysWithValues: sets.map { ($0.number, $0.values) }),
-                    rpe: rpe,
+                    rpe: exercise?["rpe"],
                     origin: LastTime.Origin(
                         programID: workout["program_id"], week: workout["week"], sessionID: workout["session_id"]),
-                    taken: try Self.taken(of: exerciseID, inWorkout: workoutID, in: database)
+                    taken: try Self.taken(of: exerciseID, inWorkout: workoutID, in: database),
+                    plannedSets: exercise?["sets"]
                 )
             }
             return found

@@ -13,6 +13,9 @@ struct ExerciseCardView: View {
     /// timed card). Tapping a rest skips it.
     let clock: CardClock?
     let actions: Actions
+    /// In Edit sets (plan 2026-12-03-edit-sets): each set not logged shows a bin where its ring was, and Add set
+    /// takes the foot's place. Nil outside it, where the card is as it always is.
+    var editing: Editing?
 
     /// What the card's taps do.
     struct Actions {
@@ -40,7 +43,7 @@ struct ExerciseCardView: View {
     /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
     private static let noClock = "0:00"
 
-    private enum Metric {
+    enum Metric {
         /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
         static let closedHeight: CGFloat = 36
@@ -147,7 +150,8 @@ struct ExerciseCardView: View {
                 setRow(row)
                 Hairline()
             }
-            if card.showsRating {
+            // In Edit sets the RPE row and the progression prompt step aside (NEEDS BEN 6).
+            if card.showsRating, editing == nil {
                 RPERow(
                     rating: card.rating,
                     setColumn: Metric.setColumn,
@@ -158,7 +162,7 @@ struct ExerciseCardView: View {
                 )
                 .transition(.opacity.animation(Tokens.Motion.quick))
             }
-            if card.showsRating, let line = card.progression {
+            if card.showsRating, editing == nil, let line = card.progression {
                 // Grows open under the RPE row once the exercise is rated (APEX README, "Workout flow").
                 ProgressionPromptView(line: line, answer: actions.answer, undo: actions.undoAnswer)
                     .transition(.opacity.animation(Tokens.Motion.quick))
@@ -184,35 +188,6 @@ struct ExerciseCardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("live.noteLine.\(card.id)")
-    }
-
-    /// Detail · Swap · Note at the open card's foot, three tonal pills in a row (workout-decisions, the locked
-    /// controls: "34pt tonal pills (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap's
-    /// place stays empty once a set is logged, and on an added exercise (defaults).
-    /// Design: design/export/app/live.dc.html (`display:flex;gap:8px;margin-top:10px`, each `flex:1`).
-    private var foot: some View {
-        HStack(spacing: Metric.footGap) {
-            footPill("Detail", id: "live.detail.\(card.id)", action: actions.detail)
-            if let swap = card.swap {
-                footPill(swap, id: "live.swap.\(card.id)", action: actions.swap)
-            } else {
-                Color.clear.frame(maxWidth: .infinity)
-            }
-            footPill("Note", id: "live.note.\(card.id)", action: actions.note)
-        }
-        .padding(.top, Metric.footTop)
-    }
-
-    private func footPill(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(.plain)
-            .font(Tokens.Typography.value)
-            .foregroundStyle(Tokens.Color.text)
-            .frame(maxWidth: .infinity, minHeight: Metric.footPill)
-            .background(Tokens.Color.tonalFill, in: Capsule())
-            .frame(minHeight: Tokens.Size.tapTarget)
-            .contentShape(.rect)
-            .accessibilityIdentifier(id)
     }
 
     /// "RPE ≤ 8 · Last 160 lb × 8 · 8 · 8 · 8 · RPE 8": the target, then what was done the last time, lighter.
@@ -257,8 +232,14 @@ struct ExerciseCardView: View {
                 )
                 .frame(width: Metric.setColumn, alignment: .leading)
             numbersOf(row, color: numbers)
-            SetTick(look: look(row.look), isTimed: card.isClocked) { actions.tick(row.number) }
-                .accessibilityIdentifier("live.set.\(card.id).\(row.number)")
+            if let editing, editing.canRemove(row.number) {
+                BinButton(title: "Remove set") { editing.remove(row.number) }
+                    .frame(width: Tokens.Size.tapTarget)
+                    .accessibilityIdentifier("live.removeSet.\(card.id).\(row.number)")
+            } else {
+                SetTick(look: look(row.look), isTimed: card.isClocked) { actions.tick(row.number) }
+                    .accessibilityIdentifier("live.set.\(card.id).\(row.number)")
+            }
         }
         .frame(minHeight: Metric.rowHeight)
         .animation(Tokens.Motion.quick, value: row.look)

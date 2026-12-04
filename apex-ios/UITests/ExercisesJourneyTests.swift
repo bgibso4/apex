@@ -61,6 +61,8 @@ final class ExercisesJourneyTests: XCTestCase {
     /// room for the bar, the field was scrolled up under the header to keep 24 pt above it). A long link stays on one
     /// line, a guard: the field has never wrapped. Closed again, keeping nothing.
     private func typeInAddLink(in app: XCUIApplication) {
+        // The simulator's pasteboard outlives the run: left holding a link, it would light Paste in the pictures.
+        addTeardownBlock { UIPasteboard.general.items = [] }
         app.buttons["Add link"].tap()
         let field = app.textFields["linkSheet.address"]
         XCTAssertTrue(field.appears(within: 5), failure(in: app, "Add link did not open its sheet"))

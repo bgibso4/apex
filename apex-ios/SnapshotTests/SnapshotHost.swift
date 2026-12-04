@@ -87,6 +87,9 @@ enum SnapshotHost {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw MissingWindowScene()
         }
+        // The simulator's pasteboard outlives a run: Add link's Paste is drawn lit while it holds text (a journey
+        // pastes, issue 357), so every picture is drawn with it empty, as the references were.
+        UIPasteboard.general.items = []
         for picture in pictures {
             assert(picture, in: scene, file: file, line: line)
         }

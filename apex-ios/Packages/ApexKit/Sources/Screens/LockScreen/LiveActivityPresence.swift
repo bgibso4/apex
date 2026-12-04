@@ -21,6 +21,8 @@ public final class LiveActivityPresence: WorkoutPresence {
 
     public func end() { queue.ask(.end) }
 
+    public func settled() async { await queue.settled() }
+
     // Off the main actor: an `Activity` is not Sendable, so each is found and changed where it is used.
     /// Applies a change. False when a card should be there and none could be started.
     @concurrent private static func apply(_ change: PlugQueue<WorkoutGlance>.Asked) async -> Bool {
@@ -39,7 +41,8 @@ public final class LiveActivityPresence: WorkoutPresence {
                 for activity in showing { await activity.update(content) }
                 return true
             }
-            // Apple: a request is refused unless the app is in front. Every show is a read made while it is open.
+            // Apple: a request is refused unless the app is in front. A show while it is not (the card's Log set ran
+            // in the background) is refused and asked again at the next read.
             guard ActivityAuthorizationInfo().areActivitiesEnabled else { return false }
             do {
                 _ = try Activity.request(attributes: WorkoutActivity(), content: content)

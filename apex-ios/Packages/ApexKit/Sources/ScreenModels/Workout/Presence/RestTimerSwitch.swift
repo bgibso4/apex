@@ -20,6 +20,8 @@ public struct RestTimerSwitch: WorkoutPresence {
 
     public func end() { banner.end() }
 
+    public func settled() async { await banner.settled() }
+
     /// A read that fails sends no banner, and is logged: a notification he may have switched off is never sent on
     /// a guess.
     private var isOn: Bool {

@@ -109,6 +109,8 @@ final class PresenceRecorder: WorkoutPresence {
     }
 
     private(set) var events: [Event] = []
+    /// How many events had been told when `settled()` was last awaited.
+    private(set) var settledThrough = 0
 
     var lastGlance: WorkoutGlance? {
         guard case .show(let glance) = events.last else { return nil }
@@ -117,4 +119,5 @@ final class PresenceRecorder: WorkoutPresence {
 
     func show(_ glance: WorkoutGlance) { events.append(.show(glance)) }
     func end() { events.append(.end) }
+    func settled() async { settledThrough = events.count }
 }

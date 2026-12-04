@@ -15,7 +15,6 @@ final class NoticeQueue {
     /// The notice of its kind is now `notice`, or none.
     func ask(_ notice: Notice?) { queue.ask(.show(notice)) }
 
-    // periphery:ignore - awaited by the Mac tests, which check what reached the gateway
     /// Waits for every change asked so far.
     func settled() async { await queue.settled() }
 }

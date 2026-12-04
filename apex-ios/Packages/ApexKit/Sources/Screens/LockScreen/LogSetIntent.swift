@@ -1,10 +1,11 @@
 import AppIntents
 import ScreenModels
 
-/// The lock-screen card's Log set (issue 153, layout "5+"): the one App Intent, and the only file of the package that
-/// names AppIntents (scripts/gateways.txt). The system runs it in the app's
+/// The lock-screen card's Log set (issue 153, layout "5+"): the one App Intent (AppIntents' gateway is this folder:
+/// scripts/gateways.txt). The system runs it in the app's
 /// process, launching the app in the background when it is not running, after Face ID. All it does is hand the tap
-/// to the live workout, whose rule (`LiveWorkoutModel.logFromCard`) decides whether anything is logged.
+/// to the workout (`WorkoutModel.logFromCard`), whose rule decides whether anything is logged, and returns once the card
+/// has moved.
 struct LogSetIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Log Set"
     /// Face ID first, as the page says: the lock screen is anyone's.
@@ -27,8 +28,7 @@ struct LogSetIntent: LiveActivityIntent {
         self.button = button
     }
 
-    // The system may run it twice for one tap: the second finds the set logged and the words changed, and logs
-    // nothing.
+    // A tap from a card drawn before the set was logged (or a second run) finds the words changed and logs nothing.
     func perform() async throws -> some IntentResult {
         await app.logFromCard(exerciseID, set: set, button: button)
         return .result()
@@ -45,8 +45,8 @@ public nonisolated struct LogSetTarget: Sendable {
         self.app = app
     }
 
-    @MainActor func logFromCard(_ exerciseID: String, set number: Int, button: String) {
-        app?.workout.live?.logFromCard(exerciseID, set: number, button: button)
+    @MainActor func logFromCard(_ exerciseID: String, set number: Int, button: String) async {
+        await app?.workout.logFromCard(exerciseID, set: number, button: button)
     }
 }
 

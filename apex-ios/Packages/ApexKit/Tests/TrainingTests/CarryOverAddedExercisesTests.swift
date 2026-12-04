@@ -79,4 +79,34 @@ struct CarryOverAddedExercisesTests {
         #expect(carried.report.written.addedToWorkouts == 2)
         #expect(carried.report.lines.contains("2 exercises added mid-workout"))
     }
+
+    /// "Planned" is the week's plan, as the workout is drawn (`Program.planned(_:inWeek:)`): an exercise its session
+    /// lists only for week 1, done in week 2, is an add there.
+    @Test func anExerciseTheWeekDoesNotPlanIsAnAddThoughItsSessionListsIt() throws {
+        let pulldown = Exercise(id: "lat-pulldown", name: "Lat Pulldown", takesWeight: true)
+        let program = Program(
+            id: "pillars",
+            name: "Pillars",
+            goal: "",
+            level: "",
+            line: "",
+            blocks: [Program.Block("Base", weeks: 2, rpeCap: 8)],
+            weekStart: .sunday,
+            sessions: [
+                Program.Session(
+                    "Day",
+                    on: .sunday,
+                    slots: [.single(.accessory(pulldown, [SetWork(sets: 3, .reps(8))]))])
+            ],
+            mainLifts: [],
+            rests: RestLengths(mainLift: 180, accessory: 120, afterRound: 60, other: 45))
+        let old = OldRecords(
+            programs: [Rows.run()],
+            sessions: [Rows.session(week: 2)],
+            sets: Self.sets("lat_pulldown", 2, from: 0))
+
+        let workout = try #require(CarryOver(old, programs: [program], zone: Rows.zone).runs.first?.workouts.first)
+
+        #expect(workout.changes.map(\.exerciseID) == ["lat-pulldown"])
+    }
 }

@@ -83,11 +83,14 @@ extension Store: OldRecordsImport {
         try replaceTicks(
             of: id, with: workout.ticked, at: workout.finishedAt ?? workout.startedAt, changed: made, in: database)
         try replaceNotes(of: id, with: workout.notes, changed: made, in: database)
-        // The old app's Add exercise (`Fitting.added`): what the live one writes, made when the workout ended. The
-        // fit makes only adds, each with its plan, so a change without one is never there to skip.
+        // The old app's Add exercise (`Fitting.added`): what the live one writes, made when its first set was logged,
+        // so the read's order (`created_at`) is the order they were first done. The fit makes only adds, each with
+        // its plan.
         for change in workout.changes {
-            guard let plan = change.plan else { continue }
-            try insertAdd(change.exerciseID, plan: plan, to: id, at: finished, in: database)
+            guard let plan = change.plan else { preconditionFailure("The fit made a change that is not an add") }
+            let first = workout.sets.filter { $0.exerciseID == change.exerciseID }.compactMap(\.loggedAt).min()
+            try insertAdd(
+                change.exerciseID, plan: plan, to: id, at: first.map(Stored.instant) ?? finished, in: database)
         }
         try insertAnswers(of: workout, workoutID: id, made: made, in: database)
     }

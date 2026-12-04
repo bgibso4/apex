@@ -327,7 +327,7 @@ struct Fitting {
                 ratings: ratings,
                 answers: answers(of: session.id),
                 notes: workoutNotes(of: session),
-                changes: Self.added(to: planned[0], from: logged)),
+                changes: Self.added(to: program.planned(planned[0], inWeek: session.week), from: logged)),
             oldDay: session.date,
             isCapped: finish > longest)
     }

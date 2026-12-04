@@ -29,7 +29,8 @@ extension LiveWorkoutModel {
     /// ••• › Add exercise.
     public func openAdd() { openPicker(.add) }
 
-    /// A row tapped: Swap swaps at once and the sheet closes; Add exercise picks it, or lets it go when picked.
+    /// A row tapped: Swap swaps at once and the sheet closes; Add exercise picks it, or lets it go when picked. A row
+    /// already in the workout picks nothing.
     public func pickRow(_ id: Exercise.ID) {
         guard let picker else { return }
         switch picker.purpose {
@@ -38,6 +39,7 @@ extension LiveWorkoutModel {
             self.picker = nil
             openExercise = id
         case .add:
+            guard !picker.excluded.contains(id) else { return }
             self.picker?.picked = picker.picked == id ? nil : id
         }
     }
@@ -79,8 +81,9 @@ extension LiveWorkoutModel {
             let page = try AllExercisesModel.page(
                 storage, (program.map { [$0] } ?? []) + Program.builtIn, Day(now(), in: zone()))
             // The planned exercises stood in for are the workout's still: Undo swap brings them back.
-            let held = workout.exercises.flatMap { [$0.exercise.id] + ($0.replaced.map { [$0.id] } ?? []) }
-            picker = ExercisePicker(purpose, page: page, excluding: Set(held))
+            let held = workout.exercises.map(\.exercise.id)
+            let swappedOut = workout.exercises.compactMap(\.replaced?.id)
+            picker = ExercisePicker(purpose, page: page, excluding: Set(held), swappedOut: Set(swappedOut))
         } catch {
             failureTitle = "Could not read your exercises"
             failure = StorageFailure(reason: String(describing: error))

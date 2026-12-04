@@ -49,19 +49,30 @@ extension Store {
         try write { database in
             let workoutID = try Self.openWorkoutID(in: database)
             try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
-            try database.execute(
-                sql: """
-                    INSERT INTO workout_change (
-                        id, workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount,
-                        created_at, updated_at)
-                    VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)
-                    """,
-                arguments: [
-                    Stored.id(UUID()), workoutID, exerciseID, plan.sets, plan.kind.rawValue, plan.amount, changed,
-                    changed,
-                ])
+            try Self.insertAdd(exerciseID, plan: plan, to: workoutID, at: changed, in: database)
             if let order { try Self.keepOrder(order, of: workoutID, at: changed, in: database) }
         }
+    }
+
+    /// An exercise added to the workout `workoutID` as `plan` sets it out, at `changed`: Add exercise's ✓, and the
+    /// old records' Add exercise brought over (`Store+OldRecords.swift`).
+    static func insertAdd(
+        _ exerciseID: Exercise.ID,
+        plan: WorkoutChange.Plan,
+        to workoutID: String,
+        at changed: String,
+        in database: Database
+    ) throws {
+        try database.execute(
+            sql: """
+                INSERT INTO workout_change (
+                    id, workout_id, exercise_id, replaces, planned_sets, planned_kind, planned_amount,
+                    created_at, updated_at)
+                VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)
+                """,
+            arguments: [
+                Stored.id(UUID()), workoutID, exerciseID, plan.sets, plan.kind.rawValue, plan.amount, changed, changed,
+            ])
     }
 
     /// The changes of the workouts `condition` picks (a statement on `workout_id`), by workout id, each workout's by

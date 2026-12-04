@@ -84,4 +84,17 @@ extension Fitting {
         }
         return answers
     }
+
+    /// The exercises logged in a workout of `session` that it does not plan: the old app's Add exercise
+    /// (`set_logs.is_adhoc`; it had no swap), each the workout's change as the live Add exercise keeps it, so
+    /// Session detail, its set counts and History draw it. In the order first done, each planned as it was done.
+    static func added(to session: Program.Session, from logged: [LoggedSet]) -> [WorkoutChange] {
+        let planned = Set(session.exercises.map(\.exercise.id))
+        let unplanned = Dictionary(grouping: logged.filter { !planned.contains($0.exerciseID) }, by: \.exerciseID)
+        func firstDone(_ sets: [LoggedSet]) -> Date { sets.compactMap(\.loggedAt).min() ?? .distantFuture }
+        return unplanned.sorted { (firstDone($0.value), $0.key) < (firstDone($1.value), $1.key) }.map { id, sets in
+            let done = LastTime(sets: Dictionary(sets.map { ($0.number, $0.values) }) { first, _ in first }, rpe: nil)
+            return WorkoutChange(exerciseID: id, replaces: nil, plan: WorkoutChange.Plan(last: done))
+        }
+    }
 }

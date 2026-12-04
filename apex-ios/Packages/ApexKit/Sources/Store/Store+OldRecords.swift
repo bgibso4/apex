@@ -83,6 +83,12 @@ extension Store: OldRecordsImport {
         try replaceTicks(
             of: id, with: workout.ticked, at: workout.finishedAt ?? workout.startedAt, changed: made, in: database)
         try replaceNotes(of: id, with: workout.notes, changed: made, in: database)
+        // The old app's Add exercise (`Fitting.added`): what the live one writes, made when the workout ended. The
+        // fit makes only adds, each with its plan, so a change without one is never there to skip.
+        for change in workout.changes {
+            guard let plan = change.plan else { continue }
+            try insertAdd(change.exerciseID, plan: plan, to: id, at: finished, in: database)
+        }
         try insertAnswers(of: workout, workoutID: id, made: made, in: database)
     }
 

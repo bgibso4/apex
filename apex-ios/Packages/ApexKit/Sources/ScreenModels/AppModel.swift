@@ -57,6 +57,8 @@ import Training
         workout.finished = { [weak self] in self?.openReview(after: $0) }
         workout.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.sessionDetail = { [home] in home.sessionDetail($0) }
+        // History's run rows, on Home's path and the Workout tab's: the Run tab's detail sheet, over where he is.
+        home.programs.showRun = { [run] in run.show($0, then: $1) }
         bell?.listen { [weak self] in
             // Storage rings on the thread that wrote, and every write is made from a screen's model.
             MainActor.assumeIsolated { self?.refresh() }

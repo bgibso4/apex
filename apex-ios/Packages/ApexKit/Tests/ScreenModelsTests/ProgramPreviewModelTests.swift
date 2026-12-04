@@ -29,6 +29,15 @@ struct ProgramPreviewModelTests {
         #expect(model.stats == [Stat(value: "12", label: "Weeks"), Stat(value: "Advanced", label: "Level")])
     }
 
+    /// Ben's pick B (docs/decisions/2026-12-04-focus-tags): the top card's tags, the same as Programs' card.
+    @Test func itShowsTheProgramsFocusAsTags() throws {
+        let pillars = try preview(of: "pillars-hypertrophy", catalog: Program.builtIn)
+        let summit = try preview()
+
+        #expect(pillars.focus == ["Hips", "Core", "Back"])
+        #expect(summit.focus.isEmpty)
+    }
+
     @Test func theBarsShowNoProgress() throws {
         let model = try preview()
 

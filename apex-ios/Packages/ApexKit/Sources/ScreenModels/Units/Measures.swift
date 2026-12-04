@@ -42,10 +42,11 @@ public nonisolated struct Measures: Equatable, Sendable {
     }
 
     /// `values` holding `weight`, typed in the Weight setting's unit: in pounds as typed, with no kilograms; in
-    /// kilograms as typed, beside the pounds it is. A weight the same as the one shown (`shownWeight(of:)`) keeps
-    /// the set's own, so a weight kept without a change never loses what was typed (issue 262, 4).
+    /// kilograms as typed, beside the pounds it is. A weight written the same as the one shown (`shownWeight(of:)`,
+    /// compared as written, so "223.22" for 223.218 lb) keeps the set's own, so a weight kept without a change
+    /// never loses what was typed (issue 262, 4).
     public func holding(_ weight: Double?, in values: SetValues) -> SetValues {
-        guard weight != shownWeight(of: values) else { return values }
+        guard weight.map(Self.asTyped) != shownWeight(of: values).map(Self.asTyped) else { return values }
         var held = values
         held.pounds = weight.map(pounds(ofWeight:))
         held.kilograms = units.weight == .kilograms ? weight : nil

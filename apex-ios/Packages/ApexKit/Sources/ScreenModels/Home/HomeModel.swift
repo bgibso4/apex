@@ -19,6 +19,9 @@ import Training
     public private(set) var failureTitle = ""
     /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
     public var version = ""
+    /// Whether iOS lets APEX notify, which Settings asks (`NotificationPermissions`). The app sets the system's; a
+    /// designed state its own.
+    public var notifications: any NotificationPermissions = NoNotifications()
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
     /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
@@ -169,7 +172,7 @@ import Training
 
     /// Home's gear: Settings.
     public func openSettings() {
-        path.append(.settings(programs.settings(version: version)))
+        path.append(.settings(programs.settings(version: version, notifications: notifications)))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens

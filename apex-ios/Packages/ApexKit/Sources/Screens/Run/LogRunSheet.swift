@@ -188,9 +188,19 @@ struct LogRunSheet: View {
     @ViewBuilder private var pain: some View {
         label(form.painLabel, value: outOfTen(form.painDuring))
         PainScale(value: form.painDuring, lowEnd: "0 · none", highEnd: "10 · worst") { form.painDuring = $0 }
-        if form.showsPainAfter {
-            label("Pain after", value: outOfTen(form.painAfter))
-            PainScale(value: form.painAfter, lowEnd: "0 · none", highEnd: "10 · worst") { form.painAfter = $0 }
+        // Grows open as the date moves before today and folds as it comes back (motion u5): 450 ms soft, fading in
+        // after 160 ms; to close, fading over 160 ms, folding over 400 ms after 100.
+        GrowsOpen(
+            item: form.showsPainAfter ? true : nil,
+            opening: Tokens.Motion.runOpen,
+            closing: Tokens.Motion.runAfterFold.delay(Tokens.Motion.Duration.runAfterFoldDelay),
+            fadeIn: Tokens.Motion.runFadeIn.delay(Tokens.Motion.Duration.runFadeInDelay),
+            fadeOut: Tokens.Motion.runAfterFadeOut
+        ) { _ in
+            VStack(alignment: .leading, spacing: 0) {
+                label("Pain after", value: outOfTen(form.painAfter))
+                PainScale(value: form.painAfter, lowEnd: "0 · none", highEnd: "10 · worst") { form.painAfter = $0 }
+            }
         }
     }
 

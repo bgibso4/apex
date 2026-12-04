@@ -79,7 +79,7 @@ Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJou
 # workout on it.
 Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
-Packages/ApexKit/Sources/Screens/RestBanner/ NONE
+Packages/ApexKit/Sources/Screens/Notifications/ NONE
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests
 # Settings: pushed over Home from its gear; the app journey changes Weight there.
 Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests AppJourneyTests
@@ -108,8 +108,8 @@ Packages/ApexKit/Sources/ScreenModels/Charts/ ProgressPictureTests ExercisePictu
 Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests
 Packages/ApexKit/Sources/Screens/Charts/ ProgressPictureTests ExercisePictureTests RunPictureTests
 # The Run tab (its runs and the units setting only).
-Packages/ApexKit/Sources/ScreenModels/Run/ RunPictureTests
-Packages/ApexKit/Sources/Screens/Run/ RunPictureTests
+Packages/ApexKit/Sources/ScreenModels/Run/ RunPictureTests RunJourneyTests
+Packages/ApexKit/Sources/Screens/Run/ RunPictureTests RunJourneyTests
 # Exercise detail (pushed from Progress's tiles and the live card's Detail).
 Packages/ApexKit/Sources/ScreenModels/Exercise/ ExercisePictureTests StartAsksJourneyTests
 Packages/ApexKit/Sources/Screens/Exercise/ ExercisePictureTests StartAsksJourneyTests

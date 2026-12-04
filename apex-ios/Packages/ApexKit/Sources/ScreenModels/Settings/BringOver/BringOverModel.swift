@@ -9,10 +9,12 @@ import Training
 @Observable public final class BringOverModel {
     /// The file importer showing.
     public var isPicking = false
-    /// What the last import that went through brought over and left out.
-    public private(set) var report: BringOverReport?
     /// An import that failed or was refused, for the alert.
     public var failure: StorageFailure?
+
+    /// Shows what an import that went through brought over and left out: Home pushes it over Settings. Not tied
+    /// to the row, which the import's own write has already taken away by then.
+    package var showReport: (BringOverReport) -> Void = { _ in }
 
     private let importer: any OldRecordsImport
     private let zone: () -> TimeZone
@@ -25,7 +27,6 @@ import Training
     }
 
     public func bringOver(from file: URL) {
-        report = nil
         // A file picked in Files is reached only while its access is held.
         let reached = file.startAccessingSecurityScopedResource()
         defer { if reached { file.stopAccessingSecurityScopedResource() } }
@@ -37,6 +38,6 @@ import Training
         let made = carried.written
         logger.info(
             "Old records brought over: \(made.workouts) workouts, \(made.sets) sets, \(made.loggedRuns) runs")
-        report = BringOverReport(carried)
+        showReport(BringOverReport(carried))
     }
 }

@@ -79,7 +79,7 @@ Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJou
 # workout on it.
 Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
-Packages/ApexKit/Sources/Screens/RestBanner/ NONE
+Packages/ApexKit/Sources/Screens/Notifications/ NONE
 Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests
 # Settings: pushed over Home from its gear; the app journey changes Weight there.
 Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests AppJourneyTests

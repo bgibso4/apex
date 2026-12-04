@@ -72,6 +72,11 @@ final class FailingStorage: AppStorage {
         return try store.lastEndedRun()
     }
 
+    func endedRuns() throws -> [EndedRun] {
+        if failsReads || failsEndedRead { throw Failed() }
+        return try store.endedRuns()
+    }
+
     func estimatedMaxes() throws -> [Exercise.ID: Double] {
         if failsReads || failsMaxesRead { throw Failed() }
         return try store.estimatedMaxes()

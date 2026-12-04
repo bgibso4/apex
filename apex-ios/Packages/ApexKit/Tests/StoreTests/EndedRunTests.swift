@@ -245,6 +245,56 @@ struct EndedRunTests {
         #expect(throws: StoreError.notADay("2026-13-45")) { try store.lastEndedRun() }
     }
 
+    // MARK: - Every ended run (Past programs, issue 285)
+
+    @Test func noRunEndedIsNone() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+
+        #expect(try store.endedRuns().isEmpty)
+    }
+
+    /// The run ended last first, in the order `lastEndedRun` picks from: by the day it ended, then the one made
+    /// last, then the greater id. The run the app is on is not one.
+    @Test func everyEndedRunComesInTheOrderTheLastIsPickedBy() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try insert(
+            [
+                EndedRow(id: "a", program: "lesser-id", ended: "2026-08-20", made: "2026-08-20T09:00:00.000Z"),
+                EndedRow(id: "c", program: "ended-first", ended: "2026-03-01", made: "2026-09-30T09:00:00.000Z"),
+                EndedRow(id: "f", program: "made-first", ended: "2026-08-20", made: "2026-08-03T09:00:00.000Z"),
+                EndedRow(id: "b", program: "greater-id", ended: "2026-08-20", made: "2026-08-20T09:00:00.000Z"),
+                EndedRow(id: "d", program: "ended-last", ended: "2026-09-10", made: "2026-01-01T09:00:00.000Z"),
+            ], in: folder)
+        try store.startRun(of: "pillars", on: try day("2026-10-04"))
+
+        let ended = try store.endedRuns()
+
+        #expect(ended.map(\.programID) == ["ended-last", "greater-id", "lesser-id", "made-first", "ended-first"])
+        #expect(try store.lastEndedRun() == ended.first)
+    }
+
+    /// Each run comes whole, with its own finished workouts: never another run's.
+    @Test func eachEndedRunComesWithItsOwnWorkouts() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "summit", on: try day("2026-07-05"))
+        try workout(week: 1, session: "lower-strength", on: "2026-07-06", in: store)
+        try store.startRun(of: "pillars", on: try day("2026-08-02"))
+        try workout(week: 1, session: "upper-strength-heavy-pull", on: "2026-08-04", in: store)
+        try workout(week: 1, session: "lower-strength", on: "2026-08-05", in: store)
+        try store.endRun(on: try day("2026-08-20"))
+
+        let ended = try store.endedRuns()
+
+        #expect(ended.map(\.programID) == ["pillars", "summit"])
+        #expect(
+            ended.map { $0.workouts.map(\.place?.sessionID) } == [
+                ["upper-strength-heavy-pull", "lower-strength"], ["lower-strength"],
+            ])
+    }
+
     /// A run that has ended, as a row written straight into the file: what the store's own statements cannot be
     /// made to write (a chosen instant per row, a day no calendar has). `id` is one hex digit, repeated.
     private struct EndedRow {

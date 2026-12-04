@@ -74,13 +74,10 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     ) {
         let program = progress.program
         let run = progress.run
-        let planned = run.lastDay(of: program)
-        // A run ended before its last planned day ran short; one ended on or after it ran in full.
-        let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
-        let last = (endedEarly ? endedOn : planned) ?? endedOn ?? progress.today
+        let last = Self.lastDay(of: progress, endedOn: endedOn).day
         let oldestFirst = workouts.sorted { $0.record.startedAt < $1.record.startedAt }
         top = Top(
-            dates: "\(run.startedOn.monthAndDay) – \(last.monthAndDay)" + (endedEarly ? " · Ended" : ""),
+            dates: Self.dates(of: progress, endedOn: endedOn),
             done: progress.workouts.count,
             planned: progress.sessionCount,
             blocks: ProgramCard(ended: progress).blocks,
@@ -104,6 +101,21 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     // MARK: - Cardio
 
     /// "11 · 37.9 mi", "6 h 12 m · avg 9:49 /mi", "5.2 mi · Oct 11": a tie for longest goes to the later day.
+    /// The run's last day as the summary counts it, and whether it ended early: a run ended before its last planned
+    /// day ran short, and stops there; one ended on or after it ran in full, to its plan's last day. A run still on
+    /// (`endedOn` nil) runs to its plan's last day, or to today with none.
+    static func lastDay(of progress: RunProgress, endedOn: Day?) -> (day: Day, endedEarly: Bool) {
+        let planned = progress.run.lastDay(of: progress.program)
+        let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
+        return ((endedEarly ? endedOn : planned) ?? endedOn ?? progress.today, endedEarly)
+    }
+
+    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended early: the top card's line, and Past programs'.
+    static func dates(of progress: RunProgress, endedOn: Day?) -> String {
+        let last = lastDay(of: progress, endedOn: endedOn)
+        return "\(progress.run.startedOn.monthAndDay) – \(last.day.monthAndDay)" + (last.endedEarly ? " · Ended" : "")
+    }
+
     private static func cardio(of runs: [LoggedRun], _ measures: Measures) -> [Line] {
         guard let longest = runs.max(by: { ($0.meters, $0.day) < ($1.meters, $1.day) }) else { return [] }
         let meters = runs.map(\.meters).reduce(0, +)

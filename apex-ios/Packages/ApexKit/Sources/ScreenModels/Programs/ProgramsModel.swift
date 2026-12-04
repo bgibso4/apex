@@ -261,7 +261,7 @@ import Training
             let workouts = run == nil ? [] : try storage.finishedWorkouts()
             openWorkout = run == nil ? nil : try storage.openWorkout()
             content = makeContent(run: run, workouts: workouts)
-            lastEnded = ended.flatMap(named)
+            lastEnded = ended.flatMap { EndedProgram($0, of: programs, on: today()) }
         } catch {
             // Nothing of a read that failed is left to act on: the run, the open workout, what ended.
             activeProgress = nil
@@ -289,7 +289,7 @@ import Training
     /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
     /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
     /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
-    /// Home: they are context, as the ended run's line is (`named`).
+    /// Home: they are context, as the ended run's line is (`EndedProgram.init`).
     private func readRunHistory() throws -> [HistoryEntry]? {
         guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
         let ids = Set(progress.workouts.compactMap(\.id))
@@ -305,19 +305,6 @@ import Training
     /// Every finished workout there is, as History knows them: each one's PRs judged against every workout before it.
     private static func historyEntries(of storage: any AppStorage, programs: [Program]) throws -> [HistoryEntry] {
         try HistoryEntry.entries(of: storage.history(), programs: programs)
-    }
-
-    /// The run that ended, with its program, on today. Nil for a program this build does not have: Home then shows
-    /// nothing of it. Not a failure, as it is for the run the app is on: Ben is no longer on that program, and what
-    /// it ran is all that is lost.
-    private func named(_ ended: EndedRun) -> EndedProgram? {
-        guard let program = programs.first(where: { $0.id == ended.programID }) else {
-            logger.error(
-                "The run that ended last is of a program this build lacks: \(ended.programID, privacy: .public)")
-            return nil
-        }
-        let progress = RunProgress(run: ended.run, of: program, on: today(), workouts: ended.workouts)
-        return EndedProgram(progress: progress, endedOn: ended.endedOn)
     }
 
     private func makeContent(run: ProgramRun?, workouts: [WorkoutRecord]) -> Loaded<[ProgramsSection]> {

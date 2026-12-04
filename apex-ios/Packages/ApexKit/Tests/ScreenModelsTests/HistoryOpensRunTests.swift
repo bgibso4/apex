@@ -81,11 +81,21 @@ import Training
         app.run.delete()
         sheetGoes()
 
-        guard case .groups(let groups) = history.content else {
-            #expect(history.content == .noHistory)
-            return
-        }
-        #expect(!groups.flatMap(\.cards).flatMap(\.rows).contains { $0.title == "Run" })
+        // The store held that run alone.
+        #expect(history.content == .noHistory)
+    }
+
+    /// A run that is not there opens nothing, and whoever asked is never told: a later sheet of the tab's own is not
+    /// theirs.
+    @Test func aRunNotThereOpensNothingAndTellsNoOne() throws {
+        var closings = 0
+        app.run.show(UUID()) { closings += 1 }
+        #expect(app.run.detail == nil)
+
+        app.run.openLog()
+        sheetGoes()
+
+        #expect(closings == 0)
     }
 
     /// Edit run takes the detail's place: whoever opened the run hears once, when the Log sheet has gone too.

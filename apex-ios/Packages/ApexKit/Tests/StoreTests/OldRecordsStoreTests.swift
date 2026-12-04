@@ -9,10 +9,10 @@ import Training
 /// Bringing the old records over (segment 11): the store reads an old-format file, built here by the old schema's
 /// own SQL, on a read-only connection, and writes what fits in one transaction, into an empty database only.
 struct OldRecordsStoreTests {
-    private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
+    static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
 
     /// An old app's database file, made by its schema, holding one run of Pillars with one session done.
-    private static func oldFile(in folder: TemporaryFolder, version: Int = OldAppSchema.version, wal: Bool = false)
+    static func oldFile(in folder: TemporaryFolder, version: Int = OldAppSchema.version, wal: Bool = false)
         throws -> URL
     {
         let url = folder.url.appending(path: "old/apex.db")

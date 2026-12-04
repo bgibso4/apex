@@ -55,6 +55,14 @@ STUB
 echo boot >>"$CALLS"
 exit "${STUB_BOOT_STATUS:-0}"
 STUB
+  # Stub shutdown of this checkout's simulator: logs the call and exits STUB_SHUTDOWN_STATUS (one already shut down
+  # exits non-zero, as `xcrun simctl shutdown` does).
+  cat >"$FIX/bin/shutdown" <<'STUB'
+#!/usr/bin/env bash
+echo shutdown >>"$CALLS"
+echo "simctl: Unable to shutdown device in current state: Shutdown" >&2
+exit "${STUB_SHUTDOWN_STATUS:-0}"
+STUB
   # Stub reading of the Mac: logs the call, and gives the lines of $READINGS one call after another, its last line
   # for good. "<CPU idle, percent> <load average> <other xcodebuild running>"; a calm Mac unless a test says otherwise.
   export READINGS="$BATS_TEST_TMPDIR/readings"
@@ -65,10 +73,10 @@ sed -n 1p "$READINGS"
 [ "$(wc -l <"$READINGS")" -le 1 ] || sed -i '' 1d "$READINGS"
 STUB
   readings "85 2.10 0"
-  chmod +x "$FIX/bin/xcodebuild" "$FIX/bin/affected" "$FIX/bin/xcresulttool" "$FIX/bin/boot" "$FIX/bin/reading"
+  chmod +x "$FIX/bin/xcodebuild" "$FIX/bin/affected" "$FIX/bin/xcresulttool" "$FIX/bin/boot" "$FIX/bin/reading" "$FIX/bin/shutdown"
   export TIMES="$SCRIPTS/tests/fixtures/times"
   export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_AFFECTED_CMD="$FIX/bin/affected" APEX_BEAUTIFY=cat
-  export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot"
+  export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot" APEX_SHUTDOWN_CMD="$FIX/bin/shutdown"
   export APEX_MAC_READING="$FIX/bin/reading" APEX_TURN_LOCK="$BATS_TEST_TMPDIR/locks/sim-tests.lock" APEX_TURN_EVERY=1
   unset APEX_TURN_SINCE APEX_CALM_CAP
   export DERIVED="$FIX/.build/DerivedData" PROJECT=P.xcodeproj SIM_DEST="platform=iOS Simulator,name=X"
@@ -109,7 +117,8 @@ until_in() {
   [ "$(sed -n 3p "$CALLS")" = reading ]
   sed -n 4p "$CALLS" | grep -q test-without-building
   sed -n 4p "$CALLS" | grep -q -- "-resultBundlePath .build/results/gate.xcresult"
-  [ "$(wc -l <"$CALLS" | tr -d " ")" -eq 5 ] # and the record mode the tests were given
+  [ "$(sed -n 6p "$CALLS")" = shutdown ]
+  [ "$(wc -l <"$CALLS" | tr -d " ")" -eq 6 ] # the record mode the tests were given, and the shutdown
   [[ "$output" == *"test-runs: gate · everything · turn "*" s · build "*" s · boot "*" s · calm "*" s · tests "*" s · exit 0" ]] || false
   called "record=unset"
   run ! called -only-testing
@@ -476,4 +485,65 @@ until_in() {
   STUB_BUILD_STATUS=65 sim gate
   run ! called reading
   [ "$(cut -f8,9 .build/test-runs.log)" = "$(printf '0\t-')" ] # no wait for calm, no reading
+}
+
+# Ben, 2026-12-03: a booted simulator holds 9 to 10 GB, so every run shuts this checkout's simulator down as it ends,
+# pass or fail, once, and changes neither its exit status nor its last line.
+shutdowns() { if [ -f "$CALLS" ]; then grep -c '^shutdown$' "$CALLS"; else echo 0; fi; }
+
+@test "a passing run shuts the checkout's simulator down once, after the tests, its last line unchanged" {
+  sim gate
+  [ "$status" -eq 0 ]
+  [ "$(shutdowns)" -eq 1 ]
+  [ "$(tail -1 "$CALLS")" = shutdown ]
+  [[ "${lines[${#lines[@]}-1]}" == "test-runs: gate · everything"* ]] || false
+}
+
+@test "a failing run shuts the simulator down too and keeps its exit status" {
+  export STUB_TEST_STATUS=65
+  sim gate
+  [ "$status" -eq 65 ]
+  [ "$(shutdowns)" -eq 1 ]
+  [[ "${lines[${#lines[@]}-1]}" == *"exit 65" ]] || false
+}
+
+@test "a failed build or boot still shuts the simulator down" {
+  export STUB_BUILD_STATUS=65
+  sim gate
+  [ "$status" -eq 65 ]
+  [ "$(shutdowns)" -eq 1 ]
+  rm -f "$CALLS"
+  export STUB_BUILD_STATUS=0 STUB_BOOT_STATUS=1
+  sim gate
+  [ "$status" -ne 0 ]
+  [ "$(shutdowns)" -eq 1 ]
+}
+
+@test "a shutdown that fails (already shut down) is no error and prints nothing" {
+  export STUB_SHUTDOWN_STATUS=149
+  sim gate
+  [ "$status" -eq 0 ]
+  [ "$(shutdowns)" -eq 1 ]
+  [[ "$stderr" != *"Unable to shutdown"* ]] || false
+}
+
+@test "steady shuts down once at its end, not after each run" {
+  export ONLY=ApexUITests/HomeJourneyTests RUNS=3
+  sim steady
+  [ "$status" -eq 0 ]
+  [ "$(grep -c test-without-building "$CALLS")" -eq 3 ]
+  [ "$(shutdowns)" -eq 1 ]
+}
+
+@test "affected and retest shut down too; a run with nothing to do or refused touches no simulator" {
+  export STUB_AFFECTED="ApexUITests/HomeJourneyTests"
+  sim affected
+  [ "$(shutdowns)" -eq 1 ]
+  sim retest
+  [ "$(shutdowns)" -eq 2 ]
+  rm -f "$CALLS"
+  export STUB_AFFECTED=""
+  sim affected
+  [ "$status" -eq 0 ]
+  [ "$(shutdowns)" -eq 0 ]
 }

@@ -27,7 +27,8 @@ final class FailingStorage: AppStorage {
     var failsNotificationSettingsRead = false
     /// How many runs it has started.
     private(set) var starts = 0
-    private let store: Store
+    /// The real store it forwards to; internal for its extensions in other files.
+    let store: Store
 
     init(_ store: Store, failsReads: Bool = false, failsWrites: Bool = false) {
         self.store = store
@@ -133,6 +134,11 @@ final class FailingStorage: AppStorage {
         try store.addToWorkout(exerciseID, plan: plan, order: order)
     }
 
+    func editSets(_ edits: [SetsEdit]) throws {
+        if failsWrites { throw Failed() }
+        try store.editSets(edits)
+    }
+
     func answer(exerciseID: Exercise.ID, _ answer: ProgressionAnswer?) throws {
         if failsWrites { throw Failed() }
         try store.answer(exerciseID: exerciseID, answer)
@@ -186,76 +192,6 @@ final class FailingStorage: AppStorage {
     func liftHistories(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LiftHistory] {
         if failsReads || failsHistoriesRead { throw Failed() }
         return try store.liftHistories(of: exerciseIDs)
-    }
-
-    func exercises() throws -> StoredExercises {
-        if failsReads { throw Failed() }
-        return try store.exercises()
-    }
-
-    func add(_ exercise: ExerciseFields) throws -> Exercise.ID {
-        if failsWrites { throw Failed() }
-        return try store.add(exercise)
-    }
-
-    func archive(_ id: Exercise.ID, on day: Day) throws {
-        if failsWrites { throw Failed() }
-        try store.archive(id, on: day)
-    }
-
-    func unarchive(_ id: Exercise.ID) throws {
-        if failsWrites { throw Failed() }
-        try store.unarchive(id)
-    }
-
-    func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws {
-        if failsWrites { throw Failed() }
-        try store.edit(id, to: fields)
-    }
-
-    func links(of id: Exercise.ID) throws -> [ExerciseLink] {
-        if failsReads { throw Failed() }
-        return try store.links(of: id)
-    }
-
-    func addLink(to id: Exercise.ID, address: String, title: String) throws {
-        if failsWrites { throw Failed() }
-        try store.addLink(to: id, address: address, title: title)
-    }
-
-    func editLink(_ id: UUID, address: String, title: String) throws {
-        if failsWrites { throw Failed() }
-        try store.editLink(id, address: address, title: title)
-    }
-
-    func removeLink(_ id: UUID) throws {
-        if failsWrites { throw Failed() }
-        try store.removeLink(id)
-    }
-
-    func restoreLink(_ link: ExerciseLink) throws {
-        if failsWrites { throw Failed() }
-        try store.restoreLink(link)
-    }
-
-    func statedMax(of liftID: Exercise.ID) throws -> StatedMax? {
-        if failsReads { throw Failed() }
-        return try store.statedMax(of: liftID)
-    }
-
-    func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
-        if failsWrites { throw Failed() }
-        try store.setEstimatedMax(pounds, for: liftID)
-    }
-
-    func hasSeenLinkHint() throws -> Bool {
-        if failsReads { throw Failed() }
-        return try store.hasSeenLinkHint()
-    }
-
-    func seeLinkHint() throws {
-        if failsWrites { throw Failed() }
-        try store.seeLinkHint()
     }
 
     func history() throws -> [RunHistory] {

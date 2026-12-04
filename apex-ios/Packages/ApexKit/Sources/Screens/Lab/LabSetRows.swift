@@ -1,4 +1,5 @@
 #if DEBUG
+    import ScreenModels
     import SwiftUI
 
     /// Set rows of a weighted exercise, as the Workout session draws them: the set's number, the weight and the reps
@@ -15,9 +16,9 @@
         }
 
         static let sample: [Set] = [
-            .init(number: 1, weight: "95 lb", reps: "8"),
-            .init(number: 2, weight: "95 lb", reps: "8"),
-            .init(number: 3, weight: "95 lb", reps: "8"),
+            .init(number: 1, weight: Measures.standard.weightWithUnit(95), reps: "8"),
+            .init(number: 2, weight: Measures.standard.weightWithUnit(95), reps: "8"),
+            .init(number: 3, weight: Measures.standard.weightWithUnit(95), reps: "8"),
         ]
 
         let sets: [Set]

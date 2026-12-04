@@ -18,7 +18,9 @@
                             .buttonStyle(.primary)
                     }
                     section(.personalRecord) {
-                        LabSetRows(sets: [.init(number: 1, weight: "100 lb", reps: "8", isRecord: true)]) { ticked in
+                        LabSetRows(sets: [
+                            .init(number: 1, weight: Measures.standard.weightWithUnit(100), reps: "8", isRecord: true)
+                        ]) { ticked in
                             play(ticked ? .personalRecord : .unlogSet)
                         }
                     }

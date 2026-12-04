@@ -1,0 +1,52 @@
+import ScreenModels
+import SwiftUI
+
+extension ExerciseCardView {
+    /// What Edit sets' taps do on the open card.
+    struct Editing {
+        /// Whether a set, by its number, shows a bin: not logged, not running, not the exercise's only set.
+        let canRemove: (Int) -> Bool
+        let remove: (Int) -> Void
+        let add: () -> Void
+    }
+
+    /// The open card's foot: Add set in Edit sets (plan 2026-12-03-edit-sets), Detail · Swap · Note otherwise.
+    @ViewBuilder var foot: some View {
+        if let editing {
+            AddSetButton(action: editing.add)
+                .padding(.top, Metric.footTop)
+                .accessibilityIdentifier("live.addSet.\(card.id)")
+        } else {
+            pills
+        }
+    }
+
+    /// Detail · Swap · Note, three tonal pills in a row (workout-decisions, the locked controls: "34pt tonal pills
+    /// (pill radius, 13/600), no hairline above them. The tap area stays 44pt"). Swap's place stays empty once a set
+    /// is logged, and on an added exercise (defaults).
+    /// Design: design/export/app/live.dc.html (`display:flex;gap:8px;margin-top:10px`, each `flex:1`).
+    private var pills: some View {
+        HStack(spacing: Metric.footGap) {
+            footPill("Detail", id: "live.detail.\(card.id)", action: actions.detail)
+            if let swap = card.swap {
+                footPill(swap, id: "live.swap.\(card.id)", action: actions.swap)
+            } else {
+                Color.clear.frame(maxWidth: .infinity)
+            }
+            footPill("Note", id: "live.note.\(card.id)", action: actions.note)
+        }
+        .padding(.top, Metric.footTop)
+    }
+
+    private func footPill(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.plain)
+            .font(Tokens.Typography.value)
+            .foregroundStyle(Tokens.Color.text)
+            .frame(maxWidth: .infinity, minHeight: Metric.footPill)
+            .background(Tokens.Color.tonalFill, in: Capsule())
+            .frame(minHeight: Tokens.Size.tapTarget)
+            .contentShape(.rect)
+            .accessibilityIdentifier(id)
+    }
+}

@@ -92,7 +92,8 @@ import Training
             asking = nil
             return
         }
-        asking = SetMaxModel(asking: lift, for: program, storage: storage) { [weak self] in
+        let measures = Measures(try storage.units())
+        asking = SetMaxModel(asking: lift, for: program, measures: measures, storage: storage) { [weak self] in
             guard let self else { return nil }
             return StorageFailure.writing(failureTitle, logger: logger, askOrBegin)
         }

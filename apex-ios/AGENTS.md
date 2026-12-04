@@ -125,7 +125,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are fourteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are sixteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 
@@ -218,7 +218,7 @@ Build what the design rules imply and keep going. A worker lists the gap, with t
 - Swift 6 language mode, Approachable Concurrency. Banned: `Task.detached`, `@unchecked Sendable`, disabling concurrency checking.
 - `package` access between package modules; `public` only for what the app or tests use.
 - User-facing copy uses middots (" · ") and never em dashes.
-- **Every number that carries a unit goes through `Measures`** (`ScreenModels/Units/`; README "Units"): weight in lb or kg, distance in mi or km, pace following distance, from the settings in `setting` (`UnitsStorage`). Storage holds pounds and meters. No screen writes "lb" or "mi" itself; the screens built before it still do until follow-up 7 of the 2026-12-02 export converts them.
+- **Every number that carries a unit goes through `Measures`** (`ScreenModels/Units/`; README "Units"): weight in lb or kg, distance in mi or km, pace following distance, from the settings in `setting` (`UnitsStorage`). Storage holds pounds and meters. No screen writes "lb" or "mi" itself: `UnitsOnlyThroughMeasuresTests` fails on a unit in a string literal of `Screens` or `ScreenModels` outside `ScreenModels/Units/`.
 - Log with `os.Logger` (subsystem `com.cadre.apex`, category = module); never `print()`. `try?` only with a comment saying why.
 - One primary type per file. Inject collaborators; no singletons. Protocols only at real seams.
 - **Everything outside the app is reached through a gateway** (Ben, 2026-11-29: "This is foundational"). A third-party package, or a framework that reaches a system outside the app (the database library, iCloud, Cloudflare, Whoop, crash reporting, a charts library, the Live Activity framework), is imported in exactly one module or folder. That place puts a protocol or a component of our own in front of it, and the rest of the app uses only that: nothing else imports the dependency or names its types. The reason: what is plugged in behind the gateway (another database, another server, another library) can then change without the rest of the code changing, and its logic never leaks into the app. The gateway is built with the first use, not later. SwiftUI is the exception, and stays inside `Screens`.

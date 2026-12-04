@@ -161,6 +161,8 @@ struct SessionDetailScreen: View {
                     SessionExerciseCardView(card: card)
                 }
                 .buttonStyle(.cardPress)
+                // Opened from a row of its Exercise detail: the page opens at this card.
+                .restsThePageHere(card.id == model.focus)
             }
         }
     }

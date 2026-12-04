@@ -42,6 +42,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case livePrompt = "live.prompt"
     case liveKilograms = "live.kilograms"
     case liveAllLogged = "live.allLogged"
+    /// ••• › Edit sets on Barbell Row with two sets logged (plan 2026-12-03-edit-sets). Mock D
+    /// (`docs/decisions/2026-12-03-add-set/`) is no demo page: its `states.json` row reaches the live demo's
+    /// Exercises, and the picture is compared by eye with D's.
+    case liveEditSets = "live.editSets"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
     case liveFailure = "live.failure"
@@ -139,7 +143,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return workoutTab()
         case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
-            .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms:
+            .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
+            .liveEditSets:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
@@ -185,14 +190,20 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
     /// A live or Session detail state drawn with the Weight setting at kg.
-    fileprivate var isKilograms: Bool {
+    var isKilograms: Bool {
         [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
             .contains(self)
     }
 
+    /// A Session detail state: the live demo's workout finished, then opened from History.
+    private var isSession: Bool {
+        [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
+    }
+
+    /// A state drawn after Finish: Workout complete, or Session detail.
+    private var isComplete: Bool { self == .liveComplete || self == .liveCompleteKilograms || isSession }
+
     @MainActor private func liveWorkout() -> AppModel {
-        let isSession = [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
-        let isComplete = self == .liveComplete || self == .liveCompleteKilograms || isSession
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -222,6 +233,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
                 try store.skipRest()
             }
+            if self == .liveEditSets { try log("barbell-row", 1...2, SetValues(pounds: 165, reps: 8)) }
             guard self == .liveRPE || isPrompt || self == .liveAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             // The demo's "Go to 170 lb?" prompt is Barbell Row rated 6: felt easy, under its cap of 8.
@@ -376,16 +388,5 @@ extension DesignedState {
         }
         arrange(preview)
         return AppModel(home: home)
-    }
-}
-
-extension DesignedState {
-    /// A live or Session detail state's Weight setting, and for Session detail the demo's run that day, 3.1 mi in
-    /// 28 min, which That day draws (Session Detail Demo `:22`).
-    fileprivate func setUp(_ store: Store, isSession: Bool) throws {
-        if isKilograms { try store.setWeightUnit(.kilograms) }
-        if isSession {
-            try store.saveRun(LoggedRun(day: .mockToday, meters: Measures.meters(3.1, in: .miles), seconds: 28 * 60))
-        }
     }
 }

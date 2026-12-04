@@ -1,9 +1,10 @@
-/// A block's So far, on its sheet, for the block the run is in: Sessions, Avg RPE and PRs (overview-decisions, turn
-/// 12a, Locked: "Sessions (done ÷ planned so far) · Avg RPE (of the RPEs logged in the block) · PRs (set in the
-/// block)"). Drawn as the overview demo draws it (design/export/app/program.dc.html, the Hypertrophy sheet):
-/// "12 / 25", "7.6", "3", with "Week 3 of 5" at the label's right.
+/// A block's So far, on its sheet, for a block the run has reached (the one it is in, or one behind it): Sessions,
+/// Avg RPE and PRs (overview-decisions, turn 12a, Locked: "Sessions (done ÷ planned so far) · Avg RPE (of the RPEs
+/// logged in the block) · PRs (set in the block)"). Drawn as the overview demo draws it (design/export/app/program.dc.html, the Hypertrophy sheet):
+/// "12 / 25", "7.6", "3", with "Week 3 of 5" at the label's right; a block behind says "Ended Sep 6" there (audit
+/// row 15: its sheet said nothing of how it went).
 public nonisolated struct BlockSoFar: Equatable, Sendable {
-    /// At the label's right: where the run is in the block, "Week 3 of 5".
+    /// At the label's right: where the run is in the block, "Week 3 of 5", or when it ended, "Ended Sep 6".
     public let note: String
     /// "12 / 25": of every session of the block's weeks, those a finished workout did, as its row counts them.
     public let sessions: String
@@ -22,9 +23,11 @@ public nonisolated struct BlockSoFar: Equatable, Sendable {
     }
 
     /// The block at `index`'s, from `entries`, the app's finished workouts as History knows them. Nil for a block the
-    /// run is not in.
+    /// run has not reached.
     init?(ofBlock index: Int, progress: RunProgress, entries: [HistoryEntry]) {
-        guard progress.block == index, let note = progress.line(ofBlock: index) else { return nil }
+        guard let current = progress.block, index <= current, let note = progress.line(ofBlock: index) else {
+            return nil
+        }
         let program = progress.program
         let weeks = program.weeks(ofBlock: index)
         let ids = Set(progress.workouts.compactMap(\.id))

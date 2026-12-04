@@ -30,7 +30,6 @@ struct SessionEditExerciseCard: View {
         static let valueColumn: CGFloat = 104
         static let actionsTop: CGFloat = 6
         static let actionsGap: CGFloat = 8
-        static let action: CGFloat = 40
         static let foot: CGFloat = 10
     }
 
@@ -97,7 +96,7 @@ struct SessionEditExerciseCard: View {
                 .foregroundStyle(Tokens.Color.textMuted),
             card.loadField.map { field(number: number, column: 1, field: $0, values: values, unit: card.loadUnit) },
             card.valueField.map { field(number: number, column: 2, field: $0, values: values, unit: card.valueUnit) },
-            trash: trash("Delete set") {
+            trash: BinButton(title: "Delete set") {
                 withAnimation(Tokens.Motion.smooth) { draft.removeSet(of: card.id, number: number) }
             }
         )
@@ -119,27 +118,9 @@ struct SessionEditExerciseCard: View {
 
     private var actions: some View {
         HStack(spacing: Metric.actionsGap) {
-            Button("Add set", systemImage: "plus") {
-                withAnimation(Tokens.Motion.smooth) { draft.addSet(to: card.id) }
-            }
-            .font(Tokens.Typography.buttonSecondary)
-            .foregroundStyle(Tokens.Color.accent)
-            .frame(maxWidth: .infinity, minHeight: Metric.action)
-            .background(Tokens.Color.accentTint, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
-            trash("Remove exercise", action: askToRemove)
+            AddSetButton { withAnimation(Tokens.Motion.smooth) { draft.addSet(to: card.id) } }
+            BinButton(title: "Remove exercise", action: askToRemove)
         }
-        .buttonStyle(.plain)
-    }
-
-    /// The form's trash: icon only, 40 square, grey on the tonal fill.
-    private func trash(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, systemImage: "trash", action: action)
-            .labelStyle(.iconOnly)
-            .font(Tokens.Typography.lead)
-            .foregroundStyle(Tokens.Color.textSecondary)
-            .frame(width: Metric.action, height: Metric.action)
-            .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
-            .buttonStyle(.plain)
     }
 
     /// Set, the load column when there is one, then the value when there is one, on the demo's grid; the set's
@@ -156,7 +137,7 @@ struct SessionEditExerciseCard: View {
                 value.frame(width: Metric.valueColumn, alignment: .leading)
             }
             if load == nil { Spacer(minLength: 0) }
-            trash.frame(width: Metric.action)
+            trash.frame(width: AddSetButton.height)
         }
     }
 }

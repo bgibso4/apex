@@ -53,7 +53,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             ExerciseFormLabel(text: "Note")
             note
         }
-        .keyboardForm($focus, order: [.name, .note]) { $0 == .name ? "Name" : "Note" }
+        .keyboardForm($focus, order: [.name, .note])
         .onAppear { if nameAwaitsTyping && takesFocusOnAppear { focus = .name } }
     }
 

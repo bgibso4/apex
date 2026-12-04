@@ -52,8 +52,10 @@ struct NoteSheetView: View {
                             .contentShape(.rect)
                     }
                 }
+                // A chip types into the note: tapping one keeps the keyboard up.
+                .keepsTyping()
             }
-            .keyboardForm($isTyping, name: "Note")
+            .keyboardForm($isTyping)
         }
         .onAppear { isTyping = takesFocusOnAppear }
     }

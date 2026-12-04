@@ -66,8 +66,12 @@ final class NotificationTapTests: XCTestCase {
         XCTAssertEqual(options, 0)
     }
 
+    /// The method `object` answers `selector` with. A selector it does not answer fails the test here: the runtime would
+    /// hand back its forwarder, and sending through that would crash the whole run.
     private static func implementation(of object: AnyObject, _ selector: Selector) throws -> IMP {
-        try XCTUnwrap(class_getMethodImplementation(object_getClass(object), selector))
+        let type: AnyClass = try XCTUnwrap(object_getClass(object))
+        let answered = class_respondsToSelector(type, selector) ? class_getMethodImplementation(type, selector) : nil
+        return try XCTUnwrap(answered, "\(type) does not answer \(selector)")
     }
 
     private static func type(_ name: String) throws -> AnyObject {
@@ -90,7 +94,8 @@ final class NotificationTapTests: XCTestCase {
         }
     }
 
-    /// A class factory of the framework's, sent by selector.
+    /// A class factory of the framework's, sent by selector. These factories are private (the public types have no
+    /// initialisers): a future iOS that renames one fails the test in `implementation(of:_:)`.
     private static func make<F>(
         _ name: String, _ selector: String, as _: F.Type, _ call: (F, AnyObject, Selector) -> Unmanaged<AnyObject>
     ) throws -> AnyObject {

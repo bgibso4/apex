@@ -4,7 +4,8 @@ import Store
 import Training
 
 /// The real store, until it is told to fail. The one storage that is not the real one: nothing can make the real
-/// store fail from a test.
+/// store fail from a test. Its one other job: standing in for the old app's file (`oldFile`), which only the store's
+/// tests can build, by a write through the real store.
 final class FailingStorage: AppStorage {
     struct Failed: Error {}
 

@@ -44,12 +44,15 @@ extension SettingsGroup {
 }
 
 /// A Settings group's measurements: generic types cannot hold static ones.
-private enum GroupMetric {
+enum GroupMetric {
+    /// Between one group's foot and the next label, on every page of groups: the label's `margin-top:14px` and the
+    /// page's `gap:8px`.
+    static let groupGap: CGFloat = 22
     /// The page's gap and the label's margin under it.
-    static let labelToCard: CGFloat = 16
+    fileprivate static let labelToCard: CGFloat = 16
     /// The page's gap and the footer's margin over it.
-    static let cardToFooter: CGFloat = 16
-    static let footerSides: CGFloat = 4
+    fileprivate static let cardToFooter: CGFloat = 16
+    fileprivate static let footerSides: CGFloat = 4
     /// 12 pt at a line height of 1.45 is 17.4 pt, about 3 more than the font's own line.
-    static let footerLeading: CGFloat = 3
+    fileprivate static let footerLeading: CGFloat = 3
 }

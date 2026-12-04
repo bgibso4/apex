@@ -8,12 +8,9 @@ import SwiftUI
 struct BringOverReportScreen: View {
     let report: BringOverReport
 
-    /// Settings' gap between one group's foot and the next label.
-    private static let groupGap: CGFloat = 22
-
     var body: some View {
         PushedPage(title: "Old records brought over") {
-            VStack(spacing: Self.groupGap) {
+            VStack(spacing: GroupMetric.groupGap) {
                 SettingsGroup(label: "Brought over", footer: report.read) {
                     StatCells(stats: report.figures)
                         .padding(.vertical, Tokens.Spacing.cardPaddingVertical)

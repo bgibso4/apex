@@ -209,6 +209,11 @@ final class FailingStorage: AppStorage {
         return try store.history()
     }
 
+    func finishedWorkoutDays() throws -> Set<Day> {
+        if failsReads { throw Failed() }
+        return try store.finishedWorkoutDays()
+    }
+
     func finishedWorkout(_ id: UUID) throws -> FinishedWorkout? {
         if failsReads { throw Failed() }
         return try store.finishedWorkout(id)

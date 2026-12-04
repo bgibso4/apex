@@ -160,28 +160,39 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
     private static func stronger(_ summary: ProgramSummary, _ measures: Measures) -> Story? {
         guard let biggest = summary.mainLifts.first, biggest.endPounds > biggest.startPounds else { return nil }
         let rows = summary.mainLifts.dropFirst().prefix(liftsShown).map { lift in
-            let change = lift.endPounds - lift.startPounds
+            let change = LiftChange.Change(lift.endPounds - lift.startPounds, typed: lift.typedChange, measures)
             return Row(
-                name: lift.name,
-                detail: "\(measures.weight(lift.startPounds)) → \(measures.weight(lift.endPounds))",
-                value: change > 0
-                    ? "+" + measures.weight(change) : change < 0 ? "−" + measures.weight(-change) : "Same",
-                ink: change > 0 ? .moss : change < 0 ? .grey : .text
+                name: lift.name, detail: Self.startToEnd(lift, measures), value: change.words, ink: Self.ink(of: change)
             )
         }
+        let gain = biggest.endPounds - biggest.startPounds
         return Story(
             kind: .stronger,
             eyebrow: "Stronger",
             // Signed, as the demo's "+60".
-            hero: Self.gainSign + measures.weight(biggest.endPounds - biggest.startPounds),
+            hero: Self.gainSign + measures.weight(gain, typed: biggest.typedChange),
             unit: " " + measures.weightUnit,
-            count: measures.weightValue(biggest.endPounds - biggest.startPounds),
+            count: measures.weightValue(gain, typed: biggest.typedChange),
             sign: Self.gainSign,
-            line: "\(biggest.name), \(measures.weight(biggest.startPounds)) → \(measures.weight(biggest.endPounds)). "
-                + "Your biggest jump.",
+            line: "\(biggest.name), \(Self.startToEnd(biggest, measures)). Your biggest jump.",
             rows: Array(rows),
             more: []
         )
+    }
+
+    /// A gain in moss, a loss in grey, the same in the text's ink.
+    private static func ink(of change: LiftChange.Change) -> Ink {
+        switch change {
+        case .gain: .moss
+        case .loss: .grey
+        case .same: .text
+        }
+    }
+
+    /// "245 → 295": in kilograms, each set as typed where it was typed in kilograms (issue 262, 4).
+    private static func startToEnd(_ lift: LiftChange, _ measures: Measures) -> String {
+        "\(measures.weight(lift.startPounds, typed: lift.startKilograms)) → "
+            + measures.weight(lift.endPounds, typed: lift.endKilograms)
     }
 
     /// The count large, the first three PRs across both lists (est. 1RMs, then rep records, as the summary lists

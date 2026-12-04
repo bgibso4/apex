@@ -32,6 +32,8 @@ import Training
 
     /// Opens a workout's Session detail. Whoever pushed History sets it.
     var openSession: (UUID) -> Void = { _ in }
+    /// Opens a run's detail sheet, then calls back once the last sheet it led to has gone. `ProgramsModel` sets it.
+    var openRun: (UUID, _ closed: @escaping () -> Void) -> Void = { _, _ in }
 
     private let storage: any HistoryStorage & RunLogStorage & UnitsStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
@@ -62,10 +64,15 @@ import Training
     /// Every finished workout, newest first, or the failure of the read.
     public var entries: Loaded<[HistoryEntry]> { items.map { $0.compactMap(\.entry) } }
 
-    /// A row's tap: a workout's Session detail. A run's own row opens nothing yet: its detail sheet is the Run tab's,
-    /// presented from that tab (plan 2026-12-03-runs-everywhere, PR A task 6, NEEDS BEN 8).
+    /// A row's tap: a workout's Session detail, or a run's own row its detail sheet, the Run tab's, over where he is
+    /// (plan 2026-12-03-runs-everywhere, task 6). A sheet does not show History again, so what it wrote is read once
+    /// it has gone.
     public func open(_ row: HistoryRow) {
-        if let id = row.workoutID { openSession(id) }
+        if let id = row.workoutID {
+            openSession(id)
+        } else if let id = row.runID {
+            openRun(id) { [weak self] in self?.appear() }
+        }
     }
 
     /// Storage changed (the bell): read again when next shown.

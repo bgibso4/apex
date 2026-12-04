@@ -82,7 +82,7 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                for a write that failed (failureAlert), a pill that is one of several to pick
                                from (PickPill), the page a tab is built on (TabPage), a card with one thing to do
                                (ActionCardView), a program as a column per week (BlockColumns), a day of a week's
-                               strip (WeekDayCell), what a rest day says (RestDayText), a card's eyebrow, title
+                               strip (WeekDayCell), the run dot under a day's circle (RunDot), what a rest day says (RestDayText), a card's eyebrow, title
                                and line (CardHeading), an earned card (Card(kind: .earned)) and its lap of
                                light (edgeLight), a story that plays as a screen arrives (story,
                                storyRow), the tonal button, a bin (BinButton) and Add set (AddSetButton), shared by
@@ -111,6 +111,7 @@ scripts/render-mocks.py        design/states.json to design/mocks/, through mock
 scripts/sim-tests.sh           every simulator test run: affected, retest, gate, steady, record
 scripts/mac-turn.sh            a simulator test run's turn on this Mac: one at a time across checkouts, other heavy
                                work waiting for it, and a calm Mac before the tests are timed ("Keeping it fast")
+scripts/gate-turn.sh           the gate-turn lock: every target that loads the Mac, and the stop hook, wait for it
 scripts/mac-gate.sh            `make gate`: runs every simulator test, then posts the result on the pushed commit
 scripts/affected-tests.sh      which test classes a branch's changes can affect, from scripts/test-map.txt
 scripts/build-fingerprint.sh   whether the last simulator build still matches the sources (for retest)

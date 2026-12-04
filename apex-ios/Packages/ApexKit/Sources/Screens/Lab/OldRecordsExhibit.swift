@@ -6,7 +6,7 @@
     /// and brings its records over into APEX Dev's database, which must be empty, then shows the report. A
     /// designed state's database is made in memory, and has none.
     struct OldRecordsExhibit: View {
-        let model: OldRecordsModel?
+        let model: BringOverModel?
 
         var body: some View {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
@@ -28,7 +28,7 @@
 
     /// The button, the file importer, and the report of the last import.
     private struct Controls: View {
-        @Bindable var model: OldRecordsModel
+        @Bindable var model: BringOverModel
 
         var body: some View {
             Eyebrow(text: "APEX Dev's database")
@@ -49,7 +49,12 @@
                 if case .success(let file) = result { model.bringOver(from: file) }
             }
             .failureAlert("Old records", failure: $model.failure)
-            ForEach(model.lines, id: \.self) { line in
+            // The report as Settings will word it (`BringOverReport`), as plain lines until Settings draws it.
+            let report = model.report
+            let figures = report?.figures.map { "\($0.label) \($0.text)" } ?? []
+            let lines =
+                (report.map { [$0.read] } ?? []) + figures + (report?.broughtOver ?? []) + (report?.leftOut ?? [])
+            ForEach(lines, id: \.self) { line in
                 Text(line)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.textSecondary)

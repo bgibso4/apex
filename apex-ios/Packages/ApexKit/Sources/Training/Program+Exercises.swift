@@ -9,6 +9,7 @@ extension Program {
             goal: goal,
             level: level,
             line: line,
+            focus: focus,
             blocks: blocks,
             weekStart: weekStart,
             sessions: sessions.map { $0.replacingExercises(edit) },

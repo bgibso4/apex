@@ -102,6 +102,9 @@ public struct Program: Identifiable, Equatable, Sendable {
     public let level: String
     /// The one-line description.
     public let line: String
+    /// The body areas it works most, in its own words and order ("hips", "core", "back"). Empty when it states
+    /// none: the old app's focus, on the two Pillars programs only (docs/decisions/2026-12-04-focus-tags).
+    public let focus: [String]
     public let blocks: [Block]
     /// The day the program's week opens on: every view of a week of it starts there (Ben, 2026-11-29: his
     /// programs' weeks open on Sunday).
@@ -151,6 +154,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         goal: String,
         level: String,
         line: String,
+        focus: [String] = [],
         blocks: [Block],
         weekStart: Weekday,
         sessions: [Session],
@@ -163,6 +167,7 @@ public struct Program: Identifiable, Equatable, Sendable {
         self.goal = goal
         self.level = level
         self.line = line
+        self.focus = focus
         self.blocks = blocks
         self.weekStart = weekStart
         self.sessions = sessions

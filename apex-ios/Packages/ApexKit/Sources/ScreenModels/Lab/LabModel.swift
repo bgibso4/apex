@@ -10,7 +10,7 @@
         /// The sample history, on the app's own database. Nil on a designed state's, which is made in memory.
         public var sampleHistory: SampleHistoryModel?
         /// Bringing the old app's records over, into the app's own database. Nil on a designed state's.
-        public var oldRecords: OldRecordsModel?
+        public var oldRecords: BringOverModel?
 
         public init() {}
 

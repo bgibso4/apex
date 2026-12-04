@@ -11,7 +11,7 @@ setup() {
   export TMPDIR="$BATS_TEST_TMPDIR"
   FIX="$BATS_TEST_TMPDIR/repo/apex-ios"
   mkdir -p "$FIX/scripts" "$FIX/SnapshotTests/__Snapshots__/HomePictureTests" "$FIX/docs" "$FIX/bin"
-  cp "$SCRIPTS/sim-tests.sh" "$SCRIPTS/mac-turn.sh" "$SCRIPTS/build-fingerprint.sh" "$SCRIPTS/test-times.py" "$FIX/scripts/"
+  cp "$SCRIPTS/sim-tests.sh" "$SCRIPTS/mac-turn.sh" "$SCRIPTS/gate-turn.sh" "$SCRIPTS/build-fingerprint.sh" "$SCRIPTS/test-times.py" "$FIX/scripts/"
   printf 'let a = 1\n' >"$FIX/A.swift"
   printf 'png\n' >"$FIX/SnapshotTests/__Snapshots__/HomePictureTests/home.noProgram.png"
   printf 'notes\n' >"$FIX/docs/notes.md"
@@ -78,7 +78,8 @@ STUB
   export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_AFFECTED_CMD="$FIX/bin/affected" APEX_BEAUTIFY=cat
   export APEX_XCRESULTTOOL="$FIX/bin/xcresulttool" APEX_BOOT_CMD="$FIX/bin/boot" APEX_SHUTDOWN_CMD="$FIX/bin/shutdown"
   export APEX_MAC_READING="$FIX/bin/reading" APEX_TURN_LOCK="$BATS_TEST_TMPDIR/locks/sim-tests.lock" APEX_TURN_EVERY=1
-  unset APEX_TURN_SINCE APEX_CALM_CAP
+  unset APEX_TURN_SINCE APEX_CALM_CAP APEX_TURN_HELD
+  export APEX_TURN_POLL=0.1
   export DERIVED="$FIX/.build/DerivedData" PROJECT=P.xcodeproj SIM_DEST="platform=iOS Simulator,name=X"
   unset ONLY BASE RUNS
 }
@@ -374,6 +375,36 @@ until_in() {
   # the first waiting line comes a second after the wait began, so the turn took one at least
   [[ "$(tail -1 "$OUT")" == "test-runs: gate · everything · turn "[1-9]*" s · build "*" · exit 0" ]] || false
   [ "$(cut -f7 .build/test-runs.log)" -ge 1 ]
+}
+
+# The gate turn (Ben, 2026-12-04, issue 302): the lock in the main checkout, here the fixture's own repo.
+gate_turn_of() {
+  mkdir -p "$FIX/build/gate-turn"
+  printf 'rev1 #320 20:51:00\n%s\n' "$1" >"$FIX/build/gate-turn/lock"
+}
+
+@test "while another checkout holds the gate turn a run waits, before the Mac's lock and the build, then runs" {
+  OUT="$BATS_TEST_TMPDIR/out" WAITING="$BATS_TEST_TMPDIR/waiting"
+  for mode in gate affected; do
+    rm -f "$CALLS" "$APEX_TURN_LOCK"
+    gate_turn_of /somewhere/else
+    STUB_AFFECTED="ApexUITests/A" scripts/sim-tests.sh "$mode" >"$OUT" 2>"$WAITING" 3>&- &
+    until_in "gate-turn: $mode in repo waits for the gate turn of rev1 #320" "$WAITING"
+    [ ! -e "$CALLS" ]                                   # nothing built while it waits
+    [ ! -s "$APEX_TURN_LOCK" ]                          # nor the Mac taken
+    rm "$FIX/build/gate-turn/lock"
+    wait
+    called test-without-building
+    [[ "$(tail -1 "$OUT")" == "test-runs: $mode · "*" · exit 0" ]] || false
+  done
+}
+
+@test "the holder's own gate runs at once on its lock" {
+  gate_turn_of "$(cd "$FIX/.." && pwd -P)"
+  sim gate
+  [ "$status" -eq 0 ]
+  [[ "$stderr" != *"gate-turn:"* ]] || false
+  called test-without-building
 }
 
 @test "a run started from another folder still takes its turn and runs" {

@@ -97,8 +97,11 @@ struct PastProgramsModelTests: SummaryTesting {
         let model = model()
 
         let run = try #require(model.latest)
-        let summary = home().programs.summary(recovery: nil)
-        guard case .loaded(let page)? = summary?.page else { throw Unexpected() }
+        let home = home()
+        home.openSummary()
+        guard case .summary(let summary)? = home.path.last, case .loaded(let page) = summary.page else {
+            throw Unexpected()
+        }
 
         let shown = try #require(page.top.stats.first { $0.label.hasPrefix("PR") })
         #expect(stats(run).last == "\(shown.text) \(shown.label)")

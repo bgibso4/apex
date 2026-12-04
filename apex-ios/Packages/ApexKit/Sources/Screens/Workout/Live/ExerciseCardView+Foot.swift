@@ -6,6 +6,8 @@ extension ExerciseCardView {
     struct Editing {
         /// Whether a set, by its number, shows a bin: not logged, not running, not the exercise's only set.
         let canRemove: (Int) -> Bool
+        /// What keeps a set's row its own while the sets after a removed one close up.
+        let key: (Int) -> Int
         let remove: (Int) -> Void
         let add: () -> Void
     }

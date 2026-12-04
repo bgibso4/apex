@@ -16,6 +16,9 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
     public let name: String
     /// What the program is for. Nil on a past run's card, which has none (h-b-list).
     public let line: String?
+    /// The program's focus, a tag per area ("Hips", "Core", "Back"); empty when it states none, and on a past run's
+    /// card, which draws none (h-b-list).
+    public let focus: [String]
     /// True for the program the app is on.
     public let isActive: Bool
     /// "Week 3 of 11", on the active program while one of its weeks is running; "Paused · Week 3 of 11" while that
@@ -79,6 +82,7 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
         eyebrow = dates
         name = ended.name
         line = nil
+        focus = []
         tag = endedEarly ? "Ended early" : nil
         isTagQuiet = true
         blocks = ended.blocks
@@ -91,6 +95,7 @@ public nonisolated struct ProgramCard: Equatable, Identifiable, Sendable {
         eyebrow = "\(program.goal) · \(program.level)"
         name = program.name
         line = program.line
+        focus = program.focusTags
         self.tag = tag
         isTagQuiet = false
         stats = [

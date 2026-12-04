@@ -91,12 +91,6 @@ package nonisolated struct RunProgress: Equatable, Sendable {
         workouts.first { $0.place == SessionPlace(week: week, sessionID: session.id) }
     }
 
-    /// Whether a day of the Workout tab reads as missed: behind today, with a session planned that is not done on
-    /// any day. The strip's dashed ring and the day card's "Not logged" both read it.
-    func isMissed(plannedOn day: Day, planned: [Day: [RunSession]]) -> Bool {
-        day < today && planned[day] != nil && !isDone(plannedOn: day, planned: planned)
-    }
-
     /// The share of week `number`'s sessions done, from 0 to 1: of the sessions it plans, those a finished workout
     /// did, counted as the overview counts them ("3 of 5": `SessionLine.week`, `doneOfAll`). A week is full only
     /// with all of them done (Ben, 2026-12-02: "a full bar is you completed all the workouts"); 0 for a week that

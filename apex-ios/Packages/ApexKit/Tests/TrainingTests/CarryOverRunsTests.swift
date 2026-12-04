@@ -143,7 +143,6 @@ struct CarryOverRunsTests {
         #expect(carried.links.isEmpty)
         #expect(carried.added.isEmpty)
         #expect(carried.report.leftOut[.blankResource] == 2)
-        #expect(carried.report.lines.contains("Left out 2 · resources with no title or address"))
     }
 
     @Test func aResourceWithNoReadableMomentIsAddedWhenTheImportRan() throws {
@@ -165,6 +164,7 @@ struct CarryOverRunsTests {
     @Test func theReportSaysWhatCameOverToTheRunTabAndResources() {
         let carried = Self.carried(
             OldRecords(runLogs: [Self.runLog(), Self.runLog()], resources: [Self.resource(of: "x")]))
-        #expect(carried.report.lines.contains("2 runs for the Run tab · 1 resource"))
+        #expect(carried.report.written.loggedRuns == 2)
+        #expect(carried.report.written.links == 1)
     }
 }

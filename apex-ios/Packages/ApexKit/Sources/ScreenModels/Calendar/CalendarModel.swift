@@ -15,6 +15,11 @@ import Training
     /// The picked day's cards (`CalendarDayCard`). Empty while the read has failed.
     public private(set) var cards: [CalendarDayCard] = []
     private var entries: Loaded<[HistoryEntry]> = .loaded([])
+    /// The logged runs, read with the workouts, and where each goes (`CardioFold`).
+    private var runs: [LoggedRun] = []
+    private var fold = CardioFold(runs: [], workouts: [])
+    /// The units a run's line is written in.
+    private var measures = Measures.standard
     private var progress: RunProgress?
     private var weekOpens: Weekday = .sunday
     private var today: Day
@@ -30,7 +35,7 @@ import Training
     /// Today's card and an upcoming one: open the session's preview. Whoever pushed Calendar sets it.
     var showSession: (SessionPreview) -> Void = { _ in }
 
-    private let storage: any HistoryStorage & ProgramsStorage & UnitsStorage
+    private let storage: any HistoryStorage & ProgramsStorage & UnitsStorage & RunLogStorage
     private let programs: [Program]
     private let recovery: (any RecoverySource)?
     private let source: () -> Source
@@ -46,7 +51,7 @@ import Training
 
     /// `recovery` is where a card's Recovery · Sleep · Strain are read from; nil for none.
     init(
-        storage: any HistoryStorage & ProgramsStorage & UnitsStorage,
+        storage: any HistoryStorage & ProgramsStorage & UnitsStorage & RunLogStorage,
         programs: [Program],
         recovery: (any RecoverySource)?,
         source: @escaping () -> Source
@@ -139,11 +144,16 @@ import Training
         progress = source.progress
         weekOpens = source.weekOpens
         var planned: [Day: PlannedDay] = [:]
+        var runs: [LoggedRun] = []
         entries = .reading("Calendar", logger: logger) {
             let history = try storage.history()
+            runs = try storage.loggedRuns()
             planned = PlannedDay.ended(in: history, before: source.progress?.run, programs: programs, on: today)
             return try HistoryEntry.entries(of: history, programs: programs)
         }
+        self.runs = runs
+        if case .loaded(let entries) = entries { fold = CardioFold(runs: runs, workouts: entries.map(\.record)) }
+        measures = storage.readMeasures(logger: logger)
         if let progress = source.progress {
             for (day, sessions) in progress.planned {
                 planned[day] = PlannedDay(progress: progress, sessions: sessions)
@@ -154,9 +164,9 @@ import Training
         cards = cards(on: selected)
     }
 
-    /// The month of the first workout, or today's.
+    /// The month of the first workout or run, or today's.
     private var first: Month {
-        guard case .loaded(let entries) = entries, let earliest = entries.map(\.day).min() else {
+        guard case .loaded(let entries) = entries, let earliest = (entries.map(\.day) + runs.map(\.day)).min() else {
             return Month(containing: today)
         }
         return Month(containing: min(earliest, today))
@@ -171,12 +181,13 @@ import Training
     private func rows(of entries: [HistoryEntry]) -> [CalendarRow] {
         let days = month.days
         let doneDays = Set(entries.map(\.day))
+        let runDays = Set(runs.map(\.day))
         let labels = Dictionary(grouping: labels(of: entries), by: \.day)
         var rows: [CalendarRow] = []
         var start = month.first.adding(days: -weekOpens.days(until: month.first.weekday))
         while let lastDay = days.last, start <= lastDay {
             let week = (0..<7).map { start.adding(days: $0) }.map { day in
-                days.contains(day) ? cell(day, isDone: doneDays.contains(day)) : nil
+                days.contains(day) ? cell(day, isDone: doneDays.contains(day), hasCardio: runDays.contains(day)) : nil
             }
             rows += week.compactMap { $0?.day }.flatMap { labels[$0]?.map(\.row) ?? [] }
             rows.append(.week(week))
@@ -185,7 +196,7 @@ import Training
         return rows
     }
 
-    private func cell(_ day: Day, isDone: Bool) -> CalendarDay {
+    private func cell(_ day: Day, isDone: Bool, hasCardio: Bool) -> CalendarDay {
         let mark: CalendarDay.Mark =
             if isDone {
                 .done
@@ -196,7 +207,7 @@ import Training
             } else {
                 .none
             }
-        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, isToday: day == today)
+        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, isToday: day == today, hasCardio: hasCardio)
     }
 
     /// The cards of `day`: a card for each workout done that date, in the order done (the second "Same day"),
@@ -211,13 +222,22 @@ import Training
                     done: entry,
                     eyebrow: index == 0 ? eyebrow(of: entry) : "Same day",
                     showsTime: done.count > 1,
+                    cardio: lines(fold.runs(with: entry.record)),
                     recovery: recovery
                 )
             }
         }
         let week = progress.flatMap { $0.run.week(on: day, of: $0.program) }
         guard let plan = planned[day], let first = plan.sessions.first else {
-            return [CalendarDayCard(eyebrow: eyebrow(on: day, week: week), title: "Rest day", line: nil, recovery: nil)]
+            return [
+                CalendarDayCard(
+                    eyebrow: eyebrow(on: day, week: week),
+                    title: "Rest day",
+                    line: nil,
+                    cardio: lines(runs.filter { $0.day == day }),
+                    recovery: nil
+                )
+            ]
         }
         // An ended run's day is headed by its program's name, as its done cards are (`eyebrow(of:)`).
         let isCurrent = progress.map { plan.progress.run.isSameRun(as: $0.run) } ?? false
@@ -233,11 +253,17 @@ import Training
                 eyebrow: eyebrow,
                 title: SessionCard.title(of: sessions),
                 line: missed ? "Not logged" : SessionPlan.count(of: sessions),
+                cardio: lines(runs.filter { $0.day == day }),
                 recovery: day == today ? recovery(on: day) : nil,
                 // Only the run the app is on opens a session's preview (`open(_:)`).
                 target: missed || !isCurrent ? nil : .session(first, day: day)
             )
         ]
+    }
+
+    /// Runs in words, in the order logged.
+    private func lines(_ runs: [LoggedRun]) -> [CardioLine] {
+        runs.map { CardioLine($0, measures: measures) }
     }
 
     /// A done card's eyebrow: the day, the week and block its date falls in (a session moved into the next week

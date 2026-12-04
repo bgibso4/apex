@@ -152,3 +152,9 @@ and frames opened for Tasks 2 and 4, and the recording of the slide (Task 4) cop
   1957 green; `make build` green; `make affected` 26 picture classes green, none re-recorded: About is below
   Settings' picture, so Task 6 changes no reference. Next: simulator proof (slide, About, Session at exercise),
   `make unused`, review, push, PR.
+- 2026-12-03 23:45: simulator proof in build/docs1/small-gaps-proof/ (the slide's frames, About with Version alone,
+  Session detail at Back Squat). It showed the PRs card sharp under the bar, fixed in 0ff3d3f5 (the edge shows
+  while held at a target) and seen soft (session-at-exercise-2.png). Review: `focus` now cleared by Edit session
+  (test first); a test for a Rep records row. Not written: `aFocusTheWorkoutDoesNotHoldIsNone` (the view marks a
+  card only when one has that id, so the model keeps no check). The test that other pushed pages are unchanged is
+  the 26 picture classes. `make unused` clean. Next: push, PR, gate.

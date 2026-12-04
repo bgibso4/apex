@@ -90,6 +90,8 @@ import Training
     /// ••• › Edit session: the page turns to its edit form, on the workout as last read.
     public func startEditing() {
         draft = record.flatMap(SessionDraft.init)
+        // The page opens at the exercise once: Edit session, and the page it comes back to, open at their tops.
+        focus = nil
     }
 
     /// The form's change to the draft: taken only while Edit session is open. A field writes once more as the form

@@ -122,7 +122,11 @@ struct SessionDetailWiringTests {
 
         exercise.open(try #require(page.sessions.first))
 
-        #expect(app.workout.details.last?.focus == "barbell-row")
+        let atExercise = try #require(app.workout.details.last)
+        #expect(atExercise.focus == "barbell-row")
+        // Edit session's page and the page it comes back to open at the top: the exercise was where it opened, once.
+        atExercise.startEditing()
+        #expect(atExercise.focus == nil)
     }
 
     /// The bell reaches a Session detail on either path: a workout deleted elsewhere takes it off when next shown.

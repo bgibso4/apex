@@ -139,6 +139,20 @@ struct ExerciseDetailModelTests: ProgressTesting {
         #expect(opened?.1 == "back-squat")
     }
 
+    /// A rep record opens the workout that set it, at the exercise, as a Sessions row does.
+    @Test func aRepRecordOpensItsSessionAtTheExercise() throws {
+        try threeWeeks()
+        let model = detail(try squat())
+        var opened: (UUID, Exercise.ID)?
+        model.openSession = { opened = ($0, $1) }
+        let record = try #require(try page(model).records.standing.first)
+
+        model.open(record)
+
+        #expect(opened?.0 == record.workoutID)
+        #expect(opened?.1 == "back-squat")
+    }
+
     /// The bell marks it stale; shown again, it reads again.
     @Test func itReadsAgainWhenShownAfterAWrite() throws {
         try squat(week: 1, on: "2026-08-03", 300)

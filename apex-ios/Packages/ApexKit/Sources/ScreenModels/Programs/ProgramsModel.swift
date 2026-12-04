@@ -117,6 +117,11 @@ import Training
         AllExercisesModel(storage: storage, programs: definitions, today: today)
     }
 
+    /// Past programs over the same storage, on the same day, their summaries' Recovery cards from `recovery`.
+    package func pastPrograms(recovery: (any RecoverySource)?) -> PastProgramsModel {
+        PastProgramsModel(storage: storage, programs: definitions, today: today, recovery: recovery)
+    }
+
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
     /// reads; its weeks open as Calendar's do.
     package func progress() -> ProgressModel {

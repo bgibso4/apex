@@ -1,40 +1,53 @@
 import Core
 import Training
 
-/// A run that has ended, as Past programs lists it (issue 285): every number the Program summary's own, so the list
-/// and the summary it opens never disagree.
-package nonisolated struct PastRun: Equatable, Sendable {
+/// A run that has ended, as Past programs draws it (issue 285, h-b-list): the Programs card turned to the past, every
+/// number its Program summary's own, so the list and the summary it opens never disagree.
+public nonisolated struct PastRun: Equatable, Identifiable, Sendable {
+    /// The program and the day it started: one program can be run twice, never twice from one day.
+    public let id: String
+    /// "Aug 3 – Oct 18" as the eyebrow, "Ended early" beside it on a run that stopped short, the name, the weeks in
+    /// moss, then Sessions · Weeks · PRs.
+    public let card: ProgramCard
     let ended: EndedProgram
-    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended": the summary's top card's line.
-    package let dates: String
-    /// The weeks from its first day to its last, pauses included: the summary's and the Program review's count.
-    package let weeks: Int
     /// Its PRs: the summary's count, each judged against every workout before it, of any run.
-    package let records: Int
+    let records: Int
 
     /// `ended`, its PRs judged from `history`, every finished workout there is.
     init(_ ended: EndedProgram, history: [HistoryEntry]) {
         self.ended = ended
         let progress = ended.progress
-        dates = ProgramSummary.dates(of: progress, endedOn: ended.endedOn)
-        weeks = progress.weeks(endingOn: ProgramSummary.lastDay(of: progress, endedOn: ended.endedOn).day)
+        id = "\(progress.program.id) \(progress.run.startedOn.iso)"
+        let last = ProgramSummary.lastDay(of: progress, endedOn: ended.endedOn)
         let ids = Set(progress.workouts.compactMap(\.id))
         records = RunRecords.count(of: history.filter { $0.record.id.map(ids.contains) ?? false })
+        let weeks = progress.weeks(endingOn: last.day)
+        card = ProgramCard(
+            past: progress,
+            dates: ProgramSummary.range(of: progress, to: last.day),
+            endedEarly: last.endedEarly,
+            stats: [
+                Stat(value: "\(progress.workouts.count) / \(progress.sessionCount)", label: "Sessions"),
+                // A run that stopped short says how far it got: "4 of 6" (h-b-list).
+                Stat(
+                    value: last.endedEarly ? "\(weeks) of \(progress.program.weekCount)" : "\(weeks)",
+                    label: "Weeks"),
+                Stat(value: "\(records)", label: records == 1 ? "PR" : "PRs"),
+            ]
+        )
     }
 
-    package var name: String { ended.progress.program.name }
-    /// Its sessions done, of those its plan holds: the summary's hero.
-    package var done: Int { ended.progress.workouts.count }
-    package var planned: Int { ended.progress.sessionCount }
     /// "2026": the year it ended (NEEDS BEN: a run over New Year is its last year's, as its dates end there).
-    package var year: String { ended.endedOn.year }
+    var year: String { ended.endedOn.year }
 }
 
 /// The runs that ended in one year, the one that ended last first.
-package nonisolated struct PastProgramsYear: Equatable, Sendable {
+public nonisolated struct PastProgramsYear: Equatable, Identifiable, Sendable {
     /// "2026".
-    package let year: String
-    package let runs: [PastRun]
+    public let year: String
+    public let runs: [PastRun]
+
+    public var id: String { year }
 
     /// `runs`, the one that ended last first, by the year each ended.
     static func years(of runs: [PastRun]) -> [Self] {

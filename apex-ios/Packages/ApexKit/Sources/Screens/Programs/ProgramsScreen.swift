@@ -8,6 +8,8 @@ struct ProgramsScreen: View {
     let model: ProgramsModel
     /// A card opens its program: the active one its overview, another its preview.
     let open: (ProgramCard.ID) -> Void
+    /// The history button: Past programs (decisions 2026-12-04-past-programs, h1).
+    let openPastPrograms: () -> Void
 
     private static let title = "Programs"
 
@@ -31,6 +33,14 @@ struct ProgramsScreen: View {
         }
         .background { ScreenField() }
         .onAppear { model.refresh() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // The app's round glass bar button, with History's glyph: program history (Ben, 2026-12-04: h1).
+                Button("Past programs", systemImage: "clock.arrow.circlepath", action: openPastPrograms)
+                    .tint(Tokens.Color.text)
+                    .accessibilityIdentifier("programs.pastPrograms")
+            }
+        }
     }
 
     private func list(of sections: [ProgramsSection]) -> some View {

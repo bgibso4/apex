@@ -7,6 +7,19 @@ import SwiftUI
 struct ProgramCardView: View {
     let card: ProgramCard
 
+    /// The demo's padding, 16 above where the README's is 14 (`padding:16px 16px 14px`).
+    static let padding = EdgeInsets.card(top: 16)
+
+    var body: some View {
+        Card(padding: Self.padding) { ProgramCardContent(card: card) }
+    }
+}
+
+/// What a program's card holds, inside its card: Programs' own, and the past program's on Progress, which shares
+/// its card with a footer row (decisions 2026-12-04-past-programs, p1).
+struct ProgramCardContent: View {
+    let card: ProgramCard
+
     private enum Gap {
         static let eyebrowToTag: CGFloat = 8
         static let eyebrowToName: CGFloat = 6
@@ -15,38 +28,35 @@ struct ProgramCardView: View {
         static let barsToStats: CGFloat = 14
     }
 
-    /// The demo's padding, 16 above where the README's is 14 (`padding:16px 16px 14px`).
-    private static let padding = EdgeInsets.card(top: 16)
-
     /// The line's leading: the demo sets 12 pt text on a line 1.45 times as tall, about 3 pt more than SF's own.
     private static let lineSpacing: CGFloat = 3
 
     var body: some View {
-        Card(padding: Self.padding) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: Gap.eyebrowToTag) {
-                    Eyebrow(text: card.eyebrow)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if let tag = card.tag {
-                        Tag(text: tag)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Gap.eyebrowToTag) {
+                Eyebrow(text: card.eyebrow)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let tag = card.tag {
+                    Tag(text: tag, isQuiet: card.isTagQuiet)
                 }
-                Text(card.name)
-                    .font(Tokens.Typography.programName)
-                    .foregroundStyle(Tokens.Color.text)
-                    .padding(.top, Gap.eyebrowToName)
-                Text(card.line)
+            }
+            Text(card.name)
+                .font(Tokens.Typography.programName)
+                .foregroundStyle(Tokens.Color.text)
+                .padding(.top, Gap.eyebrowToName)
+            if let line = card.line {
+                Text(line)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.textSecondary)
                     .lineSpacing(Self.lineSpacing)
                     .padding(.top, Gap.nameToLine)
-                BlockBars(blocks: card.blocks)
-                    .padding(.top, Gap.lineToBars)
-                StatRow(stats: card.stats)
-                    .padding(.top, Gap.barsToStats)
-                    .padding(.horizontal, -Tokens.Spacing.cardPaddingHorizontal)
             }
+            BlockBars(blocks: card.blocks)
+                .padding(.top, Gap.lineToBars)
+            StatRow(stats: card.stats)
+                .padding(.top, Gap.barsToStats)
+                .padding(.horizontal, -Tokens.Spacing.cardPaddingHorizontal)
         }
     }
 }

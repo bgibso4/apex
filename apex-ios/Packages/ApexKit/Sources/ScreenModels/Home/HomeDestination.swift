@@ -11,6 +11,8 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case calendar(CalendarModel)
     /// History, from Calendar's History button.
     case history(HistoryModel)
+    /// Every run that has ended, from Programs' history button.
+    case pastPrograms(PastProgramsModel)
     /// A finished workout, from a History row.
     case sessionDetail(SessionDetailModel)
     /// A run's report: from Home's program-complete card and ended card, and in the overview's place once End

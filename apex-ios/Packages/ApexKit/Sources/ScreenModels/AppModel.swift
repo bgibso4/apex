@@ -57,6 +57,7 @@ import Training
         workout.finished = { [weak self] in self?.openReview(after: $0) }
         workout.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.sessionDetail = { [home] in home.sessionDetail($0) }
+        progress.makePastPrograms = { [home] in home.pastPrograms() }
         bell?.listen { [weak self] in
             // Storage rings on the thread that wrote, and every write is made from a screen's model.
             MainActor.assumeIsolated { self?.refresh() }

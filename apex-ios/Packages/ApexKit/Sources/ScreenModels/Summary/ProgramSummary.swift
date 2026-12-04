@@ -110,10 +110,15 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         return ((endedEarly ? endedOn : planned) ?? endedOn ?? progress.today, endedEarly)
     }
 
-    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended early: the top card's line, and Past programs'.
+    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended early: the top card's line.
     static func dates(of progress: RunProgress, endedOn: Day?) -> String {
         let last = lastDay(of: progress, endedOn: endedOn)
-        return "\(progress.run.startedOn.monthAndDay) – \(last.day.monthAndDay)" + (last.endedEarly ? " · Ended" : "")
+        return range(of: progress, to: last.day) + (last.endedEarly ? " · Ended" : "")
+    }
+
+    /// "Aug 3 – Oct 18": the run's first day to `last`. Past programs' cards say it alone, with their own tag.
+    static func range(of progress: RunProgress, to last: Day) -> String {
+        "\(progress.run.startedOn.monthAndDay) – \(last.monthAndDay)"
     }
 
     private static func cardio(of runs: [LoggedRun], _ measures: Measures) -> [Line] {

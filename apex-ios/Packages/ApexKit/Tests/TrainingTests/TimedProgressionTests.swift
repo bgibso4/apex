@@ -156,4 +156,25 @@ struct TimedProgressionTests {
         let rows = entry("carry", last: Self.lastCarry([52], rpe: 6))?.rows
         #expect(rows?.map(\.values.seconds) == [45, 45])
     }
+
+    /// An exercise added from last time starts from last time's sets, its time the one taken there (✓), its weights
+    /// as they were.
+    @Test func anAddedExerciseStartsFromTheTimeTaken() {
+        let hang = Exercise(id: "hang", name: "Dead Hang", takesWeight: true, timing: .hold)
+        let live = LiveWorkout(
+            program: Self.program,
+            session: Self.program.sessions[0],
+            record: WorkoutRecord(
+                week: 1,
+                sessionID: "day",
+                startedAt: Self.start,
+                zone: .gmt,
+                changes: [WorkoutChange(exerciseID: "hang", replaces: nil, stored: hang)]),
+            maxes: [:],
+            last: ["hang": Self.lastCarry([45, 45], rpe: 6, taken: .seconds(60))])
+
+        let rows = live.exercises.first { $0.exercise.id == "hang" }?.rows
+        #expect(rows?.map(\.values.seconds) == [60, 60])
+        #expect(rows?.map(\.values.pounds) == [70, 75])
+    }
 }

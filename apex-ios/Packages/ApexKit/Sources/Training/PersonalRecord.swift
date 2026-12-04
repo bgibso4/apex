@@ -7,8 +7,9 @@ public struct PersonalRecord: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         /// The est. 1RM before: the set's est. 1RM, unrounded.
         case estimatedMax(pounds: Double)
-        /// Not the est. 1RM, the heaviest for `count` reps: the largest tracked count it beat, and its weight.
-        case reps(Int, pounds: Double)
+        /// Not the est. 1RM, the heaviest for `count` reps: the largest tracked count it beat, and its weight, with
+        /// the kilograms it was typed in, if it was (shown as typed, issue 262, 4).
+        case reps(Int, pounds: Double, kilograms: Double? = nil)
     }
 
     /// The set's number in its exercise.
@@ -55,7 +56,8 @@ public struct PersonalRecord: Equatable, Sendable {
         // `trackedReps` runs from the largest count down: the first beaten names the record.
         for count in trackedReps where count <= reps {
             if let before = history.heaviest(forAtLeast: count), pounds > before {
-                return (Self(set: set.number, kind: .reps(count, pounds: pounds), beaten: before), score)
+                let kind = Kind.reps(count, pounds: pounds, kilograms: set.values.kilograms)
+                return (Self(set: set.number, kind: kind, beaten: before), score)
             }
         }
         return nil

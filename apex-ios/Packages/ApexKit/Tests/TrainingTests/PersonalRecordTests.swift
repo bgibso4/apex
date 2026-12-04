@@ -42,6 +42,17 @@ struct PersonalRecordTests {
         #expect(PersonalRecord.of([set(1, 160, 8)], history: LiftHistory(heaviest: [8: 160])) == nil)
     }
 
+    /// A rep record keeps the set's weight as typed in kilograms, to be shown as typed (issue 262, 4).
+    @Test func aRepRecordKeepsTheKilogramsTyped() {
+        let history = LiftHistory(heaviest: [1: 300, 5: 215])
+        let typed = LoggedSet(
+            exerciseID: "barbell-row",
+            number: 1,
+            values: SetValues(pounds: 225, reps: 6, kilograms: 102.05),
+            loggedAt: Self.moment)
+        #expect(PersonalRecord.of([typed], history: history)?.kind == .reps(5, pounds: 225, kilograms: 102.05))
+    }
+
     @Test func aRepRecordWithoutAHigherEstimatedMax() {
         // 225 × 6 (e1RM 270) against 300 × 1 (e1RM 310) and 215 × 5: the 5-rep record, not the est. 1RM.
         let history = LiftHistory(heaviest: [1: 300, 5: 215])

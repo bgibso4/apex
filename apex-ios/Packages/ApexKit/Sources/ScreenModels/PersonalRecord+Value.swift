@@ -2,11 +2,11 @@ import Training
 
 nonisolated extension PersonalRecord.Kind {
     /// "209 lb", an est. 1RM to the nearest pound (or kilogram); "45 lb" or "42.5 lb", a rep record's weight as
-    /// entered (or in kilograms, "20.4 kg").
+    /// entered (or in kilograms, "20.4 kg", and "20.25 kg" as typed).
     func value(in measures: Measures) -> String {
         switch self {
         case .estimatedMax(let pounds): measures.wholeWeightWithUnit(pounds)
-        case .reps(_, let pounds): measures.weightWithUnit(pounds)
+        case .reps(_, let pounds, let kilograms): measures.weightWithUnit(pounds, typed: kilograms)
         }
     }
 
@@ -15,7 +15,7 @@ nonisolated extension PersonalRecord.Kind {
     func gain(over beaten: Double, in measures: Measures) -> String {
         switch self {
         case .estimatedMax(let pounds): measures.wholeGain(pounds, over: beaten)
-        case .reps(_, let pounds): measures.gain(pounds - beaten)
+        case .reps(_, let pounds, _): measures.gain(pounds - beaten)
         }
     }
 }

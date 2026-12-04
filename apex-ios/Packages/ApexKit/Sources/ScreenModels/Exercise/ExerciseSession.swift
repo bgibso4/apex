@@ -64,7 +64,9 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// "335 × 3", "152 × 3" in kilograms: the set its est. 1RM comes from, the first of the best on a tie; the est. 1RM
     /// graph's readout. Nil with no set of weight and reps.
     var topSet: String? {
-        LiftSessions.topSet(of: sets).map { "\(measures.weight($0.pounds)) × \($0.reps)" }
+        LiftSessions.topSet(of: sets).map {
+            "\(measures.weight($0.set.pounds ?? 0, typed: $0.set.kilograms)) × \($0.set.reps ?? 0)"
+        }
     }
 
     /// "4 × 8 · 270 lb" (or "122.5 kg") when every set is alike, else each set's reps, "8, 8, 8, 7 · 270 lb", so a
@@ -72,14 +74,13 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// so it splits nothing; sets of no weight at all are their reps alone, "3 × 12". A set of no reps has none to
     /// write: with none of reps, the sets are counted, "3 sets · 270 lb".
     public var setsLine: String {
-        let weights = sets.compactMap(\.pounds).filter { $0 > 0 }
-        let lightest = weights.min()
-        let heaviest = weights.max()
-        let counted = repsLine(alike: lightest == heaviest)
-        guard let lightest, let heaviest else { return counted }
-        let written =
-            lightest == heaviest
-            ? measures.weight(lightest) : "\(measures.weight(lightest))–\(measures.weight(heaviest))"
+        let lightest = sets.filter { $0.pounds ?? 0 > 0 }.min { $0.pounds ?? 0 < $1.pounds ?? 0 }
+        let heaviest = heaviestSet
+        let counted = repsLine(alike: lightest?.pounds == heaviest?.pounds)
+        guard let lightest, let heaviest, let low = measures.weight(of: lightest),
+            let high = measures.weight(of: heaviest)
+        else { return counted }
+        let written = lightest.pounds == heaviest.pounds ? low : "\(low)–\(high)"
         return "\(counted) · \(written) \(measures.weightUnit)"
     }
 
@@ -93,8 +94,8 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         return reps.map(String.init).joined(separator: ", ")
     }
 
-    /// The weight used: its heaviest set's, in pounds. Nil with no set of a weight.
-    var weight: Double? { sets.compactMap(\.pounds).filter { $0 > 0 }.max() }
+    /// The set of its heaviest weight, the first on a tie, with its kilograms as typed. Nil with no set of a weight.
+    var heaviestSet: SetValues? { sets.filter { $0.pounds ?? 0 > 0 }.max { $0.pounds ?? 0 < $1.pounds ?? 0 } }
 
     /// Its sets' reps, those of no reps left out.
     var reps: [Int] { sets.compactMap(\.reps) }

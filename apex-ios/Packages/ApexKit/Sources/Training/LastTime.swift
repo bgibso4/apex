@@ -50,4 +50,12 @@ public struct LastTime: Equatable, Sendable {
     public func values(forSet number: Int) -> SetValues? {
         sets[number] ?? sets.filter { $0.key < number }.max { $0.key < $1.key }?.value ?? inOrder.first
     }
+
+    /// What set `number` of an exercise added from last time starts from: `values(forSet:)`, its time the one taken
+    /// (✓) when one was, as a planned timed set's is (plan 2026-12-03-timed-progression, NEEDS BEN 1).
+    func valuesTaken(forSet number: Int) -> SetValues? {
+        guard var values = values(forSet: number) else { return nil }
+        if let seconds = taken?.seconds, values.seconds != nil { values.seconds = seconds }
+        return values
+    }
 }

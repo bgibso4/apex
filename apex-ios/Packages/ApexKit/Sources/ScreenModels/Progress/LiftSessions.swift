@@ -36,19 +36,17 @@ package nonisolated struct LiftSessions: Equatable, Sendable {
     /// home: Progress's tiles, and Exercise detail's Now, Best and rows.
     static func estimatedMax(ofSets sets: some Sequence<SetValues>) -> Double? {
         // The score is the est. 1RM times 30 (`PersonalRecord.estimatedMaxScore`).
-        topSet(of: sets).map { PersonalRecord.estimatedMaxScore(pounds: $0.pounds, reps: $0.reps) / 30 }
+        topSet(of: sets).map { $0.score / 30 }
     }
 
-    /// The set of weight and reps with the best est. 1RM, the first on a tie. Nil with none.
-    static func topSet(of sets: some Sequence<SetValues>) -> (pounds: Double, reps: Int)? {
-        let scored = sets.compactMap { set -> (pounds: Double, reps: Int)? in
+    /// The set of weight and reps with the best est. 1RM, the first on a tie, and that est. 1RM times 30. Nil with
+    /// none.
+    static func topSet(of sets: some Sequence<SetValues>) -> (set: SetValues, score: Double)? {
+        let scored = sets.compactMap { set -> (set: SetValues, score: Double)? in
             guard let pounds = set.pounds, let reps = set.reps, pounds > 0, reps > 0 else { return nil }
-            return (pounds, reps)
+            return (set, PersonalRecord.estimatedMaxScore(pounds: pounds, reps: reps))
         }
-        return scored.max {
-            PersonalRecord.estimatedMaxScore(pounds: $0.pounds, reps: $0.reps)
-                < PersonalRecord.estimatedMaxScore(pounds: $1.pounds, reps: $1.reps)
-        }
+        return scored.max { $0.score < $1.score }
     }
 
     /// The lift's est. 1RM over `days`: the mean of its best three sessions there. Nil with none.

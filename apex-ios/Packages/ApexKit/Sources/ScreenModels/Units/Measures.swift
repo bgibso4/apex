@@ -27,9 +27,18 @@ public nonisolated struct Measures: Hashable, Sendable {
     /// A set's weight, as `weight(_:)` writes it; in kilograms one typed in kilograms is written as typed, never
     /// rounded ("101.25"), as pounds are (issue 262, 4). Nil with no weight.
     public func weight(of values: SetValues) -> String? {
-        guard let pounds = values.pounds else { return nil }
-        guard units.weight == .kilograms, let kilograms = values.kilograms else { return weight(pounds) }
+        values.pounds.map { weight($0, typed: values.kilograms) }
+    }
+
+    /// A set's weight from its pounds and, typed in kilograms, those as typed (`weight(of:)`): a record's.
+    public func weight(_ pounds: Double, typed kilograms: Double?) -> String {
+        guard units.weight == .kilograms, let kilograms else { return weight(pounds) }
         return Self.asTyped(kilograms)
+    }
+
+    /// `weight(_:typed:)` with the unit: "20.25 kg".
+    public func weightWithUnit(_ pounds: Double, typed kilograms: Double?) -> String {
+        "\(weight(pounds, typed: kilograms)) \(weightUnit)"
     }
 
     /// A set's weight as the number shown (`weight(of:)`): where the set editor starts. Nil with no weight.

@@ -81,7 +81,7 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             let kind =
                 switch record.kind {
                 case .estimatedMax: "Est. 1RM PR"
-                case .reps(let count, _): "\(count)-rep record"
+                case .reps(let count, _, _): "\(count)-rep record"
                 }
             return Row(
                 name: record.exercise.name,

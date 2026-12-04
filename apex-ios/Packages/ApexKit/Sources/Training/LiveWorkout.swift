@@ -349,7 +349,7 @@ public struct LiveWorkout: Equatable, Sendable {
             }
             var values = SetValues()
             if fromLast {
-                values = last?.values(forSet: number) ?? SetValues()
+                values = last?.valuesTaken(forSet: number) ?? SetValues()
             } else {
                 switch planned.amount {
                 case .reps(let reps): values.reps = reps

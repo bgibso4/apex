@@ -104,7 +104,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
                     RepRecord(
                         exercise: record.exercise,
                         reps: count == 1 ? "1 rep · " : "\(count) reps · ",
-                        weight: measures.weight(record.pounds),
+                        weight: measures.weight(record.pounds, typed: record.kilograms),
                         day: record.day.monthAndDay,
                         count: count,
                         pounds: record.pounds
@@ -125,6 +125,8 @@ public nonisolated struct RunRecords: Equatable, Sendable {
         /// Nil for an est. 1RM.
         let reps: Int?
         let pounds: Double
+        /// A rep record's weight typed in kilograms, if it was.
+        var kilograms: Double?
         let day: Day
         /// Its workout's place in the run, oldest first.
         let workout: Int
@@ -139,9 +141,15 @@ public nonisolated struct RunRecords: Equatable, Sendable {
                 switch record.kind {
                 case .estimatedMax(let pounds):
                     found = Latest(exercise: record.exercise, reps: nil, pounds: pounds, day: entry.day, workout: index)
-                case .reps(let count, let pounds):
+                case .reps(let count, let pounds, let kilograms):
                     found = Latest(
-                        exercise: record.exercise, reps: count, pounds: pounds, day: entry.day, workout: index)
+                        exercise: record.exercise,
+                        reps: count,
+                        pounds: pounds,
+                        kilograms: kilograms,
+                        day: entry.day,
+                        workout: index
+                    )
                 }
                 latest.removeAll { $0.exercise.id == found.exercise.id && $0.reps == found.reps }
                 latest.append(found)

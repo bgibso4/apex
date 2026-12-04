@@ -132,4 +132,12 @@ struct CardioFoldTests {
         #expect(fold.runs(on: try Self.day("2026-08-15")) == [restFirst, restSecond])
         #expect(fold.runs(on: try Self.day("2026-08-14")).isEmpty)
     }
+
+    /// A record never stored has no id: it is never a day's first, whatever the day holds.
+    @Test func aRecordWithNoIDGetsNoRun() throws {
+        let unsaved = WorkoutRecord(
+            week: 1, sessionID: "s", startedAt: try Self.moment("2026-08-16", 7), zone: Self.chicago, id: nil)
+        let fold = CardioFold(runs: [try Self.run("2026-08-16")], workouts: [])
+        #expect(fold.runs(with: unsaved).isEmpty)
+    }
 }

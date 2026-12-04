@@ -27,7 +27,7 @@ import Training
     init(
         progress: RunProgress,
         endedOn: Day?,
-        storage: any HistoryStorage & UnitsStorage,
+        storage: any HistoryStorage & UnitsStorage & RunLogStorage,
         programs: [Program],
         recovery: (any RecoverySource)?
     ) {
@@ -44,6 +44,7 @@ import Training
                 endedOn: endedOn,
                 workouts: workouts,
                 earlier: earlier,
+                runs: try storage.loggedRuns(),
                 measures: Measures(try storage.units()))
         }
     }

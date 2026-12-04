@@ -59,7 +59,7 @@ Each from a fixture (`TestSupport/Fixtures.swift`): a finished Pillars run with 
 ## NEEDS BEN (defaults built)
 
 1. No mid-program way in (above).
-2. Cardio left out until cardio is logged.
+2. Cardio left out until cardio is logged. Superseded: built by `docs/plans/2026-12-03-runs-everywhere.md`, PR B.
 3. Main lifts' start → end is the heaviest working set of the first and last workout that trained the lift in the run.
 4. Est. 1RM rise is measured against the lift's est. 1RM before the run's first workout; a lift with no earlier history rises from its first workout in the run.
 5. (15a) Most missed shows only when a weekday was missed more than once; on a tie, the weekday missed first.

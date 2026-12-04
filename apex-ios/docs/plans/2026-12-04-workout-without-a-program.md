@@ -19,12 +19,12 @@ A different pick changes only the screen PR (PR 2), except the paused one; see "
 
 - **After #313.** This stacks on #313. Its set count per exercise is what Add set writes, and here Add set is how
   most sets come into being.
-- **Migration number.** #313's migration lands as `v23`, so this one is **`v24`**, or the next number `main` lacks
+- **Migration number.** #313's migration lands as `v23`, so this one is **`v25`**, or the next number `main` lacks
   when it merges. `MigrationTests` reads the list from the migrator (since #309), so the number is one line.
 - **Ben's picks.** PR 1 needs none of them. PR 2 needs the title and Add set picks. PR 3 needs the paused pick only
   if he goes the other way.
 
-## 1. The migration (`v24`, `Store/Migrations+WithoutProgram.swift`)
+## 1. The migration (`v25`, `Store/Migrations+WithoutProgram.swift`)
 
 **Today (v6).** In the `workout` table:
 - `run_id TEXT NOT NULL REFERENCES program_run (id)`
@@ -239,7 +239,7 @@ Nothing is planned, so every exercise is an add (`workout_change`, `replaces` NU
 Each is written and seen to fail before its code.
 
 **Store (`Tests/StoreTests/WithoutProgramStoreTests.swift`, the real store in memory):**
-1. `v24` keeps every workout before it with its run, week and session, and loses no child row:
+1. `v25` keeps every workout before it with its run, week and session, and loses no child row:
    `migrate(upTo: "v23")`, insert a workout with sets, a change and a note, `migrate(upTo: "v24")`, read all back,
    `PRAGMA foreign_key_check` empty.
 2. The table refuses one or two of the three: run without week, week without session, and so on (parameterised

@@ -42,7 +42,7 @@ struct LiveWorkoutProgressionTests {
 
     @Test func feltEasyAsksToGoUpAStep() throws {
         let live = try rated(7)
-        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", amount: "170 lb", isUp: true))
     }
 
     @Test func ratedAtTheCapNothingIsAsked() throws {
@@ -54,7 +54,7 @@ struct LiveWorkoutProgressionTests {
         let hard = SetValues(pounds: 165, reps: 6)
         try fixture.lastWeek([Self.row: [1: hard, 2: hard, 3: hard, 4: hard]], ratings: [Self.row: 9])
         let live = try rated(10)
-        #expect(card(live)?.progression == .asking(words: "Felt hard twice. Drop to", weight: "160 lb", isUp: false))
+        #expect(card(live)?.progression == .asking(words: "Felt hard twice. Drop to", amount: "160 lb", isUp: false))
     }
 
     /// The card stays open while it asks: letting the slider go does not close it.
@@ -95,7 +95,7 @@ struct LiveWorkoutProgressionTests {
         live.open(Self.row)
         live.undoAnswer(Self.row)
         #expect(live.record.answers.isEmpty)
-        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", amount: "170 lb", isUp: true))
     }
 
     /// Leaving the prompt unanswered counts as ✕, and it does not come back that session (APEX README).
@@ -164,7 +164,7 @@ struct LiveWorkoutProgressionTests {
         live.tick(Self.row, set: 4)
         live.tick(Self.row, set: 4)
         #expect(live.openExercise == Self.row)
-        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", amount: "170 lb", isUp: true))
     }
 
     @Test func ratedAgainAfterAnAnswerItAsksAgain() throws {
@@ -172,6 +172,51 @@ struct LiveWorkoutProgressionTests {
         live.answer(Self.row, taken: true)
         live.open(Self.row)
         live.rate(Self.row, rpe: 6)
-        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", weight: "170 lb", isUp: true))
+        #expect(card(live)?.progression == .asking(words: "Felt easy. Go to", amount: "170 lb", isUp: true))
+    }
+
+    // MARK: A timed set (plan 2026-12-03-timed-progression; README :124)
+
+    /// Suitcase Carry's three sets of 0:45 logged at 70 lb and rated `rpe`, its card open (the live demo's Timed
+    /// sets switch: `LiveFixture.withCarry`, a step of 15 s).
+    private static func carried(_ rpe: Int) throws -> LiveWorkoutModel {
+        let fixture = try LiveFixture.withCarry()
+        let (_, live) = try fixture.started()
+        for number in 1...3 {
+            try fixture.store.logSet(
+                exerciseID: "suitcase-carry",
+                number: number,
+                values: SetValues(pounds: 70, seconds: 45),
+                at: fixture.clock.now,
+                in: .gmt
+            )
+        }
+        live.open("suitcase-carry")
+        live.rate("suitcase-carry", rpe: rpe)
+        return live
+    }
+
+    @Test func aTimedSetFeltEasyAsksToGoToItsNextTime() throws {
+        let live = try Self.carried(6)
+        #expect(
+            card(live, "suitcase-carry")?.progression
+                == .asking(words: "Felt easy. Go to", amount: "1:00", isUp: true))
+    }
+
+    @Test func keepingTheTimeSaysTheTimeKept() throws {
+        let live = try Self.carried(6)
+        live.answer("suitcase-carry", taken: false)
+        #expect(
+            card(live, "suitcase-carry")?.progression == .answered(words: "Next session · 0:45", isMoss: false))
+    }
+
+    @Test func takingTheTimeSaysTheTimeTaken() throws {
+        let live = try Self.carried(6)
+        live.answer("suitcase-carry", taken: true)
+        #expect(
+            live.record.answers["suitcase-carry"]
+                == ProgressionAnswer(Progression(direction: .stepUp, target: .seconds(60)), taken: true))
+        #expect(
+            card(live, "suitcase-carry")?.progression == .answered(words: "↑ Next session · 1:00", isMoss: true))
     }
 }

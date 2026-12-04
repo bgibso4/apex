@@ -6,7 +6,7 @@ extension Migrations {
     /// rebuild: the rows copied as they are (every one keeps its run, week and session), the indexes made again.
     /// The tables that reference `workout (id)` keep their rows: the migration runs with foreign keys checked at
     /// its end (GRDB's `.deferred`), as `v20` did.
-    static let workoutWithoutProgramV24 = """
+    static let workoutWithoutProgramV25 = """
         CREATE TABLE workout_new (
             id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
             run_id TEXT REFERENCES program_run (id),

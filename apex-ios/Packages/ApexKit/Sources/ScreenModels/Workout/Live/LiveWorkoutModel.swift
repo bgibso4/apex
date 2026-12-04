@@ -27,6 +27,8 @@ import Training
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
     public internal(set) var openExercise: Exercise.ID?
+    /// The protocols whose steps are open, several at once. The screen's alone: never stored, so a kill closes them.
+    var openProtocols: Set<ProtocolTick> = []
     /// Whoever shows the workout pushes an exercise's Exercise detail (the card's Detail).
     package var openDetail: (Exercise) -> Void = { _ in }
     public var question: Question?
@@ -138,25 +140,6 @@ import Training
         return parts.count == 1 ? [] : parts
     }
 
-    /// The protocols of a part, each with whether it is ticked.
-    public func protocols(of part: WorkoutPart) -> [ProtocolRow] {
-        let (list, stored): ([TrainingProtocol], ProtocolPart) =
-            switch part {
-            case .warmUp: (session.warmUp, .warmUp)
-            case .postWorkout: (session.postWorkout, .postWorkout)
-            case .exercises: ([], .warmUp)
-            }
-        return list.map { item in
-            let words = [item.detail, item.minutes.map { "\($0) min" }].compactMap(\.self)
-            return ProtocolRow(
-                name: item.name,
-                // "5 exercises · 5 min", as the demo's rows: what it is made of, then how long.
-                line: words.isEmpty ? nil : words.joined(separator: " · "),
-                isTicked: record.ticked.contains(ProtocolTick(stored, item.name))
-            )
-        }
-    }
-
     /// The end button of a part: Continue, until the last part, which has Finish workout (APEX README, "end
     /// buttons"). Continue turns blue once its part is done: every protocol ticked, or every exercise started or
     /// running (`LiveWorkout.untouched`).
@@ -260,19 +243,6 @@ import Training
     /// A tap on the countdown.
     public func skipRest() {
         write("Could not skip the rest") { try storage.skipRest() }
-    }
-
-    /// A protocol's tick. Optional: it never blocks Continue or Finish workout's colour (workout-notes).
-    public func tick(protocol name: String, of part: WorkoutPart) {
-        let stored: ProtocolPart = part == .postWorkout ? .postWorkout : .warmUp
-        let tick = ProtocolTick(stored, name)
-        if record.ticked.contains(tick) {
-            write("Could not take the tick back") { try storage.untick(tick) }
-        } else {
-            if write("Could not tick \(name)", { try storage.tick(tick, at: now(), in: zone()) }) {
-                felt(.protocolTicked)
-            }
-        }
     }
 
     /// Finish workout, on the last part or in the menu: opens the skip sheet first while an exercise has nothing

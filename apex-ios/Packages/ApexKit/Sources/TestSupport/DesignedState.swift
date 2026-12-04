@@ -32,6 +32,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case workoutRestDay = "workout.restDay"
     case workoutNoProgram = "workout.noProgram"
     case liveWarmUp = "live.warmUp"
+    /// The Warm-up tab with the Ankle Protocol's steps open under it.
+    case liveWarmUpSteps = "live.warmUpSteps"
     case liveExercises = "live.exercises"
     case livePostWorkout = "live.postWorkout"
     case liveSetEditor = "live.setEditor"
@@ -141,7 +143,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
-        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
+        case .liveWarmUp, .liveWarmUpSteps, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt,
+            .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
             .liveEditSets:
@@ -190,7 +193,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
     /// A live or Session detail state drawn with the Weight setting at kg.
-    private var isKilograms: Bool {
+    var isKilograms: Bool {
         [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
             .contains(self)
     }
@@ -215,7 +218,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             today: .mockToday,
             now: started.addingTimeInterval(isComplete ? 83 * 60 : 4 * 60 + 22)
         ) { store in
-            if isKilograms { try store.setWeightUnit(.kilograms) }
+            try setUp(store, isSession: isSession)
             try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started
@@ -256,39 +259,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
         show(on: live)
         if isSession { openSession(in: app) }
         return app
-    }
-
-    /// The workout finished and Done, then its History row tapped from Home.
-    @MainActor private func openSession(in app: AppModel) {
-        app.workout.done()
-        app.selectedTab = .home
-        app.home.openHistory()
-        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content,
-            let row = groups.first?.cards.first?.rows.first
-        else { fatalError("The fixture workout is not in History") }
-        history.open(row)
-        guard case .sessionDetail(let detail) = app.home.path.last else { fatalError("Session detail did not open") }
-        Self.writeTheDemosNotes(on: detail)
-        if self == .sessionEdit || self == .sessionEditKilograms { detail.startEditing() }
-    }
-
-    /// The demo's notes (`app/session.dc.html`), written as Edit session writes them: the workout's, Weighted
-    /// Pull-up's and Overhead Press's.
-    @MainActor private static func writeTheDemosNotes(on detail: SessionDetailModel) {
-        detail.startEditing()
-        detail.draft?.notes[nil] = "Left shoulder a bit tight on pull-ups. Gym was busy, rested longer between rows."
-        detail.draft?.notes["weighted-pull-up"] = "Grip gave out on the last set. Chalk next time."
-        detail.draft?.notes["overhead-press"] = "Belt on for all three."
-        detail.save()
-        guard detail.draft == nil, detail.failure == nil else { fatalError("The fixture's notes were not saved") }
-    }
-
-    /// The demo's Avg RPE on Workout complete, 8.0: Weighted Pull-up 9, Overhead Press 8 and Hammer Curl 8, beside
-    /// Barbell Row 8, Plyo Push-up 7 and Copenhagen Plank 8.
-    private static func rateAsTheDemo(in store: Store) throws {
-        for (id, rpe) in [("weighted-pull-up", 9), ("overhead-press", 8), ("hammer-curl", 8)] {
-            try store.rate(exerciseID: id, rpe: rpe)
-        }
     }
 
     /// Every session of Pillars done on its own day, at 5:30 pm, before the day the mocks are drawn on, but those

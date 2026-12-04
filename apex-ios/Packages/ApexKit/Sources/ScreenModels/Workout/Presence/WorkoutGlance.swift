@@ -13,6 +13,9 @@ public nonisolated struct WorkoutGlance: Codable, Hashable, Sendable {
 
     /// The exercise he is in and its next set.
     public struct Current: Codable, Hashable, Sendable {
+        /// The exercise's id: what the card's Log set names, with `set`, so a tap on a card drawn before the set was
+        /// logged in the app logs nothing.
+        public let exerciseID: String
         public let name: String
         /// The next set's number, and how many sets the exercise has.
         public let set: Int
@@ -22,14 +25,29 @@ public nonisolated struct WorkoutGlance: Codable, Hashable, Sendable {
         /// The big number between sets: the weight, "245", or the set's words when it has none.
         public let big: String
         public let dots: [Dot]
+        /// The card's Log set, "Log set 3 · 245 × 8": it logs the next set as planned and starts its rest (issue
+        /// 153, 1b option D, layout "5+"). Only for a set of reps or meters that can be logged: nil for a timed set,
+        /// clocked or not; a round of a circuit, picked on the day; a set the app opens the editor for.
+        public let logButton: String?
 
-        package init(name: String, set: Int, sets: Int, words: String, big: String, dots: [Dot]) {
+        package init(
+            exerciseID: String,
+            name: String,
+            set: Int,
+            sets: Int,
+            words: String,
+            big: String,
+            dots: [Dot],
+            logButton: String?
+        ) {
+            self.exerciseID = exerciseID
             self.name = name
             self.set = set
             self.sets = sets
             self.words = words
             self.big = big
             self.dots = dots
+            self.logButton = logButton
         }
     }
 
@@ -82,24 +100,28 @@ extension WorkoutGlance {
         self.init(
             session: session.name,
             startedAt: record.startedAt,
-            exercise: entry.flatMap { Self.current($0, measures) },
+            exercise: entry.flatMap { Self.current($0, in: workout, measures) },
             restEndsAt: workout.latestRest?.endsAt
         )
     }
 
-    private static func current(_ entry: LiveWorkout.Entry, _ measures: Measures) -> Current? {
+    private static func current(_ entry: LiveWorkout.Entry, in workout: LiveWorkout, _ measures: Measures) -> Current? {
         guard let next = entry.nextSet, let row = entry.rows.first(where: { $0.number == next }) else { return nil }
         let values = row.values
         let amount = amountWords(values, alone: !entry.exercise.takesWeight || values.pounds == nil)
         let weight = entry.exercise.takesWeight ? measures.weight(of: values) : nil
         let words = weight.map { "\($0) \(measures.weightUnit) × \(amount)" } ?? amount
+        let isTick = (entry.takesReps || entry.takesMeters) && workout.canLog(entry.exercise.id, next)
         return Current(
+            exerciseID: entry.exercise.id,
             name: entry.exercise.name,
             set: next,
             sets: entry.rows.count,
             words: words,
             big: weight ?? amount,
-            dots: entry.rows.map { $0.isLogged ? .done : $0.number == next ? .next : .toCome }
+            dots: entry.rows.map { $0.isLogged ? .done : $0.number == next ? .next : .toCome },
+            // The page's words: the weight without its unit, "245 × 8"; alone, the card's own, "8 reps".
+            logButton: isTick ? "Log set \(next) · \(weight.map { "\($0) × \(amount)" } ?? amount)" : nil
         )
     }
 

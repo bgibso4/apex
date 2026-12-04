@@ -111,7 +111,17 @@ struct WorkoutProgressionStoreTests {
 
         let last = try #require(try store.lastTimes(of: [Self.row])[Self.row])
         #expect(last.origin == LastTime.Origin(programID: "pillars", week: 1, sessionID: "upper"))
-        #expect(last.taken == 170)
+        #expect(last.taken == .pounds(170))
+    }
+
+    /// A timed set's answer is a set time, kept in seconds (plan 2026-12-03-timed-progression).
+    @Test func aTimedAnswerIsStoredAndReadInSeconds() throws {
+        let store = try open()
+        let offer = Progression(direction: .stepUp, target: .seconds(60))
+        try store.answer(exerciseID: Self.row, ProgressionAnswer(offer, taken: true))
+        #expect(try answers(store) == [Self.row: ProgressionAnswer(offer, taken: true)])
+        try store.finishWorkout(at: Self.moment(30))
+        #expect(try store.lastTimes(of: [Self.row])[Self.row]?.taken == .seconds(60))
     }
 
     @Test func aWeightNotTakenIsNoWeightTaken() throws {

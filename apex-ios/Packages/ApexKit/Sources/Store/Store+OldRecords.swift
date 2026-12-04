@@ -95,13 +95,13 @@ extension Store: OldRecordsImport {
         for (exerciseID, answer) in workout.answers {
             try database.execute(
                 sql: """
-                    INSERT INTO workout_progression (id, workout_id, exercise_id, direction, pounds, taken, created_at,
-                        updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO workout_progression (id, workout_id, exercise_id, direction, pounds, seconds, taken,
+                        created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [
-                    Stored.id(UUID()), id, exerciseID, answer.offer.direction.rawValue, answer.offer.pounds,
-                    answer.taken, made, made,
+                    Stored.id(UUID()), id, exerciseID, answer.offer.direction.rawValue, answer.offer.target.pounds,
+                    answer.offer.target.seconds, answer.taken, made, made,
                 ])
         }
     }

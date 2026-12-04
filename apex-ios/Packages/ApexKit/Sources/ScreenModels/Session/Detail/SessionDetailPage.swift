@@ -11,6 +11,16 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         public let sleep: String
         public let strain: String
 
+        /// No recovery that day, but a run: the card shows, each third "—" (10b).
+        static let undated = Self(
+            recovery: RunProgress.undated, sleep: RunProgress.undated, strain: RunProgress.undated)
+
+        private init(recovery: String, sleep: String, strain: String) {
+            self.recovery = recovery
+            self.sleep = sleep
+            self.strain = strain
+        }
+
         /// `report`'s numbers for `day`. Calendar's day card says them too.
         init(_ report: RecoveryReport, on day: Day) {
             let score = report.days.last { $0.day == day }?.percent
@@ -26,8 +36,11 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     /// Workout complete draws (APEX README, "Workout complete": "Session detail's top card"); its `records` are the
     /// PRs section after That day, Workout complete's own (Ben, 2026-12-01).
     public let heading: WorkoutComplete
-    /// Nil when there is nothing to show (no recovery that day and, until cardio is logged, no cardio).
+    /// Nil when there is nothing to show: no recovery that day and no run. A run with no recovery: dashes (10b).
     public let thatDay: ThatDay?
+    /// The day's runs, one row each under That day's thirds, when this is the day's first workout (`CardioFold`;
+    /// Session Detail Demo `:22`).
+    public let cardio: [CardioLine]
     /// The workout's own note, under Notes; nil hides the section (the demo's `d_hasWnote`).
     public let note: String?
     /// Each exercise with a set logged, in the session's order, its weights in the Weight setting: shown, and in
@@ -45,6 +58,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         session: Program.Session,
         workout: FinishedWorkout,
         recovery: RecoveryReport?,
+        runs: [LoggedRun],
         measures: Measures
     ) {
         let record = workout.record
@@ -58,7 +72,8 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         else { return nil }
         title = record.day.weekdayMonthAndDay
         self.heading = heading
-        thatDay = recovery.map { ThatDay($0, on: record.day) }
+        cardio = runs.map { CardioLine($0, measures: measures) }
+        thatDay = recovery.map { ThatDay($0, on: record.day) } ?? (runs.isEmpty ? nil : .undated)
         let live = LiveWorkout(
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
         note = record.notes.read(nil)

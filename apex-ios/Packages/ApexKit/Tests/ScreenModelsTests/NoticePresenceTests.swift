@@ -8,7 +8,15 @@ import Testing
 @MainActor struct NoticePresenceTests {
     private let started = Date(timeIntervalSince1970: 1_787_212_320)
     private let squat = WorkoutGlance.Current(
-        name: "Back Squat", set: 3, sets: 4, words: "245 lb × 8", big: "245", dots: [.done, .done, .next, .toCome])
+        exerciseID: "back-squat",
+        name: "Back Squat",
+        set: 3,
+        sets: 4,
+        words: "245 lb × 8",
+        big: "245",
+        dots: [.done, .done, .next, .toCome],
+        logButton: nil
+    )
 
     private func glance(restEndsAt: Date? = nil) -> WorkoutGlance {
         WorkoutGlance(session: "Lower", startedAt: started, exercise: squat, restEndsAt: restEndsAt)

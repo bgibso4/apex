@@ -302,7 +302,7 @@ extension Store: WorkoutStorage {
         let zoneName: String = row["started_zone"]
         guard let zone = TimeZone(identifier: zoneName) else { throw StoreError.notATimeZone(zoneName) }
         let id: String = row["id"]
-        // All three or none, as the table's check holds them (v24).
+        // All three or none, as the table's check holds them (v25).
         let week: Int? = row["week"]
         let sessionID: String? = row["session_id"]
         let place = week.flatMap { week in sessionID.map { SessionPlace(week: week, sessionID: $0) } }

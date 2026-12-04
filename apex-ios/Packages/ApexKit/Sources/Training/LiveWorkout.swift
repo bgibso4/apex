@@ -354,13 +354,14 @@ public struct LiveWorkout: Equatable, Sendable {
             } else {
                 switch planned.amount {
                 case .reps(let reps): values.reps = reps
-                case .seconds(let seconds): values.seconds = seconds
+                // The time taken at last time's prompt, else the plan's (NEEDS BEN: then the plan's again).
+                case .seconds(let seconds): values.seconds = last?.taken?.seconds ?? seconds
                 case .meters(let meters): values.meters = meters
                 // A set to failure's time is empty until it is run.
                 case .round, .toFailure: break
                 }
             }
-            let lastWeight = last?.taken.map { Weight(pounds: $0) } ?? last?.values(forSet: number).flatMap(Weight.init)
+            let lastWeight = Weight(taken: last?.taken) ?? last?.values(forSet: number).flatMap(Weight.init)
             let weight = planned.exercise.takesWeight ? carried ?? lastWeight : nil
             values.pounds = weight?.pounds
             values.kilograms = weight?.kilograms
@@ -382,6 +383,12 @@ private struct Weight {
     init?(_ values: SetValues) {
         guard let pounds = values.pounds else { return nil }
         self.init(pounds: pounds, kilograms: values.kilograms)
+    }
+
+    /// The weight taken at the progression prompt; none for a time taken, which keeps the weights.
+    init?(taken: Progression.Target?) {
+        guard let pounds = taken?.pounds else { return nil }
+        self.init(pounds: pounds)
     }
 }
 

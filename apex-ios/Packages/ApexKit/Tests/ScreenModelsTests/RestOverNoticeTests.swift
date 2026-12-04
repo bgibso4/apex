@@ -7,7 +7,15 @@ import Testing
 struct RestOverNoticeTests {
     private let ends = Date(timeIntervalSince1970: 1_000)
     private let squat = WorkoutGlance.Current(
-        name: "Back Squat", set: 3, sets: 4, words: "245 lb × 8", big: "245", dots: [.done, .done, .next, .toCome])
+        exerciseID: "back-squat",
+        name: "Back Squat",
+        set: 3,
+        sets: 4,
+        words: "245 lb × 8",
+        big: "245",
+        dots: [.done, .done, .next, .toCome],
+        logButton: nil
+    )
 
     @Test func aRestHasItsBannerAtItsEnd() throws {
         let glance = WorkoutGlance(session: "Lower", startedAt: .distantPast, exercise: squat, restEndsAt: ends)

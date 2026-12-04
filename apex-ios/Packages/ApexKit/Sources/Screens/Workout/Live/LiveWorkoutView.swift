@@ -234,7 +234,11 @@ struct LiveWorkoutView: View {
     private func part(_ part: WorkoutPart) -> some View {
         switch part {
         case .warmUp, .postWorkout:
-            ProtocolCardView(rows: model.protocols(of: part)) { model.tick(protocol: $0, of: part) }
+            ProtocolCardView(
+                rows: model.protocols(of: part),
+                tick: { model.tick(protocol: $0, of: part) },
+                toggleSteps: { model.toggleSteps(of: $0, in: part) }
+            )
         case .exercises:
             exercises
         }

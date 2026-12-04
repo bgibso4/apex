@@ -4,7 +4,7 @@ import Testing
 
 @testable import Store
 
-/// The `workout` table as migration `v24` rebuilds it: a workout of one session of one week of one run, or of none
+/// The `workout` table as migration `v25` rebuilds it: a workout of one session of one week of one run, or of none
 /// (a workout without a program). Rows go in as SQL, past the store's own statements, as a restore or a later
 /// writer could.
 struct WorkoutTableTests {
@@ -67,10 +67,10 @@ struct WorkoutTableTests {
         #expect(throws: DatabaseError.self) { try insertWorkout(2, at: .none, into: queue) }
     }
 
-    /// `v24` keeps every workout with its run, week and session, and the rows that name it keep naming it.
-    @Test func v24KeepsTheWorkoutsBeforeIt() throws {
+    /// `v25` keeps every workout with its run, week and session, and the rows that name it keep naming it.
+    @Test func v25KeepsTheWorkoutsBeforeIt() throws {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v23")
+        try Migrations.migrator.migrate(queue, upTo: "v24")
         try insertWorkout(1, at: Place(), finished: true, into: queue)
         try insertWorkout(2, at: Place(week: 2), into: queue)
         try queue.write { database in
@@ -83,7 +83,7 @@ struct WorkoutTableTests {
             )
         }
 
-        try Migrations.migrator.migrate(queue, upTo: "v24")
+        try Migrations.migrator.migrate(queue, upTo: "v25")
 
         let rows = try queue.read { try Row.fetchAll($0, sql: "SELECT * FROM workout ORDER BY id") }
         #expect(rows.map { $0["run_id"] as String? } == [Self.run, Self.run])
@@ -105,7 +105,7 @@ struct WorkoutTableTests {
 
     private func migrated() throws -> DatabaseQueue {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v24")
+        try Migrations.migrator.migrate(queue, upTo: "v25")
         return queue
     }
 

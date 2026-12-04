@@ -29,8 +29,8 @@ public nonisolated struct HomeRun: Equatable, Sendable {
 
     /// `open` is the workout in progress, if one is: Resume then holds Today's place. `finished` is the run's
     /// finished workouts with their numbers, newest first, for the evening card, the celebration card and the
-    /// Program card's PRs; nil when they were not read. `runDays` are the days a run was logged on.
-    init(progress: RunProgress, open: WorkoutRecord? = nil, finished: [HistoryEntry]? = nil, runDays: Set<Day>) {
+    /// Program card's PRs; nil when they were not read. `days` are what was done on which day, whatever the run.
+    init(progress: RunProgress, open: WorkoutRecord? = nil, finished: [HistoryEntry]? = nil, days: WeekStripDay.Days) {
         let planned = progress.planned
         let card = ProgramCard(logging: progress)
         programID = card.id
@@ -39,7 +39,7 @@ public nonisolated struct HomeRun: Equatable, Sendable {
         subheader = progress.subheader
         today = TodayCard(progress, planned: planned, open: open, finished: finished ?? [])
         celebration = finished.flatMap { ProgramComplete(progress, history: $0) }
-        week = WeekStripDay.week(of: progress, planned: planned, meaning: .date, runDays: runDays)
+        week = WeekStripDay.week(of: progress, planned: planned, meaning: .date, days: days)
         stats = RunStats.of(progress, endingOn: progress.today.adding(days: -1), history: finished)
     }
 }

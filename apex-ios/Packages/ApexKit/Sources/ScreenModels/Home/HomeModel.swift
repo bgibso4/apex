@@ -76,7 +76,7 @@ import Training
             guard card != nil, let progress = programs.activeProgress else {
                 // The run that ended last, as it ran. None when no program has ever ended.
                 return programs.lastEnded.map {
-                    .ended(HomeEndedRun($0, history: programs.runHistory, runDays: programs.runDays))
+                    .ended(HomeEndedRun($0, history: programs.runHistory, days: programs.weekDays))
                 } ?? .none
             }
             return .active(
@@ -84,7 +84,7 @@ import Training
                     progress: progress,
                     open: programs.openWorkout,
                     finished: programs.runHistory,
-                    runDays: programs.runDays))
+                    days: programs.weekDays))
         }
     }
 

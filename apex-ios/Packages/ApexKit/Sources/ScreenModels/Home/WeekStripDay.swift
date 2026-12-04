@@ -34,6 +34,13 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// (`CalendarDay.hasCardio`; Ben, 2026-12-04, the day circle's round 2).
     public let hasCardio: Bool
 
+    /// What was done on which day, from storage, whatever the run: the days a finished workout counts for, and the
+    /// days a run was logged on.
+    struct Days: Equatable {
+        var workouts: Set<Day> = []
+        var runs: Set<Day> = []
+    }
+
     /// Which of the two meanings a strip's circles have.
     enum Meaning {
         /// Home's This week, the record: a day is done when a workout was done that date.
@@ -43,21 +50,23 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     }
 
     /// The seven days of the calendar's week that holds today (`RunProgress.calendarWeek`). `planned` is the run's
-    /// sessions by the day each is on; `runDays` the days a run was logged on.
-    static func week(
-        of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning, runDays: Set<Day>
-    ) -> [Self] {
+    /// sessions by the day each is on; `days` the days a finished workout counts for, of any run or none, and the
+    /// days a run was logged on.
+    ///
+    /// A day with a finished workout is done in both meanings, whichever run it was of, and never missed: the strips
+    /// are a snapshot of Calendar (APEX README, Week circles; Ben, 2026-12-04, Home blank where Calendar was done after
+    /// a program was switched). On the Workout tab a day is also done when its planned session was done on another
+    /// day; a day with only the run's own moved workout keeps the session's meaning.
+    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning, days: Days) -> [Self] {
         progress.calendarWeek.map { day in
             let isDone =
                 switch meaning {
-                case .date: progress.hasWorkout(on: day)
-                case .session: progress.isDone(plannedOn: day, planned: planned)
+                case .date: days.workouts.contains(day)
+                case .session:
+                    progress.isDone(plannedOn: day, planned: planned)
+                        || (days.workouts.contains(day) && !progress.hasWorkout(on: day))
                 }
-            let isBehind =
-                switch meaning {
-                case .date: progress.isNotLogged(plannedOn: day)
-                case .session: progress.isMissed(plannedOn: day, planned: planned)
-                }
+            let isBehind = day < progress.today
             let mark: Mark =
                 if isDone {
                     .done
@@ -74,7 +83,7 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 number: day.dayOfMonth,
                 mark: mark,
                 isToday: day == progress.today,
-                hasCardio: runDays.contains(day)
+                hasCardio: days.runs.contains(day)
             )
         }
     }

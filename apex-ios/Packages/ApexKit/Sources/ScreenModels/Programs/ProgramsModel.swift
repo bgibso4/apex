@@ -44,6 +44,11 @@ import Training
     /// read failed, which is logged: the dots are context, as `runHistory`'s cards are, and Home is that read's
     /// failure through its check-in.
     private(set) var runDays: Set<Day> = []
+    /// The days a finished workout counts for, of any run or none: done on both strips, as in Calendar
+    /// (`HistoryStorage.finishedWorkoutDays`). Read with the run: a read that fails is Programs' failure.
+    private(set) var workoutDays: Set<Day> = []
+    /// What the strips mark on which day: `workoutDays` and `runDays`.
+    var weekDays: WeekStripDay.Days { WeekStripDay.Days(workouts: workoutDays, runs: runDays) }
 
     /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
     /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
@@ -258,6 +263,7 @@ import Training
         runHistory = nil
         historyFailure = nil
         runDays = []
+        workoutDays = []
         do {
             programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
             let run = try storage.currentRun()
@@ -265,6 +271,7 @@ import Training
             let ended = run == nil ? try storage.lastEndedRun() : nil
             let workouts = run == nil ? [] : try storage.finishedWorkouts()
             openWorkout = run == nil ? nil : try storage.openWorkout()
+            workoutDays = try storage.finishedWorkoutDays()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap(named)
         } catch {
@@ -272,6 +279,7 @@ import Training
             activeProgress = nil
             openWorkout = nil
             lastEnded = nil
+            workoutDays = []
             content = .failed(StorageFailure(reason: String(describing: error)))
         }
         if case .failed(let failure) = content {

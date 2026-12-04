@@ -17,6 +17,8 @@ import Training
     private var entries: Loaded<[HistoryEntry]> = .loaded([])
     /// The logged runs, read with the workouts, and where each goes (`CardioFold`).
     private var runs: [LoggedRun] = []
+    /// The days a finished workout counts for: done, as on both week strips (`HistoryStorage.finishedWorkoutDays`).
+    private var doneDays: Set<Day> = []
     private var fold = CardioFold(runs: [], workouts: [])
     /// The units a run's line is written in.
     private var measures = Measures.standard
@@ -145,13 +147,16 @@ import Training
         weekOpens = source.weekOpens
         var planned: [Day: PlannedDay] = [:]
         var runs: [LoggedRun] = []
+        var doneDays: Set<Day> = []
         entries = .reading("Calendar", logger: logger) {
             let history = try storage.history()
             runs = try storage.loggedRuns()
+            doneDays = try storage.finishedWorkoutDays()
             planned = PlannedDay.ended(in: history.runs, before: source.progress?.run, programs: programs, on: today)
             return try HistoryEntry.entries(of: history, programs: programs)
         }
         self.runs = runs
+        self.doneDays = doneDays
         if case .loaded(let entries) = entries { fold = CardioFold(runs: runs, workouts: entries.map(\.record)) }
         measures = storage.readMeasures(logger: logger)
         if let progress = source.progress {
@@ -180,7 +185,6 @@ import Training
 
     private func rows(of entries: [HistoryEntry]) -> [CalendarRow] {
         let days = month.days
-        let doneDays = Set(entries.map(\.day))
         let runDays = Set(runs.map(\.day))
         let labels = Dictionary(grouping: labels(of: entries), by: \.day)
         var rows: [CalendarRow] = []

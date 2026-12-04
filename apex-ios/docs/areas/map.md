@@ -111,6 +111,7 @@ scripts/render-mocks.py        design/states.json to design/mocks/, through mock
 scripts/sim-tests.sh           every simulator test run: affected, retest, gate, steady, record
 scripts/mac-turn.sh            a simulator test run's turn on this Mac: one at a time across checkouts, other heavy
                                work waiting for it, and a calm Mac before the tests are timed ("Keeping it fast")
+scripts/gate-turn.sh           the gate-turn lock: every target that loads the Mac, and the stop hook, wait for it
 scripts/mac-gate.sh            `make gate`: runs every simulator test, then posts the result on the pushed commit
 scripts/affected-tests.sh      which test classes a branch's changes can affect, from scripts/test-map.txt
 scripts/build-fingerprint.sh   whether the last simulator build still matches the sources (for retest)

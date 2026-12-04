@@ -6,6 +6,7 @@
     { "name": "home.checkIn", "page": "design/export/app/home.dc.html", "taps": ["Rate"] },
     { "name": "home.evening", "picture": "Home Explorations.dc.html#13c" },
     { "name": "home.programComplete", "picture": "Home Explorations.dc.html#18a" },
+    { "name": "home.scrolledLongName", "page": "design/export/app/home.dc.html" },
     { "name": "programs.active", "page": "design/export/app/library.dc.html" },
     { "name": "preview.weeks", "page": "design/export/app/preview.dc.html" },
     { "name": "preview.progression", "page": "design/export/app/preview.dc.html", "taps": ["Progression"] },

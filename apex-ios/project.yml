@@ -57,8 +57,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         PRODUCT_NAME: Apex
-        # The keys are generated; App/Info.plist holds only what has no build setting: the launch screen (the icon's
-        # A mark on APEX's background, launch-decisions 1b), the same for APEX and APEX Dev.
+        # The keys are generated; App/Info.plist holds only what has no build setting: the launch screen (APEX's
+        # ground alone, `LaunchBackground`: Ben, 2026-12-03), the same for APEX and APEX Dev.
         INFOPLIST_FILE: App/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)

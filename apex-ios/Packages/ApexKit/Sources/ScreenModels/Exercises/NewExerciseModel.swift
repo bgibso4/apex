@@ -7,7 +7,7 @@ import Training
 /// write, or first the duplicate alert for a name already in the list (r10b, 19a). Opened by All exercises' +.
 @Observable public final class NewExerciseModel: Identifiable {
     /// The form, empty to start with.
-    public let draft = ExerciseDraft()
+    public let draft: ExerciseDraft
     /// The alert ✓ raised, while it is up.
     public var duplicate: ExerciseDuplicate?
     /// A write that failed, while it is said; the form stays.
@@ -27,6 +27,7 @@ import Training
         open: @escaping (Exercise.ID) -> Void
     ) {
         self.page = page
+        draft = ExerciseDraft(measures: page.measures)
         self.storage = storage
         self.finish = finish
         self.open = open

@@ -16,7 +16,7 @@ Signing.xcconfig               team, and each configuration's bundle ID, name an
 App/ApexApp.swift              @main: reads the launch options, opens the database, builds the AppModel, shows
                                RootScreen, or the failure when the database cannot be opened
 App/Assets.xcassets/           the app icons: AppIcon (APEX) and AppIconDev (APEX Dev, marked DEV); the launch
-                               screen's LaunchMark (the icon's A mark) and LaunchBackground (`field-base`)
+                               screen's LaunchBackground (`field-base`), all it draws (Ben, 2026-12-03)
 App/Info.plist                 only what has no build setting: the launch screen (`UILaunchScreen`); every other key
                                is generated from `project.yml`
 Widgets/                       the widget extension (target ApexWidgets): its @main bundle, the lock-screen card's
@@ -42,7 +42,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                on, every session of the run with its day, and its last day (ProgramRun: the one
                                place a run's dates are worked out, pauses and chosen week starts included); a
                                planned weight (PlannedWeight); where a day's recovery is read from (RecoverySource,
-                               the gateway a wearable's service plugs in behind, and RecoveryReport).
+                               the gateway a wearable's service plugs in behind, and RecoveryReport); where a
+                               logged run goes, with its day's first workout or on its own (CardioFold).
                                Mac-buildable
   Sources/Store/               the database: SQLite on the phone, the source of truth. The only module that knows
                                SQL or GRDB (see "Data"). Mac-buildable
@@ -53,8 +54,9 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                card). Session/ is a session laid out (SessionPlan: its lists as rows) and a
                                session's preview (SessionPreview). Workout/ is the Workout tab at rest
                                (WorkoutModel: this week, the day picked on its strip). History/ is History
-                               (HistoryModel: every finished workout as rows and groups, the pills, search and
-                               filter). Mac-buildable
+                               (HistoryModel: every finished workout and logged run as rows and groups, the pills,
+                               search and filter). CardioLine is a run in words, for every screen that lists one.
+                               Mac-buildable
   Sources/TestSupport/         DesignedState, the Swift side of the state catalog, and fixtures (the mocks' sample
                                programs; the sample recovery, SampleRecovery, and the app's one switch for it,
                                RecoverySources). Mac-buildable
@@ -71,8 +73,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                the island's IslandMark and IslandNumber, LockScreenPicture for its pictures), and
                                the Live Activity's gateway, the only place that names ActivityKit (WorkoutActivity,
                                LiveActivityPresence, the plug into ScreenModels' WorkoutPresence)
-  Sources/Screens/RestBanner/  the rest-over banner's plug (RestBannerPresence): a local notification, the only place
-                               that names UserNotifications
+  Sources/Screens/Notifications/  the notifications' gateway, the only place that names UserNotifications
+                               (SystemNotifications: the permission, the notices, the taps)
   Sources/Screens/DesignSystem/             components built on the tokens (Card, Eyebrow, the button styles, the
                                sheet (SheetFrame), the page a pushed screen is built on (PushedPage), what plays
                                when a screen arrives (Arrives, risesIn), the fade when a card is replaced
@@ -83,7 +85,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                strip (WeekDayCell), what a rest day says (RestDayText), a card's eyebrow, title
                                and line (CardHeading), an earned card (Card(kind: .earned)) and its lap of
                                light (edgeLight), a story that plays as a screen arrives (story,
-                               storyRow), the tonal button, …)
+                               storyRow), the tonal button, a bin (BinButton) and Add set (AddSetButton), shared by
+                               Edit session and Edit sets, …)
   Sources/Screens/DesignSystem/Generated/   Tokens.swift, generated from design/tokens.json
   Sources/Screens/DesignSystem/Generated/Resources/   the wordmark's font and logo mark, copied from design/export
   Tests/<Module>Tests/         Mac tests, one target per Mac-buildable module

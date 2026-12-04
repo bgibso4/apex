@@ -48,7 +48,7 @@ struct SessionDetailScreen: View {
             VStack(alignment: .leading, spacing: Metric.gap) {
                 SessionHeadingCard(heading: page.heading)
                 if let thatDay = page.thatDay {
-                    section("That day") { ThatDayCard(thatDay: thatDay) }
+                    section("That day") { ThatDayCard(thatDay: thatDay, cardio: page.cardio) }
                 }
                 // Workout complete's PRs, after That day (Ben, 2026-12-01).
                 if !page.heading.records.isEmpty {
@@ -161,6 +161,8 @@ struct SessionDetailScreen: View {
                     SessionExerciseCardView(card: card)
                 }
                 .buttonStyle(.cardPress)
+                // Opened from a row of its Exercise detail: the page opens at this card.
+                .restsThePageHere(card.id == model.focus)
             }
         }
     }

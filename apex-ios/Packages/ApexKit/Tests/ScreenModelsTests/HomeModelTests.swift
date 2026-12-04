@@ -24,6 +24,15 @@ struct HomeModelTests {
         #expect(model.program.map(\.endedLine) == .loaded("Pillars ended Aug 20"))
     }
 
+    /// Ben, 2026-12-03 (decisions page, card 1): a run scheduled ahead and ended before it begins is never run. No
+    /// eyebrow, no This week, no card: Home is as it was before it was scheduled.
+    @Test func aRunEndedBeforeItBeginsLeavesHomeAsIfItNeverRan() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-24"))
+        try store.endRun(on: try day("2026-08-20"))
+
+        #expect(try home(today: "2026-08-20").program == .loaded(.none))
+    }
+
     @Test func thereIsNoEyebrowWhenNoProgramHasEnded() throws {
         #expect(try home(today: "2026-08-20").program == .loaded(.none))
     }

@@ -170,9 +170,8 @@ struct WorkoutCardTests {
 
     // MARK: Through the app
 
-    /// Home's Start Workout and Preview session open the Workout tab on today, whatever day was picked there.
-    @Test(arguments: [true, false])
-    func homesButtonsLandOnToday(primary: Bool) throws {
+    /// Home's Preview session opens the Workout tab on today, whatever day was picked there, and starts nothing.
+    @Test func homesPreviewLandsOnToday() throws {
         try store.startRun(of: "pillars", on: try day("2026-08-03"))
         let app = app()
         app.workout.pick(try day("2026-08-21"))
@@ -181,14 +180,62 @@ struct WorkoutCardTests {
             return
         }
 
-        if primary { app.home.primary(of: home.today) } else { app.home.secondary(of: home.today) }
+        app.home.secondary(of: home.today)
 
         #expect(app.selectedTab == .workout)
+        #expect(try store.openWorkout() == nil)
+        #expect(app.workout.live == nil)
         guard case .loaded(let content) = app.workout.content, case .week(let week) = content.body else {
             Issue.record("The tab does not show a week: \(app.workout.content)")
             return
         }
         #expect(week.picked == today.day)
+    }
+
+    /// Home's Start Workout starts today's session (Ben, 2026-12-03, on the phone: "if you press start workout, it
+    /// should just start the workout"), as the Workout tab's Start Workout does on today, whatever day was picked
+    /// there; the tab is then the live workout.
+    @Test func homesStartWorkoutStartsTodaysSession() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let appModel = app()
+        appModel.workout.pick(try day("2026-08-21"))
+        guard case .loaded(.active(let shown)) = appModel.home.program else {
+            Issue.record("Home does not show the run")
+            return
+        }
+
+        appModel.home.primary(of: shown.today)
+
+        // The same run on another store, started from the Workout tab on today.
+        let tabs = try Store(.inMemory)
+        try tabs.startRun(of: "pillars", on: try day("2026-08-03"))
+        let fromTheTab = app(storage: tabs)
+        fromTheTab.workout.showToday()
+        fromTheTab.workout.start()
+
+        let started = try #require(try store.openWorkout())
+        let expected = try #require(try tabs.openWorkout())
+        #expect(started.sessionID == expected.sessionID)
+        #expect(started.week == expected.week)
+        #expect(appModel.selectedTab == .workout)
+        #expect(appModel.workout.live != nil)
+    }
+
+    /// Home's Start Workout whose write fails says so on the Workout tab, where it lands, and starts nothing.
+    @Test func homesStartWorkoutThatCannotBeWrittenIsSaidOnTheTab() throws {
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        let appModel = app(storage: FailingStorage(store, failsWrites: true))
+        guard case .loaded(.active(let shown)) = appModel.home.program else {
+            Issue.record("Home does not show the run")
+            return
+        }
+
+        appModel.home.primary(of: shown.today)
+
+        #expect(appModel.selectedTab == .workout)
+        #expect(appModel.workout.failure != nil)
+        #expect(appModel.workout.live == nil)
+        #expect(try store.openWorkout() == nil)
     }
 
     /// Programs is pushed over Home: the tab's Choose a program goes there.

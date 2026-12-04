@@ -16,23 +16,27 @@ extension Store {
     public func statedMax(of liftID: Exercise.ID) throws -> StatedMax? {
         let row = try queue.read { database in
             try Row.fetchOne(
-                database, sql: "SELECT pounds, updated_at FROM estimated_max WHERE lift_id = ?", arguments: [liftID])
+                database,
+                sql: "SELECT pounds, kilograms, updated_at FROM estimated_max WHERE lift_id = ?",
+                arguments: [liftID])
         }
-        return try row.map { StatedMax(pounds: $0["pounds"], stated: try Stored.date($0["updated_at"])) }
+        return try row.map {
+            StatedMax(pounds: $0["pounds"], kilograms: $0["kilograms"], stated: try Stored.date($0["updated_at"]))
+        }
     }
 
-    /// States a lift's est. 1RM, in pounds: the lift's one row is made, or changed. The table refuses a weight
-    /// that is not above nothing and under 10,000 lb.
-    public func setEstimatedMax(_ pounds: Double, for liftID: Exercise.ID) throws {
+    /// States a lift's est. 1RM, in pounds, with its kilograms when typed in them: the lift's one row is made, or
+    /// changed, both numbers at once. The table refuses a weight that is not above nothing and under 10,000 lb.
+    public func setEstimatedMax(_ pounds: Double, kilograms: Double?, for liftID: Exercise.ID) throws {
         let made = Stored.instant(now())
         try write { database in
             try database.execute(
                 sql: """
-                    INSERT INTO estimated_max (id, lift_id, pounds, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO estimated_max (id, lift_id, pounds, kilograms, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
                     ON CONFLICT (lift_id) DO UPDATE
-                    SET pounds = excluded.pounds, updated_at = MAX(excluded.updated_at, created_at)
+                    SET pounds = excluded.pounds, kilograms = excluded.kilograms, updated_at = MAX(excluded.updated_at, created_at)
                     """,
-                arguments: [Stored.id(UUID()), liftID, pounds, made, made]
+                arguments: [Stored.id(UUID()), liftID, pounds, kilograms, made, made]
             )
         }
     }

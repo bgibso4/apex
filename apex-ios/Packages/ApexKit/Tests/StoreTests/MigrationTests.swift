@@ -190,12 +190,9 @@ struct MigrationTests {
         let applied = try DatabaseQueue(path: folder.database.path).read { database in
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations ORDER BY identifier")
         }
-        // In the order of their names as text: "v10" sorts after "v1".
-        #expect(
-            applied == [
-                "v1", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v2", "v20", "v3", "v4",
-                "v5", "v6", "v7", "v8", "v9", "v999",
-            ])
+        // Every migration this build has, and the newer one, untouched; in the order of their names as text.
+        #expect(Migrations.migrator.migrations.count >= 22)
+        #expect(applied == (Migrations.migrator.migrations + ["v999"]).sorted())
     }
 
     /// A well-formed id that ends in `number`.

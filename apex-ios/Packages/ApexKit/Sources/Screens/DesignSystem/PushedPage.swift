@@ -23,6 +23,9 @@ struct PushedPage<Content: View>: View {
     @State private var position = ScrollPosition()
     /// How far the page is scrolled where it rests: the large title's height in the layout.
     @State private var rest = 0.0
+    /// Where a page that opens at a part of itself rests instead (`restsThePageHere`): that part's top, a content-top
+    /// under the bar. Nil on every other page, which rests at `rest`.
+    @State private var target: Double?
     @State private var reveal = TitleReveal(scrolled: 0, rest: 0)
     /// Whether the page has been moved yet: by a finger, or by a tap on the status bar. Until it has, the page is
     /// kept at rest.
@@ -68,8 +71,10 @@ struct PushedPage<Content: View>: View {
                     content
                         .padding(.top, Tokens.Spacing.contentTop)
                         .padding(.bottom, Tokens.Spacing.sectionGap)
+                        .environment(\.pageRest, PageRest { top in target = top - Tokens.Spacing.contentTop })
                 }
             }
+            .coordinateSpace(.named(PageRest.space))
         }
         .scrollPosition($position)
         .onScrollGeometryChange(for: ScrollGeometry.self) { geometry in
@@ -79,7 +84,10 @@ struct PushedPage<Content: View>: View {
         }
         // A title that is measured after the scroll view last reported would otherwise wait for its next report.
         .onChange(of: rest) {
-            if !isMoved { position.scrollTo(y: rest) }
+            if !isMoved { position.scrollTo(y: target ?? rest) }
+        }
+        .onChange(of: target) {
+            if !isMoved, let target { position.scrollTo(y: target) }
         }
         // Any phase but idle: a finger down, before it has moved the page, and the scroll to the top that a tap
         // on the status bar starts. Putting the page at rest is not animated and has no phase of its own.
@@ -90,6 +98,8 @@ struct PushedPage<Content: View>: View {
         // the system would draw the edge at rest, over the top card's top edge: it is hidden until content is under.
         .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollEdgeEffectHidden(!showsEdge, for: .top)
+        // The keyboard's bar, on the keys while a field on the page types: the page scrolls to its top.
+        .keyboardBarHost()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -126,8 +136,14 @@ struct PushedPage<Content: View>: View {
     private func follow(_ geometry: ScrollGeometry) {
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
         guard isMoved else {
-            if abs(scrolled - rest) > BarEdge.restTolerance {
-                position.scrollTo(y: rest)
+            let held = held(in: geometry)
+            if abs(scrolled - held) > BarEdge.restTolerance {
+                position.scrollTo(y: held)
+            }
+            // Held at a part of itself, content is under the bar from the start: the edge shows, as on a page moved
+            // there. A page at rest shows none, as before.
+            if target != nil, BarEdge.shows(scrolled: held, rest: rest) != showsEdge {
+                showsEdge.toggle()
             }
             return
         }
@@ -138,6 +154,52 @@ struct PushedPage<Content: View>: View {
         let edge = BarEdge.shows(scrolled: scrolled, rest: rest)
         if edge != showsEdge {
             showsEdge = edge
+        }
+    }
+
+    /// Where a page not yet moved is held: at rest, or at its target, no further than its content's end lets it
+    /// scroll (a part near the end cannot reach the top).
+    private func held(in geometry: ScrollGeometry) -> Double {
+        guard let target else { return rest }
+        let insets = geometry.contentInsets.top + geometry.contentInsets.bottom
+        let end = geometry.contentSize.height + insets - geometry.containerSize.height
+        return max(rest, min(target, end))
+    }
+}
+
+/// How a part of a pushed page tells the page to open at it: its top, in the page's content.
+struct PageRest {
+    /// The page's content, which a part's top is measured in.
+    static let space = "PushedPage.content"
+    let report: @MainActor (Double) -> Void
+}
+
+extension EnvironmentValues {
+    @Entry var pageRest: PageRest?
+}
+
+extension View {
+    /// The pushed page opens with this view at its top, a content-top under the bar, where it would rest on its
+    /// first card ("already scrolled to the exercise. No highlight on arrival: position is the cue": APEX README,
+    /// Exercise detail). Only while `isOn`; a page with none marked rests as every page does.
+    func restsThePageHere(_ isOn: Bool) -> some View {
+        modifier(RestsThePageHere(isOn: isOn))
+    }
+}
+
+private struct RestsThePageHere: ViewModifier {
+    let isOn: Bool
+    @Environment(\.pageRest) private var pageRest
+
+    func body(content: Content) -> some View {
+        if isOn, let pageRest {
+            content.onGeometryChange(for: Double.self) { proxy in
+                proxy.frame(in: .named(PageRest.space)).minY
+            } action: { top in
+                pageRest.report(top)
+            }
+        } else {
+            content
         }
     }
 }

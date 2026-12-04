@@ -105,8 +105,9 @@ import Training
     ) throws -> AllExercisesPage {
         let catalog = ExerciseCatalog(programs: programs, stored: try storage.exercises())
         let entries = try HistoryEntry.entries(of: try storage.history(), programs: programs)
-        let figures = ExerciseFigures(entries, measures: Measures(try storage.units()))
-        return AllExercisesPage(catalog: catalog, figures: figures, today: today)
+        let measures = Measures(try storage.units())
+        let figures = ExerciseFigures(entries, measures: measures)
+        return AllExercisesPage(catalog: catalog, figures: figures, measures: measures, today: today)
     }
 }
 

@@ -34,13 +34,22 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case workoutRestDay = "workout.restDay"
     case workoutNoProgram = "workout.noProgram"
     case liveWarmUp = "live.warmUp"
+    /// The Warm-up tab with the Ankle Protocol's steps open under it.
+    case liveWarmUpSteps = "live.warmUpSteps"
     case liveExercises = "live.exercises"
     case livePostWorkout = "live.postWorkout"
     case liveSetEditor = "live.setEditor"
+    /// `live.setEditor` with the Weight setting at kilograms: its wheel, field and caption in kg; its mock is
+    /// `live.setEditor`'s, in pounds.
+    case liveSetEditorKilograms = "live.setEditorKilograms"
     case liveRPE = "live.rpe"
     case livePrompt = "live.prompt"
     case liveKilograms = "live.kilograms"
     case liveAllLogged = "live.allLogged"
+    /// ••• › Edit sets on Barbell Row with two sets logged (plan 2026-12-03-edit-sets). Mock D
+    /// (`docs/decisions/2026-12-03-add-set/`) is no demo page: its `states.json` row reaches the live demo's
+    /// Exercises, and the picture is compared by eye with D's.
+    case liveEditSets = "live.editSets"
     case liveTimed = "live.timed"
     case liveTimeEditor = "live.timeEditor"
     case liveFailure = "live.failure"
@@ -51,6 +60,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
     case sessionEdit = "session.edit"
+    /// `session.edit` with the Weight setting at kilograms: its mock is `session.edit`'s, in pounds.
+    case sessionEditKilograms = "session.editKilograms"
     case historyList = "history.list"
     case calendarToday = "calendar.today"
     case calendarOtherMonth = "calendar.otherMonth"
@@ -59,6 +70,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarMissed = "calendar.missed"
     case calendarUpcoming = "calendar.upcoming"
     case calendarRest = "calendar.rest"
+    case calendarRunDay = "calendar.runDay"
+    case calendarRestRun = "calendar.restRun"
     /// Not a demo of its own (issue 234): the Missed demo's day after its run ended, drawn beside that mock.
     case calendarEndedRun = "calendar.endedRun"
     case settingsGeneral = "settings.general"
@@ -67,6 +80,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
+    case summaryKilograms = "summary.kilograms"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -98,6 +112,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case runLog = "run.log"
     case runLogPast = "run.logPast"
     case runEdit = "run.edit"
+    case runRuns = "run.runs"
+    case runTrends = "run.trends"
 
     /// The screen the state belongs to: the part of its name before the dot.
     public var screen: String { String(rawValue.prefix { $0 != "." }) }
@@ -130,14 +146,17 @@ public enum DesignedState: String, CaseIterable, Sendable {
             return pillarsOverview(pausedOn: self == .overviewPaused ? .mockToday : nil, arrange)
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
-        case .liveWarmUp, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt, .liveAllLogged,
+        case .liveWarmUp, .liveWarmUpSteps, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt,
+            .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
-            .sessionEdit, .liveKilograms, .liveCompleteKilograms:
+            .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
+            .liveEditSets:
             return liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
-            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarEndedRun:
+            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .reviewProgram, .reviewShowedUp,
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
+            .reviewShowedUp,
             .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
             return reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
@@ -146,7 +165,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
             .exercisesArchived:
             return progress()
-        case .runTab, .runDetail, .runLog, .runLogPast, .runEdit:
+        case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
             return runTab()
         }
     }
@@ -161,8 +180,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// complete is every set logged, rated as the demo rates them, and finished 1 h 23 m after a start at 7:02. Its Skip
     /// sheet is Finish workout tapped on the workout as it opens. Session detail's read page (the Session Detail
     /// Demo's) is that workout, finished, with the demo's notes, opened from its History row with the sample recovery as
-    /// That day; its edit page is ••• › Edit session there. Its read page in kilograms, its prompt
-    /// (`live.kilograms`) and its Workout complete in kilograms are the same with the Weight setting at kg.
+    /// That day; its edit page is ••• › Edit session there. Its read page and edit page in kilograms,
+    /// its set editor (`live.setEditorKilograms`), its prompt (`live.kilograms`) and its Workout complete in kilograms
+    /// are the same with the Weight setting at kg.
     /// The programs the live demo's switches draw: the carry (Timed sets, Time editor), the Plank to failure.
     private var livePrograms: [Program] {
         switch self {
@@ -176,11 +196,20 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
     /// A live or Session detail state drawn with the Weight setting at kg.
-    private var isKilograms: Bool { [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms].contains(self) }
+    var isKilograms: Bool {
+        [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
+            .contains(self)
+    }
+
+    /// A Session detail state: the live demo's workout finished, then opened from History.
+    private var isSession: Bool {
+        [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
+    }
+
+    /// A state drawn after Finish: Workout complete, or Session detail.
+    private var isComplete: Bool { self == .liveComplete || self == .liveCompleteKilograms || isSession }
 
     @MainActor private func liveWorkout() -> AppModel {
-        let isSession = self == .sessionRead || self == .sessionReadKilograms || self == .sessionEdit
-        let isComplete = self == .liveComplete || self == .liveCompleteKilograms || isSession
         let started =
             isComplete
             ? Date(timeIntervalSince1970: 1_787_209_320)  // 2026-08-20T07:02:00Z
@@ -192,7 +221,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             today: .mockToday,
             now: started.addingTimeInterval(isComplete ? 83 * 60 : 4 * 60 + 22)
         ) { store in
-            if isKilograms { try store.setWeightUnit(.kilograms) }
+            try setUp(store, isSession: isSession)
             try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started
@@ -210,6 +239,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try log("suitcase-carry", 2...2, SetValues(pounds: 70, seconds: 45))
                 try store.skipRest()
             }
+            if self == .liveEditSets { try log("barbell-row", 1...2, SetValues(pounds: 165, reps: 8)) }
             guard self == .liveRPE || isPrompt || self == .liveAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             // The demo's "Go to 170 lb?" prompt is Barbell Row rated 6: felt easy, under its cap of 8.
@@ -232,39 +262,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
         show(on: live)
         if isSession { openSession(in: app) }
         return app
-    }
-
-    /// The workout finished and Done, then its History row tapped from Home.
-    @MainActor private func openSession(in app: AppModel) {
-        app.workout.done()
-        app.selectedTab = .home
-        app.home.openHistory()
-        guard case .history(let history) = app.home.path.last, case .groups(let groups) = history.content,
-            let row = groups.first?.cards.first?.rows.first
-        else { fatalError("The fixture workout is not in History") }
-        history.open(row)
-        guard case .sessionDetail(let detail) = app.home.path.last else { fatalError("Session detail did not open") }
-        Self.writeTheDemosNotes(on: detail)
-        if self == .sessionEdit { detail.startEditing() }
-    }
-
-    /// The demo's notes (`app/session.dc.html`), written as Edit session writes them: the workout's, Weighted
-    /// Pull-up's and Overhead Press's.
-    @MainActor private static func writeTheDemosNotes(on detail: SessionDetailModel) {
-        detail.startEditing()
-        detail.draft?.notes[nil] = "Left shoulder a bit tight on pull-ups. Gym was busy, rested longer between rows."
-        detail.draft?.notes["weighted-pull-up"] = "Grip gave out on the last set. Chalk next time."
-        detail.draft?.notes["overhead-press"] = "Belt on for all three."
-        detail.save()
-        guard detail.draft == nil, detail.failure == nil else { fatalError("The fixture's notes were not saved") }
-    }
-
-    /// The demo's Avg RPE on Workout complete, 8.0: Weighted Pull-up 9, Overhead Press 8 and Hammer Curl 8, beside
-    /// Barbell Row 8, Plyo Push-up 7 and Copenhagen Plank 8.
-    private static func rateAsTheDemo(in store: Store) throws {
-        for (id, rpe) in [("weighted-pull-up", 9), ("overhead-press", 8), ("hammer-curl", 8)] {
-            try store.rate(exerciseID: id, rpe: rpe)
-        }
     }
 
     /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are

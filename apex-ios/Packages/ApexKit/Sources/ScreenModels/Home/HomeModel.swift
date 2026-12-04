@@ -19,14 +19,27 @@ import Training
     public private(set) var failureTitle = ""
     /// The app's version and build, "0.1.0 (1)", which Settings shows. The app sets it from its bundle.
     public var version = ""
+    /// The system's notifications (`Notifications`): the permission Settings asks, and the check-in's reminder
+    /// Home schedules after every read. The app sets the system's; a designed state its own.
+    public var notifications: any Notifications = NoNotifications() {
+        didSet {
+            reminders = NoticeQueue(.painCheckIn, notifications: notifications)
+            remind()
+        }
+    }
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
+    /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
+    /// app sets it.
+    var startWorkout: () -> Void = {}
 
     /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
     /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
     /// design has no form without one, so the card is left out and no number is made up.
     public private(set) var recovery: RecoveryCard?
     private let recoverySource: (any RecoverySource)?
+    /// The check-in's reminder on its way to the system: in order, once (`PlugQueue`).
+    @ObservationIgnored private var reminders = NoticeQueue(.painCheckIn, notifications: NoNotifications())
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `recovery` is where the Recovery card reads from, through its gateway; nil for none, which gives no card.
@@ -39,6 +52,16 @@ import Training
         recoverySource = recovery
         readRecovery()
     }
+
+    /// Asks for the check-in's reminder as the last read found it: every save, answer, edit, delete and switch
+    /// rings the bell and comes through `refresh`, so it never outlives what it is about.
+    private func remind() {
+        reminders.ask(checkIn.reminder)
+    }
+
+    // periphery:ignore - awaited by the Mac tests, which check what reached the gateway
+    /// Waits for the reminder asked last.
+    public func reminded() async { await reminders.settled() }
 
     /// The program the app is on as Home's cards show its run, or that none is active, or the failure of the read
     /// that would say which. Never "no program" without a read that found none.
@@ -74,13 +97,15 @@ import Training
         }
     }
 
-    /// The button of the card in Today's place. Start Workout opens the Workout tab, as the Home demo wires it and
-    /// its Preview session (home-decisions 4c): starting a session there is the Workout segments'. Resume Workout
-    /// opens it too, where the workout runs. The evening card is its own button: it opens the workout's Session
+    /// The button of the card in Today's place. Start Workout starts today's session, as the Workout tab's does
+    /// (Ben, 2026-12-03, on the phone: "if you press start workout, it should just start the workout"; the demo
+    /// opened the tab, home-decisions 4c); Preview session is what opens the tab. Resume Workout opens it too, where
+    /// the workout runs. The evening card is its own button: it opens the workout's Session
     /// detail (Home Explorations 13c, 20e). A rest day has no button.
     public func primary(of today: TodayCard) {
         switch today {
-        case .workout, .resume: showWorkout()
+        case .workout: startWorkout()
+        case .resume: showWorkout()
         case .evening(let card): openSession(card.workoutID)
         case .paused: resume()
         case .upNext: openPrograms()
@@ -116,6 +141,7 @@ import Training
     public func refresh() {
         programs.refresh()
         checkIn.refresh()
+        remind()
         readRecovery()
         for case .history(let history) in path {
             history.storageChanged()
@@ -164,7 +190,7 @@ import Training
 
     /// Home's gear: Settings.
     public func openSettings() {
-        path.append(.settings(programs.settings(version: version)))
+        path.append(.settings(programs.settings(version: version, notifications: notifications)))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
@@ -186,9 +212,10 @@ import Training
 
     /// A History row, a done session's row in the overview, or Calendar's done card: the workout's Session detail,
     /// which leaves the path once it is deleted or found gone. A workout already gone pushes nothing.
-    func openSession(_ id: UUID) {
+    func openSession(_ id: UUID, at exercise: Exercise.ID? = nil) {
         let detail = sessionDetail(id)
         guard detail.page != .loaded(nil) else { return }
+        detail.focus = exercise
         detail.leave = { [weak self, weak detail] in
             self?.path.removeAll { if case .sessionDetail(let shown) = $0 { shown === detail } else { false } }
         }
@@ -201,7 +228,7 @@ import Training
     private func openExercise(_ exercise: Exercise) {
         programs.exerciseDetail(of: exercise).push(
             onto: { [weak self] in self?.path.append(.exercise($0, $1)) },
-            openingSessions: { [weak self] in self?.openSession($0) })
+            openingSessions: { [weak self] in self?.openSession($0, at: $1) })
     }
 
     /// The run's Program summary, its rows opening Exercise detail on Home's path.

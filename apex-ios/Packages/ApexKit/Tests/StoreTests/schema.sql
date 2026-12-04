@@ -3,7 +3,8 @@ CREATE TABLE estimated_max (
     lift_id TEXT NOT NULL UNIQUE CHECK (lift_id <> '' AND lift_id NOT GLOB '*[^a-z0-9-]*'),
     pounds REAL NOT NULL CHECK (pounds > 0 AND pounds < 10000),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'), kilograms REAL
+    CHECK (kilograms IS NULL OR (kilograms > 0 AND kilograms < 4536)),
     CHECK (updated_at >= created_at)
 ) STRICT;
 
@@ -136,13 +137,12 @@ CREATE TABLE program_week_start (
 
 CREATE UNIQUE INDEX program_week_start_day ON program_week_start (run_id, chosen_on);
 
-CREATE TABLE setting (
+CREATE TABLE "setting" (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
-    name TEXT NOT NULL,
-    value TEXT NOT NULL,
+    name TEXT NOT NULL CHECK (name <> ''),
+    value TEXT NOT NULL CHECK (value <> ''),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    CHECK ((name = 'weight' AND value IN ('lb', 'kg')) OR (name = 'distance' AND value IN ('mi', 'km'))),
     CHECK (updated_at >= created_at)
 ) STRICT;
 
@@ -190,7 +190,7 @@ CREATE TABLE workout_exercise (
     exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
     rpe INTEGER CHECK (rpe IS NULL OR rpe BETWEEN 6 AND 10),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'), sets INTEGER CHECK (sets IS NULL OR sets >= 1),
     CHECK (updated_at >= created_at)
 ) STRICT;
 
@@ -278,7 +278,8 @@ CREATE TABLE workout_set (
     logged_zone TEXT CHECK (logged_zone IS NULL OR logged_zone <> ''),
     rest_skipped INTEGER NOT NULL DEFAULT 0 CHECK (rest_skipped IN (0, 1)),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'), kilograms REAL
+    CHECK (kilograms IS NULL OR (kilograms >= 0 AND kilograms < 4536 AND pounds IS NOT NULL)),
     CHECK ((logged_at IS NULL) = (logged_zone IS NULL)),
     CHECK (updated_at >= created_at)
 ) STRICT;

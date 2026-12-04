@@ -10,13 +10,13 @@ import Training
 /// 6:40 PM (9b); a PR on each of the demo's PR days (its `PRD`) but Fri Sep 18, whose session holds nothing that
 /// takes a weight; two sets short on a day whose date divides by 4. Every set of reps of an exercise that takes a
 /// weight is 5 at one weight an exercise, raised 5 lb on its PR day, so a record is set then and only
-/// then (`HistoryFixtureTests` holds the days). The demo's runs logged apart from a session are not in it: the app
-/// logs none yet.
+/// then (`HistoryFixtureTests` holds the days). Its runs are written apart (`writeRuns`), by the states that show
+/// them, so no other screen's picture moves.
 enum HistoryFixture {
     private static let foundationsStart = Day.fixture("2026-07-06")
-    private static let pillarsStart = Day.fixture("2026-08-03")
-    private static let last = Day.fixture("2026-09-23")
-    private static let missed = Set(["2026-08-07", "2026-09-15", "2026-09-21"].map(Day.fixture))
+    static let pillarsStart = Day.fixture("2026-08-03")
+    static let last = Day.fixture("2026-09-23")
+    static let missed = Set(["2026-08-07", "2026-09-15", "2026-09-21"].map(Day.fixture))
     /// The demo's `PRD`: on that day, the session's first and second exercise of reps with a weight that set a record.
     private static let records: [String: [Int]] = [
         "2026-07-29": [0], "2026-08-11": [0], "2026-08-13": [1], "2026-08-15": [0], "2026-08-17": [0, 1],
@@ -170,6 +170,7 @@ extension DesignedState {
     @MainActor private func history() -> AppModel {
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: .fixture("2026-09-24")) {
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory)
+            try HistoryFixture.writeRuns(into: $0)
         }
         let history = programs.history()
         // The demo's filter button: the sheet open, Body part open, nothing picked.
@@ -193,6 +194,8 @@ extension DesignedState {
                 missed: [.fixture("2026-08-07"), .fixture("2026-08-17")],
                 twoADay: .fixture("2026-08-18")
             )
+            try HistoryFixture.writeRuns(
+                into: $0, through: today.adding(days: -1), missed: [.fixture("2026-08-07"), .fixture("2026-08-17")])
             if self == .calendarEndedRun { try $0.endRun(on: .fixture("2026-08-18")) }
         }
         let home = HomeModel(programs: programs, recovery: SampleRecovery())
@@ -210,18 +213,17 @@ extension DesignedState {
     /// day, Sunday Oct 18, seen the Monday after, its summary opened from Home's program-complete card. Ended
     /// (summaryEnded.dc.html): the same sample to Wednesday Aug 19 and the run ended on Thursday Aug 20, the day the
     /// mocks are drawn on, its summary opened from Home's ended card two days later. The numbers are the sample's,
-    /// not the demo's.
+    /// not the demo's. In kilograms (`summary.kilograms`): the finished run's, with the Weight setting at kg.
     @MainActor func summary() -> AppModel {
         let ended = self == .summaryEnded
         let today = Day.fixture(ended ? "2026-08-22" : "2026-10-19")
+        let last = Day.fixture(ended ? "2026-08-19" : "2026-10-18")
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
-            try HistoryFixture.write(
-                into: $0,
-                programs: Program.samplesForHistory,
-                through: .fixture(ended ? "2026-08-19" : "2026-10-18"),
-                forSummary: true
-            )
+            try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, through: last, forSummary: true)
+            try HistoryFixture.writeRuns(into: $0, through: last)  // the Cardio section's
+
             if ended { try $0.endRun(on: .mockToday) }
+            if self == .summaryKilograms { try $0.setWeightUnit(.kilograms) }
         }
         let home = HomeModel(programs: programs, recovery: SampleRecovery())
         home.openSummary()
@@ -366,7 +368,7 @@ extension DesignedState {
     }
 
     /// The day the Calendar demo's chip picks for a day state: Done Thu Aug 13, Two sessions Tue Aug 18, Missed Mon
-    /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19. Nil for any other state.
+    /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19, Run day Fri Aug 14, Rest + run Sun Aug 16. Nil for any other state.
     var pickedInCalendar: String? {
         switch self {
         case .calendarDone: "2026-08-13"
@@ -374,6 +376,8 @@ extension DesignedState {
         case .calendarMissed: "2026-08-17"
         case .calendarUpcoming: "2026-08-24"
         case .calendarRest: "2026-08-19"
+        case .calendarRunDay: "2026-08-14"
+        case .calendarRestRun: "2026-08-16"
         case .calendarEndedRun: "2026-08-17"
         default: nil
         }

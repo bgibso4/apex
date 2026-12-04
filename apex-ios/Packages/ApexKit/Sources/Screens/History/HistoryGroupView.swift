@@ -44,14 +44,19 @@ struct HistoryGroupView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(card.rows.enumerated()), id: \.element.id) { index, row in
                             if index > 0 { Hairline() }
-                            // The system's plain press (a dim while held): the demo draws none, and a tap
-                            // shows that it was taken (Ben's first review: "there's no feedback on that").
-                            Button {
-                                open(row)
-                            } label: {
-                                HistoryRowView(row: row).contentShape(.rect)
+                            // The card press every card takes (Ben, 2026-12-03, on the phone: "We probably should
+                            // align the clicks together").
+                            if row.workoutID != nil {
+                                Button {
+                                    open(row)
+                                } label: {
+                                    HistoryRowView(row: row).contentShape(.rect)
+                                }
+                                .buttonStyle(.cardPress)
+                            } else {
+                                // A run's own row: no press until it can open the run (HistoryModel.open).
+                                HistoryRowView(row: row)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }

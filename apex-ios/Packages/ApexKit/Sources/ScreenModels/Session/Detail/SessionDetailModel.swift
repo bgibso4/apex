@@ -22,6 +22,9 @@ import Training
     public var isAskingToDiscard = false
     /// The remove-exercise trash was tapped: the system's dialog asks about this card.
     public var removing: SessionExerciseCard?
+    /// The exercise whose card the page opens at: set when a row of its Exercise detail opened the workout ("already
+    /// scrolled to the exercise": APEX README, Exercise detail). Nil from every other way in, which opens at the top.
+    public var focus: Exercise.ID?
     /// Storage changed since the last read: it is read again when next shown, never at each write.
     private var isStale = false
     /// The workout as last read: what Edit session starts from.
@@ -32,7 +35,7 @@ import Training
     /// Pushes an exercise's Exercise detail on the path the page is on. Whoever pushed it sets it.
     var showExercise: (Exercise) -> Void = { _ in }
 
-    private let storage: any SessionDetailStorage & UnitsStorage
+    private let storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage
     /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
     /// made is named as edited (`ExerciseCatalog`).
     private let programs: () -> [Program]
@@ -42,7 +45,7 @@ import Training
     /// `recovery` is where That day reads from, through its gateway; nil for none, which leaves the card out.
     public init(
         id: UUID,
-        storage: any SessionDetailStorage & UnitsStorage,
+        storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage,
         recovery: (any RecoverySource)? = nil,
         programs: @autoclosure @escaping () -> [Program] = Program.builtIn
     ) {
@@ -71,6 +74,7 @@ import Training
                 session: session,
                 workout: workout,
                 recovery: recovery(on: workout.record.day),
+                runs: try runs(with: workout.record),
                 measures: Measures(try storage.units()))
         }
         if case .loaded(nil) = page { leave() }
@@ -87,6 +91,8 @@ import Training
     /// ••• › Edit session: the page turns to its edit form, on the workout as last read.
     public func startEditing() {
         draft = record.flatMap(SessionDraft.init)
+        // The page opens at the exercise once: Edit session, and the page it comes back to, open at their tops.
+        focus = nil
     }
 
     /// The form's change to the draft: taken only while Edit session is open. A field writes once more as the form
@@ -146,6 +152,14 @@ import Training
             try storage.deleteWorkout(id)
         }
         if failure == nil { leave() }
+    }
+
+    /// The runs of the workout's day that go with it (`CardioFold`): a day with no run reads nothing more.
+    private func runs(with record: WorkoutRecord) throws -> [LoggedRun] {
+        let runs = try storage.loggedRuns().filter { $0.day == record.day }
+        guard !runs.isEmpty else { return [] }
+        let workouts = try storage.history().flatMap(\.workouts).filter { $0.day == record.day }
+        return CardioFold(runs: runs, workouts: workouts).runs(with: record)
     }
 
     /// The day's recovery: nil with no source, nothing that day, or a read that failed (logged: context from

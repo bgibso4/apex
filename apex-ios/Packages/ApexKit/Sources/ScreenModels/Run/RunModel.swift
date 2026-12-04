@@ -6,7 +6,7 @@ import Training
 
 /// The Run tab's model: one read of the logged runs and the units, and the page made of them (plan
 /// 2026-12-03-run-tab). It reads when the tab is shown, and again when storage changed since. Log a run, a run's
-/// detail sheet, Edit run and Delete run open from it.
+/// detail sheet, Edit run and Delete run open from it, and Runs and Trends are pushed on its path.
 @Observable public final class RunModel {
     /// The page, or the failure of the read it comes from: never an empty page. Nil until the tab is first shown:
     /// launching the app does not pay for the read.
@@ -21,25 +21,40 @@ import Training
     public var failure: StorageFailure?
     /// Runs kept from a sheet: the success haptic plays on each (as Home's check-in).
     public private(set) var saves = 0
+    /// What the write that made the page did: Recent runs moves by it (u3, u4). Nil after a plain read or an edit.
+    public private(set) var change: RunChange?
+    /// The tab's pushed pages.
+    public var path: [RunDestination] = []
 
     /// What the page was made of: the sheets open on it.
     private var runs: [LoggedRun] = []
     private var measures = Measures.standard
 
-    private let storage: any RunLogStorage & UnitsStorage
+    private let storage: any RunLogStorage & UnitsStorage & HistoryStorage
     private let today: () -> Day
+    /// The app's programs and where they stand: Trends' Program pages are Progress's, from the same read.
+    private let programs: [Program]
+    private let source: () -> ProgressModel.Source
     private var isStale = true
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(storage: any RunLogStorage & UnitsStorage, today: @escaping () -> Day) {
+    init(
+        storage: any RunLogStorage & UnitsStorage & HistoryStorage,
+        today: @escaping () -> Day,
+        programs: [Program],
+        source: @escaping () -> ProgressModel.Source
+    ) {
         self.storage = storage
         self.today = today
+        self.programs = programs
+        self.source = source
     }
 
     /// The tab is shown: read if it never was, and again if storage changed since.
     public func appear() {
         guard isStale else { return }
         isStale = false
+        change = nil
         var read: (runs: [LoggedRun], measures: Measures)?
         page = .reading("Run", logger: Self.logger) { [storage, today] in
             let runs = try storage.loggedRuns()
@@ -48,6 +63,15 @@ import Training
             return RunPage(runs, today: today(), measures: measures)
         }
         if let read { (runs, measures) = read }
+    }
+
+    /// Show all: Runs.
+    public func showAll() { path.append(.runs) }
+
+    /// A trend tile: Trends, over the runs read and the program runs read now (Progress's read).
+    public func openTrends() {
+        let programRuns = ProgressModel.read(storage, programs, source()).map(\.runs)
+        path.append(.trends(RunTrendsModel(runs: runs, programRuns: programRuns, today: today(), measures: measures)))
     }
 
     /// Log a run: the sheet, on today.
@@ -76,7 +100,7 @@ import Training
         failure = StorageFailure.writing("Delete run", logger: Self.logger) { try storage.deleteRun(id) }
         guard failure == nil else { return }
         detail = nil
-        reread()
+        reread(after: .deleted(id))
     }
 
     /// Storage changed (the bell), or the day may have: read again when next shown.
@@ -90,15 +114,16 @@ import Training
             if failure == nil {
                 logging = nil
                 saves += 1
-                reread()
+                reread(after: run == nil ? .added(kept.id) : nil)
             }
             return failure
         }
     }
 
-    /// After a write: the page again now, not at the next appear.
-    private func reread() {
+    /// After a write: the page again now, not at the next appear, and what the write did.
+    private func reread(after change: RunChange?) {
         isStale = true
         appear()
+        self.change = change
     }
 }

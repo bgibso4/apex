@@ -262,11 +262,11 @@ extension Store: WorkoutStorage {
         try database.execute(
             sql: """
                 INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                    logged_at, logged_zone, created_at, updated_at)
-                SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
+                    kilograms, logged_at, logged_zone, created_at, updated_at)
+                SELECT ?, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workout WHERE finished_at IS NULL
                 ON CONFLICT (workout_id, exercise_id, set_number) DO UPDATE SET
                     pounds = excluded.pounds, reps = excluded.reps, seconds = excluded.seconds,
-                    meters = excluded.meters,
+                    meters = excluded.meters, kilograms = excluded.kilograms,
                     logged_at = COALESCE(excluded.logged_at, logged_at),
                     logged_zone = COALESCE(excluded.logged_zone, logged_zone),
                     rest_skipped = CASE WHEN excluded.logged_at IS NULL THEN rest_skipped ELSE 0 END,
@@ -274,7 +274,7 @@ extension Store: WorkoutStorage {
                 """,
             arguments: [
                 Stored.id(UUID()), exerciseID, number, values.pounds, values.reps, values.seconds, values.meters,
-                logged?.moment, logged?.zone, made, made,
+                values.kilograms, logged?.moment, logged?.zone, made, made,
             ]
         )
     }
@@ -298,6 +298,7 @@ extension Store: WorkoutStorage {
             notes: withWhatItHolds ? try notes(ofWorkout: id, in: database) : WorkoutNotes(),
             order: withWhatItHolds ? try order(ofWorkout: id, in: database) : [],
             changes: withWhatItHolds ? try changes(ofWorkout: id, in: database) : [],
+            setCounts: withWhatItHolds ? try setCounts(ofWorkout: id, in: database) : [:],
             id: try Stored.uuid(id)
         )
     }
@@ -320,7 +321,7 @@ extension Store: WorkoutStorage {
         let rows = try Row.fetchAll(
             database,
             sql: """
-                SELECT exercise_id, set_number, pounds, reps, seconds, meters, logged_at, rest_skipped
+                SELECT exercise_id, set_number, pounds, reps, seconds, meters, kilograms, logged_at, rest_skipped
                 FROM workout_set WHERE workout_id = ? ORDER BY exercise_id, set_number
                 """,
             arguments: [id]
@@ -335,6 +336,14 @@ extension Store: WorkoutStorage {
             rows.compactMap { row in
                 ProtocolPart(rawValue: row["part"]).map { ProtocolTick($0, row["name"]) }
             })
+    }
+
+    static func setCounts(ofWorkout id: String, in database: Database) throws -> [Exercise.ID: Int] {
+        let rows = try Row.fetchAll(
+            database,
+            sql: "SELECT exercise_id, sets FROM workout_exercise WHERE workout_id = ? AND sets IS NOT NULL",
+            arguments: [id])
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0["exercise_id"], $0["sets"]) })
     }
 
     private static func ratings(ofWorkout id: String, in database: Database) throws -> [Exercise.ID: Int] {

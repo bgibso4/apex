@@ -94,3 +94,17 @@ The rest of the app's 0.43 s first render could be looked at with a Time Profile
 - Done: the measurement above; #253 merged (exercise.archiveAsk's picture waits for its dialog), make device after it.
 - In flight: this PR (#251), main merged in locally, not pushed; held by the lead while the Mac is short of memory.
 - Next, on the lead's go: push, `make gate`, merge on green.
+
+## 2026-12-03: launches slower again, journeys split to make room (perf1)
+
+Two journeys came near or over 20 s on calm gates. Each was split where it walked two flows, and no step that proves a kill and restore was dropped. #294 split `LiveWorkoutJourneyTests` after 21.1 s. This branch splits `PauseProgramJourneyTests` after 19.5 s.
+
+Splitting cannot get a two-launch journey much lower, because XCUITest's launch steps grew. Readings from `make steady` on the Pause kill test at 14:50 (`CPU 81% idle, load 10.03 · calm`, four simulators booted):
+
+| Step | First launch | Relaunch after the kill | Quiet Mac, 2026-12-02 |
+|---|---|---|---|
+| Setting up automation session | 4.2 s | 3.1 s | 1.95 s |
+| Wait for the app to idle | 1.9 s | 2.2 s | 1.55 s |
+| The whole launch | 6.9 s | 5.4 s | 4.8 s |
+
+That run's two launches and the kill took 13.4 s of its 17.2 s. A two-launch journey therefore spends 11 to 14 s before its first step, depending on the Mac. Proposal 1 above still stands: whether the limit counts XCUITest's launches is Ben's call. One lever is the worker's, and is not taken here: a test-support launch flag that opens the fresh database with Pillars already running, in the way `-Maxes` gives every lift a max. It would save about 1.2 s in every journey that starts Pillars.

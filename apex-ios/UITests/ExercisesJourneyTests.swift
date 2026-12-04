@@ -37,9 +37,10 @@ final class ExercisesJourneyTests: XCTestCase {
 
         app.buttons["exercise.more"].tap()
         app.buttons["Archive"].tap()
-        let confirm = app.buttons["Archive Zq Press"]
-        XCTAssertTrue(confirm.appears(within: 5), failure(in: app, "Archive did not ask"))
-        confirm.tap()
+        // The question names the exercise in its message; its button reads "Archive" (decisions page, card 28).
+        let asked = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Zq Press leaves'")).firstMatch
+        XCTAssertTrue(asked.appears(within: 5), failure(in: app, "Archive did not ask"))
+        app.buttons["Archive"].firstMatch.tap()
         let archived = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Archived '")).firstMatch
         XCTAssertTrue(archived.appears(within: 5), failure(in: app, "The page does not say it is archived"))
         app.navigationBars.buttons.firstMatch.tap()

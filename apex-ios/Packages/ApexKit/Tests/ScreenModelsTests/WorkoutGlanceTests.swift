@@ -130,7 +130,15 @@ struct WorkoutGlanceTests {
     @Test func theCardsFaceFollowsTheRest() {
         let ends = Date(timeIntervalSince1970: 1_000)
         let exercise = WorkoutGlance.Current(
-            name: "Back Squat", set: 3, sets: 4, words: "245 lb × 8", big: "245", dots: [.done, .done, .next, .toCome])
+            exerciseID: "back-squat",
+            name: "Back Squat",
+            set: 3,
+            sets: 4,
+            words: "245 lb × 8",
+            big: "245",
+            dots: [.done, .done, .next, .toCome],
+            logButton: nil
+        )
         let resting = WorkoutGlance(session: "Lower", startedAt: .distantPast, exercise: exercise, restEndsAt: ends)
 
         #expect(resting.face(at: ends.addingTimeInterval(-1)) == .resting(until: ends))

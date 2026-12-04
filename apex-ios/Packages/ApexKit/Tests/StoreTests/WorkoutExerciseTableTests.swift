@@ -79,6 +79,39 @@ struct WorkoutExerciseTableTests {
         try Rating().insert(into: queue)
     }
 
+    /// Edit sets' count (migration `v23`, plan 2026-12-03-edit-sets): none, the plan's count, or 1 and up.
+    @Test(arguments: [nil, 1, 3, 12] as [Int?])
+    func anExerciseTakesASetCountOfOneAndUpOrNone(sets: Int?) throws {
+        let queue = try migrated()
+        try Rating().insert(into: queue)
+        try queue.write {
+            try $0.execute(sql: "UPDATE workout_exercise SET sets = ?", arguments: [sets])
+        }
+    }
+
+    @Test(arguments: [0, -1])
+    func aSetCountUnderOneIsRefused(sets: Int) throws {
+        let queue = try migrated()
+        try Rating().insert(into: queue)
+        #expect(throws: DatabaseError.self) {
+            try queue.write { try $0.execute(sql: "UPDATE workout_exercise SET sets = ?", arguments: [sets]) }
+        }
+    }
+
+    /// The migration after `v22` adds the count and leaves every row before it with none: the plan's count, so
+    /// every workout already stored reads as it did.
+    @Test func theSetCountKeepsTheRowsBeforeIt() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v22")
+        try insertWorkout(into: queue)
+        try Rating().insert(into: queue)
+        try Migrations.migrator.migrate(queue)
+
+        let row = try queue.read { try Row.fetchOne($0, sql: "SELECT rpe, sets FROM workout_exercise") }
+        #expect(row?["rpe"] as Int? == 8)
+        #expect(row?["sets"] as Int? == nil)
+    }
+
     private static func id(_ number: Int) -> String {
         "00000000-0000-4000-8000-00000000000\(number)"
     }

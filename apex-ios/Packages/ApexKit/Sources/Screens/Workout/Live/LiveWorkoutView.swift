@@ -48,6 +48,8 @@ struct LiveWorkoutView: View {
                             segments: model.parts.map { ($0.title, $0) },
                             selection: Binding(get: { model.part }, set: model.show)
                         )
+                        // Edit sets stays on the Exercises part (plan 2026-12-03-edit-sets).
+                        .disabled(model.isEditingSets)
                         .padding(.top, Metric.headerToTabs - Tokens.Spacing.cardGap)
                     }
                     part(model.part)
@@ -89,40 +91,48 @@ struct LiveWorkoutView: View {
         // buttons, and the page starts 52 pt lower (as `TabPage`'s).
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                // Rises the demo's 7 as it fades in, over its 0.22 s.
-                Text(model.session.name)
-                    .font(Tokens.Typography.miniTitle)
-                    .foregroundStyle(Tokens.Color.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(Metric.miniTitleLeast)
-                    .opacity(showsMiniTitle ? 1 : 0)
-                    .offset(y: showsMiniTitle ? 0 : Tokens.Motion.Distance.miniTitleRise)
-                    .animation(Tokens.Motion.miniTitle, value: showsMiniTitle)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                // Apple's own menu, never a drawn one (APEX README, Forms and editing).
-                // The demo's glyph is white, not the accent.
-                Menu("More", systemImage: "ellipsis") {
-                    Section {
-                        Button("Add exercise", systemImage: "plus", action: model.openAdd)
-                        Button("Reorder", systemImage: "line.3.horizontal", action: model.openReorder)
-                    }
-                    Section {
-                        Button("Finish workout", systemImage: "flag.checkered", action: model.askToFinish)
-                        Button("Discard workout", systemImage: "trash", role: .destructive, action: model.askToDiscard)
-                    }
+            if model.isEditingSets {
+                editingBar
+            } else {
+                ToolbarItem(placement: .principal) {
+                    // Rises the demo's 7 as it fades in, over its 0.22 s.
+                    Text(model.session.name)
+                        .font(Tokens.Typography.miniTitle)
+                        .foregroundStyle(Tokens.Color.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(Metric.miniTitleLeast)
+                        .opacity(showsMiniTitle ? 1 : 0)
+                        .offset(y: showsMiniTitle ? 0 : Tokens.Motion.Distance.miniTitleRise)
+                        .animation(Tokens.Motion.miniTitle, value: showsMiniTitle)
                 }
-                .tint(Tokens.Color.text)
-                .confirmationDialog(
-                    title, isPresented: isAsking(\.isDialog), titleVisibility: .visible, presenting: model.question
-                ) { question in
-                    switch question {
-                    case .discard: Button("Discard Workout", role: .destructive, action: model.confirmDiscard)
-                    case .stale: EmptyView()
+                ToolbarItem(placement: .topBarTrailing) {
+                    // Apple's own menu, never a drawn one (APEX README, Forms and editing).
+                    // The demo's glyph is white, not the accent.
+                    Menu("More", systemImage: "ellipsis") {
+                        Section {
+                            Button("Add exercise", systemImage: "plus", action: model.openAdd)
+                            Button("Reorder", systemImage: "line.3.horizontal", action: model.openReorder)
+                            Button("Edit sets", systemImage: "pencil") {
+                                withAnimation(Tokens.Motion.smooth) { model.editSets() }
+                            }
+                        }
+                        Section {
+                            Button("Finish workout", systemImage: "flag.checkered", action: model.askToFinish)
+                            Button(
+                                "Discard workout", systemImage: "trash", role: .destructive, action: model.askToDiscard)
+                        }
                     }
-                } message: { question in
-                    if case .discard = question { Text("Nothing you logged in it will be saved.") }
+                    .tint(Tokens.Color.text)
+                    .confirmationDialog(
+                        title, isPresented: isAsking(\.isDialog), titleVisibility: .visible, presenting: model.question
+                    ) { question in
+                        switch question {
+                        case .discard: Button("Discard Workout", role: .destructive, action: model.confirmDiscard)
+                        case .stale: EmptyView()
+                        }
+                    } message: { question in
+                        if case .discard = question { Text("Nothing you logged in it will be saved.") }
+                    }
                 }
             }
         }
@@ -224,71 +234,14 @@ struct LiveWorkoutView: View {
     private func part(_ part: WorkoutPart) -> some View {
         switch part {
         case .warmUp, .postWorkout:
-            ProtocolCardView(rows: model.protocols(of: part)) { model.tick(protocol: $0, of: part) }
+            ProtocolCardView(
+                rows: model.protocols(of: part),
+                tick: { model.tick(protocol: $0, of: part) },
+                toggleSteps: { model.toggleSteps(of: $0, in: part) }
+            )
         case .exercises:
             exercises
         }
-    }
-
-    /// The cards in the session's order; a superset's members inside one card, whose heading holds the rest after
-    /// a round, or the round it is on (the live demo; issue 152, 8).
-    private var exercises: some View {
-        let rest = model.workout.rest(at: model.moment)
-        let left = model.restLeft(at: model.moment)
-        return ForEach(groups, id: \.first?.card.id) { group in
-            if let place = group.first?.superset {
-                let resting = rest.map { rest in group.contains { $0.card.id == rest.exerciseID } } ?? false
-                SupersetCardView(
-                    restLeft: resting ? left : nil,
-                    rounds: model.roundNote(ofSuperset: place),
-                    skipRest: model.skipRest
-                ) {
-                    ForEach(group, id: \.card.id) { item in
-                        cardView(item.card, isMember: true)
-                    }
-                }
-            } else if let item = group.first {
-                cardView(item.card, isMember: false)
-            }
-        }
-    }
-
-    /// The cards as they are drawn: each exercise on its own, and a superset's members together.
-    private var groups: [[(card: ExerciseCard, superset: Int?)]] {
-        model.cards.reduce(into: []) { groups, item in
-            if let place = item.superset, groups.last?.first?.superset == place {
-                groups[groups.count - 1].append(item)
-            } else {
-                groups.append([item])
-            }
-        }
-    }
-
-    /// A card, with its clock (`LiveWorkoutModel.clock(of:at:)`): a member's is its set running alone, the rest
-    /// being the superset's heading's.
-    private func cardView(_ card: ExerciseCard, isMember: Bool) -> some View {
-        let id = card.id
-        return ExerciseCardView(
-            card: card,
-            isOpen: model.openExercise == id,
-            isMember: isMember,
-            clock: model.clock(of: id, at: model.moment),
-            actions: ExerciseCardView.Actions(
-                open: { model.open(id) },
-                close: { model.close(id) },
-                tick: { model.tick(id, set: $0) },
-                edit: { model.edit(id, set: $0) },
-                skipRest: model.skipRest,
-                rate: { model.rate(id, rpe: $0) },
-                rateUntouched: { model.rateUntouched(id) },
-                letGo: { withAnimation(Tokens.Motion.smooth) { model.ratingLetGo(id) } },
-                answer: { taken in withAnimation(Tokens.Motion.smooth) { model.answer(id, taken: taken) } },
-                undoAnswer: { withAnimation(Tokens.Motion.smooth) { model.undoAnswer(id) } },
-                detail: { model.detail(id) },
-                note: { model.openNote(id) },
-                swap: { model.swapTapped(id) }
-            )
-        )
     }
 
     private var endButton: some View {
@@ -303,6 +256,8 @@ struct LiveWorkoutView: View {
             if case .continue = button { model.continueOn() } else { model.askToFinish() }
         }
         .buttonStyle(EndButtonStyle(fill: fill))
+        // Finishing waits until Edit sets is kept or closed.
+        .disabled(model.isEditingSets)
         .accessibilityIdentifier("live.end")
     }
 }

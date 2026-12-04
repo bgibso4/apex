@@ -38,7 +38,7 @@ struct SetMaxSheet: View {
                     line
                 }
             }
-            .keyboardForm($typing, name: "Est. 1RM")
+            .keyboardForm($typing)
         }
         .onAppear { typing = takesFocusOnAppear }
         .failureAlert(model.failureTitle, failure: $model.failure)
@@ -67,7 +67,7 @@ struct SetMaxSheet: View {
                     .foregroundStyle(Tokens.Color.text)
                     .fixedSize()
                     .accessibilityIdentifier("setMax.pounds")
-                Text("lb")
+                Text(model.unit)
                     .font(Tokens.Typography.meta)
                     .foregroundStyle(Tokens.Color.textMuted)
             }

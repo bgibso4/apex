@@ -51,7 +51,8 @@ struct DesignedStateTests {
         #expect(today.title == "Upper Strength · Heavy Pull")
     }
 
-    /// The Home demo's check-in switch is on in all three of its states (`ckOn`): Tuesday's session, not yet rated.
+    /// The Home demo's check-in switch is on in all three of its states (`ckOn`): Tuesday's run, its Pain after not
+    /// given, in the demo's words.
     @Test(arguments: [DesignedState.homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn])
     func everyHomeStateShowsTheMocksCheckIn(state: DesignedState) {
         let card = state.appModel().home.checkIn.card
@@ -59,14 +60,15 @@ struct DesignedStateTests {
             Issue.record("\(state.rawValue) shows no check-in: \(card)")
             return
         }
-        #expect(card.context == "Tue’s Upper Strength · Heavy Push · 32 min")
-        #expect(card.sheetEyebrow == "Check-in · Workout 2 days ago")
+        #expect(card.context == "Tue’s run · 32 min · 3.4 mi")
+        #expect(card.sheetEyebrow == "Check-in · Run 2 days ago")
+        #expect(card.sheetContext == "Tue, Aug 18 · 32 min · 3.4 mi")
     }
 
     /// The demo's Rate tapped on its opening state: the sheet open on Tuesday's check-in, nothing picked.
     @Test func homeCheckInOpensTheSheet() {
         let checkIn = DesignedState.homeCheckIn.appModel().home.checkIn
-        #expect(checkIn.asking?.context == "Tue’s Upper Strength · Heavy Push · 32 min")
+        #expect(checkIn.asking?.context == "Tue’s run · 32 min · 3.4 mi")
         #expect(checkIn.pain == nil)
     }
 

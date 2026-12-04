@@ -9,7 +9,7 @@ import Training
 /// The live workout, Workout complete and the lock-screen card in the Weight setting (README "Units"; units plan U2),
 /// against the real store in memory (`LiveFixture`: the Workout demo's Pillars on Thursday 2026-08-20). Barbell Row
 /// was done last week at 160 × 8 and Weighted Pull-up at 42.5 × 8. In pounds every word is as the live tests say;
-/// here, the same in kilograms. The set editor stays in pounds until kilograms can be typed (U5).
+/// here, the same in kilograms. A weight typed in kilograms: `KilogramsTypedTests`.
 struct LiveUnitsTests {
     private let fixture: LiveFixture
     private var store: Store { fixture.store }
@@ -41,6 +41,23 @@ struct LiveUnitsTests {
         // 160 lb: 72.6 kg.
         #expect(try card(live).lastLine == "Last 72.6 kg × 8 · 8 · 8 · 8 · RPE 8")
         #expect(try card(live).rows.map(\.load) == ["72.6", "72.6", "72.6", "72.6"])
+    }
+
+    /// A main lift's weight is filled in from its est. 1RM to the setting's step: 2.5 kg, so the set shows the
+    /// weight the plan shows (U3's `Measures.plannedWeight`), never one a pound step put at "117.9".
+    @Test func aMainLiftIsFilledInToTheKilogramStep() throws {
+        try store.setWeightUnit(.kilograms)
+        try store.setEstimatedMax(260, for: "weighted-pull-up")
+        let (_, live) = try fixture.started()
+
+        let entry = try #require(live.workout.exercises.first { $0.exercise.id == "weighted-pull-up" })
+        let percent = try #require(entry.planned.percent)
+        let kilograms = Measures(Units(weight: .kilograms, distance: .miles))
+        let filled = try #require(entry.rows.first?.values.pounds)
+        #expect(filled == kilograms.plannedWeight(percent: percent, of: 260))
+        let shown = try #require(Double(try card(live, "weighted-pull-up").rows[0].load))
+        #expect(shown.remainder(dividingBy: 2.5) == 0)
+        #expect(filled != Measures.standard.plannedWeight(percent: percent, of: 260))
     }
 
     /// The prompt offers its weight in kilograms; ✕ says the weight kept in kilograms.

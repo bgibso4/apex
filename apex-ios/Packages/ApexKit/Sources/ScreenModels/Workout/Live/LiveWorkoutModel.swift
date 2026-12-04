@@ -26,6 +26,8 @@ import Training
     public private(set) var part: WorkoutPart
     /// The exercise whose card is open. One at a time.
     public internal(set) var openExercise: Exercise.ID?
+    /// The protocols whose steps are open, several at once. The screen's alone: never stored, so a kill closes them.
+    var openProtocols: Set<ProtocolTick> = []
     /// Whoever shows the workout pushes an exercise's Exercise detail (the card's Detail).
     package var openDetail: (Exercise) -> Void = { _ in }
     public var question: Question?
@@ -40,6 +42,11 @@ import Training
     public var noteSheet: NoteSheet?
     /// Reorder's sheet while it is open: the order is the screen's until ✓.
     public var reorderSheet: ReorderSheet?
+    /// Edit sets is open: each exercise's change held until ✓, by its id (an exercise not in it is unchanged).
+    /// Nil while it is closed.
+    public internal(set) var setsDraft: [Exercise.ID: SetsEdit]?
+    /// ✕ was tapped in Edit sets with changes made: the system's dialog asks to discard them.
+    public var isAskingToDiscardSets = false
     /// Swap's or Add exercise's sheet while it is open.
     public var picker: ExercisePicker?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
@@ -119,6 +126,8 @@ import Training
         part = session.warmUp.isEmpty ? .exercises : .warmUp
         openExercise = workout.firstUnfinished
         readMeasures()
+        // The workout above was planned in pounds, before the setting could be read.
+        if measures.units.weight != .pounds { rebuild() }
         askIfOld()
     }
 
@@ -128,25 +137,6 @@ import Training
             (session.warmUp.isEmpty ? [] : [.warmUp]) + [.exercises]
             + (session.postWorkout.isEmpty ? [] : [.postWorkout])
         return parts.count == 1 ? [] : parts
-    }
-
-    /// The protocols of a part, each with whether it is ticked.
-    public func protocols(of part: WorkoutPart) -> [ProtocolRow] {
-        let (list, stored): ([TrainingProtocol], ProtocolPart) =
-            switch part {
-            case .warmUp: (session.warmUp, .warmUp)
-            case .postWorkout: (session.postWorkout, .postWorkout)
-            case .exercises: ([], .warmUp)
-            }
-        return list.map { item in
-            let words = [item.detail, item.minutes.map { "\($0) min" }].compactMap(\.self)
-            return ProtocolRow(
-                name: item.name,
-                // "5 exercises · 5 min", as the demo's rows: what it is made of, then how long.
-                line: words.isEmpty ? nil : words.joined(separator: " · "),
-                isTicked: record.ticked.contains(ProtocolTick(stored, item.name))
-            )
-        }
     }
 
     /// The end button of a part: Continue, until the last part, which has Finish workout (APEX README, "end
@@ -186,30 +176,15 @@ import Training
         workout.rest(at: moment).map { Self.clock($0.endsAt.timeIntervalSince(moment).rounded(.up)) }
     }
 
-    /// "4:22", "1:04:22".
-    public nonisolated static func clock(_ interval: TimeInterval) -> String {
-        let seconds = max(0, Int(interval))
-        let (hours, rest) = seconds.quotientAndRemainder(dividingBy: 3600)
-        let (minutes, secs) = rest.quotientAndRemainder(dividingBy: 60)
-        let tail = String(format: "%02d", secs)
-        return hours > 0 ? "\(hours):" + String(format: "%02d", minutes) + ":\(tail)" : "\(minutes):\(tail)"
-    }
-
     // MARK: What a tap does
-
-    public func show(_ part: WorkoutPart) { self.part = part }
-
-    /// Continue: the next part.
-    public func continueOn() {
-        guard let index = parts.firstIndex(of: part), parts.indices.contains(index + 1) else { return }
-        part = parts[index + 1]
-    }
 
     /// A set's tick: logs the set with its numbers, or takes a logged one back; on a timed card, ▶ and ■
     /// (`tickTimed`). A set that cannot be logged yet (a weight not entered) opens the set editor on it, and ✓
     /// there logs it, or starts it (Ben's report, 2026-12-01: a tick that did nothing read as logging broken).
     public func tick(_ exerciseID: Exercise.ID, set number: Int) {
+        // In Edit sets a logged set's tick stays as it is, and a set not logged shows its bin.
         guard
+            !isEditingSets,
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID }),
             let row = entry.rows.first(where: { $0.number == number })
         else { return }
@@ -267,19 +242,6 @@ import Training
     /// A tap on the countdown.
     public func skipRest() {
         write("Could not skip the rest") { try storage.skipRest() }
-    }
-
-    /// A protocol's tick. Optional: it never blocks Continue or Finish workout's colour (workout-notes).
-    public func tick(protocol name: String, of part: WorkoutPart) {
-        let stored: ProtocolPart = part == .postWorkout ? .postWorkout : .warmUp
-        let tick = ProtocolTick(stored, name)
-        if record.ticked.contains(tick) {
-            write("Could not take the tick back") { try storage.untick(tick) }
-        } else {
-            if write("Could not tick \(name)", { try storage.tick(tick, at: now(), in: zone()) }) {
-                felt(.protocolTicked)
-            }
-        }
     }
 
     /// Finish workout, on the last part or in the menu: opens the skip sheet first while an exercise has nothing
@@ -357,5 +319,17 @@ import Training
     func felt(_ moment: WorkoutMoment) {
         guard let tap = moment.tap else { return }
         felt = Felt(tap: tap, count: (felt?.count ?? 0) + 1)
+    }
+}
+
+// MARK: The parts
+
+extension LiveWorkoutModel {
+    public func show(_ part: WorkoutPart) { self.part = part }
+
+    /// Continue: the next part.
+    public func continueOn() {
+        guard let index = parts.firstIndex(of: part), parts.indices.contains(index + 1) else { return }
+        part = parts[index + 1]
     }
 }

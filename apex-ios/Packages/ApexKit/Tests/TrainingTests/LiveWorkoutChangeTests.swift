@@ -38,16 +38,27 @@ struct LiveWorkoutChangeTests {
     private static let start = Date(timeIntervalSince1970: 1_787_234_400)
 
     private func workout(
-        _ changes: [WorkoutChange], order: [Exercise.ID] = [], last: [Exercise.ID: LastTime] = [:]
+        _ changes: [WorkoutChange],
+        order: [Exercise.ID] = [],
+        last: [Exercise.ID: LastTime] = [:],
+        sets: [LoggedSet] = [],
+        setCounts: [Exercise.ID: Int] = [:]
     ) -> LiveWorkout {
         LiveWorkout(
             program: Self.program,
             session: Self.session,
             record: WorkoutRecord(
-                week: 1, sessionID: "day", startedAt: Self.start, zone: .gmt, order: order, changes: changes),
+                week: 1,
+                sessionID: "day",
+                startedAt: Self.start,
+                zone: .gmt,
+                sets: sets,
+                order: order,
+                changes: changes,
+                setCounts: setCounts
+            ),
             maxes: ["squat": 300],
-            last: last
-        )
+            last: last)
     }
 
     private func swap(_ planned: Exercise, for exercise: Exercise) -> WorkoutChange {
@@ -154,5 +165,48 @@ struct LiveWorkoutChangeTests {
     @Test func aChangeOfAnExerciseThisBuildDoesNotKnowIsLeftOut() {
         let live = workout([WorkoutChange(exerciseID: "unknown", replaces: "row")])
         #expect(live.exercises.map(\.exercise.id) == ["squat", "row", "pull-up"])
+    }
+
+    // MARK: Edit sets' count (plan 2026-12-03-edit-sets)
+
+    private func entry(_ live: LiveWorkout, _ id: Exercise.ID) throws -> LiveWorkout.Entry {
+        try #require(live.exercises.first { $0.exercise.id == id })
+    }
+
+    /// The stored count stands in for the plan's, up or down: the rows, the tally and Workout complete follow it.
+    @Test func theStoredCountStandsInForThePlans() throws {
+        let live = workout([], setCounts: ["row": 5, "squat": 2])
+        #expect(try entry(live, "row").planned.sets == 5)
+        #expect(try entry(live, "row").rows.map(\.number) == [1, 2, 3, 4, 5])
+        #expect(try entry(live, "squat").rows.count == 2)
+        #expect(try entry(live, "pull-up").rows.count == 2)
+    }
+
+    /// A set past the plan with no row is planned as the others: the plan's reps, the weight carried on.
+    @Test func aSetPastThePlanIsPlannedAsTheOthers() throws {
+        let logged = LoggedSet(
+            exerciseID: "row", number: 3, values: SetValues(pounds: 165, reps: 8), loggedAt: Self.start)
+        let live = workout([], sets: [logged], setCounts: ["row": 4])
+        let fourth = try #require(try entry(live, "row").rows.last)
+        #expect(fourth.number == 4)
+        #expect(fourth.values == SetValues(pounds: 165, reps: 8))
+        #expect(!fourth.isLogged)
+    }
+
+    /// Every set logged of a count lowered below the plan finishes the exercise.
+    @Test func aCountLoweredToTheSetsLoggedFinishesTheExercise() throws {
+        let logged = (1...2).map {
+            LoggedSet(exerciseID: "row", number: $0, values: SetValues(pounds: 165, reps: 8), loggedAt: Self.start)
+        }
+        #expect(try !entry(workout([], sets: logged), "row").isFinished)
+        #expect(try entry(workout([], sets: logged, setCounts: ["row": 2]), "row").isFinished)
+    }
+
+    /// A swapped-in or added exercise follows its count too.
+    @Test func aSwappedInOrAddedExerciseFollowsItsCount() throws {
+        let live = workout(
+            [swap(Self.row, for: Self.dumbbellRow), add(Self.sled)], setCounts: ["dumbbell-row": 1, "sled": 4])
+        #expect(try entry(live, "dumbbell-row").rows.count == 1)
+        #expect(try entry(live, "sled").rows.count == 4)
     }
 }

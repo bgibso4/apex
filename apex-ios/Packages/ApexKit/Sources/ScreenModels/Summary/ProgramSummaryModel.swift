@@ -22,11 +22,12 @@ import Training
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), its workouts
     /// read from `storage` as History reads them (`HistoryEntry`: their numbers, PRs judged against every workout
-    /// before each, of any run), and its Recovery card from `recovery`.
+    /// before each, of any run), its weights in the Weight setting read with them, and its Recovery card from
+    /// `recovery`.
     init(
         progress: RunProgress,
         endedOn: Day?,
-        storage: HistoryStorage,
+        storage: any HistoryStorage & UnitsStorage & RunLogStorage,
         programs: [Program],
         recovery: (any RecoverySource)?
     ) {
@@ -38,7 +39,13 @@ import Training
             let workouts = all.filter { $0.record.id.map(ids.contains) ?? false }
             let first = workouts.map(\.record.startedAt).min()
             let earlier = all.filter { entry in first.map { entry.record.startedAt < $0 } ?? false }
-            return ProgramSummary(progress, endedOn: endedOn, workouts: workouts, earlier: earlier)
+            return ProgramSummary(
+                progress,
+                endedOn: endedOn,
+                workouts: workouts,
+                earlier: earlier,
+                runs: try storage.loggedRuns(),
+                measures: Measures(try storage.units()))
         }
     }
 

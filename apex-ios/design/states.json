@@ -33,9 +33,11 @@
     { "name": "workout.restDay", "page": "design/export/app/workout.dc.html", "clicks": ["Rest day today"] },
     { "name": "workout.noProgram", "page": "design/export/app/workout.dc.html", "clicks": ["No program"] },
     { "name": "live.warmUp", "page": "design/export/app/live.dc.html" },
+    { "name": "live.warmUpSteps", "page": "design/export/app/live.dc.html", "taps": ["Ankle Protocol"] },
     { "name": "live.exercises", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     { "name": "live.postWorkout", "page": "design/export/app/live.dc.html", "taps": ["Post-workout"] },
     { "name": "live.setEditor", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
+    { "name": "live.setEditorKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Set editor"] },
     { "name": "live.rpe", "page": "design/export/app/live.dc.html", "clicks": ["Effort slider"] },
     { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.kilograms", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
@@ -50,6 +52,7 @@
     { "name": "live.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.completeKilograms", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.skip", "page": "design/export/app/live.dc.html", "clicks": ["Skip sheet"] },
+    { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",
       "page": "design/export/app/calendar.dc.html",
@@ -58,10 +61,16 @@
     { "name": "session.read", "page": "design/export/app/session.dc.html" },
     { "name": "session.readKilograms", "page": "design/export/app/session.dc.html" },
     { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
+    {
+      "name": "session.editKilograms",
+      "page": "design/export/app/session.dc.html",
+      "taps": ["•••", "Edit session"]
+    },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
     { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.ended", "page": "design/export/app/summaryEnded.dc.html" },
+    { "name": "summary.kilograms", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.recordsExpanded", "page": "design/export/app/summary.dc.html", "taps": ["Show 2 more"] },
     { "name": "review.program", "page": "design/export/app/review.dc.html" },
     { "name": "review.showedUp", "page": "design/export/app/review.dc.html", "taps": ["right half"] },
@@ -96,6 +105,8 @@
     { "name": "calendar.missed", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "calendar.upcoming", "page": "design/export/app/calendar.dc.html", "clicks": ["Upcoming"] },
     { "name": "calendar.rest", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest"] },
+    { "name": "calendar.runDay", "page": "design/export/app/calendar.dc.html", "clicks": ["Run day"] },
+    { "name": "calendar.restRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest + run"] },
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
@@ -103,6 +114,8 @@
     { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
     { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },
     { "name": "run.logPast", "page": "design/export/app/run.dc.html", "taps": ["Log a run", "Thu, Aug 20", "17"] },
-    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] }
+    { "name": "run.edit", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi", "•••", "Edit run"] },
+    { "name": "run.runs", "page": "design/export/app/run.dc.html", "taps": ["Show all 12"] },
+    { "name": "run.trends", "page": "design/export/app/run.dc.html", "taps": ["Distance / week"] }
   ]
 }

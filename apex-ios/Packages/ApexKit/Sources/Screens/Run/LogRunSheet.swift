@@ -69,22 +69,15 @@ struct LogRunSheet: View {
                 SessionNoteField(id: Field.note, text: $form.note, focus: $focus)
             }
             .padding(.bottom, Metric.bottomRoom)
+            // The shared bar: the sheet's own, which SwiftUI drew outside its navigation container, showed no Done on
+            // Ben's phone (2026-12-03).
+            .keyboardForm($focus, order: Field.allCases)
         }
         .failureAlert("Could not keep the run", failure: $form.failure)
         // Each step of a scale (APEX README, Haptics), as Home's check-in.
         .sensoryFeedback(.selection, trigger: form.painDuring)
         .sensoryFeedback(.selection, trigger: form.painAfter)
         .sensoryFeedback(.selection, trigger: form.rpe)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Button("Previous", systemImage: "chevron.up") { step(by: -1) }
-                    .disabled(Field.allCases.first == focus)
-                Button("Next", systemImage: "chevron.down") { step(by: 1) }
-                    .disabled(Field.allCases.last == focus)
-                Spacer()
-                Button("Done") { focus = nil }
-            }
-        }
         .task(id: picks) {
             // A sleep that throws was cancelled by a newer pick, which closes the calendar itself.
             guard picks > 0, (try? await Task.sleep(for: Metric.pickBeat)) != nil else { return }
@@ -156,6 +149,7 @@ struct LogRunSheet: View {
             isCalendarOpen = false
             focus = focus == field ? nil : field
         }
+        .keyboardClearField(field)
     }
 
     /// The field the keys type into, unseen: the half above it says what was typed, as the demo draws it (the time as
@@ -188,9 +182,19 @@ struct LogRunSheet: View {
     @ViewBuilder private var pain: some View {
         label(form.painLabel, value: outOfTen(form.painDuring))
         PainScale(value: form.painDuring, lowEnd: "0 · none", highEnd: "10 · worst") { form.painDuring = $0 }
-        if form.showsPainAfter {
-            label("Pain after", value: outOfTen(form.painAfter))
-            PainScale(value: form.painAfter, lowEnd: "0 · none", highEnd: "10 · worst") { form.painAfter = $0 }
+        // Grows open as the date moves before today and folds as it comes back (motion u5): 450 ms soft, fading in
+        // after 160 ms; to close, fading over 160 ms, folding over 400 ms after 100.
+        GrowsOpen(
+            item: form.showsPainAfter ? true : nil,
+            opening: Tokens.Motion.runOpen,
+            closing: Tokens.Motion.runAfterFold.delay(Tokens.Motion.Duration.runAfterFoldDelay),
+            fadeIn: Tokens.Motion.runFadeIn.delay(Tokens.Motion.Duration.runFadeInDelay),
+            fadeOut: Tokens.Motion.runAfterFadeOut
+        ) { _ in
+            VStack(alignment: .leading, spacing: 0) {
+                label("Pain after", value: outOfTen(form.painAfter))
+                PainScale(value: form.painAfter, lowEnd: "0 · none", highEnd: "10 · worst") { form.painAfter = $0 }
+            }
         }
     }
 
@@ -248,11 +252,5 @@ struct LogRunSheet: View {
     private func outOfTen(_ value: Int?) -> Text {
         let scale = Text("/ 10").font(Tokens.Typography.helper).foregroundStyle(Tokens.Color.textMuted)
         return Text("\(value.map(String.init) ?? "–") \(scale)")
-    }
-
-    private func step(by offset: Int) {
-        let order = Field.allCases
-        guard let focus, let index = order.firstIndex(of: focus), order.indices.contains(index + offset) else { return }
-        self.focus = order[index + offset]
     }
 }

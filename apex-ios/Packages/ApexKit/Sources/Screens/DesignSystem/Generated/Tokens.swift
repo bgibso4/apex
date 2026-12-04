@@ -36,6 +36,8 @@ enum Tokens {
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let chartSeriesDark = SwiftUI.Color(
             .sRGB, red: 0x70 / 255, green: 0x72 / 255, blue: 0x7A / 255, opacity: 1)
+        static let chipLit = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x21 / 255)
         static let edgeLight = SwiftUI.Color(
             .sRGB, red: 0xBE / 255, green: 0xF0 / 255, blue: 0xD2 / 255, opacity: 1)
         static let fieldBase = SwiftUI.Color(
@@ -74,12 +76,18 @@ enum Tokens {
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
         static let promptButton = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
+        static let reasonFill = SwiftUI.Color(
+            .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let reviewBarAhead = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x40 / 255)
         static let reviewGlow = SwiftUI.Color(
             .sRGB, red: 0x6C / 255, green: 0xA3 / 255, blue: 0x83 / 255, opacity: 0x29 / 255)
         static let ringPlanned = SwiftUI.Color(
             .sRGB, red: 0x3A / 255, green: 0x3D / 255, blue: 0x45 / 255, opacity: 1)
+        static let rowLine = SwiftUI.Color(
+            .sRGB, red: 0x1A / 255, green: 0x1D / 255, blue: 0x22 / 255, opacity: 1)
+        static let runArrivalTint = SwiftUI.Color(
+            .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let segmentLit = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x1F / 255)
         static let sheet = SwiftUI.Color(
@@ -117,7 +125,13 @@ enum Tokens {
         static let cardTitleTracking: CGFloat = -0.3
         static let celebrationTitle = Font.system(size: 32, weight: .heavy).monospacedDigit()
         static let celebrationTitleTracking: CGFloat = -0.6
+        static let completeTitle = Font.system(size: 26, weight: .heavy).monospacedDigit()
+        static let completeTitleTracking: CGFloat = -0.4
         static let dayTitle = Font.system(size: 16, weight: .bold).monospacedDigit()
+        static let earnedEyebrow = Font.system(size: 10, weight: .bold).monospacedDigit()
+        static let earnedEyebrowTracking: CGFloat = 1.1
+        static let earnedLabel = Font.system(size: 9, weight: .bold).monospacedDigit()
+        static let earnedLabelTracking: CGFloat = 1
         static let earnedStat = Font.system(size: 17, weight: .semibold).monospacedDigit()
         static let earnedStatTracking: CGFloat = -0.2
         static let earnedTitle = Font.system(size: 24, weight: .heavy).monospacedDigit()
@@ -141,12 +155,14 @@ enum Tokens {
         static let note = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let promptStrong = Font.system(size: 13, weight: .bold).monospacedDigit()
+        static let protocolName = Font.system(size: 14, weight: .regular).monospacedDigit()
         static let readout = Font.system(size: 24, weight: .heavy).monospacedDigit()
         static let readoutTracking: CGFloat = -0.3
         static let recordLarge = Font.system(size: 30, weight: .heavy).monospacedDigit()
         static let recordLargeTracking: CGFloat = -0.5
         static let recordTag = Font.system(size: 10, weight: .bold).monospacedDigit()
         static let recordValue = Font.system(size: 15, weight: .bold).monospacedDigit()
+        static let restName = Font.system(size: 14, weight: .semibold).monospacedDigit()
         static let reviewCreed = Font.system(size: 26, weight: .heavy).monospacedDigit()
         static let reviewCreedTracking: CGFloat = -0.3
         static let reviewCreedLine = Font.system(size: 15, weight: .regular).monospacedDigit()
@@ -222,12 +238,23 @@ enum Tokens {
         static let reviewMoreOpen = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.45)
         static let reviewMoreRows = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.32)
         static let rise = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.42)
+        static let runAfterFadeOut = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.16)
+        static let runAfterFold = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.4)
+        static let runFadeIn = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.32)
+        static let runGapClose = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.42)
+        static let runOpen = Animation.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.45)
+        static let runSlideFade = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.22)
+        static let runSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.26)
+        static let runTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.7)
+        static let segmentSlide = Animation.spring(duration: 0.25, bounce: 0)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
 
         #if DEBUG
             // For the device lab: each spring's bounce, and the same spring with another bounce.
+            static let segmentSlideBounce: Double = 0
+            static func segmentSlide(bounce: Double) -> Animation { .spring(duration: 0.25, bounce: bounce) }
             static let smoothBounce: Double = 0
             static func smooth(bounce: Double) -> Animation { .spring(duration: 0.35, bounce: bounce) }
             static let snappyBounce: Double = 0.3
@@ -247,6 +274,11 @@ enum Tokens {
             static let reviewGroundDelay: TimeInterval = 0.16
             static let reviewMoreRowsDelay: TimeInterval = 0.14
             static let riseStagger: TimeInterval = 0.055
+            static let runAfterFoldDelay: TimeInterval = 0.1
+            static let runFadeInDelay: TimeInterval = 0.16
+            static let runFoldDelay: TimeInterval = 0.08
+            static let runGapCloseDelay: TimeInterval = 0.16
+            static let runTintDelay: TimeInterval = 0.45
             static let storyEdgeDelay: TimeInterval = 0.6
             static let storyRecordRowsDelay: TimeInterval = 1.1
             static let storyRecordStagger: TimeInterval = 0.24
@@ -272,6 +304,7 @@ enum Tokens {
 
         enum Scale {
             static let cardPress: CGFloat = 0.98
+            static let runSlideOut: CGFloat = 0.6
             static let tickPopPeak: CGFloat = 1.14
             static let tickPopStart: CGFloat = 0.84
         }

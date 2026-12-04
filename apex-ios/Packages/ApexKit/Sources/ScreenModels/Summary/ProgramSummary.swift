@@ -43,6 +43,9 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     public let protocols: [ProtocolGroup]
     /// Sets, Avg RPE, Training time, Missed and, when a weekday was missed more than once, Most missed (turn 5).
     public let adherence: [Line]
+    /// Cardio: Runs, Time and Longest, of every run dated from the run's first day to its last (NEEDS BEN 7), folded
+    /// or not (Program Summary Demo `:26`). Empty with none: the section is hidden (NEEDS BEN 6).
+    public let cardio: [Line]
     /// The run's working sets by group, then by muscle under each (15d).
     public let bodyParts: [BodyPartRow]
     /// The weekday missed most, when one was missed more than once: Most missed's day, and the Program review's
@@ -60,8 +63,15 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
-    /// first, of any run (what an est. 1RM rose from).
-    init(_ progress: RunProgress, endedOn: Day?, workouts: [HistoryEntry], earlier: [HistoryEntry]) {
+    /// first, of any run (what an est. 1RM rose from), its weights through `measures`.
+    init(
+        _ progress: RunProgress,
+        endedOn: Day?,
+        workouts: [HistoryEntry],
+        earlier: [HistoryEntry],
+        runs: [LoggedRun],
+        measures: Measures
+    ) {
         let program = progress.program
         let run = progress.run
         let planned = run.lastDay(of: program)
@@ -76,10 +86,12 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             blocks: ProgramCard(ended: progress).blocks,
             stats: ProgramComplete.stats(of: progress, endingOn: last, history: workouts)
         )
-        mainLifts = Self.mainLifts(of: program, in: oldestFirst)
-        records = RunRecords(of: oldestFirst, earlier: earlier)
+        mainLifts = Self.mainLifts(of: program, in: oldestFirst, measures)
+        records = RunRecords(of: oldestFirst, earlier: earlier, measures: measures)
         protocols = ProtocolGroup.groups(of: program, in: oldestFirst)
         adherence = Self.adherence(of: progress, endingOn: last, workouts: oldestFirst)
+        // A clock set back can put today, a paused run's last day, before its first: the range holds at one day.
+        cardio = Self.cardio(of: runs.filter { (run.startedOn...max(run.startedOn, last)).contains($0.day) }, measures)
         bodyParts = BodyPartRow.rows(of: oldestFirst)
         mostMissedDay = Self.mostMissed(progress.missed(endingOn: last))?.day
         bestSessionStreak = progress.bestSessionStreak(endingOn: last)
@@ -89,11 +101,36 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         missedCount = progress.missed(endingOn: last).count
     }
 
+    // MARK: - Cardio
+
+    /// "11 · 37.9 mi", "6 h 12 m · avg 9:49 /mi", "5.2 mi · Oct 11": a tie for longest goes to the later day.
+    private static func cardio(of runs: [LoggedRun], _ measures: Measures) -> [Line] {
+        guard let longest = runs.max(by: { ($0.meters, $0.day) < ($1.meters, $1.day) }) else { return [] }
+        let meters = runs.map(\.meters).reduce(0, +)
+        let seconds = Double(runs.map(\.seconds).reduce(0, +))
+        return [
+            Line(label: "Runs", strong: "\(runs.count)", rest: " · \(measures.distanceWithUnit(meters))"),
+            Line(
+                label: "Time",
+                strong: SummaryStat.time(minutes: WholeMinutes.of(seconds)).text,
+                // A run always has a distance (Ben, 2026-12-03), so a pace is always there.
+                rest: measures.paceWithUnit(seconds: seconds, meters: meters).map { " · avg \($0)" } ?? ""
+            ),
+            Line(
+                label: "Longest",
+                strong: measures.distanceWithUnit(longest.meters),
+                rest: " · \(longest.day.monthAndDay)"
+            ),
+        ]
+    }
+
     // MARK: - Main lifts
 
     /// Each main lift the workouts trained: the heaviest logged set of the first workout that logged it, and of
     /// the last (NEEDS BEN 3), sorted by change. A sort that keeps the program's order between equal changes.
-    private static func mainLifts(of program: Program, in workouts: [HistoryEntry]) -> [LiftChange] {
+    private static func mainLifts(
+        of program: Program, in workouts: [HistoryEntry], _ measures: Measures
+    ) -> [LiftChange] {
         let changes = program.mainLifts.map(\.lift).compactMap { lift -> (LiftChange, Double)? in
             let heaviest = workouts.compactMap { entry in
                 entry.record.sets.filter { $0.exerciseID == lift.id && $0.isLogged }.compactMap(\.values.pounds).max()
@@ -102,13 +139,13 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             let change = last - first
             let words: LiftChange.Change =
                 change > 0
-                ? .gain("+" + ExerciseCard.pounds(change))
-                : change < 0 ? .loss("−" + ExerciseCard.pounds(-change)) : .same
+                ? .gain("+" + measures.weight(change))
+                : change < 0 ? .loss("−" + measures.weight(-change)) : .same
             return (
                 LiftChange(
                     exercise: lift,
-                    start: ExerciseCard.pounds(first),
-                    end: ExerciseCard.pounds(last),
+                    start: measures.weight(first),
+                    end: measures.weight(last),
                     change: words,
                     startPounds: first,
                     endPounds: last

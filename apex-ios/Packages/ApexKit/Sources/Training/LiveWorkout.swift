@@ -130,14 +130,18 @@ public struct LiveWorkout: Equatable, Sendable {
 
     /// `record` is the workout as stored; `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
     /// done in each exercise the last time, which any other weight starts from (5A); `histories` what each
-    /// exercise's PRs are judged against.
+    /// exercise's PRs are judged against; `plannedWeight` the pounds a main lift is planned at, `percent` of its
+    /// est. 1RM: to 5 lb unless the screen gives its Weight setting's step (`Measures.plannedWeight`, 2.5 kg).
     public init(
         program: Program,
         session: Program.Session,
         record: WorkoutRecord,
         maxes: [Exercise.ID: Double],
         last: [Exercise.ID: LastTime] = [:],
-        histories: [Exercise.ID: LiftHistory] = [:]
+        histories: [Exercise.ID: LiftHistory] = [:],
+        plannedWeight: (_ percent: Double, _ max: Double) -> Double = {
+            Double(PlannedWeight.pounds(percent: $0, of: $1))
+        }
     ) {
         rests = program.rests
         sets = record.sets
@@ -152,7 +156,9 @@ public struct LiveWorkout: Equatable, Sendable {
         exercises = placed.flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }
-            return slot.members.map { planned in
+            return slot.members.map { asPlanned in
+                // Edit sets' count, where Ben changed it, in place of the plan's: every screen built on this agrees.
+                let planned = asPlanned.withSets(record.setCounts[asPlanned.exercise.id])
                 let id = planned.exercise.id
                 let standsIn = changed.replaced[id]
                 let kind = Self.kind(of: written[standsIn?.id ?? id])
@@ -161,6 +167,7 @@ public struct LiveWorkout: Equatable, Sendable {
                     planned,
                     stored: stored[id] ?? [],
                     maxes: maxes,
+                    plannedWeight: plannedWeight,
                     last: kind == .mainLift && standsIn == nil ? nil : last[id],
                     fromLast: changed.added.contains(id)
                 )
@@ -324,24 +331,25 @@ public struct LiveWorkout: Equatable, Sendable {
         _ planned: PlannedExercise,
         stored: [LoggedSet],
         maxes: [Exercise.ID: Double],
+        plannedWeight: (_ percent: Double, _ max: Double) -> Double,
         last: LastTime?,
         fromLast: Bool = false
     ) -> [Row] {
-        let plannedWeight = planned.percent.flatMap { percent in
-            maxes[planned.exercise.id].map { Double(PlannedWeight.pounds(percent: percent, of: $0)) }
+        // A weight is its pounds and, when it was typed in kilograms, those as typed: carried together, so a kg
+        // weight reaches the next sets as typed and an old one never outlives its pounds (issue 262, 4).
+        var carried: Weight? = planned.percent.flatMap { percent in
+            maxes[planned.exercise.id].map { Weight(pounds: plannedWeight(percent, $0)) }
         }
-        var carried = plannedWeight
         // A set past the plan is drawn when one is stored: Edit session's Add set on a finished workout.
         let count = max(planned.sets, 1, stored.map(\.number).max() ?? 0)
         return (1...count).map { number in
             if let set = stored.first(where: { $0.number == number }) {
-                carried = set.values.pounds ?? carried
+                carried = Weight(set.values) ?? carried
                 return Row(number: number, values: set.values, isLogged: set.isLogged)
             }
             var values = SetValues()
             if fromLast {
                 values = last?.values(forSet: number) ?? SetValues()
-                values.pounds = nil
             } else {
                 switch planned.amount {
                 case .reps(let reps): values.reps = reps
@@ -351,10 +359,28 @@ public struct LiveWorkout: Equatable, Sendable {
                 case .round, .toFailure: break
                 }
             }
-            let lastWeight = last?.taken ?? last?.values(forSet: number)?.pounds
-            values.pounds = planned.exercise.takesWeight ? carried ?? lastWeight : nil
+            let lastWeight = last?.taken.map { Weight(pounds: $0) } ?? last?.values(forSet: number).flatMap(Weight.init)
+            let weight = planned.exercise.takesWeight ? carried ?? lastWeight : nil
+            values.pounds = weight?.pounds
+            values.kilograms = weight?.kilograms
             return Row(number: number, values: values, isLogged: false)
         }
+    }
+}
+
+/// A set's weight: its pounds and, typed in kilograms, those as typed.
+private struct Weight {
+    let pounds: Double
+    var kilograms: Double?
+
+    init(pounds: Double, kilograms: Double? = nil) {
+        self.pounds = pounds
+        self.kilograms = kilograms
+    }
+
+    init?(_ values: SetValues) {
+        guard let pounds = values.pounds else { return nil }
+        self.init(pounds: pounds, kilograms: values.kilograms)
     }
 }
 

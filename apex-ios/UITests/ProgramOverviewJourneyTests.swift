@@ -12,14 +12,9 @@ final class ProgramOverviewJourneyTests: XCTestCase {
     }
 
     func testTheOverviewOpensFromHomeShowsTheRunAndLeadsToPrograms() {
-        let app = launchApp(["-FreshData", "-Maxes"])
-        XCTAssertTrue(app.staticTexts["No Active Program"].appears(within: 10), failure(in: app, "Home did not appear"))
-
-        // An overview needs a program the app is on: Pillars, started today.
-        app.buttons["Choose a program"].tap()
-        app.buttons["program.pillars"].tap()
-        app.buttons["Start program"].tap()
-        XCTAssertTrue(app.buttons["home.program"].appears(within: 5), failure(in: app, "Pillars did not start"))
+        // An overview needs a program the app is on: Pillars, running from today (`-Running`).
+        let app = launchApp(["-FreshData", "-Maxes", "-Running", "pillars"])
+        XCTAssertTrue(app.buttons["home.program"].appears(within: 10), failure(in: app, "Pillars did not start"))
 
         // Home's card opens the overview, which reads the run from the database: its first week, in its first
         // block, with the week's sessions listed under This week.

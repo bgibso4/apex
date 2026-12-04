@@ -5,7 +5,7 @@ import Training
 /// The one place a number that carries a unit becomes words (README "Units": "Every number that carries a unit goes
 /// through them; no screen hard-codes a unit"). Storage holds pounds and meters; these convert for showing only,
 /// following the Weight and Distance settings, pace following distance.
-public nonisolated struct Measures: Equatable, Sendable {
+public nonisolated struct Measures: Hashable, Sendable {
     public let units: Units
 
     public init(_ units: Units) { self.units = units }
@@ -19,10 +19,42 @@ public nonisolated struct Measures: Equatable, Sendable {
     /// "100" in kilograms, to one decimal (the README gives no rounding for kilograms: the plainest).
     public func weight(_ pounds: Double) -> String {
         switch units.weight {
-        case .pounds: pounds.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
+        case .pounds: Self.asTyped(pounds)
         case .kilograms: Self.oneDecimal(weightValue(pounds))
         }
     }
+
+    /// A set's weight, as `weight(_:)` writes it; in kilograms one typed in kilograms is written as typed, never
+    /// rounded ("101.25"), as pounds are (issue 262, 4). Nil with no weight.
+    public func weight(of values: SetValues) -> String? {
+        guard let pounds = values.pounds else { return nil }
+        guard units.weight == .kilograms, let kilograms = values.kilograms else { return weight(pounds) }
+        return Self.asTyped(kilograms)
+    }
+
+    /// A set's weight as the number shown (`weight(of:)`): where the set editor starts. Nil with no weight.
+    public func shownWeight(of values: SetValues) -> Double? {
+        guard let pounds = values.pounds else { return nil }
+        switch units.weight {
+        case .pounds: return pounds
+        case .kilograms: return values.kilograms ?? (weightValue(pounds) * 10).rounded() / 10
+        }
+    }
+
+    /// `values` holding `weight`, typed in the Weight setting's unit: in pounds as typed, with no kilograms; in
+    /// kilograms as typed, beside the pounds it is. A weight written the same as the one shown (`shownWeight(of:)`,
+    /// compared as written, so "223.22" for 223.218 lb) keeps the set's own, so a weight kept without a change
+    /// never loses what was typed (issue 262, 4).
+    public func holding(_ weight: Double?, in values: SetValues) -> SetValues {
+        guard weight.map(Self.asTyped) != shownWeight(of: values).map(Self.asTyped) else { return values }
+        var held = values
+        held.pounds = weight.map(pounds(ofWeight:))
+        held.kilograms = units.weight == .kilograms ? weight : nil
+        return held
+    }
+
+    /// The number typed or on a wheel, written as typed: "225", "101.25".
+    public func typedWeight(_ value: Double) -> String { Self.asTyped(value) }
 
     /// "lb", "kg": after a weight, and as its own word.
     public var weightUnit: String { units.weight.rawValue }
@@ -115,6 +147,11 @@ public nonisolated struct Measures: Equatable, Sendable {
     }
 
     private var metersPerUnit: Double { units.distance.meters }
+
+    /// "162.5", "101.25": up to two decimals, as typed.
+    private static func asTyped(_ value: Double) -> String {
+        value.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(0...2)))
+    }
 
     /// "102.1", "100": to one decimal, a half going up, a trailing ".0" dropped.
     private static func oneDecimal(_ value: Double) -> String {

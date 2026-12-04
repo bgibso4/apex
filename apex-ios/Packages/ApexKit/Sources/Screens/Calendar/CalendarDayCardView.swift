@@ -34,6 +34,11 @@ struct CalendarDayCardView: View {
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .padding(.top, Metric.titleToLine)
                 }
+                ForEach(Array(card.cardio.enumerated()), id: \.offset) { _, line in
+                    CardioLineText(line: line)
+                        .font(Tokens.Typography.value)
+                        .padding(.top, Metric.titleToLine)
+                }
                 if let recovery = card.recovery {
                     VStack(alignment: .leading, spacing: Metric.hairlineToFooter) {
                         Hairline()

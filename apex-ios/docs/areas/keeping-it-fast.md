@@ -55,6 +55,13 @@ pull request, the time). It is a courtesy between workers, not part of `make gat
   (`ps -Ao pid,etime,command | grep -E "xcodebuild|swift-frontend"`, then `lsof -a -p <pid> -d cwd` for the
   checkout) and report it with the gate's result.
 - The time-only re-run rule is unchanged: one re-run when quiet.
+- **Shut the simulator down after every run.** A booted simulator holds 9 to 10 GB (measured 2026-12-03,
+  `build/perf1/mac-memory.md`); three left up were 28 of the Mac's 32 GB, and gates failed on time. Every
+  `make gate`, `affected`, `steady`, `retest` and `snapshots-record` now ends with `make shutdown` of this
+  checkout's device, pass or fail (`scripts/sim-tests.sh`). A simulator brought up by hand (`make run`,
+  `make frames`, a screen left up to look at) is the worker's to shut down: `make shutdown`. Before a gate, the
+  lock holder checks `xcrun simctl list devices booted` and names to the lead any device that is not theirs and
+  has no run going.
 
 ## Which run, when
 

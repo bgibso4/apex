@@ -4,7 +4,7 @@ import Training
 /// A run that has ended, as Past programs draws it (issue 285, h-b-list): the Programs card turned to the past, every
 /// number its Program summary's own, so the list and the summary it opens never disagree.
 public nonisolated struct PastRun: Equatable, Identifiable, Sendable {
-    /// The program and the day it started: one program can be run twice, never twice from one day.
+    /// The run's own id as stored (`EndedRun.id`).
     public let id: String
     /// "Aug 3 – Oct 18" as the eyebrow, "Ended early" beside it on a run that stopped short, the name, the weeks in
     /// moss, then Sessions · Weeks · PRs.
@@ -12,13 +12,17 @@ public nonisolated struct PastRun: Equatable, Identifiable, Sendable {
     let ended: EndedProgram
     /// Its PRs: the summary's count, each judged against every workout before it, of any run.
     let records: Int
+    /// The last day its card shows: the day it was ended if it stopped short, its planned last day if not (a run
+    /// that finished is ended only when the next one starts). Its place and its year go by it.
+    let lastDay: Day
 
-    /// `ended`, its PRs judged from `history`, every finished workout there is.
-    init(_ ended: EndedProgram, history: [HistoryEntry]) {
+    /// `ended`, the run stored as `id`, its PRs judged from `history`, every finished workout there is.
+    init(id: String, _ ended: EndedProgram, history: [HistoryEntry]) {
+        self.id = id
         self.ended = ended
         let progress = ended.progress
-        id = "\(progress.program.id) \(progress.run.startedOn.iso)"
         let last = ProgramSummary.lastDay(of: progress, endedOn: ended.endedOn)
+        lastDay = last.day
         let ids = Set(progress.workouts.compactMap(\.id))
         records = RunRecords.count(of: history.filter { $0.record.id.map(ids.contains) ?? false })
         let weeks = progress.weeks(endingOn: last.day)
@@ -37,8 +41,8 @@ public nonisolated struct PastRun: Equatable, Identifiable, Sendable {
         )
     }
 
-    /// "2026": the year it ended (NEEDS BEN: a run over New Year is its last year's, as its dates end there).
-    var year: String { ended.endedOn.year }
+    /// "2026": the year its card's dates end in (NEEDS BEN: a run over New Year is its last year's).
+    var year: String { lastDay.year }
 }
 
 /// The runs that ended in one year, the one that ended last first.

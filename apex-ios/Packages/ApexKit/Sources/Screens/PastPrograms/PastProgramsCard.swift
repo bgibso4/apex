@@ -4,7 +4,7 @@ import SwiftUI
 /// Progress's Past programs card (decisions 2026-12-04-past-programs, p1): the latest past program as Past programs
 /// draws it, its body opening that program's summary, then a quiet footer row inside the card, "All past programs ·
 /// 4" with All exercises' chevron, opening the page. Each part presses alone, as Recent PRs' rows do. With none
-/// yet, the card says so and does nothing (p1-progress-latest-empty).
+/// yet, the card says so and does nothing (p1-progress-latest-empty); a read that failed, the failure.
 struct PastProgramsCard: View {
     let model: PastProgramsModel
     let openLatest: () -> Void
@@ -16,7 +16,15 @@ struct PastProgramsCard: View {
     }
 
     var body: some View {
-        if let latest = model.latest {
+        switch model.years {
+        case .loaded(let years): card(latest: years.first?.runs.first)
+        // A read that failed says so, never "None yet".
+        case .failed(let failure): Card { StorageFailedView(failure: failure) }
+        }
+    }
+
+    @ViewBuilder private func card(latest: PastRun?) -> some View {
+        if let latest {
             Card(padding: .card(top: 0, bottom: 0, sides: 0)) {
                 VStack(spacing: 0) {
                     Button(action: openLatest) {

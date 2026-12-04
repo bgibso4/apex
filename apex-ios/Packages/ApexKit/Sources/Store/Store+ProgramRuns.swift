@@ -70,6 +70,7 @@ extension Store: ProgramsStorage {
             return try rows.map { row in
                 let workouts = try Self.finishedWorkouts(ofRun: row["id"], in: database)
                 return EndedRun(
+                    id: row["id"],
                     run: try Self.run(row, in: database, workouts: workouts),
                     endedOn: try Self.day(row["ended_on"]),
                     workouts: workouts

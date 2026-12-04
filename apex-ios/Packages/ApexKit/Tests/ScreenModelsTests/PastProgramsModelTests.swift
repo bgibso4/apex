@@ -62,6 +62,42 @@ struct PastProgramsModelTests: SummaryTesting {
         #expect(model.count == 3)
     }
 
+    /// A run that finished is ended only when the next one starts: it is placed by the last day its card shows, its
+    /// planned one, never the day it was ended, so its year and its place agree with its dates.
+    @Test func aRunIsPlacedByTheLastDayItsCardShows() throws {
+        try fixture.store.startRun(of: "anchor", on: try day("2025-11-02"))
+        try fixture.store.startRun(of: "pillars", on: try day("2026-01-04"))
+        try fixture.store.endRun(on: try day("2026-01-10"))
+        let model = model()
+
+        let years = try years(model)
+
+        #expect(years.map(\.year) == ["2026", "2025"])
+        #expect(years.map { $0.runs.map(\.card.name) } == [["Pillars"], ["Anchor"]])
+        #expect(years.last?.runs.first?.card.eyebrow.hasPrefix("Nov 2 – Dec") == true)
+    }
+
+    /// A run of a program this build lacks is left out, its workouts too: the other runs still show.
+    @Test func aRunOfAProgramThisBuildLacksIsLeftOutWithItsWorkouts() throws {
+        try fixture.store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try done(week: 1, session: "lower-strength-squat")
+        try fixture.store.startRun(of: "summit", on: try day("2026-09-06"))
+        try fixture.store.endRun(on: try day("2026-09-20"))
+        let today = fixture.today
+        let clock = fixture.clock
+        let lacking = ProgramsModel(
+            programs: Program.samples.filter { $0.id != "pillars" },
+            storage: fixture.store,
+            today: { today.day },
+            now: { clock.now },
+            zone: { .gmt }
+        )
+
+        let years = try years(lacking.pastPrograms(recovery: nil))
+
+        #expect(years.flatMap { $0.runs.map(\.card.name) } == ["Summit"])
+    }
+
     /// A run ended early (h-b-list): its dates alone as the eyebrow, "Ended early" in grey, how many weeks of how
     /// many, its sessions done of planned, as its summary counts them.
     @Test func aRunEndedEarlyIsAsTheMockDrawsIt() throws {

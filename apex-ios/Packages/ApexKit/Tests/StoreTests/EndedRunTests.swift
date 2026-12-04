@@ -32,6 +32,19 @@ struct EndedRunTests {
         #expect(try store.lastEndedRun().map { "\($0.programID) \($0.endedOn.iso)" } == "pillars 2026-08-20")
     }
 
+    /// A program restarted the day it began: two runs started on one day are still two, by their stored ids.
+    @Test func twoRunsStartedOnOneDayHaveTheirOwnIDs() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try store.endRun(on: try day("2026-08-20"))
+
+        let ids = try store.endedRuns().map(\.id)
+
+        #expect(ids.count == 2)
+        #expect(Set(ids).count == 2)
+    }
+
     /// Home draws the run that ended as it ran (This week, its card): the run comes whole, with its pauses and the
     /// days chosen for its week to open on, as `currentRun()` gives the run the app is on.
     @Test func theRunThatEndedLastComesWithItsPausesAndChosenWeekDays() throws {

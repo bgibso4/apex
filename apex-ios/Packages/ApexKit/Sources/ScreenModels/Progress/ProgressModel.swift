@@ -167,7 +167,9 @@ import Training
     }
 
     /// Past programs, read again with the page; its summaries pushed on the tab's path, their rows opening Exercise
-    /// detail. A page of it already pushed keeps its own model, which reads again when it is next shown.
+    /// detail. A page of it already pushed keeps its own model, which reads again when it is next shown. Stated debt:
+    /// its PR counts read History a second time beside the tab's own read, fine at hundreds of workouts; hand it the
+    /// tab's entries if that ever shows.
     private func readPastPrograms() {
         guard let past = makePastPrograms?() else { return }
         past.opens = { [weak self] summary in

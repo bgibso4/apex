@@ -20,7 +20,8 @@ import Training
     private static let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// The runs ended in `storage`, each of one of `programs` and on `today`; their summaries' Recovery cards from
-    /// `recovery`. A run of a program this build lacks is left out, logged (NEEDS BEN: shown greyed instead).
+    /// `recovery`. A run of a program this build lacks is left out, logged, and its workouts with it, so no PR is
+    /// judged against them (NEEDS BEN: shown greyed instead).
     init(
         storage: any AppStorage,
         programs: [Program],
@@ -73,10 +74,21 @@ import Training
         [PastProgramsYear]
     > {
         .reading("Past programs", logger: logger) {
-            let ended = try storage.endedRuns().compactMap { EndedProgram($0, of: programs, on: today) }
-            // The PRs of every run judged from one read of History, as the summary judges them.
-            let history = try HistoryEntry.entries(of: storage.history(), programs: programs)
-            return PastProgramsYear.years(of: ended.map { PastRun($0, history: history) })
+            let ended = try storage.endedRuns()
+            // The PRs of every run judged from one read of History, as the summary judges them, without the runs of
+            // a program this build lacks, which are left out here as their cards are.
+            let read = try storage.history()
+            let known = WorkoutHistory(
+                runs: read.runs.filter { run in programs.contains { $0.id == run.run.programID } },
+                withoutProgram: read.withoutProgram
+            )
+            let history = try HistoryEntry.entries(of: known, programs: programs)
+            let runs = ended.compactMap { run in
+                EndedProgram(run, of: programs, on: today).map { PastRun(id: run.id, $0, history: history) }
+            }
+            // By the last day each card shows, the store's order kept between equals.
+            let placed = runs.enumerated().sorted { ($0.element.lastDay, $1.offset) > ($1.element.lastDay, $0.offset) }
+            return PastProgramsYear.years(of: placed.map(\.element))
         }
     }
 }

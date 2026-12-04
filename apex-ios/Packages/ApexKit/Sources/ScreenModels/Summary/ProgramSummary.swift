@@ -98,9 +98,6 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         missedCount = progress.missed(endingOn: last).count
     }
 
-    // MARK: - Cardio
-
-    /// "11 · 37.9 mi", "6 h 12 m · avg 9:49 /mi", "5.2 mi · Oct 11": a tie for longest goes to the later day.
     /// The run's last day as the summary counts it, and whether it ended early: a run ended before its last planned
     /// day ran short, and stops there; one ended on or after it ran in full, to its plan's last day. A run still on
     /// (`endedOn` nil) runs to its plan's last day, or to today with none.
@@ -121,6 +118,9 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         "\(progress.run.startedOn.monthAndDay) – \(last.monthAndDay)"
     }
 
+    // MARK: - Cardio
+
+    /// "11 · 37.9 mi", "6 h 12 m · avg 9:49 /mi", "5.2 mi · Oct 11": a tie for longest goes to the later day.
     private static func cardio(of runs: [LoggedRun], _ measures: Measures) -> [Line] {
         guard let longest = runs.max(by: { ($0.meters, $0.day) < ($1.meters, $1.day) }) else { return [] }
         let meters = runs.map(\.meters).reduce(0, +)

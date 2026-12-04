@@ -217,13 +217,11 @@ extension DesignedState {
     @MainActor func summary() -> AppModel {
         let ended = self == .summaryEnded
         let today = Day.fixture(ended ? "2026-08-22" : "2026-10-19")
+        let last = Day.fixture(ended ? "2026-08-19" : "2026-10-18")
         let programs = ProgramsModel.samples(programs: Program.samplesForHistory, today: today) {
-            try HistoryFixture.write(
-                into: $0,
-                programs: Program.samplesForHistory,
-                through: .fixture(ended ? "2026-08-19" : "2026-10-18"),
-                forSummary: true
-            )
+            try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, through: last, forSummary: true)
+            try HistoryFixture.writeRuns(into: $0, through: last)  // the Cardio section's
+
             if ended { try $0.endRun(on: .mockToday) }
             if self == .summaryKilograms { try $0.setWeightUnit(.kilograms) }
         }

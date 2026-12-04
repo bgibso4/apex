@@ -21,6 +21,8 @@ public struct RootScreen: View {
         }
         .tint(Tokens.Color.accent)
         .keyboardDismissal()
+        // The Run tab's sheets, over any tab: History's run row opens a run where he is (runs-everywhere, task 6).
+        .runSheets(model.run)
         // A Resume that could not be written is said wherever he is: Home's paused card and the Workout tab's both
         // resume through Home's model.
         .failureAlert(home.failureTitle, failure: $home.failure)

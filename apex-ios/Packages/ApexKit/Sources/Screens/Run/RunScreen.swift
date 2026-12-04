@@ -4,8 +4,8 @@ import TestSupport
 
 /// The Run tab: Last run with Log a run, Recent runs with Show all, and the Trends tiles (run-decisions, the tab;
 /// plan 2026-12-03-run-tab). Log a run opens its sheet, a row its run's detail sheet; Edit run there gives way to
-/// the Log/Edit sheet. Keeping a run plays the success haptic. Show all pushes Runs and the trend tiles Trends, on
-/// the tab's stack, which presents the sheets over either. What a sheet wrote shows on the tab once the sheet has
+/// the Log/Edit sheet; the sheets are the app root's (`runSheets`), so History's run row opens the same one. Show all
+/// pushes Runs and the trend tiles Trends, on the tab's stack. What a sheet wrote shows on the tab once the sheet has
 /// gone, so its motion is seen (u3, u4: the demo plays it after its sheet's close): Recent runs moves
 /// (`RecentRunRows`), and Last run's run fades in when it is another (`LastRunCardView`).
 /// Design: design/export/app/run.dc.html. The page's column is the demo's (`gap:10px`), a section's label 14 above
@@ -55,39 +55,15 @@ struct RunScreen: View {
                 }
             }
         }
-        // One presentation for both sheets, on the stack, so a row on Runs opens its detail as the tab's do: when Edit
-        // run takes the detail's place, the system closes the one and opens the other (`sheet(item:)`: a new item
-        // replaces the sheet).
-        .sheet(item: sheet, onDismiss: release) { sheet in
-            switch sheet {
-            case .detail(let detail): RunDetailSheet(model: model, detail: detail)
-            case .log(let form): LogRunSheet(form: form)
-            }
-        }
-        .sensoryFeedback(.success, trigger: model.saves)
         .onChange(of: isSheetUp) {
             if isSheetUp, case .loaded(let page)? = model.page { held = page }
         }
+        // The last sheet has gone (the root's dismiss): the page as it is now.
+        .onChange(of: model.sheetsClosed) { held = nil }
     }
 
     /// Log a run, Edit run or a run's detail is open.
     private var isSheetUp: Bool { model.logging != nil || model.detail != nil }
-
-    /// A sheet has gone: unless another took its place (Edit run, from the detail), the page as it is now.
-    private func release() {
-        if !isSheetUp { held = nil }
-    }
-
-    /// The sheet open: Log a run or Edit run, else a run's detail. Closed, neither.
-    private var sheet: Binding<RunSheet?> {
-        Binding {
-            model.logging.map(RunSheet.log) ?? model.detail.map(RunSheet.detail)
-        } set: { sheet in
-            guard sheet == nil else { return }
-            model.logging = nil
-            model.detail = nil
-        }
-    }
 
     private func content(_ page: RunPage) -> some View {
         VStack(alignment: .leading, spacing: Metric.gap) {
@@ -150,19 +126,6 @@ struct RunScreen: View {
             card()
         }
         .padding(.top, Metric.sectionTop)
-    }
-}
-
-/// What `RunScreen` presents.
-private enum RunSheet: Identifiable {
-    case detail(RunDetail)
-    case log(RunFormModel)
-
-    var id: AnyHashable {
-        switch self {
-        case .detail(let detail): detail.id
-        case .log(let form): form.id
-        }
     }
 }
 

@@ -4,10 +4,13 @@ import Foundation
 /// 54, e2a's line and e3c).
 public struct StatedMax: Equatable, Sendable {
     public let pounds: Double
+    /// The number as typed, only when it was typed in kilograms (issue 262, 4), beside the pounds it is.
+    public let kilograms: Double?
     public let stated: Date
 
-    public init(pounds: Double, stated: Date) {
+    public init(pounds: Double, kilograms: Double? = nil, stated: Date) {
         self.pounds = pounds
+        self.kilograms = kilograms
         self.stated = stated
     }
 

@@ -22,7 +22,11 @@ public struct AllExercisesPage: Hashable, Sendable {
     /// The Archived row's count (16a); nil at 0, when the row is not drawn.
     public var archivedCount: Int? { archived.isEmpty ? nil : archived.count }
 
-    init(catalog: ExerciseCatalog, figures: ExerciseFigures, today: Day) {
+    /// The Weight setting it was read with: New exercise's form writes its steps in it.
+    let measures: Measures
+
+    init(catalog: ExerciseCatalog, figures: ExerciseFigures, measures: Measures, today: Day) {
+        self.measures = measures
         everything = catalog.exercises
             .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
             .map {

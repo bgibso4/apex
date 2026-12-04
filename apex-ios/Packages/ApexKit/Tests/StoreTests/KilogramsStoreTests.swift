@@ -94,6 +94,19 @@ struct KilogramsStoreTests {
         #expect((max["kilograms"] as Double?) == nil)
     }
 
+    /// An est. 1RM typed in kilograms keeps them; stated again in pounds, it holds none.
+    @Test func anEstimatedMaxKeepsItsKilogramsUntilStatedInPounds() throws {
+        let store = try Store(.inMemory)
+
+        try store.setEstimatedMax(311.4, kilograms: 141.25, for: "back-squat")
+        #expect(try store.statedMax(of: "back-squat")?.kilograms == 141.25)
+        #expect(try store.estimatedMaxes() == ["back-squat": 311.4])
+
+        try store.setEstimatedMax(315, for: "back-squat")
+        let stated = try #require(try store.statedMax(of: "back-squat"))
+        #expect(stated.pounds == 315 && stated.kilograms == nil)
+    }
+
     @Test(arguments: [-0.5, 4536, 10_000])
     func aSetRefusesKilogramsNoBarHolds(kilograms: Double) throws {
         let queue = try migrated()

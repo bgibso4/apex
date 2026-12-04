@@ -67,7 +67,7 @@ struct SetMaxSheet: View {
                     .foregroundStyle(Tokens.Color.text)
                     .fixedSize()
                     .accessibilityIdentifier("setMax.pounds")
-                Text("lb")
+                Text(model.unit)
                     .font(Tokens.Typography.meta)
                     .foregroundStyle(Tokens.Color.textMuted)
             }

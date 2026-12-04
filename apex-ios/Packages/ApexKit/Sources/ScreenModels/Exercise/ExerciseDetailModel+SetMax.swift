@@ -10,11 +10,12 @@ extension ExerciseDetailModel {
     /// Opens the sheet on his number while it is his, else the sets' Now, else nothing: today's, whatever page or
     /// chip is shown.
     public func openSetMax() {
-        guard canSetMax else { return }
-        let today = todaysPage()
+        guard canSetMax, let today = todaysPage() else { return }
         let lift = exercise
-        let mine = today?.isStated == true ? stated?.pounds : nil
-        settingMax = SetMaxModel(lift: lift, stated: mine, sets: today?.setsNow, storage: storage) { [weak self] in
+        let mine = today.isStated ? stated : nil
+        settingMax = SetMaxModel(
+            lift: lift, stated: mine, sets: today.setsNow, measures: today.measures, storage: storage
+        ) { [weak self] in
             self?.settingMax = nil
             self?.reload()
         }

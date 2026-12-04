@@ -134,10 +134,6 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
-    /// "165", "162.5": pounds as entered, never rounded (Ben, 2026-12-01, 10). Its rule is `Measures`'; the screens
-    /// still calling this follow the Weight setting with U4 and U5 of the units plan (2026-12-03).
-    public static func pounds(_ pounds: Double) -> String { Measures.standard.weight(pounds) }
-
     /// "8", "0:30", "40".
     static func value(_ values: SetValues) -> String {
         if let reps = values.reps { return "\(reps)" }

@@ -1,7 +1,7 @@
 # Units through the app (follow-up 11 of the 2026-12-02 export)
 
-**Where this stands (rev1, 2026-12-03):** U1 (#278), U2 (#287), U3 (docs1, #293), U4 (#295) and U5a (#301, the
-planned-weight fill) merged. U5 is three PRs (agreed with the lead): U5a; U5b, the kilograms columns (`v22`; main's `v21` is #312's setting table), the set
+**Where this stands (rev1, 2026-12-03):** U1 (#278), U2 (#287), U3 (docs1, #293), U4 (#295), U5a (#301, the
+planned-weight fill) and U5b (#309, the kilograms columns) merged; U5c is on `feat/ios-units-sweep`. U5 is three PRs (agreed with the lead): U5a; U5b, the kilograms columns (`v22`; main's `v21` is #312's setting table), the set
 editor and Edit session's field; U5c, the Set est. 1RM sheet (its `estimated_max.kilograms` is in `v22` already), the
 progression step (NEEDS BEN 3), the source-scanning Mac test and the last sweep, with the AGENTS.md clause dropped.
 seg13e's Edit sets also adds a migration: whichever merges second takes the next number (a one-line change). Sources: `docs/decisions/2026-12-02-design-export/changes.md`
@@ -204,3 +204,11 @@ model's failing-read test still giving `.failed`, its kilograms state in `design
   the one allowed re-run (the first run's two journeys slowed inside another checkout's index build). U2 takes main.
   Ben on issue 262, 4: a weight typed in kg is kept exactly in its own column, so U5 is unblocked; it adds a Mac test
   that fails on a unit written outside `Measures` in Screens and ScreenModels, and a last sweep.
+- 2026-12-03: U5c built on `feat/ios-units-sweep`: `UnitsOnlyThroughMeasuresTests` (a unit in a string literal of
+  `Screens` or `ScreenModels` outside `ScreenModels/Units/` fails; shown failing on a planted "100 kg"); Set est.
+  1RM's sheet and Start's ask in the setting, a number typed in kg kept as typed (`StatedMax.kilograms`,
+  `setEstimatedMax(_:kilograms:for:)`, a number kept as it opened kept whole through `Measures.holding`); the
+  progression step written in the setting (NEEDS BEN 3, default: the 2.5, 5 and 10 lb steps written as what they
+  add, "1.1 kg · 2.3 kg · 4.5 kg"); the Lab's literals through `Measures`; `ExerciseCard.pounds` gone; the AGENTS.md
+  clause dropped. Left as a follow-up: PRs, Workout complete's records, rep records and Exercise detail write a
+  kg-typed set from its pounds to one decimal ("101.3" for 101.25); their histories carry pounds only.

@@ -125,6 +125,8 @@
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
+    { "name": "settings.empty", "page": "design/export/app/settings.dc.html" },
+    { "name": "settings.bringOverReport", "page": "design/export/app/settings.dc.html" },
     { "name": "run.tab", "page": "design/export/app/run.dc.html" },
     { "name": "run.detail", "page": "design/export/app/run.dc.html", "taps": ["Treadmill · 3.4 mi"] },
     { "name": "run.log", "page": "design/export/app/run.dc.html", "taps": ["Log a run"] },

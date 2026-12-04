@@ -39,10 +39,10 @@ struct BringOverReportTests {
 
         #expect(
             report.figures == [
-                SummaryStat([.number("58")], label: "Workouts"),
-                SummaryStat([.number("1,204")], label: "Sets"),
-                SummaryStat([.number("6")], label: "Est. 1RMs"),
-                SummaryStat([.number("26")], label: "Runs"),
+                Stat(value: "58", label: "Workouts"),
+                Stat(value: "1,204", label: "Sets"),
+                Stat(value: "6", label: "Est. 1RMs"),
+                Stat(value: "26", label: "Runs"),
             ])
     }
 

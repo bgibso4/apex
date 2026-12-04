@@ -6,11 +6,11 @@ import Training
 /// import-in-the-real-app, PR 2): the import's counts in plain words. No mock draws it: its figures, its lines and
 /// which reasons it says are the plan's, for Ben's eye as built. Training keeps the counts and the reasons; the
 /// words are here.
-public nonisolated struct BringOverReport: Equatable, Sendable {
+public nonisolated struct BringOverReport: Hashable, Sendable {
     /// What the old file held: its programs, sessions and sets, to set beside what came over.
     public let read: String
     /// Workouts, sets, est. 1RMs and the Run tab's runs.
-    public let figures: [SummaryStat]
+    public let figures: [Stat]
     /// What else came over, each count that is not none, and the two signs about the workouts' times.
     public let broughtOver: [String]
     /// What was left out, most first; a reason that names its row once, with no count.
@@ -66,8 +66,8 @@ public nonisolated struct BringOverReport: Equatable, Sendable {
         "\(count.formatted()) \(count == 1 ? one : many)"
     }
 
-    private static func figure(_ count: Int, _ label: String) -> SummaryStat {
-        SummaryStat([.number(count.formatted())], label: label)
+    private static func figure(_ count: Int, _ label: String) -> Stat {
+        Stat(value: count.formatted(), label: label)
     }
 
     /// The line for `count` rows left out for `reason`; none for the two that only echo another: what a session or

@@ -13,35 +13,35 @@ struct BringOverModelTests {
 
     @Test func aPickedFileIsBroughtOverInTheZoneAndTheReportShown() {
         let importer = FakeImporter(result: .success(Self.report))
-        let model = BringOverModel(importer: importer, zone: { Self.zone })
+        let (model, shown) = Self.model(importer)
 
         model.bringOver(from: Self.file)
 
         #expect(importer.calls.withLock { $0 } == [Self.file.path + " America/Chicago"])
-        #expect(model.report == BringOverReport(Self.report))
+        #expect(shown.reports == [BringOverReport(Self.report)])
         #expect(model.failure == nil)
     }
 
     @Test func anImportRefusedShowsWhyAndNoReport() {
-        let model = BringOverModel(importer: FakeImporter(result: .failure(Refused())), zone: { Self.zone })
+        let (model, shown) = Self.model(FakeImporter(result: .failure(Refused())))
 
         model.bringOver(from: Self.file)
 
-        #expect(model.report == nil)
+        #expect(shown.reports.isEmpty)
         #expect(model.failure != nil)
     }
 
-    /// A second try that is refused takes the first report away: a report on screen is of the last try.
-    @Test func aTryRefusedAfterOneThatWentThroughShowsNoReport() {
-        let importer = FakeImporter(result: .success(Self.report))
-        let model = BringOverModel(importer: importer, zone: { Self.zone })
+    /// A try that went through after one refused clears the refusal: the alert is of the last try.
+    @Test func aTryThatGoesThroughAfterARefusalShowsNoFailure() {
+        let importer = FakeImporter(result: .failure(Refused()))
+        let (model, shown) = Self.model(importer)
         model.bringOver(from: Self.file)
-        importer.result.withLock { $0 = .failure(Refused()) }
+        importer.result.withLock { $0 = .success(Self.report) }
 
         model.bringOver(from: Self.file)
 
-        #expect(model.report == nil)
-        #expect(model.failure != nil)
+        #expect(shown.reports == [BringOverReport(Self.report)])
+        #expect(model.failure == nil)
     }
 
     /// Issue 234, as the lab showed it, in Settings' words: the exercises added, the capped workouts, and the run
@@ -61,13 +61,13 @@ struct BringOverModelTests {
             ],
             daysThatDisagree: 0,
             capped: 2)
-        let model = BringOverModel(importer: FakeImporter(result: .success(carried)), zone: { Self.zone })
+        let (model, shown) = Self.model(FakeImporter(result: .success(carried)))
 
         model.bringOver(from: Self.file)
 
-        let report = try #require(model.report)
+        let report = try #require(shown.reports.first)
         #expect(report.read == "The old app held 3 programs · 9 sessions · 40 sets")
-        #expect(report.figures.map { "\($0.label) \($0.text)" } == ["Workouts 8", "Sets 40", "Est. 1RMs 0", "Runs 0"])
+        #expect(report.figures.map { "\($0.label) \($0.value)" } == ["Workouts 8", "Sets 40", "Est. 1RMs 0", "Runs 0"])
         #expect(
             report.broughtOver == [
                 "1 program", "3 exercises APEX did not have, now in your library",
@@ -87,6 +87,18 @@ struct BringOverModelTests {
         daysThatDisagree: 0)
 
     private struct Refused: Error {}
+
+    /// The reports the model asked to show.
+    private final class Shown {
+        var reports: [BringOverReport] = []
+    }
+
+    private static func model(_ importer: FakeImporter) -> (BringOverModel, Shown) {
+        let model = BringOverModel(importer: importer, zone: { Self.zone })
+        let shown = Shown()
+        model.showReport = { shown.reports.append($0) }
+        return (model, shown)
+    }
 
     private final class FakeImporter: OldRecordsImport {
         let result: Mutex<Result<CarryOverReport, any Error>>

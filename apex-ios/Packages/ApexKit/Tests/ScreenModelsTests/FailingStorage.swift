@@ -4,7 +4,8 @@ import Store
 import Training
 
 /// The real store, until it is told to fail. The one storage that is not the real one: nothing can make the real
-/// store fail from a test.
+/// store fail from a test. Its one other job: standing in for the old app's file (`oldFile`), which only the store's
+/// tests can build, by a write through the real store.
 final class FailingStorage: AppStorage {
     struct Failed: Error {}
 
@@ -25,6 +26,9 @@ final class FailingStorage: AppStorage {
     var failsUnitsRead = false
     /// Fails the read of the Notifications switches, alone.
     var failsNotificationSettingsRead = false
+    /// Stands in for the old app's file, which only the store's tests can build: the import writes this through
+    /// the real store, ringing its bell as the real import's write does, and reports what it returns.
+    var oldFile: ((Store) throws -> CarryOverReport)?
     /// How many runs it has started.
     private(set) var starts = 0
     /// The real store it forwards to; internal for its extensions in other files.

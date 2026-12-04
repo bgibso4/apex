@@ -87,6 +87,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarEndedRun = "calendar.endedRun"
     case settingsGeneral = "settings.general"
     case settingsKilograms = "settings.kilograms"
+    /// Not a demo of its own (Ben's pick 8, 2026-12-04): APEX holding no record, so Backup offers Bring over old
+    /// records, drawn beside the Settings demo, which has no such row.
+    case settingsEmpty = "settings.empty"
+    /// No demo draws it: what Bring over old records brought over, pushed over Settings, drawn beside the Settings
+    /// demo it is reached from.
+    case settingsBringOverReport = "settings.bringOverReport"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
@@ -139,24 +145,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
         "Unknown state \(name). Known states: \(allCases.map(\.rawValue).joined(separator: ", "))"
     }
 
-    /// How far the picture scrolls the page from its top, in points, once it is drawn; past its end, to its end. 0, at
-    /// its top, for every state but these: a scroll view cannot be told where to start, so the picture host scrolls
-    /// it (`make run STATE=` opens at the top).
-    public var scrolled: Double {
-        switch self {
-        // Ben's screenshot: Today's title half under the bar, where the bar's line is whole.
-        case .homeScrolledLongName: 200
-        // The mocks are of the tab's foot, where the section is.
-        case .progressPastPrograms, .progressPastProgramsEmpty: .infinity
-        default: 0
-        }
-    }
-
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
-            .homeScrolledLongName, .settingsGeneral, .settingsKilograms:
+            .homeScrolledLongName, .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             // Settings is pushed over Home.
             return home()
         case .programsActive:

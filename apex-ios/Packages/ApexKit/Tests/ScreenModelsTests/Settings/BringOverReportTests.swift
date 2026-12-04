@@ -132,4 +132,29 @@ struct BringOverReportTests {
         #expect(Set(lines).count == reasons.count)
         #expect(lines.allSatisfy { $0.hasPrefix("2 ") && !$0.contains("_") })
     }
+
+    /// One of a reason reads as one: "1 run with no distance", never "1 runs".
+    @Test func oneOfAReasonIsSaidAsOne() {
+        let reasons: [CarryOverReport.LeftOut] = [
+            .sample, .sessionNotInProgram, .noStart, .neverDone, .doneTwice, .notDone, .setNumberTwice,
+            .ratingOutside, .outsideTable, .repeated, .blank, .protocolNotInSession, .maxNotHere, .workedOut,
+            .noHome("daily_health"), .noHome("weekly_checkins"), .noHome("old_things"),
+            .fieldNoHome("run_logs.session_id"), .fieldNoHome("runs.shoe"), .blankResource, .noDistance, .painOutside,
+        ]
+
+        for reason in reasons {
+            let one = Self.report(leftOut: [reason: 1]).leftOut
+            let many = Self.report(leftOut: [reason: 2]).leftOut
+
+            #expect(one.count == 1 && many.count == 1, "\(reason)")
+            #expect(one.first?.hasPrefix("1 ") == true, "\(reason)")
+            #expect(one.first?.dropFirst(2) != many.first?.dropFirst(2), "\(reason) reads the same for one")
+            #expect(one.allSatisfy { !$0.contains("_") && !$0.contains(".") || $0.contains("est. 1RM") }, "\(reason)")
+        }
+        #expect(Self.report(leftOut: [.noDistance: 1]).leftOut == ["1 run with no distance"])
+        #expect(
+            Self.report(leftOut: [.noHome("weekly_checkins"): 1]).leftOut == ["1 weekly check-in (no place for it yet)"]
+        )
+        #expect(Self.report(leftOut: [.notDone: 1_240]).leftOut == ["1,240 sets and protocols not done"])
+    }
 }

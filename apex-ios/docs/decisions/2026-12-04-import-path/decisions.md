@@ -19,6 +19,8 @@
 
 **A.** A "Bring over old records" row in Settings, shown only while APEX holds no record. Ben picks the old app's Export Backup from Files and reads a short report of what came over and what was left out. The row is gone once anything is recorded, and never comes back. Nothing in APEX empties data: an empty APEX comes from deleting the old test copy and installing the new one (issue 224's rule, Clear all data waits for backup and restore, stands).
 
+*As built (PR 2, 2026-12-04):* "never comes back" holds unless every record is deleted one by one (a run, a workout, an unbegun program): the row follows the store's own refusal rule, so an emptied APEX offers it again, and the import would be allowed. Listed for Ben (NEEDS BEN: keep, or latch the row off once anything was ever recorded).
+
 - **Built in:** rev1's plan `import-in-the-real-app` (PR 1, `Store.holdsRecords()` and the rollback proof, #337; PRs 2 and 3, the model and report, then the Settings row and report page).
 - **The row's group:** the page said "Settings › Data". There is no Data group, so the row is the first of the Backup group, the group about moving data. That, the row's words, the report's title and figures, which left-out reasons it shows and the refusal's words have no mock: built from the design system and shown to Ben as built.
 

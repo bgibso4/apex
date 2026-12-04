@@ -58,7 +58,12 @@ public nonisolated struct BringOverReport: Equatable, Sendable {
 
     /// "1 note", "2 notes"; nothing for none.
     private static func counted(_ count: Int, _ one: String, _ many: String) -> String? {
-        count > 0 ? "\(count) \(count == 1 ? one : many)" : nil
+        count > 0 ? words(count, one, many) : nil
+    }
+
+    /// "1 note", "1,240 notes".
+    private static func words(_ count: Int, _ one: String, _ many: String) -> String {
+        "\(count.formatted()) \(count == 1 ? one : many)"
     }
 
     private static func figure(_ count: Int, _ label: String) -> SummaryStat {
@@ -68,46 +73,66 @@ public nonisolated struct BringOverReport: Equatable, Sendable {
     /// The line for `count` rows left out for `reason`; none for the two that only echo another: what a session or
     /// run left out held, and old library rows no workout here needs.
     private static func said(_ reason: CarryOverReport.LeftOut, _ count: Int) -> String? {
+        let noPlace = " (no place for \(count == 1 ? "it" : "them") yet)"
         switch reason {
-        case .withWhatHeldIt, .libraryNotNeeded: nil
-        case .neverStarted(let name): "\(name), never started"
+        case .withWhatHeldIt, .libraryNotNeeded: return nil
+        case .neverStarted(let name): return "\(name), never started"
         case .programNotHere(let run):
-            "\(run.name), \(days(of: run)), \(run.sessions) \(run.sessions == 1 ? "session" : "sessions"):"
+            return "\(run.name), \(days(of: run)), \(words(run.sessions, "session", "sessions")):"
                 + " a program APEX does not have"
         case .noHome(let table):
-            "\(count) \(oldTables[table] ?? "rows of the old \(table.replacing("_", with: " "))") (no place for them yet)"
+            let named = table.replacing("_", with: " ")
+            let (one, many) = oldTables[table] ?? ("row of the old \(named)", "rows of the old \(named)")
+            return words(count, one, many) + noPlace
         case .fieldNoHome(let field):
-            "\(count) \(oldFields[field] ?? "old \(field.replacing("_", with: " ")) values (no place for them yet)")"
-        default: rows[reason].map { "\(count) \($0)" }
+            let named = field.replacing("_", with: " ").replacing(".", with: " ")
+            guard let (one, many) = oldFields[field] else {
+                return words(count, "old \(named) value", "old \(named) values") + noPlace
+            }
+            return words(count, one, many)
+        default: return rows[reason].map { one, many in words(count, one, many) }
         }
     }
 
-    /// The reasons that name no row, in plain words.
-    private static let rows: [CarryOverReport.LeftOut: String] = [
-        .sample: "rows of the old app's sample data",
-        .sessionNotInProgram: "sessions on a day or in a week the program does not have",
-        .noStart: "sessions with no start time",
-        .neverDone: "sessions never finished, with nothing logged",
-        .doneTwice: "sessions done twice in one week (the fuller one came over)",
-        .notDone: "sets and protocols not done",
-        .setNumberTwice: "sets logged twice under one number",
-        .ratingOutside: "RPEs outside 6 to 10 (their sets came over)",
-        .outsideTable: "values too large to keep, or below zero",
-        .repeated: "repeats of something that came over",
-        .blank: "exercise notes with no words",
-        .protocolNotInSession: "protocols the session does not list",
-        .maxNotHere: "est. 1RMs of lifts APEX does not plan",
-        .workedOut: "PRs (APEX works them out again from the sets)",
-        .blankResource: "resources with no title or address",
-        .noDistance: "runs with no distance",
-        .painOutside: "pains outside 0 to 10 (their runs came over)",
+    /// The reasons that name no row, in plain words: one, then many. A reason missing here is not said, so
+    /// `BringOverReportTests` lists every reason.
+    private static let rows: [CarryOverReport.LeftOut: (one: String, many: String)] = [
+        .sample: ("row of the old app's sample data", "rows of the old app's sample data"),
+        .sessionNotInProgram: (
+            "session on a day or in a week the program does not have",
+            "sessions on a day or in a week the program does not have"
+        ),
+        .noStart: ("session with no start time", "sessions with no start time"),
+        .neverDone: ("session never finished, with nothing logged", "sessions never finished, with nothing logged"),
+        .doneTwice: (
+            "session done twice in one week (the fuller one came over)",
+            "sessions done twice in one week (the fuller ones came over)"
+        ),
+        .notDone: ("set or protocol not done", "sets and protocols not done"),
+        .setNumberTwice: ("set logged twice under one number", "sets logged twice under one number"),
+        .ratingOutside: ("RPE outside 6 to 10 (its set came over)", "RPEs outside 6 to 10 (their sets came over)"),
+        .outsideTable: ("value too large to keep, or below zero", "values too large to keep, or below zero"),
+        .repeated: ("repeat of something that came over", "repeats of something that came over"),
+        .blank: ("exercise note with no words", "exercise notes with no words"),
+        .protocolNotInSession: ("protocol the session does not list", "protocols the session does not list"),
+        .maxNotHere: ("est. 1RM of a lift APEX does not plan", "est. 1RMs of lifts APEX does not plan"),
+        .workedOut: ("PR (APEX works it out again from the sets)", "PRs (APEX works them out again from the sets)"),
+        .blankResource: ("resource with no title or address", "resources with no title or address"),
+        .noDistance: ("run with no distance", "runs with no distance"),
+        .painOutside: ("pain outside 0 to 10 (its run came over)", "pains outside 0 to 10 (their runs came over)"),
     ]
 
-    /// The old app's tables with no home here (`Store+OldRecords.swift`, `unhomedTables`, less the PRs).
-    private static let oldTables = ["weekly_checkins": "weekly check-ins", "daily_health": "days of health data"]
+    /// The old app's tables with no home here (`Store+OldRecords.swift`, `unhomedTables`, less the PRs); another
+    /// is said by its old name.
+    private static let oldTables = [
+        "weekly_checkins": ("weekly check-in", "weekly check-ins"),
+        "daily_health": ("day of health data", "days of health data"),
+    ]
 
     /// The old fields with no home here, by table and column.
-    private static let oldFields = ["run_logs.session_id": "links from a run to its session"]
+    private static let oldFields = [
+        "run_logs.session_id": ("link from a run to its session", "links from a run to its session")
+    ]
 
     /// "Mar 2 – Apr 10, 2026", "Dec 29, 2025 – Jan 4, 2026", "Dec 29, 2025".
     private static func days(of run: CarryOverReport.LeftOutRun) -> String {

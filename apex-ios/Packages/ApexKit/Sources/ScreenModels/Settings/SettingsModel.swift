@@ -26,9 +26,10 @@ import Training
     // periphery:ignore - Settings' Bring over old records row reads it (import plan, PR 3, the screen).
     /// Backup's Bring over old records (Ben's pick 8, 2026-12-04): the old app's records, once.
     public let bringOver: BringOverModel
-    /// Whether Bring over old records shows: only while APEX holds no record. Read again at every write, so it goes
-    /// the moment the import or a first workout writes, and it never comes back: nothing in APEX empties the store.
-    /// A read that fails hides it: the store refuses a database holding a record anyway.
+    /// Whether Bring over old records shows: whenever APEX holds no record, by the store's own refusal rule. Read
+    /// again at every write, so it goes the moment the import or a first workout writes, and comes back only if the
+    /// store is empty again (the last run or workout deleted). A read that fails hides it: the store refuses a
+    /// database holding a record anyway.
     public private(set) var offersBringOver = false
 
     private let storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport

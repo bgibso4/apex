@@ -16,24 +16,27 @@ struct WorkoutProgressionTableTests {
         var id = "00000000-0000-4000-8000-000000000002"
         var exerciseID = "barbell-row"
         var direction = "up"
-        var pounds = 170.0
+        var pounds: Double? = 170
+        /// A timed set's answer: its column is left out while nil, so the row also goes in before `v25`.
+        var seconds: Int?
         var taken = 1
         var createdAt = WorkoutProgressionTableTests.moment
         var updatedAt = WorkoutProgressionTableTests.moment
 
         func insert(into queue: DatabaseQueue) throws {
+            var columns = "id, workout_id, exercise_id, direction, pounds, taken, created_at, updated_at"
+            var values: [(any DatabaseValueConvertible)?] = [
+                id, WorkoutProgressionTableTests.workoutID, exerciseID, direction, pounds, taken, createdAt, updatedAt,
+            ]
+            if let seconds {
+                columns += ", seconds"
+                values.append(seconds)
+            }
+            let marks = values.map { _ in "?" }.joined(separator: ", ")
             try queue.write { database in
                 try database.execute(
-                    sql: """
-                        INSERT INTO workout_progression (id, workout_id, exercise_id, direction, pounds, taken,
-                            created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                    arguments: [
-                        id, WorkoutProgressionTableTests.workoutID, exerciseID, direction, pounds, taken, createdAt,
-                        updatedAt,
-                    ]
-                )
+                    sql: "INSERT INTO workout_progression (\(columns)) VALUES (\(marks))",
+                    arguments: StatementArguments(values))
             }
         }
     }
@@ -67,6 +70,53 @@ struct WorkoutProgressionTableTests {
     func aWeightOfferedIsAboveNothingAndUnderTenThousand(pounds: Double) throws {
         let queue = try migrated()
         #expect(throws: DatabaseError.self) { try Answer(pounds: pounds).insert(into: queue) }
+    }
+
+    @Test func aTimedAnswerIsItsSecondsAlone() throws {
+        let queue = try migrated()
+        try Answer(pounds: nil, seconds: 60).insert(into: queue)
+    }
+
+    @Test func anAnswerWithBothPoundsAndSecondsIsRefused() throws {
+        let queue = try migrated()
+        #expect(throws: DatabaseError.self) { try Answer(seconds: 60).insert(into: queue) }
+    }
+
+    @Test func anAnswerWithNeitherIsRefused() throws {
+        let queue = try migrated()
+        #expect(throws: DatabaseError.self) { try Answer(pounds: nil).insert(into: queue) }
+    }
+
+    @Test(arguments: [0, -5, 86_400])
+    func aTimeOfferedIsAboveNothingAndUnderADay(seconds: Int) throws {
+        let queue = try migrated()
+        #expect(throws: DatabaseError.self) { try Answer(pounds: nil, seconds: seconds).insert(into: queue) }
+    }
+
+    /// `v25` rebuilds the table to let an answer be a time: every answer before it, in pounds, is kept as it was.
+    @Test func v25KeepsEveryAnswerInPounds() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v23")
+        try insertWorkout(into: queue)
+        try Answer().insert(into: queue)
+        try Answer(id: Self.id(3), exerciseID: "hammer-curl", direction: "down", pounds: 27.5, taken: 0)
+            .insert(into: queue)
+
+        try Migrations.migrator.migrate(queue, upTo: "v25")
+
+        let rows = try queue.read { database in
+            try Row.fetchAll(
+                database,
+                sql:
+                    "SELECT exercise_id, direction, pounds, seconds, taken, created_at, updated_at FROM workout_progression ORDER BY id"
+            )
+        }
+        #expect(rows.map { $0["exercise_id"] as String } == ["barbell-row", "hammer-curl"])
+        #expect(rows.map { $0["pounds"] as Double? } == [170, 27.5])
+        #expect(rows.map { $0["seconds"] as Int? } == [nil, nil])
+        #expect(rows.map { $0["taken"] as Int } == [1, 0])
+        #expect(rows.allSatisfy { ($0["updated_at"] as String) == Self.moment })
+        #expect(throws: DatabaseError.self) { try Answer(id: Self.id(4)).insert(into: queue) }
     }
 
     @Test func takenIsYesOrNo() throws {

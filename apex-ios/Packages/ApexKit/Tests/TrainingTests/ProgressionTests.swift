@@ -83,7 +83,7 @@ struct ProgressionTests {
 
     /// The last time of `row`, in week `week` of this program.
     private static func last(
-        _ sets: [SetValues], rpe: Int?, week: Int = 1, taken: Double? = nil, plannedSets: Int? = nil
+        _ sets: [SetValues], rpe: Int?, week: Int = 1, taken: Progression.Target? = nil, plannedSets: Int? = nil
     ) -> LastTime {
         LastTime(
             sets: Dictionary(uniqueKeysWithValues: sets.enumerated().map { ($0.offset + 1, $0.element) }),
@@ -178,7 +178,7 @@ struct ProgressionTests {
                 ]
             ],
             ratings: ["row": 7])
-        #expect(entry(live, "row")?.offer?.pounds == 170)
+        #expect(entry(live, "row")?.offer?.target == .pounds(170))
     }
 
     // MARK: Who is asked
@@ -196,12 +196,6 @@ struct ProgressionTests {
     @Test func aBodyweightExerciseIsNeverAsked() {
         let live = workout(["dip": [SetValues(reps: 10), SetValues(reps: 10)]], ratings: ["dip": 6])
         #expect(entry(live, "dip")?.offer == nil)
-    }
-
-    @Test func aTimedSetIsNotAskedYet() {
-        let live = workout(
-            ["carry": [SetValues(pounds: 70, seconds: 30), SetValues(pounds: 70, seconds: 30)]], ratings: ["carry": 6])
-        #expect(entry(live, "carry")?.offer == nil)
     }
 
     @Test func aDeloadIsNeverAsked() {
@@ -294,7 +288,7 @@ struct ProgressionTests {
     // MARK: Next session
 
     @Test func theWeightTakenStartsEverySetNextSession() {
-        let last = Self.last(Self.sets(165, 8, 8, 8), rpe: 7, taken: 170)
+        let last = Self.last(Self.sets(165, 8, 8, 8), rpe: 7, taken: .pounds(170))
         let live = workout([:], ratings: [:], last: ["row": last])
         #expect(entry(live, "row")?.rows.map(\.values.pounds) == [170, 170, 170])
     }

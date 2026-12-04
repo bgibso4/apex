@@ -328,7 +328,13 @@ extension Exercise {
     fileprivate static let cableRow = Exercise(id: "cable-row", name: "Cable Row", takesWeight: true)
     /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
     fileprivate static let suitcaseCarry = Exercise(
-        id: "suitcase-carry", name: "Suitcase Carry", takesWeight: true, timing: .hold)
+        id: "suitcase-carry",
+        name: "Suitcase Carry",
+        takesWeight: true,
+        timing: .hold,
+        // A step of 15 s: the README's "Felt easy. Go to 1:00?" from 0:45 (`:124`).
+        progressionStep: 15
+    )
     /// The live demo's timed card with its Timed sets switch on "Plank, to failure".
     fileprivate static let plank = Exercise(id: "plank", name: "Plank", timing: .hold)
 }

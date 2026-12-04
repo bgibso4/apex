@@ -88,32 +88,35 @@ too_late() {
 	exit 0
 }
 fits_a_build() { [ $((SECONDS + reserve)) -lt "$budget" ]; }
-said=""
-while :; do
-	waiting=""
-	if turn_is_fresh && [ "$SECONDS" -lt "$turn_cap" ]; then
-		waiting=gate
-	elif mac_is_held; then
-		waiting=mac
-	fi
-	[ -n "$waiting" ] || break
-	fits_a_build || too_late "$waiting"
-	if [ "$said" != "$waiting" ]; then
-		case "$waiting" in
-		gate) printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
-			"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2 ;;
-		mac) printf 'stop gate: waiting for the simulator test run holding the Mac (%s), then make fast\n' \
-			"$(head -n 1 "$mac_lock" 2>/dev/null || true)" >&2 ;;
-		esac
-		said="$waiting"
-	fi
-	sleep "$turn_poll"
-done
+# Waits while `$2…` holds (gate: a gate turn; mac: a simulator test run holding the Mac), saying once why, and
+# blocks as soon as what is left could not fit a build.
+wait_while() {
+	local kind="$1"
+	shift
+	local said=""
+	while "$@"; do
+		fits_a_build || too_late "$kind"
+		if [ -z "$said" ]; then
+			case "$kind" in
+			gate) printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
+				"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2 ;;
+			mac) printf 'stop gate: waiting for the simulator test run holding the Mac (%s), then make fast\n' \
+				"$(head -n 1 "$mac_lock" 2>/dev/null || true)" >&2 ;;
+			esac
+			said=yes
+		fi
+		sleep "$turn_poll"
+	done
+}
+gate_turn_waits() { turn_is_fresh && [ "$SECONDS" -lt "$turn_cap" ]; }
+wait_while gate gate_turn_waits
 
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.
 lock="$tmp/apex-fast.lock.$(pwd -P | cksum | cut -d' ' -f1).d"
 acquire_lock() {
 	until mkdir "$lock" 2>/dev/null; do
+		# This checkout's other stop gate is building: wait for it inside the deadline, never past it.
+		fits_a_build || too_late deadline
 		# Reclaim a lock whose owner died.
 		owner="$(cat "$lock/pid" 2>/dev/null || true)"
 		if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then
@@ -129,6 +132,10 @@ output="$(mktemp "$tmp/apex-fast-out.XXXXXX")"
 
 # Another gate may have verified these exact sources while we waited for the lock.
 "$fingerprint" current && exit 0
+
+# The Mac is waited for here, right before the build, so `make fast`'s own wait (scripts/mac-turn.sh wait, with no
+# limit) finds no one: a run that takes the Mac in the moments between is the one gap left.
+wait_while mac mac_is_held
 
 # The build starts only when it fits in what is left of the hook's time.
 fits_a_build || too_late deadline

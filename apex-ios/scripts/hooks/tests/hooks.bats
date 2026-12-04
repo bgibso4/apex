@@ -720,3 +720,19 @@ hook_json() { sed -n '/^{/,$p' <<<"$output"; }
   [ "$(hook_json | jq -r .decision)" = block ]
   [ ! -e "$TMPDIR/apex-stop-s1" ]
 }
+
+@test "this checkout's other stop gate holding its lock past the deadline: a block, not a kill" {
+  set_swift 'let a = 2'
+  other="$TMPDIR/apex-fast.lock.$(cd "$CLAUDE_PROJECT_DIR/apex-ios" && pwd -P | cksum | cut -d' ' -f1).d"
+  mkdir -p "$other"
+  echo $$ >"$other/pid" # alive: the test's own shell
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_STOP_BUDGET=3 APEX_FAST_RESERVE=1
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  fast_did_not_run
+  [ $((SECONDS - start)) -lt 6 ]
+  [ "$(hook_json | jq -r .decision)" = block ]
+  [[ "$(hook_json | jq -r .reason)" == *"other stop gate"* ]] || false
+  [ -d "$other" ] # the other gate's lock is left as it was
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
+}

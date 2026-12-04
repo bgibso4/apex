@@ -4,210 +4,133 @@ import Testing
 
 @testable import Store
 
-/// The three tables migration `v6` makes (`workout`, `workout_set`, `workout_protocol`): what
-/// they take, and each shape they refuse. Rows go in as SQL, past the store's own statements, as a restore or a
-/// later writer could put them.
+/// The `workout` table as migration `v24` rebuilds it: a workout of one session of one week of one run, or of none
+/// (a workout without a program). Rows go in as SQL, past the store's own statements, as a restore or a later
+/// writer could.
 struct WorkoutTableTests {
     private static let run = "0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b"
-    private static let workoutID = "00000000-0000-4000-8000-000000000001"
     private static let moment = "2026-08-20T14:03:27.123Z"
-    private static let later = "2026-08-20T15:10:00.000Z"
+    private static let later = "2026-08-20T15:03:27.123Z"
 
-    private struct Workout {
-        var id = WorkoutTableTests.workoutID
-        var week = 1
-        var sessionID = "upper-strength"
-        var startedAt = WorkoutTableTests.moment
-        var zone = "Pacific/Honolulu"
-        var finishedAt: String?
-        var createdAt = WorkoutTableTests.moment
-        var updatedAt = WorkoutTableTests.moment
+    /// A workout's place: nil for each of the three is the column's NULL.
+    private struct Place {
+        var run: String? = WorkoutTableTests.run
+        var week: Int? = 1
+        var session: String? = "upper-strength"
 
-        func insert(into queue: DatabaseQueue) throws {
-            try queue.write { database in
-                try database.execute(
-                    sql: """
-                        INSERT INTO workout (id, run_id, week, session_id, started_at, started_zone, finished_at,
-                            created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                    arguments: [
-                        id, WorkoutTableTests.run, week, sessionID, startedAt, zone, finishedAt, createdAt, updatedAt,
-                    ]
-                )
-            }
-        }
+        static let none = Self(run: nil, week: nil, session: nil)
     }
 
-    private struct LoggedSet {
-        var id = "00000000-0000-4000-8000-000000000002"
-        var exerciseID = "barbell-row"
-        var number = 1
-        var pounds: Double? = 165
-        var reps: Int? = 8
-        var seconds: Int?
-        var meters: Int?
-        var loggedAt: String? = WorkoutTableTests.moment
-        var zone: String? = "Pacific/Honolulu"
-        var restSkipped = 0
-
-        func insert(into queue: DatabaseQueue) throws {
-            try queue.write { database in
-                try database.execute(
-                    sql: """
-                        INSERT INTO workout_set (id, workout_id, exercise_id, set_number, pounds, reps, seconds, meters,
-                            logged_at, logged_zone, rest_skipped, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                    arguments: [
-                        id, WorkoutTableTests.workoutID, exerciseID, number, pounds, reps, seconds, meters, loggedAt,
-                        zone, restSkipped, WorkoutTableTests.moment, WorkoutTableTests.moment,
-                    ]
-                )
-            }
-        }
-    }
-
-    @Test func theTablesTakeAWorkoutItsSetsItsRatingAndItsTicks() throws {
+    @Test func aWorkoutIsOfASessionOrOfNone() throws {
         let queue = try migrated()
-        try Workout().insert(into: queue)
-        try LoggedSet().insert(into: queue)
-        try LoggedSet(id: Self.id(3), number: 2, loggedAt: nil, zone: nil).insert(into: queue)
-        try LoggedSet(id: Self.id(4), exerciseID: "plank", pounds: nil, reps: nil, seconds: 45).insert(into: queue)
+
+        try insertWorkout(1, at: Place(), finished: true, into: queue)
+        try insertWorkout(2, at: .none, into: queue)
+    }
+
+    @Test(arguments: [
+        ("0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b" as String?, 1 as Int?, nil as String?),
+        ("0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b", nil, "upper-strength"),
+        (nil, 1, "upper-strength"),
+        (nil, nil, "upper-strength"),
+        (nil, 1, nil),
+        ("0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b", nil, nil),
+    ])
+    func aPlaceIsAllThreeOrNone(run: String?, week: Int?, session: String?) throws {
+        let queue = try migrated()
+
+        #expect(throws: DatabaseError.self) {
+            try insertWorkout(1, at: Place(run: run, week: week, session: session), into: queue)
+        }
+    }
+
+    /// The unique index counts NULLs as distinct: any number of workouts without a program, finished.
+    @Test func workoutsWithoutAProgramAreNotOneSession() throws {
+        let queue = try migrated()
+
+        try insertWorkout(1, at: .none, finished: true, into: queue)
+        try insertWorkout(2, at: .none, finished: true, into: queue)
+        try insertWorkout(3, at: .none, into: queue)
+    }
+
+    @Test func aRunsSessionIsStillDoneOnce() throws {
+        let queue = try migrated()
+        try insertWorkout(1, at: Place(), finished: true, into: queue)
+
+        #expect(throws: DatabaseError.self) { try insertWorkout(2, at: Place(), finished: true, into: queue) }
+    }
+
+    @Test func oneWorkoutIsOpenAtATimeWithOrWithoutAProgram() throws {
+        let queue = try migrated()
+        try insertWorkout(1, at: Place(), into: queue)
+
+        #expect(throws: DatabaseError.self) { try insertWorkout(2, at: .none, into: queue) }
+    }
+
+    /// `v24` keeps every workout with its run, week and session, and the rows that name it keep naming it.
+    @Test func v24KeepsTheWorkoutsBeforeIt() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v23")
+        try insertWorkout(1, at: Place(), finished: true, into: queue)
+        try insertWorkout(2, at: Place(week: 2), into: queue)
         try queue.write { database in
             try database.execute(
                 sql: """
-                    INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
-                        updated_at)
-                    VALUES (?, ?, 'warm-up', 'Jump Rope', ?, 'Pacific/Honolulu', ?, ?);
+                    INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
+                    VALUES (?, ?, 'dumbbell-row', 'barbell-row', ?, ?)
                     """,
-                arguments: [Self.id(6), Self.workoutID, Self.moment, Self.moment, Self.moment]
+                arguments: [Self.id(9), Self.id(1), Self.moment, Self.moment]
             )
         }
-    }
 
-    @Test func aWorkoutCanBeFinished() throws {
-        try Workout(finishedAt: Self.later).insert(into: try migrated())
-    }
+        try Migrations.migrator.migrate(queue, upTo: "v24")
 
-    @Test func twoWorkoutsCannotBothBeInProgress() throws {
-        let queue = try migrated()
-        try Workout().insert(into: queue)
-
-        #expect(throws: DatabaseError.self) {
-            try Workout(id: Self.id(7), sessionID: "lower").insert(into: queue)
+        let rows = try queue.read { try Row.fetchAll($0, sql: "SELECT * FROM workout ORDER BY id") }
+        #expect(rows.map { $0["run_id"] as String? } == [Self.run, Self.run])
+        #expect(rows.map { $0["week"] as Int? } == [1, 2])
+        #expect(rows.map { $0["session_id"] as String? } == ["upper-strength", "upper-strength"])
+        #expect(rows.map { $0["finished_at"] as String? } == [Self.later, nil])
+        let changed = try queue.read {
+            try String.fetchAll(
+                $0, sql: "SELECT workout_id FROM workout_change JOIN workout ON workout.id = workout_id")
         }
-        try Workout(id: Self.id(8), sessionID: "lower-two", finishedAt: Self.later).insert(into: queue)
-    }
-
-    @Test func aSessionOfAWeekIsDoneOnce() throws {
-        let queue = try migrated()
-        try Workout(finishedAt: Self.later).insert(into: queue)
-
-        #expect(throws: DatabaseError.self) { try Workout(id: Self.id(7)).insert(into: queue) }
-        try Workout(id: Self.id(8), week: 2).insert(into: queue)
-    }
-
-    @Test(arguments: ["", "Upper Strength", "upper_strength", "upper strength"])
-    func aWorkoutRefusesASessionIDNotInItsShape(text: String) throws {
-        #expect(throws: DatabaseError.self) { try Workout(sessionID: text).insert(into: try migrated()) }
-    }
-
-    @Test func aWorkoutRefusesWeekZeroNoZoneAndAFinishBeforeItsStart() throws {
-        #expect(throws: DatabaseError.self) { try Workout(week: 0).insert(into: try migrated()) }
-        #expect(throws: DatabaseError.self) { try Workout(zone: "").insert(into: try migrated()) }
-        #expect(throws: DatabaseError.self) {
-            try Workout(finishedAt: "2026-08-20T14:00:00.000Z").insert(into: try migrated())
-        }
-        #expect(throws: DatabaseError.self) {
-            try Workout(startedAt: "2026-08-20 14:03:27").insert(into: try migrated())
-        }
-        #expect(throws: DatabaseError.self) {
-            try Workout(updatedAt: "2026-08-20T14:00:00.000Z").insert(into: try migrated())
-        }
-    }
-
-    @Test func aWorkoutBelongsToARun() throws {
-        let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue)
-
-        #expect(throws: DatabaseError.self) { try Workout().insert(into: queue) }
-    }
-
-    @Test func aSetHasOnePlace() throws {
-        let queue = try migrated()
-        try Workout().insert(into: queue)
-        try LoggedSet().insert(into: queue)
-
-        #expect(throws: DatabaseError.self) { try LoggedSet(id: Self.id(9)).insert(into: queue) }
-    }
-
-    @Test func aSetRefusesWhatIsNotInItsShape() throws {
-        let shapes = [
-            LoggedSet(number: 0), LoggedSet(pounds: -1), LoggedSet(pounds: 10_000), LoggedSet(reps: -1),
-            LoggedSet(seconds: -1), LoggedSet(meters: -1), LoggedSet(zone: nil), LoggedSet(loggedAt: nil),
-            LoggedSet(zone: ""), LoggedSet(restSkipped: 2), LoggedSet(exerciseID: "Barbell Row"),
-            LoggedSet(loggedAt: "2026-08-20"),
-        ]
-        for shape in shapes {
-            let queue = try migrated()
-            try Workout().insert(into: queue)
-            #expect(throws: DatabaseError.self) { try shape.insert(into: queue) }
-        }
-    }
-
-    @Test(arguments: ["", "warmup", "Warm-up", "exercises"])
-    func aTickIsOfTheWarmUpOrThePostWorkout(part: String) throws {
-        let queue = try migrated()
-        try Workout().insert(into: queue)
-
-        #expect(throws: DatabaseError.self) {
-            try queue.write { database in
-                try database.execute(
-                    sql: """
-                        INSERT INTO workout_protocol (id, workout_id, part, name, ticked_at, ticked_zone, created_at,
-                            updated_at)
-                        VALUES (?, ?, ?, 'Jump Rope', ?, 'Pacific/Honolulu', ?, ?)
-                        """,
-                    arguments: [Self.id(6), Self.workoutID, part, Self.moment, Self.moment, Self.moment]
-                )
-            }
-        }
-    }
-
-    /// `v6` adds tables and leaves what `v5` held as it was.
-    @Test func v6KeepsTheRunsAndPausesBeforeIt() throws {
-        let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v5")
-        try insertRun(into: queue)
-        try Migrations.migrator.migrate(queue, upTo: "v6")
-
-        let count = try queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM program_run") }
-        #expect(count == 1)
-        try Workout().insert(into: queue)
+        #expect(changed == [Self.id(1)])
+        let broken = try queue.read { try Row.fetchAll($0, sql: "PRAGMA foreign_key_check") }
+        #expect(broken.isEmpty)
     }
 
     private static func id(_ number: Int) -> String {
         "00000000-0000-4000-8000-00000000000\(number)"
     }
 
-    private func insertRun(into queue: DatabaseQueue) throws {
+    private func migrated() throws -> DatabaseQueue {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v24")
+        return queue
+    }
+
+    private func insertWorkout(_ number: Int, at place: Place, finished: Bool = false, into queue: DatabaseQueue)
+        throws
+    {
         try queue.write { database in
             try database.execute(
                 sql: """
-                    INSERT INTO program_run (id, program_id, started_on, created_at, updated_at)
+                    INSERT OR IGNORE INTO program_run (id, program_id, started_on, created_at, updated_at)
                     VALUES (?, 'pillars', '2026-08-16', ?, ?)
                     """,
                 arguments: [Self.run, Self.moment, Self.moment]
             )
+            try database.execute(
+                sql: """
+                    INSERT INTO workout (id, run_id, week, session_id, started_at, started_zone, finished_at,
+                        created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, 'Pacific/Honolulu', ?, ?, ?)
+                    """,
+                arguments: [
+                    Self.id(number), place.run, place.week, place.session, Self.moment,
+                    finished ? Self.later : nil, Self.moment, Self.moment,
+                ]
+            )
         }
-    }
-
-    /// The schema with the run every workout here is of.
-    private func migrated() throws -> DatabaseQueue {
-        let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue)
-        try insertRun(into: queue)
-        return queue
     }
 }

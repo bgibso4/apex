@@ -167,7 +167,7 @@ import Training
     private func runs(with record: WorkoutRecord) throws -> [LoggedRun] {
         let runs = try storage.loggedRuns().filter { $0.day == record.day }
         guard !runs.isEmpty else { return [] }
-        let workouts = try storage.history().flatMap(\.workouts).filter { $0.day == record.day }
+        let workouts = try storage.history().workouts.filter { $0.day == record.day }
         return CardioFold(runs: runs, workouts: workouts).runs(with: record)
     }
 

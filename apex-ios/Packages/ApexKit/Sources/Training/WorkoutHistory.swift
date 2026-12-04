@@ -10,4 +10,7 @@ public struct WorkoutHistory: Equatable, Sendable {
         self.runs = runs
         self.withoutProgram = withoutProgram
     }
+
+    /// Every finished workout, of a run or not: what a day's runs fold into (`CardioFold`).
+    public var workouts: [WorkoutRecord] { runs.flatMap(\.workouts) + withoutProgram }
 }

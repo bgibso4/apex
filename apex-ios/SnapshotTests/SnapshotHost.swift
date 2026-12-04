@@ -170,10 +170,6 @@ extension SnapshotHost {
     @discardableResult
     private static func settle(_ window: UIWindow, untilPresented: Bool = false) -> Bool {
         let deadline = Date(timeIntervalSinceNow: stillTimeout)
-        // Laid out once before the first read, so that read sees the first layout rather than none, and a still
-        // screen is two equal reads from the start (measured 2026-12-03: the first interval only ever saw the
-        // first layout arrive, about 0.25 s of a state's 1 s).
-        window.layoutIfNeeded()
         var last = frames(in: window, of: window)
         while Date.now < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: stillInterval))

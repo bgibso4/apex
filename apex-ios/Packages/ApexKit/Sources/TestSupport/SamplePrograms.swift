@@ -171,6 +171,7 @@ extension Program {
         [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
         + samples.dropFirst()
 
+    // periphery:ignore - the Mac tests' way in: one protocol name in both parts (LiveWorkoutProtocolStepsTests)
     /// The sample programs with Pillars' Upper Strength · Heavy Pull naming the Ankle Protocol after its workout as
     /// well as before it: one name in both parts, whose rows open apart. Every other program is the same.
     public static let samplesWithSharedProtocol: [Program] =
@@ -372,6 +373,7 @@ extension Program.Session {
         Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
     }
 
+    // periphery:ignore - builds `samplesWithSharedProtocol`, which only the Mac tests read
     /// The same session with `training` after its post-workout protocols.
     fileprivate func following(with training: TrainingProtocol) -> Self {
         Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots, postWorkout: postWorkout + [training])

@@ -181,4 +181,44 @@ struct KilogramsTypedTests {
         #expect(Measures.standard.holding(223.22, in: values) == values)
         #expect(Measures.standard.holding(225, in: values) == SetValues(pounds: 225, reps: 8))
     }
+
+    /// Remaining sets with the weight left as it opened gives the opened set's weight whole. In kilograms a set of
+    /// 160 lb (shown 72.6) puts 160 lb on a later set of 165 lb, never a "typed" 72.6 kg Ben did not type.
+    @Test func remainingSetsUnchangedInKilogramsTypeNothingNew() throws {
+        try lastWeek()
+        let (app, live) = try fixture.started()
+        try store.saveSets(exerciseID: "barbell-row", [3: SetValues(pounds: 165, reps: 8)])
+        app.refresh()
+
+        live.edit("barbell-row", set: 1)
+        live.editor?.amount = 6
+        live.editor?.scope = .remainingSets
+        live.saveEdit()
+
+        let sets = try rows(live)
+        #expect(sets.map(\.pounds) == [160, 160, 160, 160])
+        #expect(sets.allSatisfy { $0.kilograms == nil })
+    }
+
+    /// In pounds, a set typed at 101.25 kg left as it opened puts 101.25 kg as typed on a later set of 225 lb.
+    @Test func remainingSetsUnchangedInPoundsCarryTheKilograms() throws {
+        try lastWeek()
+        let (app, live) = try fixture.started()
+        live.edit("barbell-row", set: 1)
+        live.editor?.mode = .typing
+        live.editor?.type(weight: "101.25")
+        live.saveEdit()
+        try store.saveSets(exerciseID: "barbell-row", [3: SetValues(pounds: 225, reps: 8)])
+        try store.setWeightUnit(.pounds)
+        app.refresh()
+
+        live.edit("barbell-row", set: 1)
+        live.editor?.amount = 6
+        live.editor?.scope = .remainingSets
+        live.saveEdit()
+
+        let sets = try rows(live)
+        #expect(sets.map(\.kilograms) == [101.25, 101.25, 101.25, 101.25])
+        #expect(Set(sets.map(\.pounds)).count == 1)
+    }
 }

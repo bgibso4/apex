@@ -39,6 +39,8 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     private let needsAmount: Bool
     /// In the Weight setting's unit.
     public var weight: Double?
+    /// The set opened: its weight, pounds and kilograms whole, is what a weight left as it opened keeps.
+    private let opened: SetValues
     /// Its reps, its meters, or its time in seconds.
     public var amount: Int?
     public var scope = Scope.thisSet
@@ -88,6 +90,7 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     ) {
         exerciseID = entry.exercise.id
         self.measures = measures
+        opened = values
         self.number = number
         self.ticksOnKeep = ticksOnKeep
         takesWeight = entry.exercise.takesWeight
@@ -231,7 +234,16 @@ public nonisolated struct SetEditor: Equatable, Sendable {
     /// The numbers it keeps in a set that held `values`: its weight and what it produces, the rest as they were.
     func applied(to values: SetValues) -> SetValues {
         var kept = values
-        if takesWeight { kept = measures.holding(weight, in: kept) }
+        if takesWeight {
+            // A weight left as it opened is the opened set's own, given whole to every set it keeps; one typed or
+            // spun is held as typed (issue 262, 4).
+            if measures.holding(weight, in: opened) == opened {
+                kept.pounds = opened.pounds
+                kept.kilograms = opened.kilograms
+            } else {
+                kept = measures.holding(weight, in: kept)
+            }
+        }
         switch produces {
         case .reps: kept.reps = amount
         case .meters: kept.meters = amount

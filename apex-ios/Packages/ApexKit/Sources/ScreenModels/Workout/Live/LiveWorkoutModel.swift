@@ -27,7 +27,7 @@ import Training
     /// The exercise whose card is open. One at a time.
     public internal(set) var openExercise: Exercise.ID?
     /// The protocols whose steps are open, several at once. The screen's alone: never stored, so a kill closes them.
-    public internal(set) var openProtocols: Set<ProtocolTick> = []
+    var openProtocols: Set<ProtocolTick> = []
     /// Whoever shows the workout pushes an exercise's Exercise detail (the card's Detail).
     package var openDetail: (Exercise) -> Void = { _ in }
     public var question: Question?

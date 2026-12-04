@@ -53,6 +53,16 @@ struct LiveWorkoutProtocolStepsTests {
         #expect(live.protocols(of: .postWorkout).allSatisfy { !$0.isOpen })
     }
 
+    /// One name in both parts is two rows: each opens on its own part alone.
+    @Test func aNameInBothPartsOpensOnItsOwnPart() throws {
+        let (_, live) = try LiveFixture.withSharedProtocol().started()
+
+        live.toggleSteps(of: "Ankle Protocol", in: .warmUp)
+
+        #expect(try row("Ankle Protocol", of: .warmUp, in: live).isOpen)
+        #expect(try row("Ankle Protocol", of: .postWorkout, in: live).isOpen == false)
+    }
+
     /// Opening is looking, not doing: it ticks nothing, and a tick neither opens nor closes the row.
     @Test func openingAndTickingAreApart() throws {
         let (_, live) = try LiveFixture().started()

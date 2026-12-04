@@ -34,7 +34,6 @@ struct ProtocolCardView: View {
                             SetTick(look: row.isTicked ? .logged : .available) { tick(row.name) }
                                 .accessibilityIdentifier("live.protocol.\(row.name)")
                         }
-                        .frame(minHeight: Metric.rowHeight)
                         // The demo's 350 ms smooth expand in place (motion m6, Locked).
                         GrowsOpen(item: row.isOpen ? row.steps : nil) { steps in
                             stepList(steps)

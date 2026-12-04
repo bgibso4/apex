@@ -171,6 +171,11 @@ extension Program {
         [pillars(heavyPull: pillarsHeavyPull.adding(.single(.accessory(.suitcaseCarry, steady(3, .seconds(45))))))]
         + samples.dropFirst()
 
+    /// The sample programs with Pillars' Upper Strength · Heavy Pull naming the Ankle Protocol after its workout as
+    /// well as before it: one name in both parts, whose rows open apart. Every other program is the same.
+    public static let samplesWithSharedProtocol: [Program] =
+        [pillars(heavyPull: pillarsHeavyPull.following(with: demoWarmUp[1]))] + samples.dropFirst()
+
     /// The sample programs with the live demo's Timed sets switch on "Plank, to failure": Pillars' Upper Strength ·
     /// Heavy Pull ends with a Plank, 3 sets to failure (`design/export/app/live.dc.html`, its timed card). Every
     /// other program is the same.
@@ -365,5 +370,10 @@ extension Program.Session {
     /// The same session with `slot` after its exercises.
     fileprivate func adding(_ slot: ExerciseSlot<SessionExercise>) -> Self {
         Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots + [slot], postWorkout: postWorkout)
+    }
+
+    /// The same session with `training` after its post-workout protocols.
+    fileprivate func following(with training: TrainingProtocol) -> Self {
+        Self(name, id: id, on: weekday, kind: kind, warmUp: warmUp, slots: slots, postWorkout: postWorkout + [training])
     }
 }

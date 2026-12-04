@@ -48,6 +48,16 @@ final class LiveFixture {
         )
     }
 
+    /// The Workout demo's Pillars with the Ankle Protocol in Upper Strength · Heavy Pull's Post-workout too.
+    static func withSharedProtocol() throws -> LiveFixture {
+        try LiveFixture(
+            programs: Program.samplesWithSharedProtocol,
+            firstDay: "2026-08-03",
+            today: "2026-08-20",
+            clock: 1_787_234_400  // 2026-08-20T14:00:00Z
+        )
+    }
+
     /// The Workout demo's Pillars with the live demo's Timed sets switch on "Plank, to failure": Upper Strength ·
     /// Heavy Pull ends with a Plank, 3 sets to failure.
     static func withFailure() throws -> LiveFixture {

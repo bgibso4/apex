@@ -168,4 +168,5 @@ What changed from the plan above while building:
 
 ## Hand-off
 
-- 2026-12-04 ~01:00: PR 1 written: glance fields, `logFromCard`, `LockScreenLogSetTests` (13), area file. `make fast` waits for docs1's gate lock.
+- 2026-12-04 ~01:00: PR 1 written: glance fields, `logFromCard`, `LockScreenLogSetTests`, area file.
+- 2026-12-04 ~02:20: the second agent's review taken (the tap's words, `package`, two tests, docs). 15 tests; make fast (2442 passed), lint, unused and build green. Next: merge main, push, PR, gate. Then PR 2: the gateway row, `LogSetIntent`, the card's button, the pictures, the phone.

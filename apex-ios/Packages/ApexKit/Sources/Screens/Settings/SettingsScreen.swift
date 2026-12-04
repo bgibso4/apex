@@ -151,12 +151,9 @@ struct SettingsScreen: View {
     }
 
     private var about: some View {
+        // The mock's Privacy policy row is hidden until its page has an address (Ben, 2026-12-03: "Hide it until you
+        // give an address for the privacy policy").
         SettingsGroup(label: "About") {
-            SettingsRow(name: "Privacy policy") {
-                Image(systemName: "chevron.right")
-                    .font(Tokens.Typography.lead)
-                    .foregroundStyle(Tokens.Color.textDim)
-            }
             SettingsRow(name: "Version") {
                 Text(model.version)
                     .font(Tokens.Typography.lead.weight(.regular))

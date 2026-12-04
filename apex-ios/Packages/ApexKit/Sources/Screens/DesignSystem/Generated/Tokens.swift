@@ -246,12 +246,15 @@ enum Tokens {
         static let runSlideFade = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.22)
         static let runSlideOut = Animation.timingCurve(0.4, 0, 0.2, 1, duration: 0.26)
         static let runTint = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.7)
+        static let segmentSlide = Animation.spring(duration: 0.25, bounce: 0)
         static let sideSlide = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.26)
         static let smooth = Animation.spring(duration: 0.35, bounce: 0)
         static let snappy = Animation.spring(duration: 0.3, bounce: 0.3)
 
         #if DEBUG
             // For the device lab: each spring's bounce, and the same spring with another bounce.
+            static let segmentSlideBounce: Double = 0
+            static func segmentSlide(bounce: Double) -> Animation { .spring(duration: 0.25, bounce: bounce) }
             static let smoothBounce: Double = 0
             static func smooth(bounce: Double) -> Animation { .spring(duration: 0.35, bounce: bounce) }
             static let snappyBounce: Double = 0.3

@@ -153,11 +153,17 @@ What changed from the plan above while building:
   - `LiveWorkoutModel.logFromCard(_:set:)` is the whole rule. The intent in PR 2 reaches it as `app.workout.live`.
   - How the intent finds the app's model (Apple's `AppDependencyManager`, or a seam of ours) is PR 2's choice, made where it is used.
   - No read before the tap: the app's model is kept current by the bell. An app launched for the intent reads as it starts.
+- **One field, not two:** `logButton: String?` (nil means no button) in place of `canLogFromCard` and `button`, beside `exerciseID`.
+- **A tap carries the button's words too** (`logFromCard(_:set:button:)`), from the second agent's review.
+  - Edit sets closes up the numbers when a set goes, and the set editor changes a set's numbers. So a card drawn as "Log set 3 · 245 × 8" could otherwise log a different set 3.
+  - The words must match, or nothing is logged.
+  - A change of the Weight setting since the card was drawn refuses the tap too. That is the safe side.
+- `logFromCard` is `package`: the intent in `Screens/LockScreen` calls it. PR 2 widens it only if the app target must.
 - **Which sets get the button:** a set of reps or of meters (`takesReps || takesMeters`) that `canLog` allows.
   - So every timed set is excluded, clocked or not (the Easy Run too), along with circuit rounds (`.round`) and sets with no weight yet.
 - **The set count comes from the live rows**, the same `entry.rows` the card's "Set 3 of 4" uses. So Edit sets (bc2aa861) moves the button with it (`theButtonFollowsTheSetsAsEdited`).
 - **Refused while Edit sets is open** (`isEditingSets`): the card isn't told when the edit view opens, so the button still shows, and a tap logs nothing.
-- **A failed write:** `log`'s usual `write`, so `failure` is set and the alert shows when the app is next opened.
+- **A failed write:** `log`'s usual `write`, so `failure` is set and the alert shows when the app is next opened. It is not tested again here, since `log`'s failure path is covered by the live workout's own tests.
 - `SampleGlance` carries the page's words, "Log set 3 · 245 × 8". PR 1 draws nothing new, so no picture changes until PR 2.
 
 ## Hand-off

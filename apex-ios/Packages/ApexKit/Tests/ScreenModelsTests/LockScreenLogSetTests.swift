@@ -29,6 +29,11 @@ struct LockScreenLogSetTests {
         return (app, live)
     }
 
+    /// The card's Log set tapped, with the words the card shows now.
+    private func tap(_ live: LiveWorkoutModel, _ id: Exercise.ID, set number: Int) {
+        live.logFromCard(id, set: number, button: live.glance.exercise?.logButton ?? "")
+    }
+
     private func rows(_ live: LiveWorkoutModel, _ id: Exercise.ID = row) -> [LiveWorkout.Row] {
         live.workout.exercises.first { $0.exercise.id == id }?.rows ?? []
     }
@@ -60,6 +65,7 @@ struct LockScreenLogSetTests {
     @Test func aSetWithNoWeightSaysItsReps() throws {
         let (_, live) = try fixture.started()
         live.tick("plyo-push-up", set: 1)
+        // The plank's set 1: ▶ starts it, ■ logs it.
         live.tick("copenhagen-plank", set: 1)
         live.tick("copenhagen-plank", set: 1)
 
@@ -108,7 +114,7 @@ struct LockScreenLogSetTests {
         let firstRest = try #require(live.glance.restEndsAt)
         fixture.clock.now = fixture.clock.now.addingTimeInterval(30)
 
-        live.logFromCard(Self.row, set: 2)
+        tap(live, Self.row, set: 2)
 
         let set = rows(live)[1]
         #expect(set.isLogged)
@@ -124,7 +130,7 @@ struct LockScreenLogSetTests {
     @Test func aTapOnALoggedSetDoesNothing() throws {
         let (_, live) = try onBarbellRowSetTwo()
 
-        live.logFromCard(Self.row, set: 1)
+        tap(live, Self.row, set: 1)
 
         #expect(rows(live).map(\.isLogged) == [true, false, false, false])
     }
@@ -133,8 +139,8 @@ struct LockScreenLogSetTests {
     @Test func aTapOnAnotherSetDoesNothing() throws {
         let (_, live) = try onBarbellRowSetTwo()
 
-        live.logFromCard(Self.row, set: 3)
-        live.logFromCard("weighted-pull-up", set: 1)
+        tap(live, Self.row, set: 3)
+        tap(live, "weighted-pull-up", set: 1)
 
         #expect(rows(live).map(\.isLogged) == [true, false, false, false])
         #expect(rows(live, "weighted-pull-up").allSatisfy { !$0.isLogged })
@@ -145,7 +151,7 @@ struct LockScreenLogSetTests {
         let (_, live) = try fixture.started()
         live.tick("plyo-push-up", set: 1)
 
-        live.logFromCard("copenhagen-plank", set: 1)
+        tap(live, "copenhagen-plank", set: 1)
 
         #expect(live.workout.running == nil)
         #expect(rows(live, "copenhagen-plank").allSatisfy { !$0.isLogged })
@@ -156,7 +162,7 @@ struct LockScreenLogSetTests {
         let (_, live) = try onBarbellRowSetTwo()
         live.editSets()
 
-        live.logFromCard(Self.row, set: 2)
+        tap(live, Self.row, set: 2)
 
         #expect(rows(live).map(\.isLogged) == [true, false, false, false])
     }
@@ -168,7 +174,7 @@ struct LockScreenLogSetTests {
         live.tick(Self.row, set: 2)
         live.tick(Self.row, set: 3)
 
-        live.logFromCard(Self.row, set: 4)
+        tap(live, Self.row, set: 4)
 
         let entry = try #require(live.workout.exercises.first { $0.exercise.id == Self.row })
         #expect(entry.isFinished)
@@ -185,10 +191,49 @@ struct LockScreenLogSetTests {
         live.keepSets()
         #expect(live.glance.exercise?.sets == 3)
 
-        live.logFromCard(Self.row, set: 2)
-        live.logFromCard(Self.row, set: 3)
+        tap(live, Self.row, set: 2)
+        tap(live, Self.row, set: 3)
 
         #expect(rows(live).map(\.isLogged) == [true, true, true])
         #expect(live.glance.exercise?.exerciseID != Self.row)
+    }
+
+    /// A card drawn as "Log set 3 · 162.5 × 8" before set 3 was removed in Edit sets: the set now numbered 3 is
+    /// another, so the tap logs nothing.
+    @Test func aTapOnASetRemovedSinceTheCardWasDrawnDoesNothing() throws {
+        let (_, live) = try onBarbellRowSetTwo()
+        try fixture.store.saveSets(exerciseID: Self.row, [4: SetValues(pounds: 170, reps: 6)])
+        live.tick(Self.row, set: 2)
+        let drawn = try #require(live.glance.exercise?.logButton)
+        live.editSets()
+        live.removeSet(Self.row, 3)
+        live.keepSets()
+
+        live.logFromCard(Self.row, set: 3, button: drawn)
+
+        #expect(drawn == "Log set 3 · 162.5 × 8")
+        #expect(rows(live).map(\.isLogged) == [true, true, false])
+    }
+
+    /// A superset's member logged from the card hands on, and starts or skips the round's rest, exactly as a tick in
+    /// the app does: the same steps with a tick give the same card.
+    @Test func aSupersetsMemberHandsOnAsInTheApp() throws {
+        func secondRound(_ fixture: LiveFixture) throws -> LiveWorkoutModel {
+            let (_, live) = try fixture.started()
+            live.tick("plyo-push-up", set: 1)
+            live.tick("copenhagen-plank", set: 1)
+            live.tick("copenhagen-plank", set: 1)
+            return live
+        }
+        let fromCard = try secondRound(fixture)
+        let inApp = try secondRound(try LiveFixture())
+
+        tap(fromCard, "plyo-push-up", set: 2)
+        inApp.tick("plyo-push-up", set: 2)
+
+        #expect(rows(fromCard, "plyo-push-up").prefix(2).allSatisfy { $0.isLogged })
+        #expect(fromCard.glance.exercise?.exerciseID == "copenhagen-plank")
+        #expect(fromCard.glance == inApp.glance)
+        #expect(fromCard.openExercise == inApp.openExercise)
     }
 }

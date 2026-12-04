@@ -26,8 +26,8 @@ public nonisolated struct WorkoutGlance: Codable, Hashable, Sendable {
         public let big: String
         public let dots: [Dot]
         /// The card's Log set, "Log set 3 · 245 × 8": it logs the next set as planned and starts its rest (issue
-        /// 153, 1b option D, layout "5+"). Nil when that set is not a plain tick in the app: a timed set, which runs
-        /// on the app's clock; a round of a circuit, picked on the day; a set the app opens the editor for.
+        /// 153, 1b option D, layout "5+"). Only for a set of reps or meters that can be logged: nil for a timed set,
+        /// clocked or not; a round of a circuit, picked on the day; a set the app opens the editor for.
         public let logButton: String?
 
         package init(

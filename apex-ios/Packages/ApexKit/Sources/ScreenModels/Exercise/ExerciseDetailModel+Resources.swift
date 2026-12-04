@@ -25,6 +25,19 @@ extension ExerciseDetailModel {
         linkBeingAdded = text
     }
 
+    /// The sheet's Paste (issue 357): what was copied goes into the open sheet's address field, trimmed (an app's
+    /// Copy link can end in a newline). A link copied as a web address alone (Safari's Copy Link) arrives as its
+    /// text too (`PasteButton`, held by `ExercisesJourneyTests`). Text that is no web address still goes in, so he
+    /// can fix it; ✓ stays grey until he does. Taken only while a sheet is open.
+    public func pasteLink(_ text: String) {
+        let pasted = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if linkBeingAdded != nil {
+            typeLink(pasted)
+        } else {
+            linkBeingEdited?.address = pasted
+        }
+    }
+
     /// Press and hold › Edit link: its address and title in the link sheet, as they are.
     public func openEdit(_ link: ExerciseLink) {
         linkBeingEdited = LinkDraft(link: link, title: link.title, address: link.address)

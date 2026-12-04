@@ -24,6 +24,8 @@ struct SheetPage<Content: View, Trailing: View>: View {
     /// sheet as tall as its content.
     @Binding var headerHeight: CGFloat?
     @Binding var contentHeight: CGFloat?
+    /// The keyboard's bar's height while a field in the page types, 0 otherwise.
+    @Binding var barHeight: CGFloat
     let content: Content
     /// A page pushed inside the sheet: its button at the top left goes back to the first page.
     let isPushed: Bool
@@ -46,6 +48,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
         trailing: Trailing?,
         headerHeight: Binding<CGFloat?>,
         contentHeight: Binding<CGFloat?>,
+        barHeight: Binding<CGFloat>,
         isPushed: Bool = false,
         content: Content
     ) {
@@ -56,6 +59,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
         self.trailing = trailing
         _headerHeight = headerHeight
         _contentHeight = contentHeight
+        _barHeight = barHeight
         self.content = content
         self.isPushed = isPushed
     }
@@ -82,8 +86,9 @@ struct SheetPage<Content: View, Trailing: View>: View {
                 padded.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // The keyboard's bar, on the keys while a field in the sheet types: the sheet scrolls to its top.
-            .keyboardBarHost()
+            // The keyboard's bar, on the keys while a field in the sheet types: the sheet scrolls to its top, and a
+            // sheet as tall as its content grows by the bar, so the bar takes none of the content's room (issue 357).
+            .keyboardBarHost(height: $barHeight)
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }

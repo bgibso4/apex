@@ -31,6 +31,15 @@ struct ProgramsModelTests {
         #expect(cards.flatMap(\.blocks).flatMap(\.bars).allSatisfy { $0.fill == .plain })
     }
 
+    /// Ben's pick B (docs/decisions/2026-12-04-focus-tags): a tag per area, capitalised as the mock draws them.
+    @Test func aCardCarriesItsProgramsFocusAsTags() throws {
+        let sections = try sections(of: try model(today: "2026-08-20"))
+        let cards = try #require(sections.first?.cards)
+
+        #expect(cards.first { $0.id == "pillars" }?.focus == ["Hips", "Core", "Back"])
+        #expect(cards.filter { $0.id != "pillars" }.allSatisfy { $0.focus.isEmpty })
+    }
+
     @Test func theActiveProgramSitsAloneUnderActive() throws {
         try store.startRun(of: pillars.id, on: try day("2026-08-03"))
 

@@ -10,6 +10,11 @@ struct BuiltInProgramsTests {
         #expect(programs.map(\.name) == ["Functional Athlete", "Pillars", "Pillars Hypertrophy"])
     }
 
+    /// The old app's focus, as `apex-rn/src/data/*.json` states it: the two Pillars programs only.
+    @Test func theirFocusIsTheOldApps() {
+        #expect(programs.map(\.focus) == [[], ["hips", "core", "back"], ["hips", "core", "back"]])
+    }
+
     @Test func theirLengthsAreBensPrograms() {
         #expect(programs.map(\.weekCount) == [11, 11, 6])
         #expect(programs.map(\.daysAWeek) == [6, 6, 6])

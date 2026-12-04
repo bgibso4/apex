@@ -1,7 +1,7 @@
 import ScreenModels
 import SwiftUI
 
-/// A program's card in Programs: goal and level, the name, one line, the program as bars, then its stats.
+/// A program's card in Programs: goal and level, the name, one line, its focus, the program as bars, then its stats.
 /// Design: APEX README, "Lists, search, filters" › Programs (Library turn 3, L3b). The gaps are the Library
 /// demo's (design/export/app/library.dc.html).
 struct ProgramCardView: View {
@@ -11,6 +11,8 @@ struct ProgramCardView: View {
         static let eyebrowToTag: CGFloat = 8
         static let eyebrowToName: CGFloat = 6
         static let nameToLine: CGFloat = 4
+        /// The focus tags' mock, t-b (docs/decisions/2026-12-04-focus-tags).
+        static let lineToFocus: CGFloat = 10
         static let lineToBars: CGFloat = 16
         static let barsToStats: CGFloat = 14
     }
@@ -41,6 +43,10 @@ struct ProgramCardView: View {
                     .foregroundStyle(Tokens.Color.textSecondary)
                     .lineSpacing(Self.lineSpacing)
                     .padding(.top, Gap.nameToLine)
+                if !card.focus.isEmpty {
+                    FocusTags(tags: card.focus)
+                        .padding(.top, Gap.lineToFocus)
+                }
                 BlockBars(blocks: card.blocks)
                     .padding(.top, Gap.lineToBars)
                 StatRow(stats: card.stats)

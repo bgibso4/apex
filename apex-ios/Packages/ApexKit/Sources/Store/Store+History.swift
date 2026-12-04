@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 import Training
@@ -23,6 +24,18 @@ extension Store: HistoryStorage {
                 )
             }
             return WorkoutHistory(runs: ofRuns, withoutProgram: workouts[nil] ?? [])
+        }
+    }
+
+    public func finishedWorkoutDays() throws -> Set<Day> {
+        try queue.read { database in
+            let rows = try Row.fetchAll(
+                database,
+                sql: """
+                    SELECT id, week, session_id, started_at, started_zone, finished_at FROM workout
+                    WHERE finished_at IS NOT NULL
+                    """)
+            return Set(try rows.map { try Self.workout($0, in: database, withWhatItHolds: false).day })
         }
     }
 

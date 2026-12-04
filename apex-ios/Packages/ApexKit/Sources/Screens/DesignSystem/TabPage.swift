@@ -62,11 +62,15 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// 134): an item wider than the room left between the two sides is moved off the screen's centre by iOS, the
     /// small title with it (Ben, 2026-12-04: "left adjusted again"). So the line is held to it, and cut.
     private let barSide: CGFloat = 76
-    /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): the page's
-    /// colour at 96% at the top and 92% at the bar's foot, fading to nothing over the 28 pt under it.
+    /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
+    /// the screen's top to 28 pt under the bar (`bottom:-28px`), the page's colour at 96% at its top and 92% at 72%
+    /// of its height, nothing at its foot, under a mask whole to 76% and clear at its foot. The demo's
+    /// `blur(16px)` is the system's soft edge under it.
+    private let bandBelow: CGFloat = 28
     private let bandTop = 0.96
-    private let bandFoot = 0.92
-    private let bandFade: CGFloat = 28
+    private let bandMiddle = 0.92
+    private let bandMiddleAt = 0.72
+    private let bandMaskEndsAt = 0.76
 
     /// Shows the bar's title and line for where the page is. Set only when what shows changes: at rest and far
     /// down the page every report gives the same answer.
@@ -220,20 +224,24 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// The bar's dark band: from the screen's top to the bar's foot, then fading out under it. It comes in as the
     /// page scrolls (`TabTitleReveal.band`), so a page at rest has none.
     private var band: some View {
-        VStack(spacing: 0) {
+        LinearGradient(
+            stops: [
+                .init(color: Tokens.Color.fieldBase.opacity(bandTop), location: 0),
+                .init(color: Tokens.Color.fieldBase.opacity(bandMiddle), location: bandMiddleAt),
+                .init(color: Tokens.Color.fieldBase.opacity(0), location: 1),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .mask {
             LinearGradient(
-                colors: [Tokens.Color.fieldBase.opacity(bandTop), Tokens.Color.fieldBase.opacity(bandFoot)],
+                stops: [.init(color: .black, location: bandMaskEndsAt), .init(color: .clear, location: 1)],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: barFoot)
-            LinearGradient(
-                colors: [Tokens.Color.fieldBase.opacity(bandFoot), Tokens.Color.fieldBase.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: bandFade)
         }
+        .frame(height: barFoot + bandBelow)
+        .frame(maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea(edges: .top)
         .opacity(reveal.band)
         .allowsHitTesting(false)

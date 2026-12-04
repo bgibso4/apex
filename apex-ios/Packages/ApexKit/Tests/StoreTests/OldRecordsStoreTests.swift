@@ -9,10 +9,10 @@ import Training
 /// Bringing the old records over (segment 11): the store reads an old-format file, built here by the old schema's
 /// own SQL, on a read-only connection, and writes what fits in one transaction, into an empty database only.
 struct OldRecordsStoreTests {
-    private static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
+    static let zone = TimeZone(identifier: "America/Chicago") ?? .gmt
 
     /// An old app's database file, made by its schema, holding one run of Pillars with one session done.
-    private static func oldFile(in folder: TemporaryFolder, version: Int = OldAppSchema.version, wal: Bool = false)
+    static func oldFile(in folder: TemporaryFolder, version: Int = OldAppSchema.version, wal: Bool = false)
         throws -> URL
     {
         let url = folder.url.appending(path: "old/apex.db")
@@ -132,6 +132,73 @@ struct OldRecordsStoreTests {
         #expect(try store.estimatedMaxes() == ["back-squat": 300])
     }
 
+    /// A write that fails midway, at its last insert (the est. 1RMs), takes back everything written before it in
+    /// the same transaction: the database holds no record, and the import tried again brings everything over.
+    @Test func aWriteFailingMidwayLeavesTheDatabaseHoldingNoRecord() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let file = try Self.oldFile(in: folder)
+        let store = try Store(.inMemory)
+        try store.queue.write { database in
+            try database.execute(
+                sql: """
+                    CREATE TRIGGER refuse_max BEFORE INSERT ON estimated_max
+                    BEGIN SELECT RAISE(ABORT, 'refused at the last insert'); END
+                    """)
+        }
+
+        #expect(throws: DatabaseError.self) {
+            try store.bringOver(from: file, zone: Self.zone)
+        }
+        #expect(try !store.holdsRecords())
+        #expect(try Self.count("program_run", in: store) == 0)
+        #expect(try Self.count("workout", in: store) == 0)
+        #expect(try Self.count("exercise", in: store) == 0)
+
+        try store.queue.write { try $0.execute(sql: "DROP TRIGGER refuse_max") }
+        let report = try store.bringOver(from: file, zone: Self.zone)
+
+        #expect(report.written.workouts == 1)
+        #expect(try Self.count("workout", in: store) == 1)
+        #expect(try store.holdsRecords())
+    }
+
+    /// What decides both Settings' row and the import's refusal: any row of any table but `setting`.
+    @Test func aDatabaseHoldsNoRecordWhenNewOrHoldingOnlyASetting() throws {
+        let store = try Store(.inMemory)
+        #expect(try !store.holdsRecords())
+
+        try store.setWeightUnit(.kilograms)
+
+        #expect(try !store.holdsRecords())
+    }
+
+    @Test func aProgramStartedIsARecord() throws {
+        let store = try Store(.inMemory)
+
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-02")))
+
+        #expect(try store.holdsRecords())
+    }
+
+    @Test func anEstimatedMaxIsARecord() throws {
+        let store = try Store(.inMemory)
+
+        try store.setEstimatedMax(300, for: "back-squat")
+
+        #expect(try store.holdsRecords())
+    }
+
+    @Test func theOldRecordsBroughtOverAreRecords() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.inMemory)
+
+        _ = try store.bringOver(from: try Self.oldFile(in: folder), zone: Self.zone)
+
+        #expect(try store.holdsRecords())
+    }
+
     /// A units setting is not a record: a database holding one still takes the old records, and keeps the setting.
     @Test func aDatabaseHoldingOnlyASettingTakesTheOldRecords() throws {
         let folder = TemporaryFolder()
@@ -237,39 +304,5 @@ struct OldRecordsStoreTests {
         #expect(workout.finishedAt == workout.startedAt.addingTimeInterval(CarryOver.longestWorkout))
         #expect(report.written.exercises == 1)
         #expect(report.capped == 1)
-    }
-
-    /// The old app's Add exercise comes over as the live one keeps it: a change of the workout with what was done,
-    /// so Session detail and History draw the exercise and its sets (completeness audit NEW 2).
-    @Test func anExerciseAddedMidWorkoutComesOverAsTheWorkoutsChange() throws {
-        let folder = TemporaryFolder()
-        defer { folder.remove() }
-        let file = try Self.oldFile(in: folder)
-        let queue = try DatabaseQueue(path: file.path)
-        try queue.write {
-            try $0.execute(
-                sql: """
-                    INSERT INTO exercises (id, name, type)
-                    VALUES ('lat_pulldown', 'Lat Pulldown', 'accessory'), ('leg_extension', 'Leg Extension', 'accessory');
-                    INSERT INTO set_logs (id, session_id, exercise_id, set_number, actual_weight, actual_reps, status,
-                        timestamp, is_adhoc)
-                    VALUES ('f', 's1', 'leg_extension', 1, 90, 12, 'completed', '2026-08-09T23:10:00.000Z', 1),
-                        ('d', 's1', 'lat_pulldown', 1, 120, 10, 'completed', '2026-08-09T23:00:00.000Z', 1),
-                        ('e', 's1', 'lat_pulldown', 2, 120, 10, 'completed', '2026-08-09T23:03:00.000Z', 1);
-                    """)
-        }
-        try queue.close()
-        let store = try Store(.inMemory)
-
-        _ = try store.bringOver(from: file, zone: Self.zone)
-
-        // Lat Pulldown was first done before Leg Extension, so it is added first, however the ids fall.
-        let legExtension = try #require(try store.exercises().added.first?.id)
-        let workout = try #require(try store.history().runs.first?.workouts.first)
-        #expect(workout.changes.map(\.exerciseID) == ["lat-pulldown", legExtension])
-        #expect(workout.changes.first?.plan == WorkoutChange.Plan(sets: 2, kind: .reps, amount: 10))
-        let id = try #require(workout.id)
-        let detail = try #require(try store.finishedWorkout(id))
-        #expect(detail.record.changes.map(\.exerciseID) == ["lat-pulldown", legExtension])
     }
 }

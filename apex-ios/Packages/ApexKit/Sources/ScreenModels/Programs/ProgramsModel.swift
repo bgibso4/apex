@@ -40,6 +40,9 @@ import Training
     /// they and the active program's card here are of one read and one day. Nil when none is active, and when
     /// that read failed.
     private(set) var activeProgress: RunProgress?
+    /// A History run row's tap, for every History this model makes (Home's and the Workout tab's): the Run tab's
+    /// detail sheet. `AppModel` sets it, as the tabs do not know each other.
+    var showRun: (UUID, _ closed: @escaping () -> Void) -> Void = { _, _ in }
 
     /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
     /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
@@ -97,7 +100,9 @@ import Training
 
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
-        HistoryModel(storage: storage, programs: self.programs)
+        let history = HistoryModel(storage: storage, programs: self.programs)
+        history.openRun = showRun
+        return history
     }
 
     /// Calendar over History's storage and programs, shown the run this model read last at each of its reads. With

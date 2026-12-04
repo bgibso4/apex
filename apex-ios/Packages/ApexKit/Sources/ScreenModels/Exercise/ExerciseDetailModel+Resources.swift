@@ -2,14 +2,14 @@ import Foundation
 import Training
 
 extension ExerciseDetailModel {
-    /// Add link (the demo's: the last row of the card opens a field in place, with Paste and ✓): the address being
-    /// typed, while the field is open; nil shows the Add link row.
+    /// Add link's ✓ (the README's short sheet, opened by the card's last row): blue once what is typed is a web
+    /// address.
     public var canAddLink: Bool { linkBeingAdded.flatMap(ResourceLink.address) != nil }
 
-    /// Add link tapped: the field opens in place, empty.
+    /// Add link tapped: the sheet opens, its field empty.
     public func openAddLink() { linkBeingAdded = "" }
 
-    /// ✓: keeps the link with its title made from the address (nothing is fetched yet), and the field closes.
+    /// ✓: keeps the link with its title made from the address (nothing is fetched yet), and the sheet closes.
     public func addLink() {
         guard let typed = linkBeingAdded, let address = ResourceLink.address(typed) else { return }
         write("Add link") {
@@ -18,33 +18,40 @@ extension ExerciseDetailModel {
         if writeFailure == nil { linkBeingAdded = nil }
     }
 
-    /// The field left with nothing kept.
-    public func cancelAddLink() { linkBeingAdded = nil }
-
-    /// The field's text: taken only while it is open. A field writes once more as it leaves; taken after ✓ or its
-    /// close, that late change opened the field again (`LiveWorkoutModel.changeNote`).
+    /// The field's text: taken only while the sheet is open. A field writes once more as it leaves; taken after ✓ or
+    /// the sheet's close, that late change opened the sheet again (`LiveWorkoutModel.changeNote`).
     public func typeLink(_ text: String) {
         guard linkBeingAdded != nil else { return }
         linkBeingAdded = text
     }
 
-    /// Press and hold › Edit link: its title and address in the system's alert, as they are.
+    /// Press and hold › Edit link: its address and title in the link sheet, as they are.
     public func openEdit(_ link: ExerciseLink) {
         linkBeingEdited = LinkDraft(link: link, title: link.title, address: link.address)
     }
 
-    /// Edit link's Save is greyed while its address is no web address.
+    /// Edit link's ✓ is greyed while its address is no web address.
     public var canSaveLink: Bool { linkBeingEdited.flatMap { ResourceLink.address($0.address) } != nil }
 
-    /// The alert's Save: a title of only spaces is made from the address again.
+    /// Edit link's ✓: a title of only spaces is made from the address again. The sheet closes once it is kept; a
+    /// write that fails leaves it open with what was typed.
     public func saveLink() {
         guard let draft = linkBeingEdited, let address = ResourceLink.address(draft.address) else { return }
-        linkBeingEdited = nil
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         write("Edit link") {
             try storage.editLink(
                 draft.link.id, address: address, title: title.isEmpty ? ResourceLink.title(of: address) : title)
         }
+        if writeFailure == nil { linkBeingEdited = nil }
+    }
+
+    /// Edit link's Title, typed: it wraps on two lines but is one line, so a return typed in it keeps the edit, as
+    /// the keyboard's Done would. Taken only while the sheet is open (`typeLink`).
+    public func typeLinkTitle(_ text: String) {
+        guard linkBeingEdited != nil else { return }
+        let line = text.filter { !$0.isNewline }
+        linkBeingEdited?.title = line
+        if line != text { saveLink() }
     }
 
     /// Press and hold › Remove: gone at once, with Undo offered (exercise-detail-notes: "Remove shows an Undo
@@ -78,7 +85,7 @@ extension ExerciseDetailModel {
     }
 }
 
-/// A link in Edit link's alert, as it is being changed.
+/// A link in Edit link's sheet, as it is being changed.
 public struct LinkDraft: Equatable, Sendable {
     public let link: ExerciseLink
     public var title: String

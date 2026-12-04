@@ -6,7 +6,7 @@ import TestSupport
 import Testing
 import Training
 
-/// Exercise detail's Resources (exercise-detail-notes, "Resources"; the demo's Add link in place): links added,
+/// Exercise detail's Resources (exercise-detail-notes, "Resources"; Add link's short sheet): links added,
 /// edited, removed with Undo, each titled from its address while nothing is fetched (NEEDS BEN).
 struct ExerciseResourcesTests: ProgressTesting {
     let fixture: LiveFixture
@@ -39,7 +39,7 @@ struct ExerciseResourcesTests: ProgressTesting {
         #expect(ResourceLink.source(of: "https://www.instagram.com/reel/C9x") == "instagram.com/reel/C9x")
     }
 
-    @Test func addLinkOpensAFieldWhoseTickKeepsTheLink() throws {
+    @Test func addLinkOpensASheetWhoseTickKeepsTheLink() throws {
         let model = try detail()
         #expect(model.links.isEmpty && model.linkBeingAdded == nil)
         model.openAddLink()
@@ -69,7 +69,7 @@ struct ExerciseResourcesTests: ProgressTesting {
         model.openEdit(try #require(model.links.first))
         model.linkBeingEdited?.title = " "
         model.linkBeingEdited?.address = "no address"
-        // An address that is no web address greys Save: nothing is kept and the alert stays.
+        // An address that is no web address greys ✓: nothing is kept and the sheet stays.
         #expect(!model.canSaveLink)
         model.saveLink()
         #expect(model.linkBeingEdited != nil && model.links.first?.title == "Bracing cues")
@@ -120,6 +120,43 @@ struct ExerciseResourcesTests: ProgressTesting {
         #expect(model.writeFailure != nil && model.linkBeingAdded == "a.com" && model.links.isEmpty)
     }
 
+    /// Edit link is a sheet: an edit that could not be kept is said over it, and it stays with what was typed.
+    @Test func anEditThatFailsIsSaidAndTheSheetStays() throws {
+        let failing = FailingStorage(fixture.store)
+        let model = try detail(failing)
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        failing.failsWrites = true
+        model.openEdit(try #require(model.links.first))
+        model.linkBeingEdited?.address = "b.com"
+        model.saveLink()
+        #expect(model.writeFailure != nil)
+        #expect(model.linkBeingEdited?.address == "b.com")
+        #expect(model.links.map(\.address) == ["https://a.com"])
+    }
+
+    /// The Title wraps on two lines but is one: a return typed in it keeps the edit, as the keyboard's Done would.
+    @Test func aReturnTypedInTheTitleKeepsTheEdit() throws {
+        let model = try detail()
+        model.openAddLink()
+        model.linkBeingAdded = "a.com"
+        model.addLink()
+        model.openEdit(try #require(model.links.first))
+        model.typeLinkTitle("Bracing")
+        #expect(model.linkBeingEdited?.title == "Bracing")
+        model.typeLinkTitle("Bracing\n")
+        #expect(model.linkBeingEdited == nil)
+        #expect(model.links.map(\.title) == ["Bracing"])
+    }
+
+    /// Written after the sheet closed, a title opens nothing.
+    @Test func aTitleTypedAfterTheSheetClosedChangesNothing() throws {
+        let model = try detail()
+        model.typeLinkTitle("Late")
+        #expect(model.linkBeingEdited == nil)
+    }
+
     @Test func aReadOfTheLinksThatFailsIsShownAsAFailure() throws {
         let failing = FailingStorage(fixture.store)
         failing.failsReads = true
@@ -131,14 +168,14 @@ struct ExerciseResourcesTests: ProgressTesting {
     }
 
     /// A field writes once more as it leaves (the Note sheet, Ben, 2026-12-03): the typed link, written after the
-    /// field closed, opens nothing.
-    @Test func aLinkTypedAfterTheFieldClosedOpensNothing() throws {
+    /// sheet closed, opens nothing.
+    @Test func aLinkTypedAfterTheSheetClosedOpensNothing() throws {
         let model = try detail()
         model.openAddLink()
         model.typeLink("youtube.com/watch?v=1")
         #expect(model.linkBeingAdded == "youtube.com/watch?v=1")
 
-        model.cancelAddLink()
+        model.linkBeingAdded = nil  // The sheet closed: close, a swipe down or a tap outside.
         model.typeLink("youtube.com/watch?v=1")
 
         #expect(model.linkBeingAdded == nil)

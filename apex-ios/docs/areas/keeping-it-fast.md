@@ -46,7 +46,11 @@ is a courtesy between workers, not part of `make gate` or `scripts/mac-turn.sh`.
   already running when the lock appears may finish.
 - **The stop hook waits too** (`scripts/hooks/stop-gate.sh`): when it would run `make fast`, a fresh lock makes it
   wait until the lock goes, 12 minutes at most in all, then it runs its tests as always. It never skips them. With
-  nothing to build it never waits.
+  nothing to build it never waits, and the holder's own checkout (the lock's second line) never waits on it. It also
+  waits there for a simulator test run that holds the Mac, which `make fast` would otherwise wait for with no limit.
+  Both waits come out of the hook's own deadline (1100 s of Claude Code's 1200, keeping 360 s for the build): when
+  what is left cannot fit a build, it blocks before starting one, naming whose turn it is and how old the lock is,
+  and asks you to stop again in a few minutes. That block is not one of its three attempts.
 - **A turn longer than 10 minutes** (a steady x10, a long gate): the holder rewrites the lock every 8 minutes or so,
   so it never looks stale while the work runs.
 - **A stale lock** (older than 12 minutes) is ignored and reported to the lead. If in doubt, look for the holder's

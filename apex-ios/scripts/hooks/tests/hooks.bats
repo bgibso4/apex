@@ -22,6 +22,8 @@ setup() {
   export TMPDIR="$BATS_TEST_TMPDIR"
   export CLAUDE_PROJECT_DIR="$BATS_TEST_TMPDIR/repo"
   export APEX_FAST_CMD="true"
+  # The Mac's simulator-run lock is a file of the test's own: a real gate on this Mac must not hold these tests up.
+  export APEX_TURN_LOCK="$BATS_TEST_TMPDIR/mac-turn.lock"
   make_repo "$CLAUDE_PROJECT_DIR"
   cd "$CLAUDE_PROJECT_DIR"
   # Stubs append to this file whenever Fast runs.
@@ -650,4 +652,71 @@ take_turn() {
   [ "$status" -eq 0 ]
   fast_ran
   [ $((SECONDS - start)) -ge 2 ]
+}
+
+# The hook's JSON answer, after what it said on stderr while it waited (bats' run keeps both in $output).
+hook_json() { sed -n '/^{/,$p' <<<"$output"; }
+
+# The hook's own deadline (the lead's option b, 2026-12-03): Claude Code kills a hook at 1200 s and counts it as no
+# block, so a wait plus a build that cannot fit ends in a block that says so, never in a kill. Shortened here.
+@test "a gate turn that outlasts the hook's deadline blocks before any build, naming whose turn and the lock's age" {
+  set_swift 'let a = 2'
+  take_turn
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30 APEX_STOP_BUDGET=3 APEX_FAST_RESERVE=1
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_did_not_run
+  [ "$(hook_json | jq -r .decision)" = block ]
+  reason="$(hook_json | jq -r .reason)"
+  [[ "$reason" == *"rev1 #320 20:51:00"* ]] || false
+  [[ "$reason" == *"s old"* ]] || false
+  [[ "$reason" == *"stop again in a few minutes"* ]] || false
+}
+
+@test "a gate-turn block is not a failed attempt: it never hands back and leaves the counter alone" {
+  set_swift 'let a = 2'
+  take_turn
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30 APEX_STOP_BUDGET=1 APEX_FAST_RESERVE=1
+  for _ in 1 2 3 4; do
+    run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+    [ "$(hook_json | jq -r .decision)" = block ]
+    [[ "$(hook_json | jq -r .reason)" == *"gate turn"* ]] || false
+  done
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
+  fast_did_not_run
+}
+
+@test "a simulator test run holding the Mac is waited for inside the deadline, then the hook builds" {
+  set_swift 'let a = 2'
+  mkdir -p "$(dirname "$APEX_TURN_LOCK")"
+  /usr/bin/lockf -k "$APEX_TURN_LOCK" sleep 3 &
+  sleep 0.3
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
+  start=$SECONDS
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  [ "$status" -eq 0 ]
+  fast_ran
+  [ $((SECONDS - start)) -ge 2 ]
+}
+
+@test "a simulator test run that outlasts the deadline blocks before the build instead of being killed mid-wait" {
+  set_swift 'let a = 2'
+  mkdir -p "$(dirname "$APEX_TURN_LOCK")"
+  /usr/bin/lockf -k "$APEX_TURN_LOCK" sleep 6 &
+  sleep 0.3
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30 APEX_STOP_BUDGET=2 APEX_FAST_RESERVE=1
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  fast_did_not_run
+  [ "$(hook_json | jq -r .decision)" = block ]
+  [[ "$(hook_json | jq -r .reason)" == *"simulator test run"* ]] || false
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
+}
+
+@test "with too little of the deadline left for a build the hook blocks before starting one" {
+  set_swift 'let a = 2'
+  export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_STOP_BUDGET=2 APEX_FAST_RESERVE=5
+  run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
+  fast_did_not_run
+  [ "$(hook_json | jq -r .decision)" = block ]
+  [ ! -e "$TMPDIR/apex-stop-s1" ]
 }

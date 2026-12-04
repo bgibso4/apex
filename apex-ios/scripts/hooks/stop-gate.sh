@@ -61,12 +61,54 @@ turn_is_fresh() {
 	[ -f "$turn_lock" ] && [ $(($(date +%s) - $(stat -f %m "$turn_lock" 2>/dev/null || echo 0))) -lt "$turn_cap" ] &&
 		[ "$(sed -n 2p "$turn_lock" 2>/dev/null)" != "$this_checkout" ]
 }
-if turn_is_fresh; then
-	printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
-		"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2
-	waited_since=$SECONDS
-	while turn_is_fresh && [ $((SECONDS - waited_since)) -lt "$turn_cap" ]; do sleep "$turn_poll"; done
-fi
+# The hook's own deadline (the lead's option b, 2026-12-03): Claude Code stops a hook at its 1200 s timeout
+# (.claude/settings.json) and counts that as no block, so the session would finish unverified. Every wait here comes
+# out of APEX_STOP_BUDGET, keeping APEX_FAST_RESERVE for the build. `make fast` itself waits for a simulator test run
+# that holds the Mac (scripts/mac-turn.sh wait, with no limit), so that wait happens here first, inside the deadline,
+# and make fast's own then finds no one. When what is left cannot fit a build, the hook blocks before starting one,
+# saying whose turn it is. That block is not a failed build: it never counts as one of the three attempts.
+budget="${APEX_STOP_BUDGET:-1100}"
+reserve="${APEX_FAST_RESERVE:-360}"
+# scripts/mac-turn.sh's lock, at its own default; APEX_TURN_LOCK is its seam, and this hook's tests use it too.
+mac_lock="${APEX_TURN_LOCK:-$HOME/Library/Caches/apex-ios/sim-tests.lock}"
+mac_is_held() {
+	[ -e "$mac_lock" ] && ! /usr/bin/lockf -k -s -t 0 "$mac_lock" true 2>/dev/null
+}
+lock_age() { echo $(($(date +%s) - $(stat -f %m "$1" 2>/dev/null || date +%s))); }
+# Blocks, saying what holds things up, and leaves the attempt counter alone.
+too_late() {
+	local held
+	case "$1" in
+	gate) held="A gate turn is still running: $(head -n 1 "$turn_lock" 2>/dev/null || true), its lock $(lock_age "$turn_lock") s old." ;;
+	mac) held="A simulator test run still holds the Mac: $(head -n 1 "$mac_lock" 2>/dev/null || true)." ;;
+	*) held="Waiting for this checkout's other stop gate used up this hook's time." ;;
+	esac
+	jq -n --arg held "$held" --arg budget "$budget" \
+		'{decision: "block", reason: ($held + " What is left of this hook'"'"'s " + $budget + " s would not fit make fast, so it ran nothing and skipped nothing: stop again in a few minutes. This is not one of the three attempts.")}'
+	exit 0
+}
+fits_a_build() { [ $((SECONDS + reserve)) -lt "$budget" ]; }
+said=""
+while :; do
+	waiting=""
+	if turn_is_fresh && [ "$SECONDS" -lt "$turn_cap" ]; then
+		waiting=gate
+	elif mac_is_held; then
+		waiting=mac
+	fi
+	[ -n "$waiting" ] || break
+	fits_a_build || too_late "$waiting"
+	if [ "$said" != "$waiting" ]; then
+		case "$waiting" in
+		gate) printf 'stop gate: waiting for the gate turn of %s (at most %s s), then make fast\n' \
+			"$(head -n 1 "$turn_lock" 2>/dev/null || true)" "$turn_cap" >&2 ;;
+		mac) printf 'stop gate: waiting for the simulator test run holding the Mac (%s), then make fast\n' \
+			"$(head -n 1 "$mac_lock" 2>/dev/null || true)" >&2 ;;
+		esac
+		said="$waiting"
+	fi
+	sleep "$turn_poll"
+done
 
 # One lock per checkout, named by a checksum of its path: two worktrees never wait on each other.
 lock="$tmp/apex-fast.lock.$(pwd -P | cksum | cut -d' ' -f1).d"
@@ -87,6 +129,9 @@ output="$(mktemp "$tmp/apex-fast-out.XXXXXX")"
 
 # Another gate may have verified these exact sources while we waited for the lock.
 "$fingerprint" current && exit 0
+
+# The build starts only when it fits in what is left of the hook's time.
+fits_a_build || too_late deadline
 
 # Record the pre-run value: content edited during the run is never marked green.
 before="$("$fingerprint")"

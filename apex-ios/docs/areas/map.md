@@ -85,7 +85,8 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                strip (WeekDayCell), what a rest day says (RestDayText), a card's eyebrow, title
                                and line (CardHeading), an earned card (Card(kind: .earned)) and its lap of
                                light (edgeLight), a story that plays as a screen arrives (story,
-                               storyRow), the tonal button, …)
+                               storyRow), the tonal button, a bin (BinButton) and Add set (AddSetButton), shared by
+                               Edit session and Edit sets, …)
   Sources/Screens/DesignSystem/Generated/   Tokens.swift, generated from design/tokens.json
   Sources/Screens/DesignSystem/Generated/Resources/   the wordmark's font and logo mark, copied from design/export
   Tests/<Module>Tests/         Mac tests, one target per Mac-buildable module

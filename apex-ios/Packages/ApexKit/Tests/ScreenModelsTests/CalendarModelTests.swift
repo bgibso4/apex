@@ -273,6 +273,20 @@ struct CalendarModelTests {
         #expect(try rows(model).contains(.program("Pillars · Hypertrophy · Jul 5")))
     }
 
+    /// Ben, 2026-12-03 (decisions page, card 1): a run scheduled ahead and ended before it begins is never run. Its
+    /// first day is not a session missed, and it names no program row. (Calendar reads runs with a finished workout,
+    /// so it never showed one: this holds it.)
+    @Test func aRunEndedBeforeItBeginsIsNotInTheCalendar() throws {
+        try fill()
+        try store.endRun(on: try Self.day("2026-08-18"))
+        try store.startRun(of: "pillars-hypertrophy", on: try Self.day("2026-09-06"))
+        try store.endRun(on: try Self.day("2026-08-20"))
+        let model = try calendar(on: "2026-09-10")
+        #expect(model.title == "September 2026")
+        #expect(try mark("2026-09-06", in: model) == .none)
+        #expect(!(try rows(model).contains(.program("Pillars · Hypertrophy · Sep 6"))))
+    }
+
     /// A month past the range once the run ends is brought back inside it at the next read.
     @Test func aReadBringsTheMonthBackInsideTheRange() throws {
         try fill()

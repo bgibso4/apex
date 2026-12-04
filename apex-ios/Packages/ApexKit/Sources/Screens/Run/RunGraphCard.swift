@@ -36,6 +36,8 @@ struct RunGraphCard: View {
                     Text(graph.value)
                         .font(Tokens.Typography.recordValue)
                         .foregroundStyle(Tokens.Color.text)
+                        // A chip or an arrow counts it to the new range's (motion u1).
+                        .contentTransition(.numericText())
                     if let unit = graph.unit {
                         Text(unit)
                             .font(Tokens.Typography.helper)

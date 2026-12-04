@@ -6,7 +6,7 @@ import Training
 
 @testable import Store
 
-/// The `setting` table (migration `v18`): what it refuses, and the store's statements over it (`UnitsStorage`).
+/// The `setting` table (migrations `v18` and `v21`): what it refuses, and the store's statements over it (`UnitsStorage`).
 struct SettingsTests {
     /// A row the table accepts. A test changes one value and expects the table to refuse it.
     private struct Setting {
@@ -27,16 +27,69 @@ struct SettingsTests {
 
     private static let otherID = "00000000-0000-4000-8000-000000000002"
 
-    @Test(arguments: [("weight", "lb"), ("weight", "kg"), ("distance", "mi"), ("distance", "km")])
+    /// Migration `v21` stopped listing names and values in SQL: the store's typed setters are the only writer, and a
+    /// read takes the default for a value it does not know. A new setting is no longer a table rebuild.
+    @Test(arguments: [
+        ("weight", "lb"), ("weight", "kg"), ("distance", "mi"), ("distance", "km"), ("rest_timer", "off"),
+        ("pain_check_in", "on"), ("cardio_focus", "running"),
+    ])
     func theTableTakesEachSettingsValues(name: String, value: String) throws {
         try Setting(name: name, value: value).insert(into: try migrated())
     }
 
-    @Test(arguments: [("weight", "mi"), ("distance", "kg"), ("weight", "KG"), ("weight", ""), ("height", "cm")])
-    func theTableRefusesAValueThatIsNotItsSettings(name: String, value: String) throws {
+    @Test(arguments: [("weight", ""), ("", "kg")])
+    func theTableRefusesASettingWithNoNameOrNoValue(name: String, value: String) throws {
         let queue = try migrated()
 
         #expect(throws: DatabaseError.self) { try Setting(name: name, value: value).insert(into: queue) }
+    }
+
+    /// `v21` rebuilds the table without the list: what `v18`'s held comes through, one row a setting still.
+    @Test func v21KeepsTheSettingsItHeld() throws {
+        let queue = try DatabaseQueue()
+        try Migrations.migrator.migrate(queue, upTo: "v20")
+        try Setting().insert(into: queue)
+        try Setting(id: Self.otherID, name: "distance", value: "km").insert(into: queue)
+
+        try Migrations.migrator.migrate(queue, upTo: "v21")
+
+        let rows = try queue.read { database in
+            try Row.fetchAll(database, sql: "SELECT id, name, value, created_at FROM setting ORDER BY name")
+        }
+        #expect(rows.map { $0["name"] as String } == ["distance", "weight"])
+        #expect(rows.map { $0["value"] as String } == ["km", "kg"])
+        #expect(rows.map { $0["created_at"] as String } == ["2026-08-20T14:03:27.123Z", "2026-08-20T14:03:27.123Z"])
+        #expect(throws: DatabaseError.self) {
+            try Setting(id: "00000000-0000-4000-8000-000000000003").insert(into: queue)
+        }
+    }
+
+    /// Rest timer and Pain check-in: on until switched off (the Settings demo draws both on, and both worked before
+    /// they had a switch).
+    @Test func noNotificationSettingIsOn() throws {
+        #expect(try Store(.inMemory).notificationSettings() == NotificationSettings(restTimer: true, painCheckIn: true))
+    }
+
+    @Test func eachNotificationSettingIsStoredAloneAndReadBack() throws {
+        let store = try Store(.inMemory)
+
+        try store.setRestTimer(false)
+        #expect(try store.notificationSettings() == NotificationSettings(restTimer: false, painCheckIn: true))
+
+        try store.setPainCheckIn(false)
+        try store.setRestTimer(true)
+        #expect(try store.notificationSettings() == NotificationSettings(restTimer: true, painCheckIn: false))
+        #expect(try store.units() == .standard)
+    }
+
+    /// A value the build does not know (a later build's, a backup's) reads as the default, never as a failure.
+    @Test func aValueNotKnownIsTheDefault() throws {
+        let store = try Store(.inMemory)
+        try Setting(name: "rest_timer", value: "sometimes").insert(into: store.queue)
+        try Setting(id: Self.otherID, name: "weight", value: "stone").insert(into: store.queue)
+
+        #expect(try store.notificationSettings().restTimer)
+        #expect(try store.units() == .standard)
     }
 
     @Test func aSettingHasOneRow() throws {

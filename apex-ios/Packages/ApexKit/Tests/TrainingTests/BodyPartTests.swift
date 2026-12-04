@@ -41,6 +41,35 @@ struct BodyPartTests {
         #expect(untagged == ["easy-run"])
     }
 
+    /// Ben, 2026-12-03 (decisions page, card 18, "Add all"): the movers each was missing. Front delts to Bench,
+    /// Dips and Plyo Push-up; Triceps to both inclines; Biceps to Lat Pulldown and the rows; legs (the hip's
+    /// extensors, Glutes and Hamstrings) to the high pulls.
+    @Test func theMissingMoversAreAdded() {
+        let added: [(Exercise, Muscle)] = [
+            (.benchPress, .frontDelts), (.dips, .frontDelts), (.plyoPushUp, .frontDelts),
+            (.inclineBenchPress, .triceps), (.inclineDBPress, .triceps),
+            (.latPulldown, .biceps), (.barbellRow, .biceps), (.hammerRow, .biceps), (.landmineExplosiveRow, .biceps),
+            (.dbHangHighPull, .glutes), (.dbHangHighPull, .hamstrings),
+            (.snatchGripHighPull, .glutes), (.snatchGripHighPull, .hamstrings),
+        ]
+        for (exercise, muscle) in added {
+            #expect(exercise.muscles.contains(muscle), "\(exercise.name) · \(muscle.name)")
+        }
+        #expect(Exercise.benchPress.bodyParts.contains(.shoulders))
+        #expect(Exercise.latPulldown.bodyParts.contains(.arms))
+        #expect(Exercise.dbHangHighPull.bodyParts.contains(.legs))
+    }
+
+    /// Ben, 2026-12-03 (decisions page, card 19, "No, leave both out"): the built-in mobility and conditioning work
+    /// counts toward no body part. Its muscles stay, for History's filter and Exercise detail. An exercise Ben adds
+    /// always counts.
+    @Test func mobilityAndConditioningAreOutOfBalance() {
+        let out: [Exercise] = [.hipMobilityFlow, .hipIRLiftOff, .skiErgIntervals, .sprints]
+        #expect(out.allSatisfy { !$0.countsTowardBalance && !$0.muscles.isEmpty })
+        #expect(Exercise.backSquat.countsTowardBalance)
+        #expect(Exercise(id: "B6F1C0DE-0000-4000-8000-000000000001", name: "Sled Push").countsTowardBalance)
+    }
+
     @Test func everyBuiltInSessionHasAKind() {
         for program in programs {
             for session in program.sessions {

@@ -67,7 +67,7 @@ struct WorkoutStoreTests {
         #expect(throws: (any Error).self) {
             try store.startWorkout(week: 1, sessionID: "lower", at: Self.started, in: Self.honolulu)
         }
-        #expect(try store.openWorkout()?.sessionID == "upper")
+        #expect(try store.openWorkout()?.place?.sessionID == "upper")
     }
 
     /// Ending the run finishes its workout in progress as it is, at its last set; the next run starts clean.
@@ -91,7 +91,7 @@ struct WorkoutStoreTests {
 
         #expect(try store.openWorkout() == nil)
         try store.startWorkout(week: 1, sessionID: "upper", at: Self.moment(60 * 24), in: Self.honolulu)
-        #expect(try store.openWorkout()?.sessionID == "upper")
+        #expect(try store.openWorkout()?.place?.sessionID == "upper")
     }
 
     @Test func aSetIsLoggedUnloggedAndKeepsItsNumbers() throws {
@@ -160,7 +160,7 @@ struct WorkoutStoreTests {
         #expect(try store.openWorkout() == nil)
         let done = try #require(try store.finishedWorkouts().first)
         #expect(done.finishedAt == finished)
-        #expect(done.sessionID == "upper")
+        #expect(done.place?.sessionID == "upper")
         #expect(done.day == Day(iso: "2026-08-20"))
     }
 
@@ -213,8 +213,8 @@ struct WorkoutStoreTests {
 
         try store.deleteFinished("upper")
 
-        #expect(try store.finishedWorkouts().map(\.sessionID) == ["lower"])
-        #expect(try store.openWorkout()?.week == 2)
+        #expect(try store.finishedWorkouts().map(\.place?.sessionID) == ["lower"])
+        #expect(try store.openWorkout()?.place?.week == 2)
         #expect(try store.lastTimes(of: ["row"])["row"]?.inOrder.map(\.reps) == [6])
         // Its set, its tick and its rating are gone; the other workout's set stays.
         #expect(try rows(in: "workout_set", of: store) == 1)
@@ -249,7 +249,7 @@ struct WorkoutStoreTests {
 
         try store.deleteWorkout(try #require(try store.openWorkout()?.id))
 
-        #expect(try store.openWorkout()?.sessionID == "upper")
+        #expect(try store.openWorkout()?.place?.sessionID == "upper")
     }
 
     @Test func aFinishedSessionCannotBeStartedAgain() throws {

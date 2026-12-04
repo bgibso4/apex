@@ -192,7 +192,9 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         guard let average = workouts.averageRPE else {
             return Line(label: "Avg RPE", strong: RunProgress.undated, rest: "")
         }
-        let byBlock = Dictionary(grouping: workouts) { program.blockIndex(ofWeek: $0.record.week) ?? 0 }
+        let byBlock = Dictionary(grouping: workouts) {
+            $0.record.place.flatMap { program.blockIndex(ofWeek: $0.week) } ?? 0
+        }
         let rated = byBlock.compactMapValues(\.averageRPE)
         let blocks = rated.keys.sorted()
         let across =

@@ -27,8 +27,12 @@ public struct WorkoutSummary: Equatable, Sendable {
     /// One an exercise with a PR, in the session's order.
     public let records: [Record]
     public let setsLogged: Int
-    /// Every set the session planned for the week.
+    /// Every set the session planned for the week, and its adds' (Add exercise's plan). Without a program, only the
+    /// adds'.
     public let setsPlanned: Int
+    /// Whether a program planned it: without one there is no plan to count the sets against (plan
+    /// 2026-12-04-workout-without-a-program, mock 5: "10 sets", not "10 of 21").
+    public let hasPlan: Bool
     /// The average of the RPEs of the exercises rated with every set logged, as the demo counts them (`rps`). Nil
     /// when none was.
     public let averageRPE: Double?
@@ -52,10 +56,10 @@ public struct WorkoutSummary: Equatable, Sendable {
         public let replaced: Exercise
     }
 
-    /// The summary of `record`, finished, of `session` of `program`. Its PRs are judged against `histories`: what
+    /// The summary of `record`, finished, of `session` of `program` (nil: without one). Its PRs are judged against `histories`: what
     /// each exercise had done before this workout. Nil for a workout in progress.
     public init?(
-        program: Program, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
+        program: Program?, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
     ) {
         guard let minutes = record.minutes else { return nil }
         // The live workout's own rows and tags: what was planned, what was logged, which set is each PR.
@@ -67,6 +71,7 @@ public struct WorkoutSummary: Equatable, Sendable {
         }
         setsLogged = rows.filter(\.isLogged).count
         setsPlanned = rows.count
+        hasPlan = program != nil
         let ratings = workout.exercises.filter(\.isFinished).compactMap(\.rpe)
         averageRPE = ratings.isEmpty ? nil : Double(ratings.reduce(0, +)) / Double(ratings.count)
         added = workout.exercises.filter { $0.isAdded && $0.isStarted }.map {

@@ -331,7 +331,7 @@ extension ProgramReviewTests {
 
     /// The last workout finished.
     private func lastWorkout() throws -> UUID {
-        let workout = try fixture.store.history().last?.workouts.last
+        let workout = try fixture.store.history().runs.last?.workouts.last
         return try #require(workout?.id)
     }
 

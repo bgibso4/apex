@@ -60,14 +60,15 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
     /// The workouts of `run`, told by what they are and never by their day: a run ends on the day the next starts,
     /// so that day is in both runs' days.
     func entries(of run: ProgressRun) -> [HistoryEntry] {
-        entries.filter { $0.runID == run.id }
+        entries.filter { $0.ofRun?.id == run.id }
     }
 }
 
 nonisolated extension HistoryEntry {
-    /// It was of a deload week of its program.
+    /// It was of a deload week of its program. Never without a program.
     var isDeload: Bool {
+        guard let program = ofRun?.program, let week = record.place?.week else { return false }
         let weeks = program.blocks.flatMap(\.weeks)
-        return weeks.indices.contains(record.week - 1) && weeks[record.week - 1].isDeload
+        return weeks.indices.contains(week - 1) && weeks[week - 1].isDeload
     }
 }

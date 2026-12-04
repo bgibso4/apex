@@ -216,14 +216,22 @@ import Training
     }
 
     /// The workout in progress as a live workout's model, or nil when none is, or its session is not in the
-    /// program this build has. `ended` is called when it is finished, with Workout complete, or discarded.
+    /// program this build has. A workout without a program is one whatever run is on or paused. `ended` is called
+    /// when it is finished, with Workout complete, or discarded.
     func liveWorkout(
         maxes: [Exercise.ID: Double], ended: @escaping (WorkoutComplete?) -> Void
     ) -> LiveWorkoutModel? {
-        guard
-            let record = openWorkout, let program = activeProgress?.program,
-            let session = program.sessions.first(where: { $0.id == record.sessionID })
-        else { return nil }
+        guard let record = openWorkout else { return nil }
+        let program: Program?
+        let session: Program.Session
+        if let place = record.place {
+            guard let ofRun = activeProgress?.program,
+                let planned = ofRun.sessions.first(where: { $0.id == place.sessionID })
+            else { return nil }
+            (program, session) = (ofRun, planned)
+        } else {
+            (program, session) = (nil, .withoutProgram)
+        }
         return LiveWorkoutModel(
             program: program,
             session: session,

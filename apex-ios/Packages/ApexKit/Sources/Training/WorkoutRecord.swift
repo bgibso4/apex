@@ -1,15 +1,14 @@
 import Core
 import Foundation
 
-/// A workout as stored: which session of which week of the run, when and where it started, when it finished, and
-/// what was logged in it.
+/// A workout as stored: which session of which week of the run, or none (a workout without a program), when and
+/// where it started, when it finished, and what was logged in it.
 public struct WorkoutRecord: Equatable, Sendable {
     /// Its stored id. Nil only for a record made in memory that was never read from storage.
     public let id: UUID?
-    /// The week of the program, from 1.
-    public let week: Int
-    /// `Program.Session.id`.
-    public let sessionID: String
+    /// Which session of which week of its run it did. Nil for a workout without a program (plan
+    /// 2026-12-04-workout-without-a-program): the store holds the run, the week and the session all or none.
+    public let place: SessionPlace?
     public let startedAt: Date
     /// Where he was when it started.
     public let zone: TimeZone
@@ -39,6 +38,7 @@ public struct WorkoutRecord: Equatable, Sendable {
     /// plan's count (plan 2026-12-03-edit-sets).
     public let setCounts: [Exercise.ID: Int]
 
+    /// A workout of a run's session.
     public init(
         week: Int,
         sessionID: String,
@@ -57,9 +57,44 @@ public struct WorkoutRecord: Equatable, Sendable {
         setCounts: [Exercise.ID: Int] = [:],
         id: UUID? = nil
     ) {
+        self.init(
+            place: SessionPlace(week: week, sessionID: sessionID),
+            startedAt: startedAt,
+            zone: zone,
+            finishedAt: finishedAt,
+            sets: sets,
+            ticked: ticked,
+            ratings: ratings,
+            timer: timer,
+            answers: answers,
+            skipReasons: skipReasons,
+            notes: notes,
+            order: order,
+            changes: changes,
+            setCounts: setCounts,
+            id: id
+        )
+    }
+
+    public init(
+        place: SessionPlace?,
+        startedAt: Date,
+        zone: TimeZone,
+        finishedAt: Date? = nil,
+        sets: [LoggedSet] = [],
+        ticked: Set<ProtocolTick> = [],
+        ratings: [Exercise.ID: Int] = [:],
+        timer: WorkoutTimer? = nil,
+        answers: [Exercise.ID: ProgressionAnswer] = [:],
+        skipReasons: [Exercise.ID: SkipReason] = [:],
+        notes: WorkoutNotes = WorkoutNotes(),
+        order: [Exercise.ID] = [],
+        changes: [WorkoutChange] = [],
+        setCounts: [Exercise.ID: Int] = [:],
+        id: UUID? = nil
+    ) {
         self.id = id
-        self.week = week
-        self.sessionID = sessionID
+        self.place = place
         self.startedAt = startedAt
         self.zone = zone
         self.finishedAt = finishedAt
@@ -91,8 +126,7 @@ public struct WorkoutRecord: Equatable, Sendable {
     public func finished(at moment: Date, running: LiveWorkout.Running? = nil) -> Self {
         let stopped = running.map { ($0, $0.stopped(at: moment)) }
         return Self(
-            week: week,
-            sessionID: sessionID,
+            place: place,
             startedAt: startedAt,
             zone: zone,
             // Never before the set it logs (Finish as it is ends at the last set logged, which may come before ▶).
@@ -116,6 +150,19 @@ public struct WorkoutRecord: Equatable, Sendable {
             changes: changes,
             id: id
         )
+    }
+}
+
+/// Which session of which week of its run a workout did: `WorkoutRecord.place`, nil for a workout without a program.
+public struct SessionPlace: Hashable, Sendable {
+    /// The week of the program, from 1.
+    public let week: Int
+    /// `Program.Session.id`.
+    public let sessionID: String
+
+    public init(week: Int, sessionID: String) {
+        self.week = week
+        self.sessionID = sessionID
     }
 }
 

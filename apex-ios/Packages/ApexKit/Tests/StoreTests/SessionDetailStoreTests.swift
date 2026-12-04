@@ -53,9 +53,9 @@ struct SessionDetailStoreTests {
         let found = try #require(try store.finishedWorkout(id))
 
         #expect(found.record.id == id)
-        #expect(found.run.programID == "pillars")
-        #expect(found.run.startedOn == (try Self.day("2026-08-16")))
-        #expect(found.record.sessionID == "upper")
+        #expect(found.run?.programID == "pillars")
+        #expect(found.run?.startedOn == (try Self.day("2026-08-16")))
+        #expect(found.record.place?.sessionID == "upper")
         #expect(found.record.zone == Self.zone)
         #expect(found.record.finishedAt == Self.moment(days: 0, minutes: 60))
         #expect(found.record.sets.map(\.values) == [SetValues(pounds: 225, reps: 5)])
@@ -72,8 +72,8 @@ struct SessionDetailStoreTests {
 
         let found = try #require(try store.finishedWorkout(id))
 
-        #expect(found.run.programID == "foundations")
-        #expect(found.record.sessionID == "a")
+        #expect(found.run?.programID == "foundations")
+        #expect(found.record.place?.sessionID == "a")
     }
 
     @Test func anUnknownIdAndAWorkoutInProgressReadNothing() throws {
@@ -144,6 +144,6 @@ struct SessionDetailStoreTests {
         try store.startRun(of: "pillars", on: Self.day("2026-08-16"))
         let id = try workout(store, "a", days: 0)
 
-        #expect(try store.history().flatMap(\.workouts).map(\.id) == [id])
+        #expect(try store.history().runs.flatMap(\.workouts).map(\.id) == [id])
     }
 }

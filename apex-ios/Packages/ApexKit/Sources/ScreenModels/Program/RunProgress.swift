@@ -88,7 +88,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     /// The workout that did `session` of week `week`, whatever day it was done on: the Workout tab's meaning of a
     /// circle, "that day's session, ticked once that session is done" (workout-notes). Nil while it is not done.
     func workout(doing session: Program.Session, inWeek week: Int) -> WorkoutRecord? {
-        workouts.first { $0.week == week && $0.sessionID == session.id }
+        workouts.first { $0.place == SessionPlace(week: week, sessionID: session.id) }
     }
 
     /// Whether a day of the Workout tab reads as missed: behind today, with a session planned that is not done on
@@ -165,7 +165,7 @@ package nonisolated struct RunProgress: Equatable, Sendable {
     package func didLastSession(_ id: UUID) -> Bool {
         guard let done = workouts.first(where: { $0.id == id }),
             let own = scheduledSessions.first(where: {
-                $0.week == done.week && $0.scheduled.session.id == done.sessionID
+                done.place == SessionPlace(week: $0.week, sessionID: $0.scheduled.session.id)
             }),
             workout(doing: own.scheduled.session, inWeek: own.week)?.id == id
         else { return false }

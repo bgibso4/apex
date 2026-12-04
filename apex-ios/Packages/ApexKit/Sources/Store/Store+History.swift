@@ -2,19 +2,19 @@ import Foundation
 import GRDB
 import Training
 
-/// History's read (`HistoryStorage`): every run with a finished workout, and those workouts with their sets, ratings
-/// and ticked protocols (the Program summary's Protocols). A fixed number of statements for the whole of it, never a
+/// History's read (`HistoryStorage`): every run with a finished workout, and the finished workouts without a program,
+/// all with their sets, ratings and ticked protocols (the Program summary's Protocols). A fixed number of statements for the whole of it, never a
 /// few for each workout (`HistoryStoreTests`). A finished workout has no timer, so none is read.
 extension Store: HistoryStorage {
-    public func history() throws -> [RunHistory] {
+    public func history() throws -> WorkoutHistory {
         // One read: the runs and their workouts are of one moment.
         try queue.read { database in
             let workouts = try Self.finishedWorkouts(in: database)
             let runs = try Row.fetchAll(
                 database,
                 sql: "SELECT id, program_id, started_on, ended_on FROM program_run ORDER BY started_on, created_at, id")
-            return try runs.compactMap { run in
-                guard let ofRun = workouts[run["id"]] else { return nil }
+            let ofRuns: [RunHistory] = try runs.compactMap { run in
+                guard let ofRun = workouts[run["id"] as String?] else { return nil }
                 return RunHistory(
                     id: run["id"],
                     run: try Self.run(run, in: database, workouts: ofRun),
@@ -22,6 +22,7 @@ extension Store: HistoryStorage {
                     endedOn: try (run["ended_on"] as String?).map(Self.day)
                 )
             }
+            return WorkoutHistory(runs: ofRuns, withoutProgram: workouts[nil] ?? [])
         }
     }
 
@@ -43,13 +44,14 @@ extension Store: HistoryStorage {
 
     private static let finished = "SELECT id FROM workout WHERE finished_at IS NOT NULL"
 
-    /// Every finished workout with its sets, ratings and ticks, by its run's id, each run's by when they started.
-    private static func finishedWorkouts(in database: Database) throws -> [String: [WorkoutRecord]] {
+    /// Every finished workout with its sets, ratings and ticks, by its run's id (nil: without a program), each run's
+    /// by when they started.
+    private static func finishedWorkouts(in database: Database) throws -> [String?: [WorkoutRecord]] {
         let sets = try setsOfFinishedWorkouts(in: database)
         let (ratings, setCounts) = try exercisesOfFinishedWorkouts(in: database)
         let ticks = try ticksOfFinishedWorkouts(in: database)
         let changes = try changes(ofWorkouts: "workout_id IN (\(finished))", in: database)
-        var workouts: [String: [WorkoutRecord]] = [:]
+        var workouts: [String?: [WorkoutRecord]] = [:]
         for row in try Row.fetchAll(
             database,
             sql: """
@@ -59,10 +61,9 @@ extension Store: HistoryStorage {
         {
             let id: String = row["id"]
             let bare = try workout(row, in: database, withWhatItHolds: false)
-            workouts[row["run_id"], default: []].append(
+            workouts[row["run_id"] as String?, default: []].append(
                 WorkoutRecord(
-                    week: bare.week,
-                    sessionID: bare.sessionID,
+                    place: bare.place,
                     startedAt: bare.startedAt,
                     zone: bare.zone,
                     finishedAt: bare.finishedAt,

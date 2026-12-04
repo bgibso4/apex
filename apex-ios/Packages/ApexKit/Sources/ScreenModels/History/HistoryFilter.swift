@@ -31,7 +31,7 @@ public nonisolated struct HistoryFilter: Equatable, Sendable {
         let trained = entry.trained
         return (bodyParts.isEmpty || trained.contains { !$0.bodyParts.isDisjoint(with: bodyParts) })
             && (kinds.isEmpty || entry.session.kind.map(kinds.contains) == true)
-            && (programs.isEmpty || programs.contains(entry.program.id))
+            && (programs.isEmpty || entry.ofRun.map { programs.contains($0.program.id) } == true)
             && (exercises.isEmpty || trained.contains { exercises.contains($0.id) })
     }
 }

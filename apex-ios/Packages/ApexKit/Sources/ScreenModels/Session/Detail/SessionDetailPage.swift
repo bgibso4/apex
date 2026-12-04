@@ -54,7 +54,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
     public let deleteMessage: String
 
     init?(
-        program: Program,
+        program: Program?,
         session: Program.Session,
         workout: FinishedWorkout,
         recovery: RecoveryReport?,

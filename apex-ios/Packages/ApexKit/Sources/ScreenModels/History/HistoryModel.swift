@@ -102,7 +102,7 @@ import Training
     public var sections: [FilterSection] {
         let all = loaded
         let kinds = Set(all.compactMap(\.session.kind))
-        let programIDs = Set(all.map(\.program.id))
+        let programIDs = Set(all.compactMap(\.ofRun?.program.id))
         let exercises = Dictionary(all.flatMap(\.trained).map { ($0.id, $0) }) { first, _ in first }.values
             .sorted { $0.name < $1.name }
         typealias Option = FilterSection.Option

@@ -162,7 +162,7 @@ import Training
             let history = try storage.history()
             return ProgressHistory(
                 entries: try HistoryEntry.entries(of: history, programs: programs),
-                history: history,
+                history: history.runs,
                 programs: programs,
                 today: source.today,
                 active: source.active,

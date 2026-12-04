@@ -3,6 +3,6 @@
 /// milliseconds). The contract is the domain's: the app's database implements it.
 public protocol HistoryStorage {
     /// Every run with a finished workout, by the day it started (then when it was made, then its id), each with
-    /// its finished workouts. A run with none is not in it.
-    func history() throws -> [RunHistory]
+    /// its finished workouts, and apart, the finished workouts without a program. A run with none is not in it.
+    func history() throws -> WorkoutHistory
 }

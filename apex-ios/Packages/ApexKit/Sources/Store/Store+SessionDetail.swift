@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 import Training
 
-/// Session detail's reads and writes (`SessionDetailStorage`): one finished workout by its id, of whatever run.
+/// Session detail's reads and writes (`SessionDetailStorage`): one finished workout by its id, of whatever run or
+/// of none.
 extension Store: SessionDetailStorage {
     public func finishedWorkout(_ id: UUID) throws -> FinishedWorkout? {
         // One read: the workout, its run and the histories before it are of one moment.
@@ -13,21 +14,24 @@ extension Store: SessionDetailStorage {
                     sql: """
                         SELECT workout.id, workout.run_id, workout.week, workout.session_id, workout.started_at,
                             workout.started_zone, workout.finished_at, run.program_id, run.started_on
-                        FROM workout JOIN program_run AS run ON run.id = workout.run_id
+                        FROM workout LEFT JOIN program_run AS run ON run.id = workout.run_id
                         WHERE workout.id = ? AND workout.finished_at IS NOT NULL
                         """,
                     arguments: [Stored.id(id)])
             else { return nil }
-            let runID: String = row["run_id"]
             let record = try Self.workout(row, in: database, withWhatItHolds: true)
-            return FinishedWorkout(
-                run: try Self.run(
+            // A workout without a program has no run, and no run's workouts are read for it.
+            let run = try (row["run_id"] as String?).map { runID in
+                try Self.run(
                     id: runID,
                     programID: row["program_id"],
                     startedOn: row["started_on"],
                     in: database,
                     workouts: try Self.finishedWorkouts(ofRun: runID, in: database)
-                ),
+                )
+            }
+            return FinishedWorkout(
+                run: run,
                 record: record,
                 histories: try Self.liftHistories(
                     of: Array(Set(record.sets.map(\.exerciseID))).sorted(),

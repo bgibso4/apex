@@ -65,7 +65,7 @@ struct LiveWorkoutModelTests {
         #expect(live.openExercise == "weighted-pull-up")
         #expect(live.count == "0 of 6 exercises")
         #expect(live.record.startedAt == clock.now)
-        #expect(try store.openWorkout()?.week == 3)
+        #expect(try store.openWorkout()?.place?.week == 3)
     }
 
     /// Do this today: the picked day's session, started today; nothing moves.
@@ -81,7 +81,7 @@ struct LiveWorkoutModelTests {
 
         let live = try #require(app.workout.live)
         #expect(live.session.name != "Upper Strength · Heavy Pull")
-        #expect(try store.openWorkout()?.sessionID == live.session.id)
+        #expect(try store.openWorkout()?.place?.sessionID == live.session.id)
         #expect(try store.openWorkout()?.day == today.day)
     }
 

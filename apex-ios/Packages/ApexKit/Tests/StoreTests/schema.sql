@@ -148,18 +148,19 @@ CREATE TABLE "setting" (
 
 CREATE UNIQUE INDEX setting_one ON setting (name);
 
-CREATE TABLE workout (
+CREATE TABLE "workout" (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
-    run_id TEXT NOT NULL REFERENCES program_run (id),
-    week INTEGER NOT NULL CHECK (week >= 1),
-    session_id TEXT NOT NULL CHECK (session_id <> '' AND session_id NOT GLOB '*[^a-z0-9-]*'),
+    run_id TEXT REFERENCES program_run (id),
+    week INTEGER CHECK (week IS NULL OR week >= 1),
+    session_id TEXT CHECK (session_id IS NULL OR (session_id <> '' AND session_id NOT GLOB '*[^a-z0-9-]*')),
     started_at TEXT NOT NULL CHECK (started_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     started_zone TEXT NOT NULL CHECK (started_zone <> ''),
     finished_at TEXT CHECK (finished_at IS NULL OR finished_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     CHECK (finished_at IS NULL OR finished_at >= started_at),
-    CHECK (updated_at >= created_at)
+    CHECK (updated_at >= created_at),
+    CHECK ((run_id IS NULL) = (week IS NULL) AND (week IS NULL) = (session_id IS NULL))
 ) STRICT;
 
 CREATE TABLE "workout_change" (

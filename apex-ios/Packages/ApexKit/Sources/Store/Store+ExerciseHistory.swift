@@ -7,7 +7,7 @@ import Training
 /// weight for each count of reps, which its PRs are judged against.
 extension Store {
     /// For each exercise, the finished workout that logged it latest (by its start, then its id: never by the
-    /// order rows went in), its logged sets in order and its rating there.
+    /// order rows went in), of a program or not, its logged sets in order and its rating there.
     public func lastTimes(of exerciseIDs: [Exercise.ID]) throws -> [Exercise.ID: LastTime] {
         try queue.read { database in
             var found: [Exercise.ID: LastTime] = [:]
@@ -16,7 +16,7 @@ extension Store {
                     database,
                     sql: """
                         SELECT workout.id, run.program_id, workout.week, workout.session_id FROM workout
-                        JOIN program_run AS run ON run.id = workout.run_id
+                        LEFT JOIN program_run AS run ON run.id = workout.run_id
                         WHERE finished_at IS NOT NULL AND EXISTS (
                             SELECT 1 FROM workout_set
                             WHERE workout_id = workout.id AND exercise_id = ? AND logged_at IS NOT NULL)
@@ -25,6 +25,9 @@ extension Store {
                     arguments: [exerciseID])
                 guard let workout else { continue }
                 let workoutID: String = workout["id"]
+                let programID: String? = workout["program_id"]
+                let week: Int? = workout["week"]
+                let sessionID: String? = workout["session_id"]
                 let sets = try Self.sets(ofWorkout: workoutID, in: database)
                     .filter { $0.exerciseID == exerciseID && $0.isLogged }
                 let exercise = try Row.fetchOne(
@@ -34,8 +37,12 @@ extension Store {
                 found[exerciseID] = LastTime(
                     sets: Dictionary(uniqueKeysWithValues: sets.map { ($0.number, $0.values) }),
                     rpe: exercise?["rpe"],
-                    origin: LastTime.Origin(
-                        programID: workout["program_id"], week: workout["week"], sessionID: workout["session_id"]),
+                    // Without a program it was done nowhere a program knows: no origin.
+                    origin: programID.flatMap { programID in
+                        week.flatMap { week in
+                            sessionID.map { LastTime.Origin(programID: programID, week: week, sessionID: $0) }
+                        }
+                    },
                     taken: try Self.taken(of: exerciseID, inWorkout: workoutID, in: database),
                     plannedSets: exercise?["sets"]
                 )

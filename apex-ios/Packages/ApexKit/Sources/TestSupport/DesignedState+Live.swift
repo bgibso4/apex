@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import ScreenModels
 import Store
@@ -75,6 +76,17 @@ extension DesignedState {
     static func rateAsTheDemo(in store: Store) throws {
         for (id, rpe) in [("weighted-pull-up", 9), ("overhead-press", 8), ("hammer-curl", 8)] {
             try store.rate(exerciseID: id, rpe: rpe)
+        }
+    }
+}
+
+extension DesignedState {
+    /// A live or Session detail state's Weight setting, and for Session detail the demo's run that day, 3.1 mi in
+    /// 28 min, which That day draws (Session Detail Demo `:22`).
+    func setUp(_ store: Store, isSession: Bool) throws {
+        if isKilograms { try store.setWeightUnit(.kilograms) }
+        if isSession {
+            try store.saveRun(LoggedRun(day: .mockToday, meters: Measures.meters(3.1, in: .miles), seconds: 28 * 60))
         }
     }
 }

@@ -6,7 +6,8 @@ import Training
 /// The Program summary: the calm report of a run, titled the program's name (summary-decisions, the Locked table).
 /// Pushed from Home's program-complete card and its ended program's card, and in the overview's place once End
 /// program has ended its run. Read only: scroll it. Its order is turn 4's: the top card, Main lifts, Personal
-/// records, Recovery, Protocols, Adherence, Body part balance (Cardio waits until cardio is logged).
+/// records, Cardio (the demo's place for it, Program Summary Demo `:26`), Recovery, Protocols, Adherence, Body part
+/// balance.
 /// Design: design/export/app/summary.dc.html, summaryEnded.dc.html. The page's column is the demo's (`gap:10px`), a
 /// section's label 12 above it (`padding:12px 4px 0;margin-bottom:-2px`).
 struct ProgramSummaryScreen: View {
@@ -67,6 +68,13 @@ struct ProgramSummaryScreen: View {
         }
         if !summary.records.isEmpty {
             section("Personal records", note: "\(summary.records.count)") { records(summary.records) }
+        }
+        if !summary.cardio.isEmpty {
+            section("Cardio") {
+                rows(summary.cardio) { line in
+                    SummaryRow(name: line.label) { summaryValue(line.rest, strong: line.strong) }
+                }
+            }
         }
         if let recovery = model.recovery {
             section("Recovery", note: "By block") { SummaryRecoveryCard(recovery: recovery) }

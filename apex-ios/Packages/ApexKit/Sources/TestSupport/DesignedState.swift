@@ -193,7 +193,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
     /// A live or Session detail state drawn with the Weight setting at kg.
-    private var isKilograms: Bool {
+    var isKilograms: Bool {
         [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
             .contains(self)
     }
@@ -218,7 +218,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             today: .mockToday,
             now: started.addingTimeInterval(isComplete ? 83 * 60 : 4 * 60 + 22)
         ) { store in
-            if isKilograms { try store.setWeightUnit(.kilograms) }
+            try setUp(store, isSession: isSession)
             try Self.lastWeek(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started

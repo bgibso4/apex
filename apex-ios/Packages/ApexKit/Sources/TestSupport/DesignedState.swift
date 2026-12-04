@@ -111,6 +111,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case progressAll = "progress.all"
     case progressRecordsOpen = "progress.recordsOpen"
     case progressKilograms = "progress.kilograms"
+    /// Not in the export (issue 285): fix1's mocks of the Past programs section at the tab's foot, scrolled there.
+    case progressPastPrograms = "progress.pastPrograms"
+    case progressPastProgramsEmpty = "progress.pastProgramsEmpty"
+    /// Not in the export (issue 285): fix1's mock of the Past programs page.
+    case pastProgramsList = "pastPrograms.list"
     case exercisesList = "exercises.list"
     case exercisesFilter = "exercises.filter"
     case exercisesNewMatches = "exercises.newMatches"
@@ -139,14 +144,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// What to say when a state is asked for by a name that is not one.
     public static func unknownMessage(for name: String) -> String {
         "Unknown state \(name). Known states: \(allCases.map(\.rawValue).joined(separator: ", "))"
-    }
-
-    /// How far the picture scrolls the page from its top, in points, once it is drawn. 0, at its top, for every
-    /// state but Home's scrolled one: a scroll view cannot be told where to start, so the picture host scrolls it
-    /// (`make run STATE=` opens at the top).
-    public var scrolled: Double {
-        // Ben's screenshot: Today's title half under the bar, where the bar's line is whole.
-        self == .homeScrolledLongName ? 200 : 0
     }
 
     /// The app as the state's mock shows it.
@@ -189,8 +186,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exerciseAddLink, .exercisesArchived:
-            return progress()
+            .exerciseAddLink, .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty,
+            .pastProgramsList:
+            // Past programs have a sample of their own.
+            return isPastPrograms ? pastPrograms() : progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
             return runTab()
         }

@@ -45,31 +45,12 @@ enum HistoryFixture {
         for (id, first, end) in [
             ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, end),
         ] {
-            guard let program = programs.first(where: { $0.id == id }) else { fatalError("No sample \(id)") }
-            try store.startRun(of: id, on: first)
-            var day = first
-            while day <= end {
-                let week = day.days(since: first) / 7 + 1
-                if day == twoADay, let squat = program.sessions(on: .monday).first {
-                    // Monday's session, done the next morning, then the day's own in the evening (9b).
-                    let monday = day.adding(days: -1).iso
-                    try writer.done(squat, week: week, of: program, on: day, at: 6 * 60 + 10, records: monday)
-                    for session in program.sessions(on: day.weekday) {
-                        try writer.done(session, week: week, of: program, on: day, at: 18 * 60 + 40)
-                    }
-                } else if !missed.contains(day) {
-                    for session in program.sessions(on: day.weekday) {
-                        let short = (Int(day.iso.suffix(2)) ?? 1).isMultiple(of: 4)
-                        try writer.done(session, week: week, of: program, on: day, short: short)
-                    }
-                }
-                day = day.adding(days: 1)
-            }
+            try writer.run(of: id, in: programs, from: first, through: end, missed: missed, twoADay: twoADay)
         }
     }
 
     /// Logs workouts, keeping each exercise's weight from one to the next.
-    private struct Writer {
+    struct Writer {
         let store: Store
         let forSummary: Bool
         var weights: [Exercise.ID: Double] = [:]

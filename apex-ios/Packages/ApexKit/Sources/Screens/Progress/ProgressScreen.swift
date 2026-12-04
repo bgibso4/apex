@@ -63,6 +63,8 @@ struct ProgressScreen: View {
                 case .archivedExercises(let exercises): ArchivedExercisesScreen(model: exercises)
                 case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 case .sessionDetail(let detail): SessionDetailScreen(model: detail)
+                case .pastPrograms(let past): PastProgramsScreen(model: past)
+                case .summary(let summary): ProgramSummaryScreen(model: summary)
                 }
             }
         }
@@ -126,6 +128,12 @@ struct ProgressScreen: View {
             }
             section("Training", note: page.training.note) {
                 grid(page.training.tiles) { TrainingTileView(tile: $0) }
+            }
+            // At the foot, after Training: every program, whatever the period (decisions 2026-12-04-past-programs).
+            if let past = model.pastPrograms {
+                section("Past programs") {
+                    PastProgramsCard(model: past, openLatest: model.openLatestProgram, openAll: model.openPastPrograms)
+                }
             }
         }
     }

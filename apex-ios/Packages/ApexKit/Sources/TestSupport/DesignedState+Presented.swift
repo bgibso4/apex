@@ -18,4 +18,17 @@ extension DesignedState {
             false
         }
     }
+
+    /// How far the picture scrolls the page from its top, in points, once it is drawn; past its end, to its end. 0, at
+    /// its top, for every state but these: a scroll view cannot be told where to start, so the picture host scrolls
+    /// it (`make run STATE=` opens at the top).
+    public var scrolled: Double {
+        switch self {
+        // Ben's screenshot: Today's title half under the bar, where the bar's line is whole.
+        case .homeScrolledLongName: 200
+        // The mocks are of the tab's foot, where the section is.
+        case .progressPastPrograms, .progressPastProgramsEmpty: .infinity
+        default: 0
+        }
+    }
 }

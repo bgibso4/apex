@@ -15,8 +15,9 @@ extension LiveWorkoutModel {
         isEmpty ? "0 exercises" : "\(workout.finishedCount) of \(workout.exercises.count) exercises"
     }
 
-    /// Nothing in the workout yet: a workout without a program, just started. The Exercises part is its empty card.
-    public var isEmpty: Bool { workout.exercises.isEmpty }
+    /// A workout without a program with nothing in it yet: the Exercises part is its empty card, and it cannot be
+    /// finished. A program's session that plans nothing is not this: it is finished as planned.
+    public var isEmpty: Bool { program == nil && workout.exercises.isEmpty }
 
     /// The end button can be tapped: not while Edit sets is open (it is kept or closed first), and not while the
     /// workout is empty, which would keep a workout with nothing in it (••• › Discard workout leaves it instead).

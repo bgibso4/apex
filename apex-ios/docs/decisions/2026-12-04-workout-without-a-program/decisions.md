@@ -48,3 +48,10 @@ The lead's reading: none needed (`lead-durable/answers/2026-12-04-picks-page-ans
 - **The paused workout inside the run's card:** not drawn. It would have given the run a workout with no session.
 
 **Built:** PR A (#332) holds the data and the readers. PR B holds the live workout and the way in, and PR C holds where it is read back.
+
+**Built in PR B, where it departs from the pictures** (each a default, listed for Ben as NEEDS BEN):
+- A never-done exercise's line reads "Never done", the app's words everywhere, where 4a says "No history yet".
+- Its one set's weight and reps are empty to fill in, the live demo's "empty-weight card", where 4a draws a dim "–".
+- Swap is never offered on an added exercise, and here every exercise is added, so 4a's Swap pill leaves its place empty.
+- While the workout is empty, the pinned end button is tonal and disabled, and Reorder, Edit sets and Finish workout are disabled in •••: a workout with nothing in it is never finished, only discarded. 2a draws no button.
+- Home's Resume card for such a workout with none in it reads "No exercises yet".

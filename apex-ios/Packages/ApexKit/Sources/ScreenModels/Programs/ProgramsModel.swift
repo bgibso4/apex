@@ -319,11 +319,14 @@ import Training
     /// workout before each), newest first: of the run the app is on, else of the one that ended last. Read on every
     /// refresh, for Home's evening card, its celebration card and the Program
     /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
-    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
+    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open with a run on, when Resume holds Today's place: every set's write would read it all
     /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
     /// Home: they are context, as the ended run's line is (`named`).
     private func readRunHistory() throws -> [HistoryEntry]? {
-        guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
+        // With no run on, an open workout is one without a program: the ended run's card stays under it, its PRs read.
+        guard openWorkout == nil || activeProgress == nil, let progress = activeProgress ?? lastEnded?.progress else {
+            return nil
+        }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
             return try Self.historyEntries(of: storage, programs: programs)

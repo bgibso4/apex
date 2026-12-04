@@ -248,8 +248,6 @@ import Training
     /// Finish workout, on the last part or in the menu: opens the skip sheet first while an exercise has nothing
     /// logged (issue 152, item 6: Ben, "follow the mock").
     public func askToFinish() {
-        // An empty workout keeps nothing: it is discarded from •••, never finished (`canEnd`).
-        guard !isEmpty else { return }
         if case .left = workout.finish {
             isSkipping = true
         } else {
@@ -277,8 +275,10 @@ import Training
         question = nil
     }
 
-    /// Finish as it is: it ends at the last set logged, or when it started if none was.
+    /// Finish as it is: it ends at the last set logged, or when it started if none was. An empty workout has
+    /// nothing to keep, so it is discarded instead.
     public func finishAsItIs() {
+        guard !isEmpty else { return confirmDiscard() }
         finish(at: record.sets.compactMap(\.loggedAt).max() ?? record.startedAt)
     }
 
@@ -288,6 +288,8 @@ import Training
     /// model's screen leaves with the tap.
     @discardableResult
     private func finish(at moment: Date) -> Bool {
+        // An empty workout (one without a program, nothing added) is never kept as finished: ••• › Discard leaves it.
+        guard !isEmpty else { return false }
         guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return false }
         ended(
             WorkoutComplete(

@@ -35,11 +35,16 @@ public nonisolated struct ResumeCard: Equatable, Sendable {
         progress =
             exercises.firstIndex { $0.exercise.id == current }
             .map { "Exercise \($0 + 1) of \(exercises.count) · \(exercises[$0].exercise.name)" }
-            ?? (exercises.isEmpty ? "No exercises yet" : "All \(exercises.count) exercises logged")
+            ?? (exercises.isEmpty ? ActionCard.emptyWorkout.title : "All \(exercises.count) exercises logged")
         segments = exercises.map { entry in
             entry.isFinished ? .done : entry.exercise.id == current ? .current : .ahead
         }
         startedAt = record.startedAt
+    }
+
+    /// The open `record` of a workout without a program: "Workout".
+    static func withoutProgram(_ record: WorkoutRecord) -> Self {
+        Self(record, of: .withoutProgram, in: nil)
     }
 
     /// "Exercise 3 of 6 · Trap Bar Deadlift · 19:24": the progress and the time since the start at `moment`, on the

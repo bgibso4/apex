@@ -170,6 +170,29 @@ import Training
         #expect(card.lastLine == "Never done")
     }
 
+    /// Opened four hours on with nothing in it, Finish as it is keeps nothing: the empty workout is discarded.
+    @Test func anEmptyWorkoutFinishedAsItIsIsDiscarded() throws {
+        let app = fixture.appWithNoProgram()
+        app.home.logWithoutProgram()
+        let live = try #require(app.workout.live)
+
+        live.finishAsItIs()
+
+        #expect(app.workout.complete == nil)
+        #expect(app.workout.live == nil)
+        #expect(try fixture.store.openWorkout() == nil)
+        #expect(try fixture.store.finishedWorkouts().isEmpty)
+    }
+
+    /// A program's session that plans nothing is never the empty workout: it finishes as planned (the run's last
+    /// session in the sample Pillars' last week, `ProgramReviewWiringTests`).
+    @Test func aProgramsWorkoutIsNeverTheEmptyOne() throws {
+        let (_, live) = try fixture.started()
+
+        #expect(!live.isEmpty)
+        #expect(live.canEnd)
+    }
+
     /// Once an exercise is in, it can be finished as any workout: Workout complete follows.
     @Test func itFinishesOnceAnExerciseIsIn() throws {
         let app = fixture.appWithNoProgram()

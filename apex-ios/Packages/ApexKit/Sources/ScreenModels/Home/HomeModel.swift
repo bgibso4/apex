@@ -143,7 +143,7 @@ import Training
     /// otherwise: with a run, Resume is Today (`TodayCard`).
     public var resumeWithoutProgram: ResumeCard? {
         guard programs.activeProgress == nil, let open = programs.openWorkout, open.place == nil else { return nil }
-        return ResumeCard(open, of: .withoutProgram, in: nil)
+        return .withoutProgram(open)
     }
 
     /// The paused card's "Resume program", on Home and on the Workout tab: the run is resumed on the day it is

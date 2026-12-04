@@ -24,7 +24,12 @@ extension DesignedState {
             let landmine = try store.add(ExerciseFields(name: "Landmine Press"))
             try store.addToWorkout("bench-press", plan: .init(sets: 3, kind: .reps, amount: 5), order: nil)
             try store.addToWorkout(landmine, plan: .init(last: nil, neverDone: 1), order: nil)
-            try store.addToWorkout("lat-pulldown", plan: .init(sets: 3, kind: .reps, amount: 10), order: nil)
+            // Written in one millisecond, the adds would tie on their time and fall in a random order: the order is
+            // given (`addToWorkout`'s Do it next writes it so).
+            try store.addToWorkout(
+                "lat-pulldown",
+                plan: .init(sets: 3, kind: .reps, amount: 10),
+                order: ["bench-press", landmine, "lat-pulldown"])
             for number in 1...3 {
                 try store.logSet(
                     exerciseID: "bench-press",

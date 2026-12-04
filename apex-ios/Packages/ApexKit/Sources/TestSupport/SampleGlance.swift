@@ -32,12 +32,14 @@ public enum SampleGlance {
             session: session,
             startedAt: startedAt,
             exercise: WorkoutGlance.Current(
+                exerciseID: "back-squat",
                 name: "Back Squat",
                 set: 3,
                 sets: 4,
                 words: "245 lb × 8",
                 big: "245",
-                dots: [.done, .done, .next, .toCome]
+                dots: [.done, .done, .next, .toCome],
+                logButton: "Log set 3 · 245 × 8"
             ),
             restEndsAt: restEndsAt
         )

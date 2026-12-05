@@ -32,3 +32,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-04 | [Where the old records come into APEX](2026-12-04-import-path/decisions.md) | A: a "Bring over old records" row in Settings while APEX is empty; B (first launch) and C (agents at cutover) set aside; the row comes back whenever APEX is empty, as built |
 | 2026-12-04 | [The header band behind the collapsed bar](2026-12-04-header-band/decisions.md) | Right as it is, on every tab: as #351 built it |
 | 2026-12-04 | [A new exercise from inside Add exercise and Swap](2026-12-04-new-exercise-in-picker/decisions.md) | C: when a search finds nothing, a row opens New exercise's form inside the same sheet with the name filled; A and B set aside |
+| 2026-12-05 | [A weighted pull-up's load as added weight](2026-12-05-added-load/decisions.md) | "Added weight, +29 lb": signed in plans and records, plain in set rows; six defaults with the lead |

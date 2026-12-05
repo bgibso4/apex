@@ -7,7 +7,8 @@ import Training
 /// two pages: All exercises' sheet (`NewExerciseSheet`) and the page pushed inside the live workout's picker
 /// (`NewExercisePage`).
 /// Design: the All Exercises Demo's sheet (design/export/app/exercises.dc.html: the matches in the field's fill,
-/// `padding:0 14px`, rows `min-height:44px;gap:10px`, the name 14/700, the day 12/500 grey).
+/// `padding:0 14px`, rows `min-height:44px;gap:10px` with a `rgba(237,238,240,0.08)` line between, the name 14/700,
+/// the day 12/500 grey).
 struct NewExerciseForm: View {
     @Bindable var model: NewExerciseModel
     let focusesName: ExerciseNameFocus
@@ -44,7 +45,7 @@ struct NewExerciseForm: View {
             ExerciseFormLabel(text: "Already in your list")
             VStack(spacing: 0) {
                 ForEach(Array(model.matches.shown.enumerated()), id: \.element.id) { place, match in
-                    if place > 0 { Hairline() }
+                    if place > 0 { Hairline(color: Tokens.Color.listLine) }
                     Button {
                         model.openMatch(match.id)
                     } label: {

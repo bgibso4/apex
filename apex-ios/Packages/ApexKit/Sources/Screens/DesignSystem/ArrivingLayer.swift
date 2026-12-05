@@ -20,8 +20,10 @@ extension AnyTransition {
 
 /// How far the layer has come in, 0 to 1. Animatable, so it follows the way in frame by frame, its delay included,
 /// where a plain value would be at its end from the first frame. Until 1, a clear cover over the layer takes the
-/// touch. The cover is always there and only stops taking touches: were it inserted and removed instead, its removal
-/// would ride the way in's animation, delay and all, and take touches that long again.
+/// touch. The cover goes with no transition of its own: with the default one its removal rode the way in's animation,
+/// delay and all, and it took touches that long again. Its identifier is what a journey waits on before a tap that
+/// must land: a value followed frame by frame (a hidden flag, an `onChange`) never reached the accessibility tree,
+/// while the cover's going does.
 private struct ArrivingLayer: ViewModifier, Animatable {
     var arrived: Double
 
@@ -32,11 +34,15 @@ private struct ArrivingLayer: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         content.overlay {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture {}
-                .allowsHitTesting(arrived < 1)
-                .ignoresSafeArea()
+            if arrived < 1 {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture {}
+                    .accessibilityElement()
+                    .accessibilityIdentifier("layer.arriving")
+                    .ignoresSafeArea()
+                    .transition(.identity)
+            }
         }
     }
 }

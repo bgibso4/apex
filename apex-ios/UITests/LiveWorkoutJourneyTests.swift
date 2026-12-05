@@ -149,8 +149,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
     /// Swap's Add reason pill and its ✕ take their touches with the keys down and up (issue 357 found a row's tap
     /// swallowing a button's touch in Add link), and the reason goes with the swap onto the card. On the live demo's
     /// Swap sheet over Barbell Row (`live.swap`): Machine busy picked with the keys down, changed to It hurts with
-    /// them up, ✕ with them up; Swap again opens a sheet with no reason, Machine busy, and Hammer Row searched for and
-    /// tapped with the keys up.
+    /// them up, ✕ with them up; Swap again opens a sheet with no reason, Machine busy picked with the keys up, and
+    /// Hammer Row searched for and tapped with them up.
     func testSwapsReasonPillAndCloseTakeTheirTouchesWithTheKeysUpOrDown() {
         let app = launchApp(["-State", "live.swap"])
         let search = app.textFields["picker.search"]
@@ -167,8 +167,10 @@ final class LiveWorkoutJourneyTests: XCTestCase {
 
         app.buttons["live.swap.barbell-row"].tap()
         XCTAssertTrue(search.appears(within: 5), failure(in: app, "Swap did not open its sheet again"))
-        pickReason("Machine busy", from: "Add reason", in: app)
+        // This time the reason that reaches the card is picked with the keys up.
         search.tap()
+        XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "The search did not bring up its keys again"))
+        pickReason("Machine busy", from: "Add reason", in: app)
         search.typeText("Hammer Row")
         let row = app.buttons["picker.row.hammer-row"]
         XCTAssertTrue(row.appears(within: 5), failure(in: app, "The search did not find Hammer Row"))

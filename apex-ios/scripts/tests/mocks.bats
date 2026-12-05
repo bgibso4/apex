@@ -107,8 +107,10 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
 }
 
 @test "a tap on a name and a place (\"Twice #2\") lands on that one of them, counted from the top of the screen" {
-  render_mocks fixture.grey fixture.twiceFirst fixture.twiceSecond
+  render_mocks fixture.grey fixture.maroon fixture.twiceFirst fixture.twiceSecond
   [ "$status" -eq 0 ]
+  # The upper of the two turns the screen maroon, as the Maroon row does: #1 is the highest.
+  cmp out/fixture.maroon.png out/fixture.twiceFirst.png
   run cmp -s out/fixture.grey.png out/fixture.twiceFirst.png
   [ "$status" -eq 1 ]
   run cmp -s out/fixture.twiceFirst.png out/fixture.twiceSecond.png

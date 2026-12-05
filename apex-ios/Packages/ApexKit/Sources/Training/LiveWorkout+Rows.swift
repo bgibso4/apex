@@ -59,7 +59,6 @@ extension LiveWorkout {
             return Row(number: number, values: values, isLogged: false)
         }
     }
-
 }
 
 /// A set's weight: its pounds and, typed in kilograms, those as typed.

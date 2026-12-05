@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import Testing
+import Training
 
 @testable import Store
 
@@ -78,7 +79,8 @@ struct WorkoutChangeTableTests {
         }
     }
 
-    @Test(arguments: ["machine-busy", "it-hurts", "no-equipment", "prefer-another"])
+    /// Every reason the menu has, from `SwapReason` itself: a case added without a migration fails here.
+    @Test(arguments: SwapReason.allCases.map(\.rawValue))
     func aSwapKeepsEachReasonTheMenuHas(reason: String) throws {
         try Change(reason: reason).insert(into: try migrated())
     }

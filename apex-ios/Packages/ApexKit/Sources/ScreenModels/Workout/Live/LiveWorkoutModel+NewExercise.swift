@@ -41,6 +41,7 @@ extension LiveWorkoutModel {
         }
         picker.filter = left.filter
         picker.order = left.order
+        picker.reason = left.reason
         picker.brought = id
         picker.broughtIsNew = isNew
         self.picker = picker

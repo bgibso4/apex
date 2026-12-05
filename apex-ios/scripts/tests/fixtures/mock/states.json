@@ -18,6 +18,7 @@
     { "name": "fixture.twice", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice"] },
     { "name": "fixture.twiceFirst", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice #1"] },
     { "name": "fixture.twiceSecond", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice #2"] },
+    { "name": "fixture.maroon", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Maroon"] },
     { "name": "fixture.twiceThird", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["Twice #3"] },
     { "name": "fixture.dots", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["•••"] },
     { "name": "fixture.filter", "page": "scripts/tests/fixtures/mock/page.html", "taps": ["filter"] },

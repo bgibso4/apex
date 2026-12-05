@@ -26,8 +26,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public var order = Order.recent
     /// Add exercise's Filter page is pushed in the sheet.
     public var isFiltering = false
-    /// Swap's reason, picked before the row and kept with the swap. Picked with `pickReason(_:)`.
-    public private(set) var reason: SwapReason?
+    /// Swap's reason, picked before the row and kept with the swap. Picked with `pickReason(_:)`; carried over when
+    /// the list is read again after New exercise (`LiveWorkoutModel+NewExercise.swift`).
+    public internal(set) var reason: SwapReason?
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
     /// The exercise New exercise came back with: the one made there (tagged "New", n-a-saved), or a match picked

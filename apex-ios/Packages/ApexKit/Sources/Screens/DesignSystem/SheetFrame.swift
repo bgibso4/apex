@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 /// The app's sheet: the system's, with its grabber and the dimmed screen behind, holding its first page
@@ -26,6 +27,8 @@ struct SheetFrame<Content: View, Trailing: View>: View {
     /// The height of the page's header and of its content, once laid out. Only a sheet as tall as its content asks.
     @State private var headerHeight: CGFloat?
     @State private var contentHeight: CGFloat?
+    /// The keyboard's bar's height while a field in the sheet types, 0 otherwise.
+    @State private var barHeight: CGFloat = 0
 
     /// Instance constants: a generic type cannot hold static ones.
     private let rimWidth: CGFloat = 1
@@ -60,6 +63,7 @@ struct SheetFrame<Content: View, Trailing: View>: View {
                 trailing: trailing,
                 headerHeight: $headerHeight,
                 contentHeight: $contentHeight,
+                barHeight: $barHeight,
                 content: content
             )
             .toolbar(.hidden, for: .navigationBar)
@@ -78,8 +82,17 @@ struct SheetFrame<Content: View, Trailing: View>: View {
         case .large: [.large]
         // Until the content has been measured, the system's own half sheet.
         case .content:
-            // Rounded up: a fraction of a point short would let a sheet at rest scroll by it.
-            [headerHeight.flatMap { header in contentHeight.map { .height((header + $0).rounded(.up)) } } ?? .medium]
+            // Rounded up: a fraction of a point short would let a sheet at rest scroll by it. While a field types,
+            // the keyboard's bar is inset at the foot of the sheet's scroll view, so the sheet grows by it: without
+            // that, Add link's field was scrolled up under the header to keep its 24 pt above the bar (issue 357,
+            // Ben's phone). `ShortSheet` holds the sum.
+            [
+                headerHeight.flatMap { header in
+                    contentHeight.map {
+                        .height(ShortSheet(header: header, content: $0, keyboardBar: barHeight).height)
+                    }
+                } ?? .medium
+            ]
         }
     }
 }

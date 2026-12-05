@@ -132,6 +132,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetMax = "exercise.setMax"
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exerciseAddLink = "exercise.addLink"
     case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
@@ -182,17 +183,17 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
-            .reviewShowedUp,
-            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd, .summaryPastRun,
-            .summaryEndedEarlyReplay, .reviewReplay, .reviewEndedEarly:
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .summaryPastRun,
+            .summaryEndedEarlyReplay, .reviewProgram, .reviewShowedUp, .reviewStronger, .reviewRecords,
+            .reviewRecordsMore, .reviewExtraWork, .reviewEnd, .reviewReplay, .reviewEndedEarly:
             // A past run's summary and its replayed story have a sample of their own.
             return isReplayed ? replayed() : reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty, .pastProgramsList:
+            .exerciseAddLink, .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty,
+            .pastProgramsList:
             // Past programs have a sample of their own.
             return isPastPrograms ? pastPrograms() : progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:

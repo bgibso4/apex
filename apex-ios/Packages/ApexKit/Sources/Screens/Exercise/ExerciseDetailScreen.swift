@@ -37,9 +37,11 @@ struct ExerciseDetailScreen: View {
         .background { ScreenField() }
         .onAppear { model.appear() }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
-        .failureAlert("Could not change the exercise", failure: $model.writeFailure)
+        .failureAlert(ExerciseDetailModel.writeFailureTitle, failure: $model.writeFailure)
         .sheet(item: $model.editing) { EditExerciseSheet(model: $0) }
         .sheet(item: $model.settingMax) { SetMaxSheet(model: $0) }
+        .sheet(isPresented: Binding(holding: $model.linkBeingAdded)) { LinkSheet(model: model, mode: .add) }
+        .sheet(isPresented: Binding(holding: $model.linkBeingEdited)) { LinkSheet(model: model, mode: .edit) }
         .overlay(alignment: .bottom) {
             if let removed = model.removedLink {
                 UndoBar(text: "Removed \(removed.title)", undo: model.undoRemove, gone: model.forgetRemoved)

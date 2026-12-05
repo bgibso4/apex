@@ -116,6 +116,7 @@
     { "name": "exercise.setMax", "picture": "shots/exercise-t54-e2a.png" },
     { "name": "exercise.setByHand", "picture": "shots/exercise-t54-e3c.png" },
     { "name": "exercise.archiveAsk", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Archive"] },
+    { "name": "exercise.addLink", "page": "design/export/app/exercise.dc.html", "taps": ["Add link"] },
     { "name": "exercises.archived", "page": "design/export/app/exercises.dc.html", "taps": ["Archived"] },
     { "name": "calendar.today", "page": "design/export/app/calendar.dc.html" },
     { "name": "calendar.otherMonth", "page": "design/export/app/calendar.dc.html", "taps": ["›"] },

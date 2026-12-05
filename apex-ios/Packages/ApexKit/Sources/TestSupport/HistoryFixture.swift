@@ -246,7 +246,7 @@ extension DesignedState {
                 exercises.newExercise?.draft.name = "Press"
             }
         case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseSetMax,
-            .exerciseSetByHand, .exerciseArchiveAsk, .exercisesArchived, .exerciseKilograms:
+            .exerciseSetByHand, .exerciseArchiveAsk, .exerciseAddLink, .exercisesArchived, .exerciseKilograms:
             openExercise(on: app.progress)
         default: break
         }
@@ -258,9 +258,8 @@ extension DesignedState {
     /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
     /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
-        if [.exerciseMain, .exerciseWhatIs, .exerciseSetByHand, .exerciseEdit, .exerciseSetMax, .exerciseKilograms]
-            .contains(self)
-        {
+        // Every exercise state but these four opens on Back Squat's tile.
+        if ![.exerciseAccessory, .exerciseArchiveAsk, .exerciseLongName, .exercisesArchived].contains(self) {
             openSquat(on: progress)
             if case .exercise(let detail, nil) = progress.path.last { openSheet(over: detail) }
             return
@@ -278,13 +277,14 @@ extension DesignedState {
         }
     }
 
-    /// Edit exercise's sheet, or Set est. 1RM's with the mock's 320 typed (e2a), over Back Squat.
+    /// Edit exercise's sheet, Set est. 1RM's with the mock's 320 typed (e2a), or Add link's, empty, over Back Squat.
     @MainActor private func openSheet(over detail: ExerciseDetailModel) {
         switch self {
         case .exerciseEdit: detail.openEdit()
         case .exerciseSetMax:
             detail.openSetMax()
             detail.settingMax?.draft = "320"
+        case .exerciseAddLink: detail.openAddLink()
         default: break
         }
     }

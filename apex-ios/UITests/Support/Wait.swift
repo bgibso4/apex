@@ -41,3 +41,20 @@ private func holds(_ predicate: NSPredicate, for object: Any, within timeout: Ti
     } while Date.now < deadline
     return false
 }
+
+extension XCUIElement {
+    /// True once the element stands still: its frame the same, and not empty, on two reads 0.1 s apart. A
+    /// keyboard coming up exists from its first frame, and a key tapped while it moves is dropped. The waits'
+    /// one-second rest (`holds`) is for a check that holds; this one is expected to need a few reads.
+    func rests(within timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        var last = CGRect.null
+        repeat {
+            let frame = frame
+            if frame == last, !frame.isEmpty { return true }
+            last = frame
+            RunLoop.current.run(until: Date.now.addingTimeInterval(0.1))
+        } while Date.now < deadline
+        return false
+    }
+}

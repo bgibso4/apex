@@ -79,15 +79,20 @@ extension EnvironmentValues {
     @Entry var keyboardBar: KeyboardBarModel?
 }
 
-/// A page's or sheet's bar: shown at its bottom while one of its forms has the keyboard.
+/// A page's or sheet's bar: shown at its bottom while one of its forms has the keyboard. Its height, 0 while it is
+/// not shown, goes to `height`: a sheet as tall as its content grows by it (`SheetFrame`).
 private struct KeyboardBarHost: ViewModifier {
+    @Binding var height: CGFloat
     @State private var bar = KeyboardBarModel()
 
     func body(content: Content) -> some View {
         content
             .environment(\.keyboardBar, bar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let form = bar.form { KeyboardBar(form: form) }
+                VStack(spacing: 0) {
+                    if let form = bar.form { KeyboardBar(form: form) }
+                }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
             }
     }
 }
@@ -130,8 +135,11 @@ private struct KeyboardBarForm: ViewModifier {
 private enum OneField: Hashable { case field }
 
 extension View {
-    /// Insets the keyboard's bar at the bottom of this page's or sheet's scroll view while one of its forms types.
-    func keyboardBarHost() -> some View { modifier(KeyboardBarHost()) }
+    /// Insets the keyboard's bar at the bottom of this page's or sheet's scroll view while one of its forms types,
+    /// telling `height` how tall it is (0 while it is not shown).
+    func keyboardBarHost(height: Binding<CGFloat> = .constant(0)) -> some View {
+        modifier(KeyboardBarHost(height: height))
+    }
 
     /// A form's keyboard: the bar's arrows walk `order`, Done ends typing, and the focused field is kept clear of the
     /// bar (`KeyboardClearance`). Mark each field `keyboardClearField(_:)`. Every field goes through one of these two

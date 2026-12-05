@@ -67,6 +67,17 @@
     { "name": "live.add.noMatch", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-c-row.png" },
     { "name": "live.add.newExercise", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-a-form.png" },
     { "name": "live.add.made", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-a-saved.png" },
+    { "name": "live.swap", "page": "design/export/app/live.dc.html", "taps": ["Exercises", "Swap #1"] },
+    {
+      "name": "live.swapReason",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "Swap #1", "Add reason #1", "Machine busy"]
+    },
+    {
+      "name": "live.swapped",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "Swap #1", "Add reason #1", "Machine busy", "Dumbbell Row #1"]
+    },
     { "name": "live.withoutProgram.empty", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/2a-empty-title-workout.png" },
     { "name": "live.withoutProgram.picker", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/3-picker.png" },
     { "name": "live.withoutProgram.exercises", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/4a-with-exercises-add-set.png" },

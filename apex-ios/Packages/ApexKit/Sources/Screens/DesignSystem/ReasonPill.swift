@@ -12,10 +12,9 @@ struct ReasonPill<Reason: CaseIterable & Hashable>: View where Reason.AllCases: 
     let title: (Reason) -> String
     let pick: (Reason) -> Void
 
-    private enum Metric {
-        static let height: CGFloat = 32
-        static let inset: CGFloat = 13
-    }
+    /// Instance constants: a generic type cannot hold static ones.
+    private let height: CGFloat = 32
+    private let inset: CGFloat = 13
 
     var body: some View {
         // Apple's own menu, never a drawn one (APEX README, Forms and editing).
@@ -35,8 +34,8 @@ struct ReasonPill<Reason: CaseIterable & Hashable>: View where Reason.AllCases: 
             Text(label)
                 .font(Tokens.Typography.value)
                 .foregroundStyle(picked == nil ? Tokens.Color.textSecondary : Tokens.Color.text)
-                .padding(.horizontal, Metric.inset)
-                .frame(height: Metric.height)
+                .padding(.horizontal, inset)
+                .frame(height: height)
                 // The demo's 8%, not the README's tonal 6% (Ben, 2026-12-03: decisions page, card 11).
                 .background(Tokens.Color.reasonFill, in: .capsule)
         }

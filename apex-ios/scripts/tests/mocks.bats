@@ -106,6 +106,21 @@ render_mocks() { run python3 -I "$SCRIPTS/render-mocks.py" "$SCRIPTS/tests/fixtu
   [ ! -e out/fixture.twice.png ]
 }
 
+@test "a tap on a name and a place (\"Twice #2\") lands on that one of them, counted from the top of the screen" {
+  render_mocks fixture.grey fixture.twiceFirst fixture.twiceSecond
+  [ "$status" -eq 0 ]
+  run cmp -s out/fixture.grey.png out/fixture.twiceFirst.png
+  [ "$status" -eq 1 ]
+  run cmp -s out/fixture.twiceFirst.png out/fixture.twiceSecond.png
+  [ "$status" -eq 1 ]
+}
+
+@test "a place past the last of that name fails and names it" {
+  render_mocks fixture.twiceThird
+  [ "$status" -eq 1 ]
+  [ "$output" = "error: fixture.twiceThird: the demo's screen has nothing to tap named Twice #3" ]
+}
+
 @test "a tap skips a row of that name on a page beside the screen" {
   render_mocks fixture.grey fixture.once
   [ "$status" -eq 0 ]

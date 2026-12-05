@@ -146,6 +146,51 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertTrue(tally.appears(within: 5), failure(in: app, "The closed card does not say RPE 9"))
     }
 
+    /// Swap's Add reason pill and its ✕ take their touches with the keys down and up (issue 357 found a row's tap
+    /// swallowing a button's touch in Add link), and the reason goes with the swap onto the card. On the live demo's
+    /// Swap sheet over Barbell Row (`live.swap`): Machine busy picked with the keys down, changed to It hurts with
+    /// them up, ✕ with them up; Swap again opens a sheet with no reason, Machine busy, and Hammer Row searched for and
+    /// tapped with the keys up.
+    func testSwapsReasonPillAndCloseTakeTheirTouchesWithTheKeysUpOrDown() {
+        let app = launchApp(["-State", "live.swap"])
+        let search = app.textFields["picker.search"]
+        XCTAssertTrue(search.appears(within: 10), failure(in: app, "The Swap sheet did not open"))
+        pickReason("Machine busy", from: "Add reason", in: app)
+
+        search.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "The search did not bring up its keys"))
+        pickReason("It hurts", from: "Machine busy", in: app)
+        XCTAssertTrue(keyboard.exists, failure(in: app, "The keys went down as the pill was used"))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(search.disappears(within: 5), failure(in: app, "✕ did not close the sheet with the keys up"))
+
+        app.buttons["live.swap.barbell-row"].tap()
+        XCTAssertTrue(search.appears(within: 5), failure(in: app, "Swap did not open its sheet again"))
+        pickReason("Machine busy", from: "Add reason", in: app)
+        search.tap()
+        search.typeText("Hammer Row")
+        let row = app.buttons["picker.row.hammer-row"]
+        XCTAssertTrue(row.appears(within: 5), failure(in: app, "The search did not find Hammer Row"))
+        XCTAssertTrue(keyboard.exists, failure(in: app, "The keys were not up as the row was tapped"))
+        row.tap()
+        XCTAssertTrue(search.disappears(within: 5), failure(in: app, "The row did not swap with the keys up"))
+        XCTAssertTrue(
+            app.staticTexts["for Barbell Row · Machine busy"].appears(within: 5),
+            failure(in: app, "The card does not say what it stands in for and why"))
+    }
+
+    /// The pill that says `shown` opens the reasons' menu, and `reason` picked there shows in it.
+    private func pickReason(_ reason: String, from shown: String, in app: XCUIApplication) {
+        app.buttons[shown].tap()
+        let item = app.buttons[reason]
+        XCTAssertTrue(item.appears(within: 5), failure(in: app, "The pill saying \(shown) did not open its menu"))
+        item.tap()
+        // The menu gone, its items with it, and the pill no longer saying what it said: then it says the reason.
+        XCTAssertTrue(app.buttons[shown].disappears(within: 5), failure(in: app, "The pill still says \(shown)"))
+        XCTAssertTrue(app.buttons[reason].exists, failure(in: app, "The pill does not say \(reason)"))
+    }
+
     /// The review of #193: the rest after a superset's round showed in place of its round, larger, and the members
     /// moved down. Its room is always laid out beside the round, as the live demo draws it. On the live demo's
     /// superset: Plyo Push-up's set 1, then Copenhagen Plank's, which ends the round and starts its rest.

@@ -12,7 +12,8 @@
 <!--
   The screen shows the switch's word too, as a real screen can: a click must land on the switch.
   It shows "Green" as a label that answers no tap: a tap must land on the row of that name, which Open brings.
-  It has two rows named Twice: a tap on that name cannot tell which.
+  It has two rows named Twice: a tap on that name cannot tell which. "Twice #1" taps the upper and turns the screen
+  maroon, "Twice #2" the lower and turns it silver; there is no third.
   Slowly turns the screen green over a minute, longer than the renderer waits: the picture is of where it ends.
   It has a row that shows no text, only three dots, and the same three dots as a drawing that answers no tap: a
   tap on "•••" must land on the row. Another draws a filter's two sliders (a path and two circles), and a tap on
@@ -35,8 +36,8 @@
   <p>Green</p>
   <section onclick="bringGreenRow()"><p>Open</p></section>
   <section onclick="screen.style.animation = 'turnGreen 60s both'"><p>Slowly</p></section>
-  <section><p>Twice</p></section>
-  <section><p>Twice</p></section>
+  <section onclick="screen.style.background = '#800000'"><p>Twice</p></section>
+  <section onclick="screen.style.background = '#c0c0c0'"><p>Twice</p></section>
   <svg width="20" height="20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>
   <section data-nav="state:paused" onclick="screen.style.background = '#ff0000'"><p>Hand over</p></section>
   <section data-nav="library"><p>Elsewhere</p></section>

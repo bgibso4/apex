@@ -54,6 +54,8 @@ public struct WorkoutSummary: Equatable, Sendable {
         public let exercise: Exercise
         /// The planned exercise it stood in for.
         public let replaced: Exercise
+        /// Why, where Ben said.
+        public let reason: SwapReason?
     }
 
     /// The summary of `record`, finished, of `session` of `program` (nil: without one). Its PRs are judged against `histories`: what
@@ -78,7 +80,7 @@ public struct WorkoutSummary: Equatable, Sendable {
             Added(exercise: $0.exercise, sets: $0.rows.filter(\.isLogged).count)
         }
         swapped = workout.exercises.compactMap { entry in
-            entry.replaced.map { Swapped(exercise: entry.exercise, replaced: $0) }
+            entry.replaced.map { Swapped(exercise: entry.exercise, replaced: $0, reason: entry.swapReason) }
         }
         skipped = workout.untouched.map {
             Skip(exercise: $0.exercise, reason: record.skipReasons[$0.exercise.id])

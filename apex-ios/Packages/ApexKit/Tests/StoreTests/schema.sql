@@ -174,7 +174,9 @@ CREATE TABLE "workout_change" (
     planned_kind TEXT CHECK (planned_kind IS NULL OR planned_kind IN ('reps', 'seconds', 'meters')),
     planned_amount INTEGER CHECK (planned_amount IS NULL OR planned_amount >= 0),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
-    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'), reason TEXT CHECK (
+    reason IS NULL OR (replaces IS NOT NULL
+        AND reason IN ('machine-busy', 'it-hurts', 'no-equipment', 'prefer-another'))),
     CHECK (updated_at >= created_at),
     CHECK ((planned_sets IS NULL) = (planned_kind IS NULL)
         AND (planned_kind IS NULL) = (planned_amount IS NULL)),

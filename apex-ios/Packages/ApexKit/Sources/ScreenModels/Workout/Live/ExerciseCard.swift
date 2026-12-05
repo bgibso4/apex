@@ -62,6 +62,12 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// The RPE row under the last set: once every set is logged (APEX README, "RPE row").
     public var showsRating: Bool { isFinished }
 
+    /// A swapped-in exercise's line: "for Barbell Row", and why where Ben said ("for Barbell Row · Machine busy",
+    /// the live demo's `swapLine`). The card and Workout complete's Swapped say it alike.
+    static func standsFor(_ replaced: Exercise, because reason: SwapReason?) -> String {
+        (["for \(replaced.name)"] + [reason?.title].compactMap(\.self)).joined(separator: " · ")
+    }
+
     /// `running` is the timed set running in the workout, if any: its row is drawn running. Its weights through
     /// `measures`, the Weight setting.
     init(_ entry: LiveWorkout.Entry, running: LiveWorkout.Running? = nil, note: String? = nil, measures: Measures) {
@@ -69,7 +75,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
-        standsFor = entry.replaced.map { "for \($0.name)" }
+        standsFor = entry.replaced.map { Self.standsFor($0, because: entry.swapReason) }
         // A set running is the exercise's start, as one logged is (`LiveWorkout.untouched`).
         let isStarted = entry.isStarted || running?.exerciseID == entry.exercise.id
         swap = isStarted || entry.isAdded ? nil : (entry.replaced == nil ? "Swap" : "Undo swap")

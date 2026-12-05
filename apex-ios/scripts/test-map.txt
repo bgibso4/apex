@@ -108,6 +108,7 @@ Packages/ApexKit/Sources/ScreenModels/Review/ ReviewPictureTests ProgramReviewJo
 Packages/ApexKit/Sources/Screens/Review/ ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/TestSupport/DesignedState+Review.swift ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/TestSupport/DesignedState+WithoutProgramRead.swift HistoryPictureTests SessionPictureTests LivePictureTests CalendarPictureTests ExercisePictureTests
+Packages/ApexKit/Sources/TestSupport/DesignedState+Swap.swift LivePictureTests
 
 # Progress (the tab the app walks to; its numbers come from History's read and the run, so the rows above name it).
 Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests PastProgramsPictureTests

@@ -62,6 +62,43 @@ struct LiveWorkoutSwapTests {
         #expect(live.openExercise == "barbell-row")
     }
 
+    /// Swap's Add reason (the live demo's `swRsnItems`): a pick shows in the pill, picked again it is cleared.
+    @Test func aReasonPickedThenPickedAgainIsCleared() throws {
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        var picker = try #require(live.picker)
+        #expect(picker.reason == nil)
+        #expect(picker.reasonLabel == "Add reason")
+
+        picker.pickReason(.machineBusy)
+        #expect(picker.reason == .machineBusy)
+        #expect(picker.reasonLabel == "Machine busy")
+        picker.pickReason(.itHurts)
+        #expect(picker.reason == .itHurts)
+        picker.pickReason(.itHurts)
+        #expect(picker.reason == nil)
+        #expect(picker.reasonLabel == "Add reason")
+    }
+
+    /// The reason picked goes with the swap: the card reads "for Barbell Row · Machine busy", and so does Workout
+    /// complete's Swapped.
+    @Test func theReasonIsKeptWithTheSwapAndSaidWhereverItIs() throws {
+        let (app, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        var picker = try #require(live.picker)
+        picker.pickReason(.machineBusy)
+        live.changePicker(picker)
+        live.pickRow("lat-pulldown")
+
+        #expect(card(live, "lat-pulldown")?.standsFor == "for Barbell Row · Machine busy")
+        #expect(try fixture.store.openWorkout()?.changes.first?.reason == .machineBusy)
+        try logAll(live, "lat-pulldown")
+        live.finishAsItIs()
+        let complete = try #require(app.workout.complete)
+        #expect(
+            complete.swapped == [WorkoutComplete.NameRow(name: "Lat Pulldown", line: "for Barbell Row · Machine busy")])
+    }
+
     @Test func addPicksARowThenPlacesItNext() throws {
         let (_, live) = try fixture.started()
         live.openAdd()

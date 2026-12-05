@@ -2,7 +2,8 @@ import ScreenModels
 import SwiftUI
 
 /// Swap's and Add exercise's sheet: the large sheet with a search field and the rows. Swap ("Swap for today",
-/// "Barbell Row stays in the program") lists All exercises' rows (`ExerciseRowView`) without those already in the
+/// "Barbell Row stays in the program") has the Add reason pill under its line (`ReasonPill`; the reason goes with
+/// the swap), and lists All exercises' rows (`ExerciseRowView`) without those already in the
 /// workout, and swaps on a row's tap. Add exercise has the glass filter button at the top right, blue with a dot
 /// while a filter is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`), and its own
 /// list (`ExercisePicker.list`): edge to edge, under one label with the order as its note, or a label per letter.
@@ -32,6 +33,8 @@ struct ExercisePickerView: View {
         static let empty = EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20)
         static let filterDot: CGFloat = 8
         static let filterDotInset: CGFloat = 8
+        /// Swap's reason pill, centred under the line, then the search.
+        static let reasonToSearch: CGFloat = 12
         /// n-c-row's plus: a 28 px circle.
         static let plusCircle: CGFloat = 28
         /// n-a-saved: the "New" tag 8 after the name.
@@ -62,6 +65,11 @@ struct ExercisePickerView: View {
             case .swap:
                 SheetFrame(title: picker.title, line: picker.line) {
                     VStack(alignment: .leading, spacing: 0) {
+                        ReasonPill(label: picker.reasonLabel, picked: picker.reason, title: \.title) {
+                            picker.pickReason($0)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, Metric.reasonToSearch)
                         search
                         if let name = picker.newExerciseName { noMatch(name) } else { swapList }
                     }

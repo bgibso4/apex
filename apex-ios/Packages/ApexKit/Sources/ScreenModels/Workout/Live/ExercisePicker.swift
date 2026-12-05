@@ -26,6 +26,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public var order = Order.recent
     /// Add exercise's Filter page is pushed in the sheet.
     public var isFiltering = false
+    /// Swap's reason, picked before the row and kept with the swap. Picked with `pickReason(_:)`; carried over when
+    /// the list is read again after New exercise (`LiveWorkoutModel+NewExercise.swift`).
+    public internal(set) var reason: SwapReason?
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
     /// The exercise New exercise came back with: the one made there (tagged "New", n-a-saved), or a match picked
@@ -62,6 +65,14 @@ public struct ExercisePicker: Equatable, Sendable {
     public var line: String? {
         guard case .swap(let planned) = purpose else { return nil }
         return "\(planned.name) stays in the program"
+    }
+
+    /// The pill's words: the reason picked, or "Add reason" until one is.
+    public var reasonLabel: String { reason?.title ?? "Add reason" }
+
+    /// A reason from the pill's menu; picked again, it is cleared (the live demo's `swRsnItems`).
+    public mutating func pickReason(_ picked: SwapReason) {
+        reason = reason == picked ? nil : picked
     }
 
     /// The Filter page opens: the row picked is let go, as the demo's (`aFOpenT`).

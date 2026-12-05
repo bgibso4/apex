@@ -6,6 +6,8 @@ extension LiveWorkout {
         let slots: [ExerciseSlot<PlannedExercise>]
         /// The planned exercise each swapped-in one stands in for.
         let replaced: [Exercise.ID: Exercise]
+        /// Why each swapped-in one was swapped in, where Ben said.
+        let reasons: [Exercise.ID: SwapReason]
         let added: Set<Exercise.ID>
     }
 
@@ -22,12 +24,14 @@ extension LiveWorkout {
         let resolved = changes.compactMap { change in (change.stored ?? known(change.exerciseID)).map { (change, $0) } }
         var swaps: [Exercise.ID: Exercise] = [:]
         var replaced: [Exercise.ID: Exercise] = [:]
+        var reasons: [Exercise.ID: SwapReason] = [:]
         var added: [ExerciseSlot<PlannedExercise>] = []
         for (change, exercise) in resolved {
             if let plannedID = change.replaces {
                 guard let standsFor = plannedExercises.first(where: { $0.id == plannedID }) else { continue }
                 swaps[plannedID] = exercise
                 replaced[exercise.id] = standsFor
+                reasons[exercise.id] = change.reason
             } else {
                 // An add kept before `v20` has no plan: worked out from last time, as it was then.
                 let plan = change.plan ?? WorkoutChange.Plan(last: last[exercise.id])
@@ -38,6 +42,10 @@ extension LiveWorkout {
             slot.compactMap { planned in swaps[planned.exercise.id].map { planned.swapped(for: $0) } ?? planned }
         }
         return Changed(
-            slots: slots + added, replaced: replaced, added: Set(added.flatMap(\.members).map(\.exercise.id)))
+            slots: slots + added,
+            replaced: replaced,
+            reasons: reasons,
+            added: Set(added.flatMap(\.members).map(\.exercise.id))
+        )
     }
 }

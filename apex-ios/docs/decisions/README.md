@@ -33,3 +33,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-04 | [The header band behind the collapsed bar](2026-12-04-header-band/decisions.md) | Right as it is, on every tab: as #351 built it |
 | 2026-12-04 | [Link previews in Resources: how they are fetched](2026-12-04-link-previews/decisions.md) | A, Apple's own link previews, as a trial behind a gateway; B (the Worker) kept open; no video length |
 | 2026-12-04 | [A new exercise from inside Add exercise and Swap](2026-12-04-new-exercise-in-picker/decisions.md) | C: when a search finds nothing, a row opens New exercise's form inside the same sheet with the name filled; A and B set aside |
+| 2026-12-05 | [Link previews: Add link's Paste fault, merge or not](2026-12-05-link-previews-paste/decisions.md) | A: merge as designed (the preview row and Title in Add link), the fault kept open as issue 365; B (no row) designed, deferred |

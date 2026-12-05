@@ -25,12 +25,24 @@ extension LiveWorkoutModel {
     public func closeNewExercise() { newExercise = nil }
 
     /// The list read again, so an exercise just made or unarchived is in it, with the filter and order he chose and
-    /// the search cleared (n-a-saved); then Swap swaps it in, and Add exercise picks it.
+    /// the search cleared (n-a-saved); an archived match is brought back first, as the duplicate alert's Unarchive
+    /// does. Then Swap swaps it in, and Add exercise lists it first and picks it (one in today's workout shows,
+    /// dimmed, and is not picked). A read that fails closes the sheet: a stale list would offer the name again.
     private func pick(_ id: Exercise.ID, isNew: Bool) {
-        guard let left = picker, openPicker(left.purpose), var picker else { return }
+        guard let left = picker else { return }
+        var read = openPicker(left.purpose)
+        if read, picker?.page.item(id)?.archivedOn != nil {
+            guard write("Could not unarchive the exercise", { try storage.unarchive(id) }) else { return }
+            read = openPicker(left.purpose)
+        }
+        guard read, var picker else {
+            closePicker()
+            return
+        }
         picker.filter = left.filter
         picker.order = left.order
-        if isNew { picker.made = id }
+        picker.brought = id
+        picker.broughtIsNew = isNew
         self.picker = picker
         pickRow(id)
     }

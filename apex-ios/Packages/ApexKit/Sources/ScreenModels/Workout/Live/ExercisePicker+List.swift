@@ -36,11 +36,14 @@ extension ExercisePicker {
         public var id: String { label }
     }
 
-    /// Add exercise's list, in `order`. The exercise just made is listed whatever the filter, and first: in A to Z,
-    /// under its letter.
+    /// Add exercise's list, in `order`. The exercise New exercise came back with is listed whatever the filter
+    /// while the search holds it, and first: in A to Z, under its letter.
     public var list: [Section] {
         var items = page.shown(matching: search, filter: filter).filter { !swappedOut.contains($0.exercise.id) }
-        if let made, !items.contains(where: { $0.exercise.id == made }), let item = page.item(made) {
+        if let brought, !items.contains(where: { $0.exercise.id == brought }),
+            let item = page.shown(matching: search, filter: ExerciseFilter()).first(where: { $0.exercise.id == brought }
+            )
+        {
             items.append(item)
         }
         let label = filter.bodyPart.map { "All \($0.name.lowercased())" } ?? "All exercises"
@@ -52,14 +55,14 @@ extension ExercisePicker {
             }
         case .recent:
             let rank = { (item: AllExercisesPage.Item) -> (Int, Int) in
-                if item.exercise.id == made { return (-1, 0) }
+                if item.exercise.id == brought { return (-1, 0) }
                 if excluded.contains(item.exercise.id) { return (2, 0) }
                 guard let day = item.lastDay else { return (1, 0) }
                 return (0, page.today.days(since: day))
             }
             return [Section(label: label, note: order.rawValue, rows: sorted(items, by: rank).map(row))]
         case .mostDone:
-            let rows = sorted(items) { ($0.exercise.id == made ? 0 : 1, -$0.timesDone) }.map(row)
+            let rows = sorted(items) { ($0.exercise.id == brought ? 0 : 1, -$0.timesDone) }.map(row)
             return [Section(label: label, note: order.rawValue, rows: rows)]
         }
     }
@@ -103,7 +106,7 @@ extension ExercisePicker {
             history: history,
             isInWorkout: isInWorkout,
             isPicked: isPicked,
-            isNew: item.exercise.id == made
+            isNew: broughtIsNew && item.exercise.id == brought
         )
     }
 

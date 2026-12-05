@@ -201,6 +201,71 @@ struct LivePickerNewExerciseTests {
         #expect(live.workout.exercises[1].exercise.id == "barbell-row")
     }
 
+    /// An archived match tapped is brought back first: the list holds no archived exercise.
+    @Test func anArchivedMatchTappedIsUnarchivedAndPicked() throws {
+        try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
+        let live = try adding()
+        try form(typing: "Face Pulls", in: live).openMatch("face-pulls")
+
+        #expect(try fixture.store.exercises().archived["face-pulls"] == nil)
+        #expect(live.picker?.picked == "face-pulls")
+        #expect(rows(live).first?.id == "face-pulls")
+    }
+
+    @Test func fromSwapAnArchivedMatchIsUnarchivedThenSwappedIn() throws {
+        try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        try form(typing: "Face Pulls", in: live).openMatch("face-pulls")
+
+        #expect(try fixture.store.exercises().archived["face-pulls"] == nil)
+        #expect(live.workout.exercises[1].exercise.id == "face-pulls")
+    }
+
+    /// One that exists, outside the filter, is listed first all the same, untagged.
+    @Test func aMatchOutsideTheFilterIsListedFirst() throws {
+        let live = try adding()
+        var picker = try #require(live.picker)
+        picker.filter = ExerciseFilter(bodyPart: .chest)
+        live.changePicker(picker)
+        try form(typing: "Landmine Press", in: live).openMatch("lat-pulldown")
+
+        let first = try #require(rows(live).first)
+        #expect(first.id == "lat-pulldown" && first.isPicked && !first.isNew)
+    }
+
+    /// One already in today's workout comes back first, dimmed, and nothing is picked.
+    @Test func aMatchInTheWorkoutIsShownAndNotPicked() throws {
+        let live = try adding()
+        try form(typing: "Landmine Press", in: live).openMatch("barbell-row")
+
+        #expect(live.picker?.picked == nil)
+        let first = try #require(rows(live).first)
+        #expect(first.id == "barbell-row" && first.isInWorkout)
+    }
+
+    /// The one just made passes the filter, never the search: a later search that finds nothing offers the row again.
+    @Test func aLaterSearchStillOffersTheRow() throws {
+        let live = try adding()
+        try form(typing: "Landmine Press", in: live).save()
+        try typed("Squat", in: live)
+        #expect(!rows(live).contains { $0.isNew })
+        try typed("Zercher Carry", in: live)
+        #expect(live.picker?.newExerciseName == "Zercher Carry")
+    }
+
+    /// Made, but the list cannot be read again: the sheet closes rather than offer the name a second time.
+    @Test func aReadThatFailsAfterTheWriteClosesTheSheet() throws {
+        let failing = FailingStorage(fixture.store)
+        let live = try adding(failing)
+        let form = try form(typing: "Landmine Press", in: live)
+        failing.failsReads = true
+        form.save()
+
+        #expect(live.picker == nil && live.newExercise == nil)
+        #expect(live.failure != nil)
+    }
+
     @Test func backKeepsTheSearchAndPicksNothing() throws {
         let live = try adding()
         _ = try form(typing: "Landmine Press", in: live)

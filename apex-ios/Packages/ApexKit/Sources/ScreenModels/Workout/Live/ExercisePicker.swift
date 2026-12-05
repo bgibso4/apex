@@ -28,8 +28,11 @@ public struct ExercisePicker: Equatable, Sendable {
     public var isFiltering = false
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
-    /// The exercise just made from this picker's New exercise: first in the list and tagged "New" (n-a-saved).
-    public internal(set) var made: Exercise.ID?
+    /// The exercise New exercise came back with: the one made there (tagged "New", n-a-saved), or a match picked
+    /// there. Add exercise lists it first, past the filter but not the search.
+    public internal(set) var brought: Exercise.ID?
+    /// `brought` was made there.
+    public internal(set) var broughtIsNew = false
     /// Whether a pick asks where it goes, Do it next or Add to end. Not while the workout is empty: both mean the
     /// same, so one Add places it (mock 3 of a workout without a program).
     public let asksWhere: Bool

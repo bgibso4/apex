@@ -11,7 +11,8 @@ extension DesignedState {
             .exerciseEdit, .exerciseSetMax, .exerciseAddLink, .exerciseAddLinkFetched, .liveSetEditor,
             .liveSetEditorKilograms, .liveTimeEditor,
             .liveSkip,
-            .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramPicker,
+            .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
+            .liveSwap, .liveSwapReason, .liveSwapSuggested, .liveWithoutProgramPicker,
             .runDetail, .runLog,
             .runLogPast, .runEdit:
             true

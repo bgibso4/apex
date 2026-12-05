@@ -67,9 +67,11 @@ struct SessionEditExerciseCard: View {
                 Text(card.name)
                     .font(Tokens.Typography.recordValue)
                     .foregroundStyle(Tokens.Color.text)
-                Text(card.target)
-                    .font(Tokens.Typography.helper)
-                    .foregroundStyle(Tokens.Color.textMuted)
+                if let target = card.target {
+                    Text(target)
+                        .font(Tokens.Typography.helper)
+                        .foregroundStyle(Tokens.Color.textMuted)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Metric.rpeGap) {

@@ -2,7 +2,7 @@ import Core
 import Foundation
 import GRDB
 
-/// A link's preview (migration `v26`): its picture is a JPEG file in the store's `previews` folder, named for the
+/// A link's preview (migration `v27`): its picture is a JPEG file in the store's `previews` folder, named for the
 /// link (`<id>.jpg`), so the database the backup copies stays small; a database restored without its pictures shows
 /// the link tile. A removed link's file stays while Undo can bring it back, and goes at the next opening's sweep.
 extension Store {

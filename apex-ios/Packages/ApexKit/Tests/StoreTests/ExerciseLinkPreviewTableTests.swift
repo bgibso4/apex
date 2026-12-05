@@ -4,7 +4,7 @@ import Testing
 
 @testable import Store
 
-/// Migration `v26`'s two columns on `exercise_link`: the preview's picture file and when it was fetched. Rows go in
+/// Migration `v27`'s two columns on `exercise_link`: the preview's picture file and when it was fetched. Rows go in
 /// as SQL, past the store's own statements, as a restore or a later writer could.
 struct ExerciseLinkPreviewTableTests {
     private static let id = "0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b"
@@ -41,10 +41,10 @@ struct ExerciseLinkPreviewTableTests {
         #expect(throws: DatabaseError.self) { try insert(imageFile: nil, fetchedAt: text, into: queue) }
     }
 
-    /// Every link before `v26` is kept as it was, with nothing fetched: it keeps today's row.
-    @Test func v26KeepsEveryLinkWithNothingFetched() throws {
+    /// Every link before `v27` is kept as it was, with nothing fetched: it keeps today's row.
+    @Test func v27KeepsEveryLinkWithNothingFetched() throws {
         let queue = try DatabaseQueue()
-        try Migrations.migrator.migrate(queue, upTo: "v25")
+        try Migrations.migrator.migrate(queue, upTo: "v26")
         try queue.write { database in
             try database.execute(
                 sql: """
@@ -54,7 +54,7 @@ struct ExerciseLinkPreviewTableTests {
                 arguments: [Self.id, Self.moment, Self.moment])
         }
 
-        try Migrations.migrator.migrate(queue, upTo: "v26")
+        try Migrations.migrator.migrate(queue, upTo: "v27")
 
         let row = try #require(
             try queue.read { database in

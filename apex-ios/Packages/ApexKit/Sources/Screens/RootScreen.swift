@@ -38,11 +38,12 @@ public struct RootScreen: View {
         .overlay {
             if let review = model.review {
                 ProgramReviewScreen(model: review)
-                    // In through the last session's Done once Workout complete has started to fade (r1); out over
-                    // what it leaves for (r5), which takes his touches from the start (`leavingLayer`).
+                    // In through the last session's Done once Workout complete has started to fade (r1), taking
+                    // no touch until it has come in (`arrivingLayer`); out over what it leaves for (r5), which takes
+                    // his touches from the start (`leavingLayer`).
                     .transition(
                         .asymmetric(
-                            insertion: .opacity.animation(
+                            insertion: .opacity.combined(with: .arrivingLayer).animation(
                                 Tokens.Motion.reviewGroundIn.delay(Tokens.Motion.Duration.reviewGroundDelay)),
                             removal: .opacity.animation(Tokens.Motion.revealFadeIn).combined(with: .leavingLayer)
                         ))

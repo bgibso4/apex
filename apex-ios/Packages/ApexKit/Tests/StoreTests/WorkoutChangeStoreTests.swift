@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import GRDB
 import Store
 import Testing
 import Training
@@ -53,6 +54,56 @@ struct WorkoutChangeStoreTests {
         #expect(try record(store).order == ["hammer-curl", "dumbbell-row", "bench-press"])
         try store.undoSwap(of: "barbell-row")
         #expect(try record(store).order == ["hammer-curl", "barbell-row", "bench-press"])
+    }
+
+    /// Swap's reason, as Ben picked it on the sheet before the row (the live demo's `swapReason`), is kept with the
+    /// swap; Undo swap takes it with the row.
+    @Test func aSwapKeepsItsReasonAndUndoTakesItAway() throws {
+        let store = try open()
+        try store.swap("barbell-row", for: "dumbbell-row", because: .machineBusy)
+        #expect(
+            try record(store).changes == [
+                WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row", reason: .machineBusy)
+            ])
+        try store.undoSwap(of: "barbell-row")
+        try store.swap("barbell-row", for: "dumbbell-row")
+        #expect(try record(store).changes == [WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row")])
+    }
+
+    /// The reason survives a relaunch: a store opened again on the same file reads it with the workout in progress,
+    /// and with the workout once finished, as History's read gives it (Session detail and History read that).
+    @Test func theReasonSurvivesARelaunchInProgressAndFinished() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let swapped = WorkoutChange(exerciseID: "dumbbell-row", replaces: "barbell-row", reason: .itHurts)
+        do {
+            let store = try Store(.file(folder.database))
+            try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-16")))
+            try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.zone)
+            try store.swap("barbell-row", for: "dumbbell-row", because: .itHurts)
+        }
+        let relaunched = try Store(.file(folder.database))
+        #expect(try record(relaunched).changes == [swapped])
+
+        try relaunched.finishWorkout(at: Self.started.addingTimeInterval(3_600))
+        let again = try Store(.file(folder.database))
+        #expect(try again.history().workouts.first?.changes == [swapped])
+    }
+
+    /// A reason this build's menu does not have is said when read, never read as none.
+    @Test func aReasonTheMenuDoesNotHaveIsSaid() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-16")))
+        try store.startWorkout(week: 1, sessionID: "upper", at: Self.started, in: Self.zone)
+        try store.swap("barbell-row", for: "dumbbell-row", because: .machineBusy)
+        try DatabaseQueue(path: folder.database.path).write { database in
+            try database.execute(sql: "PRAGMA ignore_check_constraints = ON")
+            try database.execute(sql: "UPDATE workout_change SET reason = 'too-crowded'")
+        }
+
+        #expect(throws: StoreError.notASwapReason("too-crowded")) { try store.openWorkout() }
     }
 
     @Test func undoSwapTakesItBack() throws {

@@ -4,7 +4,7 @@ extension Migrations {
     /// not. Both stay NULL for a link never fetched, which is every link before this migration (no backfill). A
     /// rebuild rather than two added columns, so the table reads as one statement: the rows copied as they are, the
     /// index made again. No table references `exercise_link`.
-    static let exerciseLinkPreviewV26 = """
+    static let exerciseLinkPreviewV27 = """
         CREATE TABLE exercise_link_new (
             id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
             exercise_id TEXT NOT NULL CHECK (exercise_id <> '' AND exercise_id NOT GLOB '\(Stored.notSlugShape)'),

@@ -48,7 +48,8 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     public let records: [Row]
     /// Every exercise with nothing logged, in the session's order. The section shows only when it has rows.
     public let skipped: [NameRow]
-    /// Every exercise added with a set logged: its name and "3 sets" (the live demo's Added). Shown when it has rows.
+    /// Every exercise added with a set logged: its name and "3 sets" (the live demo's Added). Shown when it has rows;
+    /// none without a program, where every exercise is one.
     public let added: [NameRow]
     /// Every exercise swapped in: its name and "for Barbell Row" (the live demo's Swapped). Shown when it has rows.
     public let swapped: [NameRow]
@@ -98,8 +99,14 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             )
         }
         skipped = summary.skipped.map { NameRow(name: $0.exercise.name, line: $0.reason?.title) }
-        added = summary.added.map { NameRow(name: $0.exercise.name, line: $0.sets == 1 ? "1 set" : "\($0.sets) sets") }
-        swapped = summary.swapped.map { NameRow(name: $0.exercise.name, line: "for \($0.replaced.name)") }
+        // Without a program every exercise is an add, so Added would list the whole workout: left out, as the cards'
+        // Added tag is (docs/decisions/2026-12-04-workout-without-a-program, "No Added tag on its cards").
+        added = (summary.hasPlan ? summary.added : []).map {
+            NameRow(name: $0.exercise.name, line: $0.sets == 1 ? "1 set" : "\($0.sets) sets")
+        }
+        swapped = summary.swapped.map {
+            NameRow(name: $0.exercise.name, line: ExerciseCard.standsFor($0.replaced, because: $0.reason))
+        }
     }
 
     /// "7:02 am", as the demo writes it (a plain space, where the system puts a narrow one), in the zone he was in.

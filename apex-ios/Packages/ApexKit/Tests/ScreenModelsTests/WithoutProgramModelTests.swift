@@ -62,6 +62,8 @@ import Training
         #expect(card.progress == "Exercise 1 of 1 · Back Squat")
     }
 
+    /// Without a program every exercise is an add, so Added would list the whole workout: it is left out, as the
+    /// cards' Added tag is (docs/decisions/2026-12-04-workout-without-a-program, "No Added tag on its cards").
     @Test func workoutCompleteCountsItsSetsAgainstNoPlan() throws {
         let (app, _) = try finished()
         let complete = try #require(app.workout.complete)
@@ -69,6 +71,7 @@ import Training
         #expect(complete.eyebrow == "Without a program")
         #expect(complete.title == "Workout")
         #expect(complete.stats.first { $0.label == "Sets" } == SummaryStat([.number("2")], label: "Sets"))
+        #expect(complete.added.isEmpty)
     }
 
     @Test func sessionDetailReadsItWithNoRun() throws {
@@ -80,9 +83,13 @@ import Training
         #expect(page.heading.title == "Workout")
         #expect(page.heading.stats.first { $0.label == "Sets" } == SummaryStat([.number("2")], label: "Sets"))
         #expect(page.exercises.count == 1)
+        // Mock 6: no plan, so no Target line, and no set is short of one.
+        #expect(page.exercises.first?.target == nil)
+        #expect(page.exercises.first?.rows.allSatisfy { !$0.isShort } == true)
     }
 
-    /// History: a group of its own, after the run's, titled "Without a program"; its row "Workout", "2 sets".
+    /// History: a group of its own, after the run's, titled "Without a program"; its row "Workout", "1 exercise · 2
+    /// sets": with every workout titled the same, the row says how many exercises it held (mock 5).
     @Test func historyGroupsItApart() throws {
         let (app, _) = try finished()
 
@@ -93,7 +100,7 @@ import Training
         #expect(group.count == "1 session")
         let row = try #require(group.cards.first?.rows.first)
         #expect(row.title == "Workout")
-        #expect(row.sets == "2 sets")
+        #expect(row.sets == "1 exercise · 2 sets")
     }
 
     /// Done in the middle of a run, it splits the run's group in two: each its own id, each counting the run's every
@@ -140,6 +147,6 @@ import Training
         #expect(calendar.cards.count == 1)
         #expect(card.eyebrow == "Thu, Aug 20 · Without a program")
         #expect(card.title == "Workout")
-        #expect(card.line == "30 min · 2 sets")
+        #expect(card.line == "30 min · 1 exercise · 2 sets")
     }
 }

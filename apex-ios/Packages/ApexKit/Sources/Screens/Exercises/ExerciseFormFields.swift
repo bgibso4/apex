@@ -8,22 +8,28 @@ import Training
 /// Design: the All Exercises Demo's sheet (design/export/app/exercises.dc.html: labels 11/700 uppercase, 14 above
 /// the first and 18 above the others, 8 under; the name's field 48 tall, `padding:0 14px`, radius 10, ringed in
 /// the accent; the helper lines 12/500, 8 under; Equipment's capsule 40 tall, `padding:0 12px 0 14px`,
-/// `gap:6px`; the note `min-height:44px;padding:11px 12px`), which is the Exercise Detail Demo's edit sheet. The
+/// `gap:6px`; the note is `FormNoteField`), which is the Exercise Detail Demo's edit sheet. The
 /// demo's Body part pills are ten samples: these are the app's muscles (all-exercises plan, rule 8). The field's
 /// 16/600 has no token: `lead`, 15/600, as Edit session's fields.
 struct ExerciseFormFields<AfterName: View>: View {
     @Bindable var draft: ExerciseDraft
     /// Lift type's helper line.
     let typeLine: String
-    /// The name's field has the keyboard as the sheet opens (New exercise, with no name yet).
-    let focusesName: Bool
+    /// Whether the name's field has the keyboard as the form opens.
+    let focusesName: ExerciseNameFocus
     @ViewBuilder let afterName: AfterName
     @FocusState private var focus: Field?
     @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
-    /// The name is the field to type in: a new exercise with no name yet. In a picture, where no field holds focus,
-    /// its focused look comes from this alone, so a name already typed shows unfocused.
-    private var nameAwaitsTyping: Bool { focusesName && draft.name.isEmpty }
+    /// The name is the field to type in. In a picture, where no field holds focus, its focused look comes from this
+    /// alone, so All exercises' New exercise with a name already typed shows unfocused.
+    private var nameAwaitsTyping: Bool {
+        switch focusesName {
+        case .never: false
+        case .whileEmpty: draft.name.isEmpty
+        case .always: true
+        }
+    }
 
     private enum Field { case name, note }
 
@@ -51,7 +57,7 @@ struct ExerciseFormFields<AfterName: View>: View {
             SegmentSwitch(segments: draft.steps.map { ($0.title, $0.value) }, selection: $draft.progressionStep)
             ExerciseFormHelper(text: "What “Felt easy” adds and “Felt hard” takes off.")
             ExerciseFormLabel(text: "Note")
-            note
+            FormNoteField(id: Field.note, text: $draft.note, focus: $focus)
         }
         .keyboardForm($focus, order: [.name, .note])
         .onAppear { if nameAwaitsTyping && takesFocusOnAppear { focus = .name } }
@@ -97,23 +103,6 @@ struct ExerciseFormFields<AfterName: View>: View {
             .background(Tokens.Color.tonalFill, in: .capsule)
         }
     }
-
-    private var note: some View {
-        TextField(
-            "Note",
-            text: $draft.note,
-            prompt: Text("Add a note").foregroundStyle(Tokens.Color.textMuted),
-            axis: .vertical
-        )
-        .focused($focus, equals: .note)
-        .keyboardClearField(Field.note)
-        .font(Tokens.Typography.body)
-        .foregroundStyle(Tokens.Color.text)
-        .padding(.vertical, FormMetric.noteVertical)
-        .padding(.horizontal, FormMetric.noteHorizontal)
-        .frame(minHeight: FormMetric.noteHeight)
-        .editFieldLook(isFocused: focus == .note)
-    }
 }
 
 /// A field's label in the exercise form: 11/700 uppercase, 18 above (14 above the first), 8 under.
@@ -156,7 +145,4 @@ private enum FormMetric {
     static let menuTrailing: CGFloat = 12
     static let menuGap: CGFloat = 6
     static let chevron: CGFloat = 12
-    static let noteHeight: CGFloat = 44
-    static let noteVertical: CGFloat = 11
-    static let noteHorizontal: CGFloat = 12
 }

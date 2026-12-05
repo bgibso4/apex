@@ -13,12 +13,21 @@ public struct WorkoutChange: Equatable, Sendable {
     /// the same, whenever it is read; nil for a swap, which keeps the planned exercise's work, and for an add kept
     /// before `v20`, which is worked out from last time as it was then (`LiveWorkout`).
     public let plan: Plan?
+    /// Why a swap was made, as Ben picked it (migration `v26`); nil for none picked, and for an add.
+    public let reason: SwapReason?
 
-    public init(exerciseID: Exercise.ID, replaces: Exercise.ID?, stored: Exercise? = nil, plan: Plan? = nil) {
+    public init(
+        exerciseID: Exercise.ID,
+        replaces: Exercise.ID?,
+        stored: Exercise? = nil,
+        plan: Plan? = nil,
+        reason: SwapReason? = nil
+    ) {
         self.exerciseID = exerciseID
         self.replaces = replaces
         self.stored = stored
         self.plan = plan
+        self.reason = reason
     }
 }
 

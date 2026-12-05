@@ -13,7 +13,8 @@ struct SessionPreviewScreen: View {
         PushedPage(title: preview.title) {
             VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
                 Card {
-                    CardHeading(eyebrow: preview.card.eyebrow, title: preview.card.title, line: preview.card.line)
+                    CardHeading(
+                        eyebrow: preview.card.eyebrow, title: preview.card.title, line: preview.card.line, size: .day)
                 }
                 switch preview.plan {
                 case .loaded(let plan): SessionPlanView(plan: plan)

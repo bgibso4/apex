@@ -80,6 +80,8 @@ enum Tokens {
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
         static let playDisc = SwiftUI.Color(
             .sRGB, red: 0x00 / 255, green: 0x00 / 255, blue: 0x00 / 255, opacity: 0x73 / 255)
+        static let plusFill = SwiftUI.Color(
+            .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let promptButton = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let reasonFill = SwiftUI.Color(
@@ -149,6 +151,7 @@ enum Tokens {
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
         static let fieldEntry = Font.system(size: 16, weight: .regular).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
+        static let formNote = Font.system(size: 15, weight: .regular).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()

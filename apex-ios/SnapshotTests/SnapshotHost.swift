@@ -25,7 +25,7 @@ enum SnapshotHost {
     /// The window as the screen shows it, with what is presented over its root: a sheet is in the window, not in
     /// the root controller's view, so a picture of that view alone would leave it out.
     /// A window that was not drawn whole fails: a picture of part of a screen must never become a reference.
-    private static func picture(of window: UIWindow, file: StaticString, line: UInt) -> UIImage {
+    static func picture(of window: UIWindow, file: StaticString, line: UInt) -> UIImage {
         UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             if !window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) {
                 XCTFail("The window was not drawn whole", file: file, line: line)

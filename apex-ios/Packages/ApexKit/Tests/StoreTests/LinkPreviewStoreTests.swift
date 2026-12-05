@@ -6,7 +6,7 @@ import Training
 
 @testable import Store
 
-/// A link's preview (migration `v26`; plan `link-previews`, Ben's pick A, 2026-12-04): its picture kept as a file
+/// A link's preview (migration `v27`; plan `link-previews`, Ben's pick A, 2026-12-04): its picture kept as a file
 /// beside the database, the moment it was fetched in `exercise_link.fetched_at`, the page's title in the link's own
 /// title while that is still the one made from its address.
 struct LinkPreviewStoreTests {

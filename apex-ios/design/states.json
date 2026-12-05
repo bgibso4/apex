@@ -64,9 +64,29 @@
       "page": "design/export/app/live.dc.html",
       "taps": ["Exercises", "•••", "Add exercise", "filter"]
     },
+    { "name": "live.add.noMatch", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-c-row.png" },
+    { "name": "live.add.newExercise", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-a-form.png" },
+    { "name": "live.add.made", "picture": "docs/decisions/2026-12-04-new-exercise-in-picker/img/n-a-saved.png" },
+    { "name": "live.swap", "page": "design/export/app/live.dc.html", "taps": ["Exercises", "Swap #1"] },
+    {
+      "name": "live.swapReason",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "Swap #1", "Add reason #1", "Machine busy"]
+    },
+    {
+      "name": "live.swapped",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "Swap #1", "Add reason #1", "Machine busy", "Dumbbell Row #1"]
+    },
+    {
+      "name": "live.swap.suggested",
+      "page": "design/export/app/live.dc.html",
+      "taps": ["Exercises", "Swap #1", "Add reason #1", "No equipment"]
+    },
     { "name": "live.withoutProgram.empty", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/2a-empty-title-workout.png" },
     { "name": "live.withoutProgram.picker", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/3-picker.png" },
     { "name": "live.withoutProgram.exercises", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/4a-with-exercises-add-set.png" },
+    { "name": "live.withoutProgram.complete", "page": "design/export/app/live.dc.html", "clicks": ["Workout complete"] },
     { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",
@@ -75,6 +95,7 @@
     },
     { "name": "session.read", "page": "design/export/app/session.dc.html" },
     { "name": "session.readKilograms", "page": "design/export/app/session.dc.html" },
+    { "name": "session.withoutProgram", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/6-session-detail.png" },
     { "name": "session.edit", "page": "design/export/app/session.dc.html", "taps": ["•••", "Edit session"] },
     {
       "name": "session.editKilograms",
@@ -82,6 +103,7 @@
       "taps": ["•••", "Edit session"]
     },
     { "name": "history.list", "page": "design/export/app/history.dc.html" },
+    { "name": "history.withoutProgram", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/5-history-row.png" },
     { "name": "history.filter", "page": "design/export/app/history.dc.html", "taps": ["filter"] },
     { "name": "summary.finished", "page": "design/export/app/summary.dc.html" },
     { "name": "summary.ended", "page": "design/export/app/summaryEnded.dc.html" },
@@ -112,6 +134,7 @@
     { "name": "pastPrograms.list", "picture": "docs/decisions/2026-12-04-past-programs/img/h-b-list.jpg" },
     { "name": "exercise.main", "page": "design/export/app/exercise.dc.html" },
     { "name": "exercise.kilograms", "page": "design/export/app/exercise.dc.html" },
+    { "name": "exercise.withoutProgram", "page": "design/export/app/exercise.dc.html" },
     { "name": "exercise.whatIs", "page": "design/export/app/exercise.dc.html", "taps": ["What is est. 1RM?"] },
     { "name": "exercise.accessory", "page": "design/export/app/accessory.dc.html" },
     { "name": "exercise.longName", "page": "design/export/Exercise Detail Demo · Long Name.dc.html" },
@@ -133,6 +156,7 @@
     { "name": "calendar.runDay", "page": "design/export/app/calendar.dc.html", "clicks": ["Run day"] },
     { "name": "calendar.restRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Rest + run"] },
     { "name": "calendar.endedRun", "page": "design/export/app/calendar.dc.html", "clicks": ["Missed"] },
+    { "name": "calendar.withoutProgram", "page": "design/export/app/calendar.dc.html", "clicks": ["Done"] },
     { "name": "settings.general", "page": "design/export/app/settings.dc.html" },
     { "name": "settings.kilograms", "page": "design/export/app/settings.dc.html", "taps": ["kg", "km"] },
     { "name": "settings.empty", "page": "design/export/app/settings.dc.html" },

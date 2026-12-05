@@ -58,11 +58,13 @@ struct SessionExerciseCardView: View {
                 Text(card.name)
                     .font(Tokens.Typography.recordValue)
                     .foregroundStyle(Tokens.Color.text)
-                Text(card.target)
-                    .font(Tokens.Typography.helper)
-                    .monospacedDigit()
-                    .foregroundStyle(Tokens.Color.textMuted)
-                    .padding(.top, Metric.nameToTarget)
+                if let target = card.target {
+                    Text(target)
+                        .font(Tokens.Typography.helper)
+                        .monospacedDigit()
+                        .foregroundStyle(Tokens.Color.textMuted)
+                        .padding(.top, Metric.nameToTarget)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .firstTextBaseline, spacing: Metric.rpeGap) {

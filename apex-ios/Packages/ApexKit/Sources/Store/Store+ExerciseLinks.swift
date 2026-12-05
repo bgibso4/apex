@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import Training
 
-/// The tables `exercise_link` and `hint_seen` (migrations `v16` and `v26`): Exercise detail's Resources, the links kept with
+/// The tables `exercise_link` and `hint_seen` (migrations `v16` and `v27`): Exercise detail's Resources, the links kept with
 /// an exercise, and whether its one-time line has gone.
 extension Store {
     public func links(of id: Exercise.ID) throws -> [ExerciseLink] {

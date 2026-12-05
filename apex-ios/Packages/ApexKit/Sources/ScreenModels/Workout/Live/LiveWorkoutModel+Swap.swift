@@ -13,7 +13,8 @@ extension LiveWorkoutModel {
         }
     }
 
-    /// The card's Swap: the sheet opens on every exercise not in the workout; Undo swap brings the planned one back.
+    /// The card's Swap: the sheet opens on every exercise not in the workout, with Add reason; Undo swap brings the
+    /// planned one back, and the reason goes with the swap.
     public func swapTapped(_ exerciseID: Exercise.ID) {
         guard swapLabel(of: exerciseID) != nil,
             let entry = workout.exercises.first(where: { $0.exercise.id == exerciseID })
@@ -35,7 +36,10 @@ extension LiveWorkoutModel {
         guard let picker else { return }
         switch picker.purpose {
         case .swap(let planned):
-            guard write("Could not swap the exercise", { try storage.swap(planned.id, for: id) }) else { return }
+            // One already in the workout cannot stand in for another (New exercise's matches list it).
+            guard !picker.excluded.contains(id),
+                write("Could not swap the exercise", { try storage.swap(planned.id, for: id, because: picker.reason) })
+            else { return }
             self.picker = nil
             openExercise = id
         case .add:
@@ -68,8 +72,11 @@ extension LiveWorkoutModel {
         show(.exercises)
     }
 
-    /// ✕, a swipe down: nothing changes.
-    public func closePicker() { picker = nil }
+    /// ✕, a swipe down, from the list or from New exercise's form: nothing changes.
+    public func closePicker() {
+        picker = nil
+        newExercise = nil
+    }
 
     /// The sheet's change to the picker (its search): taken only while that picker is open. A field writes once
     /// more as its sheet leaves; taken after a pick or ✕, that late change opened the picker again (`changeNote`).
@@ -78,7 +85,10 @@ extension LiveWorkoutModel {
         picker = changed
     }
 
-    private func openPicker(_ purpose: ExercisePicker.Purpose) {
+    /// The picker, read now, on its list; false, said, when the read fails.
+    @discardableResult
+    func openPicker(_ purpose: ExercisePicker.Purpose) -> Bool {
+        newExercise = nil
         do {
             let page = try AllExercisesModel.page(
                 storage, (program.map { [$0] } ?? []) + Program.builtIn, Day(now(), in: zone()))
@@ -86,9 +96,11 @@ extension LiveWorkoutModel {
             let held = workout.exercises.map(\.exercise.id)
             let swappedOut = workout.exercises.compactMap(\.replaced?.id)
             picker = ExercisePicker(purpose, page: page, excluding: Set(held), swappedOut: Set(swappedOut))
+            return true
         } catch {
             failureTitle = "Could not read your exercises"
             failure = StorageFailure(reason: String(describing: error))
+            return false
         }
     }
 

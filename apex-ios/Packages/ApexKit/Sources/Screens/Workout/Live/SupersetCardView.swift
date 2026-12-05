@@ -11,9 +11,9 @@ struct SupersetCardView<Members: View>: View {
     let skipRest: () -> Void
     @ViewBuilder let members: Members
 
-    /// Instance constant: a generic type cannot hold a static one. The demo's rest, 8 before the round
-    /// (`margin-right:8px`).
-    private let restGap: CGFloat = 8
+    /// Instance constant: a generic type cannot hold a static one. The demo's rest before the round: the heading's
+    /// `gap:8px` and the rest's own `margin-right:8px`.
+    private let restGap: CGFloat = 8 + 8
     /// What the rest's room holds, unseen, while none runs: a time of the rest's own size.
     private static var noRest: String { "0:00" }
 
@@ -36,7 +36,7 @@ struct SupersetCardView<Members: View>: View {
                     heading
                 }
                 .padding(.horizontal, Tokens.Spacing.supersetHeadingInset)
-                .padding(.bottom, Tokens.Spacing.supersetHeadingInset)
+                .padding(.bottom, Tokens.Spacing.supersetHeadingBelow)
                 VStack(alignment: .leading, spacing: Tokens.Spacing.supersetMemberGap) {
                     members
                 }

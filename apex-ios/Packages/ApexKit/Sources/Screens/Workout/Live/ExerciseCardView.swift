@@ -71,14 +71,14 @@ struct ExerciseCardView: View {
         static let memberTargetToHeadings: CGFloat = 8 + targetLineBelow
         /// A member's padding inside the superset: `padding:8px 14px` closed, `padding:12px 14px 8px` open.
         static let memberClosed = EdgeInsets.card(
-            top: Tokens.Spacing.memberPaddingVertical,
-            bottom: Tokens.Spacing.memberPaddingVertical,
-            sides: Tokens.Spacing.memberPaddingHorizontal
+            top: Tokens.Spacing.supersetMemberPaddingVertical,
+            bottom: Tokens.Spacing.supersetMemberPaddingVertical,
+            sides: Tokens.Spacing.supersetMemberPaddingHorizontal
         )
         static let memberOpen = EdgeInsets.card(
-            top: Tokens.Spacing.memberPaddingTopOpen,
-            bottom: Tokens.Spacing.memberPaddingVertical,
-            sides: Tokens.Spacing.memberPaddingHorizontal
+            top: Tokens.Spacing.supersetMemberPaddingTopOpen,
+            bottom: Tokens.Spacing.supersetMemberPaddingVertical,
+            sides: Tokens.Spacing.supersetMemberPaddingHorizontal
         )
         /// A timed member's name row: `height:24px; align-items:center`, its clock at the 20 pt type's own line.
         static let memberClockRow: CGFloat = 24

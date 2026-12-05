@@ -4,7 +4,7 @@ import SwiftUI
 /// The open card's name row: its name, which closes it, and its clock.
 extension ExerciseCardView {
     /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
-    private static var noClock: String { "0:00" }
+    private static let noClock = "0:00"
 
     /// The open card's name row. A card's: the name at the top of the clock's 20-pt line (`align-items:flex-start`).
     /// A member's (the demo's superset): a plain one's name alone, since no clock of its own ever runs on it; a
@@ -16,7 +16,8 @@ extension ExerciseCardView {
                 clockButton
             }
         } else if card.isClocked {
-            HStack(alignment: .center) {
+            // The demo's `gap:12px`, the set columns' own.
+            HStack(alignment: .center, spacing: Metric.columnGap) {
                 nameButton
                 clockButton
             }

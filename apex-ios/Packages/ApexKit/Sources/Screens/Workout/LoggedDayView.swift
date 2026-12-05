@@ -9,21 +9,16 @@ struct LoggedDayView: View {
     let open: (LoggedRow) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-            SectionLabel(text: logged.title)
-            Card(padding: .cardRows) {
-                VStack(spacing: 0) {
-                    ForEach(Array(logged.rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { Hairline() }
-                        Button {
-                            open(row)
-                        } label: {
-                            ListRow(name: row.name, line: row.line, amount: row.amount, unit: row.unit)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                    }
+        ListSection(title: logged.title) {
+            ForEach(Array(logged.rows.enumerated()), id: \.element.id) { index, row in
+                if index > 0 { Hairline() }
+                Button {
+                    open(row)
+                } label: {
+                    ListRow(name: row.name, line: row.line, amount: row.amount, unit: row.unit)
+                        .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
             }
         }
     }

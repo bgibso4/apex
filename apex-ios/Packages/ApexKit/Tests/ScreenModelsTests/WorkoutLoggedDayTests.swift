@@ -106,10 +106,11 @@ struct WorkoutLoggedDayTests {
         #expect(rows.first?.amount == nil)
         let first = try #require(rows.first)
         workout.open(first)
-        guard case .sessionDetail = workout.path.last else {
+        guard case .sessionDetail(let detail) = workout.path.last, case .session(let id) = first.opens else {
             Issue.record("The row did not open its Session detail: \(workout.path)")
             return
         }
+        #expect(detail.id == id)
     }
 
     /// A run's row opens the run, as a run's own row in History does: the Run tab's detail sheet, over the tab.
@@ -143,6 +144,26 @@ struct WorkoutLoggedDayTests {
         }
         #expect(week.logged?.title == "Also logged today")
         #expect(week.logged?.rows.map(\.name) == ["Run"])
+    }
+
+    /// A past day whose own session is done says "Also logged that day" (the demo's `alsoTitle`; not yet confirmed by
+    /// Ben), and two runs that day are two rows, oldest first.
+    @Test func aPastDoneDayWithTwoRunsIsAlsoLoggedThatDay() throws {
+        today.iso = "2026-08-20"
+        try workout("lower-strength-squat", on: "2026-08-17", at: "17:30", minutes: 60)
+        try run(on: "2026-08-17", miles: 2.0, minutes: 20)
+        try run(on: "2026-08-17", miles: 4.0, minutes: 40)
+        let workout = app().workout
+
+        workout.pick(try day("2026-08-17"))
+
+        let week = try week(of: workout)
+        guard case .done = week.card else {
+            Issue.record("Monday's session is not done: \(week.card)")
+            return
+        }
+        #expect(week.logged?.title == "Also logged that day")
+        #expect(week.logged?.rows.map(\.amount) == ["2.0", "4.0"])
     }
 
     /// The distance follows the Distance setting, as everywhere (`Measures`).

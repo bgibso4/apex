@@ -51,7 +51,7 @@ struct ListRow: View {
                     if let unit {
                         HStack(alignment: .firstTextBaseline, spacing: Metric.amountToUnit) {
                             Text(amount)
-                                .font(Tokens.Typography.dayTitle)
+                                .font(Tokens.Typography.rowAmount)
                                 .foregroundStyle(Tokens.Color.text)
                             Text(unit)
                                 .font(Tokens.Typography.metricLabel)

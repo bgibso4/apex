@@ -21,21 +21,16 @@ struct SessionPlanView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.sectionGap) {
             ForEach(plan.sections) { section in
-                VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-                    SectionLabel(text: section.title, note: section.note)
-                    Card(padding: .cardRows) {
-                        VStack(spacing: 0) {
-                            ForEach(Array(section.groups.enumerated()), id: \.offset) { index, group in
-                                if index > 0 {
-                                    Hairline()
-                                }
-                                switch group {
-                                case .rows(let rows):
-                                    list(rows, isInSuperset: false)
-                                case .superset(let rounds, let rows):
-                                    superset(rows, rounds: rounds)
-                                }
-                            }
+                ListSection(title: section.title, note: section.note) {
+                    ForEach(Array(section.groups.enumerated()), id: \.offset) { index, group in
+                        if index > 0 {
+                            Hairline()
+                        }
+                        switch group {
+                        case .rows(let rows):
+                            list(rows, isInSuperset: false)
+                        case .superset(let rounds, let rows):
+                            superset(rows, rounds: rounds)
                         }
                     }
                 }

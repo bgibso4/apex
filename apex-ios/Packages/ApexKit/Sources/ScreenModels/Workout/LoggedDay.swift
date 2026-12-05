@@ -44,11 +44,13 @@ public nonisolated struct LoggedDay: Equatable, Sendable {
     }
 
     /// Another day's session done on this one: its name, and "Monday’s session · 7:02 AM · 1 h 23 m", the day the
-    /// run planned it on. Nil for a workout with no stored id, which nothing could open.
+    /// run planned it on (the first, should one be planned twice). Nil for a workout with no stored id, which nothing
+    /// could open, and for one whose session the run does not plan (a run's workout always is).
     private static func row(of workout: WorkoutRecord, planned: [Day: [RunSession]]) -> LoggedRow? {
         guard let id = workout.id, let place = workout.place,
-            let (plannedOn, session) = planned.lazy.compactMap({ day, sessions in
-                sessions.first { $0.week == place.week && $0.session.id == place.sessionID }.map { (day, $0.session) }
+            let (plannedOn, session) = planned.keys.sorted().lazy.compactMap({ day in
+                planned[day]?.first { $0.week == place.week && $0.session.id == place.sessionID }
+                    .map { (day, $0.session) }
             }).first
         else { return nil }
         let line = ["\(plannedOn.weekday.name)’s session", WorkoutWeek.when(workout)].compactMap(\.self)

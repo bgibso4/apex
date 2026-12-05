@@ -8,7 +8,7 @@ import Training
 /// Design: the All Exercises Demo's sheet (design/export/app/exercises.dc.html: labels 11/700 uppercase, 14 above
 /// the first and 18 above the others, 8 under; the name's field 48 tall, `padding:0 14px`, radius 10, ringed in
 /// the accent; the helper lines 12/500, 8 under; Equipment's capsule 40 tall, `padding:0 12px 0 14px`,
-/// `gap:6px`; the note `FormNoteField`), which is the Exercise Detail Demo's edit sheet. The
+/// `gap:6px`; the note is `FormNoteField`), which is the Exercise Detail Demo's edit sheet. The
 /// demo's Body part pills are ten samples: these are the app's muscles (all-exercises plan, rule 8). The field's
 /// 16/600 has no token: `lead`, 15/600, as Edit session's fields.
 struct ExerciseFormFields<AfterName: View>: View {

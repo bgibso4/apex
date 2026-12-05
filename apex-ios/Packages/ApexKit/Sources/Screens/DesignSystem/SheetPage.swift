@@ -35,7 +35,6 @@ struct SheetPage<Content: View, Trailing: View>: View {
     /// Instance constants: a generic type cannot hold static ones.
     /// The grabber's own room at the top: 8 above it, its 5, and 4 under it.
     private let headerTop: CGFloat = 17
-    private let headerInset: CGFloat = 14
     private let titleToLine: CGFloat = 2
     private let lineToContent: CGFloat = 12
     private let contentBottom: CGFloat = 24
@@ -121,7 +120,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
                         .accessibilityIdentifier("sheet.done")
                 }
             }
-            .padding(.horizontal, headerInset)
+            .padding(.horizontal, Tokens.Spacing.sheetInset)
     }
 
     private var padded: some View {

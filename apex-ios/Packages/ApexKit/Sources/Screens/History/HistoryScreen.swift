@@ -38,14 +38,17 @@ struct HistoryScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // The glass filter button opposite back, blue with a dot while a filter is on (3b).
-                Button("Filter", systemImage: "slider.horizontal.3") { model.isFiltering = true }
-                    .tint(model.filter.isEmpty ? Tokens.Color.text : Tokens.Color.accent)
-                    .overlay(alignment: .topTrailing) {
-                        if !model.filter.isEmpty {
-                            Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
-                        }
+                Button {
+                    model.isFiltering = true
+                } label: {
+                    FilterGlyph(isOn: !model.filter.isEmpty)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if !model.filter.isEmpty {
+                        Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
                     }
-                    .accessibilityIdentifier("history.filter")
+                }
+                .accessibilityIdentifier("history.filter")
             }
         }
         .sheet(isPresented: $model.isFiltering) { HistoryFilterSheet(model: model) }

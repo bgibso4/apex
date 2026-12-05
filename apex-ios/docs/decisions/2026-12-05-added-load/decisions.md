@@ -12,8 +12,8 @@ added load and wrote "70.5%" (`img/2-app-before-70-5.jpg`).
   is of the plate alone. No body weight is kept, no migration. `Exercise.load` (`.added`) is code, on Weighted
   Pull-up and Dips; `Measures.load` writes "+30 lb".
 - Signed where the demos sign it: the overview's Progression, the Lift sheet ("Planned in Pillars · added weight"),
-  the Accessories sheet, Add exercise's picked row; then (next pull request) the summary, the review, Progress and
-  Exercise detail's records.
+  the Accessories sheet, Add exercise's picked row (#382); the summary, the review, Progress (Recent PRs, the lift
+  tile) and Exercise detail's Now, Best, session est. 1RM and rep records (#386).
 - Plain where the demos and Ben's Session detail rule write "45 lb" (session-decisions, turn 1: "No sign on added
   load: a weighted pull-up shows '45 lb', not '+45'"): set rows, the live card, the Workout tab's and a session
   preview's rows, Workout complete, Session detail.
@@ -29,6 +29,19 @@ added load and wrote "70.5%" (`img/2-app-before-70-5.jpg`).
   small loads plan in coarse steps (25, 30, 30, 30, 25, … 40 across the sample's eleven weeks).
 - B5. Nothing added reads "+0 lb" (he rejected "BW" in Session detail, turn 7).
 - B6. An exercise he adds cannot be added-load: New exercise has no control for it and no mock.
+
+**Asked, not yet answered** (the lead's card on Ben's page, 2026-12-05, the six pictures as one card):
+
+- The pictures: a plan line (`img/3-b3-plan-line-overview.jpg`, "+30 lb"), a record's start → end
+  (`img/4-b3-record-start-to-end-summary.jpg`, "+100 → +105"), est. 1RM and a rep record
+  (`img/5-b3-est-1rm-review.jpg`, "Est. 1RM +123", "3 reps +110"), Progress's tile and Recent PRs
+  (`img/6-b3-record-progress.jpg`), and the plain ones: the Workout tab's row (`img/7-b3-plain-workout-tab-row.jpg`)
+  and Session detail (`img/8-b3-plain-session-detail.jpg`). The sample's pull-up loads are test data.
+- (1) The rule: "This rule: signed in plans and records, plain in the workout's screens" (recommended, as built) /
+  "A plus sign everywhere, set rows too" / "No plus sign anywhere".
+- (2) Session detail's PR card: "stays plain, like the rest of that screen" (as built, recommended) / "Sign it,
+  like every other record".
+- B2, B5 and B6 listed for his note.
 
 **Designed and deferred:** the physically right plan for a percentage of a body-plus-plate est. 1RM (the percentage
 of body plus plate, less the body), which needs B2's body weight.

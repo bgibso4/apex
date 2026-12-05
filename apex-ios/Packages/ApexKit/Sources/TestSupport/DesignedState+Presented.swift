@@ -8,7 +8,8 @@ extension DesignedState {
         switch self {
         case .homeCheckIn, .previewLift, .previewBlock, .previewStartAsks, .overviewLift, .overviewBlock,
             .overviewSchedule, .overviewAccessories, .historyFilter, .exercisesFilter, .exercisesNewMatches,
-            .exerciseEdit, .exerciseSetMax, .exerciseAddLink, .liveSetEditor, .liveSetEditorKilograms, .liveTimeEditor,
+            .exerciseEdit, .exerciseSetMax, .exerciseAddLink, .exerciseAddLinkFetched, .liveSetEditor,
+            .liveSetEditorKilograms, .liveTimeEditor,
             .liveSkip,
             .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
             .liveSwap, .liveSwapReason, .liveSwapSuggested, .liveWithoutProgramPicker,
@@ -29,6 +30,8 @@ extension DesignedState {
         case .homeScrolledLongName: 200
         // The mocks are of the tab's foot, where the section is.
         case .progressPastPrograms, .progressPastProgramsEmpty: .infinity
+        // Resources, at Exercise detail's foot (the demo scrolled to its end).
+        case .exerciseResources: .infinity
         default: 0
         }
     }

@@ -18,7 +18,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | Program summary | `docs/areas/program-summary.md` | "Program summary" | 4.8 KB |
 | The Program review | `docs/areas/program-review.md` | new | 3.1 KB |
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
-| Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 5.8 KB |
+| Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 9.9 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |
 | Settings | `docs/areas/settings.md` | new | 2.2 KB |
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |
@@ -126,7 +126,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are eighteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest. So every journey runs on the same Thursday (`-Today`), and Today is still found by its identifier (`home.today`), never by a session's name.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are nineteen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest. So every journey runs on the same Thursday (`-Today`), and Today is still found by its identifier (`home.today`), never by a session's name.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 

@@ -26,11 +26,18 @@ public protocol ExercisesStorage {
     /// The links kept with the exercise `id`, in the order they were added.
     func links(of id: Exercise.ID) throws -> [ExerciseLink]
 
-    /// Keeps a link with the exercise `id`, its title trimmed.
-    func addLink(to id: Exercise.ID, address: String, title: String) throws
+    /// Keeps a link with the exercise `id`, its title trimmed, and gives its id (for its preview).
+    @discardableResult
+    func addLink(to id: Exercise.ID, address: String, title: String) throws -> UUID
 
-    /// Changes the link `id`'s address and title, keeping its place.
+    /// Changes the link `id`'s address and title, keeping its place. Another address lets its preview go.
     func editLink(_ id: UUID, address: String, title: String) throws
+
+    /// Keeps the preview fetched for the link `id` while its address is still `address`: its picture, and its
+    /// title in place of `madeTitle` while the link's is still that one (never one Ben edited). A link removed or
+    /// given another address since keeps nothing.
+    func keepPreview(_ preview: LinkPreview, of id: UUID, at address: String, replacingTitle madeTitle: String)
+        throws
 
     func removeLink(_ id: UUID) throws
 

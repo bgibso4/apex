@@ -137,6 +137,9 @@ struct ApexApp: App {
             try store.startRun(of: id, on: today())
         }
         let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today, now: now)
+        // Resources' link previews, through their one gateway (Ben's pick A, 2026-12-04): Apple's own, on the phone.
+        // A UI test's app reaches no page: none is fetched, and every link keeps today's row.
+        programs.linkPreviews = options.isUITest ? NoLinkPreviews() : SystemLinkPreviews()
         // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
         // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
         // A workout in progress is shown on the lock screen; notifications, through their one gateway: a rest's end

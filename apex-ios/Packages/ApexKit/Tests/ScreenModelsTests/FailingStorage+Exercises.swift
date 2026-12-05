@@ -36,9 +36,16 @@ extension FailingStorage {
         return try store.links(of: id)
     }
 
-    func addLink(to id: Exercise.ID, address: String, title: String) throws {
+    func addLink(to id: Exercise.ID, address: String, title: String) throws -> UUID {
         if failsWrites { throw Failed() }
-        try store.addLink(to: id, address: address, title: title)
+        return try store.addLink(to: id, address: address, title: title)
+    }
+
+    func keepPreview(_ preview: LinkPreview, of id: UUID, at address: String, replacingTitle madeTitle: String)
+        throws
+    {
+        if failsWrites { throw Failed() }
+        try store.keepPreview(preview, of: id, at: address, replacingTitle: madeTitle)
     }
 
     func editLink(_ id: UUID, address: String, title: String) throws {

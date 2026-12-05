@@ -36,6 +36,7 @@ enum Migrations {
         migrator.registerMigration("v23") { database in try database.execute(sql: workoutExerciseSets) }
         migrator.registerMigration("v24") { database in try database.execute(sql: workoutProgressionSeconds) }
         migrator.registerMigration("v25") { database in try database.execute(sql: workoutWithoutProgramV25) }
+        migrator.registerMigration("v26") { database in try database.execute(sql: exerciseLinkPreviewV26) }
         return migrator
     }()
 }

@@ -21,7 +21,24 @@ struct LiveWorkoutSwapTests {
     }
 
     private func rowIDs(_ picker: ExercisePicker?) -> [Exercise.ID] {
-        (picker?.sections ?? []).flatMap(\.rows).map(\.id)
+        (picker?.list ?? []).flatMap(\.rows).map(\.id)
+    }
+
+    /// Ben, 2026-12-05: "Swap, the list under Suggested: Flat rows", as Add exercise's list: one label, Recent's
+    /// order, the same rows, without what the workout holds.
+    @Test func swapsListIsAddExercisesFlatRowsWithoutWhatTheWorkoutHolds() throws {
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        let list = try #require(live.picker?.list)
+        #expect(list.map(\.label) == ["All exercises"])
+        #expect(list.map(\.note) == ["Recent"])
+        #expect(list[0].rows.allSatisfy { !$0.isInWorkout })
+        live.openAdd()
+        let added = try #require(live.picker?.list)
+        let expected = added[0].rows.filter { !$0.isInWorkout && $0.id != "barbell-row" }.map(\.id)
+        live.picker = nil
+        live.swapTapped("barbell-row")
+        #expect(rowIDs(live.picker) == expected)
     }
 
     @Test func swapIsOfferedUntilASetIsLogged() throws {

@@ -228,14 +228,14 @@ struct ExercisePickerTests {
                 ["hammer-row", "Hammer Row", "Same muscles · machine", "Never done", "–"],
                 ["landmine-explosive-row", "Landmine Explosive Row", "Same muscles", "Never done", "–"],
             ])
-        #expect(!picker.sections.isEmpty)
+        #expect(!picker.list.flatMap(\.rows).isEmpty)
 
         picker.pickReason(.machineBusy)
         #expect(picker.suggested.map(\.id) == ["lat-pulldown", "landmine-explosive-row", "hammer-row"])
 
         picker.search = "row"
         #expect(picker.suggested.isEmpty)
-        #expect(picker.sections.flatMap(\.rows).contains { $0.id == "hammer-row" })
+        #expect(picker.list.flatMap(\.rows).contains { $0.id == "hammer-row" })
         picker.search = " "
         #expect(!picker.suggested.isEmpty)
     }

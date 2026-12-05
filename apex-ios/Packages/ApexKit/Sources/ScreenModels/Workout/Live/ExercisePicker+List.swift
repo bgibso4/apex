@@ -2,7 +2,8 @@ import Core
 import Training
 
 /// Add exercise's list (APEX README, "Workout session, Add exercise"; the live demo's `aRow` and `aHead`): every
-/// exercise in every order, narrowed by the filter and the search alone. Recent, newest first, never done after,
+/// exercise in every order, narrowed by the filter and the search alone. Swap's list under Suggested is the same,
+/// in Recent's order, without what the workout holds (Ben, 2026-12-05: "Flat rows"). Recent, newest first, never done after,
 /// those already in today's workout last; A to Z, a label per letter; Most done, the most workouts first.
 extension ExercisePicker {
     /// The list's one order at a time, picked on the Filter page (`SORTS`).
@@ -39,7 +40,9 @@ extension ExercisePicker {
     /// Add exercise's list, in `order`. The exercise New exercise came back with is listed whatever the filter
     /// while the search holds it, and first: in A to Z, under its letter.
     public var list: [Section] {
-        var items = page.shown(matching: search, filter: filter).filter { !swappedOut.contains($0.exercise.id) }
+        // Swap leaves out what the workout holds; Add exercise only what was swapped out today.
+        let leftOut = purpose == .add ? swappedOut : excluded
+        var items = page.shown(matching: search, filter: filter).filter { !leftOut.contains($0.exercise.id) }
         if let brought, !items.contains(where: { $0.exercise.id == brought }),
             let item = page.shown(matching: search, filter: ExerciseFilter()).first(where: { $0.exercise.id == brought }
             )

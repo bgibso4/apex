@@ -153,6 +153,21 @@ struct ExercisePickerTests {
         #expect(try !row("lat-pulldown", try #require(live.picker)).isPicked)
     }
 
+    /// A load added to the body is signed, as the demo's Chest Dip ("3 sets of 8 at +25 lb"); its history line,
+    /// a record of sets, keeps the plain number (issue 375, B3). Picked in a workout without a program, where the
+    /// pull-up is not already in today's.
+    @Test func aPickedRowOfALoadAddedToTheBodySignsIt() throws {
+        let sets = [1: SetValues(pounds: 45, reps: 5), 2: SetValues(pounds: 45, reps: 5)]
+        try done(daysAgo: 7, week: 2, ["weighted-pull-up": sets])
+        let app = fixture.appWithNoProgram()
+        app.home.logWithoutProgram()
+        let live = try #require(app.workout.live)
+        live.openAdd()
+        #expect(try row("weighted-pull-up", try #require(live.picker)).history == "2 × 45 lb × 5")
+        live.pickRow("weighted-pull-up")
+        #expect(try row("weighted-pull-up", try #require(live.picker)).line == "2 sets of 5 at +45 lb, from last time")
+    }
+
     /// A timed set reads as a clock, with its weight when it has one; a set with no weight has no "at".
     @Test func aTimedOrBodyweightRowSaysItsOwnAmount() throws {
         let carry = [1: SetValues(pounds: 70, seconds: 45), 2: SetValues(pounds: 70, seconds: 40)]

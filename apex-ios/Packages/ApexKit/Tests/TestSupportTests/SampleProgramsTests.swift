@@ -52,14 +52,17 @@ struct SampleProgramsTests {
         #expect(summit.blocks.map(\.accessories) == ["3×10–12", "3×8", "2 sets", nil])
     }
 
-    /// Pillars' main lifts are the four the overview demo's Progression lists, and every planned weight is the one
-    /// its lift sheets draw (`design/export/app/program.dc.html`).
+    /// Pillars' main lifts are the four the overview demo's Progression lists, and every planned weight of the three
+    /// barbell lifts is the one its lift sheets draw (`design/export/app/program.dc.html`).
     @Test func pillarsMainLiftsPlanTheOverviewDemosWeights() throws {
         let pillars = try #require(Program.samples.first { $0.id == "pillars" })
         let demo: [Exercise.ID: [Int]] = [
             "back-squat": [240, 250, 260, 265, 220, 275, 285, 300, 240, 325, 350],
             "bench-press": [175, 185, 190, 195, 165, 205, 210, 225, 175, 240, 260],
             "trap-bar-deadlift": [270, 280, 290, 300, 250, 310, 320, 340, 270, 365, 390],
+            // The demo's added weight (+25, +27, +29, … +54) is no 5 lb step and follows no one est. 1RM: these are
+            // the steps nearest its week 3, the one the overview draws (+30 for its +29; issue 375, B4).
+            "weighted-pull-up": [25, 30, 30, 30, 25, 30, 30, 35, 25, 35, 40],
         ]
 
         #expect(

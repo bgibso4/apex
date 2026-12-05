@@ -60,6 +60,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x8C / 255)
         static let halo = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
+        static let linkPictureBackdrop = SwiftUI.Color(
+            .sRGB, red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, opacity: 1)
         static let listLine = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let moss = SwiftUI.Color(

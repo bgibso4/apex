@@ -105,6 +105,24 @@ struct ProgramReviewReplayTests: SummaryTesting {
             ])
     }
 
+    /// The bar is moss through the week the run ended in, and no further: in its first week, in Hypertrophy's last
+    /// (week 5) and in Strength's first (week 6). Each a Wednesday, in that week whichever day the week opens on.
+    @Test(arguments: [
+        ("2026-08-05", 1, [1, 0, 0]),
+        ("2026-09-02", 5, [5, 0, 0]),
+        ("2026-09-09", 6, [5, 1, 0]),
+    ])
+    func theBarIsMossThroughTheWeekItEndedIn(ended: String, week: Int, reached: [Int]) throws {
+        try fixture.store.startRun(of: "pillars", on: try day("2026-08-03"))
+        try done(week: 1, session: "lower-strength-squat")
+        try fixture.store.endRun(on: try day(ended))
+
+        let opening = try replayed(on: home())
+
+        #expect(opening.eyebrow == "Ended in week \(week)")
+        #expect(opening.blocks.map(\.reached) == reached)
+    }
+
     /// The summary's date line and the story read the one rule: ended before the run's last day is ended early.
     @Test func theSummaryAndTheStoryAgreeOnEndedEarly() throws {
         try endedEarly()

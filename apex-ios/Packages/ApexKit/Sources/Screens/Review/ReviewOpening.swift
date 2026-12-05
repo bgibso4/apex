@@ -3,9 +3,9 @@ import SwiftUI
 
 /// Frame 1: "Program complete", the program's name large, its weeks and dates, and a moss bar per block as wide as
 /// its share of the weeks, its name under it. A run ended early says "Ended in week 3" in grey, each bar moss only
-/// over the weeks it reached, on the empty track of the weeks drawn by what is done in them (h-story-ended-early). The
-/// demo's measurements: the name 12 under the eyebrow, the line 8
-/// under it, the bar 22 under that, 6 tall with 3 corners, 4 apart, a name 6 under its bar.
+/// over the weeks it reached, on the empty track of the weeks drawn by what is done in them (h-story-ended-early).
+/// The demo's measurements: the name 12 under the eyebrow, the line 8 under it, the bar 22 under that, 6 tall with 3
+/// corners, 4 apart, a name 6 under its bar.
 struct ReviewOpening: View {
     let opening: ProgramReview.Opening
 

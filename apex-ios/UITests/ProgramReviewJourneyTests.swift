@@ -2,9 +2,9 @@ import XCTest
 
 /// The Program review: open over the app after the run's last session, tapped through its six frames (the right half
 /// goes on, the left half back), the Personal records opened in place with "and N more", then View program summary,
-/// its Replay the story opening the story again with ✕ back on the summary, and its Back to Home. It starts on the review's first frame (`review.program`, the sample Pillars done to its last
-/// session): Done opening the review is the models' to prove, on the Mac (`ProgramReviewWiringTests`), as is every
-/// number the frames show.
+/// its Replay the story opening the story again with ✕ back on the summary, and its Back to Home. It starts on the
+/// review's first frame (`review.program`, the sample Pillars done to its last session): Done opening the review is
+/// the models' to prove, on the Mac (`ProgramReviewWiringTests`), as is every number the frames show.
 @MainActor
 final class ProgramReviewJourneyTests: XCTestCase {
     override func setUp() {

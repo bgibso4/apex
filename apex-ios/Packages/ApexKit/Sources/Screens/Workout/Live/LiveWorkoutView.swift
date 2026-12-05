@@ -22,6 +22,8 @@ struct LiveWorkoutView: View {
         static let bar: CGFloat = 3
         static let barToLine: CGFloat = 6
         static let headerToTabs: CGFloat = 14
+        /// "Finish workout" to its "· 5 left": the demo's quiet end button, `gap:8px`.
+        static let leftGap: CGFloat = 8
         /// The bar's progress bar sits this far under the bar's row, as the demo's does under its ••• row.
         static let rowToBar: CGFloat = 8
         /// The demo's eyebrow sits 10 under the 44 pt row of •••, which the system's bar draws 54 pt tall: what
@@ -261,13 +263,20 @@ struct LiveWorkoutView: View {
                 .tonal
             } else {
                 switch button {
-                case .continue(isReady: true), .finish(.everyExerciseStarted): .accent
+                case .continue(isReady: true, _), .finish(.everyExerciseStarted): .accent
                 case .finish(.everySetLogged): .moss
                 case .continue, .finish: .tonal
                 }
             }
-        return Button(button.title) {
+        return Button {
             if case .continue = button { model.continueOn() } else { model.askToFinish() }
+        } label: {
+            HStack(spacing: Metric.leftGap) {
+                Text(button.title)
+                if let left = button.left {
+                    Text(left).foregroundStyle(Tokens.Color.textMuted)
+                }
+            }
         }
         .buttonStyle(EndButtonStyle(fill: fill))
         .disabled(!model.canEnd)

@@ -147,9 +147,10 @@ import Training
     /// running (`LiveWorkout.untouched`).
     public func endButton(of part: WorkoutPart) -> EndButton {
         guard part == parts.last || parts.isEmpty else {
-            let done =
-                part == .exercises ? workout.notStarted == 0 : protocols(of: part).allSatisfy(\.isTicked)
-            return .continue(isReady: done)
+            guard part == .exercises else {
+                return .continue(isReady: protocols(of: part).allSatisfy(\.isTicked), left: 0)
+            }
+            return .continue(isReady: workout.notStarted == 0, left: workout.notStarted)
         }
         return .finish(workout.finish)
     }

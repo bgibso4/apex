@@ -11,8 +11,8 @@ struct ProtocolCardView: View {
     let toggleSteps: (String) -> Void
 
     private enum Metric {
-        /// The demo's row: 64 tall, the name over its line.
-        static let rowHeight: CGFloat = 64
+        /// The demo's row: 56 tall (`min-height:56px`, `warmRows` and `postRows`), the name over its line.
+        static let rowHeight: CGFloat = 56
         static let nameToLine: CGFloat = 2
         /// The demo's open steps: `padding: 0 10 10 0` under the row; each step `padding: 7px 0`, `gap: 10px`, its
         /// number 14 wide.

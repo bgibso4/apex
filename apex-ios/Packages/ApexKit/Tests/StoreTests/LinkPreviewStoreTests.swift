@@ -143,6 +143,23 @@ struct LinkPreviewStoreTests {
         #expect(try pictures(in: folder) == ["\(Stored.id(kept)).jpg"])
     }
 
+    /// A sweep that fails (here the pictures' folder is a file, so it cannot be listed) never keeps the database
+    /// from opening: the sweep only tidies (the second agent's review, 2026-12-05).
+    @Test func aSweepThatFailsStillOpensTheDatabase() throws {
+        let folder = TemporaryFolder()
+        defer { folder.remove() }
+        _ = try Store(.file(folder.database)).addLink(
+            to: "back-squat", address: "https://youtu.be/a", title: "YouTube video")
+        let previews = Store.previewsFolder(of: folder.database)
+        // try?: there may be no folder yet; the next line needs none.
+        try? FileManager.default.removeItem(at: previews)
+        try Data([1]).write(to: previews)
+
+        let store = try Store(.file(folder.database))
+
+        #expect(try store.links(of: "back-squat").count == 1)
+    }
+
     /// A database restored without its pictures (the backup copy has none) shows the link tile, not a failure.
     @Test func aPictureMissingFromItsFolderReadsAsNoPicture() throws {
         let folder = TemporaryFolder()

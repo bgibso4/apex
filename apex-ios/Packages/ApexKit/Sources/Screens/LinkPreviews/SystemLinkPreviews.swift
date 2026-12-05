@@ -9,8 +9,8 @@ import UIKit
 /// tile: a site's icon (Instagram often gives only that) leaves the link tile.
 public final class SystemLinkPreviews: LinkPreviews {
     private nonisolated enum Metric {
-        /// The row's tile (`LinkTile`, the demo's 84 × 52), at the phone's 3×.
-        static let tile = CGSize(width: 84, height: 52)
+        /// The row's tile, at the phone's 3×.
+        static let tile = LinkTile.size
         static let scale: CGFloat = 3
         static let quality: CGFloat = 0.8
         /// A fetch that has not answered in this time fails: the row stays today's.

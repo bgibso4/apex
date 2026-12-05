@@ -40,7 +40,7 @@ public struct Store: Sendable {
         }
         guard try !queue.read(Migrations.migrator.hasBeenSuperseded) else { throw StoreError.newerSchema }
         try Migrations.migrator.migrate(queue)
-        try sweepPreviews()
+        sweepPreviewsOrLog()
     }
 
     /// The one way a statement that changes rows is run: in a transaction, and then the bell rings, so no write

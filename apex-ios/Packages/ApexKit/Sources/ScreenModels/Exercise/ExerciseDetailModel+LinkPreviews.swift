@@ -20,10 +20,11 @@ extension ExerciseDetailModel {
     }
 
     /// Add link's Title, typed: his from then on, never overwritten by the page's. One line: a return keeps the link.
+    /// A write of what it already shows (the field writes once more as it is left) is not typing.
     public func typeAddLinkTitle(_ text: String) {
         guard linkBeingAdded != nil else { return }
         let line = text.filter { !$0.isNewline }
-        titleBeingAdded = line
+        if line != addLinkTitle { titleBeingAdded = line }
         if line != text { addLink() }
     }
 

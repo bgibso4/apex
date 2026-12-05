@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import GRDB
+import OSLog
 
 /// A link's preview (migration `v27`): its picture is a JPEG file in the store's `previews` folder, named for the
 /// link (`<id>.jpg`), so the database the backup copies stays small; a database restored without its pictures shows
@@ -59,6 +60,17 @@ extension Store {
     }
 
     /// Removes every picture in the folder that no link names: a removed link's, and an old address's.
+    /// The sweep at opening: a failure is logged and the database opens all the same, since a picture left over only
+    /// takes room.
+    func sweepPreviewsOrLog() {
+        do {
+            try sweepPreviews()
+        } catch {
+            Logger(subsystem: "com.cadre.apex", category: "Store").error(
+                "The link pictures could not be swept: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     func sweepPreviews() throws {
         guard FileManager.default.fileExists(atPath: previews.path) else { return }
         let named = Set(

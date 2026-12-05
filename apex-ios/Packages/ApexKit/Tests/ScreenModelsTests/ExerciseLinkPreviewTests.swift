@@ -114,6 +114,34 @@ struct ExerciseLinkPreviewTests: ProgressTesting {
         #expect(link.title == "Bracing cues" && link.image == squats.image)
     }
 
+    /// A field writes its text once more as it is left: a Title write that changes nothing is not typing, so the
+    /// page's title still arrives (the second agent's review, 2026-12-05).
+    @Test func aTitleFieldLeftUnchangedStillTakesThePagesTitle() async throws {
+        let (model, _) = try detail(["https://youtu.be/ab": squats])
+        model.openAddLink()
+        model.typeLink("youtu.be/ab")
+        model.typeAddLinkTitle(model.addLinkTitle)
+        gate.open()
+        await until { model.sheetPreview?.isFetching == false }
+        #expect(model.addLinkTitle == "Pause squats")
+        model.addLink()
+        await until { model.fetchingLinks.isEmpty }
+        #expect(model.links.first?.title == "Pause squats")
+    }
+
+    @Test func editLinksTitleLeftUnchangedFollowsTheNewPage() async throws {
+        let (model, _) = try detail(["https://youtu.be/cd": bench])
+        try fixture.store.addLink(to: "back-squat", address: "https://youtu.be/ab", title: "YouTube video")
+        model.storageChanged()
+        model.appear()
+        model.openEdit(try #require(model.links.first))
+        model.typeLinkTitle(try #require(model.linkBeingEdited?.title))
+        model.linkBeingEdited?.address = "youtu.be/cd"
+        gate.open()
+        await until { model.sheetPreview?.isFetching == false }
+        #expect(model.linkBeingEdited?.title == "Bench arch")
+    }
+
     /// A failure (offline, a timeout, a page that says nothing) shows no error: the row is today's.
     @Test func aFailedFetchLeavesTodaysRow() async throws {
         let (model, _) = try detail([:])

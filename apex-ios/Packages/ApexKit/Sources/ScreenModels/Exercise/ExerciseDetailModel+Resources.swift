@@ -114,8 +114,9 @@ extension ExerciseDetailModel {
 /// A link in Edit link's sheet, as it is being changed.
 public struct LinkDraft: Equatable, Sendable {
     public let link: ExerciseLink
-    /// Its Title: once he changes it, his, and the new page's title never replaces it.
-    public var title: String { didSet { titleTyped = true } }
+    /// Its Title: once he changes it, his, and the new page's title never replaces it. A write of the same text (the
+    /// field writes once more as it is left) changes nothing.
+    public var title: String { didSet { if title != oldValue { titleTyped = true } } }
     public var address: String
     private(set) var titleTyped = false
 

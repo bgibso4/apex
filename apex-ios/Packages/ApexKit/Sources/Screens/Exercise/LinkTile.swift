@@ -11,9 +11,10 @@ struct LinkTile: View {
     var isFetching = false
     var showsPlay = false
 
+    /// The tile, 84 × 52: the picture a preview keeps is cut to it (`SystemLinkPreviews`).
+    nonisolated static let size = CGSize(width: 84, height: 52)
+
     private enum Metric {
-        static let width: CGFloat = 84
-        static let height: CGFloat = 52
         static let mark: CGFloat = 18
         static let disc: CGFloat = 26
         static let play: CGFloat = 14
@@ -23,7 +24,7 @@ struct LinkTile: View {
     var body: some View {
         RoundedRectangle(cornerRadius: Tokens.Radius.nested)
             .fill(Tokens.Color.tonalFill)
-            .frame(width: Metric.width, height: Metric.height)
+            .frame(width: Self.size.width, height: Self.size.height)
             .overlay { content }
             .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.nested))
             .overlay {
@@ -39,7 +40,7 @@ struct LinkTile: View {
             Image(uiImage: picture)
                 .resizable()
                 .scaledToFill()
-                .frame(width: Metric.width, height: Metric.height)
+                .frame(width: Self.size.width, height: Self.size.height)
                 .overlay {
                     if showsPlay { playMark }
                 }

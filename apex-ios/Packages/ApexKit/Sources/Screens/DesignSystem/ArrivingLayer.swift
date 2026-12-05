@@ -20,8 +20,8 @@ extension AnyTransition {
 
 /// How far the layer has come in, 0 to 1. Animatable, so it follows the way in frame by frame, its delay included,
 /// where a plain value would be at its end from the first frame. Until 1, a clear cover over the layer takes the
-/// touch. The cover is always there and only stops taking touches: inserted and removed, it went out through a
-/// transition under the way in's animation, delay and all, and took touches for that long again.
+/// touch. The cover is always there and only stops taking touches: were it inserted and removed instead, its removal
+/// would ride the way in's animation, delay and all, and take touches that long again.
 private struct ArrivingLayer: ViewModifier, Animatable {
     var arrived: Double
 

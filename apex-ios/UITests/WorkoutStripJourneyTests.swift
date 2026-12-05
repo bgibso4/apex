@@ -20,7 +20,7 @@ final class WorkoutStripJourneyTests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)["workout.day"].appears(within: 5),
             failure(in: app, "The Workout tab does not show the day's card"))
-        let today = Calendar(identifier: .gregorian).component(.weekday, from: .now) - 1
+        let today = Calendar(identifier: .gregorian).component(.weekday, from: JourneyDay.noon) - 1
         let another = today == lastDayOfTheStrip ? today - 1 : today + 1
         let todays = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Today · '")).firstMatch
         XCTAssertTrue(todays.exists, "The Workout tab did not open on today")

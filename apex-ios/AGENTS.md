@@ -110,6 +110,7 @@ Debug builds only, so APEX Dev only; a Release build ignores them. Parsed in `Co
 | `-Maxes` | with `-UITest -FreshData` only: the fresh database starts with 200 lb for every main lift, so Start asks for no est. 1RM (only `StartAsksJourneyTests` walks the ask) |
 | `-RunTwoDaysAgo` | with `-UITest -FreshData` only: the fresh database starts with a run two days back and no Pain after, so Home's check-in asks about it (`CheckInJourneyTests`) |
 | `-Running <program id>` | with `-UITest -FreshData` only: the fresh database starts with that program running from today, so only Start's own journeys walk Start |
+| `-Today <yyyy-mm-dd>` | with `-UITest` only: the app's one clock is moved by whole days to that day, the time of day real (`LaunchClock`). Every journey's launch passes Thursday 2026-08-20 (`JourneyDay`) |
 | `-Weight lb\|kg`, `-Distance mi\|km` | the real app stores that units setting at launch, and it stays until a flag or Settings changes it. A value that is no unit is ignored |
 
 ## Import line
@@ -125,7 +126,7 @@ A new test target must be added to the `Fast` scheme in `project.yml` (`ScreensT
 
 - **Mac tests prove behaviour:** every rule, state change and edge case, through the screen models and domain logic. They run in `make fast`, in milliseconds each.
 - **Pictures prove appearance:** one image per designed state, on the simulator. About 0.9 s each.
-- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are seventeen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest, so Today is found by its identifier (`home.today`), never by a session's name or Start Workout.
+- **Journeys prove wiring:** the real app, launched, with a real database on disk, moving between screens, killed and restored. There are seventeen; what each walks and its time: `docs/areas/journeys.md`. A journey asserts nothing that depends on the day it runs: on a Saturday Ben's programs rest. So every journey runs on the same Thursday (`-Today`), and Today is still found by its identifier (`home.today`), never by a session's name.
 
 A behaviour is tested through its screen model on the Mac, never by a journey.
 

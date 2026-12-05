@@ -166,22 +166,30 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                // The small title stays centred on the buttons' row, whether a line is under it or not (APEX
-                // README: "centered on the gear's row"): an unseen copy of the line above it balances the one under
-                // it.
-                VStack(spacing: smallToLine) {
-                    if let subheader {
-                        barLine(subheader).hidden()
-                    }
-                    smallOnTheGrid.opacity(reveal.small)
-                    if let subheader {
-                        barLine(subheader).opacity(reveal.line)
-                    }
-                }
-                // As wide as the room the buttons leave, whatever the line's length: iOS keeps an item no wider on
-                // the screen's centre, and the line is cut (Ben, 2026-12-04: "left adjusted again").
-                .frame(width: barRoom)
+                barTitle
             }
+        }
+    }
+
+    /// The bar's centre item: the small title, and the line under it when the page has one.
+    ///
+    /// With a line, the item is as wide as the room the buttons leave, whatever the line's length: iOS keeps an item
+    /// no wider on the screen's centre, and the line is cut (Ben, 2026-12-04: "left adjusted again"). Without one, it
+    /// is the small title's own width. An item framed to the room is sometimes never put in the bar by iOS, and is
+    /// missing from the first frame until the page is built again: Progress's small title was missing in 9 of 720
+    /// pictures framed to the room and in none of 480 at its own width (2026-12-04). A line still needs the room.
+    @ViewBuilder private var barTitle: some View {
+        if let subheader {
+            // The small title stays centred on the buttons' row (APEX README: "centered on the gear's row"): an
+            // unseen copy of the line above it balances the one under it.
+            VStack(spacing: smallToLine) {
+                barLine(subheader).hidden()
+                smallOnTheGrid.opacity(reveal.small)
+                barLine(subheader).opacity(reveal.line)
+            }
+            .frame(width: barRoom)
+        } else {
+            smallOnTheGrid.opacity(reveal.small)
         }
     }
 

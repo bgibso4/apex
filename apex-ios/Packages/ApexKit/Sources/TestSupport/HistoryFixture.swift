@@ -227,6 +227,7 @@ extension DesignedState {
             try HistoryFixture.write(into: $0, programs: Program.samplesForHistory, forSummary: true)
             try exercisesAddedAndArchived(in: $0)
         }
+        setLinkPreviews(on: programs)
         let app = AppModel(selectedTab: .progress, home: HomeModel(programs: programs))
         // The tab reads when first shown: shown here, so the demo's taps land on a page.
         app.progress.appear()
@@ -246,7 +247,8 @@ extension DesignedState {
                 exercises.newExercise?.draft.name = "Press"
             }
         case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseSetMax,
-            .exerciseSetByHand, .exerciseArchiveAsk, .exerciseAddLink, .exercisesArchived, .exerciseKilograms:
+            .exerciseSetByHand, .exerciseArchiveAsk, .exerciseAddLink, .exerciseAddLinkFetched, .exerciseResources,
+            .exercisesArchived, .exerciseKilograms:
             openExercise(on: app.progress)
         default: break
         }
@@ -255,99 +257,6 @@ extension DesignedState {
 }
 
 extension DesignedState {
-    /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
-    /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
-    @MainActor private func openExercise(on progress: ProgressModel) {
-        // Every exercise state but these four opens on Back Squat's tile.
-        if ![.exerciseAccessory, .exerciseArchiveAsk, .exerciseLongName, .exercisesArchived].contains(self) {
-            openSquat(on: progress)
-            if case .exercise(let detail, nil) = progress.path.last { openSheet(over: detail) }
-            return
-        }
-        progress.openAllExercises()
-        guard case .allExercises(let exercises)? = progress.path.first else { return }
-        switch self {
-        case .exerciseAccessory: exercises.open("hammer-curl")
-        case .exerciseArchiveAsk: exercises.open("back-squat")
-        case .exerciseLongName:
-            guard let id = exercises.sections.flatMap(\.rows).first(where: { $0.name == Self.longName })?.id
-            else { return }
-            exercises.open(id)
-        default: exercises.openArchived()
-        }
-    }
-
-    /// Edit exercise's sheet, Set est. 1RM's with the mock's 320 typed (e2a), or Add link's, empty, over Back Squat.
-    @MainActor private func openSheet(over detail: ExerciseDetailModel) {
-        switch self {
-        case .exerciseEdit: detail.openEdit()
-        case .exerciseSetMax:
-            detail.openSetMax()
-            detail.settingMax?.draft = "320"
-        case .exerciseAddLink: detail.openAddLink()
-        default: break
-        }
-    }
-
-    /// The Long Name demo's exercise (46a): an added one, so it has no history.
-    private static let longName = "Single-Arm Dumbbell Romanian Deadlift"
-
-    /// What the exercise states add to the sample: the Long Name demo's exercise; Back Squat's note (Exercise detail
-    /// and Edit exercise) and Resources' links (Exercise detail, under the fold); and for the Archived screen Back
-    /// Squat archived the day before and Hammer Curl in July; for a kilograms state, the Weight setting at kg.
-    private func exercisesAddedAndArchived(in store: Store) throws {
-        if [.progressKilograms, .exerciseKilograms].contains(self) { try store.setWeightUnit(.kilograms) }
-        if self == .exerciseLongName { try store.add(ExerciseFields(name: Self.longName)) }
-        // e3c: 320 set by hand after the sample's last squat, so Now is his.
-        if self == .exerciseSetByHand { try store.setEstimatedMax(320, for: "back-squat") }
-        // The demo's Back Squat has its note, which Edit exercise shows, and Resources' links under the fold.
-        if self == .exerciseMain || self == .exerciseEdit {
-            let squat = Exercise.backSquat.fields
-            try store.edit(
-                "back-squat",
-                to: ExerciseFields(
-                    name: squat.name,
-                    muscles: squat.muscles,
-                    equipment: squat.equipment,
-                    liftType: squat.liftType,
-                    progressionStep: squat.progressionStep,
-                    note: "Heels elevated on the wedge. Belt on from 275. Brace before the unrack, not after."
-                ))
-        }
-        if self == .exerciseMain {
-            let addresses = [
-                "https://www.youtube.com/watch?v=bEv6CCg2BC8", "https://www.instagram.com/reel/Cq7d1Lk2",
-                "https://www.strongerbyscience.com/how-to-squat",
-            ]
-            // A second apart, so their order is the same in every picture.
-            for (place, address) in addresses.enumerated() {
-                try store.restoreLink(
-                    ExerciseLink(
-                        id: UUID(),
-                        exerciseID: "back-squat",
-                        address: address,
-                        title: ResourceLink.title(of: address),
-                        added: Date(timeIntervalSince1970: 1_787_000_000 + Double(place))
-                    ))
-            }
-        }
-        if self == .exercisesArchived {
-            try store.archive("back-squat", on: .fixture("2026-09-23"))
-            try store.archive("hammer-curl", on: .fixture("2026-07-02"))
-        }
-    }
-
-    /// Exercise detail's demo: Back Squat's tile tapped on Progress, its explanation open for What is.
-    @MainActor private func openSquat(on progress: ProgressModel) {
-        progress.appear()
-        guard case .loaded(let page)? = progress.page, let tile = page.lifts.first(where: { $0.id == "back-squat" })
-        else { return }
-        progress.open(tile)
-        if self == .exerciseWhatIs, case .exercise(let detail, nil) = progress.path.last {
-            detail.explanationOpen = true
-        }
-    }
-
     /// The day the Calendar demo's chip picks for a day state: Done Thu Aug 13, Two sessions Tue Aug 18, Missed Mon
     /// Aug 17, Upcoming Mon Aug 24, Rest Wed Aug 19, Run day Fri Aug 14, Rest + run Sun Aug 16. Nil for any other state.
     var pickedInCalendar: String? {

@@ -128,6 +128,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
     case exerciseAddLink = "exercise.addLink"
+    case exerciseAddLinkFetched = "exercise.addLinkFetched"
+    case exerciseResources = "exercise.resources"
     case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
@@ -186,8 +188,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exerciseAddLink, .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty,
-            .pastProgramsList:
+            .exerciseAddLink, .exerciseAddLinkFetched, .exerciseResources, .exercisesArchived, .progressPastPrograms,
+            .progressPastProgramsEmpty, .pastProgramsList:
             // Past programs have a sample of their own.
             return isPastPrograms ? pastPrograms() : progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:

@@ -18,7 +18,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | Program summary | `docs/areas/program-summary.md` | "Program summary" | 4.8 KB |
 | The Program review | `docs/areas/program-review.md` | new | 3.1 KB |
 | The Progress tab | `docs/areas/progress.md` | "Progress" | 3.8 KB |
-| Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 5.8 KB |
+| Exercise detail | `docs/areas/exercise-detail.md` | "Exercise detail" | 9.9 KB |
 | All exercises | `docs/areas/all-exercises.md` | "All exercises" | 2.6 KB |
 | Settings | `docs/areas/settings.md` | new | 2.2 KB |
 | A pushed screen, a tab's page (`TabPage`), a card, its press or anything that grows open, or any motion | `docs/areas/pushed-screens-and-motion.md` | "Pushed screens and motion" | 10.9 KB |

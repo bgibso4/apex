@@ -45,31 +45,12 @@ enum HistoryFixture {
         for (id, first, end) in [
             ("foundations", foundationsStart, pillarsStart.adding(days: -1)), ("pillars", pillarsStart, end),
         ] {
-            guard let program = programs.first(where: { $0.id == id }) else { fatalError("No sample \(id)") }
-            try store.startRun(of: id, on: first)
-            var day = first
-            while day <= end {
-                let week = day.days(since: first) / 7 + 1
-                if day == twoADay, let squat = program.sessions(on: .monday).first {
-                    // Monday's session, done the next morning, then the day's own in the evening (9b).
-                    let monday = day.adding(days: -1).iso
-                    try writer.done(squat, week: week, of: program, on: day, at: 6 * 60 + 10, records: monday)
-                    for session in program.sessions(on: day.weekday) {
-                        try writer.done(session, week: week, of: program, on: day, at: 18 * 60 + 40)
-                    }
-                } else if !missed.contains(day) {
-                    for session in program.sessions(on: day.weekday) {
-                        let short = (Int(day.iso.suffix(2)) ?? 1).isMultiple(of: 4)
-                        try writer.done(session, week: week, of: program, on: day, short: short)
-                    }
-                }
-                day = day.adding(days: 1)
-            }
+            try writer.run(of: id, in: programs, from: first, through: end, missed: missed, twoADay: twoADay)
         }
     }
 
     /// Logs workouts, keeping each exercise's weight from one to the next.
-    private struct Writer {
+    struct Writer {
         let store: Store
         let forSummary: Bool
         var weights: [Exercise.ID: Double] = [:]
@@ -159,9 +140,11 @@ enum HistoryFixture {
 }
 
 extension DesignedState {
-    /// A state drawn from the History demo's sample: History's, or Calendar's.
+    /// A state drawn from the History demo's sample: History's, Calendar's, or a workout without a program read back
+    /// over it.
     @MainActor func fromHistorySample() -> AppModel {
-        self == .historyList || self == .historyFilter ? history() : calendar()
+        if isWithoutProgramRead { return withoutProgramRead() }
+        return self == .historyList || self == .historyFilter ? history() : calendar()
     }
 
     /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample
@@ -265,7 +248,7 @@ extension DesignedState {
                 exercises.newExercise?.draft.name = "Press"
             }
         case .exerciseMain, .exerciseWhatIs, .exerciseAccessory, .exerciseLongName, .exerciseEdit, .exerciseSetMax,
-            .exerciseSetByHand, .exerciseArchiveAsk, .exercisesArchived, .exerciseKilograms:
+            .exerciseSetByHand, .exerciseArchiveAsk, .exerciseAddLink, .exercisesArchived, .exerciseKilograms:
             openExercise(on: app.progress)
         default: break
         }
@@ -277,9 +260,8 @@ extension DesignedState {
     /// Exercise detail: Back Squat's tile (`openSquat`), or opened from All exercises' row: Hammer Curl (the Accessory demo), the Long Name demo's
     /// exercise, Back Squat (whose ••• Archive is tapped once it is shown: `openSystemDialog`); or the Archived screen.
     @MainActor private func openExercise(on progress: ProgressModel) {
-        if [.exerciseMain, .exerciseWhatIs, .exerciseSetByHand, .exerciseEdit, .exerciseSetMax, .exerciseKilograms]
-            .contains(self)
-        {
+        // Every exercise state but these four opens on Back Squat's tile.
+        if ![.exerciseAccessory, .exerciseArchiveAsk, .exerciseLongName, .exercisesArchived].contains(self) {
             openSquat(on: progress)
             if case .exercise(let detail, nil) = progress.path.last { openSheet(over: detail) }
             return
@@ -297,13 +279,14 @@ extension DesignedState {
         }
     }
 
-    /// Edit exercise's sheet, or Set est. 1RM's with the mock's 320 typed (e2a), over Back Squat.
+    /// Edit exercise's sheet, Set est. 1RM's with the mock's 320 typed (e2a), or Add link's, empty, over Back Squat.
     @MainActor private func openSheet(over detail: ExerciseDetailModel) {
         switch self {
         case .exerciseEdit: detail.openEdit()
         case .exerciseSetMax:
             detail.openSetMax()
             detail.settingMax?.draft = "320"
+        case .exerciseAddLink: detail.openAddLink()
         default: break
         }
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every simulator test run goes through here (`make affected`, `make retest`, `make gate`, `make steady`,
-# `make snapshots-record`), and ends with this checkout's simulator shut down (`make shutdown`).
+# `make snapshots-record`), waits for another checkout's gate turn (scripts/gate-turn.sh), and ends with this checkout's simulator shut down (`make shutdown`).
 #   sim-tests.sh affected  the classes the branch's changes touch (scripts/affected-tests.sh, BASE=origin/main)
 #   sim-tests.sh retest    ONLY, or the affected classes, without building; refuses when the sources changed since
 #                          the last good build
@@ -92,8 +92,13 @@ fi
 
 # From here the run needs the Mac to itself. Everything above is worked out again under the lock, beside the build it
 # belongs to: the wait for a turn can be minutes, and the sources may change in them.
+# First, while another checkout holds the gate turn, the run waits for it (scripts/gate-turn.sh; Ben, 2026-12-04,
+# issue 302): every mode, the gate's too, whose holder passes on its own lock. Not under the Mac's lock: the gate it
+# waits for would then wait for it.
 if [ -z "${APEX_TURN_SINCE:-}" ]; then
-	APEX_TURN_SINCE="$(date +%s)" exec "$turn" hold "$mode in $(basename "$(dirname "$PWD")")" scripts/sim-tests.sh "$@"
+	who="$mode in $(basename "$(dirname "$PWD")")"
+	scripts/gate-turn.sh wait "$who"
+	APEX_TURN_SINCE="$(date +%s)" exec "$turn" hold "$who" scripts/sim-tests.sh "$@"
 fi
 turn_seconds=$(($(date +%s) - APEX_TURN_SINCE))
 # Whatever happens from here, the run shuts this checkout's simulator down as it ends, once, pass or fail (Ben,

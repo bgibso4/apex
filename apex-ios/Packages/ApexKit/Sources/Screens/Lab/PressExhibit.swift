@@ -41,7 +41,8 @@
                 switch destination {
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
-                case .programs, .session, .calendar, .history, .sessionDetail, .summary, .settings, .exercise:
+                case .programs, .session, .calendar, .history, .sessionDetail, .summary, .settings, .bringOverReport,
+                    .exercise, .pastPrograms:
                     EmptyView()
                 }
             }

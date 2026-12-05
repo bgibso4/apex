@@ -64,10 +64,18 @@ extension LiveWorkoutView {
             editing: model.isEditingSets
                 ? ExerciseCardView.Editing(
                     canRemove: { model.canRemoveSet(id, $0) },
-                    remove: { number in withAnimation(Tokens.Motion.smooth) { model.removeSet(id, number) } },
+                    key: { model.setKey(id, $0) },
+                    // The row slides out first (its own transition), then the gap closes (the README's locked
+                    // moment).
+                    remove: { number in
+                        withAnimation(Tokens.Motion.setGapClose.delay(Tokens.Motion.Duration.setGapCloseDelay)) {
+                            model.removeSet(id, number)
+                        }
+                    },
                     add: { withAnimation(Tokens.Motion.smooth) { model.addSet(id) } }
                 )
-                : nil
+                : nil,
+            addSet: model.addsSetsAnytime ? { withAnimation(Tokens.Motion.smooth) { model.addSet(id) } } : nil
         )
     }
 }

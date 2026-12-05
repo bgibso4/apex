@@ -50,6 +50,8 @@ import Training
     public var isAskingToDiscardSets = false
     /// Swap's or Add exercise's sheet while it is open.
     public var picker: ExercisePicker?
+    /// New exercise's form, pushed inside the picker's sheet while it is open (`LiveWorkoutModel+NewExercise`).
+    public internal(set) var newExercise: NewExerciseModel?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.
@@ -275,8 +277,10 @@ import Training
         question = nil
     }
 
-    /// Finish as it is: it ends at the last set logged, or when it started if none was.
+    /// Finish as it is: it ends at the last set logged, or when it started if none was. An empty workout has
+    /// nothing to keep, so it is discarded instead.
     public func finishAsItIs() {
+        guard !isEmpty else { return confirmDiscard() }
         finish(at: record.sets.compactMap(\.loggedAt).max() ?? record.startedAt)
     }
 
@@ -286,6 +290,8 @@ import Training
     /// model's screen leaves with the tap.
     @discardableResult
     private func finish(at moment: Date) -> Bool {
+        // An empty workout (one without a program, nothing added) is never kept as finished: ••• › Discard leaves it.
+        guard !isEmpty else { return false }
         guard write("Could not finish the workout", { try storage.finishWorkout(at: moment) }) else { return false }
         ended(
             WorkoutComplete(

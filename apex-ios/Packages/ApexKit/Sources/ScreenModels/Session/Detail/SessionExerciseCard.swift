@@ -25,8 +25,9 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     public let name: String
     /// The exercise, whose Exercise detail the card opens on the read page.
     public let exercise: Exercise
-    /// "Target 4 × 5 · RPE 8", "Target 3 × 45 s", "Target 3 rounds".
-    public let target: String
+    /// "Target 4 × 5 · RPE 8", "Target 3 × 45 s", "Target 3 rounds". Nil without a program, which planned nothing
+    /// (mock 6, docs/decisions/2026-12-04-workout-without-a-program): an add's plan is only what it started from.
+    public let target: String?
     /// "9", or the dash when it was not rated: at the card's top right, after "RPE".
     public let rpe: String
     /// "Weight", a carry's "Lb" or "Kg", a distance alone's "Meters". Nil drops the column, and the value sits beside the
@@ -49,14 +50,15 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
     /// The remove-exercise trash's question (the demo's).
     public var removeMessage: String { "Remove \(name) from this session? Its sets and note go with it." }
 
-    /// Its weights are shown through `measures`, in the Weight setting.
-    init(_ entry: LiveWorkout.Entry, note: String?, _ measures: Measures) {
+    /// Its weights are shown through `measures`, in the Weight setting. `isPlanned` false (a workout without a
+    /// program) leaves out its target, and with it the grey of a set short of one.
+    init(_ entry: LiveWorkout.Entry, isPlanned: Bool, note: String?, _ measures: Measures) {
         let planned = entry.planned
         self.note = note
         id = planned.exercise.id
         name = planned.exercise.name
         exercise = planned.exercise
-        target = Self.target(planned)
+        target = isPlanned ? Self.target(planned) : nil
         rpe = entry.rpe.map(String.init) ?? RunProgress.undated
         let takesWeight = planned.exercise.takesWeight
         let isDistanceAlone = entry.takesMeters && !takesWeight
@@ -79,7 +81,7 @@ public nonisolated struct SessionExerciseCard: Identifiable, Equatable, Sendable
             case .round: nil
             }
         valueUnit = planned.amount.isTimed ? "s" : nil
-        let targetReps: Int? = if case .reps(let reps) = planned.amount { reps } else { nil }
+        let targetReps: Int? = if isPlanned, case .reps(let reps) = planned.amount { reps } else { nil }
         let load: (SetValues) -> String? = { values in
             if isDistanceAlone { return values.meters.map(String.init) ?? RunProgress.undated }
             return takesWeight ? measures.weight(of: values) ?? RunProgress.undated : nil

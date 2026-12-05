@@ -11,6 +11,8 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case calendar(CalendarModel)
     /// History, from Calendar's History button.
     case history(HistoryModel)
+    /// Every run that has ended, from Programs' history button.
+    case pastPrograms(PastProgramsModel)
     /// A finished workout, from a History row.
     case sessionDetail(SessionDetailModel)
     /// A run's report: from Home's program-complete card and ended card, and in the overview's place once End
@@ -21,6 +23,9 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     case exercise(ExerciseDetailModel, ExerciseDetailModel.Subpage?)
     /// Settings, from Home's gear.
     case settings(SettingsModel)
+    /// What Settings' Bring over old records brought over, pushed over Settings once it went through. On the path,
+    /// not under the row, which the import's own write takes away.
+    case bringOverReport(BringOverReport)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

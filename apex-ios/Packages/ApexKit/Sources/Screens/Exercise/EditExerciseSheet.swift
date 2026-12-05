@@ -12,7 +12,7 @@ struct EditExerciseSheet: View {
         SheetFrame(
             title: "Edit exercise", line: nil, height: .content, done: model.save, canBeDone: model.draft.canSave
         ) {
-            ExerciseFormFields(draft: model.draft, typeLine: model.typeLine, focusesName: false) { EmptyView() }
+            ExerciseFormFields(draft: model.draft, typeLine: model.typeLine, focusesName: .never) { EmptyView() }
         }
         .failureAlert("Could not keep the exercise", failure: $model.failure)
     }

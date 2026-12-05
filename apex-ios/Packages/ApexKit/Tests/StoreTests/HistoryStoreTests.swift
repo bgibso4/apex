@@ -42,6 +42,27 @@ struct HistoryStoreTests {
         #expect(try store.history() == WorkoutHistory(runs: []))
     }
 
+    /// The days a finished workout counts for, of every run, as History's own workouts give them: the done days of
+    /// Calendar and both week strips. Its date where he was (a late evening in Chicago is that day, not UTC's next),
+    /// and never a workout still open.
+    @Test func theFinishedWorkoutDaysAreHistorysDays() throws {
+        let store = try Store(.inMemory)
+        try store.startRun(of: "foundations", on: Self.day("2026-08-16"))
+        try workout(store, week: 1, "a", days: 0)
+        try store.endRun(on: Self.day("2026-08-20"))
+        try store.startRun(of: "pillars", on: Self.day("2026-08-20"))
+        // 23:30 in Chicago on Aug 21, 04:30 UTC on Aug 22.
+        let late = Self.moment(days: 1, minutes: 870)
+        try store.startWorkout(week: 1, sessionID: "upper", at: late, in: Self.zone)
+        try store.finishWorkout(at: late.addingTimeInterval(1_200))
+        try workout(store, week: 1, "lower", days: 3, finished: false)
+
+        let days = try store.finishedWorkoutDays()
+
+        #expect(days == [try Self.day("2026-08-20"), try Self.day("2026-08-21")])
+        #expect(days == Set(try store.history().workouts.map(\.day)))
+    }
+
     /// A run says the day it ended, and the run the app is on that it has not: Progress counts no session of a run
     /// as due after its last day.
     @Test func aRunSaysTheDayItEnded() throws {

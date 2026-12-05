@@ -18,12 +18,17 @@ import Training
     public private(set) var recordsOpen = false
     /// What is pushed over the tab.
     public var path: [ProgressDestination] = []
+    /// The Past programs section at the foot (decisions 2026-12-04-past-programs, p1): the latest past program's
+    /// card and its All past programs row, read with the page. Nil until the tab is first shown.
+    public private(set) var pastPrograms: PastProgramsModel?
     /// Makes a workout's Session detail: Home's, which knows where That day reads from.
     var sessionDetail: ((UUID) -> SessionDetailModel)?
     /// Makes a lift's Exercise detail: `ProgramsModel.exerciseDetail(of:)`, the Workout tab's too.
     var exerciseDetail: ((Exercise) -> ExerciseDetailModel)?
     /// Makes All exercises over the same storage (`ProgramsModel.allExercises()`).
     var makeAllExercises: (() -> AllExercisesModel)?
+    /// Makes Past programs over the same storage, their summaries' Recovery from Home's source (`AppModel`).
+    var makePastPrograms: (() -> PastProgramsModel)?
 
     /// What Home's read knows that History's does not.
     struct Source {
@@ -103,6 +108,18 @@ import Training
         path = [.allExercises(exercises)]
     }
 
+    /// The Past programs card's body: the latest past program's summary.
+    public func openLatestProgram() {
+        guard let past = pastPrograms, let latest = past.latest else { return }
+        past.open(latest)
+    }
+
+    /// The card's All past programs row: the page.
+    public func openPastPrograms() {
+        guard let past = pastPrograms else { return }
+        path.append(.pastPrograms(past))
+    }
+
     /// A lift's tile: its Exercise detail, its rows opening Session detail and its Show all rows its own pages
     /// (plan 2026-12-02-exercise-detail, rule 6).
     public func open(_ tile: LiftTile) { open(tile.exercise) }
@@ -125,6 +142,7 @@ import Training
         for case .allExercises(let exercises) in path { exercises.storageChanged() }
         for case .exercise(let detail, nil) in path { detail.storageChanged() }
         for case .sessionDetail(let detail) in path { detail.storageChanged() }
+        for case .pastPrograms(let past) in path { past.storageChanged() }
     }
 
     /// Pushes Session detail; deleted there, it leaves the path.
@@ -144,7 +162,21 @@ import Training
         isStale = false
         let source = source()
         history = Self.read(storage, source.programs, source)
+        readPastPrograms()
         show(index)
+    }
+
+    /// Past programs, read again with the page; its summaries pushed on the tab's path, their rows opening Exercise
+    /// detail. A page of it already pushed keeps its own model, which reads again when it is next shown. Stated debt:
+    /// its PR counts read History a second time beside the tab's own read, fine at hundreds of workouts; hand it the
+    /// tab's entries if that ever shows.
+    private func readPastPrograms() {
+        guard let past = makePastPrograms?() else { return }
+        past.opens = { [weak self] summary in
+            summary.showExercise = { self?.open($0) }
+            self?.path.append(.summary(summary))
+        }
+        pastPrograms = past
     }
 
     /// A new page closes Recent PRs, as the demo does.

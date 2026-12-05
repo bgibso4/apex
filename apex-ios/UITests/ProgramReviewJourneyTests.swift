@@ -1,10 +1,10 @@
 import XCTest
 
 /// The Program review: open over the app after the run's last session, tapped through its six frames (the right half
-/// goes on, the left half back), the Personal records opened in place with "and N more", then View program summary
-/// and its Back to Home. It starts on the review's first frame (`review.program`, the sample Pillars done to its last
-/// session): Done opening the review is the models' to prove, on the Mac (`ProgramReviewWiringTests`), as is every
-/// number the frames show.
+/// goes on, the left half back), the Personal records opened in place with "and N more", then View program summary,
+/// its Replay the story opening the story again with ✕ back on the summary, and its Back to Home. It starts on the
+/// review's first frame (`review.program`, the sample Pillars done to its last session): Done opening the review is
+/// the models' to prove, on the Mac (`ProgramReviewWiringTests`), as is every number the frames show.
 @MainActor
 final class ProgramReviewJourneyTests: XCTestCase {
     override func setUp() {
@@ -12,7 +12,7 @@ final class ProgramReviewJourneyTests: XCTestCase {
     }
 
     // The eyebrows are drawn upper case, as their labels read.
-    func testTheReviewIsTappedThroughAndLeftForTheSummaryThenHome() {
+    func testTheReviewIsTappedThroughAndLeftForTheSummaryReplayedThenHome() {
         let app = launchApp(["-State", "review.program"])
         let showedUp = app.staticTexts["YOU SHOWED UP"]
         XCTAssertTrue(app.buttons["View program summary"].appears(within: 10), failure(in: app, "No review"))
@@ -45,11 +45,21 @@ final class ProgramReviewJourneyTests: XCTestCase {
         let summary = app.descendants(matching: .any)["summary.top"]
         XCTAssertTrue(summary.appears(within: 5), failure(in: app, "The summary did not open"))
         XCTAssertFalse(app.buttons["View program summary"].exists, "The review is still up over the summary")
-        // The summary is pushed as the review closes and Home comes forward: a Back tapped before that push has
-        // ended is dropped (a busy Mac's runs, 2026-12-03). The bar takes the summary's title once it has, and its
-        // Back is the summary's (the Workout tab's bar, where the state opened, stays in the tree).
+        // The summary is pushed as the review closes and Home comes forward. The bar takes the summary's title once
+        // it has, and its Back is the summary's (the Workout tab's bar, where the state opened, stays in the tree).
+        // The review's layer, fading over it, takes no touch from the start (`leavingLayer`): before, it took this
+        // Back while it was still leaving, on a busy Mac (2026-12-04).
         let summaryBar = app.navigationBars["Pillars"]
         XCTAssertTrue(summaryBar.appears(within: 5), failure(in: app, "The summary's push did not end"))
+
+        // Replay the story: the story again over the summary, with no View program summary; ✕ back on the summary.
+        app.buttons["Replay the story"].tap()
+        let complete = app.staticTexts["PROGRAM COMPLETE"]
+        XCTAssertTrue(complete.appears(within: 5), failure(in: app, "Replay did not open the story"))
+        XCTAssertFalse(app.buttons["View program summary"].exists, "A replay has View program summary")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(complete.disappears(within: 5), failure(in: app, "✕ did not close the replay"))
+        XCTAssertTrue(summary.exists, "✕ of the replay left the summary")
         summaryBar.buttons["BackButton"].tap()
         XCTAssertTrue(summary.disappears(within: 5), failure(in: app, "Back did not leave the summary"))
         XCTAssertTrue(app.tabBars.buttons["Home"].isSelected, "Back did not land on Home")

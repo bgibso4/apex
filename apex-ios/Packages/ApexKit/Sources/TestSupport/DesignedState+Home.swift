@@ -31,12 +31,14 @@ extension DesignedState {
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
-        case .settingsGeneral, .settingsKilograms:
+        case .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             return settings()
         case .homeEvening:
             return Self.evening()
         case .homeProgramComplete:
             return Self.programComplete()
+        case .homeScrolledLongName:
+            return Self.longName()
         case .homeCheckIn:
             // The demo's Rate tapped on the state it opens in: the sheet over Home, nothing picked.
             let app = Self.homeWorkoutDay.home()
@@ -85,6 +87,21 @@ extension DesignedState {
         return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
     }
 
+    /// Ben's screenshot of 2026-12-04 (issue 134): Functional Athlete, the built-in program with the longest name,
+    /// started the Sunday before the day the mocks are drawn on, so in week 1, with the check-in of Tuesday's run.
+    @MainActor private static func longName() -> AppModel {
+        let programs = ProgramsModel.samples(
+            programs: Program.builtIn,
+            run: ProgramRun(programID: "functional-athlete", startedOn: .fixture("2026-08-16")),
+            today: .mockToday,
+            now: .mockNow
+        ) { store in
+            try store.saveRun(
+                LoggedRun(day: .fixture("2026-08-18"), meters: Measures.meters(3.4, in: .miles), seconds: 32 * 60))
+        }
+        return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
+    }
+
     /// Home Explorations 15a's card on 18a's Home: Pillars, eleven weeks from Aug 3, seen the Monday after (Oct 19).
     /// Five of its 55 sessions missed, so 91%. No run is logged, so no check-in asks, as 18a shows none.
     @MainActor private static func programComplete() -> AppModel {
@@ -118,4 +135,38 @@ extension DesignedState {
 extension Date {
     /// The moment the Home demo's clock reads, 7:52 on that Thursday (UTC, as the fixtures' zone is).
     fileprivate static let mockNow = Date(timeIntervalSince1970: 1_787_212_320)  // 2026-08-20T07:52:00Z
+}
+
+// The run the Home and overview states are drawn over.
+extension DesignedState {
+    /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
+    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
+    /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
+    /// moss.
+    /// Each in `minutes`, with what `logging` logs in it while it is open.
+    static func done(
+        in store: Store,
+        except missed: Set<Day> = [],
+        weeks: ClosedRange<Int> = 1...3,
+        before today: Day = .mockToday,
+        minutes: Int = 60,
+        logging: Logging = { _, _, _, _ in }
+    ) throws {
+        // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
+        let program = Program.samples[0]
+        for week in weeks {
+            for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
+                guard let day = scheduled.day, day < today, !missed.contains(day) else { continue }
+                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else {
+                    fatalError("The fixture's start on \(day.iso) is not a moment")
+                }
+                try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
+                try logging(store, week, scheduled.session, start)
+                try store.finishWorkout(at: start.addingTimeInterval(Double(minutes) * 60))
+            }
+        }
+    }
+
+    /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
+    typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
 }

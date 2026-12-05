@@ -27,9 +27,9 @@ import Training
     }
     /// Read with the page.
     private var linkHintSeen = true
-    /// Add link's field, open in the card with what is typed so far; nil while the card shows the Add link row.
+    /// What Add link's sheet holds so far, while it is open; nil while it is closed.
     public var linkBeingAdded: String?
-    /// Edit link's alert, while it is up.
+    /// Edit link's sheet, while it is up.
     public var linkBeingEdited: LinkDraft?
     /// The link Remove took, while its Undo is offered.
     public internal(set) var removedLink: ExerciseLink?
@@ -53,8 +53,10 @@ import Training
     public private(set) var archivedOn: Day?
     /// Archive's question is open (the demo's sheet: its line, Archive <name>, Cancel).
     public var isAskingToArchive = false
-    /// Archive or Unarchive that failed, while it is said.
+    /// A write that failed (Archive, Unarchive, a link), while it is said.
     public var writeFailure: StorageFailure?
+    /// The alert's title for a write that failed: the page's, and Add link's sheet's while it is up.
+    public static let writeFailureTitle = "Could not change the exercise"
     /// Whoever pushed the page pushes it, or its Rep records or Sessions page over it (nil is the page itself).
     private var push: (ExerciseDetailModel, Subpage?) -> Void = { _, _ in }
 

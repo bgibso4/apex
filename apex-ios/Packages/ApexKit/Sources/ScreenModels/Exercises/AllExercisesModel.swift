@@ -64,7 +64,7 @@ import Training
         newExercise = NewExerciseModel(
             page: page,
             storage: storage,
-            finish: { [weak self] in
+            finish: { [weak self] _ in
                 self?.newExercise = nil
                 self?.reload()
             },

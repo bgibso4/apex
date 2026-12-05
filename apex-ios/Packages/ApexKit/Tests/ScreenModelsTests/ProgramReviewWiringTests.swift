@@ -24,7 +24,9 @@ struct ProgramReviewWiringTests {
 
         app.workout.done()
 
-        #expect(app.review != nil)
+        let review = try #require(app.review)
+        #expect(review.opened == .finished)
+        #expect(review.hasSummaryButton)
         #expect(app.workout.complete == nil)
     }
 

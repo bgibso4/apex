@@ -13,9 +13,8 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
         case today
         /// A day ahead that the run dates a session on: the hollow ring.
         case planned
-        /// A day behind today that the run dated a session on, with nothing logged: the dashed ring. On Home,
-        /// nothing that date (`RunProgress.isNotLogged`); on the Workout tab, its session not done
-        /// (`RunProgress.isMissed`).
+        /// A day behind today that the run dated a session on and that is not done: the dashed ring. The Workout
+        /// tab's day card says "Not logged" from it.
         case notLogged
         /// A rest day, and any day the run gives nothing: the bare date.
         case none
@@ -27,8 +26,19 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     /// The day of the month: "20".
     public let number: String
     public let mark: Mark
-    /// Today keeps its blue ring once done, round the moss (the Workout demo's "Today done").
+    /// Whether it is today, done or not: Done's hold and the tick's pop are today's. Once done, today is drawn as any
+    /// done day (Ben, 2026-12-04; docs/decisions/2026-12-04-day-circle/).
     public let isToday: Bool
+    /// A run was logged that date, whatever the circle, in both meanings: the dot under it, as Calendar's
+    /// (`CalendarDay.hasCardio`; Ben, 2026-12-04, the day circle's round 2).
+    public let hasCardio: Bool
+
+    /// What was done on which day, from storage, whatever the run: the days a finished workout counts for, and the
+    /// days a run was logged on.
+    struct Days: Equatable {
+        var workouts: Set<Day> = []
+        var runs: Set<Day> = []
+    }
 
     /// Which of the two meanings a strip's circles have.
     enum Meaning {
@@ -39,19 +49,24 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
     }
 
     /// The seven days of the calendar's week that holds today (`RunProgress.calendarWeek`). `planned` is the run's
-    /// sessions by the day each is on.
-    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning) -> [Self] {
+    /// sessions by the day each is on; `days` the days a finished workout counts for, of any run or none, and the
+    /// days a run was logged on.
+    ///
+    /// On Home a day is done when a finished workout counts for it, whichever run it was of or none, as in Calendar:
+    /// This week is a snapshot of Calendar (APEX README, Week circles; Ben, 2026-12-04, Home blank where Calendar was
+    /// done after a program was switched). The Workout tab keeps the session's meaning, a day done when its planned
+    /// session is, on whatever day; a day holding a workout of another run, or of none, is done there too, so it is
+    /// never drawn missed. A day holding only this run's moved workout still reads by its own session.
+    static func week(of progress: RunProgress, planned: [Day: [RunSession]], meaning: Meaning, days: Days) -> [Self] {
         progress.calendarWeek.map { day in
             let isDone =
                 switch meaning {
-                case .date: progress.hasWorkout(on: day)
-                case .session: progress.isDone(plannedOn: day, planned: planned)
+                case .date: days.workouts.contains(day)
+                case .session:
+                    progress.isDone(plannedOn: day, planned: planned)
+                        || (days.workouts.contains(day) && !progress.hasWorkout(on: day))
                 }
-            let isBehind =
-                switch meaning {
-                case .date: progress.isNotLogged(plannedOn: day)
-                case .session: progress.isMissed(plannedOn: day, planned: planned)
-                }
+            let isBehind = day < progress.today
             let mark: Mark =
                 if isDone {
                     .done
@@ -67,7 +82,8 @@ public nonisolated struct WeekStripDay: Equatable, Sendable {
                 letter: day.weekday.letter,
                 number: day.dayOfMonth,
                 mark: mark,
-                isToday: day == progress.today
+                isToday: day == progress.today,
+                hasCardio: days.runs.contains(day)
             )
         }
     }

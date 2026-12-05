@@ -32,7 +32,6 @@ extension Store: OldRecordsImport {
         return carried.report
     }
 
-    // periphery:ignore - Settings' Bring over old records row reads it (import plan, PR 2, after Ben's pick 8).
     /// Whether this database holds any record: the one rule for whether the old records may still come over, both
     /// where they are offered and in the import's own refusal.
     public func holdsRecords() throws -> Bool {
@@ -94,6 +93,15 @@ extension Store: OldRecordsImport {
         try replaceTicks(
             of: id, with: workout.ticked, at: workout.finishedAt ?? workout.startedAt, changed: made, in: database)
         try replaceNotes(of: id, with: workout.notes, changed: made, in: database)
+        // The old app's Add exercise (`Fitting.added`): what the live one writes, made when its first set was logged,
+        // so the read's order (`created_at`) is the order they were first done. The fit makes only adds, each with
+        // its plan.
+        for change in workout.changes {
+            guard let plan = change.plan else { preconditionFailure("The fit made a change that is not an add") }
+            let first = workout.sets.filter { $0.exerciseID == change.exerciseID }.compactMap(\.loggedAt).min()
+            try insertAdd(
+                change.exerciseID, plan: plan, to: id, at: first.map(Stored.instant) ?? finished, in: database)
+        }
         try insertAnswers(of: workout, workoutID: id, made: made, in: database)
     }
 

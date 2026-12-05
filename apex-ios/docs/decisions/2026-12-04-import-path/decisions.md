@@ -30,3 +30,15 @@
 - **C, done at cutover by the agents:** no one-off build is made.
 
 Also recorded in `design/README.md`, "Decided by Ben".
+
+## Can the Bring over old records row come back? (2026-12-04)
+
+**Asked** (the lead's picks page of 2026-12-04, after PR 2's "as built" above): the row follows the store's refusal rule, so an APEX emptied record by record offers it again. Keep that, or latch the row off once anything was ever recorded?
+
+**Shown:** Settings' Backup group with the row (`img/bo-row.jpg`) and the report after an import (`img/bo-report.jpg`).
+
+**Ben's words** (verbatim, from the page's "Copy my answers"):
+
+> Bring over old records, the row: As built, it shows whenever APEX is empty
+
+**Decided:** as built. The row shows whenever APEX holds no record, and so can come back. No change.

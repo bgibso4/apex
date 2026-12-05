@@ -153,6 +153,19 @@ struct ExerciseLinkPreviewTests: ProgressTesting {
         #expect(model.sheetPreview?.isFetching == false && model.sheetPreview?.image == nil)
     }
 
+    /// An imported link keeps the old app's address as it was written, with no scheme: Edit link reads it as the same
+    /// address, so opening fetches nothing and ✓ keeps his title (review of the link previews PR).
+    @Test func editLinkOnAnAddressWithNoSchemeNeverFetches() async throws {
+        try fixture.store.addLink(to: "back-squat", address: "youtu.be/ab", title: "Bracing cues")
+        let (model, previews) = try detail(["https://youtu.be/ab": squats])
+        model.openEdit(try #require(model.links.first))
+        gate.open()
+        await settle()
+        #expect(previews.asked.isEmpty && model.sheetPreview?.isFetching == false)
+        model.saveLink()
+        #expect(model.links.first?.title == "Bracing cues")
+    }
+
     /// Edit link to another address fetches that page (NEEDS BEN, the default): its picture, and its title while
     /// he has not typed one in the sheet.
     @Test func editLinkToAnotherAddressFetchesItAgain() async throws {

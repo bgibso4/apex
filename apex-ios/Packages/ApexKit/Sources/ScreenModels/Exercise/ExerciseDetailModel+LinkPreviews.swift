@@ -66,10 +66,12 @@ extension ExerciseDetailModel {
         Task { await show(task, of: address) }
     }
 
-    /// Edit link opens on what the link already has: nothing is fetched until its address changes.
+    /// Edit link opens on what the link already has: nothing is fetched until its address changes. The address is
+    /// read as the sheet reads it: an imported link keeps the old app's, which may have no scheme.
     func openPreview(of link: ExerciseLink) {
-        sheetFetch = SheetFetch(address: link.address, task: nil)
-        sheetPreview = SheetPreview(address: link.address, isFetching: false, title: nil, image: link.image)
+        let address = ResourceLink.address(link.address) ?? link.address
+        sheetFetch = SheetFetch(address: address, task: nil)
+        sheetPreview = SheetPreview(address: address, isFetching: false, title: nil, image: link.image)
     }
 
     /// The sheet's fetch has landed: shown while the sheet still holds its address. Edit link's title follows the

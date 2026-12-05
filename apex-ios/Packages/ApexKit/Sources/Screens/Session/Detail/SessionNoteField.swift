@@ -18,5 +18,6 @@ struct SessionNoteField<Key: Hashable>: View {
             .foregroundStyle(Tokens.Color.text)
         }
         .noteFieldBox(id: id, focus: focus)
+        .keyboardClearField(id)
     }
 }

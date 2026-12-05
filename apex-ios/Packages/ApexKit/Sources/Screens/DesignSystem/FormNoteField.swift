@@ -20,5 +20,6 @@ struct FormNoteField<Key: Hashable>: View {
         .font(Tokens.Typography.formNote)
         .foregroundStyle(Tokens.Color.text)
         .noteFieldBox(id: id, focus: focus)
+        .keyboardClearField(id)
     }
 }

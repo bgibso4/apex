@@ -123,8 +123,8 @@ Packages/ApexKit/Sources/Screens/Charts/ ProgressPictureTests ExercisePictureTes
 Packages/ApexKit/Sources/ScreenModels/Run/ RunPictureTests RunJourneyTests
 Packages/ApexKit/Sources/Screens/Run/ RunPictureTests RunJourneyTests
 # Exercise detail (pushed from Progress's tiles and the live card's Detail).
-Packages/ApexKit/Sources/ScreenModels/Exercise/ ExercisePictureTests StartAsksJourneyTests
-Packages/ApexKit/Sources/Screens/Exercise/ ExercisePictureTests StartAsksJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Exercise/ ExercisePictureTests StartAsksJourneyTests AddLinkJourneyTests
+Packages/ApexKit/Sources/Screens/Exercise/ ExercisePictureTests StartAsksJourneyTests AddLinkJourneyTests
 # All exercises, pushed from Progress's card (its figures from History's read); a row opens Exercise detail. The
 # live workout's picker reads its page, and pushes its New exercise form inside its sheet (live.add.*).
 Packages/ApexKit/Sources/ScreenModels/Exercises/ ExercisesPictureTests ExercisesJourneyTests LivePictureTests

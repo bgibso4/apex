@@ -11,7 +11,7 @@ import Testing
 /// `.border`, `.glassEffect` or `.contentShape` comes after a `.frame` or a `.padding`. One with no frame before it
 /// draws on the button's own bounds (the toolbar's filter dot) and is let be; a padding after it is a margin.
 /// Comments are not read. Not seen: a button returned by a helper and drawn by its caller, a look put on a view that
-/// holds buttons, a modifier of our own that draws (`.editFieldLook()`), a `Menu`'s or a `NavigationLink`'s chain, a
+/// holds buttons, a modifier of our own that draws (`.editFieldLook`), a `Menu`'s or a `NavigationLink`'s chain, a
 /// chain broken by `#if`, and a frame alone around a button's label (a tap area claimed and nothing drawn: Undo and
 /// History filter's Reset were, fixed by reading).
 struct ButtonsDrawInsideTests {

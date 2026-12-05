@@ -44,7 +44,7 @@ struct SessionExerciseCardView: View {
                 }
                 if let note = card.note {
                     Hairline()
-                    SessionNoteLine(note)
+                    NoteLine(note)
                         .padding(.top, Metric.noteTop)
                         .padding(.bottom, Metric.noteBottom)
                 }

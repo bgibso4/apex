@@ -36,7 +36,7 @@ struct NoteSheetView: View {
                 .foregroundStyle(Tokens.Color.text)
                 .padding(.vertical, Metric.fieldVertical)
                 .padding(.horizontal, Metric.fieldHorizontal)
-                .editFieldLook(isFocused: isTyping || !takesFocusOnAppear)
+                .editFieldLook(isFocused: isTyping || !takesFocusOnAppear, focusFill: .tonal)
                 .keyboardClearField()
                 .accessibilityIdentifier("live.note.field")
                 HStack(spacing: Metric.chipGap) {

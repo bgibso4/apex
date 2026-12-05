@@ -8,9 +8,9 @@ import Training
 /// Design: the All Exercises Demo's sheet (design/export/app/exercises.dc.html: labels 11/700 uppercase, 14 above
 /// the first and 18 above the others, 8 under; the name's field 48 tall, `padding:0 14px`, radius 10, ringed in
 /// the accent; the helper lines 12/500, 8 under; Equipment's capsule 40 tall, `padding:0 12px 0 14px`,
-/// `gap:6px`; the note is `FormNoteField`), which is the Exercise Detail Demo's edit sheet. The
-/// demo's Body part pills are ten samples: these are the app's muscles (all-exercises plan, rule 8). The field's
-/// 16/600 has no token: `lead`, 15/600, as Edit session's fields.
+/// `gap:6px`; the note is `FormNoteField`; a focused field keeps the tonal fill under its ring), which is the
+/// Exercise Detail Demo's edit sheet. The demo's Body part pills are ten samples: these are the app's muscles
+/// (all-exercises plan, rule 8). The field's 16/600 has no token: `lead`, 15/600, as Edit session's fields.
 struct ExerciseFormFields<AfterName: View>: View {
     @Bindable var draft: ExerciseDraft
     /// Lift type's helper line.
@@ -57,7 +57,8 @@ struct ExerciseFormFields<AfterName: View>: View {
             SegmentSwitch(segments: draft.steps.map { ($0.title, $0.value) }, selection: $draft.progressionStep)
             ExerciseFormHelper(text: "What “Felt easy” adds and “Felt hard” takes off.")
             ExerciseFormLabel(text: "Note")
-            FormNoteField(id: Field.note, text: $draft.note, focus: $focus)
+            FormNoteField(
+                id: Field.note, text: $draft.note, focus: $focus, look: .exerciseForm)
         }
         .keyboardForm($focus, order: [.name, .note])
         .onAppear { if nameAwaitsTyping && takesFocusOnAppear { focus = .name } }
@@ -75,7 +76,7 @@ struct ExerciseFormFields<AfterName: View>: View {
         .foregroundStyle(Tokens.Color.text)
         .padding(.horizontal, FormMetric.nameInset)
         .frame(height: FormMetric.nameHeight)
-        .editFieldLook(isFocused: focus == .name || (nameAwaitsTyping && !takesFocusOnAppear))
+        .editFieldLook(isFocused: focus == .name || (nameAwaitsTyping && !takesFocusOnAppear), focusFill: .tonal)
         .accessibilityIdentifier("newExercise.name")
     }
 
@@ -105,9 +106,11 @@ struct ExerciseFormFields<AfterName: View>: View {
     }
 }
 
-/// A field's label in the exercise form: 11/700 uppercase, 18 above (14 above the first), 8 under.
+/// A field's label in the exercise form: 11/700 uppercase, 18 above (14 under the sheet's header above the first), 8
+/// under.
 struct ExerciseFormLabel: View {
-    static let first: CGFloat = 14
+    /// The demo's 14 under the header, less what the sheet's page already puts above its content.
+    static let first: CGFloat = 14 - Tokens.Spacing.sheetContentTop
     private static let others: CGFloat = 18
     private static let under: CGFloat = 8
 

@@ -7,8 +7,8 @@ import SwiftUI
 /// exercises' rows (`ExerciseRowView`) without those already in the workout, and swaps on a row's tap. Add exercise has the glass filter button at the top right, blue with a dot
 /// while a filter is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`), and its own
 /// list (`ExercisePicker.list`): edge to edge, under one label with the order as its note, or a label per letter.
-/// A row tapped is tinted, says what it will get and shows the accent dot; Do it next or Add to end, pinned under
-/// the list as a pair of one size (the live workout's end buttons), places it.
+/// A row tapped is tinted, says what it will get and shows the accent dot; Do it next or Add to end, two equal
+/// capsules floating over the list (`CapsuleButtonStyle`; the demo's `aHasSel`: 14 in, `gap:10px`), places it.
 /// When a search finds nothing, either list is one row, New exercise "<typed name>" ›, which pushes New exercise's
 /// form inside the sheet (`NewExercisePage`; Ben's pick C, 2026-12-04, n-c-row: under "No match", the plus in a 28 pt
 /// circle of the accent at 14%, the chevron as History's rows); the exercise it makes comes back first, picked and
@@ -23,7 +23,8 @@ struct ExercisePickerView: View {
     private enum Metric {
         /// All exercises' gap above a letter's section.
         static let sectionTop: CGFloat = 4
-        static let buttonGap: CGFloat = 8
+        /// The picked pair: `gap:10px` (`aHasSel`).
+        static let pairGap: CGFloat = 10
         static let listTop: CGFloat = 6
         static let label = EdgeInsets(top: 14, leading: 20, bottom: 8, trailing: 20)
         static let rowHeight: CGFloat = 58
@@ -85,25 +86,27 @@ struct ExercisePickerView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        // The pair floats over the list, which runs on under it; the inset keeps room under the last row so it can
+        // scroll clear of them. The demo floats it 26 over the foot of a sheet that stops 8 above the screen's: 34
+        // from the screen's foot, which is where the safe area ends on the iPhone, so it sits on the safe area.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if picker.picked != nil {
-                HStack(spacing: Metric.buttonGap) {
+                HStack(spacing: Metric.pairGap) {
                     if picker.asksWhere {
                         Button("Do it next") { model.addPicked(next: true) }
-                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .buttonStyle(CapsuleButtonStyle(fill: .accent))
                             .accessibilityIdentifier("picker.next")
                         Button("Add to end") { model.addPicked(next: false) }
-                            .buttonStyle(EndButtonStyle(fill: .tonal))
+                            .buttonStyle(CapsuleButtonStyle(fill: .glass))
                             .accessibilityIdentifier("picker.end")
                     } else {
                         // The workout is empty: both would place it alike, so one Add (mock 3).
                         Button("Add") { model.addPicked(next: false) }
-                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .buttonStyle(CapsuleButtonStyle(fill: .accent))
                             .accessibilityIdentifier("picker.add")
                     }
                 }
-                .padding(Tokens.Spacing.screenPadding)
-                .background(Tokens.Color.sheet)
+                .padding(.horizontal, Tokens.Spacing.sheetInset)
             }
         }
     }
@@ -118,8 +121,7 @@ struct ExercisePickerView: View {
             // The demo lets the row picked go as its Filter opens (`aFOpenT`).
             picker.openFilter()
         } label: {
-            Image(systemName: "slider.horizontal.3")
-                .foregroundStyle(picker.filter.isOn ? Tokens.Color.accent : Tokens.Color.text)
+            FilterGlyph(isOn: picker.filter.isOn)
                 .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                 .overlay(alignment: .topTrailing) {
                     if picker.filter.isOn {

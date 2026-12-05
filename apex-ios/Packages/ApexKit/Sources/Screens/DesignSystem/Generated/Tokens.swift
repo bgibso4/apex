@@ -46,6 +46,8 @@ enum Tokens {
             .sRGB, red: 0x09 / 255, green: 0x0A / 255, blue: 0x0C / 255, opacity: 1)
         static let fieldMid = SwiftUI.Color(
             .sRGB, red: 0x0C / 255, green: 0x0E / 255, blue: 0x11 / 255, opacity: 1)
+        static let floatingGlass = SwiftUI.Color(
+            .sRGB, red: 0x34 / 255, green: 0x38 / 255, blue: 0x41 / 255, opacity: 0xC7 / 255)
         static let graphBlockHigh = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x4D / 255)
         static let graphBlockLow = SwiftUI.Color(
@@ -210,6 +212,7 @@ enum Tokens {
         static let screenPadding: CGFloat = 20
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
+        static let sheetInset: CGFloat = 14
     }
 
     enum Radius {

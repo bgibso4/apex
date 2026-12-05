@@ -90,11 +90,17 @@ struct CalendarScreen: View {
                 .foregroundStyle(Tokens.Color.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if model.isOffToday {
-                Button("Today") { flip(to: .today) }
-                    .font(Tokens.Typography.buttonSecondary)
-                    .foregroundStyle(Tokens.Color.accent)
-                    .padding(.horizontal, Metric.todayPadding)
-                    .frame(minHeight: Metric.target)
+                // Sized in the label, so the whole of it takes a tap (issue 378); the button keeps its own style.
+                Button {
+                    flip(to: .today)
+                } label: {
+                    Text("Today")
+                        .font(Tokens.Typography.buttonSecondary)
+                        .foregroundStyle(Tokens.Color.accent)
+                        .padding(.horizontal, Metric.todayPadding)
+                        .frame(minHeight: Metric.target)
+                        .contentShape(.rect)
+                }
             }
             HStack(spacing: 0) {
                 arrow("chevron.left", label: "Previous month", isEnabled: model.canGoBack) { flip(to: .previous) }
@@ -108,12 +114,16 @@ struct CalendarScreen: View {
     private func arrow(
         _ symbol: String, label: String, isEnabled: Bool, action: @escaping () -> Void
     ) -> some View {
-        Button(label, systemImage: symbol, action: action)
-            .labelStyle(.iconOnly)
-            .font(Tokens.Typography.screenTitle)
-            .foregroundStyle(isEnabled ? Tokens.Color.textSecondary : Tokens.Color.borderTop)
-            .frame(width: Metric.target, height: Metric.target)
-            .disabled(!isEnabled)
+        // Sized in the label, so the whole of it takes a tap (issue 378); the button keeps its own style.
+        Button(action: action) {
+            Label(label, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                .font(Tokens.Typography.screenTitle)
+                .foregroundStyle(isEnabled ? Tokens.Color.textSecondary : Tokens.Color.borderTop)
+                .frame(width: Metric.target, height: Metric.target)
+                .contentShape(.rect)
+        }
+        .disabled(!isEnabled)
     }
 
     private func grid(_ rows: [CalendarRow]) -> some View {

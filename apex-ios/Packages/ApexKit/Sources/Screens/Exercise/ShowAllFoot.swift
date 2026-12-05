@@ -10,10 +10,12 @@ struct ShowAllFoot: View {
     var body: some View {
         Hairline()
         Button("Show all", action: action)
-            .buttonStyle(.plain)
-            .font(Tokens.Typography.value)
-            .foregroundStyle(Tokens.Color.textSecondary)
-            .frame(maxWidth: .infinity, minHeight: Self.height)
-            .contentShape(.rect)
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.value)
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: Self.height)
+                })
     }
 }

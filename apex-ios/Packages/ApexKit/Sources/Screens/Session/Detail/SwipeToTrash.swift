@@ -23,11 +23,16 @@ struct SwipeToTrash<Content: View>: View {
                 start = 0
             }
             .labelStyle(.iconOnly)
-            .font(Tokens.Typography.lead)
-            .foregroundStyle(Tokens.Color.text)
-            .frame(width: Metric.trash)
-            .frame(maxHeight: .infinity)
-            .background(Tokens.Color.borderTop, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.lead)
+                        .foregroundStyle(Tokens.Color.text)
+                        .frame(width: Metric.trash)
+                        .frame(maxHeight: .infinity)
+                        .background(Tokens.Color.borderTop, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+                }
+            )
             .padding(.vertical, Metric.trashInset)
             .opacity(offset < 0 ? 1 : 0)
             content

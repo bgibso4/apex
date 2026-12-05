@@ -31,12 +31,15 @@ struct ReviewStory: View {
                 Button("and \(story.more.count) more") {
                     withAnimation(Tokens.Motion.reviewMoreOpen) { openRecords() }
                 }
-                .buttonStyle(.plain)
-                .font(Tokens.Typography.buttonSecondary)
-                .foregroundStyle(Tokens.Color.accent)
-                .padding(.vertical, Self.moreVertical)
-                .padding(.trailing, Self.moreTrailing)
-                .contentShape(Rectangle())
+                .buttonStyle(
+                    DrawnButtonStyle { label in
+                        label
+                            .font(Tokens.Typography.buttonSecondary)
+                            .foregroundStyle(Tokens.Color.accent)
+                            .padding(.vertical, Self.moreVertical)
+                            .padding(.trailing, Self.moreTrailing)
+                    }
+                )
                 .transition(.opacity.animation(Tokens.Motion.reviewMoreLinkOut))
             }
         }

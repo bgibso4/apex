@@ -50,13 +50,16 @@ extension ExerciseCardView {
 
     private func footPill(_ title: String, id: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(.plain)
-            .font(Tokens.Typography.value)
-            .foregroundStyle(Tokens.Color.text)
-            .frame(maxWidth: .infinity, minHeight: Metric.footPill)
-            .background(Tokens.Color.tonalFill, in: Capsule())
-            .frame(minHeight: Tokens.Size.tapTarget)
-            .contentShape(.rect)
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.value)
+                        .foregroundStyle(Tokens.Color.text)
+                        .frame(maxWidth: .infinity, minHeight: Metric.footPill)
+                        .background(Tokens.Color.tonalFill, in: Capsule())
+                        .frame(minHeight: Tokens.Size.tapTarget)
+                }
+            )
             .accessibilityIdentifier(id)
     }
 }

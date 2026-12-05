@@ -96,7 +96,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let app = launchApp(["-State", "live.exercises"])
         let note = app.buttons["live.note.barbell-row"]
         XCTAssertTrue(note.appears(within: 10), failure(in: app, "The workout did not open"))
-        note.tap()
+        // Near the pill's end, which missed a tap while its capsule was drawn from outside it (issue 378).
+        note.tap(near: .trailing)
         let field = app.descendants(matching: .any)["live.note.field"]
         XCTAssertTrue(field.appears(within: 5), failure(in: app, "The Note sheet did not open"))
         app.typeText("Grip")

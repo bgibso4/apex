@@ -101,6 +101,8 @@ struct SessionEditExerciseCard: View {
             trash: BinButton(title: "Delete set") {
                 withAnimation(Tokens.Motion.smooth) { draft.removeSet(of: card.id, number: number) }
             }
+            // For the journey: a set's own bin, apart from its swipe's.
+            .accessibilityIdentifier("session.removeSet.\(card.id).\(number)")
         )
     }
 
@@ -121,6 +123,7 @@ struct SessionEditExerciseCard: View {
     private var actions: some View {
         HStack(spacing: Metric.actionsGap) {
             AddSetButton { withAnimation(Tokens.Motion.smooth) { draft.addSet(to: card.id) } }
+                .accessibilityIdentifier("session.addSet.\(card.id)")
             BinButton(title: "Remove exercise", action: askToRemove)
         }
     }

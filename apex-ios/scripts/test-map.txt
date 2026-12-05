@@ -75,8 +75,8 @@ Packages/ApexKit/Sources/ScreenModels/WeekdayNames.swift HomePictureTests Previe
 Packages/ApexKit/Sources/ScreenModels/DayNames.swift CalendarPictureTests HomePictureTests OverviewPictureTests SessionPictureTests WorkoutPictureTests LivePictureTests HistoryPictureTests HistoryJourneyTests CalendarJourneyTests WorkoutStripJourneyTests LabDoorJourneyTests CheckInJourneyTests
 # A session laid out, and its preview: pushed over the overview or a program's preview, inside Home's stack. Home's
 # Today card takes its line of exercises from it.
-Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests ProgressPictureTests ExercisePictureTests WorkoutStripJourneyTests CheckInJourneyTests
-Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests CalendarJourneyTests WorkoutStripJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Session/ HomePictureTests SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests ProgressPictureTests ExercisePictureTests WorkoutStripJourneyTests CheckInJourneyTests SessionEditJourneyTests
+Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJourneyTests WorkoutPictureTests LivePictureTests HistoryJourneyTests CalendarJourneyTests WorkoutStripJourneyTests SessionEditJourneyTests
 # The Workout tab: it shows the run Programs' model read (Home's cards for no program, a paused run and one past
 # its last week among them), and the strip journey walks it. The History and Calendar journeys finish today's
 # workout on it.

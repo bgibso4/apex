@@ -213,6 +213,15 @@ enum Tokens {
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
         static let sheetInset: CGFloat = 14
+        static let supersetHeadingBelow: CGFloat = 8
+        static let supersetHeadingInset: CGFloat = 8
+        static let supersetMemberGap: CGFloat = 6
+        static let supersetMemberPaddingHorizontal: CGFloat = 14
+        static let supersetMemberPaddingTopOpen: CGFloat = 12
+        static let supersetMemberPaddingVertical: CGFloat = 8
+        static let supersetPaddingBottom: CGFloat = 8
+        static let supersetPaddingSides: CGFloat = 8
+        static let supersetPaddingTop: CGFloat = 10
     }
 
     enum Radius {

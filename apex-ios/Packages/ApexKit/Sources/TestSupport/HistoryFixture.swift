@@ -140,9 +140,11 @@ enum HistoryFixture {
 }
 
 extension DesignedState {
-    /// A state drawn from the History demo's sample: History's, or Calendar's.
+    /// A state drawn from the History demo's sample: History's, Calendar's, or a workout without a program read back
+    /// over it.
     @MainActor func fromHistorySample() -> AppModel {
-        self == .historyList || self == .historyFilter ? history() : calendar()
+        if isWithoutProgramRead { return withoutProgramRead() }
+        return self == .historyList || self == .historyFilter ? history() : calendar()
     }
 
     /// The History demo as it opens (design/export/app/history.dc.html): pushed over Home on the Thursday its sample

@@ -77,13 +77,20 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveWithoutProgramEmpty = "live.withoutProgram.empty"
     case liveWithoutProgramPicker = "live.withoutProgram.picker"
     case liveWithoutProgramExercises = "live.withoutProgram.exercises"
+    /// That workout finished, read back (`withoutProgramRead()`): Workout complete, compared with the live demo's,
+    /// its top card being mock 6's.
+    case liveWithoutProgramComplete = "live.withoutProgram.complete"
     case sessionRead = "session.read"
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
     case sessionEdit = "session.edit"
     /// `session.edit` with the Weight setting at kilograms: its mock is `session.edit`'s, in pounds.
     case sessionEditKilograms = "session.editKilograms"
+    /// Mock 6: a workout without a program's Session detail.
+    case sessionWithoutProgram = "session.withoutProgram"
     case historyList = "history.list"
+    /// Mock 5: History with a group "Without a program" above Pillars.
+    case historyWithoutProgram = "history.withoutProgram"
     case calendarToday = "calendar.today"
     case calendarOtherMonth = "calendar.otherMonth"
     case calendarDone = "calendar.done"
@@ -95,6 +102,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarRestRun = "calendar.restRun"
     /// Not a demo of its own (issue 234): the Missed demo's day after its run ended, drawn beside that mock.
     case calendarEndedRun = "calendar.endedRun"
+    /// Not a demo of its own: the day of a workout without a program picked, drawn beside the Done demo.
+    case calendarWithoutProgram = "calendar.withoutProgram"
     case settingsGeneral = "settings.general"
     case settingsKilograms = "settings.kilograms"
     /// Not a demo of its own (Ben's pick 8, 2026-12-04): APEX holding no record, so Backup offers Bring over old
@@ -144,6 +153,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseArchiveAsk = "exercise.archiveAsk"
     case exerciseAddLink = "exercise.addLink"
     case exerciseKilograms = "exercise.kilograms"
+    /// Not a demo of its own: Bench Press's Sessions page with a row "Without a program", drawn beside the
+    /// Exercise detail demo.
+    case exerciseWithoutProgram = "exercise.withoutProgram"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
     case runDetail = "run.detail"
@@ -193,7 +205,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveWithoutProgramPicker, .liveWithoutProgramExercises:
             return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
-            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
+            .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun,
+            .historyWithoutProgram, .sessionWithoutProgram, .liveWithoutProgramComplete, .calendarWithoutProgram,
+            .exerciseWithoutProgram:
             return fromHistorySample()
         case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .summaryPastRun,
             .summaryEndedEarlyReplay, .reviewProgram, .reviewShowedUp, .reviewStronger, .reviewRecords,
@@ -307,39 +321,4 @@ public enum DesignedState: String, CaseIterable, Sendable {
         if isSession { openSession(in: app) }
         return app
     }
-
-}
-
-// The sample history the states are drawn on.
-extension DesignedState {
-    /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
-    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
-    /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
-    /// moss.
-    /// Each in `minutes`, with what `logging` logs in it while it is open.
-    static func done(
-        in store: Store,
-        except missed: Set<Day> = [],
-        weeks: ClosedRange<Int> = 1...3,
-        before today: Day = .mockToday,
-        minutes: Int = 60,
-        logging: Logging = { _, _, _, _ in }
-    ) throws {
-        // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
-        let program = Program.samples[0]
-        for week in weeks {
-            for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
-                guard let day = scheduled.day, day < today, !missed.contains(day) else { continue }
-                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else {
-                    fatalError("The fixture's start on \(day.iso) is not a moment")
-                }
-                try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
-                try logging(store, week, scheduled.session, start)
-                try store.finishWorkout(at: start.addingTimeInterval(Double(minutes) * 60))
-            }
-        }
-    }
-
-    /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
-    typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
 }

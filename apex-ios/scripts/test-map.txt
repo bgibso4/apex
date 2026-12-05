@@ -96,7 +96,7 @@ Packages/ApexKit/Sources/Screens/Calendar/ CalendarPictureTests CalendarJourneyT
 # finish a workout on the Workout tab and open History.
 Packages/ApexKit/Sources/ScreenModels/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests ExercisesPictureTests WithoutProgramJourneyTests
 # A workout's sets and PRs as words: a History row and Calendar's done card.
-Packages/ApexKit/Sources/ScreenModels/WorkoutSummary+Lines.swift HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests
+Packages/ApexKit/Sources/ScreenModels/WorkoutSummary+Lines.swift HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests WithoutProgramJourneyTests
 Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTests SessionPictureTests CalendarJourneyTests ExercisesPictureTests WithoutProgramJourneyTests
 # The Program summary: pushed over Home from its program-complete and ended cards, and in the overview's place
 # once End program has ended its run (the End journey walks that).
@@ -107,6 +107,7 @@ Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyT
 Packages/ApexKit/Sources/ScreenModels/Review/ ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/Screens/Review/ ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/TestSupport/DesignedState+Review.swift ReviewPictureTests ProgramReviewJourneyTests
+Packages/ApexKit/Sources/TestSupport/DesignedState+WithoutProgramRead.swift HistoryPictureTests SessionPictureTests LivePictureTests CalendarPictureTests ExercisePictureTests
 
 # Progress (the tab the app walks to; its numbers come from History's read and the run, so the rows above name it).
 Packages/ApexKit/Sources/ScreenModels/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests PastProgramsPictureTests

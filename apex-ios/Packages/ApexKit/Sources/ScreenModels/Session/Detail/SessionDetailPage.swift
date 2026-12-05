@@ -78,7 +78,10 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
             program: program, session: session, record: record, maxes: [:], histories: workout.histories)
         note = record.notes.read(nil)
         let started = live.exercises.filter(\.isStarted)
-        exercises = started.map { SessionExerciseCard($0, note: record.notes.read($0.planned.exercise.id), measures) }
+        exercises = started.map {
+            SessionExerciseCard(
+                $0, isPlanned: program != nil, note: record.notes.read($0.planned.exercise.id), measures)
+        }
         let groups: [(ProtocolPart, [TrainingProtocol])] = [
             (.warmUp, session.warmUp), (.postWorkout, session.postWorkout),
         ]

@@ -136,3 +136,37 @@ extension Date {
     /// The moment the Home demo's clock reads, 7:52 on that Thursday (UTC, as the fixtures' zone is).
     fileprivate static let mockNow = Date(timeIntervalSince1970: 1_787_212_320)  // 2026-08-20T07:52:00Z
 }
+
+// The run the Home and overview states are drawn over.
+extension DesignedState {
+    /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
+    /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
+    /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
+    /// moss.
+    /// Each in `minutes`, with what `logging` logs in it while it is open.
+    static func done(
+        in store: Store,
+        except missed: Set<Day> = [],
+        weeks: ClosedRange<Int> = 1...3,
+        before today: Day = .mockToday,
+        minutes: Int = 60,
+        logging: Logging = { _, _, _, _ in }
+    ) throws {
+        // The sample Pillars is the first of the samples (`Program.samplesWithCarry` relies on it too).
+        let program = Program.samples[0]
+        for week in weeks {
+            for scheduled in ProgramRun.pillars.sessions(inWeek: week, of: program) {
+                guard let day = scheduled.day, day < today, !missed.contains(day) else { continue }
+                guard let start = ISO8601DateFormatter().date(from: "\(day.iso)T17:30:00Z") else {
+                    fatalError("The fixture's start on \(day.iso) is not a moment")
+                }
+                try store.startWorkout(week: week, sessionID: scheduled.session.id, at: start, in: .gmt)
+                try logging(store, week, scheduled.session, start)
+                try store.finishWorkout(at: start.addingTimeInterval(Double(minutes) * 60))
+            }
+        }
+    }
+
+    /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
+    typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
+}

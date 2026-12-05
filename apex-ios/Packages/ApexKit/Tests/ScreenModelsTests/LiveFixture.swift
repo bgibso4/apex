@@ -91,6 +91,17 @@ final class LiveFixture {
         )
     }
 
+    /// The app open with no program ever started, and no workout.
+    func appWithNoProgram() -> AppModel {
+        let today = today
+        let clock = clock
+        let programs = ProgramsModel(
+            programs: programs, storage: store, today: { today.day }, now: { clock.now }, zone: { .gmt })
+        let app = AppModel(home: HomeModel(programs: programs), bell: bell)
+        self.app = app
+        return app
+    }
+
     /// Pillars started, and the app open on it with no workout yet. `presence` is the lock-screen card's plug.
     func app(_ storage: (any AppStorage)? = nil, presence: any WorkoutPresence = NoPresence()) throws -> AppModel {
         try store.startRun(of: "pillars", on: try #require(Day(iso: firstDay)))

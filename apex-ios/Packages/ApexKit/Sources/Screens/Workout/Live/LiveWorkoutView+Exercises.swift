@@ -74,7 +74,8 @@ extension LiveWorkoutView {
                     },
                     add: { withAnimation(Tokens.Motion.smooth) { model.addSet(id) } }
                 )
-                : nil
+                : nil,
+            addSet: model.addsSetsAnytime ? { withAnimation(Tokens.Motion.smooth) { model.addSet(id) } } : nil
         )
     }
 }

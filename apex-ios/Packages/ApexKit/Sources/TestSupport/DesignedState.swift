@@ -67,6 +67,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// Filter sheet over the Add sheet, which Ben ruled out (2026-12-03, "no sheet on a sheet"; issue 316): the page
     /// is compared with it by eye.
     case liveAddFilter = "live.addFilter"
+    /// A workout without a program: empty (mock 2a), its picker (3), three exercises in (4a). `liveWithoutProgram()`.
+    case liveWithoutProgramEmpty = "live.withoutProgram.empty"
+    case liveWithoutProgramPicker = "live.withoutProgram.picker"
+    case liveWithoutProgramExercises = "live.withoutProgram.exercises"
     case sessionRead = "session.read"
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
@@ -173,8 +177,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
-            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter:
-            return liveWorkout()
+            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramEmpty,
+            .liveWithoutProgramPicker, .liveWithoutProgramExercises:
+            return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
             return fromHistorySample()

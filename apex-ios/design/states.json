@@ -64,6 +64,9 @@
       "page": "design/export/app/live.dc.html",
       "taps": ["Exercises", "•••", "Add exercise", "filter"]
     },
+    { "name": "live.withoutProgram.empty", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/2a-empty-title-workout.png" },
+    { "name": "live.withoutProgram.picker", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/3-picker.png" },
+    { "name": "live.withoutProgram.exercises", "picture": "docs/decisions/2026-12-04-workout-without-a-program/img/4a-with-exercises-add-set.png" },
     { "name": "live.editSets", "page": "design/export/app/live.dc.html", "taps": ["Exercises"] },
     {
       "name": "session.preview",

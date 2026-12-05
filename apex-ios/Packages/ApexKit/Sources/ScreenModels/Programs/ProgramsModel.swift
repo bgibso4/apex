@@ -234,6 +234,15 @@ import Training
         }
     }
 
+    /// "Log a workout without a program", under No Active Program and the paused card: starts one now, where the
+    /// phone is, whether a run is on or not, and touches no run (Ben, pick 6: it stands alone). Nil when the write
+    /// went through; when it failed, the failure. The caller reads again.
+    func startWorkoutWithoutProgram() -> StorageFailure? {
+        StorageFailure.writing("Could not start the workout", logger: logger) {
+            try storage.startWorkoutWithoutProgram(at: now(), in: zone())
+        }
+    }
+
     /// The workout in progress as a live workout's model, or nil when none is, or its session is not in the
     /// program this build has. A workout without a program is one whatever run is on or paused. `ended` is called
     /// when it is finished, with Workout complete, or discarded.
@@ -280,7 +289,8 @@ import Training
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
             let workouts = run == nil ? [] : try storage.finishedWorkouts()
-            openWorkout = run == nil ? nil : try storage.openWorkout()
+            // A workout without a program is open with no run as well as with one.
+            openWorkout = try storage.openWorkout()
             workoutDays = try storage.finishedWorkoutDays()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap { EndedProgram($0, of: programs, on: today()) }
@@ -314,11 +324,14 @@ import Training
     /// workout before each), newest first: of the run the app is on, else of the one that ended last. Read on every
     /// refresh, for Home's evening card, its celebration card and the Program
     /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
-    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
+    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open with a run on, when Resume holds Today's place: every set's write would read it all
     /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
     /// Home: they are context, as the ended run's line is (`EndedProgram.init`).
     private func readRunHistory() throws -> [HistoryEntry]? {
-        guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
+        // With no run on, an open workout is one without a program: the ended run's card stays under it, its PRs read.
+        guard openWorkout == nil || activeProgress == nil, let progress = activeProgress ?? lastEnded?.progress else {
+            return nil
+        }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
             return try Self.historyEntries(of: storage, programs: programs)

@@ -111,13 +111,17 @@ struct LiveWorkoutView: View {
                     Menu("More", systemImage: "ellipsis") {
                         Section {
                             Button("Add exercise", systemImage: "plus", action: model.openAdd)
+                            // With nothing in the workout there is nothing to order, edit or finish.
                             Button("Reorder", systemImage: "line.3.horizontal", action: model.openReorder)
+                                .disabled(model.isEmpty)
                             Button("Edit sets", systemImage: "pencil") {
                                 withAnimation(Tokens.Motion.smooth) { model.editSets() }
                             }
+                            .disabled(model.isEmpty)
                         }
                         Section {
                             Button("Finish workout", systemImage: "flag.checkered", action: model.askToFinish)
+                                .disabled(model.isEmpty)
                             Button(
                                 "Discard workout", systemImage: "trash", role: .destructive, action: model.askToDiscard)
                         }
@@ -240,24 +244,33 @@ struct LiveWorkoutView: View {
                 toggleSteps: { model.toggleSteps(of: $0, in: part) }
             )
         case .exercises:
-            exercises
+            if model.isEmpty {
+                // A workout without a program, nothing in it yet (mock 2a): ••• keeps Add exercise too.
+                ActionCardView(card: .emptyWorkout, primary: model.openAdd)
+                    .accessibilityIdentifier("live.empty")
+            } else {
+                exercises
+            }
         }
     }
 
     private var endButton: some View {
         let button = model.endButton(of: model.part)
         let fill: EndButtonStyle.Fill =
-            switch button {
-            case .continue(isReady: true), .finish(.everyExerciseStarted): .accent
-            case .finish(.everySetLogged): .moss
-            case .continue, .finish: .tonal
+            if model.isEmpty {
+                .tonal
+            } else {
+                switch button {
+                case .continue(isReady: true), .finish(.everyExerciseStarted): .accent
+                case .finish(.everySetLogged): .moss
+                case .continue, .finish: .tonal
+                }
             }
         return Button(button.title) {
             if case .continue = button { model.continueOn() } else { model.askToFinish() }
         }
         .buttonStyle(EndButtonStyle(fill: fill))
-        // Finishing waits until Edit sets is kept or closed.
-        .disabled(model.isEditingSets)
+        .disabled(!model.canEnd)
         .accessibilityIdentifier("live.end")
     }
 }

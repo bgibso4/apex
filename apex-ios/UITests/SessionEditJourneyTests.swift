@@ -41,6 +41,7 @@ final class SessionEditJourneyTests: XCTestCase {
 
     /// True once the query finds `expected` elements, within 5 seconds.
     private func count(of query: XCUIElementQuery, is expected: Int) -> Bool {
-        query.element(boundBy: expected - 1).appears(within: 5) && !query.element(boundBy: expected).exists
+        query.element(boundBy: expected - 1).appears(within: 5)
+            && query.element(boundBy: expected).disappears(within: 5)
     }
 }

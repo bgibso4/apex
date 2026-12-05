@@ -7,11 +7,13 @@ import Testing
 /// session's Add set, a `.frame` then a `.background` on a `.plain` button, took a tap on its label alone, and the
 /// live card's pills, a `.frame` then a `.contentShape` on theirs, missed taps near their ends. This holds the line
 /// from the sources: in `Screens`, among a `Button`'s own modifiers (those after its arguments and closures, not
-/// those inside its label or its style), none of `.background`, `.overlay`, `.glassEffect` or `.contentShape` comes
-/// after a `.frame` or a `.padding`. One with no frame before it draws on the button's own bounds (the toolbar's
-/// filter dot) and is let be; a padding after it is a margin. Comments are not read. A button returned by a helper
-/// and drawn by its caller, a look put on a view that holds buttons, or a frame alone around a button's label (a
-/// tap area claimed and nothing drawn) is not seen.
+/// those inside its label or its style, on its own line or the lines after), none of `.background`, `.overlay`,
+/// `.border`, `.glassEffect` or `.contentShape` comes after a `.frame` or a `.padding`. One with no frame before it
+/// draws on the button's own bounds (the toolbar's filter dot) and is let be; a padding after it is a margin.
+/// Comments are not read. Not seen: a button returned by a helper and drawn by its caller, a look put on a view that
+/// holds buttons, a modifier of our own that draws (`.editFieldLook()`), a `Menu`'s or a `NavigationLink`'s chain, a
+/// chain broken by `#if`, and a frame alone around a button's label (a tap area claimed and nothing drawn: Undo and
+/// History filter's Reset were, fixed by reading).
 struct ButtonsDrawInsideTests {
     /// `Packages/ApexKit/Sources/Screens`, three folders up from this file and two down.
     private static let screens = (1...3)
@@ -22,7 +24,7 @@ struct ButtonsDrawInsideTests {
     private static let sizing: Set<String> = ["frame", "padding"]
 
     /// What draws, or claims a touch area, over the bounds of the view it is put on.
-    private static let drawing: Set<String> = ["background", "overlay", "contentShape", "glassEffect"]
+    private static let drawing: Set<String> = ["background", "overlay", "border", "contentShape", "glassEffect"]
 
     @Test func noButtonIsDrawnFromOutside() throws {
         var drawnOutside: [String] = []
@@ -93,6 +95,20 @@ struct ButtonsDrawInsideTests {
         #expect(Self.modifiers("// Button(\"x\") {}\n//    .background(.red)").isEmpty)
     }
 
+    /// The scanner reads a chain wherever it is written: on the button's line, or two modifiers to a line.
+    @Test func theScanReadsAChainOnOneLine() {
+        // A chain on the button's own line, and two modifiers on one line.
+        #expect(Self.modifiers(#"Button("x", action: a).frame(height: 40).background(.red)"#) == ["background"])
+        #expect(
+            Self.modifiers(
+                """
+                Button("x") { a() }
+                    .padding(8).border(.red)
+                """) == ["border"])
+        // A button that is another's argument ends with it.
+        #expect(Self.modifiers(#"row(Button("x") { a() }).frame(height: 40).background(.red)"#).isEmpty)
+    }
+
     private static func modifiers(_ source: String) -> [String] {
         drawnOutside(in: source).map(\.modifier)
     }
@@ -102,42 +118,45 @@ struct ButtonsDrawInsideTests {
         let lines = source.components(separatedBy: "\n").map(Self.withoutComment)
         var found: [(line: Int, modifier: String)] = []
         for (index, line) in lines.enumerated() {
-            guard let start = line.firstMatch(of: Self.button) else { continue }
-            // The depth of brackets from the button on: its chain is each line that starts at depth 0 with a dot.
-            var depth = Self.depthChange(line[start.range.lowerBound...])
+            guard let start = line.firstMatch(of: Self.button)?.output.1.startIndex else { continue }
+            let chain = [line[start...]] + lines.dropFirst(index + 1).map { Substring($0) }
             var isLarger = false
-            for (offset, next) in lines.dropFirst(index + 1).enumerated() {
-                let trimmed = next.trimmingCharacters(in: .whitespaces)
-                if depth == 0 {
-                    guard trimmed.hasPrefix(".") else { break }
-                    if let name = trimmed.firstMatch(of: Self.modifier).map({ String($0.output.1) }) {
-                        if sizing.contains(name) { isLarger = true }
-                        if isLarger, drawing.contains(name) { found.append((index + offset + 2, name)) }
-                    }
-                }
-                depth += Self.depthChange(Substring(next))
+            for (offset, name) in Self.ownModifiers(chain) {
+                if sizing.contains(name) { isLarger = true }
+                if isLarger, drawing.contains(name) { found.append((index + offset + 1, name)) }
             }
         }
         return found
     }
 
-    /// SwiftUI's button: `Button(` or `Button {`, never a name that ends in it (`BinButton(`).
-    private static let button = #/(?:^|[^A-Za-z0-9_])Button\s*[({]/#
-
-    /// A modifier's name at the start of a chain's line: `.background(` gives `background`.
-    private static let modifier = #/^\.([A-Za-z]+)/#
-
-    /// How many brackets the text opens and does not close. Brackets in string literals are counted too: the
-    /// sources' strings balance theirs (an interpolation's), and a test of the scanner would show one that did not.
-    private static func depthChange(_ text: Substring) -> Int {
-        text.reduce(0) { depth, character in
-            switch character {
-            case "(", "{", "[": depth + 1
-            case ")", "}", "]": depth - 1
-            default: depth
+    /// The button's own modifiers, each with the line of `chain` it is on: from the button on, the `.name(` at
+    /// bracket depth 0, on its own line after its arguments and on each next line that starts at depth 0 with a dot.
+    /// A bracket closed past the button makes it another's argument, and its chain ends there.
+    private static func ownModifiers(_ chain: [Substring]) -> [(offset: Int, name: String)] {
+        var depth = 0
+        var names: [(offset: Int, name: String)] = []
+        for (offset, text) in chain.enumerated() {
+            if offset > 0, depth == 0, !text.trimmingCharacters(in: .whitespaces).hasPrefix(".") { break }
+            for place in text.indices {
+                let character = text[place]
+                if "({[".contains(character) {
+                    depth += 1
+                } else if ")}]".contains(character) {
+                    depth -= 1
+                } else if character == ".", depth == 0, let name = text[place...].firstMatch(of: Self.modifier) {
+                    names.append((offset, String(name.output.1)))
+                }
             }
+            if depth < 0 { break }
         }
+        return names
     }
+
+    /// SwiftUI's button: `Button(` or `Button {`, never a name that ends in it (`BinButton(`).
+    private static let button = #/(?:^|[^A-Za-z0-9_])(Button)\s*[({]/#
+
+    /// A modifier's name where it starts: `.background(` gives `background`; `.red` in an argument is not one.
+    private static let modifier = #/^\.([A-Za-z]+)\s*[({]/#
 
     /// The line without a `//` comment, when the line is one or ends in one outside a string.
     private static func withoutComment(_ line: String) -> String {

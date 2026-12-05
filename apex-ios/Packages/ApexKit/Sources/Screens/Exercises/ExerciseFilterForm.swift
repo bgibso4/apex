@@ -42,13 +42,17 @@ struct ExerciseFilterForm: View {
                     .padding(.bottom, Metric.sortToSwitch)
                 SegmentSwitch(segments: ExercisePicker.Order.allCases.map { ($0.rawValue, $0) }, selection: order)
             }
-            Button("Reset") {
+            // Sized in the label, so the whole of it takes a tap (issue 378); the button keeps its own style.
+            Button {
                 filter = ExerciseFilter()
                 order?.wrappedValue = .recent
+            } label: {
+                Text("Reset")
+                    .font(Tokens.Typography.buttonSecondary)
+                    .foregroundStyle(Tokens.Color.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: Metric.resetRow)
+                    .contentShape(.rect)
             }
-            .font(Tokens.Typography.buttonSecondary)
-            .foregroundStyle(Tokens.Color.textSecondary)
-            .frame(maxWidth: .infinity, minHeight: Metric.resetRow)
             .padding(.top, Metric.resetTop)
         }
         .sensoryFeedback(.selection, trigger: filter)

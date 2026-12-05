@@ -33,6 +33,7 @@ Fixed (drawn from outside before; now `DrawnButtonStyle`):
 13. The review's ✕ · the Mac rule
 14. Archived's Unarchive capsule · the Mac rule
 15. All exercises' glass + · the Mac rule
+17. Calendar's month arrows and Today, the exercise filter's Reset, Reorder's Remove bin, the skip sheet's offer row: a frame outside a default-style button with nothing drawn (found by the review): the frame and a content shape moved into the label, the button's own style kept
 16. The keyboard bar's Done (`DrawnButtonStyle`) and ↑ ↓ (inside the label, `.plain` kept, as 7) · the Mac rule
 
 Whole shape already (look drawn inside a style or the label, with a content shape where it has empty room), by reading the code:

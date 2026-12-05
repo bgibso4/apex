@@ -3,9 +3,9 @@ import Foundation
 /// The links' pictures in designed states and tests: the Exercise demo's own thumbnails (its `THUMB`, a
 /// `linear-gradient(135deg, …)` for each site), drawn as 252 × 156 JPEGs (the row's 84 × 52 tile at 3×) for this
 /// repo on 2026-12-04, as `SystemLinkPreviews` would keep a picture. Never a real site's picture, never Ben's links.
-public enum LinkPictures {
+package enum LinkPictures {
     /// YouTube's: `#2A2D35` to `#16181D`.
-    public static let youTube = picture(
+    package static let youTube = picture(
         """
             /9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQA
             AAABAAAA/KADAAQAAAABAAAAnAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmA
@@ -34,7 +34,7 @@ public enum LinkPictures {
             DNJRnmmk0AGabSmm0AGabQaSgBM0maDSUAf/2Q==
         """)
     /// Instagram's: `#2E2A33` to `#17161B`.
-    public static let instagram = picture(
+    package static let instagram = picture(
         """
             /9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQA
             AAABAAAA/KADAAQAAAABAAAAnAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmA
@@ -63,7 +63,7 @@ public enum LinkPictures {
             TTSmm0AGabSmmnrigAptBNIaADNNNBppoEGaSikqWTcTNJQabSEGabmlNJSA/9k=
         """)
     /// TikTok's: `#252A2E` to `#14171A`.
-    public static let tikTok = picture(
+    package static let tikTok = picture(
         """
             /9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQA
             AAABAAAA/KADAAQAAAABAAAAnAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmA

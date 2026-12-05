@@ -4,16 +4,16 @@ import Foundation
 /// The link previews' stand-in for Mac tests and designed states: each address's preview as given, at once, and a
 /// failure for any other; it never reaches the network. What it was asked, in order, is kept for a test to read.
 @MainActor
-public final class FixedLinkPreviews: LinkPreviews {
-    public private(set) var asked: [URL] = []
+package final class FixedLinkPreviews: LinkPreviews {
+    package private(set) var asked: [URL] = []
     private let answers: [String: LinkPreview]
 
     /// `answers` by the address as kept (`https://youtu.be/abc`).
-    public init(_ answers: [String: LinkPreview] = [:]) {
+    package init(_ answers: [String: LinkPreview] = [:]) {
         self.answers = answers
     }
 
-    public func preview(of address: URL) async throws -> LinkPreview {
+    package func preview(of address: URL) async throws -> LinkPreview {
         asked.append(address)
         guard let answer = answers[address.absoluteString] else { throw NoAnswer() }
         return answer

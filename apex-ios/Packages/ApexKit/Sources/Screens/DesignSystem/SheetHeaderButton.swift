@@ -8,7 +8,8 @@ extension View {
             .glassEffect(.regular.interactive(), in: .circle)
     }
 
-    /// The icon of a round button in a sheet's header: the close button's, a sheet's own button's and its •••'s.
+    /// The icon of a round button in a sheet's header: the close button's, the ✓'s, a sheet's own button's and its
+    /// •••'s. Its colour is the text's unless the button sets its own before it (the ✓'s, the Filter's).
     func sheetHeaderIcon() -> some View {
         labelStyle(.iconOnly)
             .font(Tokens.Typography.cardName)

@@ -3,8 +3,9 @@ import XCTest
 /// The Run tab, in two launches each under 15 s (one would pass 20). A fresh database has no run: Log a run keeps
 /// 3 mi in 0:45 on the treadmill (as few keys as prove it: each tap is time), which Recent runs lists; its row opens
 /// the run's detail, whose ••• Edit run makes it 5 mi. A run already kept (`-RunTwoDaysAgo`) is deleted from its
-/// detail's ••• through the system's dialog, the detail opened from Runs (Show all), as on Ben's phone when its •••
-/// did nothing (issue 377), and after a kill it is still gone. That a run kept outlives a kill is
+/// detail's ••• through the system's dialog, the detail opened from Runs (Show all), the path Ben took when its •••
+/// did nothing on his phone (issue 377; the simulator opens it with or without that fix, so this walks his path and
+/// does not prove the fix), and after a kill it is still gone. That a run kept outlives a kill is
 /// the store's, proved on the Mac. A row is found by what it says, "Treadmill · 3 mi", never by its day.
 @MainActor
 final class RunJourneyTests: XCTestCase {

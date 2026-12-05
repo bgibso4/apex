@@ -109,7 +109,8 @@ struct SheetPage<Content: View, Trailing: View>: View {
                     trailing
                 } else if let done {
                     Button("Done", systemImage: "checkmark", action: done)
-                        // Greyed while nothing can be kept: the run demo's ✓ (`okBg`, `okFg`).
+                        // Greyed while nothing can be kept: the run demo's ✓ (`okBg`, `okFg`). Set before the icon's
+                        // styling, so it wins over its text colour.
                         .foregroundStyle(canBeDone ? Tokens.Color.onAccent : Tokens.Color.textMuted)
                         .sheetHeaderIcon()
                         .glassEffect(

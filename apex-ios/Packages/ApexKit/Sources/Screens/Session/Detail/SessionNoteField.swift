@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A note in Edit session: the note's row as a field, "Add a note" in grey while empty, on the keyboard (the Note
-/// field under When, and each exercise's closing its card), and Log a run's Note. It wraps as it grows.
+/// field under When, and each exercise's closing its card). It wraps as it grows. Log a run's Note has no icon:
+/// `FormNoteField`.
 /// Design: the demo's note field (`min-height:44px; padding:11px 12px; radius 10`, the field look of the numbers).
 struct SessionNoteField<Key: Hashable>: View {
     let id: Key

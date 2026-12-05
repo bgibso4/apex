@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Swap's and Add exercise's sheet: the large sheet with a search field and the rows. Swap ("Swap for today",
 /// "Barbell Row stays in the program") has the Add reason pill under its line (`ReasonPill`; the reason goes with
-/// the swap), and lists All exercises' rows (`ExerciseRowView`) without those already in the
-/// workout, and swaps on a row's tap. Add exercise has the glass filter button at the top right, blue with a dot
+/// the swap and reorders Suggested), then Suggested (`SwapSuggestedList`, gone while he types), then All
+/// exercises' rows (`ExerciseRowView`) without those already in the workout, and swaps on a row's tap. Add exercise has the glass filter button at the top right, blue with a dot
 /// while a filter is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`), and its own
 /// list (`ExercisePicker.list`): edge to edge, under one label with the order as its note, or a label per letter.
 /// A row tapped is tinted, says what it will get and shows the accent dot; Do it next or Add to end, pinned under
@@ -71,7 +71,12 @@ struct ExercisePickerView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, Metric.reasonToSearch)
                         search
-                        if let name = picker.newExerciseName { noMatch(name) } else { swapList }
+                        if let name = picker.newExerciseName {
+                            noMatch(name)
+                        } else {
+                            SwapSuggestedList(rows: picker.suggested, pick: model.pickRow)
+                            swapList
+                        }
                     }
                     .navigationDestination(isPresented: isMakingExercise) { newExercisePage }
                 }

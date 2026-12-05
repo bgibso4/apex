@@ -74,10 +74,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveAddNewExercise = "live.add.newExercise"
     case liveAddMade = "live.add.made"
     /// Swap on Barbell Row's card (`DesignedState+Swap.swift`): the sheet as it opens, its Add reason pill grey; Machine
-    /// busy picked in the pill; Dumbbell Row swapped in, the card reading "for Barbell Row · Machine busy".
+    /// busy picked in the pill; Dumbbell Row swapped in, the card reading "for Barbell Row · Machine busy"; No equipment
+    /// picked, Suggested reordered for it, bodyweight first.
     case liveSwap = "live.swap"
     case liveSwapReason = "live.swapReason"
     case liveSwapped = "live.swapped"
+    case liveSwapSuggested = "live.swap.suggested"
     /// A workout without a program: empty (mock 2a), its picker (3), three exercises in (4a). `liveWithoutProgram()`.
     case liveWithoutProgramEmpty = "live.withoutProgram.empty"
     case liveWithoutProgramPicker = "live.withoutProgram.picker"
@@ -206,7 +208,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
             .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
-            .liveSwap, .liveSwapReason, .liveSwapped, .liveWithoutProgramEmpty,
+            .liveSwap, .liveSwapReason, .liveSwapped, .liveSwapSuggested, .liveWithoutProgramEmpty,
             .liveWithoutProgramPicker, .liveWithoutProgramExercises:
             return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,

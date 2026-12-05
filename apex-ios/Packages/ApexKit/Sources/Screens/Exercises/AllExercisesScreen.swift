@@ -33,7 +33,6 @@ struct AllExercisesScreen: View {
         static let archivedRow: CGFloat = 56
         static let archivedTop: CGFloat = 4
         static let archivedGap: CGFloat = 8
-        static let chevron: CGFloat = 12
         static let plus: CGFloat = 56
         static let plusSide: CGFloat = 20
         static let plusBottom: CGFloat = 21
@@ -125,11 +124,7 @@ struct AllExercisesScreen: View {
                         .font(Tokens.Typography.cardName)
                         .foregroundStyle(Tokens.Color.textMuted)
                         .monospacedDigit()
-                    Image(systemName: "chevron.right")
-                        .resizable()
-                        .scaledToFit()
-                        .font(Tokens.Typography.lead)
-                        .frame(width: Metric.chevron, height: Metric.chevron)
+                    RowChevron()
                         .foregroundStyle(Tokens.Color.textMuted)
                 }
                 .frame(minHeight: Metric.archivedRow)

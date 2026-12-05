@@ -49,8 +49,7 @@ struct PastProgramsCard: View {
                 .font(Tokens.Typography.value)
                 .foregroundStyle(Tokens.Color.textSecondary)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(Tokens.Typography.eyebrow)
+            RowChevron()
                 .foregroundStyle(Tokens.Color.textMuted)
         }
         .padding(.horizontal, Tokens.Spacing.cardPaddingHorizontal)

@@ -76,8 +76,7 @@ struct ProgressionView: View {
     }
 
     private var chevron: some View {
-        Image(systemName: "chevron.right")
-            .font(Tokens.Typography.helper)
+        RowChevron()
             .foregroundStyle(Tokens.Color.textMuted)
     }
 }

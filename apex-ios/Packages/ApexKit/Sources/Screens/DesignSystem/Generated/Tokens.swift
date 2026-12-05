@@ -236,6 +236,8 @@ enum Tokens {
         static let buttonTonal: CGFloat = 44
         static let promptButton: CGFloat = 40
         static let recordTag: CGFloat = 16
+        static let rowChevron: CGFloat = 12
+        static let searchGlass: CGFloat = 16
         static let tapTarget: CGFloat = 44
         static let wordmark: CGFloat = 34
         static let wordmarkCard: CGFloat = 12

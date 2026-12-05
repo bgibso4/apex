@@ -158,8 +158,7 @@ struct ExercisePickerView: View {
                         .foregroundStyle(Tokens.Color.text)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(Tokens.Typography.eyebrow)
+                    RowChevron()
                         .foregroundStyle(Tokens.Color.textMuted)
                 }
                 .padding(.horizontal, Tokens.Spacing.screenPadding)

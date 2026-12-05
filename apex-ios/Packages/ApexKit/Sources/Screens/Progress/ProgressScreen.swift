@@ -173,8 +173,7 @@ struct ProgressScreen: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(Tokens.Typography.eyebrow)
+                RowChevron()
                     .foregroundStyle(Tokens.Color.textMuted)
             }
             .frame(minHeight: Metric.exercises)

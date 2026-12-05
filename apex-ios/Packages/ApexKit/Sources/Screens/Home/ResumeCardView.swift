@@ -6,6 +6,9 @@ import SwiftUI
 /// the current one blue, the rest the track), whose CSS the constants cite.
 struct ResumeCardView: View {
     let card: ResumeCard
+    /// The app's clock (`ProgramsModel.now`), which the start was stored by: the system's would disagree with it
+    /// under `-Today`.
+    let now: () -> Date
     let resume: () -> Void
 
     private enum Metric {
@@ -22,8 +25,9 @@ struct ResumeCardView: View {
     var body: some View {
         Card(padding: ActionCardView.padding) {
             VStack(alignment: .leading, spacing: 0) {
-                TimelineView(.periodic(from: card.startedAt, by: 1)) { context in
-                    CardHeading(eyebrow: card.eyebrow, title: card.title, line: card.line(at: context.date))
+                // Once a second, read on the app's clock.
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    CardHeading(eyebrow: card.eyebrow, title: card.title, line: card.line(at: now()))
                 }
                 HStack(spacing: Metric.segmentGap) {
                     ForEach(card.segments.indices, id: \.self) { index in

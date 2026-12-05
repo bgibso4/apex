@@ -11,6 +11,8 @@ import Training
     public private(set) var years: Loaded<[PastProgramsYear]>
     /// Pushes a run's summary where the page is. Whoever pushes the page sets it.
     var opens: (ProgramSummaryModel) -> Void = { _ in }
+    /// A summary's "Replay the story". `ProgramsModel` sets it.
+    var replays: (ProgramSummaryModel) -> Void = { _ in }
 
     private let storage: any AppStorage
     private let programs: [Program]
@@ -61,13 +63,15 @@ import Training
     }
 
     func summary(of run: PastRun) -> ProgramSummaryModel {
-        ProgramSummaryModel(
+        let summary = ProgramSummaryModel(
             progress: run.ended.progress,
             endedOn: run.ended.endedOn,
             storage: storage,
             programs: programs,
             recovery: recovery
         )
+        summary.replays = replays
+        return summary
     }
 
     private static func read(_ storage: any AppStorage, _ programs: [Program], _ today: Day) -> Loaded<

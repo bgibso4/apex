@@ -196,7 +196,7 @@ extension HomeScreen {
         case .loaded(let none):
             // A workout without a program, open with no program running, is resumed in this card's place.
             if let resume = model.resumeWithoutProgram {
-                ResumeCardView(card: resume, resume: model.resumeWorkout)
+                ResumeCardView(card: resume, now: model.programs.now, resume: model.resumeWorkout)
             } else {
                 ActionCardView(
                     card: .noProgram(eyebrow: none.endedLine),
@@ -216,7 +216,7 @@ extension HomeScreen {
         case .rest(let card):
             RestDayCardView(card: card)
         case .resume(let card):
-            ResumeCardView(card: card) { model.primary(of: today) }
+            ResumeCardView(card: card, now: model.programs.now) { model.primary(of: today) }
         case .evening(let card):
             // The whole card opens the workout (13c): pressed in as Home's other cards that open something.
             Button {

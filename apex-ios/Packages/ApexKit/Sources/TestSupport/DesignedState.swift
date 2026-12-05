@@ -111,6 +111,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
     case summaryKilograms = "summary.kilograms"
+    /// Not in the export (issue 285): fix1's mocks of a past run's summary, with Replay the story, and its story.
+    case summaryPastRun = "summary.pastRun"
+    case summaryEndedEarlyReplay = "summary.endedEarlyReplay"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -118,6 +121,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case reviewRecordsMore = "review.recordsMore"
     case reviewExtraWork = "review.extraWork"
     case reviewEnd = "review.end"
+    case reviewReplay = "review.replay"
+    case reviewEndedEarly = "review.endedEarly"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
@@ -197,10 +202,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .historyWithoutProgram, .sessionWithoutProgram, .liveWithoutProgramComplete, .calendarWithoutProgram,
             .exerciseWithoutProgram:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
-            .reviewShowedUp,
-            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
-            return reviewFrame.map { review(at: $0) } ?? summary()
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .summaryPastRun,
+            .summaryEndedEarlyReplay, .reviewProgram, .reviewShowedUp, .reviewStronger, .reviewRecords,
+            .reviewRecordsMore, .reviewExtraWork, .reviewEnd, .reviewReplay, .reviewEndedEarly:
+            // A past run's summary and its replayed story have a sample of their own.
+            return isReplayed ? replayed() : reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
@@ -307,76 +313,5 @@ public enum DesignedState: String, CaseIterable, Sendable {
         show(on: live)
         if isSession { openSession(in: app) }
         return app
-    }
-}
-
-// The other screens' states: the Workout tab at rest, and a program's two screens.
-extension DesignedState {
-    /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,
-    /// so a main lift's row plans its weight.
-    @MainActor private func workoutTab() -> AppModel {
-        switch self {
-        case .workoutNoProgram:
-            // The demo's `No program` switch: Pillars, ended on the day the mocks are drawn on.
-            return AppModel(
-                selectedTab: .workout,
-                home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))
-        case .workoutRestDay:
-            // The demo's `Rest day today` switch: the Wednesday before the day the mocks are drawn on.
-            return pillarsWorkout(today: .mockRestDay)
-        case .workoutOtherDay:
-            // The demo after a tap on F: Friday, the day after the mocks' day.
-            let app = pillarsWorkout(today: .mockToday)
-            app.workout.pick(Day.mockToday.adding(days: 1))
-            return app
-        default:
-            // The demo as it opens: Thursday, today's session.
-            return pillarsWorkout(today: .mockToday)
-        }
-    }
-
-    @MainActor private func pillarsWorkout(today: Day) -> AppModel {
-        AppModel(
-            selectedTab: .workout,
-            home: HomeModel(programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: today)))
-    }
-
-    /// Puts Summit's preview where this state's mock has it: on its tab, with its sheet open.
-    @MainActor private func arrange(_ preview: ProgramPreviewModel) {
-        switch self {
-        case .previewProgression:
-            preview.content.tab = .progression
-        case .previewLift:
-            preview.content.tab = .progression
-            preview.content.open(lift: "back-squat")
-        case .previewBlock:
-            preview.content.tab = .progression
-            preview.content.open(block: 0)
-        // e4a: Start tapped with Overhead Press's est. 1RM missing, the mock's 135 typed.
-        case .previewStartAsks:
-            preview.start()
-            preview.asking?.draft = "135"
-        default:
-            break
-        }
-    }
-
-    /// The preview demo: Summit, opened from Programs with no program active, and the demo's est. 1RMs stored.
-    /// `arrange` puts the preview where the state's mock has it.
-    @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
-        let home = HomeModel(
-            // e4a's Start asks for Overhead Press: its est. 1RM is left out.
-            programs: .samples(
-                maxes: self == .previewStartAsks
-                    ? Program.sampleMaxes.filter { $0.key != "overhead-press" } : Program.sampleMaxes,
-                today: .mockToday),
-            path: [.programs]
-        )
-        home.open(program: "summit")
-        guard case .preview(let preview) = home.path.last else {
-            fatalError("The fixture preview of Summit did not open: \(home.path)")
-        }
-        arrange(preview)
-        return AppModel(home: home)
     }
 }

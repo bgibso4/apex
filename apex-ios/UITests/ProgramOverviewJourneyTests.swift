@@ -100,7 +100,8 @@ final class ProgramOverviewJourneyTests: XCTestCase {
         day(days).formatted(Date.FormatStyle(locale: Locale(identifier: "en_US")).month(.abbreviated).day())
     }
 
+    /// The journeys' day (`JourneyDay`), the app's today, and `daysFromNow` after it.
     private func day(_ daysFromNow: Int) -> Date {
-        Date.now.addingTimeInterval(TimeInterval(daysFromNow) * 24 * 60 * 60)
+        JourneyDay.noon.addingTimeInterval(TimeInterval(daysFromNow) * 24 * 60 * 60)
     }
 }

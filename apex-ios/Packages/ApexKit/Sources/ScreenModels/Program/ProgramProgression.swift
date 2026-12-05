@@ -49,8 +49,10 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
             return LiftRow(
                 id: lift.lift.id,
                 name: lift.lift.name,
-                line: current.map { ProgressionText.thisWeek(lift.weeks[$0], max: max, measures: measures) }
-                    ?? ProgressionText.span(of: program.weeks(of: lift), max: max, measures: measures),
+                line: current.map {
+                    ProgressionText.thisWeek(lift.weeks[$0], max: max, lift: lift.lift, measures: measures)
+                }
+                    ?? ProgressionText.span(of: program.weeks(of: lift), max: max, lift: lift.lift, measures: measures),
                 steps: Self.steps(of: lift),
                 currentStep: current
             )

@@ -1,6 +1,6 @@
 extension Exercise {
     /// The exercise as Ben saved it in Edit exercise: his name, muscles, equipment, lift type, step and note, over
-    /// what the program wrote. Whether it takes a weight and how it is timed stay the program's: the form has
+    /// what the program wrote. Whether it takes a weight, its load and how it is timed stay the program's: the form has
     /// neither.
     func edited(by fields: ExerciseFields) -> Exercise {
         Exercise(
@@ -8,6 +8,7 @@ extension Exercise {
             name: fields.name,
             takesWeight: takesWeight,
             timing: timing,
+            load: load,
             trains: fields.muscles,
             equipment: fields.equipment,
             liftType: fields.liftType,

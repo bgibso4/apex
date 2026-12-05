@@ -1,6 +1,7 @@
 import Core
 import ScreenModels
 import Testing
+import Training
 
 /// The one formatter a number with a unit goes through (README "Units"; settings-decisions 2b). The database
 /// holds pounds and meters; what is shown follows the two settings.
@@ -132,5 +133,26 @@ struct MeasuresTests {
     @Test func paceOfADistanceKeptAsTyped() {
         // 3.4 mi in 32:00: 9:25 a mile.
         #expect(pounds.paceWithUnit(seconds: 1_920, meters: Measures.meters(3.4, in: .miles)) == "9:25 /mi")
+    }
+
+    // MARK: Added load (Ben, 2026-12-05, issue 375: "Added weight, +29 lb")
+
+    private let pullUp = Exercise(id: "weighted-pull-up", name: "Weighted Pull-up", takesWeight: true, load: .added)
+    private let squat = Exercise(id: "back-squat", name: "Back Squat", takesWeight: true)
+
+    @Test func anAddedLoadIsSignedAndATotalIsNot() {
+        #expect(pounds.load(29, of: pullUp) == "+29")
+        #expect(pounds.loadWithUnit(29, of: pullUp) == "+29 lb")
+        #expect(pounds.load(260, of: squat) == "260")
+        #expect(pounds.loadWithUnit(260, of: squat) == "260 lb")
+    }
+
+    @Test func nothingAddedReadsPlusZero() {
+        #expect(pounds.loadWithUnit(0, of: pullUp) == "+0 lb")
+    }
+
+    @Test func anAddedLoadInKilogramsIsConvertedOrKeptAsTyped() {
+        #expect(kilograms.loadWithUnit(45, of: pullUp) == "+20.4 kg")
+        #expect(kilograms.load(44.09, typed: 20, of: pullUp) == "+20")
     }
 }

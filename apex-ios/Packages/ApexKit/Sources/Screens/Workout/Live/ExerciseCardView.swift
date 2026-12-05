@@ -43,9 +43,6 @@ struct ExerciseCardView: View {
         let swap: () -> Void
     }
 
-    /// What the clock's room holds, unseen, while no clock shows: a time of the clock's own size.
-    private static let noClock = "0:00"
-
     enum Metric {
         /// The demo's closed row: 12 above and under, at least 36 tall (`padding:12px 16px`).
         static let closed = EdgeInsets.card(top: 12, bottom: 12)
@@ -69,6 +66,22 @@ struct ExerciseCardView: View {
         /// `margin-top:5px` under the name row.
         static let nameToTarget: CGFloat = 5 + targetLineAbove
         static let targetToHeadings: CGFloat = 10 + targetLineBelow
+        /// A member's: `margin-top:4px` under its name, `margin-top:8px` above its headings.
+        static let memberNameToTarget: CGFloat = 4 + targetLineAbove
+        static let memberTargetToHeadings: CGFloat = 8 + targetLineBelow
+        /// A member's padding inside the superset: `padding:8px 14px` closed, `padding:12px 14px 8px` open.
+        static let memberClosed = EdgeInsets.card(
+            top: Tokens.Spacing.memberPaddingVertical,
+            bottom: Tokens.Spacing.memberPaddingVertical,
+            sides: Tokens.Spacing.memberPaddingHorizontal
+        )
+        static let memberOpen = EdgeInsets.card(
+            top: Tokens.Spacing.memberPaddingTopOpen,
+            bottom: Tokens.Spacing.memberPaddingVertical,
+            sides: Tokens.Spacing.memberPaddingHorizontal
+        )
+        /// A timed member's name row: `height:24px; align-items:center`, its clock at the 20 pt type's own line.
+        static let memberClockRow: CGFloat = 24
         static let headingsBelow: CGFloat = 6
         static let rowHeight: CGFloat = 48
         static let columnGap: CGFloat = 12
@@ -82,11 +95,20 @@ struct ExerciseCardView: View {
     }
 
     var body: some View {
-        Card(padding: isOpen ? .card() : Metric.closed) {
+        Card(padding: padding) {
             if isOpen { opened } else { closed }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("live.exercise.\(card.id)")
+    }
+
+    private var padding: EdgeInsets {
+        switch (isMember, isOpen) {
+        case (false, true): .card()
+        case (false, false): Metric.closed
+        case (true, true): Metric.memberOpen
+        case (true, false): Metric.memberClosed
+        }
     }
 
     private var closed: some View {
@@ -100,8 +122,9 @@ struct ExerciseCardView: View {
                 Spacer(minLength: 0)
                 // Ahead of the tally, arriving with the row (APEX README, "Workout session, PRs").
                 if card.hasRecord { RecordTag(isShown: true) }
+                // A member's "✓ · RPE 7" is the demo's `font-size:12px; font-weight:600`.
                 Text(isMember ? card.memberTally : card.tally)
-                    .font(Tokens.Typography.value)
+                    .font(isMember ? Tokens.Typography.footnote : Tokens.Typography.value)
                     .foregroundStyle(card.isFinished ? Tokens.Color.moss : Tokens.Color.textSecondary)
             }
             .frame(minHeight: Metric.closedHeight)
@@ -112,51 +135,12 @@ struct ExerciseCardView: View {
 
     private var opened: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                // The name row closes the card, as a closed one's opens it (Ben in the gym, 2026-12-01).
-                Button(action: actions.close) {
-                    VStack(alignment: .leading, spacing: Metric.standsForTop) {
-                        HStack(spacing: Metric.footGap) {
-                            Text(card.name)
-                                .font(Tokens.Typography.cardName)
-                                .foregroundStyle(Tokens.Color.text)
-                            if card.standsFor != nil { Tag(text: "Swapped", isQuiet: true) }
-                        }
-                        if let standsFor = card.standsFor {
-                            Text(standsFor)
-                                .font(Tokens.Typography.meta)
-                                .foregroundStyle(Tokens.Color.textSecondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("live.name.\(card.id)")
-                // Always laid out, unseen with no clock, as the demo draws it (`opacity:{{ restOp }}`): a clock
-                // that shows takes the room it always had and moves nothing under it (Ben on the phone,
-                // 2026-12-01: "it shifts everything down slightly").
-                Button(action: actions.skipRest) {
-                    HStack(alignment: .firstTextBaseline, spacing: Metric.clockLabelGap) {
-                        if let label = clock?.label { Eyebrow(text: label) }
-                        Text(clock?.time ?? Self.noClock)
-                            .font(Tokens.Typography.cardTitle)
-                            .tracking(Tokens.Typography.cardTitleTracking)
-                            .foregroundStyle(Tokens.Color.accent)
-                            .frame(height: Metric.clockLine)
-                    }
-                }
-                .buttonStyle(.plain)
-                .disabled(clock?.isRest != true)
-                .opacity(clock == nil ? 0 : 1)
-                .animation(Tokens.Motion.quick, value: clock == nil)
-                .accessibilityIdentifier("live.clock.\(card.id)")
-            }
+            nameRow
             if let line = targetLine {
-                line.padding(.top, Metric.nameToTarget)
+                line.padding(.top, isMember ? Metric.memberNameToTarget : Metric.nameToTarget)
             }
             headings
-                .padding(.top, Metric.targetToHeadings)
+                .padding(.top, isMember ? Metric.memberTargetToHeadings : Metric.targetToHeadings)
                 .padding(.bottom, Metric.headingsBelow)
             Hairline()
             // Keyed so a removed set's row is the one that leaves, and slides out to the left before the rows below

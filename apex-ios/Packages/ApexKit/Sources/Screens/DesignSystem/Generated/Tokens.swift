@@ -205,9 +205,17 @@ enum Tokens {
         static let cardPaddingVertical: CGFloat = 14
         static let contentTop: CGFloat = 24
         static let keyboardClear: CGFloat = 24
+        static let memberPaddingHorizontal: CGFloat = 14
+        static let memberPaddingTopOpen: CGFloat = 12
+        static let memberPaddingVertical: CGFloat = 8
         static let screenPadding: CGFloat = 20
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
+        static let supersetHeadingInset: CGFloat = 8
+        static let supersetMemberGap: CGFloat = 6
+        static let supersetPaddingBottom: CGFloat = 8
+        static let supersetPaddingSides: CGFloat = 8
+        static let supersetPaddingTop: CGFloat = 10
     }
 
     enum Radius {

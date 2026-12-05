@@ -11,28 +11,35 @@ struct SupersetCardView<Members: View>: View {
     let skipRest: () -> Void
     @ViewBuilder let members: Members
 
-    /// Instance constants: a generic type cannot hold static ones. The demo's members: 8 apart, and the heading
-    /// 10 above the first.
-    private let memberGap: CGFloat = 8
-    private let headingBelow: CGFloat = 10
-    /// The sides trimmed from the card's 16, so the members are a little wider (Ben, issue 152, 8: "without making
-    /// it look messy"). The heading lines up with the members' edges.
-    private let sides: CGFloat = 10
-    /// The demo's rest, 8 before the round (`margin-right:8px`).
+    /// Instance constant: a generic type cannot hold a static one. The demo's rest, 8 before the round
+    /// (`margin-right:8px`).
     private let restGap: CGFloat = 8
     /// What the rest's room holds, unseen, while none runs: a time of the rest's own size.
     private static var noRest: String { "0:00" }
 
+    /// The demo's superset (live.dc.html): a holding card, `padding:10px 8px 8px`, so its members run 8 from its
+    /// edges, wider than a card's own content (Ben, issue 152, 8: "without making it look messy"); the heading
+    /// inset `padding:0 8px 8px`; the members `gap:6px`.
     var body: some View {
-        Card(padding: .card(sides: sides)) {
-            VStack(alignment: .leading, spacing: memberGap) {
+        Card(
+            padding: .card(
+                top: Tokens.Spacing.supersetPaddingTop,
+                bottom: Tokens.Spacing.supersetPaddingBottom,
+                sides: Tokens.Spacing.supersetPaddingSides
+            ),
+            kind: .holding
+        ) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Eyebrow(text: "Superset")
                     Spacer(minLength: 0)
                     heading
                 }
-                .padding(.bottom, headingBelow - memberGap)
-                members
+                .padding(.horizontal, Tokens.Spacing.supersetHeadingInset)
+                .padding(.bottom, Tokens.Spacing.supersetHeadingInset)
+                VStack(alignment: .leading, spacing: Tokens.Spacing.supersetMemberGap) {
+                    members
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -53,8 +60,9 @@ struct SupersetCardView<Members: View>: View {
             .opacity(restLeft == nil ? 0 : 1)
             .animation(Tokens.Motion.quick, value: restLeft == nil)
             .accessibilityIdentifier("live.superset.rest")
+            // The demo's round: `font-size:11px; font-weight:600`.
             Text(rounds.text)
-                .font(Tokens.Typography.value)
+                .font(Tokens.Typography.metricLabel)
                 .foregroundStyle(rounds.isDone ? Tokens.Color.moss : Tokens.Color.textMuted)
         }
     }

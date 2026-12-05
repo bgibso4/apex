@@ -99,6 +99,19 @@ struct LiftPlanTests {
         #expect(plan.blocks.first?.rows.map(\.value) == ["65%", "68%", "70.5%", "72.5%", "60%"])
     }
 
+    /// The overview demo's Weighted Pull-up sheet: "Planned in Pillars · added weight", each week "+25 lb".
+    @Test func aLoadAddedToTheBodyIsSaidSoAndEachWeekIsSigned() throws {
+        let pillars = try Program.sample("pillars")
+        let pullUp = try #require(pillars.mainLifts.last)
+        let plan = LiftPlan(of: pullUp, in: pillars, max: 41, progress: try .pillars())
+        let preview = LiftPlan(of: pullUp, in: pillars, max: 41)
+
+        #expect(plan.line == "Planned in Pillars · added weight")
+        #expect(plan.blocks.first?.rows.map(\.value) == ["+25 lb", "+30 lb", "+30 lb", "+30 lb", "+25 lb"])
+        #expect(preview.line == "In Pillars · added weight")
+        #expect(LiftPlan(of: pullUp, in: pillars, max: nil).line == "In Pillars · no est. 1RM yet")
+    }
+
     @Test func withNoRunNoWeekShowsProgress() throws {
         #expect(try plan().blocks.flatMap(\.rows).allSatisfy { $0.fill == .plain })
     }

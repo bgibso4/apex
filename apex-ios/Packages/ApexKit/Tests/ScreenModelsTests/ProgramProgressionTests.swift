@@ -159,10 +159,21 @@ struct ProgramProgressionTests {
 
         #expect(
             progression.lifts.map(\.line) == [
-                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · 70.5%",
+                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · +30 lb",
             ])
         #expect(progression.note == "Planned weight")
         #expect(progression.lifts.map(\.currentStep) == [2, 2, 2, 2])
+    }
+
+    /// Ben, 2026-12-05, issue 375: "Weighted pull-up, planned load: Added weight, +29 lb".
+    @Test func aLoadAddedToTheBodyIsSignedThisWeekAndAcrossItsPlan() throws {
+        let pillars = try Program.sample("pillars")
+        let inRun = ProgramProgression(of: pillars, maxes: Program.overviewSampleMaxes, progress: try .pillars())
+        let preview = ProgramProgression(of: pillars, maxes: Program.overviewSampleMaxes)
+
+        #expect(inRun.lifts.last?.line == "This week 4×7 · +30 lb")
+        #expect(preview.lifts.last?.line == "4×8 · +25 lb → 1×1 · +40 lb")
+        #expect(inRun.lifts.first?.line == "This week 4×7 · 260 lb")
     }
 
     @Test func inARunWithNoMaxesNothingIsSaidToBeAPlannedWeight() throws {

@@ -62,14 +62,17 @@ struct ExercisePickerView: View {
                     }
                     .navigationDestination(isPresented: isMakingExercise) { newExercisePage }
                 }
-            case .swap:
+            case .swap, .replace:
                 SheetFrame(title: picker.title, line: picker.line) {
                     VStack(alignment: .leading, spacing: 0) {
-                        ReasonPill(label: picker.reasonLabel, picked: picker.reason, title: \.title) {
-                            picker.pickReason($0)
+                        // A swap on an added exercise keeps no reason: no pill.
+                        if picker.takesReason {
+                            ReasonPill(label: picker.reasonLabel, picked: picker.reason, title: \.title) {
+                                picker.pickReason($0)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, Metric.reasonToSearch)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, Metric.reasonToSearch)
                         search
                         if let name = picker.newExerciseName {
                             noMatch(name)

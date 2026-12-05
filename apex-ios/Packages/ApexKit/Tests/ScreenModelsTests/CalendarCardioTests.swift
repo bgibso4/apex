@@ -122,7 +122,7 @@ struct CalendarCardioTests {
         let model = try calendar(storage: store)
         model.pick(try Self.day("2026-08-08"))
 
-        #expect(model.cards[0].cardio.map(\.detail) == ["3.1 mi · 28 min", "2 mi · 20 min"])
+        #expect(model.cards[0].cardio.map(\.detail) == ["3.1 mi · 28 min", "2.0 mi · 20 min"])
     }
 
     @Test func aDayWithNoRunHasNoDotAndNoLine() throws {

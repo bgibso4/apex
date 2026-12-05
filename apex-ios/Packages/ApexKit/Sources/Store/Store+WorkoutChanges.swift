@@ -42,6 +42,45 @@ extension Store {
         }
     }
 
+    /// Swap on an exercise Ben added: `exerciseID` takes its place, in the same row of `workout_change` (so in
+    /// the same place in the order), planned by `plan`; what the first had written goes with it (`forgetWritten`). Refused once a set of it is logged, and for one the workout did not add.
+    public func replaceAdded(_ added: Exercise.ID, with exerciseID: Exercise.ID, plan: WorkoutChange.Plan) throws {
+        let changed = Stored.instant(now())
+        try write { database in
+            let workoutID = try Self.openWorkoutID(in: database)
+            try Self.refuseStoodInFor(exerciseID, in: workoutID, database)
+            let logged = try Bool.fetchOne(
+                database,
+                sql: """
+                    SELECT EXISTS (SELECT 1 FROM workout_set
+                        WHERE workout_id = ? AND exercise_id = ? AND logged_at IS NOT NULL)
+                    """,
+                arguments: [workoutID, added])
+            if logged == true { throw StoreError.setsLogged(added) }
+            try database.execute(
+                sql: """
+                    UPDATE workout_change SET exercise_id = ?, planned_sets = ?, planned_kind = ?, planned_amount = ?,
+                        updated_at = MAX(?, created_at)
+                    WHERE workout_id = ? AND exercise_id = ? AND replaces IS NULL
+                    """,
+                arguments: [exerciseID, plan.sets, plan.kind.rawValue, plan.amount, changed, workoutID, added])
+            guard database.changesCount == 1 else { throw StoreError.notAdded(added) }
+            try Self.forgetWritten(of: added, in: workoutID, database)
+            try Self.renameSlot(added, to: exerciseID, of: workoutID, at: changed, in: database)
+        }
+    }
+
+    /// What an added exercise leaving the workout (Swap on it, Reorder's bin) had written there goes with it: its
+    /// sets (none logged: neither is offered then), its count, a timer, its note and a skip reason, so one brought
+    /// back later starts afresh.
+    static func forgetWritten(of exerciseID: Exercise.ID, in workoutID: String, _ database: Database) throws {
+        for table in ["workout_set", "workout_timer", "workout_exercise", "workout_note", "workout_skip_reason"] {
+            try database.execute(
+                sql: "DELETE FROM \(table) WHERE workout_id = ? AND exercise_id = ?",
+                arguments: [workoutID, exerciseID])
+        }
+    }
+
     /// Add exercise's ✓: `exerciseID` joins the workout as `plan` sets it out, and `order`, when given, is kept as
     /// its slots' order in the same write (Next). Refused for an exercise already added or swapped in. With no
     /// workout in progress it throws.

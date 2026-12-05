@@ -10,6 +10,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public enum Purpose: Equatable, Sendable {
         /// Swap the planned exercise for the one picked.
         case swap(Exercise)
+        /// Swap on an exercise Ben added (every one of a workout without a program): the one picked takes its place
+        /// and it leaves the workout. Nothing planned stands behind it, so there is nothing to undo and no reason.
+        case replace(Exercise)
         case add
     }
 
@@ -57,15 +60,33 @@ public struct ExercisePicker: Equatable, Sendable {
     /// "Swap for today", "Add exercise".
     public var title: String {
         switch purpose {
-        case .swap: "Swap for today"
+        case .swap, .replace: "Swap for today"
         case .add: "Add exercise"
         }
     }
 
-    /// Swap's line under the title: "Barbell Row stays in the program".
+    /// Swap's line under the title: "Barbell Row stays in the program"; on an added exercise, which no program
+    /// holds, "Back Squat leaves this workout" (the lead's words, NEEDS BEN).
     public var line: String? {
-        guard case .swap(let planned) = purpose else { return nil }
-        return "\(planned.name) stays in the program"
+        switch purpose {
+        case .swap(let planned): "\(planned.name) stays in the program"
+        case .replace(let added): "\(added.name) leaves this workout"
+        case .add: nil
+        }
+    }
+
+    /// The exercise Swap stands another in for, planned or added; nil for Add exercise.
+    var swapping: Exercise? {
+        switch purpose {
+        case .swap(let exercise), .replace(let exercise): exercise
+        case .add: nil
+        }
+    }
+
+    /// Swap of a planned exercise asks why (the Add reason pill); a swap on an added one has no reason to keep.
+    public var takesReason: Bool {
+        if case .swap = purpose { return true }
+        return false
     }
 
     /// The pill's words: the reason picked, or "Add reason" until one is.
@@ -88,7 +109,7 @@ public struct ExercisePicker: Equatable, Sendable {
         let name = search.trimmingCharacters(in: .whitespaces)
         let matches =
             switch purpose {
-            case .swap: !sections.isEmpty
+            case .swap, .replace: !sections.isEmpty
             case .add: list.contains { !$0.rows.isEmpty }
             }
         return name.isEmpty || matches ? nil : name

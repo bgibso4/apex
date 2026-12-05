@@ -20,7 +20,7 @@ struct CardioLineTests {
 
     /// The distance follows the Distance setting, as `Measures` writes it ("5 km", its ".0" dropped).
     @Test func theDistanceFollowsTheSetting() throws {
-        #expect(CardioLine(try Self.run(seconds: 28 * 60), measures: Self.kilometers).detail == "5 km · 28 min")
+        #expect(CardioLine(try Self.run(seconds: 28 * 60), measures: Self.kilometers).detail == "5.0 km · 28 min")
     }
 
     @Test func aRunUnderAMinuteIsOneMinute() throws {

@@ -47,7 +47,7 @@ import Training
         let months = try months(model())
 
         #expect(months.map(\.name) == ["August", "July", "June"])
-        #expect(months.map(\.note) == ["4 runs · 16 mi", "5 runs · 16.5 mi", "3 runs · 9.3 mi"])
+        #expect(months.map(\.note) == ["4 runs · 16.0 mi", "5 runs · 16.5 mi", "3 runs · 9.3 mi"])
         #expect(months[0].rows.map(\.dayOfMonth) == ["18", "15", "7", "1"])
         #expect(months.flatMap(\.rows).count == 12)
     }

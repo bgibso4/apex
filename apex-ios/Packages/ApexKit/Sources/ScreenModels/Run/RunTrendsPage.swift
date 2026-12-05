@@ -125,8 +125,8 @@ private nonisolated struct Graphs {
     var distance: RunGraph {
         let top = trend.distanceTop
         let value =
-            week.map { RunTrend.onePlace(trend.distances[$0] ?? 0) }
-            ?? trend.average(of: trend.distances, emptyIsZero: true).map(RunTrend.onePlace)
+            week.map { trend.measures.distance(shown: trend.distances[$0] ?? 0) }
+            ?? trend.average(of: trend.distances, emptyIsZero: true).map(trend.measures.distance(shown:))
         return graph(
             "Distance / week",
             value: value,

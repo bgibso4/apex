@@ -17,9 +17,9 @@ extension ExercisePicker {
         public let when: String?
     }
 
-    /// Swap's Suggested, in the reason's order; empty for Add exercise and while the search holds anything.
+    /// Swap's Suggested, in the reason's order (on an added exercise, as for no reason); empty for Add exercise and while the search holds anything.
     public var suggested: [Suggestion] {
-        guard case .swap(let planned) = purpose, search.trimmingCharacters(in: .whitespaces).isEmpty else {
+        guard let planned = swapping, search.trimmingCharacters(in: .whitespaces).isEmpty else {
             return []
         }
         return SwapSuggestions.suggested(for: planned, among: page.candidates, excluding: excluded, because: reason)

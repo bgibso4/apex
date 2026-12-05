@@ -78,6 +78,8 @@ enum Tokens {
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let pillTextPicked = SwiftUI.Color(
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
+        static let playDisc = SwiftUI.Color(
+            .sRGB, red: 0x00 / 255, green: 0x00 / 255, blue: 0x00 / 255, opacity: 0x73 / 255)
         static let plusFill = SwiftUI.Color(
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let promptButton = SwiftUI.Color(

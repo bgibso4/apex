@@ -6,7 +6,7 @@ import XCTest
 /// detail's ••• through the system's dialog, the detail opened from Runs (Show all), the path Ben took when its •••
 /// did nothing on his phone (issue 377; the simulator opens it with or without that fix, so this walks his path and
 /// does not prove the fix), and after a kill it is still gone. That a run kept outlives a kill is
-/// the store's, proved on the Mac. A row is found by what it says, "Treadmill · 3 mi", never by its day.
+/// the store's, proved on the Mac. A row is found by what it says, "Treadmill · 3.0 mi", never by its day.
 @MainActor
 final class RunJourneyTests: XCTestCase {
     override func setUp() {
@@ -22,7 +22,7 @@ final class RunJourneyTests: XCTestCase {
         type("3", into: "Distance", shows: ["3"], in: app)
         type("45", into: "Time", shows: ["0:04", "0:45"], in: app)
         app.buttons["sheet.done"].tap()
-        let logged = app.staticTexts["Treadmill · 3 mi"]
+        let logged = app.staticTexts["Treadmill · 3.0 mi"]
         XCTAssertTrue(logged.appears(within: 5), failure(in: app, "The run logged is not in Recent runs"))
 
         // The row's detail, ••• Edit run: the Log sheet again, filled with the run, where the distance is retyped.
@@ -34,7 +34,8 @@ final class RunJourneyTests: XCTestCase {
         type("⌫5", into: "Distance", shows: ["0.0", "5"], in: app)
         app.buttons["sheet.done"].tap()
         XCTAssertTrue(
-            app.staticTexts["Treadmill · 5 mi"].appears(within: 5), failure(in: app, "The run edited does not say 5 mi")
+            app.staticTexts["Treadmill · 5.0 mi"].appears(within: 5),
+            failure(in: app, "The run edited does not say 5.0 mi")
         )
     }
 

@@ -40,6 +40,10 @@ package enum StoreError: Error, Equatable {
     case notAnExerciseValue(String)
     /// A column that holds where a run was run holds what this build has not.
     case notAPlace(String)
+    /// Swap of an exercise the workout did not add (a planned one is swapped, not replaced).
+    case notAdded(String)
+    /// Swap of an added exercise with a set of it logged: those sets would be lost.
+    case setsLogged(String)
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -66,6 +70,8 @@ extension StoreError: CustomStringConvertible {
         case .noFinishedWorkout: "The session is no longer there: the change was not kept."
         case .notAnExerciseValue(let text): "The database holds an exercise's value this build does not have: \(text)"
         case .notAPlace(let text): "The database holds a run's place this build does not have: \(text)"
+        case .notAdded(let id): "The workout did not add \(id): nothing was swapped."
+        case .setsLogged(let id): "A set of \(id) is logged: it was not swapped, so the set is kept."
         }
     }
 }

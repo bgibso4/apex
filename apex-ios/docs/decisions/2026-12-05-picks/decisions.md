@@ -1,0 +1,61 @@
+# The picks page of 5 December: the design pass's five, the wordmark pixel, link previews, and a workout without a program (2026-12-05)
+
+**Asked:** three cards on the lead's picks page ("APEX: picks waiting for you", on claude.ai, private to Ben), each with pictures at phone width (in `img/`):
+
+- **The design consistency pass** (issue 375): every designed screen compared with its mock; five differences his to call.
+  1. "Calendar ›" on Home's This week card: `px-week-app.jpg` (as built: the whole card opens Calendar), `px-week-mock.jpg` (one mock draws it).
+  2. A run of exactly 3 miles: `px-run-app.jpg` ("3 mi"), `px-run-mock.jpg` ("3.0 mi").
+  3. A weighted pull-up's planned load: `px-pull-app.jpg` (a percentage), `px-pull-mock.jpg` (added weight, "+29 lb").
+  4. Add exercise's search words: `px-search-app.jpg` ("Search exercises"), `px-search-mock.jpg` ("Search 340 exercises").
+  5. The list under Swap's Suggested: `px-swap-app.jpg` (as built: lettered cards). Options: flat rows like Add exercise, lettered cards, or nothing until he searches (the mock draws nothing). No picture of the flat rows was shown.
+- **Home's small wordmark moved one pixel** (#371): `bt-zoom.jpg`, 4× zoom, before above and after below.
+- **Link previews, the Paste fault** (PR #360, issue 365): no picture.
+- **A workout without a program, three differences from mock 4a** (#355, issue 363): `np-app.jpg` (as built), `np-mock.jpg` (the mock he picked from): Swap, the empty cells, the words.
+
+**Ben's answers, 2026-12-05 about 08:20** (the page's "Copy my answers", verbatim):
+
+```
+APEX picks
+This week card, Calendar ›: Leave it off
+A run of exactly 3 miles: 3.0 mi
+Weighted pull-up, planned load: Added weight, +29 lb
+Add exercise, search words: Search exercises
+Swap, the list under Suggested: Flat rows
+Note on the five differences: [note: I need to see a mock showing the alternative first though]
+Home’s small wordmark, one pixel: Fine
+Link previews, the Paste fault: A, merge with the fault
+Workout without a program, Swap: Show Swap, as the mock
+Workout without a program, empty cells: A dash, as the mock
+Workout without a program, the words: Never done, as built
+```
+
+About 08:45, in chat, on the lead's reading that the note is about Swap's list: "Sounds good and yeah that's what I meant for the alternative".
+
+**What each led to:**
+
+| His line | What it led to |
+|---|---|
+| This week card, Calendar ›: Leave it off | No change: the whole card opens Calendar. |
+| A run of exactly 3 miles: 3.0 mi | Built in this PR: `Measures` writes a run's distance always to one decimal ("3.0 mi", "5.0 km"): History's run line, the Runs list and its months, the run sheet, Home's check-in, the notification, Program summary, the trends. A lift's weight keeps dropping ".0". |
+| Weighted pull-up, planned load: Added weight, +29 lb | A real job (the app has no idea of added weight): a plan first, a session of its own. |
+| Add exercise, search words: Search exercises | No change. |
+| Swap, the list under Suggested: Flat rows | Drawn, not merged: branch `feat/ios-swap-flat-rows` (Add exercise's own list view under Suggested, "All exercises · Recent", without what the workout holds). The picture of `live.swap.suggested`, before and after, went to the picks page; it merges only once he has seen it. |
+| Note: I need to see a mock showing the alternative first though | Read as the note on Swap's list (confirmed by him at 08:45): the picture above. |
+| Home's small wordmark, one pixel: Fine | No change: the re-recorded reference stands. |
+| Link previews, the Paste fault: A, merge with the fault | PR #360 resumed as designed, with the Paste fault filed (issue 365). |
+| Workout without a program, Swap: Show Swap, as the mock | Built in this PR: every added exercise offers Swap while nothing of it is logged; Swap replaces it in its place (below). |
+| Workout without a program, empty cells: A dash, as the mock | Built in this PR: a dim "–" in every live card's weight or reps cell still to fill in. |
+| Workout without a program, the words: Never done, as built | No change. |
+
+**Swap with no planned exercise behind it** (the worker's reading of "Show Swap, as the mock: replace this exercise with another", the option's own words):
+
+- Swap on an added exercise replaces it: the one picked takes its place in the order, planned as Add exercise plans it (its last time's sets, or one set never done without a program, three in a program's workout), and the first leaves the workout with what it had written (its sets not logged, its count, a timer). Offered only while nothing of it is logged, as Swap anywhere; the store refuses it once a set is.
+- No Undo swap, Swapped tag or "for …" line: nothing planned stands behind it. The card offers Swap again.
+- The sheet is Swap's ("Swap for today", Suggested by the exercise's muscles, the list), with no Add reason pill: a reason is kept to say why a planned exercise was not done, and none was planned.
+- Its line: **"Back Squat leaves this workout"** in place of "Back Squat stays in the program", which does not fit (NEEDS BEN: the lead's words).
+- It falls out for an exercise added to a program's workout too, so it is offered there as well (the bin in Reorder still takes one away).
+- No migration: the change rewrites the add's own row of `workout_change`.
+
+**Not shown, defaults taken (NEEDS BEN):** the sheet's line above; no reason pill on such a swap; the dash is dim (the mock's) on the row that is next too; a program's accessory with no weight yet reads the dash as well, as every cell still to fill in.
+
+**Designed, deferred:** "Nothing under Suggested until I search", the mock's own, set aside for flat rows.

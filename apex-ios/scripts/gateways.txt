@@ -53,6 +53,8 @@ WidgetKit Widgets/
 AppIntents Packages/ApexKit/Sources/Screens/LockScreen/ App/ApexIntents.swift Widgets/ApexWidgets.swift
 # Notifications: the rest-over banner (issue 153, 1c) and the permission Settings asks (SystemNotifications).
 UserNotifications Packages/ApexKit/Sources/Screens/Notifications/
+# Link previews in Resources (Ben's pick A, 2026-12-04, a trial): SystemLinkPreviews, behind Core's LinkPreviews.
+LinkPresentation Packages/ApexKit/Sources/Screens/LinkPreviews/
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).

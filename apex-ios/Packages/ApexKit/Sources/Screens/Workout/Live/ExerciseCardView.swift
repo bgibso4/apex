@@ -269,14 +269,10 @@ struct ExerciseCardView: View {
     @ViewBuilder
     private func numbersOf(_ row: ExerciseCard.Row, color: Color) -> some View {
         let numbers = HStack(spacing: Metric.columnGap) {
-            Text(row.load)
-                .font(Tokens.Typography.recordValue)
-                .foregroundStyle(color)
+            SetCell(text: row.load, color: color)
                 .frame(width: Metric.loadColumn, alignment: .leading)
             HStack(spacing: RecordTag.gap) {
-                Text(row.value)
-                    .font(Tokens.Typography.recordValue)
-                    .foregroundStyle(color)
+                SetCell(text: row.value, color: color)
                 RecordTag(isShown: row.isRecord)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

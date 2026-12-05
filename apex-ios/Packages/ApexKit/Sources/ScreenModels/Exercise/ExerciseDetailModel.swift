@@ -27,10 +27,19 @@ import Training
     }
     /// Read with the page.
     private var linkHintSeen = true
-    /// What Add link's sheet holds so far, while it is open; nil while it is closed.
-    public var linkBeingAdded: String?
+    /// What Add link's sheet holds so far, while it is open; nil while it is closed. Its address is fetched once it
+    /// stops changing (`ExerciseDetailModel+LinkPreviews.swift`), as Edit link's is.
+    public var linkBeingAdded: String? { didSet { sheetAddressChanged(linkBeingAdded) } }
     /// Edit link's sheet, while it is up.
-    public var linkBeingEdited: LinkDraft?
+    public var linkBeingEdited: LinkDraft? { didSet { sheetAddressChanged(linkBeingEdited?.address) } }
+    /// The title typed in Add link's sheet; nil while he has typed none, and the sheet shows the page's.
+    var titleBeingAdded: String?
+    /// The preview of the open sheet's address: fetching, fetched, or (Edit link's, as it opens) the link's own.
+    public internal(set) var sheetPreview: SheetPreview?
+    /// The links kept by ✓ while their fetch was still out: their rows show the spinner until it lands.
+    public internal(set) var fetchingLinks: Set<UUID> = []
+    /// The fetch of the open sheet's address, or the address Edit link opened with (nothing to fetch).
+    var sheetFetch: SheetFetch?
     /// The link Remove took, while its Undo is offered.
     public internal(set) var removedLink: ExerciseLink?
     /// Set est. 1RM's sheet, while it is open.
@@ -68,6 +77,9 @@ import Training
     /// The exercise as the last read found it: Ben's edit of a built-in is laid over the program's there.
     private(set) var exercise: Exercise
     let storage: any HistoryStorage & ExercisesStorage & UnitsStorage
+    /// The gateway to the links' previews (`LinkPreviews`), and the half second after typing stops.
+    let previews: any LinkPreviews
+    let previewWait: @Sendable (Duration) async throws -> Void
     /// The app's programs as written: each read lays the edits over them (`ExerciseCatalog`).
     private let definitions: [Program]
     let source: () -> ProgressModel.Source
@@ -86,9 +98,13 @@ import Training
         exercise: Exercise,
         storage: any HistoryStorage & ExercisesStorage & UnitsStorage,
         programs: [Program],
+        previews: any LinkPreviews,
+        previewWait: @escaping @Sendable (Duration) async throws -> Void,
         source: @escaping () -> ProgressModel.Source
     ) {
         self.storage = storage
+        self.previews = previews
+        self.previewWait = previewWait
         definitions = programs
         self.source = source
         let read = Self.read(exercise, storage, programs, source())

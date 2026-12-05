@@ -49,7 +49,7 @@ struct ProgramSummaryCardioTests: SummaryTesting {
         try ran(4, in: 40, on: "2026-08-03")
         try ran(5, in: 50, on: "2026-10-19")
 
-        #expect(try lines().first == ["Runs", "1", " · 4 mi"])
+        #expect(try lines().first == ["Runs", "1", " · 4.0 mi"])
     }
 
     @Test func anEndedRunCountsToTheDayItEnded() throws {
@@ -58,15 +58,15 @@ struct ProgramSummaryCardioTests: SummaryTesting {
         fixture.today.iso = "2026-08-20"
         try fixture.store.endRun(on: fixture.today.day)
 
-        #expect(try lines().first == ["Runs", "1", " · 4 mi"])
+        #expect(try lines().first == ["Runs", "1", " · 4.0 mi"])
     }
 
     @Test func inKilometresTheLinesAreInKilometres() throws {
         try ran(3.1, in: 28, on: "2026-08-10")
         try fixture.store.setDistanceUnit(.kilometers)
 
-        #expect(try lines().map { $0[2] } == [" · 5 km", " · avg 5:37 /km", " · Aug 10"])
-        #expect(try lines()[2][1] == "5 km")
+        #expect(try lines().map { $0[2] } == [" · 5.0 km", " · avg 5:37 /km", " · Aug 10"])
+        #expect(try lines()[2][1] == "5.0 km")
     }
 
     @Test func noRunIsNoSection() throws {

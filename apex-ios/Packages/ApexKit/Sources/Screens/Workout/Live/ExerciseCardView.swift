@@ -61,8 +61,14 @@ struct ExerciseCardView: View {
         /// ✎ to the note: `gap:8px`.
         static let noteGap: CGFloat = 8
         static let tallyGap: CGFloat = 8
-        static let nameToTarget: CGFloat = 5
-        static let targetToHeadings: CGFloat = 10
+        /// The target line's div sets no size of its own, so its line is the page's 16 pt (`-apple-system`, 19 tall)
+        /// with the 12 pt text on its baseline: the text sits 4 lower than its own line would put it, and the line
+        /// ends 1 further down.
+        private static let targetLineAbove: CGFloat = 4
+        private static let targetLineBelow: CGFloat = 1
+        /// `margin-top:5px` under the name row.
+        static let nameToTarget: CGFloat = 5 + targetLineAbove
+        static let targetToHeadings: CGFloat = 10 + targetLineBelow
         static let headingsBelow: CGFloat = 6
         static let rowHeight: CGFloat = 48
         static let columnGap: CGFloat = 12
@@ -70,6 +76,9 @@ struct ExerciseCardView: View {
         static let loadColumn: CGFloat = 76
         /// The demo's timed card: "Rest" 7 before its time (`gap:7px`).
         static let clockLabelGap: CGFloat = 7
+        /// The clock's line: the demo's `line-height:20px`, so the name row is 20 tall and the name sits at its top
+        /// (`align-items:flex-start`), not on the clock's baseline.
+        static let clockLine: CGFloat = 20
     }
 
     var body: some View {
@@ -103,7 +112,7 @@ struct ExerciseCardView: View {
 
     private var opened: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .top) {
                 // The name row closes the card, as a closed one's opens it (Ben in the gym, 2026-12-01).
                 Button(action: actions.close) {
                     VStack(alignment: .leading, spacing: Metric.standsForTop) {
@@ -134,6 +143,7 @@ struct ExerciseCardView: View {
                             .font(Tokens.Typography.cardTitle)
                             .tracking(Tokens.Typography.cardTitleTracking)
                             .foregroundStyle(Tokens.Color.accent)
+                            .frame(height: Metric.clockLine)
                     }
                 }
                 .buttonStyle(.plain)

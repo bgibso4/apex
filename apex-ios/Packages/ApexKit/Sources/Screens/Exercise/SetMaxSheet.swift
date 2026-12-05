@@ -74,7 +74,7 @@ struct SetMaxSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Metric.boxVertical)
-        .editFieldLook(isFocused: true)
+        .editFieldLook(isFocused: true, focusFill: .accentTint)
         .keyboardClearField()
         .contentShape(Rectangle())
         .onTapGesture { typing = true }

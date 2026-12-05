@@ -40,7 +40,7 @@ package enum SwapSuggestions {
                 && ($0.exercise.timing == nil) == (planned.timing == nil)
         }
         let sorted = fitting.sorted {
-            let (first, second) = (rank($0.exercise, for: planned, reason), rank($1.exercise, for: planned, reason))
+            let (first, second) = (rank($0.exercise, reason), rank($1.exercise, reason))
             if first != second { return first < second }
             switch ($0.lastDay, $1.lastDay) {
             case let (one?, two?) where one != two: return one > two
@@ -52,19 +52,15 @@ package enum SwapSuggestions {
         return sorted.prefix(limit).map(\.exercise)
     }
 
-    /// Where the reason puts `exercise`, lower first: Machine busy, anything not on a machine; No equipment,
-    /// bodyweight, then what does not need the planned one's equipment; It hurts, bodyweight and machines. Prefer
-    /// another, or none, keeps the order.
-    private static func rank(_ exercise: Exercise, for planned: Exercise, _ reason: SwapReason?) -> Int {
+    /// Where the reason puts `exercise`, lower first, as the demo's `REASONS` rank its four: Machine busy, anything
+    /// not on a machine; It hurts and No equipment, bodyweight (its Inverted Row first, the rest as without a
+    /// reason). Prefer another, or none, keeps the order. Plan 1's default put machines first for It hurts and the
+    /// planned one's equipment last for No equipment; the demo does neither, and the demo wins.
+    private static func rank(_ exercise: Exercise, _ reason: SwapReason?) -> Int {
         switch reason {
-        case .machineBusy:
-            exercise.equipment == .machine ? 1 : 0
-        case .noEquipment:
-            exercise.equipment == .bodyweight ? 0 : exercise.equipment == planned.equipment ? 2 : 1
-        case .itHurts:
-            exercise.equipment == .bodyweight || exercise.equipment == .machine ? 0 : 1
-        case .preferAnother, nil:
-            0
+        case .machineBusy: exercise.equipment == .machine ? 1 : 0
+        case .itHurts, .noEquipment: exercise.equipment == .bodyweight ? 0 : 1
+        case .preferAnother, nil: 0
         }
     }
 

@@ -61,15 +61,14 @@ struct SwapSuggestionsTests {
     }
 
     @Test func withNoReasonTheMostRecentLeads() {
-        let ids = suggested([
+        let candidates = [
             candidate(exercise("never-b", pull, .cable)),
             candidate(exercise("never-a", pull, .cable)),
-            candidate(exercise("month", pull, .cable), daysAgo: 30),
-            candidate(exercise("week", pull, .cable), daysAgo: 7),
-        ])
-        #expect(ids == ["week", "month", "never-a", "never-b"])
-        #expect(
-            suggested([candidate(exercise("week", pull, .cable), daysAgo: 7)], reason: .preferAnother) == ["week"])
+            candidate(exercise("month", pull, .machine), daysAgo: 30),
+            candidate(exercise("week", pull, .bodyweight), daysAgo: 7),
+        ]
+        #expect(suggested(candidates) == ["week", "month", "never-a", "never-b"])
+        #expect(suggested(candidates, reason: .preferAnother) == ["week", "month", "never-a", "never-b"])
     }
 
     @Test func machineBusyPutsMachinesLast() {
@@ -88,25 +87,23 @@ struct SwapSuggestionsTests {
         #expect(ids == ["free", "machine-1", "machine-2", "machine-3"])
     }
 
+    /// The demo's ranks (`REASONS`): No equipment and It hurts put Inverted Row first and keep the rest's order.
     @Test func noEquipmentPutsBodyweightFirst() {
-        let ids = suggested(
-            [
-                candidate(exercise("barbell", pull, .barbell), daysAgo: 1),
-                candidate(exercise("cable", pull, .cable), daysAgo: 2),
-                candidate(exercise("bodyweight", pull, .bodyweight), daysAgo: 3),
-            ], reason: .noEquipment)
-        // Bodyweight, then what does not need the planned one's barbell.
-        #expect(ids == ["bodyweight", "cable", "barbell"])
+        #expect(suggested(threeDone, reason: .noEquipment) == ["bodyweight", "barbell", "machine", "dumbbell"])
     }
 
-    @Test func itHurtsPutsBodyweightAndMachinesFirst() {
-        let ids = suggested(
-            [
-                candidate(exercise("dumbbell", pull, .dumbbell), daysAgo: 1),
-                candidate(exercise("machine", pull, .machine), daysAgo: 2),
-                candidate(exercise("bodyweight", pull, .bodyweight), daysAgo: 3),
-            ], reason: .itHurts)
-        #expect(ids == ["machine", "bodyweight", "dumbbell"])
+    @Test func itHurtsPutsBodyweightFirst() {
+        #expect(suggested(threeDone, reason: .itHurts) == ["bodyweight", "barbell", "machine", "dumbbell"])
+    }
+
+    /// Three done, newest first, and a bodyweight one never done.
+    private var threeDone: [SwapSuggestions.Candidate] {
+        [
+            candidate(exercise("barbell", pull, .barbell), daysAgo: 1),
+            candidate(exercise("machine", pull, .machine), daysAgo: 2),
+            candidate(exercise("dumbbell", pull, .dumbbell), daysAgo: 3),
+            candidate(exercise("bodyweight", pull, .bodyweight)),
+        ]
     }
 
     @Test func whyItFitsNamesTheEquipment() {

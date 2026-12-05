@@ -25,15 +25,15 @@ extension ExercisePicker {
         return SwapSuggestions.suggested(for: planned, among: page.candidates, excluding: excluded, because: reason)
             .compactMap { page.item($0.id) }
             .map { item in
-                Suggestion(
+                // Both sides from its last workout: with none, "Never done" and no when.
+                let first = item.lastSets.first
+                return Suggestion(
                     id: item.exercise.id,
                     name: item.exercise.name,
                     why: SwapSuggestions.whyItFits(item.exercise),
-                    last: item.lastSets.first.map {
-                        [weight($0), amount($0)].compactMap(\.self).joined(separator: " × ")
-                    }
+                    last: first.map { [weight($0), amount($0)].compactMap(\.self).joined(separator: " × ") }
                         ?? "Never done",
-                    when: item.lastDay.map { Self.ago(page.today.days(since: $0)) }
+                    when: first == nil ? nil : item.lastDay.map { Self.ago(page.today.days(since: $0)) }
                 )
             }
     }

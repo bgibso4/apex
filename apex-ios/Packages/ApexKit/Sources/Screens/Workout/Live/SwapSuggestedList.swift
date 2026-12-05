@@ -13,7 +13,7 @@ struct SwapSuggestedList: View {
     private enum Metric {
         static let listTop: CGFloat = 6
         static let labelHeight: CGFloat = 40
-        static let label = EdgeInsets(top: 6, leading: 20, bottom: 0, trailing: 20)
+        static let labelTop: CGFloat = 6
         static let rowHeight: CGFloat = 58
         static let nameToLine: CGFloat = 2
         static let rowGap: CGFloat = 12
@@ -23,7 +23,8 @@ struct SwapSuggestedList: View {
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 Eyebrow(text: "Suggested")
-                    .padding(Metric.label)
+                    .padding(.top, Metric.labelTop)
+                    .padding(.horizontal, Tokens.Spacing.screenPadding)
                     .frame(minHeight: Metric.labelHeight, alignment: .leading)
                 Hairline(color: Tokens.Color.listLine)
                 ForEach(rows) { row in

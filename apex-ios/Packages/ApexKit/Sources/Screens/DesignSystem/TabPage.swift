@@ -73,6 +73,8 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// A title at the bar's top starts this far under the status bar: Workout complete's live demo, its page's
     /// `padding:4px` (design/export/app/live.dc.html, `stepSum`).
     private let barTopPadding: CGFloat = 4
+    /// And its title row: the demo's `min-height:44px`, the height of the small title's row it lies under.
+    private let barTopRow: CGFloat = 44
     /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
     /// the screen's top to 28 pt under the bar (`bottom:-28px`), the page's colour at 96% at its top and 92% at 72%
     /// of its height, nothing at its foot, under a mask whole to 76% and clear at its foot. The demo's
@@ -88,18 +90,25 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private func show(_ geometry: ScrollGeometry) {
         lastGeometry = geometry
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
-        let edge = BarEdge.shows(scrolled: scrolled, rest: 0)
-        if edge != showsEdge {
-            showsEdge = edge
-        }
         let shown = TabTitleReveal(
             scrolled: scrolled,
             titleHeight: titleRowHeight,
             headerHeight: headerHeight,
-            intoBar: revealIntoBar
+            intoBar: revealIntoBar,
+            titleInBar: titlePlace == .barTop
         )
         if shown != reveal {
             reveal = shown
+        }
+        // A title in the bar is under the soft edge too: the edge waits for the small title, as the band does, or it
+        // would blur the large one while it is still the one to read.
+        let edge =
+            switch titlePlace {
+            case .underBar: BarEdge.shows(scrolled: scrolled, rest: 0)
+            case .barTop: shown.small > 0
+            }
+        if edge != showsEdge {
+            showsEdge = edge
         }
     }
 
@@ -190,7 +199,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private var titleRowHeight: CGFloat {
         switch titlePlace {
         case .underBar: titleRow
-        case .barTop: buttonRow
+        case .barTop: barTopRow
         }
     }
 

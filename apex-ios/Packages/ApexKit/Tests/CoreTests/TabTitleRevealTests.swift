@@ -63,6 +63,18 @@ struct TabTitleRevealTests {
         #expect(shown.small == small)
     }
 
+    /// Over a title that starts in the bar the band comes in with the small title, not over the first 30 pt: the large
+    /// title lies under the band, which would dim it before the small one shows (the live demo's bar gradient is the
+    /// small title's own layer, `sumBarOp`).
+    @Test(arguments: [(0.0, 0.0), (30, 0), (40, 0), (48, 0.5), (56, 1), (300, 1)])
+    func overATitleInTheBarTheBandComesInWithTheSmallTitle(scrolled: Double, band: Double) {
+        let shown = TabTitleReveal(
+            scrolled: scrolled, titleHeight: 44, headerHeight: 44, intoBar: -4, titleInBar: true
+        )
+        #expect(shown.band == band)
+        #expect(shown.band == shown.small)
+    }
+
     /// Only one copy of each is ever seen: the page's own has faded out whole before the bar's starts to come in, so
     /// a page that comes to rest part way (a short Home at its end) never shows two lines or two titles (Ben,
     /// 2026-12-01: "weirdly not centered"). The page's fades over the 8 pt before the bar's starts.

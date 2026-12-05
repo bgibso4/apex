@@ -36,7 +36,12 @@ public struct TabTitleReveal: Equatable, Sendable {
     ///     blurred at the bar's left with nothing at its centre (Ben, 2026-12-01: "weirdly not centered"). A title
     ///     that starts in the bar (`TabPage`'s `.barTop`) is counted from the bar's top instead, its page under it,
     ///     so negative.
-    public init(scrolled: Double, titleHeight: Double, headerHeight: Double, intoBar: Double = 0) {
+    ///   - titleInBar: the large title starts in the bar, under the band: the band then comes in with the small
+    ///     title, not over the first 30 pt, so it never dims the large one before the small one shows (Workout
+    ///     complete's live demo draws its bar's gradient as the small title's own layer, `sumBarOp`).
+    public init(
+        scrolled: Double, titleHeight: Double, headerHeight: Double, intoBar: Double = 0, titleInBar: Bool = false
+    ) {
         guard titleHeight > 0, headerHeight > 0 else {
             band = 0
             small = 0
@@ -45,8 +50,8 @@ public struct TabTitleReveal: Equatable, Sendable {
             pageLine = 1
             return
         }
-        band = min(max(scrolled / Self.bandFade, 0), 1)
         small = Self.shown(scrolled: scrolled, past: titleHeight - intoBar)
+        band = titleInBar ? small : min(max(scrolled / Self.bandFade, 0), 1)
         line = Self.shown(scrolled: scrolled, past: headerHeight - intoBar)
         large = Self.pages(scrolled: scrolled, past: titleHeight - intoBar)
         pageLine = Self.pages(scrolled: scrolled, past: headerHeight - intoBar)

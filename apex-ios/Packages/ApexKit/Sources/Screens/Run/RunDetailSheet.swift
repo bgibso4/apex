@@ -53,7 +53,7 @@ struct RunDetailSheet: View {
 
     /// ••• (the demo's menu, its icons at the right): Edit run, Delete run.
     private var menu: some View {
-        Menu("More", systemImage: "ellipsis") {
+        SheetMenu {
             Button("Edit run", systemImage: "pencil", action: model.edit)
             Button("Delete run", systemImage: "trash", role: .destructive, action: model.askToDelete)
         }
@@ -68,13 +68,13 @@ struct RunDetailSheet: View {
     private var rows: some View {
         VStack(spacing: 0) {
             row("Where", detail.place)
-            Hairline()
+            Hairline(color: Tokens.Color.listLine)
             row(detail.painLabel, detail.painDuring, outOfTen: true)
             if let after = detail.painAfter {
-                Hairline()
+                Hairline(color: Tokens.Color.listLine)
                 row("Pain after", after, outOfTen: true)
             }
-            Hairline()
+            Hairline(color: Tokens.Color.listLine)
             row("RPE", detail.rpe)
         }
         .padding(.horizontal, Metric.rowInset)

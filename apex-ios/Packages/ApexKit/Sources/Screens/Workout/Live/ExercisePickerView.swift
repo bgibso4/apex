@@ -127,6 +127,7 @@ struct ExercisePickerView: View {
                     }
                 }
         }
+        .sheetGlassButton()
         .accessibilityIdentifier("picker.filter")
     }
 

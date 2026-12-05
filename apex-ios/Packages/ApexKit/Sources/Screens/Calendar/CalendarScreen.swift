@@ -25,6 +25,9 @@ struct CalendarScreen: View {
         /// A label row's room (`padding:2px 6px 10px`), even above and below once the week under it is counted
         /// (Locked "Label spacing").
         static let label = EdgeInsets(top: 2, leading: 6, bottom: 10, trailing: 6)
+        /// The month card's own padding, closer than a card's (the demo's `padding:4px 10px 8px`): the month's 44 pt
+        /// arrows and the days' circles bring their own room.
+        static let monthCard = EdgeInsets.card(top: 4, bottom: 8, sides: 10)
     }
 
     var body: some View {
@@ -34,7 +37,7 @@ struct CalendarScreen: View {
                 case .loaded(let rows):
                     VStack(spacing: Tokens.Spacing.cardGap) {
                         // The month and its weeks on one card (2f).
-                        Card {
+                        Card(padding: Metric.monthCard) {
                             VStack(alignment: .leading, spacing: 0) {
                                 monthRow
                                 grid(rows)

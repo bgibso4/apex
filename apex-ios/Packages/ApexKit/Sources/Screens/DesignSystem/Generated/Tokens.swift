@@ -149,6 +149,7 @@ enum Tokens {
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
         static let fieldEntry = Font.system(size: 16, weight: .regular).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
+        static let formNote = Font.system(size: 15, weight: .regular).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()

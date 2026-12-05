@@ -17,9 +17,6 @@ struct SegmentSwitch<Value: Hashable>: View {
     /// mock D draws them.
     @Environment(\.isEnabled) private var isEnabled
 
-    /// An instance constant: a generic type cannot hold a static one.
-    private let trackInset: CGFloat = 3
-
     /// One lit capsule, moved from segment to segment.
     @Namespace private var thumb
 
@@ -46,7 +43,7 @@ struct SegmentSwitch<Value: Hashable>: View {
         }
         // On the track alone, so a screen's own change with the selection keeps its own motion.
         .animation(Tokens.Motion.segmentSlide, value: selection)
-        .padding(trackInset)
+        .padding(SegmentSwitchMetric.trackInset)
         .background(Tokens.Color.tonalFill, in: .capsule)
     }
 
@@ -57,4 +54,14 @@ struct SegmentSwitch<Value: Hashable>: View {
         case (false, false): Tokens.Color.textMuted
         }
     }
+}
+
+/// Outside `SegmentSwitch`: a generic type cannot hold static stored properties.
+enum SegmentSwitchMetric {
+    /// The track's inset around the lit capsule (the demos' `padding:3px`).
+    static let trackInset: CGFloat = 3
+
+    /// A segment's height for a switch drawn a tonal button's height tall, track and all (the set editor's
+    /// `height:44px;padding:3px`).
+    static let tonalSegmentHeight = Tokens.Size.buttonTonal - 2 * trackInset
 }

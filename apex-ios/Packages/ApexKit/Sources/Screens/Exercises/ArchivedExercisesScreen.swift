@@ -73,12 +73,16 @@ struct ArchivedExercisesScreen: View {
                 swipe = nil
                 model.unarchive(row.id)
             }
-            .font(Tokens.Typography.cardName)
-            .foregroundStyle(Tokens.Color.onAccent)
-            .padding(.horizontal, Metric.capsuleSides)
-            .frame(height: Metric.capsuleHeight)
-            .background(Tokens.Color.accent, in: .capsule)
-            .buttonStyle(.plain)
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.onAccent)
+                        .padding(.horizontal, Metric.capsuleSides)
+                        .frame(height: Metric.capsuleHeight)
+                        .background(Tokens.Color.accent, in: .capsule)
+                }
+            )
             .padding(.trailing, Metric.capsuleEdge)
             .opacity(offset < -Metric.shows ? 1 : 0)
             ExerciseRowView(row: row)

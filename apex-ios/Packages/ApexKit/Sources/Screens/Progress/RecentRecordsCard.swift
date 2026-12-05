@@ -36,11 +36,13 @@ struct RecentRecordsCard: View {
                 if let foot {
                     Hairline()
                     Button(foot, action: toggle)
-                        .buttonStyle(.plain)
-                        .font(Tokens.Typography.value)
-                        .foregroundStyle(Tokens.Color.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: Metric.foot)
-                        .contentShape(.rect)
+                        .buttonStyle(
+                            DrawnButtonStyle { label in
+                                label
+                                    .font(Tokens.Typography.value)
+                                    .foregroundStyle(Tokens.Color.textSecondary)
+                                    .frame(maxWidth: .infinity, minHeight: Metric.foot)
+                            })
                 }
             }
         }

@@ -61,10 +61,13 @@ struct ProgressionPromptView: View {
                 .foregroundStyle(isMoss ? Tokens.Color.moss : Tokens.Color.textSecondary)
             Spacer(minLength: 0)
             Button("Undo", action: undo)
-                .font(Tokens.Typography.footnote)
-                .foregroundStyle(Tokens.Color.textMuted)
-                .frame(minHeight: Tokens.Size.tapTarget)
-                .buttonStyle(.plain)
+                .buttonStyle(
+                    DrawnButtonStyle { label in
+                        label
+                            .font(Tokens.Typography.footnote)
+                            .foregroundStyle(Tokens.Color.textMuted)
+                            .frame(minHeight: Tokens.Size.tapTarget)
+                    })
         }
         .frame(minHeight: Tokens.Size.tapTarget)
         .padding(.top, Metric.resultAbove)

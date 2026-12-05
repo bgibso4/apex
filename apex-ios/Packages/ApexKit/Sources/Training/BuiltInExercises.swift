@@ -130,6 +130,7 @@ extension Exercise {
         id: "dips",
         name: "Dips",
         takesWeight: true,
+        load: .added,
         trains: [.chest, .triceps, .frontDelts],
         equipment: .other
     )

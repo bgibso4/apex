@@ -51,7 +51,9 @@ public nonisolated struct AccessoriesPlan: Equatable, Sendable {
             }
             let work = progress?.week == nil ? planned.work(by: "×") : "This week \(planned.work(by: "×"))"
             let weight =
-                lifted.last.map { [measures.loadWithUnit($0.pounds ?? 0, typed: $0.kilograms, of: planned.exercise)] }
+                lifted.last.map {
+                    [measures.loadWithUnit($0.pounds ?? 0, typed: $0.kilograms, as: planned.exercise.load)]
+                }
                 ?? []
             return Row(
                 id: id,

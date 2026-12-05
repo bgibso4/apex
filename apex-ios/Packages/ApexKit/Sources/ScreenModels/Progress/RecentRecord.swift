@@ -27,7 +27,7 @@ public nonisolated struct RecentRecord: Equatable, Sendable, Identifiable {
                 id: index,
                 name: record.exercise.name,
                 line: "\(kind) · \(written(entry.day, today: today))",
-                value: record.kind.value(in: measures),
+                value: record.kind.value(in: measures, as: record.exercise.load),
                 workout: entry.record.id
             )
         }

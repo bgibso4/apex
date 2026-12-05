@@ -17,6 +17,8 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     public let hasRecord: Bool
     /// Its weights are shown through it: the Weight setting.
     let measures: Measures
+    /// The exercise's load: its est. 1RM added to the body is signed, "+53" (issue 375).
+    let load: Exercise.Load
 
     public var id: UUID { workoutID }
 
@@ -28,7 +30,8 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         program: String,
         isDeload: Bool,
         hasRecord: Bool,
-        measures: Measures
+        measures: Measures,
+        load: Exercise.Load = .total
     ) {
         self.workoutID = workoutID
         self.day = day
@@ -38,22 +41,24 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         self.isDeload = isDeload
         self.hasRecord = hasRecord
         self.measures = measures
+        self.load = load
     }
 
     /// `exercise`'s sets in `entry`, History's workout. Nil when it logged none of them, or the workout has no id.
-    init?(of exercise: Exercise.ID, in entry: HistoryEntry, measures: Measures) {
-        let logged = entry.record.sets.filter { $0.exerciseID == exercise && $0.isLogged }
+    init?(of exercise: Exercise, in entry: HistoryEntry, measures: Measures) {
+        let logged = entry.record.sets.filter { $0.exerciseID == exercise.id && $0.isLogged }
             .sorted { $0.number < $1.number }
         guard let id = entry.record.id, !logged.isEmpty else { return nil }
         self.init(
             workoutID: id,
             day: entry.day,
             sets: logged.map(\.values),
-            rpe: entry.record.ratings[exercise],
+            rpe: entry.record.ratings[exercise.id],
             program: entry.ofRun?.program.name ?? WithoutProgram.line,
             isDeload: entry.isDeload,
-            hasRecord: entry.summary.records.contains { $0.exercise.id == exercise },
-            measures: measures
+            hasRecord: entry.summary.records.contains { $0.exercise.id == exercise.id },
+            measures: measures,
+            load: exercise.load
         )
     }
 
@@ -109,10 +114,10 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         return [rating, program, isDeload ? "Deload" : nil].compactMap(\.self).joined(separator: " · ")
     }
 
-    /// The number at the right: a main lift's est. 1RM to the whole pound or kilogram, an accessory's RPE (the
-    /// no-value mark with none).
+    /// The number at the right: a main lift's est. 1RM to the whole pound or kilogram, signed for a load added to the
+    /// body ("+53"), an accessory's RPE (the no-value mark with none). The set lines stay plain, as set rows do.
     public func number(isMainLift: Bool) -> String {
-        let value = isMainLift ? estimatedMax.map(measures.wholeWeight) : rpe.map(String.init)
+        let value = isMainLift ? estimatedMax.map { measures.wholeLoad($0, as: load) } : rpe.map(String.init)
         return value ?? TrainingTile.none
     }
 

@@ -41,7 +41,7 @@ nonisolated enum ProgressionText {
         guard let (first, last) = ends(of: weeks) else { return heavySingle }
         let unit = max == nil ? "%" : " \(measures.weightUnit)"
         let amounts = [first, last].map { planned in
-            max.map { measures.load(measures.plannedWeight(percent: planned.percent, of: $0), of: lift) }
+            max.map { measures.load(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.load) }
                 ?? number(planned.percent)
         }
         if first.scheme != last.scheme {
@@ -58,7 +58,7 @@ nonisolated enum ProgressionText {
     static func thisWeek(_ work: MainLift.Work, max: Double?, lift: Exercise, measures: Measures) -> String {
         guard let planned = planned(work) else { return "\(scheme(of: work)) this week" }
         let amount =
-            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), of: lift) }
+            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.load) }
             ?? percent(planned.percent)
         return "This week \(planned.scheme) · \(amount)"
     }

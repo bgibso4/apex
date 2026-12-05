@@ -103,21 +103,36 @@ public nonisolated struct Measures: Hashable, Sendable {
         }
     }
 
-    /// A weight of `exercise` as a plan or a record writes it: "260" for a whole load, "+29" for one added to the
-    /// body (Ben, 2026-12-05, issue 375; the overview, summary, review and Progress demos). A set row never signs it
-    /// ("45 lb", not "+45": session-decisions, turn 1), nor the workout's own screens, whose demos write "45 lb":
-    /// they write `weight(of:)` instead. With `typed` kilograms, as typed (`weight(_:typed:)`).
-    public func load(_ pounds: Double, typed kilograms: Double? = nil, of exercise: Exercise) -> String {
-        let weight = weight(pounds, typed: kilograms)
-        return switch exercise.load {
+    /// A weight of an exercise whose load is `load`, as a plan or a record writes it: "260" for a whole load, "+29"
+    /// for one added to the body (Ben, 2026-12-05, issue 375; the overview, summary, review and Progress demos). A
+    /// set row never signs it ("45 lb", not "+45": session-decisions, turn 1), nor the workout's own screens, whose
+    /// demos write "45 lb": they write `weight(of:)` instead. With `typed` kilograms, as typed (`weight(_:typed:)`).
+    public func load(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+        Self.signed(weight(pounds, typed: kilograms), as: load)
+    }
+
+    /// `load(_:typed:as:)` with the unit: "260 lb", "+29 lb".
+    public func loadWithUnit(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+        "\(self.load(pounds, typed: kilograms, as: load)) \(weightUnit)"
+    }
+
+    /// An est. 1RM of an exercise whose load is `load`, to the whole pound or kilogram (`wholeWeight`): "209",
+    /// "+52".
+    public func wholeLoad(_ pounds: Double, as load: Exercise.Load) -> String {
+        Self.signed(wholeWeight(pounds), as: load)
+    }
+
+    /// `wholeLoad(_:as:)` with the unit: "209 lb", "+52 lb".
+    public func wholeLoadWithUnit(_ pounds: Double, as load: Exercise.Load) -> String {
+        "\(wholeLoad(pounds, as: load)) \(weightUnit)"
+    }
+
+    /// `weight` as an exercise whose load is `load` writes it: a load added to the body signed.
+    private static func signed(_ weight: String, as load: Exercise.Load) -> String {
+        switch load {
         case .total: weight
         case .added: "+\(weight)"
         }
-    }
-
-    /// `load(_:typed:of:)` with the unit: "260 lb", "+29 lb".
-    public func loadWithUnit(_ pounds: Double, typed kilograms: Double? = nil, of exercise: Exercise) -> String {
-        "\(load(pounds, typed: kilograms, of: exercise)) \(weightUnit)"
     }
 
     /// "+2.5", "+1.1": a weight gained, without the unit.

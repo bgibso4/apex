@@ -5,13 +5,14 @@ import Training
 /// issue 375: "Weighted pull-up, planned load: Added weight, +29 lb"). What is stored does not change: a set of
 /// one keeps the plate's pounds.
 struct ExerciseLoadTests {
-    @Test func aWeightedPullUpCarriesAnAddedLoad() {
+    @Test func aWeightedPullUpAndDipsCarryAnAddedLoad() {
         #expect(Exercise.weightedPullUp.load == .added)
+        #expect(Exercise.dips.load == .added)
     }
 
     @Test func everyOtherBuiltInExerciseCarriesItsTotal() {
         let others = Program.builtIn.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise)
-            .filter { $0.id != Exercise.weightedPullUp.id }
+            .filter { ![Exercise.weightedPullUp.id, Exercise.dips.id].contains($0.id) }
         #expect(!others.isEmpty)
         #expect(others.allSatisfy { $0.load == .total })
     }

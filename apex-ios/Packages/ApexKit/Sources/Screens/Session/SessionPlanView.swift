@@ -48,7 +48,7 @@ struct SessionPlanView: View {
             if index > 0 {
                 Hairline()
             }
-            PlanRowView(row: row, isInSuperset: isInSuperset)
+            ListRow(name: row.name, amount: row.amount, note: row.note, isInSuperset: isInSuperset)
         }
     }
 

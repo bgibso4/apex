@@ -58,10 +58,15 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// The gap between the small title and the line under it in the bar: Ben's review of Home, 2026-11-30.
     private let smallToLine: CGFloat = 1
     /// The room the bar keeps on each side of its title: the gear's 44 pt glass 16 pt in from the screen's edge (APEX
-    /// README, "Large titles"), and the gap iOS keeps between a button and the title. Measured in the pictures (issue
-    /// 134): an item wider than the room left between the two sides is moved off the screen's centre by iOS, the
-    /// small title with it (Ben, 2026-12-04: "left adjusted again"). So the line is held to it, and cut.
+    /// README, "Large titles"), and the gap iOS kept between a button and its title (issue 134). The bar's title is
+    /// held to the room between, on the screen's centre, and its line is cut there (Ben, 2026-12-04: "left adjusted
+    /// again": a long line once moved the title off the centre).
     private let barSide: CGFloat = 76
+    /// The bar's row of buttons, at its top, and the bar's own room under it: iOS 27's inline bar is 54 pt on an
+    /// iPhone 17. The small title is centred on the row (APEX README: "centered on the gear's row"), where iOS
+    /// centred its own title item, 32 pt above the bar's foot (measured in the pictures, issue 361).
+    private let buttonRow: CGFloat = 44
+    private let underButtonRow: CGFloat = 10
     /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
     /// the screen's top to 28 pt under the bar (`bottom:-28px`), the page's colour at 96% at its top and 92% at 72%
     /// of its height, nothing at its foot, under a mask whole to 76% and clear at its foot. The demo's
@@ -147,6 +152,10 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         // content's own text (Ben, 2026-12-04: "quite hard to see that line"). The system's soft edge alone left
         // the content under the line almost sharp.
         .overlay(alignment: .top) { band }
+        // The page draws the bar's title itself, over the band, and puts nothing at the bar's centre: iOS sometimes
+        // never put a centre item of a fixed width into the bar, and the title was missing until the page was built
+        // again (issue 361: Progress's, 9 of 720 pictures). Under the bar's buttons, which take their own touches.
+        .overlay(alignment: .top) { barTitle }
         .onScrollGeometryChange(for: ScrollGeometry.self) { geometry in
             geometry
         } action: { _, geometry in
@@ -164,33 +173,28 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         // The page draws its own large title. Left on automatic, a bar with something at its centre keeps a row
         // for the system's large one under the buttons, and the page starts 52 pt lower.
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                barTitle
-            }
-        }
+        // With nothing at its centre and no button, a tab's bar was taken away (Progress, Run), and the page moved up
+        // by its height: the bar stays, whatever it holds, for the title drawn over it.
+        .toolbarVisibility(.visible, for: .navigationBar)
     }
 
-    /// The bar's centre item: the small title, and the line under it when the page has one.
-    ///
-    /// With a line, the item is as wide as the room the buttons leave, whatever the line's length: iOS keeps an item
-    /// no wider on the screen's centre, and the line is cut (Ben, 2026-12-04: "left adjusted again"). Without one, it
-    /// is the small title's own width. An item framed to the room is sometimes never put in the bar by iOS, and is
-    /// missing from the first frame until the page is built again: Progress's small title was missing in 9 of 720
-    /// pictures framed to the room and in none of 480 at its own width (2026-12-04). A line still needs the room.
-    @ViewBuilder private var barTitle: some View {
-        if let subheader {
-            // The small title stays centred on the buttons' row (APEX README: "centered on the gear's row"): an
-            // unseen copy of the line above it balances the one under it.
-            VStack(spacing: smallToLine) {
-                barLine(subheader).hidden()
-                smallOnTheGrid.opacity(reveal.small)
-                barLine(subheader).opacity(reveal.line)
-            }
-            .frame(width: barRoom)
-        } else {
+    /// The bar's title: the small title and, when the page has one, the line under it, held to the room the bar's
+    /// buttons leave and centred on their row. The line is cut at the room's end, so a long one never moves the title
+    /// off the screen's centre (issue 134).
+    private var barTitle: some View {
+        // The small title stays centred on the buttons' row: an unseen copy of the line above it balances the one
+        // under it.
+        VStack(spacing: smallToLine) {
+            if let subheader { barLine(subheader).hidden() }
             smallOnTheGrid.opacity(reveal.small)
+            if let subheader { barLine(subheader).opacity(reveal.line) }
         }
+        .frame(width: barRoom, height: buttonRow)
+        .frame(maxWidth: .infinity)
+        .padding(.top, max(barFoot - underButtonRow - buttonRow, 0))
+        .frame(maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
     }
 
     /// The line in the bar: the scale's small label, as the Program card's "Week 3 of 11". Cut at its end.
@@ -201,9 +205,9 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
             .lineLimit(1)
     }
 
-    /// The width of the bar's centre item: the page's, less the room the buttons keep on each side. Nil until the
-    /// page has been laid out. Its pixels are odd or even as the screen's are (`barSide` is a whole number of
-    /// points on both sides), so centred on the screen it starts on a whole pixel.
+    /// The width of the bar's title: the page's, less the room the buttons keep on each side. Nil until the page has
+    /// been laid out. Its pixels are odd or even as the screen's are (`barSide` is a whole number of points on both
+    /// sides), so centred on the screen it starts on a whole pixel.
     private var barRoom: CGFloat? {
         pageWidth > 0 ? max(pageWidth - 2 * barSide, 0) : nil
     }

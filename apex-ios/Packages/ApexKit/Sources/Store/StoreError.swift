@@ -23,6 +23,8 @@ package enum StoreError: Error, Equatable {
     case notADirection(String)
     /// A column that holds why an exercise was skipped holds this instead.
     case notASkipReason(String)
+    /// A column that holds why an exercise was swapped holds this instead (a newer build's reason).
+    case notASwapReason(String)
     /// A column that holds a record's id holds this instead.
     case notAnID(String)
     /// An edit to a finished workout ends it before it starts.
@@ -55,6 +57,7 @@ extension StoreError: CustomStringConvertible {
         case .notATimeZone(let text): "The database holds a time zone this phone does not know: \(text)"
         case .notADirection(let text): "The database holds a progression that is neither up nor down: \(text)"
         case .notASkipReason(let text): "The database holds a reason for a skip that the menu does not have: \(text)"
+        case .notASwapReason(let text): "The database holds a reason for a swap that the menu does not have: \(text)"
         case .notAnID(let text): "The database holds a record's id that is no id: \(text)"
         case .endsBeforeItStarts: "The session would end before it starts: the change was not kept."
         case .notEmpty: "The old records go only into an empty database: nothing was brought over."

@@ -9,6 +9,7 @@ extension DesignedState {
     /// complete, Finish.
     @MainActor func show(on live: LiveWorkoutModel) {
         showAddExercise(on: live)
+        showSwap(on: live)
         if let opened = openedExercise {
             live.show(.exercises)
             live.open(opened)

@@ -8,22 +8,7 @@ enum Migrations {
     /// Internal: a GRDB type never leaves the gateway. `StoreTests` reaches it with `@testable import Store`.
     static let migrator: DatabaseMigrator = {
         var migrator = DatabaseMigrator()
-        migrator.registerMigration("v1") { database in
-            // A run of a built-in program: the program's id, and the day the run's first week begins. That day is
-            // a day in a plan, so it is a date, not a moment.
-            try database.execute(
-                sql: """
-                    CREATE TABLE program_run (
-                        id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '\(Stored.idShape)'),
-                        program_id TEXT NOT NULL CHECK (program_id <> ''),
-                        started_on TEXT NOT NULL CHECK (started_on GLOB '\(Stored.dayShape)'),
-                        created_at TEXT NOT NULL CHECK (created_at GLOB '\(Stored.instantShape)'),
-                        updated_at TEXT NOT NULL CHECK (updated_at GLOB '\(Stored.instantShape)'),
-                        CHECK (updated_at >= created_at)
-                    ) STRICT
-                    """
-            )
-        }
+        migrator.registerMigration("v1") { database in try database.execute(sql: programRunV1) }
         migrator.registerMigration("v2") { database in
             // A run can end, and the run the app is on is the one that has not: a clock is not an order, so it
             // is no longer the run made last. The day a run ended is a date, as the day it started is: the app
@@ -323,6 +308,7 @@ enum Migrations {
         migrator.registerMigration("v23") { database in try database.execute(sql: workoutExerciseSets) }
         migrator.registerMigration("v24") { database in try database.execute(sql: workoutProgressionSeconds) }
         migrator.registerMigration("v25") { database in try database.execute(sql: workoutWithoutProgramV25) }
+        migrator.registerMigration("v26") { database in try database.execute(sql: workoutChangeReasonV26) }
         return migrator
     }()
 }

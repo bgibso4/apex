@@ -73,6 +73,11 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case liveAddNoMatch = "live.add.noMatch"
     case liveAddNewExercise = "live.add.newExercise"
     case liveAddMade = "live.add.made"
+    /// Swap on Barbell Row's card (`DesignedState+Swap.swift`): the sheet as it opens, its Add reason pill grey; Machine
+    /// busy picked in the pill; Dumbbell Row swapped in, the card reading "for Barbell Row · Machine busy".
+    case liveSwap = "live.swap"
+    case liveSwapReason = "live.swapReason"
+    case liveSwapped = "live.swapped"
     /// A workout without a program: empty (mock 2a), its picker (3), three exercises in (4a). `liveWithoutProgram()`.
     case liveWithoutProgramEmpty = "live.withoutProgram.empty"
     case liveWithoutProgramPicker = "live.withoutProgram.picker"
@@ -201,7 +206,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
             .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
-            .liveWithoutProgramEmpty,
+            .liveSwap, .liveSwapReason, .liveSwapped, .liveWithoutProgramEmpty,
             .liveWithoutProgramPicker, .liveWithoutProgramExercises:
             return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
@@ -280,7 +285,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         ) { store in
             try setUp(store, isSession: isSession)
             try Self.lastWeek(in: store, before: started)
-            if isAddExercise { try Self.otherLifts(in: store, before: started) }
+            try pickersLifts(in: store, before: started)
             try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: started, in: .gmt)
             var moment = started
             func log(_ id: String, _ sets: ClosedRange<Int>, _ values: SetValues) throws {

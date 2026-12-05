@@ -171,9 +171,14 @@
       await pause(SETTLE_MS);
     }
     for (const text of query.getAll("tap")) {
+      // "Swap #1": the first of the things named Swap, counted from the top of the screen, where the screen shows
+      // several that do the same on different rows (the live demo's cards each have a Swap). A name alone must be
+      // the only one.
+      const [, name, place] = text.match(/^(.*) #(\d+)$/) ?? [text, text, null];
       const found = await appeared(() => {
-        const elements = tappable(text);
-        return elements.length > 0 ? elements : null;
+        const elements = tappable(name).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        const wanted = place === null ? elements : elements.slice(place - 1, place);
+        return wanted.length > 0 ? wanted : null;
       });
       if (!found) return `missing-tap:${text}`;
       if (found.length > 1) return `ambiguous-tap:${text}`;

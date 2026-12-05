@@ -44,8 +44,8 @@ public protocol WorkoutStorage {
     func reorder(_ slotIDs: [Exercise.ID], removing: [Exercise.ID]) throws
 
     /// Swap: `exerciseID` stands in for the planned `planned`, taking its place in the chosen order in the same
-    /// write. An exercise already in the workout is refused.
-    func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID) throws
+    /// write, with why when Ben picked a reason. An exercise already in the workout is refused.
+    func swap(_ planned: Exercise.ID, for exerciseID: Exercise.ID, because reason: SwapReason?) throws
 
     /// Undo swap: the planned `planned` is done again, back in its place.
     func undoSwap(of planned: Exercise.ID) throws

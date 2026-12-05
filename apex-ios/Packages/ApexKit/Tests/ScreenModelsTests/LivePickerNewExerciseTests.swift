@@ -150,6 +150,19 @@ struct LivePickerNewExerciseTests {
         #expect(live.openExercise == id)
     }
 
+    /// The reason picked before the search is kept through the form: the list read again keeps it (review of #369).
+    @Test func madeFromSwapItKeepsTheReasonPickedBefore() throws {
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        var picker = try #require(live.picker)
+        picker.pickReason(.noEquipment)
+        live.changePicker(picker)
+        try form(typing: "Landmine Press", in: live).save()
+
+        #expect(live.workout.exercises[1].swapReason == .noEquipment)
+        #expect(try fixture.store.openWorkout()?.changes.first?.reason == .noEquipment)
+    }
+
     @Test func aMatchTappedPicksTheOneThatExists() throws {
         let live = try adding()
         let form = try form(typing: "Landmine Press", in: live)

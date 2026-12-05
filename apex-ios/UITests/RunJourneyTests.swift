@@ -3,7 +3,8 @@ import XCTest
 /// The Run tab, in two launches each under 15 s (one would pass 20). A fresh database has no run: Log a run keeps
 /// 3 mi in 0:45 on the treadmill (as few keys as prove it: each tap is time), which Recent runs lists; its row opens
 /// the run's detail, whose ••• Edit run makes it 5 mi. A run already kept (`-RunTwoDaysAgo`) is deleted from its
-/// detail's ••• through the system's dialog, and after a kill it is still gone. That a run kept outlives a kill is
+/// detail's ••• through the system's dialog, the detail opened from Runs (Show all), as on Ben's phone when its •••
+/// did nothing (issue 377), and after a kill it is still gone. That a run kept outlives a kill is
 /// the store's, proved on the Mac. A row is found by what it says, "Treadmill · 3 mi", never by its day.
 @MainActor
 final class RunJourneyTests: XCTestCase {
@@ -42,14 +43,15 @@ final class RunJourneyTests: XCTestCase {
         let kept = app.staticTexts["Treadmill · 3.4 mi"]
         XCTAssertTrue(kept.exists, failure(in: app, "The run kept is not in Recent runs"))
 
+        // Runs, pushed by Show all: its row opens the same detail sheet, from the page Ben opened it on.
+        app.buttons["Show all 1"].tap()
+        XCTAssertTrue(app.navigationBars["Runs"].appears(within: 5), failure(in: app, "Show all did not open Runs"))
         openMenu(of: kept, in: app)
         app.buttons["Delete run"].tap()
         let confirm = app.buttons["Delete Run"]
         XCTAssertTrue(confirm.appears(within: 5), failure(in: app, "Delete run did not ask"))
         confirm.tap()
-        XCTAssertTrue(
-            app.staticTexts["No runs yet"].appears(within: 5), failure(in: app, "The run deleted is still the last run")
-        )
+        XCTAssertTrue(kept.disappears(within: 5), failure(in: app, "The run deleted is still in Runs"))
 
         // Killed and launched again, with no flag: the delete was written to the file.
         app.terminate()
@@ -85,11 +87,13 @@ final class RunJourneyTests: XCTestCase {
         }
     }
 
-    /// Opens the row's detail sheet and its •••.
+    /// Opens the row's detail sheet and its •••, and waits for its menu.
     private func openMenu(of row: XCUIElement, in app: XCUIApplication) {
         row.tap()
         let more = app.buttons["More"]
         XCTAssertTrue(more.appears(within: 5), failure(in: app, "The row did not open the run's detail"))
         more.tap()
+        XCTAssertTrue(
+            app.buttons["Edit run"].appears(within: 5), failure(in: app, "The run's ••• did not open its menu"))
     }
 }

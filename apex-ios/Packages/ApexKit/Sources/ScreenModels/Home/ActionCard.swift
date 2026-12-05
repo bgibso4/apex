@@ -24,7 +24,8 @@ public nonisolated struct ActionCard: Equatable, Sendable {
 }
 
 nonisolated extension ActionCard {
-    /// The way to train with no program, under two of Home's cards. Not designed yet: it opens nothing.
+    /// The way to train with no program, under two of Home's cards and the Workout tab's: it starts a workout
+    /// without a program (plan 2026-12-04-workout-without-a-program).
     private static let logWithoutProgram = "Log a workout without a program"
 
     /// Home with no program active (home-decisions 13d). `eyebrow` names the program that last ended and its day.
@@ -64,6 +65,16 @@ nonisolated extension ActionCard {
             secondary: logWithoutProgram
         )
     }
+
+    /// The live workout without a program while nothing is in it (its mock 2a, empty state A): Add exercise opens
+    /// the picker.
+    public static let emptyWorkout = Self(
+        eyebrow: nil,
+        title: "No exercises yet",
+        line: "Add them as you go. Each one starts from what you did last time.",
+        primary: "Add exercise",
+        secondary: nil
+    )
 
     /// Home once the run is past its last week: the way to the next program (home-decisions 13f and 20c).
     static let upNext = Self(

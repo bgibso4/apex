@@ -28,6 +28,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public var isFiltering = false
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
+    /// Whether a pick asks where it goes, Do it next or Add to end. Not while the workout is empty: both mean the
+    /// same, so one Add places it (mock 3 of a workout without a program).
+    public let asksWhere: Bool
 
     init(
         _ purpose: Purpose,
@@ -39,6 +42,7 @@ public struct ExercisePicker: Equatable, Sendable {
         self.page = page
         self.excluded = excluded.union(swappedOut)
         self.swappedOut = swappedOut
+        asksWhere = !(excluded.isEmpty && swappedOut.isEmpty)
     }
 
     /// "Swap for today", "Add exercise".

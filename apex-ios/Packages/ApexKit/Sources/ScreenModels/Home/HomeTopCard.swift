@@ -5,6 +5,8 @@ import Training
 /// Home fades its top card in when this changes (APEX README, Program screens motion).
 public nonisolated enum HomeTopCard: Hashable, Sendable {
     case noProgram
+    /// Resume in No Active Program's place, while a workout without a program is open.
+    case resumeWithoutProgram
     /// Today, in the program the app is on.
     case program(Program.ID)
     /// Resume, while a workout is open.

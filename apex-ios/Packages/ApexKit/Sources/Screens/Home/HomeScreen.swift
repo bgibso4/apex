@@ -194,7 +194,15 @@ extension HomeScreen {
                     .accessibilityIdentifier("home.today")
             }
         case .loaded(let none):
-            ActionCardView(card: .noProgram(eyebrow: none.endedLine), primary: model.openPrograms)
+            // A workout without a program, open with no program running, is resumed in this card's place.
+            if let resume = model.resumeWithoutProgram {
+                ResumeCardView(card: resume, resume: model.resumeWorkout)
+            } else {
+                ActionCardView(
+                    card: .noProgram(eyebrow: none.endedLine),
+                    primary: model.openPrograms,
+                    secondary: model.logWithoutProgram)
+            }
         case .failed(let failure):
             StorageFailedView(failure: failure)
         }

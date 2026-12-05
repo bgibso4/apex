@@ -53,7 +53,7 @@ struct RunDetailSheet: View {
 
     /// ••• (the demo's menu, its icons at the right): Edit run, Delete run.
     private var menu: some View {
-        Menu("More", systemImage: "ellipsis") {
+        SheetMenu {
             Button("Edit run", systemImage: "pencil", action: model.edit)
             Button("Delete run", systemImage: "trash", role: .destructive, action: model.askToDelete)
         }

@@ -41,6 +41,8 @@ extension DesignedState {
         case .liveTimed, .liveTimeEditor: "suitcase-carry"
         case .liveFailure: "plank"
         case .liveRPE, .livePrompt, .liveKilograms, .liveEditSets: "barbell-row"
+        case .liveSupersetMember: "plyo-push-up"
+        case .liveSupersetHold: "copenhagen-plank"
         default: nil
         }
     }

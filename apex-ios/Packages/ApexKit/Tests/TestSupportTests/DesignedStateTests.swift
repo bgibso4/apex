@@ -206,13 +206,13 @@ struct DesignedStateTests {
         }
         #expect(
             progression.lifts.map(\.line) == [
-                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · 70.5%",
+                "This week 4×7 · 260 lb", "This week 4×7 · 190 lb", "This week 4×7 · 290 lb", "This week 4×7 · +30 lb",
             ])
         #expect(progression.accessories?.line == "This block 3×10–12 · step up when easy")
     }
 
-    /// The same in kilograms, each a bar's 2.5 kg (units plan, U3): 70.5% of 368, 272 and 413 lb is 117.7, 87.0
-    /// and 132.1 kg.
+    /// The same in kilograms, each a bar's 2.5 kg (units plan, U3): 70.5% of 368, 272, 413 and the pull-up's added
+    /// 41 lb is 117.7, 87.0, 132.1 and 13.1 kg.
     @Test func overviewProgressionKilogramsIsThePlannedWeightsInKilograms() throws {
         let overview = try #require(pillarsOverview(in: .overviewProgressionKilograms))
 
@@ -224,7 +224,7 @@ struct DesignedStateTests {
         #expect(
             progression.lifts.map(\.line) == [
                 "This week 4×7 · 117.5 kg", "This week 4×7 · 87.5 kg", "This week 4×7 · 132.5 kg",
-                "This week 4×7 · 70.5%",
+                "This week 4×7 · +12.5 kg",
             ])
     }
 

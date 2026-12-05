@@ -73,10 +73,11 @@ extension Program {
     ]
 
     /// The est. 1RMs the overview demo's Progression is drawn from, in pounds, by lift. Its fourth lift, Weighted
-    /// Pull-up, has none here: the demo plans it in added weight, which the app does not model, so in the app's
-    /// pictures it is the lift that reads in percentages.
+    /// Pull-up, is planned in added weight (Ben, 2026-12-05, issue 375): its est. 1RM is of the belt's load alone.
+    /// The demo's "+29 lb" in week 3 is no 5 lb step; 41 lb plans the nearest, "+30 lb".
     package static let overviewSampleMaxes: [Exercise.ID: Double] = [
         Exercise.backSquat.id: 368, Exercise.benchPress.id: 272, Exercise.trapBarDeadlift.id: 413,
+        Exercise.weightedPullUp.id: 41,
     ]
 
     /// Pillars' main lifts all follow the weeks the overview demo's lift sheets draw (`program.dc.html`). The demo

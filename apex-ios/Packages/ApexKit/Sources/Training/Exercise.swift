@@ -19,6 +19,15 @@ public struct Exercise: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// What a weight of it weighs: the whole load, or a load added to Ben's body (a weighted pull-up's plate).
+    public enum Load: Hashable, Sendable {
+        /// The weight is all of it: a bar, a dumbbell, a machine's stack.
+        case total
+        /// The weight is added to the body (Ben, 2026-12-05, issue 375: "Added weight, +29 lb"). Stored as the
+        /// plate alone, as any weight is; only how a plan or a record writes it differs ("+29 lb").
+        case added
+    }
+
     /// The exercise's name in lowercase with hyphens. It is what the database keeps, so it stays as it is when a
     /// name changes.
     public let id: String
@@ -29,6 +38,9 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// Its timed sets run on the card's clock (▶, ■). Nil for one that is not clocked: a run inside a workout is
     /// a planned time and a tick until Ben decides it (the Easy Run).
     public let timing: Timing?
+    /// Whether its weight is the whole load or added to the body. A property of the exercise, as `takesWeight` is:
+    /// written in code for a built-in, never stored.
+    public let load: Load
     /// The muscles it moves as a primary mover (the summary's Body part balance). A run moves none.
     public let muscles: Set<Muscle>
     /// The parts of the body it trains, its muscles' groups (History's Body part filter).
@@ -51,6 +63,7 @@ public struct Exercise: Identifiable, Hashable, Sendable {
         name: String,
         takesWeight: Bool = false,
         timing: Timing? = nil,
+        load: Load = .total,
         trains muscles: Set<Muscle> = [],
         equipment: Equipment? = nil,
         liftType: LiftType? = nil,
@@ -61,6 +74,7 @@ public struct Exercise: Identifiable, Hashable, Sendable {
         self.name = name
         self.takesWeight = takesWeight
         self.timing = timing
+        self.load = load
         self.muscles = muscles
         self.equipment = equipment
         self.liftType = liftType

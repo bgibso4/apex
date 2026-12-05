@@ -113,7 +113,7 @@ struct ExerciseFormFields<AfterName: View>: View {
         )
         .focused($focus, equals: .note)
         .keyboardClearField(Field.note)
-        .font(Tokens.Typography.body)
+        .font(Tokens.Typography.formNote)
         .foregroundStyle(Tokens.Color.text)
         .padding(.vertical, FormMetric.noteVertical)
         .padding(.horizontal, FormMetric.noteHorizontal)

@@ -51,6 +51,18 @@ struct TabTitleRevealTests {
         #expect(shown.line == line)
     }
 
+    /// A title that starts in the bar (`TabPage`'s `.barTop`, Workout complete) is counted from the bar's top, the page
+    /// 4 pt under it: whole at rest, though it lies in the bar's row, and giving way to the small one only as it scrolls
+    /// up past the status bar's foot, near where the live demo swaps them (30 pt in).
+    @Test(arguments: [
+        (0.0, 1.0, 0.0), (32, 1, 0), (36, 0.5, 0), (40, 0, 0), (44, 0, 0.25), (48, 0, 0.5), (56, 0, 1),
+    ])
+    func aTitleAtTheBarsTopIsWholeAtRestAndGoesPastTheBarsTop(scrolled: Double, large: Double, small: Double) {
+        let shown = TabTitleReveal(scrolled: scrolled, titleHeight: 44, headerHeight: 44, intoBar: -4)
+        #expect(shown.large == large)
+        #expect(shown.small == small)
+    }
+
     /// Only one copy of each is ever seen: the page's own has faded out whole before the bar's starts to come in, so
     /// a page that comes to rest part way (a short Home at its end) never shows two lines or two titles (Ben,
     /// 2026-12-01: "weirdly not centered"). The page's fades over the 8 pt before the bar's starts.

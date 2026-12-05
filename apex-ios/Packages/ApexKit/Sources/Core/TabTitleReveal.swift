@@ -33,7 +33,9 @@ public struct TabTitleReveal: Equatable, Sendable {
     ///   - intoBar: how far into the bar, above its foot, the page's top is at rest (`TabPage` starts 12 pt into
     ///     the bar). The distances are counted from the bar's foot, so the small title comes in as the large one
     ///     goes under the bar and never after: counted from the page's top, the large title and its line sat
-    ///     blurred at the bar's left with nothing at its centre (Ben, 2026-12-01: "weirdly not centered").
+    ///     blurred at the bar's left with nothing at its centre (Ben, 2026-12-01: "weirdly not centered"). A title
+    ///     that starts in the bar (`TabPage`'s `.barTop`) is counted from the bar's top instead, its page under it,
+    ///     so negative.
     public init(scrolled: Double, titleHeight: Double, headerHeight: Double, intoBar: Double = 0) {
         guard titleHeight > 0, headerHeight > 0 else {
             band = 0

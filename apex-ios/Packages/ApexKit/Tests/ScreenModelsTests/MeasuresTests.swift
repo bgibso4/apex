@@ -61,6 +61,13 @@ struct MeasuresTests {
         #expect(pounds.distance(shown: 12.46) == "12.5")
     }
 
+    /// Edit run's distance field opens on the number as typed: "3", never "3.0".
+    @Test func aDistanceToEditIsWrittenAsTyped() {
+        #expect(pounds.typedDistance(Measures.meters(3, in: .miles)) == "3")
+        #expect(pounds.typedDistance(Measures.meters(3.4, in: .miles)) == "3.4")
+        #expect(kilograms.typedDistance(5_000) == "5")
+    }
+
     /// A lift's weight keeps dropping a trailing ".0".
     @Test func aWeightStillDropsATrailingZero() {
         #expect(pounds.weight(135) == "135")

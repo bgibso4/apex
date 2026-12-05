@@ -125,6 +125,10 @@ public nonisolated struct Measures: Hashable, Sendable {
         value.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(1)))
     }
 
+    /// "3", "3.4": a run's distance as the distance field holds it to edit, to one decimal with no ".0", as it was
+    /// typed. A field holds the number, so the one-decimal rule for showing a run (`distance(_:)`) is not its.
+    public func typedDistance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
+
     /// The shown distance as a plain number, unrounded: for a chart's scale.
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
 

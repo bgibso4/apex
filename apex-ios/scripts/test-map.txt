@@ -40,6 +40,8 @@ Packages/ApexKit/Sources/ScreenModels/App ALL
 Packages/ApexKit/Sources/ScreenModels/Stat.swift ALL
 Packages/ApexKit/Sources/ScreenModels/CardioLine.swift HistoryPictureTests HistoryJourneyTests CalendarPictureTests CalendarJourneyTests
 Packages/ApexKit/Sources/Screens/DesignSystem/ ALL
+# How wide a tab's small title goes into the bar. Named so the map check knows the class.
+Packages/ApexKit/Sources/Screens/DesignSystem/TabPage.swift ALL TabPageBarTests
 Packages/ApexKit/Sources/Screens/RootScreen.swift ALL
 # The device lab (Debug builds only): its sheet is on the root and its way in is on Home's wordmark.
 Packages/ApexKit/Sources/ScreenModels/Lab/ ALL

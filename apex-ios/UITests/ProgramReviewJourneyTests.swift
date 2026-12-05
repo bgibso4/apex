@@ -57,6 +57,9 @@ final class ProgramReviewJourneyTests: XCTestCase {
         let complete = app.staticTexts["PROGRAM COMPLETE"]
         XCTAssertTrue(complete.appears(within: 5), failure(in: app, "Replay did not open the story"))
         XCTAssertFalse(app.buttons["View program summary"].exists, "A replay has View program summary")
+        // The story takes no touch until it has come in (`arrivingLayer`, issue 352): ✕ waits for that.
+        let arriving = app.descendants(matching: .any)["layer.arriving"]
+        XCTAssertTrue(arriving.disappears(within: 5), failure(in: app, "The replay never finished coming in"))
         app.buttons["Close"].tap()
         XCTAssertTrue(complete.disappears(within: 5), failure(in: app, "✕ did not close the replay"))
         XCTAssertTrue(summary.exists, "✕ of the replay left the summary")

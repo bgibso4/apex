@@ -1,8 +1,9 @@
 import Training
 
 /// The live workout's sheet of exercises to pick from (plan 2026-12-02-live-card-actions, section 5), leaving out
-/// the archived. Swap's ("Swap for today", the live demo's sheet with no suggestions and no reason yet) is All
-/// exercises' list and search without those already in the workout, and swaps on a tap. Add exercise's is its own
+/// the archived. Swap's ("Swap for today", the live demo's sheet) has its reason, Suggested
+/// (`ExercisePicker+Suggested.swift`), then All exercises' list and search without those already in the workout, and
+/// swaps on a tap. Add exercise's is its own
 /// list (`list`: the filter, the order and the README's rows, those already in the workout among them), and picks
 /// a row, then places it with Do it next or Add to end.
 public struct ExercisePicker: Equatable, Sendable {

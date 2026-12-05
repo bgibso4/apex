@@ -209,4 +209,39 @@ struct ExercisePickerTests {
         picker.openFilter()
         #expect(picker.picked == nil)
     }
+
+    // MARK: Swap's Suggested
+
+    /// Swap's Suggested (plan 1, PR 3; the rule is `SwapSuggestions`'): what stands in for Barbell Row, the most
+    /// recently done first, with why it fits and its last numbers; a reason reorders it. While he types it is gone
+    /// and the list is the search's.
+    @Test func suggestedShowsAboveTheListAndHidesWhileTyping() throws {
+        try done(daysAgo: 14, week: 1, ["lat-pulldown": [1: SetValues(pounds: 100, reps: 10)]])
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        var picker = try #require(live.picker)
+
+        let rows = picker.suggested.map { [$0.id, $0.name, $0.why, $0.last, $0.when ?? "–"] }
+        #expect(
+            rows == [
+                ["lat-pulldown", "Lat Pulldown", "Same muscles · cable", "100 lb × 10", "2 weeks ago"],
+                ["hammer-row", "Hammer Row", "Same muscles · machine", "Never done", "–"],
+                ["landmine-explosive-row", "Landmine Explosive Row", "Same muscles", "Never done", "–"],
+            ])
+        #expect(!picker.sections.isEmpty)
+
+        picker.pickReason(.machineBusy)
+        #expect(picker.suggested.map(\.id) == ["lat-pulldown", "landmine-explosive-row", "hammer-row"])
+
+        picker.search = "row"
+        #expect(picker.suggested.isEmpty)
+        #expect(picker.sections.flatMap(\.rows).contains { $0.id == "hammer-row" })
+        picker.search = " "
+        #expect(!picker.suggested.isEmpty)
+    }
+
+    @Test func addExerciseHasNoSuggested() throws {
+        let (_, picker) = try picker()
+        #expect(picker.suggested.isEmpty)
+    }
 }

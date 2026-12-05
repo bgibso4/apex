@@ -118,7 +118,7 @@ extension ExercisePicker {
     }
 
     /// A set's weight in the Weight setting, with its unit, as typed: "135 lb"; nil for none.
-    private func weight(_ set: SetValues) -> String? {
+    func weight(_ set: SetValues) -> String? {
         set.pounds.map { page.measures.weightWithUnit($0, typed: set.kilograms) }
     }
 
@@ -129,7 +129,7 @@ extension ExercisePicker {
 
     /// A set's reps, time or distance, as `WorkoutChange.Plan(last:)` reads its kind: the time first, the meters
     /// of a set with no reps, else the reps.
-    private func amount(_ set: SetValues) -> String? {
+    func amount(_ set: SetValues) -> String? {
         if let seconds = set.seconds { return LiveWorkoutModel.clock(Double(seconds)) }
         if let meters = set.meters, set.reps == nil { return "\(meters) m" }
         return set.reps.map(String.init)

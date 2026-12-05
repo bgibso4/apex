@@ -33,8 +33,8 @@ Fixed (drawn from outside before; now `DrawnButtonStyle`):
 13. The review's ✕ · the Mac rule
 14. Archived's Unarchive capsule · the Mac rule
 15. All exercises' glass + · the Mac rule
-17. Calendar's month arrows and Today, the exercise filter's Reset, Reorder's Remove bin, the skip sheet's offer row: a frame outside a default-style button with nothing drawn (found by the review): the frame and a content shape moved into the label, the button's own style kept
 16. The keyboard bar's Done (`DrawnButtonStyle`) and ↑ ↓ (inside the label, `.plain` kept, as 7) · the Mac rule
+17. Calendar's month arrows and Today, the exercise filter's Reset, Reorder's Remove bin, the skip sheet's offer row: a frame outside a default-style button with nothing drawn (found by the review): the frame and a content shape moved into the label, the button's own style kept
 
 Whole shape already (look drawn inside a style or the label, with a content shape where it has empty room), by reading the code:
 
@@ -51,4 +51,5 @@ Left as they are, for a fresh session if wanted:
 ## Hand-off
 
 - Done: cause, shared style, 16 sites, Mac rule, journey `SessionEditJourneyTests`, edge taps in `EditSetsJourneyTests` and `LiveWorkoutJourneyTests`, docs (`journeys.md`, `session-detail.md`, `workout-tab.md`, `pushed-screens-and-motion.md`, AGENTS.md's count).
-- Next: `make affected` green (every picture unmoved), `make steady ONLY=ApexUITests/SessionEditJourneyTests`, lint, build, unused, review, PR, merge main after #376, gate, merge, `make device`.
+- Done since: `make affected` green, every picture unmoved; main merged after #376; PR #380; second agent's review PASS, its five frame-only buttons fixed (17) and the scan widened; `make steady` 10/10, 11.9 to 13.5 s.
+- Next: gate, merge, `make device` from origin/main, closing checklist.

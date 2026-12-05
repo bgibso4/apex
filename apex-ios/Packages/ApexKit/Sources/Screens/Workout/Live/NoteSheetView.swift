@@ -42,14 +42,16 @@ struct NoteSheetView: View {
                 HStack(spacing: Metric.chipGap) {
                     ForEach(NoteSheet.chips, id: \.self) { chip in
                         Button(chip) { sheet.add(chip) }
-                            .buttonStyle(.plain)
-                            .font(Tokens.Typography.footnote)
-                            .foregroundStyle(Tokens.Color.textSecondary)
-                            .padding(.horizontal, Metric.chipInset)
-                            .frame(height: Metric.chipHeight)
-                            .overlay(Capsule().strokeBorder(Tokens.Color.borderTop))
-                            .frame(minHeight: Tokens.Size.tapTarget)
-                            .contentShape(.rect)
+                            .buttonStyle(
+                                DrawnButtonStyle { label in
+                                    label
+                                        .font(Tokens.Typography.footnote)
+                                        .foregroundStyle(Tokens.Color.textSecondary)
+                                        .padding(.horizontal, Metric.chipInset)
+                                        .frame(height: Metric.chipHeight)
+                                        .overlay(Capsule().strokeBorder(Tokens.Color.borderTop))
+                                        .frame(minHeight: Tokens.Size.tapTarget)
+                                })
                     }
                 }
                 // A chip types into the note: tapping one keeps the keyboard up.

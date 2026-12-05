@@ -50,6 +50,8 @@ import Training
     public var isAskingToDiscardSets = false
     /// Swap's or Add exercise's sheet while it is open.
     public var picker: ExercisePicker?
+    /// New exercise's form, pushed inside the picker's sheet while it is open (`LiveWorkoutModel+NewExercise`).
+    public internal(set) var newExercise: NewExerciseModel?
     /// The tap played last: the screen's `sensoryFeedback` plays each new one (Ben's picks, `WorkoutMoment`).
     public private(set) var felt: Felt?
     /// A write that failed: the alert says it, and nothing else changed.

@@ -15,15 +15,21 @@ struct ExerciseFormFields<AfterName: View>: View {
     @Bindable var draft: ExerciseDraft
     /// Lift type's helper line.
     let typeLine: String
-    /// The name's field has the keyboard as the sheet opens (New exercise, with no name yet).
-    let focusesName: Bool
+    /// Whether the name's field has the keyboard as the form opens.
+    let focusesName: ExerciseNameFocus
     @ViewBuilder let afterName: AfterName
     @FocusState private var focus: Field?
     @Environment(\.takesFocusOnAppear) private var takesFocusOnAppear
 
-    /// The name is the field to type in: a new exercise with no name yet. In a picture, where no field holds focus,
-    /// its focused look comes from this alone, so a name already typed shows unfocused.
-    private var nameAwaitsTyping: Bool { focusesName && draft.name.isEmpty }
+    /// The name is the field to type in. In a picture, where no field holds focus, its focused look comes from this
+    /// alone, so All exercises' New exercise with a name already typed shows unfocused.
+    private var nameAwaitsTyping: Bool {
+        switch focusesName {
+        case .never: false
+        case .whileEmpty: draft.name.isEmpty
+        case .always: true
+        }
+    }
 
     private enum Field { case name, note }
 
@@ -159,4 +165,14 @@ private enum FormMetric {
     static let noteHeight: CGFloat = 44
     static let noteVertical: CGFloat = 11
     static let noteHorizontal: CGFloat = 12
+}
+
+/// Whether the exercise form's name has the keyboard as the form opens (`ExerciseFormFields`).
+enum ExerciseNameFocus {
+    /// Edit exercise: the form opens on what it holds.
+    case never
+    /// All exercises' New exercise, which opens with no name.
+    case whileEmpty
+    /// New exercise from the live workout's picker, which opens with the name searched for, typing (n-a-form).
+    case always
 }

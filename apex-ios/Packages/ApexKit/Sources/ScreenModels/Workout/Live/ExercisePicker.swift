@@ -28,6 +28,8 @@ public struct ExercisePicker: Equatable, Sendable {
     public var isFiltering = false
     /// Add exercise's row picked, waiting for its place. A second tap lets it go.
     public internal(set) var picked: Exercise.ID?
+    /// The exercise just made from this picker's New exercise: first in the list and tagged "New" (n-a-saved).
+    public internal(set) var made: Exercise.ID?
     /// Whether a pick asks where it goes, Do it next or Add to end. Not while the workout is empty: both mean the
     /// same, so one Add places it (mock 3 of a workout without a program).
     public let asksWhere: Bool
@@ -63,6 +65,18 @@ public struct ExercisePicker: Equatable, Sendable {
     public mutating func openFilter() {
         picked = nil
         isFiltering = true
+    }
+
+    /// The search, trimmed, while nothing matches it: the row offering New exercise with that name (Ben's pick C,
+    /// 2026-12-04: "C, on no match, with the form"). Only then: while a row matches, he types on (the mock's rule).
+    public var newExerciseName: String? {
+        let name = search.trimmingCharacters(in: .whitespaces)
+        let matches =
+            switch purpose {
+            case .swap: !sections.isEmpty
+            case .add: list.contains { !$0.rows.isEmpty }
+            }
+        return name.isEmpty || matches ? nil : name
     }
 
     /// Swap's rows, A–Z under their letters, narrowed by the search.

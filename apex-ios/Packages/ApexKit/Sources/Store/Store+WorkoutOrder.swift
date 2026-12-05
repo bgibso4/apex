@@ -15,6 +15,7 @@ extension Store {
                 try database.execute(
                     sql: "DELETE FROM workout_change WHERE workout_id = ? AND exercise_id = ? AND replaces IS NULL",
                     arguments: [workoutID, exerciseID])
+                try Self.forgetWritten(of: exerciseID, in: workoutID, database)
             }
             try Self.keepOrder(slotIDs, of: workoutID, at: changed, in: database)
         }

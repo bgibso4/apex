@@ -183,6 +183,18 @@ import Training
         #expect(row.value == ExerciseCard.emptyCell)
     }
 
+    /// Only a set still to fill in shows the dash: a logged set kept with no weight (one brought over) stays empty.
+    @Test func aLoggedSetWithNoWeightShowsNoDash() throws {
+        let (_, live) = try fixture.started()
+        try fixture.store.logSet(
+            exerciseID: "barbell-row", number: 1, values: SetValues(reps: 8), at: fixture.clock.now, in: .gmt)
+
+        let row = try #require(live.cards.first { $0.card.id == "barbell-row" }?.card.rows.first)
+
+        #expect(row.load.isEmpty)
+        #expect(row.value == "8")
+    }
+
     // MARK: - Swap
 
     /// Every exercise here is added, and each offers Swap, as mock 4a (Ben, 2026-12-05: "Show Swap, as the mock"),

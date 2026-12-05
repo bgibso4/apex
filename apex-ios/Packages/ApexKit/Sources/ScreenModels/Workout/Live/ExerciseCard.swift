@@ -102,8 +102,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         rows = entry.rows.map { row in
             Row(
                 number: row.number,
-                load: columns.load(row.values),
-                value: columns.value(row.values),
+                load: columns.load(row.values, isLogged: row.isLogged),
+                value: columns.value(row.values, isLogged: row.isLogged),
                 look: Self.look(row, next: next, running: running?.exerciseID == entry.exercise.id ? running : nil),
                 isRecord: entry.isRecord(row.number)
             )
@@ -192,14 +192,18 @@ private nonisolated struct Columns {
             }
     }
 
-    func load(_ values: SetValues) -> String {
+    /// The weight, or a distance alone; a weight still to fill in, in a set not logged, the dash. A logged set kept
+    /// with no weight (one brought over) stays empty.
+    func load(_ values: SetValues, isLogged: Bool) -> String {
         if isDistanceAlone { return values.meters.map(String.init) ?? "" }
-        return takesWeight ? measures.weight(of: values) ?? ExerciseCard.emptyCell : ""
+        guard takesWeight else { return "" }
+        return measures.weight(of: values) ?? (isLogged ? "" : ExerciseCard.emptyCell)
     }
 
-    func value(_ values: SetValues) -> String {
+    /// The reps, time or a carry's meters; reps still to fill in, in a set not logged, the dash.
+    func value(_ values: SetValues, isLogged: Bool) -> String {
         if isDistanceAlone { return "" }
         let value = ExerciseCard.value(values)
-        return value.isEmpty && countsReps ? ExerciseCard.emptyCell : value
+        return value.isEmpty && countsReps && !isLogged ? ExerciseCard.emptyCell : value
     }
 }

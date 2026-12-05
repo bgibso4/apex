@@ -43,8 +43,7 @@ extension Store {
     }
 
     /// Swap on an exercise Ben added: `exerciseID` takes its place, in the same row of `workout_change` (so in
-    /// the same place in the order), planned by `plan`; what the first had written (its sets not logged, its count,
-    /// a timer) goes with it. Refused once a set of it is logged, and for one the workout did not add.
+    /// the same place in the order), planned by `plan`; what the first had written goes with it (`forgetWritten`). Refused once a set of it is logged, and for one the workout did not add.
     public func replaceAdded(_ added: Exercise.ID, with exerciseID: Exercise.ID, plan: WorkoutChange.Plan) throws {
         let changed = Stored.instant(now())
         try write { database in
@@ -66,11 +65,19 @@ extension Store {
                     """,
                 arguments: [exerciseID, plan.sets, plan.kind.rawValue, plan.amount, changed, workoutID, added])
             guard database.changesCount == 1 else { throw StoreError.notAdded(added) }
-            for table in ["workout_set", "workout_timer", "workout_exercise"] {
-                try database.execute(
-                    sql: "DELETE FROM \(table) WHERE workout_id = ? AND exercise_id = ?", arguments: [workoutID, added])
-            }
+            try Self.forgetWritten(of: added, in: workoutID, database)
             try Self.renameSlot(added, to: exerciseID, of: workoutID, at: changed, in: database)
+        }
+    }
+
+    /// What an added exercise leaving the workout (Swap on it, Reorder's bin) had written there goes with it: its
+    /// sets (none logged: neither is offered then), its count, a timer, its note and a skip reason, so one brought
+    /// back later starts afresh.
+    static func forgetWritten(of exerciseID: Exercise.ID, in workoutID: String, _ database: Database) throws {
+        for table in ["workout_set", "workout_timer", "workout_exercise", "workout_note", "workout_skip_reason"] {
+            try database.execute(
+                sql: "DELETE FROM \(table) WHERE workout_id = ? AND exercise_id = ?",
+                arguments: [workoutID, exerciseID])
         }
     }
 

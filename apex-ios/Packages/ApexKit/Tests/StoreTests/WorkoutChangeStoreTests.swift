@@ -161,6 +161,8 @@ struct WorkoutChangeStoreTests {
         try store.addToWorkout(
             "lat-pulldown", plan: Self.neverDone, order: ["barbell-row", "lat-pulldown", "bench-press"])
         try store.editSets([SetsEdit(exerciseID: "lat-pulldown", count: 4, added: [SetValues(reps: 8)])])
+        try store.note(exerciseID: "lat-pulldown", "knee tight")
+        try store.skip(["lat-pulldown"], because: .machineBusy)
         let plan = WorkoutChange.Plan(sets: 2, kind: .reps, amount: 10)
 
         try store.replaceAdded("lat-pulldown", with: "hammer-row", plan: plan)
@@ -170,6 +172,25 @@ struct WorkoutChangeStoreTests {
         #expect(record.order == ["barbell-row", "hammer-row", "bench-press"])
         #expect(record.setCounts["lat-pulldown"] == nil)
         #expect(!record.sets.contains { $0.exerciseID == "lat-pulldown" })
+        #expect(record.notes["lat-pulldown"].isEmpty)
+        #expect(record.skipReasons["lat-pulldown"] == nil)
+    }
+
+    /// Reorder's bin takes what the added exercise had written with it, as Swap on it does: brought back, it starts
+    /// afresh.
+    @Test func theBinTakesWhatTheAddedExerciseHadWritten() throws {
+        let store = try open()
+        try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil)
+        try store.editSets([SetsEdit(exerciseID: "lat-pulldown", count: 4, added: [SetValues(reps: 8)])])
+        try store.note(exerciseID: "lat-pulldown", "knee tight")
+
+        try store.reorder(["barbell-row"], removing: ["lat-pulldown"])
+        try store.addToWorkout("lat-pulldown", plan: Self.neverDone, order: nil)
+
+        let record = try record(store)
+        #expect(record.setCounts["lat-pulldown"] == nil)
+        #expect(!record.sets.contains { $0.exerciseID == "lat-pulldown" })
+        #expect(record.notes["lat-pulldown"].isEmpty)
     }
 
     /// A set of it logged is never thrown away: the swap is refused and nothing changes.

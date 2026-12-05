@@ -1,4 +1,6 @@
+import Foundation
 import ScreenModels
+import Store
 import Testing
 import Training
 
@@ -14,6 +16,43 @@ struct LiveWorkoutReplaceTests {
 
     private func card(_ live: LiveWorkoutModel, _ id: Exercise.ID) -> ExerciseCard? {
         live.cards.first { $0.card.id == id }?.card
+    }
+
+    /// The program's workout with `id` added at its end.
+    private func added(_ id: Exercise.ID) throws -> LiveWorkoutModel {
+        let (_, live) = try fixture.started()
+        live.openAdd()
+        live.pickRow(id)
+        live.addPicked(next: false)
+        return live
+    }
+
+    /// While a set of it runs, the added exercise offers no Swap: the timer would be thrown away.
+    @Test func anAddedExerciseOffersNoSwapWhileASetOfItRuns() throws {
+        let live = try added("copenhagen-plank")
+        #expect(card(live, "copenhagen-plank")?.swap == "Swap")
+        try fixture.store.startTimer(
+            exerciseID: "copenhagen-plank", number: 1, values: SetValues(seconds: 30), at: fixture.clock.now, in: .gmt)
+        #expect(card(live, "copenhagen-plank")?.swap == nil)
+    }
+
+    /// New exercise made from the sheet of a swap on an added exercise replaces it at once, as from Swap.
+    @Test func aNewExerciseMadeFromItReplacesTheAddedOne() throws {
+        let live = try added("lat-pulldown")
+        live.swapTapped("lat-pulldown")
+        var picker = try #require(live.picker)
+        picker.search = "Landmine Press"
+        live.changePicker(picker)
+        live.newExerciseTapped()
+        try #require(live.newExercise).save()
+        let id = try #require(try fixture.store.exercises().added.first { $0.name == "Landmine Press" }?.id)
+
+        #expect(live.picker == nil && live.newExercise == nil)
+        let ids = live.workout.exercises.map(\.exercise.id)
+        #expect(ids.last == id)
+        #expect(!ids.contains("lat-pulldown"))
+        #expect(live.workout.exercises.last?.replaced == nil)
+        #expect(live.openExercise == id)
     }
 
     /// In a program's workout too, Swap on an added exercise replaces it: the planned ones stay, the new one is

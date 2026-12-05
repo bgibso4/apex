@@ -52,6 +52,11 @@ import Training
     /// A History run row's tap, for every History this model makes (Home's and the Workout tab's): the Run tab's
     /// detail sheet. `AppModel` sets it, as the tabs do not know each other.
     var showRun: (UUID, _ closed: @escaping () -> Void) -> Void = { _, _ in }
+    /// Exercise detail's link previews, through their one gateway: none until the app sets the real one (a UI test's
+    /// app keeps none); a test or a designed state sets the stand-in.
+    public var linkPreviews: any LinkPreviews = NoLinkPreviews()
+    /// The half second after an address stops changing, before its fetch: a test holds it.
+    package var previewWait: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 
     /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
     /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
@@ -152,7 +157,13 @@ import Training
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
-        ExerciseDetailModel(exercise: exercise, storage: storage, programs: definitions) { self.progressSource() }
+        ExerciseDetailModel(
+            exercise: exercise,
+            storage: storage,
+            programs: definitions,
+            previews: linkPreviews,
+            previewWait: previewWait
+        ) { self.progressSource() }
     }
 
     /// What Home's read knows that History's does not, at each read of Progress and of Exercise detail.

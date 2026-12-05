@@ -13,12 +13,14 @@ APEX_IOS="$BATS_TEST_DIRNAME/../.."
   [[ "$output" == *"periphery scan --skip-build --index-store-path $checkout/.build/unused/DerivedData/Index.noindex/DataStore"* ]] || false
 }
 
-# Whether the dry run in $output waits as the target $1 (scripts/mac-turn.sh wait), on a line before the first one
-# that holds the text $2.
+# Whether the dry run in $output waits as the target $1, on a line before the first one that holds the text $2: first
+# for another checkout's gate turn (scripts/gate-turn.sh wait; Ben, 2026-12-04, issue 302), then for a simulator test
+# run that holds the Mac (scripts/mac-turn.sh wait).
 waits_before() {
   local checkout waits work
   checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
-  waits="$(grep -n "^scripts/mac-turn.sh wait '$1 in $checkout'\$" <<<"$output" | head -1 | cut -d: -f1)"
+  waits="$(grep -nF "scripts/gate-turn.sh wait '$1 in $checkout' && scripts/mac-turn.sh wait '$1 in $checkout'" <<<"$output" |
+    head -1 | cut -d: -f1)"
   work="$(grep -n -- "$2" <<<"$output" | head -1 | cut -d: -f1)"
   [ -n "$waits" ] && [ -n "$work" ] && [ "$waits" -lt "$work" ] || { echo "$1 before $2: $output"; false; }
 }
@@ -59,6 +61,25 @@ waits_before() {
   waits_before mocks 'scripts/render-mocks.py'
 }
 
+# Issue 302 (Ben, 2026-12-04: "If it ends the lock leaks."): every target that builds, tests, renders or drives a
+# simulator waits for another checkout's gate turn before its work. Run and frames build and boot through build and
+# boot; check-fast-scheme and ci-checks generate first; design-import renders through mocks.
+@test "every target that loads the Mac waits for another checkout's gate turn before its work" {
+  checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
+  for target in build fast unused-run unused device run frames check-fast-scheme ci-checks; do
+    DEVICE=phone run make -n -C "$APEX_IOS" "$target" STATE=home.workoutDay
+    [ "$status" -eq 0 ]
+    first_wait="$(grep -n "scripts/gate-turn.sh wait '" <<<"$output" | head -1 | cut -d: -f1)"
+    first_work="$(grep -nE 'xcodebuild |swift scripts/generate-tokens.swift' <<<"$output" | head -1 | cut -d: -f1)"
+    [ -n "$first_wait" ] && [ "$first_wait" -lt "$first_work" ] || { echo "$target: $output"; false; }
+  done
+}
+
+# The simulator test runs wait in their script, before they take the Mac (scripts/tests/sim-tests.bats).
+@test "the simulator test runs' script waits for another checkout's gate turn" {
+  grep -q 'scripts/gate-turn.sh wait ' "$APEX_IOS/scripts/sim-tests.sh"
+}
+
 # A run waiting in its `generate` would not be in the queue: when the run before it ended, a build that had waited
 # too would start beside it, and its time waited for a turn would read nothing (the review of pull request 229).
 @test "a simulator test run's own target waits nowhere before its script, which takes its place in the queue" {
@@ -67,6 +88,8 @@ waits_before() {
     [ "$status" -eq 0 ]
     [[ "$output" == *"swift scripts/generate-tokens.swift"*" scripts/sim-tests.sh "* ]] || false
     [[ "$output" != *"mac-turn.sh wait"* ]] || { echo "$target: $output"; false; }
+    # Another checkout's gate turn is still waited for before generating (issue 302).
+    [[ "$output" == *"scripts/gate-turn.sh wait 'generate in "*"swift scripts/generate-tokens.swift"* ]] || false
   done
 }
 

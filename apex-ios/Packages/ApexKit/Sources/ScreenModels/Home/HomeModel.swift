@@ -32,6 +32,9 @@ import Training
     /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
     /// app sets it.
     var startWorkout: () -> Void = {}
+    /// Starts a workout without a program as the Workout tab's line does, and shows the tab, now the live workout.
+    /// The app sets it.
+    var startWithoutProgram: () -> Void = {}
 
     /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
     /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
@@ -75,9 +78,16 @@ import Training
         return programs.activeCard.map { card in
             guard card != nil, let progress = programs.activeProgress else {
                 // The run that ended last, as it ran. None when no program has ever ended.
-                return programs.lastEnded.map { .ended(HomeEndedRun($0, history: programs.runHistory)) } ?? .none
+                return programs.lastEnded.map {
+                    .ended(HomeEndedRun($0, history: programs.runHistory, days: programs.weekDays))
+                } ?? .none
             }
-            return .active(HomeRun(progress: progress, open: programs.openWorkout, finished: programs.runHistory))
+            return .active(
+                HomeRun(
+                    progress: progress,
+                    open: programs.openWorkout,
+                    finished: programs.runHistory,
+                    days: programs.weekDays))
         }
     }
 
@@ -92,7 +102,7 @@ import Training
             case .paused: .paused(home.programID)
             case .upNext: .upNext(home.programID)
             }
-        case .loaded(.none), .loaded(.ended): .noProgram
+        case .loaded(.none), .loaded(.ended): resumeWithoutProgram == nil ? .noProgram : .resumeWithoutProgram
         case .failed: .failed
         }
     }
@@ -105,7 +115,7 @@ import Training
     public func primary(of today: TodayCard) {
         switch today {
         case .workout: startWorkout()
-        case .resume: showWorkout()
+        case .resume: resumeWorkout()
         case .evening(let card): openSession(card.workoutID)
         case .paused: resume()
         case .upNext: openPrograms()
@@ -114,12 +124,26 @@ import Training
     }
 
     /// The text action under that button. Under Start Workout it is Preview session; under Resume program it is
-    /// "Log a workout without a program", which is not designed yet and opens nothing.
+    /// "Log a workout without a program": one starts, and the run stays paused (Ben, pick 6: it stands alone).
     public func secondary(of today: TodayCard) {
         switch today {
         case .workout: showWorkout()
-        case .paused, .upNext, .rest, .resume, .evening: break
+        case .paused: startWithoutProgram()
+        case .upNext, .rest, .resume, .evening: break
         }
+    }
+
+    /// No Active Program's "Log a workout without a program": one starts, on the Workout tab.
+    public func logWithoutProgram() { startWithoutProgram() }
+
+    /// Resume Workout on a card of Home: the Workout tab, where the workout runs.
+    public func resumeWorkout() { showWorkout() }
+
+    /// With no program running, a workout without one that is open: Resume in No Active Program's place. Nil
+    /// otherwise: with a run, Resume is Today (`TodayCard`).
+    public var resumeWithoutProgram: ResumeCard? {
+        guard programs.activeProgress == nil, let open = programs.openWorkout, open.place == nil else { return nil }
+        return .withoutProgram(open)
     }
 
     /// The paused card's "Resume program", on Home and on the Workout tab: the run is resumed on the day it is
@@ -146,8 +170,14 @@ import Training
         for case .history(let history) in path {
             history.storageChanged()
         }
+        for case .settings(let settings) in path {
+            settings.storageChanged()
+        }
         for case .calendar(let calendar) in path {
             calendar.storageChanged()
+        }
+        for case .pastPrograms(let past) in path {
+            past.storageChanged()
         }
         for case .sessionDetail(let detail) in path {
             detail.storageChanged()
@@ -190,7 +220,9 @@ import Training
 
     /// Home's gear: Settings.
     public func openSettings() {
-        path.append(.settings(programs.settings(version: version, notifications: notifications)))
+        let settings = programs.settings(version: version, notifications: notifications)
+        settings.bringOver.showReport = { [weak self] in self?.path.append(.bringOverReport($0)) }
+        path.append(.settings(settings))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens
@@ -201,6 +233,21 @@ import Training
         calendar.showWorkout = { [weak self] in self?.openSession($0) }
         calendar.showSession = { [weak self] in self?.show($0) }
         path.append(.calendar(calendar))
+    }
+
+    /// Programs' history button: Past programs over Home, a card's summary pushed after it.
+    public func openPastPrograms() {
+        let past = pastPrograms()
+        past.opens = { [weak self] summary in
+            summary.showExercise = { self?.openExercise($0) }
+            self?.path.append(.summary(summary))
+        }
+        path.append(.pastPrograms(past))
+    }
+
+    /// Past programs, their summaries' Recovery cards read from Home's source: Progress's card makes its own here.
+    func pastPrograms() -> PastProgramsModel {
+        programs.pastPrograms(recovery: recoverySource)
     }
 
     /// History, from Calendar's History button.

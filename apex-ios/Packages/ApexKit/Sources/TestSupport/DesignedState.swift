@@ -13,6 +13,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case homeCheckIn = "home.checkIn"
     case homeEvening = "home.evening"
     case homeProgramComplete = "home.programComplete"
+    /// Not a demo of its own (issue 134): Ben's screenshot of 2026-12-04, the Home demo with his longest program's
+    /// name, scrolled until the bar shows the small wordmark and its line. Compared with the demo by eye.
+    case homeScrolledLongName = "home.scrolledLongName"
     case programsActive = "programs.active"
     case previewWeeks = "preview.weeks"
     case previewProgression = "preview.progression"
@@ -64,6 +67,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// Filter sheet over the Add sheet, which Ben ruled out (2026-12-03, "no sheet on a sheet"; issue 316): the page
     /// is compared with it by eye.
     case liveAddFilter = "live.addFilter"
+    /// A workout without a program: empty (mock 2a), its picker (3), three exercises in (4a). `liveWithoutProgram()`.
+    case liveWithoutProgramEmpty = "live.withoutProgram.empty"
+    case liveWithoutProgramPicker = "live.withoutProgram.picker"
+    case liveWithoutProgramExercises = "live.withoutProgram.exercises"
     case sessionRead = "session.read"
     /// `session.read` with the Weight setting at kilograms (README "Units"): its mock is `session.read`'s, in pounds.
     case sessionReadKilograms = "session.readKilograms"
@@ -84,11 +91,20 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case calendarEndedRun = "calendar.endedRun"
     case settingsGeneral = "settings.general"
     case settingsKilograms = "settings.kilograms"
+    /// Not a demo of its own (Ben's pick 8, 2026-12-04): APEX holding no record, so Backup offers Bring over old
+    /// records, drawn beside the Settings demo, which has no such row.
+    case settingsEmpty = "settings.empty"
+    /// No demo draws it: what Bring over old records brought over, pushed over Settings, drawn beside the Settings
+    /// demo it is reached from.
+    case settingsBringOverReport = "settings.bringOverReport"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
     case summaryRecordsExpanded = "summary.recordsExpanded"
     case summaryKilograms = "summary.kilograms"
+    /// Not in the export (issue 285): fix1's mocks of a past run's summary, with Replay the story, and its story.
+    case summaryPastRun = "summary.pastRun"
+    case summaryEndedEarlyReplay = "summary.endedEarlyReplay"
     case reviewProgram = "review.program"
     case reviewShowedUp = "review.showedUp"
     case reviewStronger = "review.stronger"
@@ -96,12 +112,19 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case reviewRecordsMore = "review.recordsMore"
     case reviewExtraWork = "review.extraWork"
     case reviewEnd = "review.end"
+    case reviewReplay = "review.replay"
+    case reviewEndedEarly = "review.endedEarly"
     case progressSixMonths = "progress.sixMonths"
     case progressProgram = "progress.program"
     case progressYear = "progress.year"
     case progressAll = "progress.all"
     case progressRecordsOpen = "progress.recordsOpen"
     case progressKilograms = "progress.kilograms"
+    /// Not in the export (issue 285): fix1's mocks of the Past programs section at the tab's foot, scrolled there.
+    case progressPastPrograms = "progress.pastPrograms"
+    case progressPastProgramsEmpty = "progress.pastProgramsEmpty"
+    /// Not in the export (issue 285): fix1's mock of the Past programs page.
+    case pastProgramsList = "pastPrograms.list"
     case exercisesList = "exercises.list"
     case exercisesFilter = "exercises.filter"
     case exercisesNewMatches = "exercises.newMatches"
@@ -113,6 +136,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetMax = "exercise.setMax"
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
+    case exerciseAddLink = "exercise.addLink"
     case exerciseKilograms = "exercise.kilograms"
     case exercisesArchived = "exercises.archived"
     case runTab = "run.tab"
@@ -135,7 +159,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
-            .settingsGeneral, .settingsKilograms:
+            .homeScrolledLongName, .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             // Settings is pushed over Home.
             return home()
         case .programsActive:
@@ -158,21 +182,25 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
-            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter:
-            return liveWorkout()
+            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramEmpty,
+            .liveWithoutProgramPicker, .liveWithoutProgramExercises:
+            return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,
             .calendarMissed, .calendarUpcoming, .calendarRest, .calendarRunDay, .calendarRestRun, .calendarEndedRun:
             return fromHistorySample()
-        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .reviewProgram,
-            .reviewShowedUp,
-            .reviewStronger, .reviewRecords, .reviewRecordsMore, .reviewExtraWork, .reviewEnd:
-            return reviewFrame.map { review(at: $0) } ?? summary()
+        case .summaryFinished, .summaryEnded, .summaryRecordsExpanded, .summaryKilograms, .summaryPastRun,
+            .summaryEndedEarlyReplay, .reviewProgram, .reviewShowedUp, .reviewStronger, .reviewRecords,
+            .reviewRecordsMore, .reviewExtraWork, .reviewEnd, .reviewReplay, .reviewEndedEarly:
+            // A past run's summary and its replayed story have a sample of their own.
+            return isReplayed ? replayed() : reviewFrame.map { review(at: $0) } ?? summary()
         case .progressSixMonths, .progressProgram, .progressYear, .progressAll, .progressRecordsOpen,
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exercisesArchived:
-            return progress()
+            .exerciseAddLink, .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty,
+            .pastProgramsList:
+            // Past programs have a sample of their own.
+            return isPastPrograms ? pastPrograms() : progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
             return runTab()
         }
@@ -273,6 +301,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
         return app
     }
 
+}
+
+// The sample history the states are drawn on.
+extension DesignedState {
     /// Every session of Pillars in `weeks` done on its own day, at 5:30 pm, before `today` (the day the mocks are
     /// drawn on), but those on a day of `missed`. The Home demo's `Ended` record misses two: a Friday of week 2, as
     /// the demo's columns miss one there, and this week's Monday, which its This week draws dashed beside Tuesday's
@@ -303,75 +335,4 @@ public enum DesignedState: String, CaseIterable, Sendable {
 
     /// What a workout of `done(in:)` logs while it is open: the store, its week, its session and its start.
     typealias Logging = (Store, Int, Program.Session, Date) throws -> Void
-}
-
-// The other screens' states: the Workout tab at rest, and a program's two screens.
-extension DesignedState {
-    /// The Workout demo: the Workout tab, with Pillars in week 3 of 11 and the overview demo's est. 1RMs stored,
-    /// so a main lift's row plans its weight.
-    @MainActor private func workoutTab() -> AppModel {
-        switch self {
-        case .workoutNoProgram:
-            // The demo's `No program` switch: Pillars, ended on the day the mocks are drawn on.
-            return AppModel(
-                selectedTab: .workout,
-                home: HomeModel(programs: .samples(run: .pillars, endedOn: .mockToday, today: .mockToday)))
-        case .workoutRestDay:
-            // The demo's `Rest day today` switch: the Wednesday before the day the mocks are drawn on.
-            return pillarsWorkout(today: .mockRestDay)
-        case .workoutOtherDay:
-            // The demo after a tap on F: Friday, the day after the mocks' day.
-            let app = pillarsWorkout(today: .mockToday)
-            app.workout.pick(Day.mockToday.adding(days: 1))
-            return app
-        default:
-            // The demo as it opens: Thursday, today's session.
-            return pillarsWorkout(today: .mockToday)
-        }
-    }
-
-    @MainActor private func pillarsWorkout(today: Day) -> AppModel {
-        AppModel(
-            selectedTab: .workout,
-            home: HomeModel(programs: .samples(run: .pillars, maxes: Program.overviewSampleMaxes, today: today)))
-    }
-
-    /// Puts Summit's preview where this state's mock has it: on its tab, with its sheet open.
-    @MainActor private func arrange(_ preview: ProgramPreviewModel) {
-        switch self {
-        case .previewProgression:
-            preview.content.tab = .progression
-        case .previewLift:
-            preview.content.tab = .progression
-            preview.content.open(lift: "back-squat")
-        case .previewBlock:
-            preview.content.tab = .progression
-            preview.content.open(block: 0)
-        // e4a: Start tapped with Overhead Press's est. 1RM missing, the mock's 135 typed.
-        case .previewStartAsks:
-            preview.start()
-            preview.asking?.draft = "135"
-        default:
-            break
-        }
-    }
-
-    /// The preview demo: Summit, opened from Programs with no program active, and the demo's est. 1RMs stored.
-    /// `arrange` puts the preview where the state's mock has it.
-    @MainActor private func summitPreview(_ arrange: (ProgramPreviewModel) -> Void) -> AppModel {
-        let home = HomeModel(
-            // e4a's Start asks for Overhead Press: its est. 1RM is left out.
-            programs: .samples(
-                maxes: self == .previewStartAsks
-                    ? Program.sampleMaxes.filter { $0.key != "overhead-press" } : Program.sampleMaxes,
-                today: .mockToday),
-            path: [.programs]
-        )
-        home.open(program: "summit")
-        guard case .preview(let preview) = home.path.last else {
-            fatalError("The fixture preview of Summit did not open: \(home.path)")
-        }
-        arrange(preview)
-        return AppModel(home: home)
-    }
 }

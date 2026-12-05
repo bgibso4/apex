@@ -85,7 +85,8 @@ import Training
                         planned: planned,
                         picked: pickedDay(in: progress),
                         maxes: maxes,
-                        measures: measures)
+                        measures: measures,
+                        days: programs.weekDays)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))
                 }
             }
@@ -128,6 +129,14 @@ import Training
         else { return }
         failureTitle = "Could not start the workout"
         failure = programs.startWorkout(planned.session, inWeek: planned.week)
+        readAgain()
+    }
+
+    /// The card's "Log a workout without a program", with no program running or the run paused: a workout without
+    /// one starts now, and the tab is then the workout, empty (plan 2026-12-04-workout-without-a-program).
+    public func logWithoutProgram() {
+        failureTitle = "Could not start the workout"
+        failure = programs.startWorkoutWithoutProgram()
         readAgain()
     }
 

@@ -31,12 +31,14 @@ extension DesignedState {
                 try store.endRun(on: .mockToday)
             }
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
-        case .settingsGeneral, .settingsKilograms:
+        case .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             return settings()
         case .homeEvening:
             return Self.evening()
         case .homeProgramComplete:
             return Self.programComplete()
+        case .homeScrolledLongName:
+            return Self.longName()
         case .homeCheckIn:
             // The demo's Rate tapped on the state it opens in: the sheet over Home, nothing picked.
             let app = Self.homeWorkoutDay.home()
@@ -81,6 +83,21 @@ extension DesignedState {
                 }
             }
             try store.finishWorkout(at: started.addingTimeInterval(54 * 60))
+        }
+        return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
+    }
+
+    /// Ben's screenshot of 2026-12-04 (issue 134): Functional Athlete, the built-in program with the longest name,
+    /// started the Sunday before the day the mocks are drawn on, so in week 1, with the check-in of Tuesday's run.
+    @MainActor private static func longName() -> AppModel {
+        let programs = ProgramsModel.samples(
+            programs: Program.builtIn,
+            run: ProgramRun(programID: "functional-athlete", startedOn: .fixture("2026-08-16")),
+            today: .mockToday,
+            now: .mockNow
+        ) { store in
+            try store.saveRun(
+                LoggedRun(day: .fixture("2026-08-18"), meters: Measures.meters(3.4, in: .miles), seconds: 32 * 60))
         }
         return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
     }

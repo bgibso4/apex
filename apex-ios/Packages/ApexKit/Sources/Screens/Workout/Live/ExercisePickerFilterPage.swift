@@ -26,6 +26,7 @@ struct ExercisePickerFilterPage: View {
             trailing: nil,
             headerHeight: .constant(nil),
             contentHeight: .constant(nil),
+            barHeight: .constant(0),
             isPushed: true,
             content: ExerciseFilterForm(filter: $filter, order: $order)
         )

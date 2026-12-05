@@ -48,8 +48,23 @@ extension LiveWorkoutModel {
         change(exerciseID) { $0.remove(number) }
     }
 
-    /// Add set: a set after the last, not logged, with the last set's numbers.
+    /// Add set at the open card's foot, with no Edit sets first: only in a workout without a program, where nearly
+    /// every set is one he adds himself (Ben, pick 6: "Always shown here"). A program's workout keeps Edit sets.
+    public var addsSetsAnytime: Bool { program == nil }
+
+    /// Add set: a set after the last, not logged, with the last set's numbers. In the edit view it joins the draft;
+    /// outside it, in a workout without a program, it is written at once.
     public func addSet(_ exerciseID: Exercise.ID) {
+        if !isEditingSets, addsSetsAnytime {
+            guard let rows = workout.exercises.first(where: { $0.exercise.id == exerciseID })?.rows,
+                let last = rows.last
+            else { return }
+            var edit = SetsEdit(exerciseID: exerciseID, count: rows.count)
+            edit.add(last.values)
+            guard write("Could not add the set", { try storage.editSets([edit]) }) else { return }
+            felt(.setsChanged)
+            return
+        }
         guard isEditingSets, let last = shownWorkout.exercises.first(where: { $0.exercise.id == exerciseID })?.rows.last
         else { return }
         change(exerciseID) { $0.add(last.values) }

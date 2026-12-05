@@ -145,6 +145,7 @@ enum Tokens {
         static let eyebrow = Font.system(size: 11, weight: .bold).monospacedDigit()
         static let eyebrowTracking: CGFloat = 0.6
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
+        static let fieldEntry = Font.system(size: 16, weight: .regular).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()

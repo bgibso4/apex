@@ -30,7 +30,7 @@ public nonisolated enum TodayCard: Equatable, Sendable {
         finished: [HistoryEntry] = []
     ) {
         if let open, open.place == nil {
-            self = .resume(ResumeCard(open, of: .withoutProgram, in: nil))
+            self = .resume(.withoutProgram(open))
         } else if let open, let session = progress.program.sessions.first(where: { $0.id == open.place?.sessionID }) {
             self = .resume(ResumeCard(open, of: session, in: progress.program))
         } else if let paused = PausedCard(progress) {

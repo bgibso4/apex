@@ -180,6 +180,8 @@ import Training
 
     private func rows(of entries: [HistoryEntry]) -> [CalendarRow] {
         let days = month.days
+        // Every finished workout's day, of any run or none: the days `HistoryStorage.finishedWorkoutDays()` gives
+        // the strips (`HistoryStoreTests` holds the two alike).
         let doneDays = Set(entries.map(\.day))
         let runDays = Set(runs.map(\.day))
         let labels = Dictionary(grouping: labels(of: entries), by: \.day)
@@ -207,7 +209,7 @@ import Training
             } else {
                 .none
             }
-        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, isToday: day == today, hasCardio: hasCardio)
+        return CalendarDay(day: day, number: day.dayOfMonth, mark: mark, hasCardio: hasCardio)
     }
 
     /// The cards of `day`: a card for each workout done that date, in the order done (the second "Same day"),

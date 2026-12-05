@@ -77,7 +77,6 @@ struct CarryOverAddedExercisesTests {
 
         #expect(workout.changes.map(\.exerciseID) == ["lat-pulldown", try #require(carried.added.first?.id)])
         #expect(carried.report.written.addedToWorkouts == 2)
-        #expect(carried.report.lines.contains("2 exercises added mid-workout"))
     }
 
     /// "Planned" is the week's plan, as the workout is drawn (`Program.planned(_:inWeek:)`): an exercise its session

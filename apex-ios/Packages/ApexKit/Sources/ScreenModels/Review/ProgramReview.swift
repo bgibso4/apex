@@ -7,7 +7,7 @@ import Training
 public nonisolated struct ProgramReview: Equatable, Sendable {
     /// A frame: one big thing each (2a).
     public enum Frame: Equatable, Sendable, Identifiable {
-        /// "Program complete", the program's name, its weeks and dates, the block bar.
+        /// "Program complete" (or "Ended in week 3"), the program's name, its weeks and dates, the block bar.
         case program(Opening)
         /// A number large, a line under it and its rows.
         case story(Story)
@@ -25,22 +25,27 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
 
     /// Frame 1.
     public struct Opening: Equatable, Sendable {
-        public let eyebrow = "Program complete"
+        /// "Program complete" in moss; "Ended in week 3" in grey for a run ended early (h-story-ended-early).
+        public let eyebrow: String
+        public let endedEarly: Bool
         public let name: String
-        /// "11 weeks · Aug 3 – Oct 18".
+        /// "11 weeks · Aug 3 – Oct 18"; "3 weeks · Aug 3 – Aug 20" for a run ended early.
         public let line: String
-        /// One moss bar per block, as wide as its share of the weeks, its name under it.
+        /// One bar per block, as wide as its share of the weeks, moss over the weeks the run reached, its name under.
         public let blocks: [Block]
     }
 
-    /// A block of the program: its name and how many weeks it has.
+    /// A block of the program: its name, how many weeks it has, and how many of them the run reached: all of them
+    /// for a run that ran to its end, and for one ended early, up to the week it stopped in, that week counted.
     public struct Block: Equatable, Sendable {
         public let name: String
         public let weeks: Int
+        public let reached: Int
 
-        package init(name: String, weeks: Int) {
+        package init(name: String, weeks: Int, reached: Int) {
             self.name = name
             self.weeks = weeks
+            self.reached = reached
         }
     }
 
@@ -114,10 +119,13 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
     /// with no protocol.
     init(_ summary: ProgramSummary, of program: Program, measures: Measures) {
         title = "\(program.name) · program review"
+        let stoppedIn = summary.endedInWeek
         let opening = Opening(
+            eyebrow: stoppedIn.map { "Ended in week \($0)" } ?? "Program complete",
+            endedEarly: stoppedIn != nil,
             name: program.name,
-            line: "\(summary.weekCount) \(summary.weekCount == 1 ? "week" : "weeks") · \(summary.top.dates)",
-            blocks: summary.top.blocks.map { Block(name: $0.names.first ?? "", weeks: $0.bars.count) }
+            line: "\(summary.weekCount) \(summary.weekCount == 1 ? "week" : "weeks") · \(summary.top.range)",
+            blocks: Self.blocks(of: summary.top.blocks, reachedThrough: stoppedIn)
         )
         let stories = [
             Self.showedUp(summary),
@@ -129,6 +137,17 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
             [.program(opening)] + stories.compactMap { $0.map(Frame.story) } + [
                 .end(eyebrow: "That was \(program.name)")
             ]
+    }
+
+    /// Each block's weeks, and how many of them the run reached through week `last`: every one with no `last`.
+    private static func blocks(of blocks: [ProgramCard.Block], reachedThrough last: Int?) -> [Block] {
+        var before = 0
+        return blocks.map { block in
+            let weeks = block.bars.count
+            defer { before += weeks }
+            let reached = last.map { min(max($0 - before, 0), weeks) } ?? weeks
+            return Block(name: block.names.first ?? "", weeks: weeks, reached: reached)
+        }
     }
 
     /// Sessions done of planned; Adherence, Best streak in sessions, Missed and the weekday missed most.
@@ -160,28 +179,39 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
     private static func stronger(_ summary: ProgramSummary, _ measures: Measures) -> Story? {
         guard let biggest = summary.mainLifts.first, biggest.endPounds > biggest.startPounds else { return nil }
         let rows = summary.mainLifts.dropFirst().prefix(liftsShown).map { lift in
-            let change = lift.endPounds - lift.startPounds
+            let change = LiftChange.Change(lift.endPounds - lift.startPounds, typed: lift.typedChange, measures)
             return Row(
-                name: lift.name,
-                detail: "\(measures.weight(lift.startPounds)) → \(measures.weight(lift.endPounds))",
-                value: change > 0
-                    ? "+" + measures.weight(change) : change < 0 ? "−" + measures.weight(-change) : "Same",
-                ink: change > 0 ? .moss : change < 0 ? .grey : .text
+                name: lift.name, detail: Self.startToEnd(lift, measures), value: change.words, ink: Self.ink(of: change)
             )
         }
+        let gain = biggest.endPounds - biggest.startPounds
         return Story(
             kind: .stronger,
             eyebrow: "Stronger",
             // Signed, as the demo's "+60".
-            hero: Self.gainSign + measures.weight(biggest.endPounds - biggest.startPounds),
+            hero: Self.gainSign + measures.weight(gain, typed: biggest.typedChange),
             unit: " " + measures.weightUnit,
-            count: measures.weightValue(biggest.endPounds - biggest.startPounds),
+            count: measures.weightValue(gain, typed: biggest.typedChange),
             sign: Self.gainSign,
-            line: "\(biggest.name), \(measures.weight(biggest.startPounds)) → \(measures.weight(biggest.endPounds)). "
-                + "Your biggest jump.",
+            line: "\(biggest.name), \(Self.startToEnd(biggest, measures)). Your biggest jump.",
             rows: Array(rows),
             more: []
         )
+    }
+
+    /// A gain in moss, a loss in grey, the same in the text's ink.
+    private static func ink(of change: LiftChange.Change) -> Ink {
+        switch change {
+        case .gain: .moss
+        case .loss: .grey
+        case .same: .text
+        }
+    }
+
+    /// "245 → 295": in kilograms, each set as typed where it was typed in kilograms (issue 262, 4).
+    private static func startToEnd(_ lift: LiftChange, _ measures: Measures) -> String {
+        "\(measures.weight(lift.startPounds, typed: lift.startKilograms)) → "
+            + measures.weight(lift.endPounds, typed: lift.endKilograms)
     }
 
     /// The count large, the first three PRs across both lists (est. 1RMs, then rep records, as the summary lists

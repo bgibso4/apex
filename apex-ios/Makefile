@@ -27,11 +27,15 @@ DEVICE         ?=
 
 # Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
 # (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and a checkout's setup, generating, booting and
-# rendering the mocks (issue 202). The name says which target, in which checkout, as the runs' own names do.
-WAIT_TURN = scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
+# rendering the mocks (issue 202). Before that it waits while another checkout holds the gate turn
+# (scripts/gate-turn.sh wait; Ben, 2026-12-04, issue 302: "If it ends the lock leaks."). The name says which target,
+# in which checkout, as the runs' own names do.
+WAIT_TURN = scripts/gate-turn.sh wait '$@ in $(CHECKOUT)' && scripts/mac-turn.sh wait '$@ in $(CHECKOUT)'
 # Not a simulator test run's own target: its place in the queue is taken by its script, and a wait in its `generate`
-# would end with the run before it and leave the Mac, while it generated, to whatever else was waiting.
-affected gate-tests steady snapshots-record: WAIT_TURN = @true
+# would end with the run before it and leave the Mac, while it generated, to whatever else was waiting. Another
+# checkout's gate turn is still waited for before its `generate` (the holder's own `make gate` passes on its lock),
+# and again by its script, which `retest` reaches with nothing generated.
+affected gate-tests steady snapshots-record: WAIT_TURN = scripts/gate-turn.sh wait '$@ in $(CHECKOUT)'
 
 # Fail loudly, with the install command, when a required tool is missing. Then install the git pre-commit hook:
 # a copy of scripts/pre-commit-wrapper in the shared hooks folder, which every branch and worktree uses. Then,

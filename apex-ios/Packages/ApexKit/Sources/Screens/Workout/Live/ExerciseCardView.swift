@@ -16,6 +16,9 @@ struct ExerciseCardView: View {
     /// In Edit sets (plan 2026-12-03-edit-sets): each set not logged shows a bin where its ring was, and Add set
     /// takes the foot's place. Nil outside it, where the card is as it always is.
     var editing: Editing?
+    /// Add set at the foot above Detail · Swap · Note, outside Edit sets: a workout without a program (Ben, pick 6:
+    /// "Always shown here"; its mock 4a). Nil in a program's workout, which adds sets through Edit sets.
+    var addSet: (() -> Void)?
 
     /// What the card's taps do.
     struct Actions {

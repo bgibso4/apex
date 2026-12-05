@@ -58,7 +58,9 @@ extension LiveWorkoutModel {
         // Its plan is kept with it, from its last time, read now if the workout has not read it yet: a plan from a
         // failed read would be kept for good, so then nothing is added.
         guard readHistories(of: [id].filter { !historiesRead.contains($0) }) else { return }
-        let plan = WorkoutChange.Plan(last: last[id])
+        // Without a program a set is added from the card at any time, so a never-done exercise starts with one.
+        let plan = WorkoutChange.Plan(
+            last: last[id], neverDone: addsSetsAnytime ? 1 : WorkoutChange.Plan.setsWhenNeverDone)
         guard write("Could not add the exercise", { try storage.addToWorkout(id, plan: plan, order: order) })
         else { return }
         picker = nil

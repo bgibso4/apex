@@ -30,8 +30,9 @@ extension WorkoutChange {
         case meters
     }
 
-    /// An added exercise's sets and the kind of each: what its last time did, or three sets of reps to fill in when
-    /// never done (the live demo's "Never done, you fill in the first set", `0/3`).
+    /// An added exercise's sets and the kind of each: what its last time did, or sets of reps to fill in when never
+    /// done: three in a program's workout (the live demo's "Never done, you fill in the first set", `0/3`), one in a
+    /// workout without a program (its mock 4a, "1 set, no history yet").
     public struct Plan: Equatable, Sendable {
         public let sets: Int
         public let kind: PlanKind
@@ -45,10 +46,11 @@ extension WorkoutChange {
             self.amount = amount
         }
 
-        static let setsWhenNeverDone = 3
+        /// A never-done exercise's sets in a program's workout.
+        public static let setsWhenNeverDone = 3
 
-        /// The plan of an exercise added now, from `last`, its last time.
-        public init(last: LastTime?) {
+        /// The plan of an exercise added now, from `last`, its last time; `neverDone` sets when it has none.
+        public init(last: LastTime?, neverDone: Int = setsWhenNeverDone) {
             let first = last?.inOrder.first
             let (kind, amount): (PlanKind, Int) =
                 if let seconds = first?.seconds {
@@ -58,7 +60,7 @@ extension WorkoutChange {
                 } else {
                     (.reps, first?.reps ?? 0)
                 }
-            self.init(sets: last?.sets.count ?? Self.setsWhenNeverDone, kind: kind, amount: amount)
+            self.init(sets: last?.sets.count ?? neverDone, kind: kind, amount: amount)
         }
 
         /// The work each set plans.

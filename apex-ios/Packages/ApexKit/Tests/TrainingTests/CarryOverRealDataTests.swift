@@ -44,7 +44,6 @@ struct CarryOverRealDataTests {
         #expect(try workout.finishedAt == Rows.moment("2026-08-10T00:30:00.000Z"))
         #expect(try workout.sets.first?.loggedAt == Rows.moment("2026-08-09T22:40:00.000Z"))
         #expect(carried.report.capped == 1)
-        #expect(carried.report.lines.contains("1 workout capped at two hours"))
     }
 
     @Test func aWorkoutOfTwoHoursOrLessKeepsItsEnd() throws {
@@ -65,7 +64,6 @@ struct CarryOverRealDataTests {
 
         #expect(try ends == [Rows.moment("2026-08-10T00:30:00.000Z"), Rows.moment("2026-08-11T00:29:00.000Z")])
         #expect(carried.report.capped == 0)
-        #expect(!carried.report.lines.contains { $0.contains("capped") })
     }
 
     /// The old library's row of an exercise this build does not have.
@@ -123,7 +121,7 @@ struct CarryOverRealDataTests {
         #expect(workout.notes[added.id] == "Seat 4")
         #expect(workout.answers[added.id] != nil)
         #expect(carried.report.written.exercises == 1)
-        #expect(!carried.report.lines.contains { $0.contains("leg_extension") })
+        #expect(!carried.report.leftOut.keys.contains { String(describing: $0).contains("leg_extension") })
     }
 
     /// With no row in the old library its name is made from its id, and it trains nothing it can name.
@@ -173,7 +171,7 @@ struct CarryOverRealDataTests {
 
     /// Ben, of the real report: "i dont know what run this was." A run of a program this build lacks is named, with
     /// its days and its sessions; so is a program never started.
-    @Test func whatIsLeftOutIsNamed() {
+    @Test func whatIsLeftOutIsNamed() throws {
         let held = (1...6).map { number in
             Rows.session("v2-\(number)", program: "v2", week: number, date: "2026-03-0\(number)")
         }
@@ -190,17 +188,21 @@ struct CarryOverRealDataTests {
             ],
             sessions: held)
 
-        let lines = CarryOver(old, zone: Rows.zone).report.lines
+        let leftOut = CarryOver(old, zone: Rows.zone).report.leftOut
 
         #expect(
-            lines.contains(
-                "Left out a run of Functional Athlete — v2 · Mar 2 – Apr 10, 2026 · 6 sessions"
-                    + " (a program this build does not have)"))
-        #expect(lines.contains("Left out Pillars — Hypertrophy · never started (not brought over)"))
+            try leftOut[
+                .programNotHere(
+                    CarryOverReport.LeftOutRun(
+                        name: "Functional Athlete — v2",
+                        firstDay: #require(Day(iso: "2026-03-02")),
+                        lastDay: #require(Day(iso: "2026-04-10")),
+                        sessions: 6))] == 1)
+        #expect(leftOut[.neverStarted(name: "Pillars — Hypertrophy")] == 1)
     }
 
     /// A run with no day it ended reads its last session's; one with no sessions, its first day alone.
-    @Test func aLeftOutRunWithNoEndReadsItsLastSession() {
+    @Test func aLeftOutRunWithNoEndReadsItsLastSession() throws {
         let old = OldRecords(
             programs: [
                 Rows.run("a", bundled: nil, on: "2026-03-02", name: "Old A"),
@@ -211,10 +213,16 @@ struct CarryOverRealDataTests {
                 Rows.session("a2", program: "a", date: "2026-03-20"),
             ])
 
-        let lines = CarryOver(old, zone: Rows.zone).report.lines
+        let runs = CarryOver(old, zone: Rows.zone).report.leftOut.keys.compactMap {
+            if case .programNotHere(let run) = $0 { run } else { nil }
+        }
 
-        #expect(lines.contains { $0.hasPrefix("Left out a run of Old A · Mar 2 – Mar 20, 2026 · 2 sessions") })
-        #expect(lines.contains { $0.hasPrefix("Left out a run of Old B · Dec 29, 2025 · 0 sessions") })
+        #expect(
+            try Set(runs.map { "\($0.name) \($0.firstDay) \($0.lastDay) \($0.sessions)" })
+                == [
+                    "Old A \(#require(Day(iso: "2026-03-02"))) \(#require(Day(iso: "2026-03-20"))) 2",
+                    "Old B \(#require(Day(iso: "2025-12-29"))) \(#require(Day(iso: "2025-12-29"))) 0",
+                ])
     }
 
     /// An exercise named only by a workout left out (here a session never finished, nothing done) is not made.

@@ -1,7 +1,7 @@
 import ScreenModels
 import SwiftUI
 
-/// One day of a week's strip: its letter over its date in a circle. Today is ringed in blue, a day ahead that the
+/// One day of a week's strip: its letter over its date in a circle, and the run dot's row under it (`RunDot`). Today is ringed in blue, a day ahead that the
 /// run plans a session on has a hollow ring, one behind today with nothing logged a dashed ring, any other is the
 /// bare date. Home's This week card and the Workout tab's strip draw a day alike. Design: home-decisions, the
 /// Locked table ("Week strip", "Day states"); the measurements are the Home demo's and the Workout demo's
@@ -35,11 +35,14 @@ struct WeekDayCell: View {
             Text(day.letter)
                 .font(Tokens.Typography.eyebrow)
                 .foregroundStyle(isLit ? Tokens.Color.text : Tokens.Color.textMuted)
-            Text(day.number)
-                .font(Tokens.Typography.value)
-                .foregroundStyle(numberColor)
-                .frame(width: Metric.circle, height: Metric.circle)
-                .background { circle }
+            VStack(spacing: RunDot.Metric.gap) {
+                Text(day.number)
+                    .font(Tokens.Typography.value)
+                    .foregroundStyle(numberColor)
+                    .frame(width: Metric.circle, height: Metric.circle)
+                    .background { circle }
+                RunDot(isShown: day.hasCardio)
+            }
         }
     }
 
@@ -61,7 +64,7 @@ struct WeekDayCell: View {
 
     /// The moss circle with its check, its date gone (the Workout demo's "Today done").
     private var doneCircle: some View {
-        DayRing.done(isToday: day.isToday).circle
+        DayRing.done.circle
             .overlay {
                 Image(systemName: "checkmark")
                     .font(Tokens.Typography.cardName)

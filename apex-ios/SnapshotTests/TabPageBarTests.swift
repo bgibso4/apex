@@ -10,21 +10,24 @@ import XCTest
 /// (issue 134).
 @MainActor
 final class TabPageBarTests: XCTestCase {
-    /// The room the bar's buttons leave on an iPhone 17: its 402 pt less `TabPage.barSide` on each side.
-    private static let room: CGFloat = 250
+    /// What the bar's buttons keep on each side: `TabPage.barSide`.
+    private static let barSide: CGFloat = 76
 
     func testAPageWithNoLineInItsBarPutsItsTitleInAtItsOwnWidth() throws {
-        let width = try XCTUnwrap(barTitleWidth(of: .progressSixMonths))
-        XCTAssertLessThan(width, Self.room)
+        let (width, room) = try barTitleWidth(of: .progressSixMonths)
+        XCTAssertLessThan(width, room)
     }
 
     func testAPageWithALineInItsBarKeepsTheRoomToCutIt() throws {
-        let width = try XCTUnwrap(barTitleWidth(of: .homeWorkoutDay))
-        XCTAssertGreaterThanOrEqual(width, Self.room)
+        // Home can still, rarely, be shown without its small title (docs/areas/pushed-screens-and-motion.md):
+        // then this fails finding none, never on its width.
+        let (width, room) = try barTitleWidth(of: .homeWorkoutDay)
+        XCTAssertGreaterThanOrEqual(width, room)
     }
 
-    /// The width of the bar's centre item on the screen the state opens on, shown as its picture is.
-    private func barTitleWidth(of state: DesignedState) throws -> CGFloat? {
+    /// The width of the bar's centre item on the screen the state opens on, shown as its picture is, and the room
+    /// the bar's buttons leave on that screen.
+    private func barTitleWidth(of state: DesignedState) throws -> (width: CGFloat, room: CGFloat) {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         defer { SnapshotHost.tearDown(window) }
@@ -32,7 +35,10 @@ final class TabPageBarTests: XCTestCase {
             (AnyView(RootScreen(model: state.appModel())), { false })
         }
         XCTAssertNotNil(SnapshotHost.show(picture, in: window, file: #filePath, line: #line))
-        return Self.barTitles(in: window).first { $0.window != nil && !$0.isHidden }?.bounds.width
+        let shown = Self.barTitles(in: window).filter { $0.window != nil && !$0.isHidden }
+        XCTAssertEqual(shown.count, 1, "one bar title on the screen")
+        let title = try XCTUnwrap(shown.first)
+        return (title.bounds.width, window.bounds.width - 2 * Self.barSide)
     }
 
     /// The views the navigation bars hold their centre items in.

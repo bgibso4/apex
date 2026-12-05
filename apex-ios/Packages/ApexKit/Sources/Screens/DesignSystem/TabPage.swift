@@ -208,14 +208,14 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         pageWidth > 0 ? max(pageWidth - 2 * barSide, 0) : nil
     }
 
-    /// The width the small title is framed to: whole pixels, odd or even as the bar's item is. Nil until both are
-    /// laid out.
+    /// The width the small title is framed to: whole pixels, odd or even as the room is, and so as the screen is.
+    /// Nil until both are laid out.
     private var smallFrame: CGFloat? {
         guard let barRoom, smallWidth > 0 else { return nil }
         return PixelGrid.width(smallWidth, centredIn: barRoom, scale: scale)
     }
 
-    /// The small title framed to whole pixels, odd or even as the item is, and drawn from the frame's leading edge,
+    /// The small title framed to whole pixels, odd or even as the screen is, and drawn from the frame's leading edge,
     /// so it starts on a whole pixel. Centred at a fractional x, the wordmark's raster mark was snapped half a pixel
     /// one way or the other from one run to the next, while the letters beside it did not move (issue 134).
     private var smallOnTheGrid: some View {

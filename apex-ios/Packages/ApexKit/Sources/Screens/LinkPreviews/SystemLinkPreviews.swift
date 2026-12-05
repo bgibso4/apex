@@ -37,23 +37,26 @@ public final class SystemLinkPreviews: LinkPreviews {
             }
         }
         guard let data else { return nil }
-        return await Self.tile(of: data)
+        return await Self.tile(of: data, over: UIColor(Tokens.Color.linkPictureBackdrop).cgColor)
     }
 
-    /// `data`'s image, filled and centred in the tile, as a JPEG. Off the main actor: a page's picture can be large,
-    /// and decoding and drawing it there would stall the sheet's spinner.
-    @concurrent private static func tile(of data: Data) async -> Data? {
-        guard let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else { return nil }
+    /// `data`'s image cut to the tile (`LinkPictureTile`) over `backdrop` (the token `link-picture-backdrop`), as a
+    /// JPEG. Off the main actor: a page's picture can be large, and decoding and drawing it there would stall the
+    /// sheet's spinner.
+    @concurrent private static func tile(of data: Data, over backdrop: CGColor) async -> Data? {
+        guard let image = UIImage(data: data), let upright = upright(image),
+            let cut = LinkPictureTile.cut(
+                upright, size: Metric.tile, scale: Metric.scale, backdrop: backdrop)
+        else { return nil }
+        return UIImage(cgImage: cut).jpegData(compressionQuality: Metric.quality)
+    }
+
+    /// The image's pixels the right way up: a photo turned by its EXIF orientation is drawn upright first.
+    private nonisolated static func upright(_ image: UIImage) -> CGImage? {
+        guard image.imageOrientation != .up else { return image.cgImage }
         let format = UIGraphicsImageRendererFormat()
-        format.scale = Metric.scale
-        format.opaque = true
-        let fill = max(Metric.tile.width / image.size.width, Metric.tile.height / image.size.height)
-        let drawn = CGSize(width: image.size.width * fill, height: image.size.height * fill)
-        let origin = CGPoint(x: (Metric.tile.width - drawn.width) / 2, y: (Metric.tile.height - drawn.height) / 2)
-        return UIGraphicsImageRenderer(size: Metric.tile, format: format).jpegData(
-            withCompressionQuality: Metric.quality
-        ) { _ in
-            image.draw(in: CGRect(origin: origin, size: drawn))
-        }
+        format.scale = image.scale
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in image.draw(at: .zero) }.cgImage
     }
 }

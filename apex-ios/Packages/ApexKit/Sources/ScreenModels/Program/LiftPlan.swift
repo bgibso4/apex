@@ -106,7 +106,7 @@ nonisolated extension LiftPlan.Row {
         let planned = ProgressionText.planned(week.work)
         let percent = planned.map { ProgressionText.percent($0.percent) }
         let weight = planned.flatMap { planned in
-            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), of: lift) }
+            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.load) }
         }
         self.init(
             id: number,

@@ -141,18 +141,18 @@ struct MeasuresTests {
     private let squat = Exercise(id: "back-squat", name: "Back Squat", takesWeight: true)
 
     @Test func anAddedLoadIsSignedAndATotalIsNot() {
-        #expect(pounds.load(29, of: pullUp) == "+29")
-        #expect(pounds.loadWithUnit(29, of: pullUp) == "+29 lb")
-        #expect(pounds.load(260, of: squat) == "260")
-        #expect(pounds.loadWithUnit(260, of: squat) == "260 lb")
+        #expect(pounds.load(29, as: .added) == "+29")
+        #expect(pounds.loadWithUnit(29, as: .added) == "+29 lb")
+        #expect(pounds.load(260, as: .total) == "260")
+        #expect(pounds.loadWithUnit(260, as: .total) == "260 lb")
     }
 
     @Test func nothingAddedReadsPlusZero() {
-        #expect(pounds.loadWithUnit(0, of: pullUp) == "+0 lb")
+        #expect(pounds.loadWithUnit(0, as: .added) == "+0 lb")
     }
 
     @Test func anAddedLoadInKilogramsIsConvertedOrKeptAsTyped() {
-        #expect(kilograms.loadWithUnit(45, of: pullUp) == "+20.4 kg")
-        #expect(kilograms.load(44.09, typed: 20, of: pullUp) == "+20")
+        #expect(kilograms.loadWithUnit(45, as: .added) == "+20.4 kg")
+        #expect(kilograms.load(44.09, typed: 20, as: .added) == "+20")
     }
 }

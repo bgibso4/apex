@@ -49,14 +49,17 @@ struct AllExercisesScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 // History's glass filter button, blue with a dot while a roller is off All (r4a).
-                Button("Filter", systemImage: "slider.horizontal.3") { model.isFiltering = true }
-                    .tint(model.filter.isOn ? Tokens.Color.accent : Tokens.Color.text)
-                    .overlay(alignment: .topTrailing) {
-                        if model.filter.isOn {
-                            Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
-                        }
+                Button {
+                    model.isFiltering = true
+                } label: {
+                    FilterGlyph(isOn: model.filter.isOn)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if model.filter.isOn {
+                        Circle().fill(Tokens.Color.accent).frame(width: Metric.dot, height: Metric.dot)
                     }
-                    .accessibilityIdentifier("exercises.filter")
+                }
+                .accessibilityIdentifier("exercises.filter")
             }
         }
         .sheet(isPresented: $model.isFiltering) { ExerciseFilterSheet(filter: $model.filter) }

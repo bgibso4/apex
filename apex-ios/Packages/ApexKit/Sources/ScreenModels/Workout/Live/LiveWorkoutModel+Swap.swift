@@ -4,7 +4,7 @@ import Training
 
 /// The card's Swap and ••• › Add exercise (plan 2026-12-02-live-card-actions, section 5): both pick from All
 /// exercises' list (`ExercisePicker`). Swap and Undo swap are offered only while the exercise has nothing logged
-/// (NEEDS BEN): a swap would strand logged sets.
+/// (NEEDS BEN): a swap would strand logged sets. Swap on an exercise Ben added replaces it (`.replace`).
 extension LiveWorkoutModel {
     /// The card's middle foot pill (`ExerciseCard.swap`).
     func swapLabel(of exerciseID: Exercise.ID) -> String? {
@@ -24,7 +24,7 @@ extension LiveWorkoutModel {
             openExercise = planned.id
             return
         }
-        openPicker(.swap(entry.exercise))
+        openPicker(entry.isAdded ? .replace(entry.exercise) : .swap(entry.exercise))
     }
 
     /// ••• › Add exercise.
@@ -42,6 +42,8 @@ extension LiveWorkoutModel {
             else { return }
             self.picker = nil
             openExercise = id
+        case .replace(let added):
+            replace(added.id, with: id, excluding: picker.excluded)
         case .add:
             guard !picker.excluded.contains(id) else { return }
             self.picker?.picked = picker.picked == id ? nil : id
@@ -62,14 +64,27 @@ extension LiveWorkoutModel {
         // Its plan is kept with it, from its last time, read now if the workout has not read it yet: a plan from a
         // failed read would be kept for good, so then nothing is added.
         guard readHistories(of: [id].filter { !historiesRead.contains($0) }) else { return }
-        // Without a program a set is added from the card at any time, so a never-done exercise starts with one.
-        let plan = WorkoutChange.Plan(
-            last: last[id], neverDone: addsSetsAnytime ? 1 : WorkoutChange.Plan.setsWhenNeverDone)
-        guard write("Could not add the exercise", { try storage.addToWorkout(id, plan: plan, order: order) })
+        guard write("Could not add the exercise", { try storage.addToWorkout(id, plan: plan(for: id), order: order) })
         else { return }
         picker = nil
         openExercise = id
         show(.exercises)
+    }
+
+    /// Swap on an added exercise: `id` takes its place, planned from its own last time as Add exercise plans it,
+    /// and its card opens. Its last time is read first: a plan from a failed read would be kept for good.
+    private func replace(_ added: Exercise.ID, with id: Exercise.ID, excluding excluded: Set<Exercise.ID>) {
+        guard !excluded.contains(id), readHistories(of: [id].filter { !historiesRead.contains($0) }) else { return }
+        guard write("Could not swap the exercise", { try storage.replaceAdded(added, with: id, plan: plan(for: id)) })
+        else { return }
+        picker = nil
+        openExercise = id
+    }
+
+    /// What an exercise coming into the workout is planned with: its last time's sets, or, never done, one set
+    /// without a program (a set is added from the card at any time) and three in a program's workout.
+    private func plan(for id: Exercise.ID) -> WorkoutChange.Plan {
+        WorkoutChange.Plan(last: last[id], neverDone: addsSetsAnytime ? 1 : WorkoutChange.Plan.setsWhenNeverDone)
     }
 
     /// ✕, a swipe down, from the list or from New exercise's form: nothing changes.

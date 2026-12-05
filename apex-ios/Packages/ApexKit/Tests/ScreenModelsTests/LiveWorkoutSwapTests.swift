@@ -114,7 +114,8 @@ struct LiveWorkoutSwapTests {
         #expect(live.workout.exercises[1].isAdded)
         #expect(live.workout.exercises[1].rows.count == 3)
         #expect(card(live, "lat-pulldown")?.lastLine == "Never done")
-        #expect(card(live, "lat-pulldown")?.swap == nil)
+        // An added exercise offers Swap, which replaces it (falls out of Ben's pick for a workout without a program).
+        #expect(card(live, "lat-pulldown")?.swap == "Swap")
         #expect(live.openExercise == "lat-pulldown")
     }
 

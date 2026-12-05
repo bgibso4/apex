@@ -41,14 +41,30 @@ struct MeasuresTests {
         #expect(kilograms.weightHeading == "Kg")
     }
 
+    /// A run's distance always shows one decimal, a whole one too (Ben, 2026-12-05: "A run of exactly 3 miles:
+    /// 3.0 mi").
     @Test func milesAndKilometersAreShownToOneDecimal() {
         #expect(pounds.distance(5_000) == "3.1")
+        #expect(pounds.distance(Measures.meters(3, in: .miles)) == "3.0")
         #expect(pounds.distanceUnit == "mi")
         #expect(pounds.distanceWithUnit(5_000) == "3.1 mi")
-        #expect(kilograms.distance(5_000) == "5")
+        #expect(pounds.distanceWithUnit(Measures.meters(3, in: .miles)) == "3.0 mi")
+        #expect(kilograms.distance(5_000) == "5.0")
         #expect(kilograms.distance(8_369) == "8.4")
         #expect(kilograms.distanceUnit == "km")
-        #expect(kilograms.distanceWithUnit(0) == "0 km")
+        #expect(kilograms.distanceWithUnit(0) == "0.0 km")
+    }
+
+    /// A distance already in the setting's unit (a trend's week, an average) is written by the same rule.
+    @Test func aShownDistanceIsWrittenToOneDecimal() {
+        #expect(pounds.distance(shown: 12) == "12.0")
+        #expect(pounds.distance(shown: 12.46) == "12.5")
+    }
+
+    /// A lift's weight keeps dropping a trailing ".0".
+    @Test func aWeightStillDropsATrailingZero() {
+        #expect(pounds.weight(135) == "135")
+        #expect(kilograms.weight(220.462_262_185) == "100")
     }
 
     @Test func paceFollowsDistance() {
@@ -98,7 +114,7 @@ struct MeasuresTests {
 
         #expect(pounds.distanceWithUnit(typed) == "3.4 mi")
         #expect(kilograms.distanceWithUnit(typed) == "5.5 km")
-        #expect(kilograms.distanceWithUnit(Measures.meters(5, in: .kilometers)) == "5 km")
+        #expect(kilograms.distanceWithUnit(Measures.meters(5, in: .kilometers)) == "5.0 km")
     }
 
     @Test func aChartsScaleTakesTheShownDistanceAsAPlainNumber() {

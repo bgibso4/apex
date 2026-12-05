@@ -115,8 +115,15 @@ public nonisolated struct Measures: Hashable, Sendable {
 
     // MARK: Distance
 
-    /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.
-    public func distance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
+    /// "3.1", "3.0" miles or "5.0" kilometers from meters: always one decimal, as the mocks write a run (Ben,
+    /// 2026-12-05: "3.0 mi"). A weight drops its ".0"; a run's distance never does.
+    public func distance(_ meters: Double) -> String { distance(shown: distanceValue(meters)) }
+
+    /// "12.0": a distance already in the Distance setting's unit (a trend's week or average), by `distance(_:)`'s
+    /// rule.
+    public func distance(shown value: Double) -> String {
+        value.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(1)))
+    }
 
     /// The shown distance as a plain number, unrounded: for a chart's scale.
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
@@ -127,7 +134,7 @@ public nonisolated struct Measures: Hashable, Sendable {
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
 
-    /// "3.1 mi", "5 km".
+    /// "3.1 mi", "5.0 km".
     public func distanceWithUnit(_ meters: Double) -> String { "\(distance(meters)) \(distanceUnit)" }
 
     // MARK: Pace

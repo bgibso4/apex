@@ -41,7 +41,7 @@ public nonisolated struct RunTile: Equatable, Sendable, Identifiable {
         let top = trend.distanceTop
         return Self(
             title: "Distance / week",
-            value: trend.average(of: values, emptyIsZero: true).map(RunTrend.onePlace) ?? "–",
+            value: trend.average(of: values, emptyIsZero: true).map(trend.measures.distance(shown:)) ?? "–",
             unit: "\(trend.measures.distanceUnit) avg",
             chart: trend.chart(.bars, values: values, hasRun: true) { $0 / top },
             foot: .line("This week \(trend.measures.distance(trend.lastWeek.meters))"))

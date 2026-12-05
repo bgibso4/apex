@@ -64,7 +64,7 @@ struct SessionDetailCardioTests {
 
         let page = try LiveFixture.page(of: SessionDetailModel(id: id, storage: store, programs: Program.samples))
 
-        #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2 mi · 20 min"])
+        #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2.0 mi · 20 min"])
     }
 
     @Test func aRunAnotherDayIsNotItsRow() throws {
@@ -105,7 +105,7 @@ struct SessionDetailCardioTests {
         try fixture.store.setDistanceUnit(.kilometers)
         try ran(3.1)
 
-        #expect(try page(id).cardio.map(\.detail) == ["5 km · 28 min"])
+        #expect(try page(id).cardio.map(\.detail) == ["5.0 km · 28 min"])
     }
 
     /// A day with no run reads nothing more: History's read, which would fail, is never made.

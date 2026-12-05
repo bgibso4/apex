@@ -30,3 +30,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-04 | [The day circle: today done, and the run dot](2026-12-04-day-circle/decisions.md) | Four rounds; once done, today is drawn as any done day, nothing added to mark it; the run dot under every circle |
 | 2026-12-04 | [Focus tags on a program](2026-12-04-focus-tags/decisions.md) | B: grey pills under the description, on the Programs card and the preview; A, the quiet line, set aside |
 | 2026-12-04 | [Where the old records come into APEX](2026-12-04-import-path/decisions.md) | A: a "Bring over old records" row in Settings while APEX is empty; B (first launch) and C (agents at cutover) set aside |
+| 2026-12-04 | [A new exercise from inside Add exercise and Swap](2026-12-04-new-exercise-in-picker/decisions.md) | C: when a search finds nothing, a row opens New exercise's form inside the same sheet with the name filled; A and B set aside |

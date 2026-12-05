@@ -23,6 +23,8 @@ extension ExercisePicker {
         /// Already in today's workout: drawn dimmed, and a tap picks nothing (the lead's default, issue 316).
         public let isInWorkout: Bool
         public let isPicked: Bool
+        /// Just made from the picker's New exercise: the "New" tag.
+        public let isNew: Bool
     }
 
     /// Recent's and Most done's one label ("All exercises", "All chest") with the order as its note, or A to Z's
@@ -34,9 +36,16 @@ extension ExercisePicker {
         public var id: String { label }
     }
 
-    /// Add exercise's list, in `order`.
+    /// Add exercise's list, in `order`. The exercise New exercise came back with is listed whatever the filter
+    /// while the search holds it, and first: in A to Z, under its letter.
     public var list: [Section] {
-        let items = page.shown(matching: search, filter: filter).filter { !swappedOut.contains($0.exercise.id) }
+        var items = page.shown(matching: search, filter: filter).filter { !swappedOut.contains($0.exercise.id) }
+        if let brought, !items.contains(where: { $0.exercise.id == brought }),
+            let item = page.shown(matching: search, filter: ExerciseFilter()).first(where: { $0.exercise.id == brought }
+            )
+        {
+            items.append(item)
+        }
         let label = filter.bodyPart.map { "All \($0.name.lowercased())" } ?? "All exercises"
         guard !items.isEmpty else { return [Section(label: label, note: order.rawValue, rows: [])] }
         switch order {
@@ -46,13 +55,15 @@ extension ExercisePicker {
             }
         case .recent:
             let rank = { (item: AllExercisesPage.Item) -> (Int, Int) in
+                if item.exercise.id == brought { return (-1, 0) }
                 if excluded.contains(item.exercise.id) { return (2, 0) }
                 guard let day = item.lastDay else { return (1, 0) }
                 return (0, page.today.days(since: day))
             }
             return [Section(label: label, note: order.rawValue, rows: sorted(items, by: rank).map(row))]
         case .mostDone:
-            return [Section(label: label, note: order.rawValue, rows: sorted(items) { (-$0.timesDone, 0) }.map(row))]
+            let rows = sorted(items) { ($0.exercise.id == brought ? 0 : 1, -$0.timesDone) }.map(row)
+            return [Section(label: label, note: order.rawValue, rows: rows)]
         }
     }
 
@@ -94,7 +105,8 @@ extension ExercisePicker {
             line: line,
             history: history,
             isInWorkout: isInWorkout,
-            isPicked: isPicked
+            isPicked: isPicked,
+            isNew: broughtIsNew && item.exercise.id == brought
         )
     }
 

@@ -7,7 +7,11 @@ import SwiftUI
 /// while a filter is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`), and its own
 /// list (`ExercisePicker.list`): edge to edge, under one label with the order as its note, or a label per letter.
 /// A row tapped is tinted, says what it will get and shows the accent dot; Do it next or Add to end, pinned under
-/// the list as a pair of one size (the live workout's end buttons), places it. Design: APEX README, "Workout
+/// the list as a pair of one size (the live workout's end buttons), places it.
+/// When a search finds nothing, either list is one row, New exercise "<typed name>" ›, which pushes New exercise's
+/// form inside the sheet (`NewExercisePage`; Ben's pick C, 2026-12-04, n-c-row: under "No match", the plus in a 28 pt
+/// circle of the accent at 14%, the chevron as History's rows); the exercise it makes comes back first, picked and
+/// tagged "New" (n-a-saved). Design: APEX README, "Workout
 /// session, Add exercise"; the live demo's Swap and Add sheets (design/export/app/live.dc.html: a label
 /// `padding:14px 20px 8px` over a line; a row `min-height:58px;padding:0 20px`, its line 2 under the name; the dot
 /// 7 px; the filter button's dot 8 px, 8 in from its corner).
@@ -28,6 +32,15 @@ struct ExercisePickerView: View {
         static let empty = EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20)
         static let filterDot: CGFloat = 8
         static let filterDotInset: CGFloat = 8
+        /// n-c-row's plus: a 28 px circle.
+        static let plusCircle: CGFloat = 28
+        /// n-a-saved: the "New" tag 8 after the name.
+        static let tagGap: CGFloat = 8
+    }
+
+    /// The form pushed inside the sheet while it is open; its chevron sets it back.
+    private var isMakingExercise: Binding<Bool> {
+        Binding(get: { model.newExercise != nil }, set: { if !$0 { model.closeNewExercise() } })
     }
 
     var body: some View {
@@ -39,18 +52,20 @@ struct ExercisePickerView: View {
                 } content: {
                     VStack(alignment: .leading, spacing: 0) {
                         search
-                        addList
+                        if let name = picker.newExerciseName { noMatch(name) } else { addList }
                     }
                     .navigationDestination(isPresented: $picker.isFiltering) {
                         ExercisePickerFilterPage(picker: $picker)
                     }
+                    .navigationDestination(isPresented: isMakingExercise) { newExercisePage }
                 }
             case .swap:
                 SheetFrame(title: picker.title, line: picker.line) {
                     VStack(alignment: .leading, spacing: 0) {
                         search
-                        swapList
+                        if let name = picker.newExerciseName { noMatch(name) } else { swapList }
                     }
+                    .navigationDestination(isPresented: isMakingExercise) { newExercisePage }
                 }
             }
         }
@@ -102,12 +117,51 @@ struct ExercisePickerView: View {
         .accessibilityIdentifier("picker.filter")
     }
 
+    // MARK: New exercise
+
+    @ViewBuilder private var newExercisePage: some View {
+        if let form = model.newExercise { NewExercisePage(model: form) }
+    }
+
+    /// n-c-row: "No match", then the one row that opens New exercise with the typed name.
+    private func noMatch(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            label("No match", note: nil)
+            Button(action: model.newExerciseTapped) {
+                HStack(spacing: Metric.rowGap) {
+                    Image(systemName: "plus")
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.accent)
+                        .frame(width: Metric.plusCircle, height: Metric.plusCircle)
+                        .background(Tokens.Color.plusFill, in: Circle())
+                    Text("New exercise “\(name)”")
+                        .font(Tokens.Typography.cardName)
+                        .foregroundStyle(Tokens.Color.text)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right")
+                        .font(Tokens.Typography.eyebrow)
+                        .foregroundStyle(Tokens.Color.textMuted)
+                }
+                .padding(.horizontal, Tokens.Spacing.screenPadding)
+                .frame(minHeight: Metric.rowHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("picker.newExercise")
+            Hairline(color: Tokens.Color.listLine)
+        }
+        .padding(.top, Metric.listTop)
+        // Edge to edge, as Add exercise's list.
+        .padding(.horizontal, -Tokens.Spacing.screenPadding)
+    }
+
     // MARK: Add exercise
 
     private var addList: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(picker.list) { section in
-                label(section)
+                label(section.label, note: section.note)
                 if section.rows.isEmpty {
                     Text(picker.emptyLine)
                         .font(Tokens.Typography.helper)
@@ -125,12 +179,12 @@ struct ExercisePickerView: View {
         .padding(.horizontal, -Tokens.Spacing.screenPadding)
     }
 
-    private func label(_ section: ExercisePicker.Section) -> some View {
+    private func label(_ text: String, note: String?) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Eyebrow(text: section.label)
+                Eyebrow(text: text)
                 Spacer(minLength: Metric.rowGap)
-                if let note = section.note { Eyebrow(text: note) }
+                if let note { Eyebrow(text: note) }
             }
             .padding(Metric.label)
             Hairline(color: Tokens.Color.listLine)
@@ -143,9 +197,12 @@ struct ExercisePickerView: View {
         } label: {
             HStack(spacing: Metric.rowGap) {
                 VStack(alignment: .leading, spacing: Metric.nameToLine) {
-                    Text(row.name)
-                        .font(Tokens.Typography.cardName)
-                        .foregroundStyle(row.isInWorkout ? Tokens.Color.textSecondary : Tokens.Color.text)
+                    HStack(spacing: Metric.tagGap) {
+                        Text(row.name)
+                            .font(Tokens.Typography.cardName)
+                            .foregroundStyle(row.isInWorkout ? Tokens.Color.textSecondary : Tokens.Color.text)
+                        if row.isNew { Tag(text: "New", isQuiet: true) }
+                    }
                     Text(row.line)
                         .font(Tokens.Typography.helper)
                         .foregroundStyle(row.isInWorkout ? Tokens.Color.textMuted : Tokens.Color.textSecondary)

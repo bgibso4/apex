@@ -4,10 +4,14 @@ import Store
 import Training
 
 extension DesignedState {
-    /// Add exercise's states: the sheet as it opens (Recent), a row picked, and its Filter page.
-    var isAddExercise: Bool { [.liveAdd, .liveAddPicked, .liveAddFilter].contains(self) }
+    /// Add exercise's states: the sheet as it opens (Recent), a row picked, its Filter page, and a new exercise made
+    /// from a search that found nothing.
+    var isAddExercise: Bool {
+        [.liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade].contains(self)
+    }
 
-    /// ••• › Add exercise on the Exercises part; Lat Pulldown picked, or the Filter page pushed, as the state shows.
+    /// ••• › Add exercise on the Exercises part; Lat Pulldown picked, the Filter page pushed, or "Landmine Press"
+    /// searched for, its form opened and kept, as the state shows.
     @MainActor func showAddExercise(on live: LiveWorkoutModel) {
         guard isAddExercise else { return }
         live.show(.exercises)
@@ -17,6 +21,14 @@ extension DesignedState {
             picker.openFilter()
             live.changePicker(picker)
         }
+        guard [.liveAddNoMatch, .liveAddNewExercise, .liveAddMade].contains(self), var picker = live.picker else {
+            return
+        }
+        picker.search = "Landmine Press"
+        live.changePicker(picker)
+        guard self != .liveAddNoMatch else { return }
+        live.newExerciseTapped()
+        if self == .liveAddMade { live.newExercise?.save() }
     }
 
     /// The live demo's other lifts done this past month (its `DB`: "Barbell Bench Press · 2 days ago, 3 × 135 lb ×

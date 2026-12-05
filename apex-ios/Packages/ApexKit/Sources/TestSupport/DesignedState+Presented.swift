@@ -10,7 +10,8 @@ extension DesignedState {
             .overviewSchedule, .overviewAccessories, .historyFilter, .exercisesFilter, .exercisesNewMatches,
             .exerciseEdit, .exerciseSetMax, .exerciseAddLink, .liveSetEditor, .liveSetEditorKilograms, .liveTimeEditor,
             .liveSkip,
-            .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramPicker,
+            .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
+            .liveWithoutProgramPicker,
             .runDetail, .runLog,
             .runLogPast, .runEdit:
             true

@@ -67,6 +67,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// Filter sheet over the Add sheet, which Ben ruled out (2026-12-03, "no sheet on a sheet"; issue 316): the page
     /// is compared with it by eye.
     case liveAddFilter = "live.addFilter"
+    /// A new exercise from inside Add exercise (Ben's pick C, 2026-12-04; `docs/decisions/2026-12-04-new-exercise-in-
+    /// picker/`): "Landmine Press" searched for and nothing found, its one row (n-c-row); the form pushed inside the
+    /// sheet with the name (n-a-form); kept, the list with it first, picked and tagged "New" (n-a-saved).
+    case liveAddNoMatch = "live.add.noMatch"
+    case liveAddNewExercise = "live.add.newExercise"
+    case liveAddMade = "live.add.made"
     /// A workout without a program: empty (mock 2a), its picker (3), three exercises in (4a). `liveWithoutProgram()`.
     case liveWithoutProgramEmpty = "live.withoutProgram.empty"
     case liveWithoutProgramPicker = "live.withoutProgram.picker"
@@ -182,7 +188,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .liveAllLogged,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
-            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveWithoutProgramEmpty,
+            .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
+            .liveWithoutProgramEmpty,
             .liveWithoutProgramPicker, .liveWithoutProgramExercises:
             return isWithoutProgram ? liveWithoutProgram() : liveWorkout()
         case .historyList, .historyFilter, .calendarToday, .calendarOtherMonth, .calendarDone, .calendarTwoSessions,

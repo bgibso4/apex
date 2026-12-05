@@ -136,16 +136,23 @@ struct LiveWorkoutModelTests {
 
     @Test func aProtocolIsTickedAndContinueTurnsBlue() throws {
         let (_, live) = try started()
-        #expect(live.endButton(of: .warmUp) == .continue(isReady: false))
+        #expect(live.endButton(of: .warmUp) == .continue(isReady: false, left: 0))
 
         for row in live.protocols(of: .warmUp) { live.tick(protocol: row.name, of: .warmUp) }
 
         #expect(live.protocols(of: .warmUp).allSatisfy { $0.isTicked })
-        #expect(live.endButton(of: .warmUp) == .continue(isReady: true))
+        #expect(live.endButton(of: .warmUp) == .continue(isReady: true, left: 0))
         live.continueOn()
         #expect(live.part == .exercises)
         #expect(live.endButton(of: .postWorkout) == .finish(.left(6)))
-        #expect(live.endButton(of: .postWorkout).title == "Finish workout · 6 left")
+        // The count is its own words, drawn quieter after the title (the live demo's `afterLeft` span).
+        #expect(live.endButton(of: .postWorkout).title == "Finish workout")
+        #expect(live.endButton(of: .postWorkout).left == "· 6 left")
+        #expect(live.endButton(of: .warmUp).left == nil)
+        // The Exercises part's Continue says the same count (the live demo's `leftLabel`).
+        #expect(live.endButton(of: .exercises) == .continue(isReady: false, left: 6))
+        #expect(live.endButton(of: .exercises).title == "Continue")
+        #expect(live.endButton(of: .exercises).left == "· 6 left")
     }
 
     /// Finish workout opens the skip sheet while an exercise has nothing logged; its Finish workout ends it.

@@ -18,11 +18,11 @@ struct RunNumbersCard<Distance: View, Time: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 distance.frame(maxWidth: .infinity)
-                Hairline(.vertical)
+                Hairline(.vertical, color: Tokens.Color.listLine)
                 time.frame(maxWidth: .infinity)
             }
             .fixedSize(horizontal: false, vertical: true)
-            Hairline()
+            Hairline(color: Tokens.Color.listLine)
             Text("Pace \(Text(pace ?? "–").font(Tokens.Typography.footnote).foregroundStyle(Tokens.Color.text))")
                 .font(Tokens.Typography.helper)
                 .foregroundStyle(Tokens.Color.textSecondary)

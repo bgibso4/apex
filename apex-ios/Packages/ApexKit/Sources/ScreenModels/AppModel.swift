@@ -12,8 +12,8 @@ import Training
     public let progress: ProgressModel
     /// The Run tab, over the same storage.
     public let run: RunModel
-    /// The Program review, shown over the whole app while it is open (3c): from the Done of the run's last session
-    /// until ✕ or View program summary.
+    /// The Program review, shown over the whole app while it is open (3c): from the Done of the run's last session,
+    /// or a summary's "Replay the story", until ✕ or View program summary.
     public private(set) var review: ProgramReviewModel?
     #if DEBUG
         /// The device lab. Debug builds only.
@@ -48,6 +48,11 @@ import Training
             self?.workout.start()
             self?.selectedTab = .workout
         }
+        home.startWithoutProgram = { [weak self] in
+            self?.workout.showToday()
+            self?.workout.logWithoutProgram()
+            self?.selectedTab = .workout
+        }
         workout.choosePrograms = { [weak self] in
             self?.selectedTab = .home
             self?.home.openPrograms()
@@ -60,6 +65,7 @@ import Training
         progress.makePastPrograms = { [home] in home.pastPrograms() }
         // History's run rows, on Home's path and the Workout tab's: the Run tab's detail sheet, over where he is.
         home.programs.showRun = { [run] in run.show($0, then: $1) }
+        home.programs.replay = { [weak self] in self?.replay($0) }
         bell?.listen { [weak self] in
             // Storage rings on the thread that wrote, and every write is made from a screen's model.
             MainActor.assumeIsolated { self?.refresh() }
@@ -71,14 +77,26 @@ import Training
     /// on Home.
     package func openReview(after id: UUID) {
         guard let review = home.review(after: id) else { return }
+        show(review)
+    }
+
+    /// The story of `summary`'s run over the app, as a replay: its ✕ closes it on that summary, where it was.
+    private func replay(_ summary: ProgramSummaryModel) {
+        show(home.programs.review(replaying: summary))
+    }
+
+    /// `review` over the app, until it is left: for Home, its path emptied, for the run's summary over Home, or back
+    /// to what was under it.
+    private func show(_ review: ProgramReviewModel) {
         review.leave = { [weak self, weak review] leaving in
             guard let self, let review else { return }
             self.review = nil
-            selectedTab = .home
             switch leaving {
+            case .back: return
             case .home: home.path = []
             case .summary: home.path = [.summary(review.summary)]
             }
+            selectedTab = .home
         }
         self.review = review
     }

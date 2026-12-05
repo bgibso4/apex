@@ -24,6 +24,9 @@ public struct LaunchOptions: Sendable, Equatable {
     /// running from today, as Start leaves it, so a journey that only needs a running program does not walk Start
     /// (Start's own journeys do). An id that names no program starts nothing.
     public private(set) var runningProgramID: String?
+    /// `-Today <yyyy-mm-dd>`, with `-UITest`: the app's clock is moved to that day (`LaunchClock`), so a journey runs
+    /// on the same day whatever day it runs on. Every journey's launch passes it, a launch after a kill too.
+    public private(set) var today: Day?
 
     public init(arguments: [String], isDebugBuild: Bool) {
         guard isDebugBuild else { return }
@@ -32,6 +35,7 @@ public struct LaunchOptions: Sendable, Equatable {
         storesMaxes = startsFresh && arguments.contains("-Maxes")
         logsRunTwoDaysAgo = startsFresh && arguments.contains("-RunTwoDaysAgo")
         runningProgramID = startsFresh ? Self.value(after: "-Running", in: arguments) : nil
+        today = isUITest ? Self.value(after: "-Today", in: arguments).flatMap(Day.init(iso:)) : nil
         stateName = Self.value(after: "-State", in: arguments)
         weightUnit = Self.value(after: "-Weight", in: arguments).flatMap(WeightUnit.init(rawValue:))
         distanceUnit = Self.value(after: "-Distance", in: arguments).flatMap(DistanceUnit.init(rawValue:))

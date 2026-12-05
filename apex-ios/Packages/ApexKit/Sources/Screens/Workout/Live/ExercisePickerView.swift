@@ -57,12 +57,19 @@ struct ExercisePickerView: View {
         .safeAreaInset(edge: .bottom) {
             if picker.picked != nil {
                 HStack(spacing: Metric.buttonGap) {
-                    Button("Do it next") { model.addPicked(next: true) }
-                        .buttonStyle(EndButtonStyle(fill: .accent))
-                        .accessibilityIdentifier("picker.next")
-                    Button("Add to end") { model.addPicked(next: false) }
-                        .buttonStyle(EndButtonStyle(fill: .tonal))
-                        .accessibilityIdentifier("picker.end")
+                    if picker.asksWhere {
+                        Button("Do it next") { model.addPicked(next: true) }
+                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .accessibilityIdentifier("picker.next")
+                        Button("Add to end") { model.addPicked(next: false) }
+                            .buttonStyle(EndButtonStyle(fill: .tonal))
+                            .accessibilityIdentifier("picker.end")
+                    } else {
+                        // The workout is empty: both would place it alike, so one Add (mock 3).
+                        Button("Add") { model.addPicked(next: false) }
+                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .accessibilityIdentifier("picker.add")
+                    }
                 }
                 .padding(Tokens.Spacing.screenPadding)
                 .background(Tokens.Color.sheet)

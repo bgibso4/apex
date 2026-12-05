@@ -57,6 +57,9 @@ import Training
     public var linkPreviews: any LinkPreviews = NoLinkPreviews()
     /// The half second after an address stops changing, before its fetch: a test holds it.
     package var previewWait: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    /// "Replay the story" on any summary this model makes, Past programs' too: the review over the app, as a replay.
+    /// `AppModel` sets it, as it shows the review.
+    var replay: (ProgramSummaryModel) -> Void = { _ in }
 
     /// Home's "Resume program": resumes the run the app is on, on the day it is now. Nil when the write went
     /// through, and when no program is active. When it failed, the failure and what to call it. The caller reads
@@ -106,7 +109,7 @@ import Training
     private let definitions: [Program]
     /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
     /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
-    private var programs: [Program]
+    private(set) var programs: [Program]
     /// Settings over the same storage.
     package func settings(version: String, notifications: any Notifications) -> SettingsModel {
         SettingsModel(storage: storage, notifications: notifications, version: version, zone: zone)
@@ -138,7 +141,9 @@ import Training
 
     /// Past programs over the same storage, on the same day, their summaries' Recovery cards from `recovery`.
     package func pastPrograms(recovery: (any RecoverySource)?) -> PastProgramsModel {
-        PastProgramsModel(storage: storage, programs: definitions, today: today, recovery: recovery)
+        let past = PastProgramsModel(storage: storage, programs: definitions, today: today, recovery: recovery)
+        past.replays = { [weak self] in self?.replay($0) }
+        return past
     }
 
     /// The Progress tab over History's storage and programs, shown the run this model read last at each of its
@@ -175,33 +180,6 @@ import Training
             today: today(), active: active, lastEnded: ended, weekOpens: opens, programs: programs)
     }
 
-    /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
-    /// else of the run that ended last (Home's ended card, and End program). Nil mid-program (NEEDS BEN 1), and with
-    /// no run to report. Its Recovery card is read from `recovery`.
-    func summary(recovery: (any RecoverySource)?) -> ProgramSummaryModel? {
-        if let active = activeProgress {
-            guard active.isFinished else { return nil }
-            return ProgramSummaryModel(
-                progress: active, endedOn: nil, storage: storage, programs: programs, recovery: recovery)
-        }
-        return lastEnded.map {
-            ProgramSummaryModel(
-                progress: $0.progress, endedOn: $0.endedOn, storage: storage, programs: programs, recovery: recovery)
-        }
-    }
-
-    /// The Program review of the run the app is on, when finished workout `id` did its last session
-    /// (`RunProgress.didLastSession`): Workout complete's Done opens it (3c). Its Program summary, which View
-    /// program summary opens, is the same run's, read mid-run (the summary's own way in waits for the run's last
-    /// week to end), its Recovery card read from `recovery`. Nil for any other workout, and with no run.
-    package func review(after id: UUID, recovery: (any RecoverySource)?) -> ProgramReviewModel? {
-        guard let active = activeProgress, active.didLastSession(id) else { return nil }
-        let summary = ProgramSummaryModel(
-            progress: active, endedOn: nil, storage: storage, programs: programs, recovery: recovery)
-        let units = Loaded.reading("The units", logger: logger) { try storage.units() }
-        return ProgramReviewModel(summary: summary, of: active.program, units: units)
-    }
-
     /// Home's check-in over the same storage, on the same day.
     package func checkIn() -> CheckInModel {
         CheckInModel(storage: storage, today: today, now: now, zone: zone)
@@ -212,13 +190,14 @@ import Training
         SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: self.programs)
     }
 
-    private let storage: any AppStorage
+    let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day
-    /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with.
-    let now: () -> Date
+    /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with. The app's
+    /// one clock: a view that shows time since a stored moment reads it too, never the system's.
+    package let now: () -> Date
     let zone: () -> TimeZone
-    private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+    let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `today` is the day it is now; `now` the moment and `zone` where the phone is.
     public init(
@@ -242,6 +221,15 @@ import Training
     func startWorkout(_ session: Program.Session, inWeek week: Int) -> StorageFailure? {
         StorageFailure.writing("Could not start \(session.name)", logger: logger) {
             try storage.startWorkout(week: week, sessionID: session.id, at: now(), in: zone())
+        }
+    }
+
+    /// "Log a workout without a program", under No Active Program and the paused card: starts one now, where the
+    /// phone is, whether a run is on or not, and touches no run (Ben, pick 6: it stands alone). Nil when the write
+    /// went through; when it failed, the failure. The caller reads again.
+    func startWorkoutWithoutProgram() -> StorageFailure? {
+        StorageFailure.writing("Could not start the workout", logger: logger) {
+            try storage.startWorkoutWithoutProgram(at: now(), in: zone())
         }
     }
 
@@ -291,7 +279,8 @@ import Training
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
             let workouts = run == nil ? [] : try storage.finishedWorkouts()
-            openWorkout = run == nil ? nil : try storage.openWorkout()
+            // A workout without a program is open with no run as well as with one.
+            openWorkout = try storage.openWorkout()
             workoutDays = try storage.finishedWorkoutDays()
             content = makeContent(run: run, workouts: workouts)
             lastEnded = ended.flatMap { EndedProgram($0, of: programs, on: today()) }
@@ -325,11 +314,14 @@ import Training
     /// workout before each), newest first: of the run the app is on, else of the one that ended last. Read on every
     /// refresh, for Home's evening card, its celebration card and the Program
     /// card's PRs (home-decisions 24a's stat row), each a count History alone can judge (stated debt: History reads
-    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open, when Resume holds Today's place: every set's write would read it all
+    /// every workout there is, fine at hundreds; cache it per run if it ever shows). Not while a workout is open with a run on, when Resume holds Today's place: every set's write would read it all
     /// again. A workout of a program or session this build lacks, in any run, costs the cards and is logged, never
     /// Home: they are context, as the ended run's line is (`EndedProgram.init`).
     private func readRunHistory() throws -> [HistoryEntry]? {
-        guard openWorkout == nil, let progress = activeProgress ?? lastEnded?.progress else { return nil }
+        // With no run on, an open workout is one without a program: the ended run's card stays under it, its PRs read.
+        guard openWorkout == nil || activeProgress == nil, let progress = activeProgress ?? lastEnded?.progress else {
+            return nil
+        }
         let ids = Set(progress.workouts.compactMap(\.id))
         do {
             return try Self.historyEntries(of: storage, programs: programs)

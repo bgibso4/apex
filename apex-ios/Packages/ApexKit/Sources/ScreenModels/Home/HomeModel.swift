@@ -32,6 +32,9 @@ import Training
     /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
     /// app sets it.
     var startWorkout: () -> Void = {}
+    /// Starts a workout without a program as the Workout tab's line does, and shows the tab, now the live workout.
+    /// The app sets it.
+    var startWithoutProgram: () -> Void = {}
 
     /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
     /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
@@ -99,7 +102,7 @@ import Training
             case .paused: .paused(home.programID)
             case .upNext: .upNext(home.programID)
             }
-        case .loaded(.none), .loaded(.ended): .noProgram
+        case .loaded(.none), .loaded(.ended): resumeWithoutProgram == nil ? .noProgram : .resumeWithoutProgram
         case .failed: .failed
         }
     }
@@ -112,7 +115,7 @@ import Training
     public func primary(of today: TodayCard) {
         switch today {
         case .workout: startWorkout()
-        case .resume: showWorkout()
+        case .resume: resumeWorkout()
         case .evening(let card): openSession(card.workoutID)
         case .paused: resume()
         case .upNext: openPrograms()
@@ -121,12 +124,26 @@ import Training
     }
 
     /// The text action under that button. Under Start Workout it is Preview session; under Resume program it is
-    /// "Log a workout without a program", which is not designed yet and opens nothing.
+    /// "Log a workout without a program": one starts, and the run stays paused (Ben, pick 6: it stands alone).
     public func secondary(of today: TodayCard) {
         switch today {
         case .workout: showWorkout()
-        case .paused, .upNext, .rest, .resume, .evening: break
+        case .paused: startWithoutProgram()
+        case .upNext, .rest, .resume, .evening: break
         }
+    }
+
+    /// No Active Program's "Log a workout without a program": one starts, on the Workout tab.
+    public func logWithoutProgram() { startWithoutProgram() }
+
+    /// Resume Workout on a card of Home: the Workout tab, where the workout runs.
+    public func resumeWorkout() { showWorkout() }
+
+    /// With no program running, a workout without one that is open: Resume in No Active Program's place. Nil
+    /// otherwise: with a run, Resume is Today (`TodayCard`).
+    public var resumeWithoutProgram: ResumeCard? {
+        guard programs.activeProgress == nil, let open = programs.openWorkout, open.place == nil else { return nil }
+        return .withoutProgram(open)
     }
 
     /// The paused card's "Resume program", on Home and on the Workout tab: the run is resumed on the day it is

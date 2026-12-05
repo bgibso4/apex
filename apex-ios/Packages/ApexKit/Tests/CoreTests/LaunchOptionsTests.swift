@@ -112,4 +112,15 @@ struct LaunchOptionsTests {
                 == nil)
         #expect(LaunchOptions(arguments: fresh, isDebugBuild: false).runningProgramID == nil)
     }
+
+    /// `-Today <yyyy-mm-dd>`, with `-UITest` (fresh data or not, so a launch after a kill keeps the day): the day the
+    /// app's clock is moved to, so a journey's day is the same whatever day it runs.
+    @Test func todayIsReadOnlyUnderAUITest() {
+        let flags = ["Apex", "-UITest", "-Today", "2026-08-20"]
+        #expect(LaunchOptions(arguments: flags, isDebugBuild: true).today == Day(iso: "2026-08-20"))
+        #expect(LaunchOptions(arguments: ["Apex", "-Today", "2026-08-20"], isDebugBuild: true).today == nil)
+        #expect(LaunchOptions(arguments: ["Apex", "-UITest", "-Today", "Thursday"], isDebugBuild: true).today == nil)
+        #expect(LaunchOptions(arguments: ["Apex", "-UITest", "-Today"], isDebugBuild: true).today == nil)
+        #expect(LaunchOptions(arguments: flags, isDebugBuild: false).today == nil)
+    }
 }

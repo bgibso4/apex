@@ -69,6 +69,19 @@ struct HomeEndedRunTests {
         #expect(try home(on: "2026-08-22").program == .loaded(.none))
     }
 
+    /// A workout without a program open under the ended run's card leaves its PRs counted, never "—".
+    @Test func aWorkoutWithoutAProgramOpenKeepsTheEndedRunsPRs() throws {
+        try workout(session: 0, week: 1, on: "2026-08-03")
+        _ = try endedPillars()
+        try store.startWorkoutWithoutProgram(at: .now, in: .gmt)
+
+        guard case .loaded(.ended(let ended)) = try home(on: "2026-08-22").program else {
+            Issue.record("Home does not show the ended program")
+            return
+        }
+        #expect(ended.stats.first { $0.label == "PRs" }?.value == "0")
+    }
+
     /// The ended run as Home shows it on 2026-08-22.
     private func endedPillars() throws -> HomeEndedRun {
         if try store.currentRun() == nil, try store.lastEndedRun() == nil {

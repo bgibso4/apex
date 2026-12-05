@@ -8,14 +8,19 @@ import Training
 public nonisolated struct ProgramSummary: Equatable, Sendable {
     /// The top card (2a): sessions done of those planned as the hero, the phase bar, Adherence · PRs · Best streak.
     public struct Top: Equatable, Sendable {
-        /// At the card's right: "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended before its last day.
-        public let dates: String
+        /// "Aug 3 – Oct 18": the run's first day to the last it counts (`ProgramSummary.lastDay(of:endedOn:)`).
+        public let range: String
+        /// Ended before its last planned day (`ProgramSummary.lastDay(of:endedOn:)`).
+        public let endedEarly: Bool
         public let done: Int
         /// Every session the run plans: the hero's "/ 55".
         public let planned: Int
         /// Each week's bar filled by its share done, as Home's celebration card and ended card fill theirs.
         public let blocks: [ProgramCard.Block]
         public let stats: [SummaryStat]
+
+        /// At the card's right: "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended before its last day.
+        public var dates: String { range + (endedEarly ? " · Ended" : "") }
     }
 
     /// A row of a card of label and value: "Sets", "612" in the text's ink, " of 651 as prescribed" in grey.
@@ -60,6 +65,9 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     /// The top card's Adherence and Adherence's Missed, as numbers: what the Program review's You showed up says.
     public let adherencePercent: Int
     public let missedCount: Int
+    /// The week of the program a run ended early stopped in: the Program review's "Ended in week 3". Nil for a run
+    /// that ran to its last day, or is still on.
+    public let endedInWeek: Int?
 
     /// The summary of the run `progress`, ended on `endedOn` (nil while it is the run the app is on), with
     /// `workouts` its finished workouts as History knows them, in any order, and `earlier` every workout before its
@@ -74,10 +82,12 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
     ) {
         let program = progress.program
         let run = progress.run
-        let last = Self.lastDay(of: progress, endedOn: endedOn).day
+        let counted = Self.lastDay(of: progress, endedOn: endedOn)
+        let last = counted.day
         let oldestFirst = workouts.sorted { $0.record.startedAt < $1.record.startedAt }
         top = Top(
-            dates: Self.dates(of: progress, endedOn: endedOn),
+            range: Self.range(of: progress, to: last),
+            endedEarly: counted.endedEarly,
             done: progress.workouts.count,
             planned: progress.sessionCount,
             blocks: ProgramCard(ended: progress).blocks,
@@ -96,6 +106,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         // A finished run with none due (none planned) says 0%, as the top card does.
         adherencePercent = progress.adherencePercent(endingOn: last) ?? 0
         missedCount = progress.missed(endingOn: last).count
+        // A run ended early ended inside its weeks; the guard is for a clock set back before its first day.
+        endedInWeek = counted.endedEarly ? run.week(on: last, of: program) ?? 1 : nil
     }
 
     /// The run's last day as the summary counts it, and whether it ended early: a run ended before its last planned
@@ -105,12 +117,6 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
         let planned = progress.run.lastDay(of: progress.program)
         let endedEarly = endedOn.flatMap { ended in planned.map { ended < $0 } ?? true } ?? false
         return ((endedEarly ? endedOn : planned) ?? endedOn ?? progress.today, endedEarly)
-    }
-
-    /// "Aug 3 – Oct 18", or "Aug 3 – Aug 20 · Ended" for a run ended early: the top card's line.
-    static func dates(of progress: RunProgress, endedOn: Day?) -> String {
-        let last = lastDay(of: progress, endedOn: endedOn)
-        return range(of: progress, to: last.day) + (last.endedEarly ? " · Ended" : "")
     }
 
     /// "Aug 3 – Oct 18": the run's first day to `last`. Past programs' cards say it alone, with their own tag.

@@ -123,7 +123,8 @@ struct WorkoutScreen: View {
         case .card(let card, let action):
             // Where Home draws the same card, and as Home pads it: switching tabs moves nothing (Ben, 2026-12-01:
             // design/README.md, "Decided by Ben"). The Workout demo's 17 above and 20 at the top are not taken.
-            ActionCardView(card: card, primary: { model.act(action) })
+            // Its secondary, where the card has one (No Active Program, paused), is the way to train without one.
+            ActionCardView(card: card, primary: { model.act(action) }, secondary: model.logWithoutProgram)
                 .padding(.top, Tokens.Spacing.cardGap)
         case .week(let week):
             self.week(week)

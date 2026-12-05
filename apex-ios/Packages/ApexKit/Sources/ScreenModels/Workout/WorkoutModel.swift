@@ -132,6 +132,14 @@ import Training
         readAgain()
     }
 
+    /// The card's "Log a workout without a program", with no program running or the run paused: a workout without
+    /// one starts now, and the tab is then the workout, empty (plan 2026-12-04-workout-without-a-program).
+    public func logWithoutProgram() {
+        failureTitle = "Could not start the workout"
+        failure = programs.startWorkoutWithoutProgram()
+        readAgain()
+    }
+
     /// The done card's View session: the workout's Session detail.
     public func viewShownSession() {
         guard case .loaded(let content) = content, case .week(let week) = content.body, let id = week.doneWorkout

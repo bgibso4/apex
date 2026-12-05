@@ -104,9 +104,13 @@ struct ApexApp: App {
         if options.isUITest, options.startsFresh {
             try Store.remove(at: database)
         }
+        // The app's one clock: the real one, or under `-Today` (UI tests only) moved to that day, so a journey's day
+        // is the same whatever day it runs on. Storage, the programs and the day all read it.
+        let clock = LaunchClock(today: options.today)
+        let now: @Sendable () -> Date = { clock.now() }
         // Storage rings the bell after every write, and the app reads again (decision 3B).
         let bell = StorageBell()
-        let store = try Store(.file(database), bell: bell)
+        let store = try Store(.file(database), now: now, bell: bell)
         // `-Weight` and `-Distance` (Debug only) store a units setting at launch, as Settings would.
         if let unit = options.weightUnit { try store.setWeightUnit(unit) }
         if let unit = options.distanceUnit { try store.setDistanceUnit(unit) }
@@ -117,7 +121,7 @@ struct ApexApp: App {
             }
         }
         // Autoupdating: the day follows the phone into another time zone while the app is open.
-        let today = { Day(.now, in: .autoupdatingCurrent) }
+        let today = { Day(now(), in: .autoupdatingCurrent) }
         // `-RunTwoDaysAgo` (a fresh UI test database only): the Home demo's run, 3.4 mi in 32 min, two days back
         // with no Pain after, so the check-in asks about it.
         if options.logsRunTwoDaysAgo {
@@ -132,7 +136,7 @@ struct ApexApp: App {
         if let id = options.runningProgramID, Program.builtIn.contains(where: { $0.id == id }) {
             try store.startRun(of: id, on: today())
         }
-        let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today)
+        let programs = ProgramsModel(programs: Program.builtIn, storage: store, today: today, now: now)
         // Resources' link previews, through their one gateway (Ben's pick A, 2026-12-04): Apple's own, on the phone.
         // A UI test's app reaches no page: none is fetched, and every link keeps today's row.
         programs.linkPreviews = options.isUITest ? NoLinkPreviews() : SystemLinkPreviews()

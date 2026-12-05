@@ -23,9 +23,16 @@ struct RepRecordsTests {
         )
     }
 
+    /// A load added to the body is signed on Exercise detail's records, "+55" (issue 375).
+    @Test func aLoadAddedToTheBodyIsSigned() {
+        let added = RepRecords(
+            of: [session("2026-08-17", (55, 5))], today: today, measures: .standard, load: .added)
+        #expect(added.standing.map(\.weightText) == ["+55"])
+    }
+
     /// `sessions` given newest first, as the rows are.
     private func records(_ sessions: ExerciseSession...) -> RepRecords {
-        RepRecords(of: sessions, today: today, measures: .standard)
+        RepRecords(of: sessions, today: today, measures: .standard, load: .total)
     }
 
     private func standing(_ records: RepRecords) -> [String] {
@@ -106,8 +113,8 @@ struct RepRecordsTests {
             measures: .standard
         )
 
-        #expect(RepRecords(of: [bodyweight], today: today, measures: .standard).standing.isEmpty)
-        #expect(RepRecords(of: [], today: today, measures: .standard).latest == nil)
+        #expect(RepRecords(of: [bodyweight], today: today, measures: .standard, load: .total).standing.isEmpty)
+        #expect(RepRecords(of: [], today: today, measures: .standard, load: .total).latest == nil)
     }
 
     /// The Rep records page: under the latest, every other tracked count with its standing weight, "–" with none

@@ -98,7 +98,7 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(story.hero == "+50")
         #expect(story.unit == " lb")
         #expect(story.line == "Back Squat, 245 → 295. Your biggest jump.")
-        #expect(story.rows == [ProgramReview.Row(name: "Weighted Pull-up", detail: "35 → 30", value: "−5", ink: .grey)])
+        #expect(story.rows == [.init(name: "Weighted Pull-up", detail: "+35 → +30", value: "−5", ink: .grey)])
     }
 
     /// No main lift gained: no Stronger frame, and its bar goes with it (NEEDS BEN 3).
@@ -143,7 +143,7 @@ struct ProgramReviewTests: SummaryTesting {
                 row("Back Squat", "Est. 1RM", "245"),
                 row("Overhead Press", "Est. 1RM", "187"),
             ])
-        #expect(story.more == [row("Weighted Pull-up", "Est. 1RM", "58")])
+        #expect(story.more == [row("Weighted Pull-up", "Est. 1RM", "+58")])
     }
 
     /// The first rows run across both lists: the est. 1RMs, then the rep records.
@@ -347,7 +347,7 @@ extension ProgramReviewTests {
         #expect(story.line == "Back Squat, 100 → 112.25. Your biggest jump.")
         #expect(
             story.rows == [
-                ProgramReview.Row(name: "Weighted Pull-up", detail: "15 → 16.25", value: "+1.25", ink: .moss)
+                ProgramReview.Row(name: "Weighted Pull-up", detail: "+15 → +16.25", value: "+1.25", ink: .moss)
             ])
     }
 }

@@ -71,7 +71,7 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
         let summary = try summary(on: home())
 
         // 41 lb (35 × 5), then 53 (45 × 5).
-        #expect(summary.records.estimatedMaxes.map(\.shown) == [["Weighted Pull-up", "53 lb", "+12"]])
+        #expect(summary.records.estimatedMaxes.map(\.shown) == [["Weighted Pull-up", "+53 lb", "+12"]])
         #expect(summary.top.stats[1] == SummaryStat([.number("1")], label: "PR"))
     }
 
@@ -106,6 +106,24 @@ struct ProgramSummaryRecordsTests: SummaryTesting {
         #expect(records.shownRepRecords(expanded: true) == records.repRecords)
         #expect(records.toggle(expanded: true) == "Show fewer")
         #expect(records.count == 4)
+    }
+
+    /// A load added to the body is signed in every record and in Main lifts' start → end, as the summary demo
+    /// writes "+35 → +55" and "5 reps · +55"; the change stays a change, "+22.5" (Ben, 2026-12-05, issue 375).
+    @Test func aLoadAddedToTheBodyIsSigned() throws {
+        let pull = "upper-strength-heavy-pull"
+        try done(week: 1, session: pull, sets: ["weighted-pull-up": [1: lift(35, 5)]])
+        try done(week: 2, session: pull, sets: ["weighted-pull-up": [1: lift(55, 5)]])
+        // 57.5 × 3 is 63 lb, under 55 × 5's 64: a 3-rep record, not an est. 1RM.
+        try done(week: 3, session: pull, sets: ["weighted-pull-up": [1: lift(57.5, 3)]])
+
+        let summary = try summary(on: home())
+
+        let change = try #require(summary.mainLifts.first { $0.exercise.id == "weighted-pull-up" })
+        #expect([change.start, change.end] == ["+35", "+57.5"])
+        #expect(change.change == .gain("+22.5"))
+        #expect(summary.records.estimatedMaxes.map(\.shown) == [["Weighted Pull-up", "+64 lb", "+23"]])
+        #expect(summary.records.repRecords.map { "\($0.reps)\($0.weight)" } == ["3 reps · +57.5"])
     }
 
     /// Three rep records or fewer: no toggle.

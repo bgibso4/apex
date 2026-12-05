@@ -10,7 +10,7 @@ added load and wrote "70.5%" (`img/2-app-before-70-5.jpg`).
 
 - What is stored does not change: a set of a weighted pull-up already keeps the plate's pounds, and its est. 1RM
   is of the plate alone. No body weight is kept, no migration. `Exercise.load` (`.added`) is code, on Weighted
-  Pull-up only; `Measures.load` writes "+30 lb".
+  Pull-up and Dips; `Measures.load` writes "+30 lb".
 - Signed where the demos sign it: the overview's Progression, the Lift sheet ("Planned in Pillars · added weight"),
   the Accessories sheet, Add exercise's picked row; then (next pull request) the summary, the review, Progress and
   Exercise detail's records.
@@ -20,8 +20,8 @@ added load and wrote "70.5%" (`img/2-app-before-70-5.jpg`).
 
 **Defaults taken, NEEDS BEN** (with the lead; B3 goes to him as pictures):
 
-- B1. Which exercises are added-load: Weighted Pull-up only (Dips, which the demo signs as "Chest Dip +25 lb", stays
-  plain until he says).
+- B1. Which exercises are added-load: Weighted Pull-up and Dips (the Add exercise demo signs its "Chest Dip +25 lb";
+  his Pillars plans Dips with a weight, `apex-rn/src/data/functional-athlete-pillars.json` line 700).
 - B2. No body weight: est. 1RM is of the added load. Body plus load needs a body weight (a setting or Apple Health)
   and a migration: not built.
 - B3. Where the sign shows, as above.

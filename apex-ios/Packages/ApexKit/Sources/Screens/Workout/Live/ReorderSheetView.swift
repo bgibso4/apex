@@ -43,11 +43,17 @@ struct ReorderSheetView: View {
                         name(row, color: Tokens.Color.text)
                         Spacer(minLength: 0)
                         if row.canBin {
-                            Button("Remove", systemImage: "trash") { model.binRow(row.id) }
-                                .labelStyle(.iconOnly)
-                                .foregroundStyle(Tokens.Color.textSecondary)
-                                .frame(minWidth: Tokens.Size.tapTarget, minHeight: Tokens.Size.tapTarget)
-                                .accessibilityIdentifier("reorder.bin.\(row.id)")
+                            // Sized in the label, so the whole of it takes a tap (issue 378); the button keeps its own style.
+                            Button {
+                                model.binRow(row.id)
+                            } label: {
+                                Label("Remove", systemImage: "trash")
+                                    .labelStyle(.iconOnly)
+                                    .foregroundStyle(Tokens.Color.textSecondary)
+                                    .frame(minWidth: Tokens.Size.tapTarget, minHeight: Tokens.Size.tapTarget)
+                                    .contentShape(.rect)
+                            }
+                            .accessibilityIdentifier("reorder.bin.\(row.id)")
                         }
                     }
                 }

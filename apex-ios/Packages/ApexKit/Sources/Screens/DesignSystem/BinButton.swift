@@ -9,11 +9,14 @@ struct BinButton: View {
 
     var body: some View {
         Button(title, systemImage: "trash", action: action)
-            .buttonStyle(.plain)
             .labelStyle(.iconOnly)
-            .font(Tokens.Typography.lead)
-            .foregroundStyle(Tokens.Color.textSecondary)
-            .frame(width: AddSetButton.height, height: AddSetButton.height)
-            .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.lead)
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                        .frame(width: AddSetButton.height, height: AddSetButton.height)
+                        .background(Tokens.Color.tonalFill, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+                })
     }
 }

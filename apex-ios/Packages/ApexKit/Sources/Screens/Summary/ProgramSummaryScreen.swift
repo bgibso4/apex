@@ -128,11 +128,13 @@ struct ProgramSummaryScreen: View {
                         Button(toggle) {
                             withAnimation(Tokens.Motion.smooth) { model.recordsExpanded.toggle() }
                         }
-                        .buttonStyle(.plain)
-                        .font(Tokens.Typography.value)
-                        .foregroundStyle(Tokens.Color.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: Metric.toggle)
-                        .contentShape(.rect)
+                        .buttonStyle(
+                            DrawnButtonStyle { label in
+                                label
+                                    .font(Tokens.Typography.value)
+                                    .foregroundStyle(Tokens.Color.textSecondary)
+                                    .frame(maxWidth: .infinity, minHeight: Metric.toggle)
+                            })
                     }
                 }
             }

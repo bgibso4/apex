@@ -8,10 +8,13 @@ struct AddSetButton: View {
 
     var body: some View {
         Button("Add set", systemImage: "plus", action: action)
-            .buttonStyle(.plain)
-            .font(Tokens.Typography.buttonSecondary)
-            .foregroundStyle(Tokens.Color.accent)
-            .frame(maxWidth: .infinity, minHeight: Self.height)
-            .background(Tokens.Color.accentTint, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.buttonSecondary)
+                        .foregroundStyle(Tokens.Color.accent)
+                        .frame(maxWidth: .infinity, minHeight: Self.height)
+                        .background(Tokens.Color.accentTint, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
+                })
     }
 }

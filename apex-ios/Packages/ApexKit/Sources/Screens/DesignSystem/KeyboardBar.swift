@@ -25,15 +25,18 @@ struct KeyboardBar: View {
             }
             Spacer()
             Button("Done", action: form.done)
-                .font(Tokens.Typography.button)
-                .foregroundStyle(Tokens.Color.accent)
-                .padding(.horizontal, Tokens.Spacing.screenPadding)
-                .frame(minHeight: Tokens.Size.tapTarget)
-                .contentShape(.capsule)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                .buttonStyle(
+                    DrawnButtonStyle { label in
+                        label
+                            .font(Tokens.Typography.button)
+                            .foregroundStyle(Tokens.Color.accent)
+                            .padding(.horizontal, Tokens.Spacing.screenPadding)
+                            .frame(minHeight: Tokens.Size.tapTarget)
+                            .glassEffect(.regular.interactive(), in: .capsule)
+                    }
+                )
                 .keepsTyping()
         }
-        .buttonStyle(.plain)
         .padding(.horizontal, Tokens.Spacing.screenPadding)
         .frame(maxWidth: .infinity)
     }
@@ -41,13 +44,18 @@ struct KeyboardBar: View {
     private func arrow(
         _ title: String, systemImage: String, enabled: Bool, action: @escaping () -> Void
     ) -> some View {
-        Button(title, systemImage: systemImage, action: action)
-            .labelStyle(.iconOnly)
-            .font(Tokens.Typography.button)
-            .foregroundStyle(enabled ? Tokens.Color.text : Tokens.Color.textMuted)
-            .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
-            .contentShape(.rect)
-            .disabled(!enabled)
+        // Drawn in the label, so the whole 44-point box takes a tap (issue 378). `.plain`, not `DrawnButtonStyle`,
+        // as Progress's arrows: `.plain` dims a disabled button, as the bar has drawn one at a form's end.
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.iconOnly)
+                .font(Tokens.Typography.button)
+                .foregroundStyle(enabled ? Tokens.Color.text : Tokens.Color.textMuted)
+                .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
     }
 }
 

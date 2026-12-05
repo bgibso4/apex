@@ -26,9 +26,11 @@ final class EditSetsJourneyTests: XCTestCase {
         app.buttons["Edit sets"].tap()
         let add = app.buttons["live.addSet.\(exercise)"]
         XCTAssertTrue(add.appears(within: 5), failure(in: app, "Edit sets did not open"))
-        add.tap()
-        add.tap()
-        app.buttons["live.removeSet.\(exercise).1"].tap()
+        // Near each end, not at the centre: the whole bar takes a tap (issue 378).
+        XCTAssertEqual(add.frame.height, 40, accuracy: 1, failure(in: app, "Add set is not the size of its bar"))
+        add.tap(near: .leading)
+        add.tap(near: .trailing)
+        app.buttons["live.removeSet.\(exercise).1"].tap(near: .leading)
         XCTAssertTrue(
             app.buttons["live.removeSet.\(exercise).\(planned + 1)"].appears(within: 5)
                 && !app.buttons["live.removeSet.\(exercise).\(planned + 2)"].exists,

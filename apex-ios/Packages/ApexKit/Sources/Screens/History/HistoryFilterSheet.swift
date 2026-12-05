@@ -90,10 +90,15 @@ struct HistoryFilterSheet: View {
                 Button(model.showLabel) { model.isFiltering = false }
                     .buttonStyle(.primaryCapsule)
                 Button(model.resetLabel, action: model.reset)
-                    .font(Tokens.Typography.buttonSecondary)
-                    .foregroundStyle(model.filter.isEmpty ? Tokens.Color.textMuted : Tokens.Color.textSecondary)
-                    .frame(maxWidth: .infinity, minHeight: Metric.resetRow)
-                    .buttonStyle(.plain)
+                    .buttonStyle(
+                        DrawnButtonStyle { label in
+                            label
+                                .font(Tokens.Typography.buttonSecondary)
+                                .foregroundStyle(
+                                    model.filter.isEmpty ? Tokens.Color.textMuted : Tokens.Color.textSecondary
+                                )
+                                .frame(maxWidth: .infinity, minHeight: Metric.resetRow)
+                        })
             }
             .padding(.top, Metric.footTop)
             .padding(.horizontal, Metric.footSides)

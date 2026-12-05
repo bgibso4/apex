@@ -140,10 +140,15 @@ struct AllExercisesScreen: View {
     private var plus: some View {
         Button("New exercise", systemImage: "plus", action: model.openNewExercise)
             .labelStyle(.iconOnly)
-            .font(Tokens.Typography.screenTitle)
-            .foregroundStyle(Tokens.Color.text)
-            .frame(width: Metric.plus, height: Metric.plus)
-            .glassEffect(.regular.interactive(), in: .circle)
+            .buttonStyle(
+                DrawnButtonStyle { label in
+                    label
+                        .font(Tokens.Typography.screenTitle)
+                        .foregroundStyle(Tokens.Color.text)
+                        .frame(width: Metric.plus, height: Metric.plus)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                }
+            )
             .padding(.trailing, Metric.plusSide)
             .padding(.bottom, Metric.plusBottom)
             .accessibilityIdentifier("exercises.new")

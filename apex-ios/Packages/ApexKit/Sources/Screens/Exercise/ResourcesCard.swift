@@ -55,6 +55,8 @@ struct ResourcesCard: View {
                         .font(Tokens.Typography.cardName)
                         .foregroundStyle(Tokens.Color.text)
                         .lineLimit(2)
+                        // Its own height, so a long title takes its second line (the demo's first link).
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(row.line)
                         .font(Tokens.Typography.helper)
                         .foregroundStyle(Tokens.Color.textSecondary)

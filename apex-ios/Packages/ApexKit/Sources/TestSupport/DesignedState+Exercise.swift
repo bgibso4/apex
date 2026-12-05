@@ -47,12 +47,14 @@ extension DesignedState {
     }
 
     /// Add link with the demo's first sample pasted (`exercise.addLinkFetched`): its preview lands at once, from the
-    /// stand-in with no wait. Every other state keeps none.
+    /// stand-in with no wait. Every other state keeps none. The title is the first words of the demo's ("Pause
+    /// squats: owning the bottom position"), on one line: where the Title field broke the demo's two lines varied
+    /// between pictures on a busy Mac (1 in 7), so a picture of them would be flaky.
     @MainActor func setLinkPreviews(on programs: ProgramsModel) {
         guard self == .exerciseAddLinkFetched else { return }
         programs.linkPreviews = FixedLinkPreviews([
             "https://" + Self.pastedLink: LinkPreview(
-                title: "Pause squats: owning the bottom position", image: LinkPictures.youTube)
+                title: "Pause squats", image: LinkPictures.youTube)
         ])
         programs.previewWait = { _ in }
     }

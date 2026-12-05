@@ -195,17 +195,29 @@ extension SnapshotHost {
     }
 
     /// Scrolls the page on the screen `distance` points from its top, as a finger would leave it, and no further
-    /// than its end: the tallest scroll view that scrolls vertically, so a row of chips or a week strip is never
+    /// than its end: the tallest scroll view shown that scrolls vertically, so a row of chips or a week strip is never
     /// taken for it. False when there is none.
     private static func scroll(_ window: UIWindow, by distance: Double) -> Bool {
+        // The page shown: a pushed screen's, not the tab's page under it, which is as tall and comes first.
         let page = scrollViews(in: window)
             .filter { !$0.isHidden && $0.window != nil && $0.contentSize.height > $0.bounds.height }
+            .filter { isShown($0, in: window) }
             .max { $0.bounds.height < $1.bounds.height }
         guard let page else { return false }
         let end = page.contentSize.height - page.bounds.height + page.adjustedContentInset.bottom
+        // Told as a drag, begun and ended: a pushed page holds itself at rest until it has been moved
+        // (`PushedPage`), and an offset set with no drag is not a move.
+        page.delegate?.scrollViewWillBeginDragging?(page)
         page.setContentOffset(
             CGPoint(x: page.contentOffset.x, y: min(distance - page.adjustedContentInset.top, end)), animated: false)
+        page.delegate?.scrollViewDidEndDragging?(page, willDecelerate: false)
         return true
+    }
+
+    /// Whether a touch at the middle of `page` lands in it: nothing above covers it.
+    private static func isShown(_ page: UIScrollView, in window: UIWindow) -> Bool {
+        let frame = page.convert(page.bounds, to: window)
+        return window.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)?.isDescendant(of: page) == true
     }
 
     private static func scrollViews(in view: UIView) -> [UIScrollView] {

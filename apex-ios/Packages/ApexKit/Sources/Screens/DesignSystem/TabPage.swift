@@ -64,7 +64,8 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private let barSide: CGFloat = 76
     /// The bar's row of buttons, at its top, and the bar's own room under it: iOS 27's inline bar is 54 pt on an
     /// iPhone 17. The small title is centred on the row (APEX README: "centered on the gear's row"), where iOS
-    /// centred its own title item, 32 pt above the bar's foot (measured in the pictures, issue 361).
+    /// centred its own title item, 32 pt above the bar's foot (measured in the pictures, issue 361). Assumed, as
+    /// `intoBar` is: the bar's height is the system's, and another phone may draw it a few points otherwise.
     private let buttonRow: CGFloat = 44
     private let underButtonRow: CGFloat = 10
     /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
@@ -170,8 +171,9 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         // hidden until content has scrolled under the bar.
         .scrollEdgeEffectStyle(.soft, for: .top)
         .scrollEdgeEffectHidden(!showsEdge, for: .top)
-        // The page draws its own large title. Left on automatic, a bar with something at its centre keeps a row
-        // for the system's large one under the buttons, and the page starts 52 pt lower.
+        // The page draws its own large title. Left on automatic, the bar kept a row for the system's large one under
+        // the buttons while it held the small title at its centre, and the page started 52 pt lower; inline, it never
+        // can, whatever the bar holds.
         .navigationBarTitleDisplayMode(.inline)
         // With nothing at its centre and no button, a tab's bar was taken away (Progress, Run), and the page moved up
         // by its height: the bar stays, whatever it holds, for the title drawn over it.

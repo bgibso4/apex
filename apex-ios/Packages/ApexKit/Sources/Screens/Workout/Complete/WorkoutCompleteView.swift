@@ -42,7 +42,8 @@ struct WorkoutCompleteView: View {
 
     var body: some View {
         Arrives { hasArrived in
-            TabPage {
+            // Its bar holds nothing: the title starts at the bar's top, as the demo draws it under the status bar.
+            TabPage(titlePlace: .barTop) {
                 // 26, the demo's, not the tabs' 28 (Ben, 2026-12-03: decisions page, card 10).
                 Text(Self.title)
                     .font(Tokens.Typography.completeTitle)

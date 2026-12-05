@@ -19,6 +19,8 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// Each change puts the page back at its top at once, unanimated: the Workout tab's, at every pick on its strip,
     /// as the demo's `scrollTop = 0` does (design/export/app/workout.dc.html).
     var returnsToTop = 0
+    /// Where the large title's row sits: a tab's place, or the bar's top on a page whose bar holds nothing.
+    var titlePlace = TabTitlePlace.underBar
     @ViewBuilder let large: Large
     @ViewBuilder let small: Small
     @ViewBuilder let content: Content
@@ -68,6 +70,11 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     /// `intoBar` is: the bar's height is the system's, and another phone may draw it a few points otherwise.
     private let buttonRow: CGFloat = 44
     private let underButtonRow: CGFloat = 10
+    /// A title at the bar's top starts this far under the status bar: Workout complete's live demo, its page's
+    /// `padding:4px` (design/export/app/live.dc.html, `stepSum`).
+    private let barTopPadding: CGFloat = 4
+    /// And its title row: the demo's `min-height:44px`, the height of the small title's row it lies under.
+    private let barTopRow: CGFloat = 44
     /// The bar's band, the Home demo's header edge (design/export/app/home.dc.html, the `hdrStd` layer): a box from
     /// the screen's top to 28 pt under the bar (`bottom:-28px`), the page's colour at 96% at its top and 92% at 72%
     /// of its height, nothing at its foot, under a mask whole to 76% and clear at its foot. The demo's
@@ -83,18 +90,25 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
     private func show(_ geometry: ScrollGeometry) {
         lastGeometry = geometry
         let scrolled = geometry.contentOffset.y + geometry.contentInsets.top
-        let edge = BarEdge.shows(scrolled: scrolled, rest: 0)
-        if edge != showsEdge {
-            showsEdge = edge
-        }
         let shown = TabTitleReveal(
             scrolled: scrolled,
-            titleHeight: titleRow,
+            titleHeight: titleRowHeight,
             headerHeight: headerHeight,
-            intoBar: intoBar
+            intoBar: revealIntoBar,
+            titleInBar: titlePlace == .barTop
         )
         if shown != reveal {
             reveal = shown
+        }
+        // A title in the bar is under the soft edge too: the edge waits for the small title, as the band does, or it
+        // would blur the large one while it is still the one to read.
+        let edge =
+            switch titlePlace {
+            case .underBar: BarEdge.shows(scrolled: scrolled, rest: 0)
+            case .barTop: shown.small > 0
+            }
+        if edge != showsEdge {
+            showsEdge = edge
         }
     }
 
@@ -114,7 +128,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
                     // Each goes as its copy in the bar comes, so it is never read twice and never shows blurred
                     // at the bar's left beside the one at its centre (Ben, 2026-12-01: "weirdly not centered").
                     large
-                        .frame(height: titleRow)
+                        .frame(height: titleRowHeight)
                         .opacity(reveal.large)
                     if let subheader {
                         // Closer to the title than a card is.
@@ -138,7 +152,7 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.bottom, Tokens.Spacing.sectionGap)
         }
-        .contentMargins(.top, -intoBar, for: .scrollContent)
+        .contentMargins(.top, -pageIntoBar, for: .scrollContent)
         .onGeometryChange(for: Double.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -178,6 +192,35 @@ struct TabPage<Large: View, Small: View, Content: View>: View {
         // With nothing at its centre and no button, a tab's bar was taken away (Progress, Run), and the page moved up
         // by its height: the bar stays, whatever it holds, for the title drawn over it.
         .toolbarVisibility(.visible, for: .navigationBar)
+    }
+
+    /// The large title's row: a tab's 52, or the live demo's 44 at the bar's top (Workout complete's
+    /// `min-height:44px`, the small title's row it lies under).
+    private var titleRowHeight: CGFloat {
+        switch titlePlace {
+        case .underBar: titleRow
+        case .barTop: barTopRow
+        }
+    }
+
+    /// How far into the bar the page starts at rest. At the bar's top the page starts the demo's 4 pt (`padding:4px`)
+    /// under the status bar, almost the whole bar's height up.
+    private var pageIntoBar: CGFloat {
+        switch titlePlace {
+        case .underBar: intoBar
+        case .barTop: buttonRow + underButtonRow - barTopPadding
+        }
+    }
+
+    /// Where the fades are counted from, as `TabTitleReveal.intoBar` takes it: how far above that line the page's top
+    /// is at rest. From the bar's foot for a tab's title, which goes under the bar; from the bar's top for a title
+    /// that starts in the bar, 4 pt under it, so the title is whole at rest and gives way to the small one as it
+    /// scrolls up past the status bar's foot (the demo swaps them 30 pt in).
+    private var revealIntoBar: CGFloat {
+        switch titlePlace {
+        case .underBar: intoBar
+        case .barTop: -barTopPadding
+        }
     }
 
     /// The bar's title: the small title and, when the page has one, the line under it, held to the room the bar's

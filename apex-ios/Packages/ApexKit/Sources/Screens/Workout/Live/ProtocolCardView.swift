@@ -13,6 +13,8 @@ struct ProtocolCardView: View {
     private enum Metric {
         /// The demo's row: 56 tall (`min-height:56px`, `warmRows` and `postRows`), the name over its line.
         static let rowHeight: CGFloat = 56
+        /// The demo's card: `padding:0 6px 0 16px`, so the lines and the ticks run 6 from its right edge.
+        static let card = EdgeInsets(top: 0, leading: Tokens.Spacing.cardPaddingHorizontal, bottom: 0, trailing: 6)
         static let nameToLine: CGFloat = 2
         /// The demo's open steps: `padding: 0 10 10 0` under the row; each step `padding: 7px 0`, `gap: 10px`, its
         /// number 14 wide.
@@ -24,7 +26,7 @@ struct ProtocolCardView: View {
     }
 
     var body: some View {
-        Card(padding: .cardRows) {
+        Card(padding: Metric.card) {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.name) { index, row in
                     if index > 0 { Hairline() }

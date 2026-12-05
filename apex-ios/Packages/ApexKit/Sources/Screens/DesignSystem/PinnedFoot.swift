@@ -29,6 +29,10 @@ private struct PinnedFoot<Content: View>: View {
 
     var body: some View {
         button
+            // The quiet button's fill is a tint (`tonal-fill`), drawn in the demo over the page's field at the end of
+            // the content. Pinned, the page scrolls under it, so the field goes under it here: without it a card's
+            // words read through Continue. A blue or moss button covers it.
+            .background(Tokens.Color.fieldBase, in: RoundedRectangle(cornerRadius: Tokens.Radius.card))
             .padding(.horizontal, Tokens.Spacing.screenPadding)
             .padding(.bottom, PinnedFootMetric.aboveTabBar)
             .background(alignment: .bottom) {

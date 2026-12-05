@@ -41,9 +41,13 @@ struct SetEditorSheet: View {
                 HStack(spacing: Tokens.Spacing.cardGap) {
                     SegmentSwitch(
                         segments: [("This set", SetEditor.Scope.thisSet), ("Remaining sets", .remainingSets)],
-                        selection: $editor.scope)
+                        selection: $editor.scope,
+                        segmentHeight: SegmentSwitchMetric.tonalSegmentHeight
+                    )
                     SegmentSwitch(
-                        segments: [("◎", SetEditor.Mode.wheels), ("123", .typing)], selection: $editor.mode
+                        segments: [("◎", SetEditor.Mode.wheels), ("123", .typing)],
+                        selection: $editor.mode,
+                        segmentHeight: SegmentSwitchMetric.tonalSegmentHeight
                     )
                     .frame(width: Metric.modeWidth)
                 }

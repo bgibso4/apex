@@ -182,8 +182,9 @@ import Training
     private let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day
-    /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with.
-    let now: () -> Date
+    /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with. The app's
+    /// one clock: a view that shows time since a stored moment reads it too, never the system's.
+    package let now: () -> Date
     let zone: () -> TimeZone
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 

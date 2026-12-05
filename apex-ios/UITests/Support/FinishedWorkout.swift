@@ -1,8 +1,8 @@
 import XCTest
 
 extension XCTestCase {
-    /// The app from a fresh database with Pillars Hypertrophy started today and today's session (its first, so
-    /// nothing depends on the weekday) started on the Workout tab and finished through the menu and the skip sheet:
+    /// The app from a fresh database with Pillars Hypertrophy started today, the journeys' Thursday (`JourneyDay`),
+    /// and today's session (its first) started on the Workout tab and finished through the menu and the skip sheet:
     /// nothing was logged, so every exercise is listed there. It returns on the Workout tab, past Workout complete.
     @MainActor
     func launchWithTodaysWorkoutFinished() -> XCUIApplication {

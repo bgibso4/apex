@@ -51,7 +51,7 @@ struct ProgramSummaryScreen: View {
 
     @ViewBuilder
     private func content(_ summary: ProgramSummary) -> some View {
-        SummaryTopCard(top: summary.top)
+        SummaryTopCard(top: summary.top, replay: model.replay)
             // For the journeys.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("summary.top")

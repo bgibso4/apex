@@ -49,9 +49,9 @@ struct ProgramReviewTests: SummaryTesting {
         #expect(opening.line == "11 weeks · Aug 3 – Oct 18")
         #expect(
             opening.blocks == [
-                ProgramReview.Block(name: "Hypertrophy", weeks: 5),
-                ProgramReview.Block(name: "Strength", weeks: 4),
-                ProgramReview.Block(name: "Peak", weeks: 2),
+                ProgramReview.Block(name: "Hypertrophy", weeks: 5, reached: 5),
+                ProgramReview.Block(name: "Strength", weeks: 4, reached: 4),
+                ProgramReview.Block(name: "Peak", weeks: 2, reached: 2),
             ])
     }
 

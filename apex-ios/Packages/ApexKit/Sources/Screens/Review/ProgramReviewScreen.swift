@@ -2,8 +2,9 @@ import ScreenModels
 import SwiftUI
 
 /// The Program review (design/export/app/review.dc.html; plan 2026-12-03-program-review): full screen over the app,
-/// dark with a moss glow, the bars and ✕ at the top, one frame at a time, and View program summary at the foot. A
-/// tap on the right half of the frames goes on, on the left half back; "and N more" and the button take their own.
+/// dark with a moss glow, the bars and ✕ at the top, one frame at a time, and View program summary at the foot (none
+/// on a replay, which came from the summary: h-story-replay). A tap on the right half of the frames goes on, on the
+/// left half back; "and N more" and the button take their own.
 /// The measurements are the demo's, its phone 390 × 844.
 struct ProgramReviewScreen: View {
     let model: ProgramReviewModel
@@ -50,7 +51,7 @@ struct ProgramReviewScreen: View {
                             .risesIn(on: hasMoved ? Tokens.Motion.reviewFrameRise : Self.firstRise)
                             .id(model.frame)
                     }
-                    summaryButton
+                    if model.hasSummaryButton { summaryButton }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { location in

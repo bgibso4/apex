@@ -101,8 +101,9 @@ Packages/ApexKit/Sources/Screens/History/ HistoryPictureTests HistoryJourneyTest
 # The Program summary: pushed over Home from its program-complete and ended cards, and in the overview's place
 # once End program has ended its run (the End journey walks that).
 Packages/ApexKit/Sources/ScreenModels/Summary/ SummaryPictureTests EndProgramJourneyTests ReviewPictureTests ProgramReviewJourneyTests PastProgramsPictureTests ProgressPictureTests
-Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyTests PastProgramsPictureTests ProgressPictureTests
-# The Program review: over the app from the last session's Done, its numbers the Program summary's (above).
+Packages/ApexKit/Sources/Screens/Summary/ SummaryPictureTests EndProgramJourneyTests PastProgramsPictureTests ProgressPictureTests ReviewPictureTests ProgramReviewJourneyTests
+# The Program review: over the app from the last session's Done, or a summary's Replay the story, its numbers the
+# Program summary's (above).
 Packages/ApexKit/Sources/ScreenModels/Review/ ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/Screens/Review/ ReviewPictureTests ProgramReviewJourneyTests
 Packages/ApexKit/Sources/TestSupport/DesignedState+Review.swift ReviewPictureTests ProgramReviewJourneyTests
@@ -113,7 +114,7 @@ Packages/ApexKit/Sources/ScreenModels/Charts/ ProgressPictureTests ExercisePictu
 Packages/ApexKit/Sources/Screens/Progress/ ProgressPictureTests AppJourneyTests ExercisePictureTests ExercisesPictureTests ExercisesJourneyTests PastProgramsPictureTests
 # Past programs (issue 285): the page, pushed from Progress's card and Programs' history button; a card opens its
 # run's summary.
-Packages/ApexKit/Sources/ScreenModels/PastPrograms/ PastProgramsPictureTests ProgressPictureTests ProgramsPictureTests SummaryPictureTests
+Packages/ApexKit/Sources/ScreenModels/PastPrograms/ PastProgramsPictureTests ProgressPictureTests ProgramsPictureTests SummaryPictureTests ReviewPictureTests
 Packages/ApexKit/Sources/Screens/PastPrograms/ PastProgramsPictureTests ProgressPictureTests
 Packages/ApexKit/Sources/Screens/Charts/ ProgressPictureTests ExercisePictureTests RunPictureTests
 # The Run tab (its runs and the units setting only).

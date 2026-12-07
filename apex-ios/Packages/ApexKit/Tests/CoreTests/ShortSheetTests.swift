@@ -40,4 +40,30 @@ struct ShortSheetTests {
         let scrolledThen = then.scrolls(fieldBottom: Self.fieldBottom, visibleBottom: Self.content - Self.bar)
         #expect(scrolledThen)
     }
+
+    // Where a short sheet rests (Ben, 2026-12-07: "it fully goes below the screen"; his recording of another app's
+    // sheet resting at the system's half height with its content running on past its foot). The run detail sheet:
+    // header 61, content 440; the simulator's half 389.
+    private static let half = 389.0
+
+    @Test func aSheetTallerThanHalfRestsAtHalfWithItsContentRunningOnPastItsFoot() {
+        #expect(ShortSheet(header: Self.header, content: 440, keyboardBar: 0).rest(half: Self.half) == .half)
+    }
+
+    @Test func aSheetThatFitsInHalfRestsAtItsContentSoNoEmptyRoomShowsUnderIt() {
+        #expect(
+            ShortSheet(header: Self.header, content: Self.content, keyboardBar: 0).rest(half: Self.half)
+                == .content(145))
+    }
+
+    @Test func aSheetExactlyHalfRestsAtItsContent() {
+        #expect(ShortSheet(header: Self.header, content: 328, keyboardBar: 0).rest(half: Self.half) == .content(389))
+    }
+
+    /// Issue 357 kept: a sheet that fits grows by the keyboard's bar while a field types, even past half, so the bar
+    /// takes none of the content's room; it does not drop to half and scroll the field.
+    @Test func aSheetThatFitsGrowsByTheBarEvenPastHalf() {
+        let typing = ShortSheet(header: Self.header, content: 300, keyboardBar: Self.bar)
+        #expect(typing.rest(half: Self.half) == .content(405))
+    }
 }

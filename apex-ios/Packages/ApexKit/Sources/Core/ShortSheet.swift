@@ -18,4 +18,19 @@ public struct ShortSheet: Equatable, Sendable {
 
     /// Rounded up: a fraction of a point short would let a sheet at rest scroll by it.
     public var height: Double { (header + content + keyboardBar).rounded(.up) }
+
+    /// Where the sheet rests, below the full height every sheet can be pulled to (Ben, 2026-12-07, with a recording
+    /// of another app's sheet: it rests at the system's half height, its content running on past its foot, and
+    /// pulls up to full). A sheet whose content fits in half rests at its own height, so no empty room shows under
+    /// what it holds; while a field types it grows by the bar from there, past half if need be (issue 357).
+    public func rest(half: Double) -> Rest {
+        Self(header: header, content: content, keyboardBar: 0).height <= half ? .content(height) : .half
+    }
+
+    public enum Rest: Equatable, Sendable {
+        /// The system's half height.
+        case half
+        /// This height, the sheet's own.
+        case content(Double)
+    }
 }

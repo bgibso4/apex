@@ -11,6 +11,15 @@ public enum PageTitle {
         return ogTitle(in: head) ?? titleElement(in: head)
     }
 
+    /// The title a page's bytes give, read as UTF-8, as nearly every page is, else as Latin-1, which reads any bytes.
+    /// The fetch keeps only the page's first bytes, so it may end inside a character: up to three bytes are dropped
+    /// from its end before UTF-8 is given up.
+    public static func read(fromPage data: Data) -> String? {
+        let utf8 = (0...min(3, data.count)).lazy.compactMap { String(bytes: data.dropLast($0), encoding: .utf8) }.first
+        guard let html = utf8 ?? String(bytes: data, encoding: .isoLatin1) else { return nil }
+        return read(from: html)
+    }
+
     /// The page up to where its body begins, or all of it when it never says.
     private static func head(of html: String) -> Substring {
         let end = html.firstRange(of: /<\/head\s*>|<body\b/.ignoresCase())?.lowerBound ?? html.endIndex
@@ -19,7 +28,7 @@ public enum PageTitle {
 
     /// The content of the first `<meta property="og:title">` (or `name="og:title"`) that says something.
     private static func ogTitle(in head: Substring) -> String? {
-        for tag in head.matches(of: /<meta\b[^>]*>/.ignoresCase()) {
+        for tag in head.matches(of: /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/.ignoresCase()) {
             let attributes = attributes(of: tag.output)
             let key = (attributes["property"] ?? attributes["name"])?.lowercased()
             if key == "og:title", let content = attributes["content"], let title = cleaned(content) {
@@ -63,15 +72,24 @@ public enum PageTitle {
 
     /// The character a reference names: by its decimal or hexadecimal number, or by its name.
     private static func scalar(decimal: Substring?, hex: Substring?, name: Substring?) -> Unicode.Scalar? {
-        if let decimal { return UInt32(decimal).flatMap(Unicode.Scalar.init) }
-        if let hex { return UInt32(hex, radix: 16).flatMap(Unicode.Scalar.init) }
-        return name.flatMap { named[String($0)] }
+        let number = decimal.flatMap { UInt32($0) } ?? hex.flatMap { UInt32($0, radix: 16) }
+        guard let number else { return name.flatMap { named[String($0)] } }
+        if let windows = windows1252[number] { return windows }
+        // NUL and the C1 controls are never a title's: kept as written.
+        guard number != 0, !(0x80...0x9F).contains(number) else { return nil }
+        return Unicode.Scalar(number)
     }
+
+    /// Windows-1252's punctuation, which old pages write by its number there (`&#150;` for an en dash).
+    private static let windows1252: [UInt32: Unicode.Scalar] = [
+        0x85: "\u{2026}", 0x91: "\u{2018}", 0x92: "\u{2019}", 0x93: "\u{201C}", 0x94: "\u{201D}", 0x95: "\u{2022}",
+        0x96: "\u{2013}", 0x97: "\u{2014}", 0x99: "\u{2122}",
+    ]
 
     private static let named: [String: Unicode.Scalar] = [
         "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{A0}",
         "ndash": "\u{2013}", "mdash": "\u{2014}", "hellip": "\u{2026}", "middot": "\u{B7}", "bull": "\u{2022}",
         "lsquo": "\u{2018}", "rsquo": "\u{2019}", "ldquo": "\u{201C}", "rdquo": "\u{201D}",
-        "copy": "\u{A9}", "reg": "\u{AE}", "trade": "\u{2122}",
+        "laquo": "\u{AB}", "raquo": "\u{BB}", "copy": "\u{A9}", "reg": "\u{AE}", "trade": "\u{2122}",
     ]
 }

@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Testing
 
 /// A link's title is the page's own (Ben's pick, 2026-12-07, issue 383): its `og:title`, else its `<title>`, decoded
@@ -76,5 +77,55 @@ struct PageTitleTests {
         let head =
             #"<head><meta property="og:title:alt" content="Wrong"><meta property="twitter:title" content="Wrong"></head>"#
         #expect(PageTitle.read(from: head) == nil)
+    }
+
+    @Test func aGreaterThanInsideAQuotedValueKeepsTheOgTitle() {
+        let head = #"<head><meta property="og:title" content="Squat > Deadlift"><title>Other</title></head>"#
+        #expect(PageTitle.read(from: head) == "Squat > Deadlift")
+    }
+
+    @Test func aBareValueIsRead() {
+        #expect(PageTitle.read(from: "<head><meta property=og:title content=Squats></head>") == "Squats")
+    }
+
+    @Test func aHeadWithNoEndIsReadUpToTheBody() {
+        let page = "<html><title>Kept</title><body><svg><title>Not this</title></svg>"
+        #expect(PageTitle.read(from: page) == "Kept")
+    }
+
+    @Test func anOgTitleAfterTheHeadIsNotRead() {
+        let page = #"<head><title>Head</title></head><body><meta property="og:title" content="Body"></body>"#
+        #expect(PageTitle.read(from: page) == "Head")
+    }
+
+    @Test func nullsAndSurrogatesAreKeptAsWritten() {
+        #expect(PageTitle.read(from: "<title>A&#0;B &#xD800;</title>") == "A&#0;B &#xD800;")
+    }
+
+    /// Old pages write Windows-1252's numbers for its punctuation: `&#150;` means an en dash.
+    @Test func windowsPunctuationNumbersAreItsCharacters() {
+        #expect(PageTitle.read(from: "<title>Lift &#150; &#147;hard&#148; &#133;</title>") == "Lift – “hard” …")
+    }
+
+    @Test func guillemetsAreDecoded() {
+        #expect(PageTitle.read(from: "<title>Site &raquo; Page &laquo;</title>") == "Site » Page «")
+    }
+
+    // MARK: The page's bytes
+
+    @Test func aUTF8PageIsRead() {
+        #expect(PageTitle.read(fromPage: Data("<title>Café · Squat</title>".utf8)) == "Café · Squat")
+    }
+
+    /// A page cut at the fetch's limit can end inside a character: what came before it is still read as UTF-8.
+    @Test func aPageCutInsideACharacterIsStillUTF8() {
+        let page = Data("<title>Café</title><p>é".utf8).dropLast()
+        #expect(PageTitle.read(fromPage: page) == "Café")
+    }
+
+    @Test func aLatin1PageIsRead() {
+        // "<title>Caf", then é as Latin-1 writes it, which is not UTF-8.
+        let page = Data("<title>Caf".utf8) + Data([0xE9]) + Data("</title>".utf8)
+        #expect(PageTitle.read(fromPage: page) == "Café")
     }
 }

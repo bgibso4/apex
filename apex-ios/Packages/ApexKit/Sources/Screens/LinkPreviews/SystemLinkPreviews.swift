@@ -22,6 +22,12 @@ public final class SystemLinkPreviews: LinkPreviews {
         /// A fetch that has not answered in this time fails: the row stays today's.
         static let timeout: TimeInterval = 10
         static let imageType = "public.image"
+        /// The most of a page read for its title: YouTube's head ends near 880 KB (curl, 2026-12-07).
+        static let pageLimit = 2_000_000
+        /// The page is asked for as the Mac's Safari asks: YouTube gives a phone's Safari, and this app's own
+        /// agent, a page whose head says only "YouTube" (curl, 2026-12-07); the Mac's gets its `og:title`.
+        static let userAgent =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15"
     }
 
     /// The page fetch's own session: nothing kept between fetches (no cookies, no cache on disk).
@@ -31,6 +37,7 @@ public final class SystemLinkPreviews: LinkPreviews {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = Metric.timeout
         configuration.timeoutIntervalForResource = Metric.timeout
+        configuration.httpAdditionalHeaders = ["User-Agent": Metric.userAgent]
         session = URLSession(configuration: configuration)
     }
 
@@ -55,16 +62,20 @@ public final class SystemLinkPreviews: LinkPreviews {
     }
 
     /// The title the page at `address` gives itself; nil when it cannot be fetched, is not a web page, or has none.
+    /// Only a web page's first bytes are read (`pageLimit`): anything else (a video, a PDF) is let go at its headers.
     /// Off the main actor: a page can be a megabyte (YouTube's), and reading it there would stall the sheet.
     @concurrent private static func pageTitle(of address: URL, in session: URLSession) async -> String? {
         do {
-            let (data, response) = try await session.data(from: address)
+            let (bytes, response) = try await session.bytes(from: address)
             guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
-                response.mimeType?.lowercased().contains("html") == true,
-                // UTF-8, as nearly every page is; else Latin-1, which reads any bytes.
-                let html = String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1)
+                response.mimeType?.lowercased().contains("html") == true
             else { return nil }
-            return PageTitle.read(from: html)
+            var page = Data()
+            for try await byte in bytes {
+                page.append(byte)
+                if page.count == Metric.pageLimit { break }
+            }
+            return PageTitle.read(fromPage: page)
         } catch {
             logger.debug("No page title: \(String(describing: error), privacy: .public)")
             return nil

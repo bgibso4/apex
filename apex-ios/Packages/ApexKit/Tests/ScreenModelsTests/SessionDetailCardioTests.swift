@@ -2,7 +2,6 @@ import Core
 import Foundation
 import ScreenModels
 import Store
-import Synchronization
 import TestSupport
 import Testing
 import Training
@@ -43,14 +42,7 @@ struct SessionDetailCardioTests {
     /// Two runs that day, in the order logged. The fixture's store stamps each write with the real clock, to the
     /// millisecond, so two saves can share an instant: this store's clock ticks a minute a write instead.
     @Test func twoRunsAreTwoRowsInTheOrderLogged() throws {
-        let tick = Mutex(fixture.clock.now)
-        let store = try Store(
-            .inMemory,
-            now: {
-                tick.withLock {
-                    $0 += 60; return $0
-                }
-            })
+        let store = try Store.ticking(from: fixture.clock.now)
         try store.startRun(of: "pillars", on: try Self.day("2026-08-03"))
         let start = fixture.clock.now
         try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: start, in: .gmt)

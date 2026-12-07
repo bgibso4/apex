@@ -2,7 +2,6 @@ import Core
 import Foundation
 import ScreenModels
 import Store
-import Synchronization
 import Testing
 import Training
 
@@ -106,14 +105,7 @@ struct CalendarCardioTests {
     /// Two runs on a rest day: oldest first, as a done day's card lists them. The store's clock ticks a minute a
     /// write, so the two are never logged at the same instant.
     @Test func aRestDaysRunsAreInTheOrderLogged() throws {
-        let tick = Mutex(Date(timeIntervalSince1970: 1_786_000_000))
-        let store = try Store(
-            .inMemory,
-            now: {
-                tick.withLock {
-                    $0 += 60; return $0
-                }
-            })
+        let store = try Store.ticking(from: Date(timeIntervalSince1970: 1_786_000_000))
         try store.startRun(of: "pillars", on: try Self.day("2026-08-02"))
         try store.saveRun(
             LoggedRun(day: try Self.day("2026-08-08"), meters: Measures.meters(3.1, in: .miles), seconds: 28 * 60))

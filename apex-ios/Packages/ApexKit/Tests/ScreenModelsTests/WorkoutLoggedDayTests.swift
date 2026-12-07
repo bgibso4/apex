@@ -12,9 +12,11 @@ struct WorkoutLoggedDayTests {
     private struct NotAWeek: Error {}
     private let store: Store
     private let today = Today("2026-08-19")
+    private static let highID = "FFFFFFFF-FFFF-4FFF-BFFF-FFFFFFFFFFFF"
+    private static let lowID = "00000000-0000-4000-8000-000000000000"
 
     init() throws {
-        store = try Store(.inMemory)
+        store = try Store.ticking(from: Date(timeIntervalSince1970: 1_786_000_000))
         try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-08-03")))
     }
 
@@ -35,10 +37,11 @@ struct WorkoutLoggedDayTests {
         return week
     }
 
-    /// A run of `miles` over `minutes` on `iso`.
+    /// A run of `miles` over `minutes` on `iso`, logged a minute after whatever was saved before it (`ticking`).
     @discardableResult
-    private func run(on iso: String, miles: Double = 3.4, minutes: Int = 32) throws -> LoggedRun {
-        let run = LoggedRun(day: try day(iso), meters: Measures.meters(miles, in: .miles), seconds: minutes * 60)
+    private func run(on iso: String, miles: Double = 3.4, minutes: Int = 32, id: UUID = UUID()) throws -> LoggedRun {
+        let run = LoggedRun(
+            id: id, day: try day(iso), meters: Measures.meters(miles, in: .miles), seconds: minutes * 60)
         try store.saveRun(run)
         return run
     }
@@ -151,8 +154,9 @@ struct WorkoutLoggedDayTests {
     @Test func aPastDoneDayWithTwoRunsIsAlsoLoggedThatDay() throws {
         today.iso = "2026-08-20"
         try workout("lower-strength-squat", on: "2026-08-17", at: "17:30", minutes: 60)
-        try run(on: "2026-08-17", miles: 2.0, minutes: 20)
-        try run(on: "2026-08-17", miles: 4.0, minutes: 40)
+        // The first logged has the higher id, so an order by id alone would put it last (issue 392).
+        try run(on: "2026-08-17", miles: 2.0, minutes: 20, id: try #require(UUID(uuidString: Self.highID)))
+        try run(on: "2026-08-17", miles: 4.0, minutes: 40, id: try #require(UUID(uuidString: Self.lowID)))
         let workout = app().workout
 
         workout.pick(try day("2026-08-17"))

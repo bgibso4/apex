@@ -55,6 +55,8 @@ AppIntents Packages/ApexKit/Sources/Screens/LockScreen/ App/ApexIntents.swift Wi
 UserNotifications Packages/ApexKit/Sources/Screens/Notifications/
 # Link previews in Resources (Ben's pick A, 2026-12-04, a trial): SystemLinkPreviews, behind Core's LinkPreviews.
 LinkPresentation Packages/ApexKit/Sources/Screens/LinkPreviews/
+# The page's own title (Ben's pick, 2026-12-07, issue 383): the same file fetches the page's HTML with URLSession.
+# Foundation holds it, so this check cannot: review holds every other use of URLSession to SystemLinkPreviews.
 
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).

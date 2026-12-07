@@ -46,6 +46,8 @@ enum Tokens {
             .sRGB, red: 0x09 / 255, green: 0x0A / 255, blue: 0x0C / 255, opacity: 1)
         static let fieldMid = SwiftUI.Color(
             .sRGB, red: 0x0C / 255, green: 0x0E / 255, blue: 0x11 / 255, opacity: 1)
+        static let floatingGlass = SwiftUI.Color(
+            .sRGB, red: 0x34 / 255, green: 0x38 / 255, blue: 0x41 / 255, opacity: 0xC7 / 255)
         static let graphBlockHigh = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x4D / 255)
         static let graphBlockLow = SwiftUI.Color(
@@ -60,6 +62,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x8C / 255)
         static let halo = SwiftUI.Color(
             .sRGB, red: 0x14 / 255, green: 0x1A / 255, blue: 0x22 / 255, opacity: 1)
+        static let linkPictureBackdrop = SwiftUI.Color(
+            .sRGB, red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, opacity: 1)
         static let listLine = SwiftUI.Color(
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 0x14 / 255)
         static let moss = SwiftUI.Color(
@@ -78,6 +82,8 @@ enum Tokens {
             .sRGB, red: 0xA4 / 255, green: 0xA5 / 255, blue: 0xAC / 255, opacity: 1)
         static let pillTextPicked = SwiftUI.Color(
             .sRGB, red: 0x8F / 255, green: 0xB6 / 255, blue: 0xD9 / 255, opacity: 1)
+        static let playDisc = SwiftUI.Color(
+            .sRGB, red: 0x00 / 255, green: 0x00 / 255, blue: 0x00 / 255, opacity: 0x73 / 255)
         static let plusFill = SwiftUI.Color(
             .sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x24 / 255)
         static let promptButton = SwiftUI.Color(
@@ -184,6 +190,7 @@ enum Tokens {
         static let reviewLine = Font.system(size: 14, weight: .regular).monospacedDigit()
         static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
         static let reviewNameTracking: CGFloat = -1
+        static let rowAmount = Font.system(size: 16, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()
@@ -206,6 +213,17 @@ enum Tokens {
         static let screenPadding: CGFloat = 20
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
+        static let sheetContentTop: CGFloat = 12
+        static let sheetInset: CGFloat = 14
+        static let supersetHeadingBelow: CGFloat = 8
+        static let supersetHeadingInset: CGFloat = 8
+        static let supersetMemberGap: CGFloat = 6
+        static let supersetMemberPaddingHorizontal: CGFloat = 14
+        static let supersetMemberPaddingTopOpen: CGFloat = 12
+        static let supersetMemberPaddingVertical: CGFloat = 8
+        static let supersetPaddingBottom: CGFloat = 8
+        static let supersetPaddingSides: CGFloat = 8
+        static let supersetPaddingTop: CGFloat = 10
     }
 
     enum Radius {

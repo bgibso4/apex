@@ -155,19 +155,81 @@ import Training
         #expect(!live.isSkipping)
     }
 
-    /// The never-done set is the live demo's empty-weight card ("Never done falls back to the empty-weight card"):
-    /// its weight and reps are empty to fill in, never 0, and the card says it was never done. Mock 4a draws a dim
-    /// "–" there: NEEDS BEN, default the app's one empty cell.
-    @Test func theNeverDoneSetIsEmptyToFillIn() throws {
+    /// The never-done set's weight and reps are to fill in, never 0: each a dash, as mock 4a (Ben, 2026-12-05: "A
+    /// dash, as the mock"), and the card says it was never done ("Never done, as built").
+    @Test func theNeverDoneSetShowsADashToFillIn() throws {
         let live = try begun()
         add("back-squat", to: live)
 
         let card = try #require(live.cards.first { $0.card.id == "back-squat" }?.card)
         let row = try #require(card.rows.first)
 
-        #expect(row.load.isEmpty)
-        #expect(row.value.isEmpty)
+        #expect(row.load == ExerciseCard.emptyCell)
+        #expect(row.value == ExerciseCard.emptyCell)
+        #expect(ExerciseCard.emptyCell == "–")
         #expect(card.lastLine == "Never done")
+    }
+
+    /// A body-weight exercise has no weight column, so no dash there; its reps still show one.
+    @Test func aCellWithNoColumnStaysEmpty() throws {
+        let live = try begun()
+        add("box-jump", to: live)
+
+        let card = try #require(live.cards.first { $0.card.id == "box-jump" }?.card)
+        let row = try #require(card.rows.first)
+
+        #expect(card.loadHeading == nil)
+        #expect(row.load.isEmpty)
+        #expect(row.value == ExerciseCard.emptyCell)
+    }
+
+    /// Only a set still to fill in shows the dash: a logged set kept with no weight (one brought over) stays empty.
+    @Test func aLoggedSetWithNoWeightShowsNoDash() throws {
+        let (_, live) = try fixture.started()
+        try fixture.store.logSet(
+            exerciseID: "barbell-row", number: 1, values: SetValues(reps: 8), at: fixture.clock.now, in: .gmt)
+
+        let row = try #require(live.cards.first { $0.card.id == "barbell-row" }?.card.rows.first)
+
+        #expect(row.load.isEmpty)
+        #expect(row.value == "8")
+    }
+
+    // MARK: - Swap
+
+    /// Every exercise here is added, and each offers Swap, as mock 4a (Ben, 2026-12-05: "Show Swap, as the mock"),
+    /// until a set of it is logged, as Swap anywhere.
+    @Test func anAddedExerciseOffersSwap() throws {
+        let live = try begun()
+        add("back-squat", to: live)
+
+        let card = try #require(live.cards.first { $0.card.id == "back-squat" }?.card)
+        #expect(card.swap == "Swap")
+    }
+
+    /// Swap replaces the exercise in its place: the one picked comes with its own plan (one set, never done), the
+    /// first is gone from the workout, and there is nothing to undo or stand in for.
+    @Test func swapReplacesTheAddedExerciseInItsPlace() throws {
+        let live = try begun()
+        add("back-squat", to: live)
+        add("bench-press", to: live)
+
+        live.swapTapped("back-squat")
+        let picker = try #require(live.picker)
+        #expect(picker.title == "Swap for today")
+        #expect(picker.line == "Back Squat leaves this workout")
+        #expect(!picker.takesReason)
+        live.pickRow("zercher-squat")
+
+        #expect(live.picker == nil)
+        #expect(live.workout.exercises.map(\.exercise.id) == ["zercher-squat", "bench-press"])
+        #expect(live.workout.exercises[0].replaced == nil)
+        #expect(live.workout.exercises[0].isAdded)
+        #expect(rows(of: "zercher-squat", in: live).count == 1)
+        let card = try #require(live.cards.first { $0.card.id == "zercher-squat" }?.card)
+        #expect(card.swap == "Swap")
+        #expect(card.standsFor == nil)
+        #expect(live.openExercise == "zercher-squat")
     }
 
     /// Opened four hours on with nothing in it, Finish as it is keeps nothing: the empty workout is discarded.

@@ -3,10 +3,12 @@ import SwiftUI
 
 /// Add link and Edit link (APEX README, "Add link", owner 2026-11-21; exercise-decisions turn 25; the demo's one sheet
 /// for both): the standard short sheet, only as tall as its content, with the close button and the ✓, grey until
-/// the address is a web address. One field, "Paste or type a link", with the system's Paste button inside it; Edit
-/// link adds the link's tile and its Title under it (the demo's preview row: nothing is fetched yet, so the tile is
-/// the neutral one). It opens without the keyboard; a tap on a field brings the keyboard up and the sheet rides on
-/// it. Close, a swipe down or a tap outside keeps nothing; ✓ keeps the link (Add link titles it from its address).
+/// the address is a web address. One field, "Paste or type a link", with the system's Paste button inside it; under
+/// it the preview row (the demo's), Edit link's always and Add link's once its field holds a web address: the tile
+/// (the spinner while the page is fetched, then its picture or the link tile) and the Title, "Title" while it
+/// fetches, then the page's or the one made from the address until he types his own. It opens without the keyboard;
+/// a tap on a field brings the keyboard up and the sheet rides on it. Close, a swipe down or a tap outside keeps
+/// nothing; ✓ keeps the link, before the fetch lands too.
 /// Design: design/export/app/exercise.dc.html, the Add link sheet (the field `height:48px; border-radius:10px;
 /// padding:0 6px 0 14px; gap:8px; background:rgba(237,238,240,0.06)`, its text 16, ringed in the accent while it
 /// types; Paste `height:32px; padding:0 12px` 14/600 on `rgba(237,238,240,0.1)`; the preview row `gap:10px;
@@ -50,19 +52,25 @@ struct LinkSheet: View {
         ) {
             VStack(spacing: Metric.rowTop) {
                 addressField
-                if mode == .edit {
+                if showsPreviewRow {
                     HStack(spacing: Metric.rowGap) {
-                        LinkTile()
+                        LinkTile(
+                            image: model.sheetPreview?.image,
+                            isFetching: model.sheetPreview?.isFetching == true,
+                            showsPlay: model.sheetPreview?.showsPlay == true)
                         titleField
                     }
                 }
             }
-            .keyboardForm($focus, order: mode == .add ? [.address] : [.address, .title])
+            .keyboardForm($focus, order: showsPreviewRow ? [.address, .title] : [.address])
         }
         // The page's own alert cannot show over its sheet: a link that could not be kept is said here, and the sheet
         // stays with what was typed.
         .failureAlert(ExerciseDetailModel.writeFailureTitle, failure: $model.writeFailure)
     }
+
+    /// Edit link's always; Add link's once its field holds a web address.
+    private var showsPreviewRow: Bool { mode == .edit || model.sheetPreview != nil }
 
     private func done() {
         switch mode {
@@ -90,6 +98,25 @@ struct LinkSheet: View {
         }
     }
 
+    /// The Title: Add link's through `typeAddLinkTitle`, Edit link's through `typeLinkTitle`, each taking nothing
+    /// once its sheet has closed.
+    private var title: Binding<String> {
+        switch mode {
+        case .add:
+            Binding {
+                model.addLinkTitle
+            } set: {
+                model.typeAddLinkTitle($0)
+            }
+        case .edit:
+            Binding {
+                model.linkBeingEdited?.title ?? ""
+            } set: {
+                model.typeLinkTitle($0)
+            }
+        }
+    }
+
     private var addressField: some View {
         HStack(spacing: Metric.fieldGap) {
             TextField(
@@ -100,15 +127,15 @@ struct LinkSheet: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .keyboardType(.URL)
-            .submitLabel(mode == .add ? .done : .next)
+            .submitLabel(showsPreviewRow ? .next : .done)
             .font(Tokens.Typography.fieldEntry)
             .foregroundStyle(Tokens.Color.text)
             .focused($focus, equals: .address)
             // ExercisesJourneyTests finds it (issue 357).
             .accessibilityIdentifier("linkSheet.address")
-            // Return keeps an added link; in Edit link it goes on to the title.
+            // Return goes on to the Title when there is one; else it keeps the link.
             .onSubmit {
-                if mode == .add { done() } else { focus = .title }
+                if showsPreviewRow { focus = .title } else { done() }
             }
             PasteButton(payloadType: String.self) { strings in
                 if let text = strings.first { model.pasteLink(text) }
@@ -136,11 +163,7 @@ struct LinkSheet: View {
     private var titleField: some View {
         TextField(
             "Title",
-            text: Binding {
-                model.linkBeingEdited?.title ?? ""
-            } set: {
-                model.typeLinkTitle($0)
-            },
+            text: title,
             prompt: Text("Title").foregroundStyle(Tokens.Color.textMuted),
             axis: .vertical
         )

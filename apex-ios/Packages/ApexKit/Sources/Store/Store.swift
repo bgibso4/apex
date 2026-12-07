@@ -17,6 +17,9 @@ public struct Store: Sendable {
     let now: @Sendable () -> Date
     /// Rung after every write (`write(_:)`), so whoever shows data reads it again.
     let bell: StorageBell
+    /// The folder of the links' preview pictures (`Store+LinkPreviews.swift`): beside a database on disk, its own;
+    /// a temporary one for a database in memory.
+    let previews: URL
 
     /// Opens the database, making its folder if needed, and brings it to the newest schema.
     /// Throws `StoreError.newerSchema` for a database a newer build has migrated, and changes nothing in it.
@@ -28,13 +31,16 @@ public struct Store: Sendable {
         switch location {
         case .inMemory:
             queue = try DatabaseQueue()
+            previews = FileManager.default.temporaryDirectory.appending(path: "apex-link-previews-\(UUID().uuidString)")
         case .file(let url):
             try FileManager.default.createDirectory(
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             queue = try DatabaseQueue(path: url.path)
+            previews = Self.previewsFolder(of: url)
         }
         guard try !queue.read(Migrations.migrator.hasBeenSuperseded) else { throw StoreError.newerSchema }
         try Migrations.migrator.migrate(queue)
+        sweepPreviewsOrLog()
     }
 
     /// The one way a statement that changes rows is run: in a transaction, and then the bell rings, so no write
@@ -45,12 +51,11 @@ public struct Store: Sendable {
         return result
     }
 
-    /// Removes the database at `url`, with the files SQLite keeps beside one while it works: left behind, they
-    /// could give a new database its old rows back. Nothing there to remove is not an error. For a UI test's
-    /// database only: the app never removes the real one.
+    /// Removes the database at `url`, with the files SQLite keeps beside one while it works and its links'
+    /// pictures: left behind, they could give a new database its old rows back. Nothing there to remove is not an
+    /// error. For a UI test's database only: the app never removes the real one.
     public static func remove(at url: URL) throws {
-        for suffix in ["", "-journal", "-wal", "-shm"] {
-            let file = URL(filePath: url.path + suffix)
+        for file in ["", "-journal", "-wal", "-shm"].map({ URL(filePath: url.path + $0) }) + [previewsFolder(of: url)] {
             guard FileManager.default.fileExists(atPath: file.path) else { continue }
             try FileManager.default.removeItem(at: file)
         }

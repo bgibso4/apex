@@ -1,25 +1,39 @@
 import SwiftUI
 
-/// A form's Note with no icon: "Add a note" in grey while empty, the text 15/400 white, wrapping as it grows. New and
-/// Edit exercise's Note, and Log a run's.
-/// Design: the All Exercises Demo's note and the Run Demo's (design/export/app/exercises.dc.html, run.dc.html:
-/// `font-size:15px`, no icon; its box `noteFieldBox`; Edit session's has one, `SessionNoteField`).
+/// A form's Note: "Add a note" in grey while empty, the text 15/400 white, wrapping as it grows. Log a run's, and New
+/// and Edit exercise's, which once written is drawn as Edit session's note: the lines icon, the text 14 (`NoteLine`).
+/// Design: the Run Demo's note (run.dc.html: `font-size:15px`, no icon, the accent tint while typed in) and the
+/// exercise demos' (exercises.dc.html: empty, 15, no icon; exercise.dc.html: filled, the icon, `#EDEEF0` 14 at
+/// line-height 1.45; both the tonal fill while typed in); its box `noteFieldBox`.
 struct FormNoteField<Key: Hashable>: View {
     let id: Key
     @Binding var text: String
     let focus: FocusState<Key?>.Binding
+    let look: Look
+
+    /// Whose note it is: the two demos draw it differently.
+    enum Look {
+        /// Log a run's: plain, the accent tint while typed in.
+        case run
+        /// New and Edit exercise's: a note line once written, the tonal fill while typed in.
+        case exerciseForm
+    }
+
+    private var drawsLines: Bool { look == .exerciseForm && !text.isEmpty }
 
     var body: some View {
-        TextField(
-            "Note",
-            text: $text,
-            prompt: Text("Add a note").foregroundStyle(Tokens.Color.textMuted),
-            axis: .vertical
-        )
-        .focused(focus, equals: id)
-        .font(Tokens.Typography.formNote)
-        .foregroundStyle(Tokens.Color.text)
-        .noteFieldBox(id: id, focus: focus)
+        NoteLine(showsIcon: drawsLines) {
+            TextField(
+                "Note",
+                text: $text,
+                prompt: Text("Add a note").foregroundStyle(Tokens.Color.textMuted),
+                axis: .vertical
+            )
+            .focused(focus, equals: id)
+            .font(drawsLines ? Tokens.Typography.field : Tokens.Typography.formNote)
+            .foregroundStyle(Tokens.Color.text)
+        }
+        .noteFieldBox(id: id, focus: focus, focusFill: look == .run ? .accentTint : .tonal)
         .keyboardClearField(id)
     }
 }

@@ -39,13 +39,15 @@ struct ReviewHeader: View {
                 Spacer(minLength: 0)
                 Button("Close", systemImage: "xmark", action: close)
                     .labelStyle(.iconOnly)
-                    // The demo's cross is 10 wide, a 1.8 stroke (a 20 pt svg drawn 12 of its 24): the symbol at 13
-                    // semibold, not the 20 pt box.
-                    .font(Tokens.Typography.value)
-                    .foregroundStyle(Tokens.Color.text)
-                    .frame(width: Self.closeSize, height: Self.closeSize)
-                    .contentShape(Rectangle())
-                    .buttonStyle(.plain)
+                    .buttonStyle(
+                        DrawnButtonStyle { label in
+                            label
+                                // The demo's cross is 10 wide, a 1.8 stroke (a 20 pt svg drawn 12 of its 24): the
+                                // symbol at 13 semibold, not the 20 pt box.
+                                .font(Tokens.Typography.value)
+                                .foregroundStyle(Tokens.Color.text)
+                                .frame(width: Self.closeSize, height: Self.closeSize)
+                        })
             }
             .padding(.top, Self.rowTop)
             .padding(.leading, Self.rowLeading)

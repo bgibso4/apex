@@ -50,6 +50,11 @@ public protocol WorkoutStorage {
     /// Undo swap: the planned `planned` is done again, back in its place.
     func undoSwap(of planned: Exercise.ID) throws
 
+    /// Swap on an exercise Ben added (`added`): `exerciseID` takes its place in the order, planned by `plan`, and the
+    /// first leaves the workout with what it had written. Refused once a set of `added` is logged, and for an
+    /// exercise already in the workout.
+    func replaceAdded(_ added: Exercise.ID, with exerciseID: Exercise.ID, plan: WorkoutChange.Plan) throws
+
     /// Add exercise: `exerciseID` joins the workout as `plan` sets it out (kept with it, so every screen plans it the
     /// same), and `order`, when given, is kept as the slots' order in the same write. An exercise already in the
     /// workout is refused.

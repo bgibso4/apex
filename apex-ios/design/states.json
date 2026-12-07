@@ -43,6 +43,8 @@
     { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.kilograms", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.allLogged", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"] },
+    { "name": "live.supersetMember", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"], "taps": ["Plyo Push-up #1"] },
+    { "name": "live.supersetHold", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"], "taps": ["Copenhagen Plank #1"] },
     { "name": "live.timed", "page": "design/export/app/live.dc.html", "clicks": ["Suitcase Carry, 0:45", "Timed sets"] },
     {
       "name": "live.timeEditor",
@@ -143,6 +145,8 @@
     { "name": "exercise.setByHand", "picture": "shots/exercise-t54-e3c.png" },
     { "name": "exercise.archiveAsk", "page": "design/export/app/exercise.dc.html", "taps": ["•••", "Archive"] },
     { "name": "exercise.addLink", "page": "design/export/app/exercise.dc.html", "taps": ["Add link"] },
+    { "name": "exercise.addLinkFetched", "page": "design/export/app/exercise.dc.html", "taps": ["Add link", "Paste"] },
+    { "name": "exercise.resources", "picture": "docs/decisions/2026-12-04-link-previews/img/resources-demo.png" },
     { "name": "exercises.archived", "page": "design/export/app/exercises.dc.html", "taps": ["Archived"] },
     { "name": "calendar.today", "page": "design/export/app/calendar.dc.html" },
     { "name": "calendar.otherMonth", "page": "design/export/app/calendar.dc.html", "taps": ["›"] },

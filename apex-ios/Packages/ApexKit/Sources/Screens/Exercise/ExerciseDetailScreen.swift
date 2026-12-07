@@ -127,7 +127,7 @@ struct ExerciseDetailScreen: View {
         }
         if let note = model.note {
             section("Note") {
-                Card { SessionNoteLine(note) }
+                Card { NoteLine(note) }
             }
         }
         section("Resources") { ResourcesCard(model: model) }

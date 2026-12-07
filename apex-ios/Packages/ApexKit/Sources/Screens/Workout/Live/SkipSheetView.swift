@@ -39,10 +39,14 @@ struct SkipSheetView: View {
                         Hairline()
                     }
                     if let offer = sheet.offer {
-                        Button(offer, action: model.useLastReasonForTheRest)
-                            .font(Tokens.Typography.value)
-                            .foregroundStyle(Tokens.Color.accent)
-                            .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget, alignment: .leading)
+                        // Sized in the label, so the whole of it takes a tap (issue 378); the button keeps its own style.
+                        Button(action: model.useLastReasonForTheRest) {
+                            Text(offer)
+                                .font(Tokens.Typography.value)
+                                .foregroundStyle(Tokens.Color.accent)
+                                .frame(maxWidth: .infinity, minHeight: Tokens.Size.tapTarget, alignment: .leading)
+                                .contentShape(.rect)
+                        }
                     }
                 }
                 .padding(.top, Metric.lineToRows)

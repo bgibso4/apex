@@ -165,8 +165,8 @@ public nonisolated struct ProgramSummary: Equatable, Sendable {
             return (
                 LiftChange(
                     exercise: lift,
-                    start: measures.weight(first.pounds, typed: first.kilograms),
-                    end: measures.weight(last.pounds, typed: last.kilograms),
+                    start: measures.load(first.pounds, typed: first.kilograms, as: lift.load),
+                    end: measures.load(last.pounds, typed: last.kilograms, as: lift.load),
                     change: LiftChange.Change(
                         change, typed: LiftChange.typedChange(from: first.kilograms, to: last.kilograms), measures),
                     startPounds: first.pounds,

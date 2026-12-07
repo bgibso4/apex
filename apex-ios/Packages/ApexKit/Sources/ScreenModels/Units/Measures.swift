@@ -103,6 +103,38 @@ public nonisolated struct Measures: Hashable, Sendable {
         }
     }
 
+    /// A weight of an exercise whose load is `load`, as a plan or a record writes it: "260" for a whole load, "+29"
+    /// for one added to the body (Ben, 2026-12-05, issue 375; the overview, summary, review and Progress demos). A
+    /// set row never signs it ("45 lb", not "+45": session-decisions, turn 1), nor the workout's own screens, whose
+    /// demos write "45 lb": they write `weight(of:)` instead. With `typed` kilograms, as typed (`weight(_:typed:)`).
+    public func load(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+        Self.signed(weight(pounds, typed: kilograms), as: load)
+    }
+
+    /// `load(_:typed:as:)` with the unit: "260 lb", "+29 lb".
+    public func loadWithUnit(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+        "\(self.load(pounds, typed: kilograms, as: load)) \(weightUnit)"
+    }
+
+    /// An est. 1RM of an exercise whose load is `load`, to the whole pound or kilogram (`wholeWeight`): "209",
+    /// "+52".
+    public func wholeLoad(_ pounds: Double, as load: Exercise.Load) -> String {
+        Self.signed(wholeWeight(pounds), as: load)
+    }
+
+    /// `wholeLoad(_:as:)` with the unit: "209 lb", "+52 lb".
+    public func wholeLoadWithUnit(_ pounds: Double, as load: Exercise.Load) -> String {
+        "\(wholeLoad(pounds, as: load)) \(weightUnit)"
+    }
+
+    /// `weight` as an exercise whose load is `load` writes it: a load added to the body signed.
+    private static func signed(_ weight: String, as load: Exercise.Load) -> String {
+        switch load {
+        case .total: weight
+        case .added: "+\(weight)"
+        }
+    }
+
     /// "+2.5", "+1.1": a weight gained, without the unit.
     public func gain(_ pounds: Double) -> String { "+\(weight(pounds))" }
 
@@ -115,8 +147,19 @@ public nonisolated struct Measures: Hashable, Sendable {
 
     // MARK: Distance
 
-    /// "3.1" miles or "5" kilometers from meters, to one decimal, as the mocks write a run.
-    public func distance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
+    /// "3.1", "3.0" miles or "5.0" kilometers from meters: always one decimal, as the mocks write a run (Ben,
+    /// 2026-12-05: "3.0 mi"). A weight drops its ".0"; a run's distance never does.
+    public func distance(_ meters: Double) -> String { distance(shown: distanceValue(meters)) }
+
+    /// "12.0": a distance already in the Distance setting's unit (a trend's week or average), by `distance(_:)`'s
+    /// rule.
+    public func distance(shown value: Double) -> String {
+        value.formatted(.number.locale(.english).grouping(.never).precision(.fractionLength(1)))
+    }
+
+    /// "3", "3.4": a run's distance as the distance field holds it to edit, to one decimal with no ".0", as it was
+    /// typed. A field holds the number, so the one-decimal rule for showing a run (`distance(_:)`) is not its.
+    public func typedDistance(_ meters: Double) -> String { Self.oneDecimal(distanceValue(meters)) }
 
     /// The shown distance as a plain number, unrounded: for a chart's scale.
     public func distanceValue(_ meters: Double) -> Double { meters / metersPerUnit }
@@ -127,7 +170,7 @@ public nonisolated struct Measures: Hashable, Sendable {
     /// "mi", "km".
     public var distanceUnit: String { units.distance.rawValue }
 
-    /// "3.1 mi", "5 km".
+    /// "3.1 mi", "5.0 km".
     public func distanceWithUnit(_ meters: Double) -> String { "\(distance(meters)) \(distanceUnit)" }
 
     // MARK: Pace

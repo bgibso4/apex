@@ -159,8 +159,13 @@ struct WorkoutScreen: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("workout.day")
             // One view that stays, whatever the day: lists put in after a rest day would have no change to answer
-            // and would not slide (as `fadesIn` on Home's top card).
+            // and would not slide (as `fadesIn` on Home's top card). What else was logged that day sits straight
+            // under the day card, above the session laid out (owner, 2026-11-24).
             VStack(spacing: 0) {
+                if let logged = week.logged {
+                    LoggedDayView(logged: logged, open: model.open)
+                        .padding(.top, Tokens.Spacing.sectionGap)
+                }
                 if let plan = week.plan {
                     SessionPlanView(plan: plan)
                         .padding(.top, Tokens.Spacing.sectionGap)

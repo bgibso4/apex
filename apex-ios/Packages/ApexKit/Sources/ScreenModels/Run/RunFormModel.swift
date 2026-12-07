@@ -41,7 +41,7 @@ import Training
         latestDay = today
         chosenDay = min(run?.day ?? today, today)
         kept = run
-        keptDistance = run.map { measures.distance($0.meters) }
+        keptDistance = run.map { measures.typedDistance($0.meters) }
         runID = run?.id ?? UUID()
         distance = keptDistance ?? ""
         time = run.map { RunTimeDigits.digits($0.seconds) } ?? ""

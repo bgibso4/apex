@@ -34,16 +34,21 @@ struct PeriodControl: View {
     }
 
     private func arrow(_ symbol: String, _ name: String, isLit: Bool, action: @escaping () -> Void) -> some View {
-        Button(name, systemImage: symbol, action: action)
-            .labelStyle(.iconOnly)
-            .buttonStyle(.plain)
-            // The demo's chevron is 14 px with a 2.6 px stroke: the symbol at the eyebrow's size and weight.
-            .font(Tokens.Typography.eyebrow)
-            // The demo's dim arrow is `#3A3D45`, the grey of a plain bar.
-            .foregroundStyle(isLit ? Tokens.Color.text : Tokens.Color.barPlain)
-            .frame(width: Metric.arrow.width, height: Metric.arrow.height)
-            .contentShape(.rect)
-            .disabled(!isLit)
+        // Drawn in the label, so the whole 44-point box takes a tap (issue 378). `.plain`, not `DrawnButtonStyle`:
+        // `.plain` dims a disabled button, and the pictures hold that dim arrow (NEEDS BEN: drawn darker than the
+        // demo's `#3A3D45` by it).
+        Button(action: action) {
+            Label(name, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                // The demo's chevron is 14 px with a 2.6 px stroke: the symbol at the eyebrow's size and weight.
+                .font(Tokens.Typography.eyebrow)
+                // The demo's dim arrow is `#3A3D45`, the grey of a plain bar.
+                .foregroundStyle(isLit ? Tokens.Color.text : Tokens.Color.barPlain)
+                .frame(width: Metric.arrow.width, height: Metric.arrow.height)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isLit)
     }
 }
 

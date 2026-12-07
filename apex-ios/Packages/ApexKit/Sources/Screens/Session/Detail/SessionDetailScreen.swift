@@ -59,7 +59,7 @@ struct SessionDetailScreen: View {
                 // The workout's note after the PRs (a default: the demo puts it right after That day, Ben the PRs).
                 if let note = page.note {
                     section("Notes") {
-                        Card(padding: Metric.note) { SessionNoteLine(note) }
+                        Card(padding: Metric.note) { NoteLine(note) }
                     }
                 }
                 if !page.exercises.isEmpty {

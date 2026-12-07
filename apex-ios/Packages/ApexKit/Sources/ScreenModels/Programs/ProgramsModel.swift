@@ -40,10 +40,12 @@ import Training
     /// they and the active program's card here are of one read and one day. Nil when none is active, and when
     /// that read failed.
     private(set) var activeProgress: RunProgress?
-    /// The days a run was logged on, for the dots under This week's and the Workout strip's circles. Empty when the
-    /// read failed, which is logged: the dots are context, as `runHistory`'s cards are, and Home is that read's
-    /// failure through its check-in.
-    private(set) var runDays: Set<Day> = []
+    /// Every run logged, newest first: the days for the dots under This week's and the Workout strip's circles, and
+    /// the runs of the Workout tab's Logged today. Empty when the read failed, which is logged: both are context, as
+    /// `runHistory`'s cards are, and Home is that read's failure through its check-in.
+    private(set) var loggedRuns: [LoggedRun] = []
+    /// The days a run was logged on.
+    private var runDays: Set<Day> { Set(loggedRuns.map(\.day)) }
     /// The days a finished workout counts for, of any run or none: done on both strips, as in Calendar
     /// (`HistoryStorage.finishedWorkoutDays`). Read with the run: a read that fails is Programs' failure.
     private(set) var workoutDays: Set<Day> = []
@@ -52,6 +54,11 @@ import Training
     /// A History run row's tap, for every History this model makes (Home's and the Workout tab's): the Run tab's
     /// detail sheet. `AppModel` sets it, as the tabs do not know each other.
     var showRun: (UUID, _ closed: @escaping () -> Void) -> Void = { _, _ in }
+    /// Exercise detail's link previews, through their one gateway: none until the app sets the real one (a UI test's
+    /// app keeps none); a test or a designed state sets the stand-in.
+    public var linkPreviews: any LinkPreviews = NoLinkPreviews()
+    /// The half second after an address stops changing, before its fetch: a test holds it.
+    package var previewWait: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     /// "Replay the story" on any summary this model makes, Past programs' too: the review over the app, as a replay.
     /// `AppModel` sets it, as it shows the review.
     var replay: (ProgramSummaryModel) -> Void = { _ in }
@@ -104,7 +111,7 @@ import Training
     private let definitions: [Program]
     /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
     /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
-    private var programs: [Program]
+    private(set) var programs: [Program]
     /// Settings over the same storage.
     package func settings(version: String, notifications: any Notifications) -> SettingsModel {
         SettingsModel(storage: storage, notifications: notifications, version: version, zone: zone)
@@ -157,7 +164,13 @@ import Training
 
     /// Exercise detail of `exercise`, over the read Progress makes (plan 2026-12-02-exercise-detail).
     package func exerciseDetail(of exercise: Exercise) -> ExerciseDetailModel {
-        ExerciseDetailModel(exercise: exercise, storage: storage, programs: definitions) { self.progressSource() }
+        ExerciseDetailModel(
+            exercise: exercise,
+            storage: storage,
+            programs: definitions,
+            previews: linkPreviews,
+            previewWait: previewWait
+        ) { self.progressSource() }
     }
 
     /// What Home's read knows that History's does not, at each read of Progress and of Exercise detail.
@@ -179,14 +192,14 @@ import Training
         SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: self.programs)
     }
 
-    private let storage: any AppStorage
+    let storage: any AppStorage
     /// The day it is now. Home reads its Recovery card for it too.
     let today: () -> Day
     /// The moment it is now, and the time zone the phone is in: what a workout and a set are stored with. The app's
     /// one clock: a view that shows time since a stored moment reads it too, never the system's.
     package let now: () -> Date
     let zone: () -> TimeZone
-    private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
+    let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     /// `today` is the day it is now; `now` the moment and `zone` where the phone is.
     public init(
@@ -260,7 +273,7 @@ import Training
         openWorkout = nil
         runHistory = nil
         historyFailure = nil
-        runDays = []
+        loggedRuns = []
         workoutDays = []
         do {
             programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
@@ -293,7 +306,7 @@ import Training
             logger.error("The run's history could not be read: \(String(describing: error), privacy: .public)")
         }
         do {
-            runDays = Set(try storage.loggedRuns().map(\.day))
+            loggedRuns = try storage.loggedRuns()
         } catch {
             logger.error("The runs could not be read: \(String(describing: error), privacy: .public)")
         }
@@ -347,51 +360,4 @@ import Training
             ProgramsSection(label: "All programs", cards: others, cardsBefore: activeSection.cards.count),
         ])
     }
-}
-
-// A run's Program summary and its story: Home's, End program's, Workout complete's and Replay the story's.
-extension ProgramsModel {
-    /// The Program summary of the run the app is on once it is past its last week (Home's program-complete card),
-    /// else of the run that ended last (Home's ended card, and End program). Nil mid-program (NEEDS BEN 1), and with
-    /// no run to report. Its Recovery card is read from `recovery`.
-    func summary(recovery: (any RecoverySource)?) -> ProgramSummaryModel? {
-        if let active = activeProgress {
-            guard active.isFinished else { return nil }
-            return summary(of: active, endedOn: nil, recovery: recovery)
-        }
-        return lastEnded.map { summary(of: $0.progress, endedOn: $0.endedOn, recovery: recovery) }
-    }
-
-    /// The summary of the run `progress`, ended on `endedOn`, its "Replay the story" answered by `replay`.
-    private func summary(
-        of progress: RunProgress, endedOn: Day?, recovery: (any RecoverySource)?
-    ) -> ProgramSummaryModel {
-        let summary = ProgramSummaryModel(
-            progress: progress, endedOn: endedOn, storage: storage, programs: programs, recovery: recovery)
-        summary.replays = { [weak self] in self?.replay($0) }
-        return summary
-    }
-
-    /// The story of `summary`'s run told again from its summary (its "Replay the story"): no View program summary,
-    /// and ✕ goes back to the summary.
-    package func review(replaying summary: ProgramSummaryModel) -> ProgramReviewModel {
-        ProgramReviewModel(summary: summary, of: summary.program, units: units(), opened: .replay)
-    }
-
-    /// The Program review of the run the app is on, when finished workout `id` did its last session
-    /// (`RunProgress.didLastSession`): Workout complete's Done opens it (3c). Its Program summary, which View
-    /// program summary opens, is the same run's, read mid-run (the summary's own way in waits for the run's last
-    /// week to end), its Recovery card read from `recovery`. Nil for any other workout, and with no run.
-    package func review(after id: UUID, recovery: (any RecoverySource)?) -> ProgramReviewModel? {
-        guard let active = activeProgress, active.didLastSession(id) else { return nil }
-        return ProgramReviewModel(
-            summary: summary(of: active, endedOn: nil, recovery: recovery),
-            of: active.program,
-            units: units(),
-            opened: .finished
-        )
-    }
-
-    /// The Weight setting, for a review's weights.
-    private func units() -> Loaded<Units> { .reading("The units", logger: logger) { try storage.units() } }
 }

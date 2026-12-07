@@ -94,7 +94,8 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
             return Row(
                 name: record.exercise.name,
                 kind: kind,
-                value: record.kind.value(in: measures),
+                // Plain, as the demo writes "5-rep record · 45 lb": the workout's own screens never sign (issue 375).
+                value: record.kind.value(in: measures, as: .total),
                 gain: record.kind.gain(over: record.beaten, in: measures)
             )
         }

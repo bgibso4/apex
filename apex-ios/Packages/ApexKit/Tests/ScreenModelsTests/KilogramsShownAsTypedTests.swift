@@ -64,7 +64,8 @@ struct KilogramsShownAsTypedTests: SummaryTesting {
             try Self.session("2026-08-17", [Self.typed(101.25, 5)]),
             try Self.session("2026-08-10", [Self.typed(100, 5)]),
         ]
-        let records = RepRecords(of: sessions, today: try #require(Day(iso: "2026-08-20")), measures: Self.measures)
+        let records = RepRecords(
+            of: sessions, today: try #require(Day(iso: "2026-08-20")), measures: Self.measures, load: .total)
 
         #expect(records.standing.map(\.weightText) == ["101.25"])
         #expect(records.history.map(\.weightText) == ["101.25", "100"])

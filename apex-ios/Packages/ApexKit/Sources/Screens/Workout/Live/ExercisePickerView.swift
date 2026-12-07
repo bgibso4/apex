@@ -2,24 +2,26 @@ import ScreenModels
 import SwiftUI
 
 /// Swap's and Add exercise's sheet: the large sheet with a search field and the list (`ExercisePickerList`, the
-/// same flat rows in both: Ben, 2026-12-05). Swap ("Swap for today", "Barbell Row stays in the program") has the
-/// Add reason pill under its line (`ReasonPill`; the reason goes with the swap and reorders Suggested), then
-/// Suggested (`SwapSuggestedList`, gone while he types), then the list without those already in the workout, and
-/// swaps on a row's tap. Add exercise has the glass filter button at the top right, blue with a dot while a filter
-/// is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`). A row tapped there is tinted,
-/// says what it will get and shows the accent dot; Do it next or Add to end, pinned under the list as a pair of one
-/// size (the live workout's end buttons), places it.
+/// same flat rows in both: Ben, 2026-12-05 and 2026-12-07, "All flat rows"). Swap ("Swap for today", "Barbell Row
+/// stays in the program") has the Add reason pill under its line (`ReasonPill`; the reason goes with the swap and
+/// reorders Suggested), then Suggested (`SwapSuggestedList`, gone while he types), then the list without those
+/// already in the workout, and swaps on a row's tap. Add exercise has the glass filter button at the top right, blue
+/// with a dot while a filter is on, which pushes its Filter page inside the sheet (`ExercisePickerFilterPage`). A row
+/// tapped there is tinted, says what it will get and shows the accent dot; Do it next or Add to end, two equal
+/// capsules floating over the list (`CapsuleButtonStyle`; the demo's `aHasSel`: 14 in, `gap:10px`), places it.
 /// When a search finds nothing, either list is one row, New exercise "<typed name>" ›, which pushes New exercise's
 /// form inside the sheet (`NewExercisePage`; Ben's pick C, 2026-12-04, n-c-row: under "No match", the plus in a 28 pt
 /// circle of the accent at 14%, the chevron as History's rows); the exercise it makes comes back first, picked and
-/// tagged "New" (n-a-saved). Design: APEX README, "Workout session, Add exercise"; the live demo's Swap and Add
-/// sheets (design/export/app/live.dc.html: the filter button's dot 8 px, 8 in from its corner).
+/// tagged "New" (n-a-saved). Design: APEX README, "Workout
+/// session, Add exercise"; the live demo's Swap and Add sheets (design/export/app/live.dc.html: the filter button's
+/// dot 8 px, 8 in from its corner).
 struct ExercisePickerView: View {
     let model: LiveWorkoutModel
     @Binding var picker: ExercisePicker
 
     private enum Metric {
-        static let buttonGap: CGFloat = 8
+        /// The picked pair: `gap:10px` (`aHasSel`).
+        static let pairGap: CGFloat = 10
         static let filterDot: CGFloat = 8
         static let filterDotInset: CGFloat = 8
         /// Swap's reason pill, centred under the line, then the search.
@@ -53,14 +55,17 @@ struct ExercisePickerView: View {
                     }
                     .navigationDestination(isPresented: isMakingExercise) { newExercisePage }
                 }
-            case .swap:
+            case .swap, .replace:
                 SheetFrame(title: picker.title, line: picker.line) {
                     VStack(alignment: .leading, spacing: 0) {
-                        ReasonPill(label: picker.reasonLabel, picked: picker.reason, title: \.title) {
-                            picker.pickReason($0)
+                        // A swap on an added exercise keeps no reason: no pill.
+                        if picker.takesReason {
+                            ReasonPill(label: picker.reasonLabel, picked: picker.reason, title: \.title) {
+                                picker.pickReason($0)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, Metric.reasonToSearch)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, Metric.reasonToSearch)
                         search
                         if let name = picker.newExerciseName {
                             noMatch(name)
@@ -73,25 +78,27 @@ struct ExercisePickerView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        // The pair floats over the list, which runs on under it; the inset keeps room under the last row so it can
+        // scroll clear of them. The demo floats it 26 over the foot of a sheet that stops 8 above the screen's: 34
+        // from the screen's foot, which is where the safe area ends on the iPhone, so it sits on the safe area.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if picker.picked != nil {
-                HStack(spacing: Metric.buttonGap) {
+                HStack(spacing: Metric.pairGap) {
                     if picker.asksWhere {
                         Button("Do it next") { model.addPicked(next: true) }
-                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .buttonStyle(CapsuleButtonStyle(fill: .accent))
                             .accessibilityIdentifier("picker.next")
                         Button("Add to end") { model.addPicked(next: false) }
-                            .buttonStyle(EndButtonStyle(fill: .tonal))
+                            .buttonStyle(CapsuleButtonStyle(fill: .glass))
                             .accessibilityIdentifier("picker.end")
                     } else {
                         // The workout is empty: both would place it alike, so one Add (mock 3).
                         Button("Add") { model.addPicked(next: false) }
-                            .buttonStyle(EndButtonStyle(fill: .accent))
+                            .buttonStyle(CapsuleButtonStyle(fill: .accent))
                             .accessibilityIdentifier("picker.add")
                     }
                 }
-                .padding(Tokens.Spacing.screenPadding)
-                .background(Tokens.Color.sheet)
+                .padding(.horizontal, Tokens.Spacing.sheetInset)
             }
         }
     }
@@ -106,8 +113,7 @@ struct ExercisePickerView: View {
             // The demo lets the row picked go as its Filter opens (`aFOpenT`).
             picker.openFilter()
         } label: {
-            Image(systemName: "slider.horizontal.3")
-                .foregroundStyle(picker.filter.isOn ? Tokens.Color.accent : Tokens.Color.text)
+            FilterGlyph(isOn: picker.filter.isOn)
                 .frame(width: Tokens.Size.tapTarget, height: Tokens.Size.tapTarget)
                 .overlay(alignment: .topTrailing) {
                     if picker.filter.isOn {
@@ -133,7 +139,7 @@ struct ExercisePickerView: View {
         VStack(alignment: .leading, spacing: 0) {
             ExercisePickerList.label("No match", note: nil)
             Button(action: model.newExerciseTapped) {
-                HStack(spacing: ExercisePickerList.Metric.rowGap) {
+                HStack(spacing: FlatPickRowMetric.gap) {
                     Image(systemName: "plus")
                         .font(Tokens.Typography.cardName)
                         .foregroundStyle(Tokens.Color.accent)
@@ -149,7 +155,7 @@ struct ExercisePickerView: View {
                         .foregroundStyle(Tokens.Color.textMuted)
                 }
                 .padding(.horizontal, Tokens.Spacing.screenPadding)
-                .frame(minHeight: ExercisePickerList.Metric.rowHeight)
+                .frame(minHeight: FlatPickRowMetric.height)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

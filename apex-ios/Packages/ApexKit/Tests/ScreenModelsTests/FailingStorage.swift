@@ -143,6 +143,11 @@ final class FailingStorage: AppStorage {
         try store.undoSwap(of: planned)
     }
 
+    func replaceAdded(_ added: Exercise.ID, with exerciseID: Exercise.ID, plan: WorkoutChange.Plan) throws {
+        if failsWrites { throw Failed() }
+        try store.replaceAdded(added, with: exerciseID, plan: plan)
+    }
+
     func addToWorkout(_ exerciseID: Exercise.ID, plan: WorkoutChange.Plan, order: [Exercise.ID]?) throws {
         if failsWrites { throw Failed() }
         try store.addToWorkout(exerciseID, plan: plan, order: order)

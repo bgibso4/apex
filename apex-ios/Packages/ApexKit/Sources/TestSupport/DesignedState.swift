@@ -49,6 +49,10 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case livePrompt = "live.prompt"
     case liveKilograms = "live.kilograms"
     case liveAllLogged = "live.allLogged"
+    /// Every set logged, then the superset's members opened from their rows: Plyo Push-up, a plain member, and
+    /// Copenhagen Plank, a timed one (the live demo's superset, open members' name rows).
+    case liveSupersetMember = "live.supersetMember"
+    case liveSupersetHold = "live.supersetHold"
     /// ••• › Edit sets on Barbell Row with two sets logged (plan 2026-12-03-edit-sets). Mock D
     /// (`docs/decisions/2026-12-03-add-set/`) is no demo page: its `states.json` row reaches the live demo's
     /// Exercises, and the picture is compared by eye with D's.
@@ -159,6 +163,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case exerciseSetByHand = "exercise.setByHand"
     case exerciseArchiveAsk = "exercise.archiveAsk"
     case exerciseAddLink = "exercise.addLink"
+    case exerciseAddLinkFetched = "exercise.addLinkFetched"
+    case exerciseResources = "exercise.resources"
     case exerciseKilograms = "exercise.kilograms"
     /// Not a demo of its own: Bench Press's Sessions page with a row "Without a program", drawn beside the
     /// Exercise detail demo.
@@ -204,7 +210,7 @@ public enum DesignedState: String, CaseIterable, Sendable {
         case .workoutToday, .workoutOtherDay, .workoutRestDay, .workoutNoProgram:
             return workoutTab()
         case .liveWarmUp, .liveWarmUpSteps, .liveExercises, .livePostWorkout, .liveSetEditor, .liveRPE, .livePrompt,
-            .liveAllLogged,
+            .liveAllLogged, .liveSupersetMember, .liveSupersetHold,
             .liveTimed, .liveTimeEditor, .liveFailure, .liveComplete, .liveSkip, .sessionRead, .sessionReadKilograms,
             .sessionEdit, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms,
             .liveEditSets, .liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade,
@@ -225,8 +231,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
             .progressKilograms, .exerciseKilograms, .exercisesList,
             .exercisesFilter, .exercisesNewMatches, .exerciseMain, .exerciseWhatIs, .exerciseAccessory,
             .exerciseLongName, .exerciseEdit, .exerciseSetMax, .exerciseSetByHand, .exerciseArchiveAsk,
-            .exerciseAddLink, .exercisesArchived, .progressPastPrograms, .progressPastProgramsEmpty,
-            .pastProgramsList:
+            .exerciseAddLink, .exerciseAddLinkFetched, .exerciseResources, .exercisesArchived, .progressPastPrograms,
+            .progressPastProgramsEmpty, .pastProgramsList:
             // Past programs have a sample of their own.
             return isPastPrograms ? pastPrograms() : progress()
         case .runTab, .runDetail, .runLog, .runLogPast, .runEdit, .runRuns, .runTrends:
@@ -270,6 +276,9 @@ public enum DesignedState: String, CaseIterable, Sendable {
         [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
     }
 
+    /// The demo's Every set logged, with or without a superset's member opened after it.
+    private var isAllLogged: Bool { [.liveAllLogged, .liveSupersetMember, .liveSupersetHold].contains(self) }
+
     /// A state drawn after Finish: Workout complete, or Session detail.
     private var isComplete: Bool { self == .liveComplete || self == .liveCompleteKilograms || isSession }
 
@@ -305,12 +314,12 @@ public enum DesignedState: String, CaseIterable, Sendable {
                 try store.skipRest()
             }
             if self == .liveEditSets { try log("barbell-row", 1...2, SetValues(pounds: 165, reps: 8)) }
-            guard self == .liveRPE || isPrompt || self == .liveAllLogged || isComplete else { return }
+            guard self == .liveRPE || isPrompt || isAllLogged || isComplete else { return }
             try log("barbell-row", 1...4, SetValues(pounds: 165, reps: 8))
             // The demo's "Go to 170 lb?" prompt is Barbell Row rated 6: felt easy, under its cap of 8.
             try store.rate(exerciseID: "barbell-row", rpe: isPrompt ? 6 : 8)
             // The demo's Effort slider and Every set logged are drawn with no rest running.
-            guard self == .liveAllLogged || isComplete else { return try store.skipRest() }
+            guard isAllLogged || isComplete else { return try store.skipRest() }
             try log("overhead-press", 1...3, SetValues(pounds: 95, reps: 6))
             for round in 1...3 {
                 try log("plyo-push-up", round...round, SetValues(reps: 8))

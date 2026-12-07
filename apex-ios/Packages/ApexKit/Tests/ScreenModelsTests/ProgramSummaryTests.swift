@@ -92,8 +92,8 @@ struct ProgramSummaryTests: SummaryTesting {
                 ),
                 LiftChange(
                     exercise: try .sample("weighted-pull-up"),
-                    start: "35",
-                    end: "30",
+                    start: "+35",
+                    end: "+30",
                     change: .loss("−5"),
                     startPounds: 35,
                     endPounds: 30

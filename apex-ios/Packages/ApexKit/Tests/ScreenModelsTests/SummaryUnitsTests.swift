@@ -29,7 +29,7 @@ struct SummaryUnitsTests: SummaryTesting {
         let lifts = try summary(on: home()).mainLifts
 
         // 250 → 300 lb, +50; 35 → 30 lb, −5.
-        #expect(lifts.map { [$0.start, $0.end] } == [["113.4", "136.1"], ["15.9", "13.6"]])
+        #expect(lifts.map { [$0.start, $0.end] } == [["113.4", "136.1"], ["+15.9", "+13.6"]])
         #expect(lifts.map(\.change) == [.gain("+22.7"), .loss("−2.3")])
     }
 
@@ -46,7 +46,7 @@ struct SummaryUnitsTests: SummaryTesting {
         let lifts = try summary(on: home()).mainLifts
 
         // 35 lb is 15.88 kg, so 16.25 kg is 0.37 kg on: "+0.4".
-        #expect(lifts.map { [$0.start, $0.end] } == [["100", "102.5"], ["15.9", "16.25"]])
+        #expect(lifts.map { [$0.start, $0.end] } == [["100", "102.5"], ["+15.9", "+16.25"]])
         #expect(lifts.map(\.change) == [.gain("+2.5"), .gain("+0.4")])
     }
 

@@ -26,7 +26,7 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
         /// "72.5%", beside the weight. Nil where the percentage is the week's amount, for a week that tests, and
         /// in a run.
         public let percent: String?
-        /// "265 lb"; the percentage for a lift with no est. 1RM; "Test" for a week that tests.
+        /// "265 lb", "+29 lb" for a load added to the body; the percentage for a lift with no est. 1RM; "Test" for a week that tests.
         public let value: String
         /// How the week stands in the run: one behind it is drawn grey and the one it is in tinted. Plain with no
         /// run.
@@ -53,7 +53,8 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
 
     public let id: Exercise.ID
     public let title: String
-    /// "In Summit · from your est. 1RM 368 lb"; in a run, "Planned in Pillars · from your est. 1RM 368 lb".
+    /// "In Summit · from your est. 1RM 368 lb"; in a run, "Planned in Pillars · from your est. 1RM 368 lb"; for a load
+    /// added to the body, "Planned in Pillars · added weight" (the overview demo's).
     public let line: String
     public let blocks: [Block]
 
@@ -68,7 +69,14 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
     ) {
         id = lift.lift.id
         title = lift.lift.name
-        let source = max.map { "from your est. 1RM \(measures.wholeWeightWithUnit($0))" } ?? "no est. 1RM yet"
+        let source =
+            max.map { max in
+                switch lift.lift.load {
+                case .total: "from your est. 1RM \(measures.wholeWeightWithUnit(max))"
+                // The overview demo's Weighted Pull-up sheet: its weeks are the weight on the belt.
+                case .added: "added weight"
+                }
+            } ?? "no est. 1RM yet"
         line = "\(progress == nil ? "In" : "Planned in") \(program.name) · \(source)"
         blocks = program.blocks.enumerated().map { index, block in
             let weeks = program.weeks(of: lift, inBlock: index)
@@ -76,10 +84,10 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
                 id: index,
                 name: block.name,
                 note: progress == nil
-                    ? ProgressionText.span(of: weeks, max: nil, measures: measures)
+                    ? ProgressionText.span(of: weeks, max: nil, lift: lift.lift, measures: measures)
                     : ProgressionText.schemes(of: weeks),
                 rows: zip(program.weeks(ofBlock: index), weeks).map { number, week in
-                    Row(number: number, week: week, max: max, progress: progress, measures: measures)
+                    Row(number: number, week: week, of: lift.lift, max: max, progress: progress, measures: measures)
                 }
             )
         }
@@ -90,6 +98,7 @@ nonisolated extension LiftPlan.Row {
     fileprivate init(
         number: Int,
         week: ProgressionText.Week,
+        of lift: Exercise,
         max: Double?,
         progress: RunProgress?,
         measures: Measures
@@ -97,7 +106,7 @@ nonisolated extension LiftPlan.Row {
         let planned = ProgressionText.planned(week.work)
         let percent = planned.map { ProgressionText.percent($0.percent) }
         let weight = planned.flatMap { planned in
-            max.map { measures.weightWithUnit(measures.plannedWeight(percent: planned.percent, of: $0)) }
+            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.load) }
         }
         self.init(
             id: number,

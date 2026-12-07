@@ -53,10 +53,14 @@ public nonisolated struct BlockPlan: Equatable, Identifiable, Sendable {
     /// What the block's main lifts share: their whole scheme where every lift has the same ("5×5 · 70 → 75%"),
     /// their sets and reps where only the percentages differ ("4×8"), and otherwise that they differ.
     private static func mainLifts(ofBlock index: Int, in program: Program) -> String {
-        let weeks = program.mainLifts.map { program.weeks(of: $0, inBlock: index) }
-        guard !weeks.isEmpty else { return ProgressionText.none }
-        for wording in [{ ProgressionText.span(of: $0, max: nil, measures: .standard) }, ProgressionText.schemes(of:)] {
-            let said = Set(weeks.map(wording))
+        let lifts = program.mainLifts.map { (lift: $0.lift, weeks: program.weeks(of: $0, inBlock: index)) }
+        guard !lifts.isEmpty else { return ProgressionText.none }
+        let wordings: [(Exercise, [ProgressionText.Week]) -> String] = [
+            { ProgressionText.span(of: $1, max: nil, lift: $0, measures: .standard) },
+            { ProgressionText.schemes(of: $1) },
+        ]
+        for wording in wordings {
+            let said = Set(lifts.map { wording($0.lift, $0.weeks) })
             if said.count == 1, let one = said.first { return one }
         }
         return "By lift"

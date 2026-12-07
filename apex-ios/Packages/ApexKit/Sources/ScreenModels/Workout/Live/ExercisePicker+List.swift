@@ -89,7 +89,7 @@ extension ExercisePicker {
         let ago = isInWorkout ? nil : item.lastDay.map { Self.ago(page.today.days(since: $0)) }
         let line =
             isPicked
-            ? pickedLine(item.lastSets)
+            ? pickedLine(item.lastSets, of: item.exercise)
             : [item.exercise.equipment?.name, ago].compactMap(\.self).joined(separator: " · ")
         let history: String? =
             if isPicked {
@@ -114,9 +114,12 @@ extension ExercisePicker {
     }
 
     /// What Add gives the exercise, as `WorkoutChange.Plan(last:)` plans it: its last time's sets, from the first.
-    private func pickedLine(_ sets: [SetValues]) -> String {
+    /// A load added to the body is signed (`Measures.load`), as the demo writes its picked Chest Dip: "3 sets of 8 at
+    /// +25 lb, from last time". Weighted Pull-up and Dips are (issue 375, B1).
+    private func pickedLine(_ sets: [SetValues], of exercise: Exercise) -> String {
         guard let first = sets.first else { return "Never done, you fill in the first set" }
-        let what = [amount(first), weight(first).map { "at \($0)" }].compactMap(\.self)
+        let weight = first.pounds.map { page.measures.loadWithUnit($0, typed: first.kilograms, as: exercise.load) }
+        let what = [amount(first), weight.map { "at \($0)" }].compactMap(\.self)
         return "\(sets.count) sets of \(what.joined(separator: " ")), from last time"
     }
 

@@ -41,6 +41,15 @@ struct LiveWorkoutSwapTests {
         #expect(rowIDs(live.picker) == expected)
     }
 
+    /// A lift never done reads "Never done" in Swap's list, as Add exercise words it (follow-up J1's default).
+    @Test func swapsListSaysNeverDoneOfALiftNeverDone() throws {
+        let (_, live) = try fixture.started()
+        live.swapTapped("barbell-row")
+        let row = try #require(live.picker?.list.flatMap(\.rows).first { $0.id == "lat-pulldown" })
+        #expect(row.history == "Never done")
+        #expect(row.line == "Cable")
+    }
+
     @Test func swapIsOfferedUntilASetIsLogged() throws {
         let (_, live) = try fixture.started()
         #expect(card(live, "barbell-row")?.swap == "Swap")
@@ -131,7 +140,8 @@ struct LiveWorkoutSwapTests {
         #expect(live.workout.exercises[1].isAdded)
         #expect(live.workout.exercises[1].rows.count == 3)
         #expect(card(live, "lat-pulldown")?.lastLine == "Never done")
-        #expect(card(live, "lat-pulldown")?.swap == nil)
+        // An added exercise offers Swap, which replaces it (falls out of Ben's pick for a workout without a program).
+        #expect(card(live, "lat-pulldown")?.swap == "Swap")
         #expect(live.openExercise == "lat-pulldown")
     }
 

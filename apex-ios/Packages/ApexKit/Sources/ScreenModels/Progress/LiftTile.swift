@@ -32,7 +32,7 @@ public nonisolated struct LiftTile: Equatable, Sendable, Identifiable {
         let pounds = sessions.estimatedMax(in: period.days)
         let tile = Self(
             exercise: lift,
-            value: pounds.map(history.measures.wholeWeight) ?? TrainingTile.none,
+            value: pounds.map { history.measures.wholeLoad($0, as: lift.load) } ?? TrainingTile.none,
             unit: history.measures.weightUnit,
             pounds: pounds,
             change: change.map(PercentChange.init),

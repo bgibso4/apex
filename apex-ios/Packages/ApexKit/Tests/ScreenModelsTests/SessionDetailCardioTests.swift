@@ -2,7 +2,6 @@ import Core
 import Foundation
 import ScreenModels
 import Store
-import Synchronization
 import TestSupport
 import Testing
 import Training
@@ -43,14 +42,7 @@ struct SessionDetailCardioTests {
     /// Two runs that day, in the order logged. The fixture's store stamps each write with the real clock, to the
     /// millisecond, so two saves can share an instant: this store's clock ticks a minute a write instead.
     @Test func twoRunsAreTwoRowsInTheOrderLogged() throws {
-        let tick = Mutex(fixture.clock.now)
-        let store = try Store(
-            .inMemory,
-            now: {
-                tick.withLock {
-                    $0 += 60; return $0
-                }
-            })
+        let store = try Store.ticking(from: fixture.clock.now)
         try store.startRun(of: "pillars", on: try Self.day("2026-08-03"))
         let start = fixture.clock.now
         try store.startWorkout(week: 3, sessionID: "upper-strength-heavy-pull", at: start, in: .gmt)
@@ -64,7 +56,7 @@ struct SessionDetailCardioTests {
 
         let page = try LiveFixture.page(of: SessionDetailModel(id: id, storage: store, programs: Program.samples))
 
-        #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2 mi · 20 min"])
+        #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2.0 mi · 20 min"])
     }
 
     @Test func aRunAnotherDayIsNotItsRow() throws {
@@ -105,7 +97,7 @@ struct SessionDetailCardioTests {
         try fixture.store.setDistanceUnit(.kilometers)
         try ran(3.1)
 
-        #expect(try page(id).cardio.map(\.detail) == ["5 km · 28 min"])
+        #expect(try page(id).cardio.map(\.detail) == ["5.0 km · 28 min"])
     }
 
     /// A day with no run reads nothing more: History's read, which would fail, is never made.

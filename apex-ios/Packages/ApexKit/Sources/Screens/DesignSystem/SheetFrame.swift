@@ -13,8 +13,8 @@ struct SheetFrame<Content: View, Trailing: View>: View {
     enum Height {
         /// The large sheet, which stops under the status bar.
         case large
-        /// Rests as tall as what it holds, or at the system's half height with what it holds running on past its foot
-        /// when that is taller (`ShortSheet.rest(half:)`).
+        /// Opens and rests as tall as what it holds, so all of it shows, or at the large height when it holds more
+        /// (`ShortSheet.rest(full:)`).
         case content
     }
 
@@ -32,8 +32,8 @@ struct SheetFrame<Content: View, Trailing: View>: View {
     @State private var contentHeight: CGFloat?
     /// The keyboard's bar's height while a field in the sheet types, 0 otherwise.
     @State private var barHeight: CGFloat = 0
-    /// The system's half height, measured as the sheet first lays out there, before its content has been measured.
-    @State private var halfHeight: CGFloat?
+    /// The large height, measured as the sheet first lays out there, before its content has been measured.
+    @State private var fullHeight: CGFloat?
     /// Pulled up to the large height from where it rests.
     @State private var isPulledUp = false
 
@@ -77,10 +77,10 @@ struct SheetFrame<Content: View, Trailing: View>: View {
             .containerBackground(.clear, for: .navigation)
         }
         .presentationDetents(detents, selection: detent)
-        // A short sheet first lays out at the system's half, until its content has been measured: that first height
-        // is the half (a large sheet needs none).
+        // A short sheet first lays out at the large height, until its content has been measured: that first height
+        // is the full one (a large sheet needs none).
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { laidOut in
-            if height == .content, halfHeight == nil, laidOut > 0 { halfHeight = laidOut }
+            if height == .content, fullHeight == nil, laidOut > 0 { fullHeight = laidOut }
         }
         .presentationBackground {
             Tokens.Color.sheet
@@ -93,15 +93,15 @@ struct SheetFrame<Content: View, Trailing: View>: View {
     private var rest: PresentationDetent {
         switch height {
         case .large: return .large
-        // Until the content and the half have been measured, the system's own half.
+        // Until the content and the full height have been measured, the large height.
         case .content:
             // While a field types, the keyboard's bar is inset at the foot of the sheet's scroll view, so a sheet that
             // fits grows by it: without that, Add link's field was scrolled up under the header to keep its 24 pt
             // above the bar (issue 357, Ben's phone). `ShortSheet` holds the sum and the rule.
-            guard let headerHeight, let contentHeight, let halfHeight else { return .medium }
+            guard let headerHeight, let contentHeight, let fullHeight else { return .large }
             let sheet = ShortSheet(header: headerHeight, content: contentHeight, keyboardBar: barHeight)
-            return switch sheet.rest(half: halfHeight) {
-            case .half: .medium
+            return switch sheet.rest(full: fullHeight) {
+            case .full: .large
             case .content(let height): .height(height)
             }
         }

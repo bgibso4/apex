@@ -41,34 +41,32 @@ struct ShortSheetTests {
         #expect(scrolledThen)
     }
 
-    // Where a short sheet rests (Ben, 2026-12-07: "it fully goes below the screen"; his recording of another app's
-    // sheet resting at the system's half height with its content running on past its foot). The run detail sheet:
-    // header 61, content 440; the simulator's half 389.
-    private static let half = 389.0
+    // Where a short sheet opens and rests (Ben, 2026-12-07, after the recordings: "I would preferably like to have
+    // it tall enough, right from the beginning, to show all the content"): its own height, capped at full. The
+    // simulator's full height is 778.
+    private static let full = 778.0
 
-    @Test func aSheetTallerThanHalfRestsAtHalfWithItsContentRunningOnPastItsFoot() {
-        #expect(ShortSheet(header: Self.header, content: 440, keyboardBar: 0).rest(half: Self.half) == .half)
+    @Test func aSheetOpensAtItsOwnHeightSoAllItsContentShows() {
+        let sheet = ShortSheet(header: Self.header, content: 440, keyboardBar: 0)
+        #expect(sheet.rest(full: Self.full) == .content(501))
     }
 
-    @Test func aSheetThatFitsInHalfRestsAtItsContentSoNoEmptyRoomShowsUnderIt() {
-        #expect(
-            ShortSheet(header: Self.header, content: Self.content, keyboardBar: 0).rest(half: Self.half)
-                == .content(145))
+    @Test func aSheetTallerThanFullOpensAtFull() {
+        #expect(ShortSheet(header: Self.header, content: 900, keyboardBar: 0).rest(full: Self.full) == .full)
     }
 
-    @Test func aSheetExactlyHalfRestsAtItsContent() {
-        #expect(ShortSheet(header: Self.header, content: 328, keyboardBar: 0).rest(half: Self.half) == .content(389))
+    @Test func aSheetExactlyFullRestsAtItsContent() {
+        #expect(ShortSheet(header: Self.header, content: 717, keyboardBar: 0).rest(full: Self.full) == .content(778))
     }
 
-    /// Issue 357 kept: a sheet that fits grows by the keyboard's bar while a field types, even past half, so the bar
-    /// takes none of the content's room; it does not drop to half and scroll the field.
-    @Test func aSheetThatFitsGrowsByTheBarEvenPastHalf() {
+    /// Issue 357 kept: a sheet grows by the keyboard's bar while a field types.
+    @Test func aSheetGrowsByTheBarWhileAFieldTypes() {
         let typing = ShortSheet(header: Self.header, content: 300, keyboardBar: Self.bar)
-        #expect(typing.rest(half: Self.half) == .content(405))
+        #expect(typing.rest(full: Self.full) == .content(405))
     }
 
-    /// The bar is left out of the choice: a sheet taller than half stays at half while a field types.
-    @Test func aSheetTallerThanHalfStaysAtHalfWhileAFieldTypes() {
-        #expect(ShortSheet(header: Self.header, content: 440, keyboardBar: Self.bar).rest(half: Self.half) == .half)
+    /// The bar is left out of the choice: a sheet taller than full stays at full while a field types.
+    @Test func aSheetTallerThanFullStaysAtFullWhileAFieldTypes() {
+        #expect(ShortSheet(header: Self.header, content: 900, keyboardBar: Self.bar).rest(full: Self.full) == .full)
     }
 }

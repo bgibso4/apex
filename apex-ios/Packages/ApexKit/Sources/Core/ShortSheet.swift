@@ -1,7 +1,7 @@
-/// A short sheet's own height (`SheetFrame`'s `.content`), and where it rests (`rest(half:)`): its header, its content and, while a
-/// field in it types, the keyboard's bar, which is inset at the foot of the sheet's scroll view. Counting the bar
-/// keeps the content's whole height in the scrolling area, so a field already 24 pt above the content's end is never
-/// scrolled up to clear the bar (issue 357: Add link's field went under the header on Ben's phone).
+/// A short sheet's own height (`SheetFrame`'s `.content`), and where it rests (`rest(half:)`). Its height is its
+/// header, its content and, while a field in it types, the keyboard's bar, inset at the foot of its scroll view. The
+/// bar counted keeps the content's whole height in the scrolling area, so a field already 24 pt above the content's end
+/// is never scrolled up to clear the bar (issue 357: Add link's field went under the header on Ben's phone).
 /// Design: APEX README, "Forms and editing" › Keyboard: "a sheet's scrolling area ends at the top of the keyboard's
 /// bar, so the tapped field sits above it with at least 24pt clear".
 public struct ShortSheet: Equatable, Sendable {

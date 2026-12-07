@@ -66,4 +66,9 @@ struct ShortSheetTests {
         let typing = ShortSheet(header: Self.header, content: 300, keyboardBar: Self.bar)
         #expect(typing.rest(half: Self.half) == .content(405))
     }
+
+    /// The bar is left out of the choice: a sheet taller than half stays at half while a field types.
+    @Test func aSheetTallerThanHalfStaysAtHalfWhileAFieldTypes() {
+        #expect(ShortSheet(header: Self.header, content: 440, keyboardBar: Self.bar).rest(half: Self.half) == .half)
+    }
 }

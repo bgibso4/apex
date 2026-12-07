@@ -76,10 +76,11 @@ struct SheetFrame<Content: View, Trailing: View>: View {
             .toolbar(.hidden, for: .navigationBar)
             .containerBackground(.clear, for: .navigation)
         }
-        .presentationDetents([rest, .large], selection: detent)
-        // A short sheet first lays out at the system's half, until its content has been measured.
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
-            if halfHeight == nil, height > 0 { halfHeight = height }
+        .presentationDetents(detents, selection: detent)
+        // A short sheet first lays out at the system's half, until its content has been measured: that first height
+        // is the half (a large sheet needs none).
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { laidOut in
+            if height == .content, halfHeight == nil, laidOut > 0 { halfHeight = laidOut }
         }
         .presentationBackground {
             Tokens.Color.sheet
@@ -104,6 +105,13 @@ struct SheetFrame<Content: View, Trailing: View>: View {
             case .content(let height): .height(height)
             }
         }
+    }
+
+    /// Where it rests and the large height. While a field types, only the place it is in: iOS throws a sheet that can
+    /// grow to its largest height as the keys come up, which took Add link's field from under its header (issue 357;
+    /// the simulator, 2026-12-07).
+    private var detents: Set<PresentationDetent> {
+        barHeight > 0 ? [detent.wrappedValue] : [rest, .large]
     }
 
     /// The sheet's place: where it rests, or the large height once pulled up. Read from the rest, so a rest that

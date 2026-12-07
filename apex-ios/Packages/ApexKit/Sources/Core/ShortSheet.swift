@@ -1,4 +1,4 @@
-/// The height of a sheet as tall as its content (`SheetFrame`'s `.content`): its header, its content and, while a
+/// A short sheet's own height (`SheetFrame`'s `.content`), and where it rests (`rest(half:)`): its header, its content and, while a
 /// field in it types, the keyboard's bar, which is inset at the foot of the sheet's scroll view. Counting the bar
 /// keeps the content's whole height in the scrolling area, so a field already 24 pt above the content's end is never
 /// scrolled up to clear the bar (issue 357: Add link's field went under the header on Ben's phone).

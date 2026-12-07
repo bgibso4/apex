@@ -120,7 +120,9 @@ struct SheetFrame<Content: View, Trailing: View>: View {
         Binding {
             isPulledUp ? .large : rest
         } set: {
-            isPulledUp = $0 == .large
+            // Before the content is measured the rest is the large height too: a write of it then is no pull-up, or
+            // a short sheet would stay at full height once measured.
+            isPulledUp = $0 == .large && rest != .large
         }
     }
 }

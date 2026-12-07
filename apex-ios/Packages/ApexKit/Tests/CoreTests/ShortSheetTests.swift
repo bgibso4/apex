@@ -69,4 +69,10 @@ struct ShortSheetTests {
     @Test func aSheetTallerThanFullStaysAtFullWhileAFieldTypes() {
         #expect(ShortSheet(header: Self.header, content: 900, keyboardBar: Self.bar).rest(full: Self.full) == .full)
     }
+
+    /// A sheet that fits grows by the bar past full while a field types: it keeps its own height and its content.
+    @Test func aSheetThatFitsGrowsByTheBarEvenPastFull() {
+        let typing = ShortSheet(header: Self.header, content: 700, keyboardBar: Self.bar)
+        #expect(typing.rest(full: Self.full) == .content(805))
+    }
 }

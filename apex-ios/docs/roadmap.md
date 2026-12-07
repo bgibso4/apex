@@ -38,7 +38,7 @@ The app is useful to Ben only once he can run a program and log a workout in it,
 | 10 ✓ | **Calendar.** Home's This week card opens History until then (segment 8's stand-in, agreed by the lead on 2026-12-01): Calendar takes that tap back, and History moves to Calendar's History button. Done 2026-12-02, plan `docs/plans/2026-12-02-calendar.md`, pull requests 213 (the month, the way in, History's button), 216 (the day's card) and 10c (its taps: Session detail, a session's preview) | `Calendar Demo`; `calendar-decisions.md` | A session done on another day than planned. The follow-ups in the inventory are not designed yet (below) | 5 |
 | 11 ✓ | **Bring the old records over.** Read the React Native app's database once and write its sessions, programs and runs into the new tables. Done 2026-12-02, pull request 237, plan `docs/plans/2026-12-02-old-records.md`; fixed after Ben's real import (#269, issue 234) and to bring the old runs to the Run tab and the old resources to Resources (#292). The old app's set and workout times are not trusted: no time-derived figure on old data | none: no screen beyond a one-time step | Real history for every screen after it. What has no home, and the time zone: issue 234 | 9 |
 | 12 ✓ | **Progress.** The tab's landing: Strength, Consistency, Protocols. Done 2026-12-02, pull request 231 (the landing, its charts standing) and the charts' motion, plan `docs/plans/2026-12-02-progress.md`; All exercises opens nothing until segment 14 | `Progress Demo`; `progress-decisions.md` | The estimated 1RM per main lift (average of the best 3 sessions) | 9 |
-| 13 ✓ | **Exercise detail.** A main lift, an accessory, rep records, sessions. Done 2026-12-03: the page for a main lift (#238), the est. 1RM graph with its drag (#245), the accessory's Weight card, the long name and ••• Archive (#248), Edit exercise, the Note card and Resources (#259, `v16`), Set est. 1RM (#266), opened from Session detail and Program summary too (#275), in the Weight setting (#278); plan `docs/plans/2026-12-02-exercise-detail.md`. Left: link previews, wanted (Ben, 2026-12-03: "a nice feature"), whose system goes to Ben first (below) | `Exercise Detail Demo` and its two variants; `exercise-decisions.md`, `exercise-detail-notes.md` | Exercises keyed by ID | 12 |
+| 13 ✓ | **Exercise detail.** A main lift, an accessory, rep records, sessions. Done 2026-12-03: the page for a main lift (#238), the est. 1RM graph with its drag (#245), the accessory's Weight card, the long name and ••• Archive (#248), Edit exercise, the Note card and Resources (#259, `v16`), Set est. 1RM (#266), opened from Session detail and Program summary too (#275), in the Weight setting (#278); plan `docs/plans/2026-12-02-exercise-detail.md`. Link previews since: built (#360, titles #394) | `Exercise Detail Demo` and its two variants; `exercise-decisions.md`, `exercise-detail-notes.md` | Exercises keyed by ID | 12 |
 | 14 ✓ | **All exercises.** The list, add an exercise, archive and restore. Done 2026-12-02, plan `docs/plans/2026-12-02-all-exercises.md`; Archive itself waits for Exercise detail's ••• menu | `All Exercises Demo`; `exercises-decisions.md` | Archive joins Exercise detail's menu | 13 |
 | 15 ✓ | **Program summary.** Mid-program and ended. Done 2026-12-02, plan `docs/plans/2026-12-02-program-summary.md`, pull requests 225 (the page, top card, Main lifts, Adherence, the three ways in), 226 (Personal records, Protocols), 227 (Recovery) and 228 (Body part balance); Cardio waits until cardio is logged, and no way in mid-program until Ben says | `Program Summary Demo`, `Program Summary Demo · Ended`; `summary-decisions.md` | Body part balance. The end of a program, from Home's earned card | 9 |
 | 15b ✓ | **Program review.** The moment of finishing a program: six frames over the app from the last session's Done, every number the Program summary's, ✕ to Home and View program summary to the summary. Done 2026-12-03: the screen, states and pictures (#274), its motion r1 to r5 and its journey (#281), plan `docs/plans/2026-12-03-program-review.md`. Opening it again from a past program waits on program history's mock (issue 285) | `Program Review Demo` (`design/export/app/review.dc.html`) | The finishing moment, every number the Program summary's | Needs 15 |
@@ -64,7 +64,7 @@ None of these is chosen by a session. Each is brought to Ben with its options lo
 | Segment 17, cutover | How the app gets onto the phone for daily use | TestFlight, or a signed install as today |
 | A screen with long lists (History, segment 8) | How a screen learns that data changed (today a screen reads the database when it appears) | To raise with the workout segment (`AGENTS.md`, "Data", Reading) |
 | Notifications | Apple's UserNotifications | Built 2026-12-03 behind `SystemNotifications` (#312) |
-| Link previews (Exercise detail's Resources) | How a link's title and picture are fetched | Wanted (Ben, 2026-12-03); options to Ben first |
+| Link previews (Exercise detail's Resources) | How a link's title and picture are fetched | Built 2026-12-05 behind `LinkPreviews` in Core (#360); a link's page title since 2026-12-07 (#394) |
 
 ## Waiting on design
 
@@ -83,12 +83,12 @@ Screens that waited on design. Each joins the list above when its reference buil
 | Launch | Done 2026-12-03: Apple's launch screen, now the ground alone with no mark (#286, after 1b's A mark in #263; plan `docs/plans/2026-12-03-launch-screen.md`) |
 | Calendar, Home and History follow-ups | More than one session on a day; a session done on another day (inventory, "Follow-ups on finished screens"). Calendar's preview of an upcoming session is the shared one (turn 8a, `SessionPreview`), opened from its card since 10c |
 | Consistency pass | Every finished design checked against the rules added since. Ben has not said when |
-| **Ben's picks, 2026-12-03 evening** | His answers to the picks page (the lead's record). Each waits on a mock or an options page before it is built: |
-| The day circle, in all three week views | Not A as drawn: a blue dot under the circle collides with the cardio dot. Home's This week, the Calendar and the Workout tab's strip are to be shown together, with other options. Calendar's run dot waits on it |
-| Training without a program (#71), and a new exercise mid-workout | Mock first. A new exercise from Add exercise is wanted, but not as a sheet on a sheet (the lead: the form inside the same sheet); both in one mock. Add exercise's list (sort, filter, Suggested): issue 316 |
-| Program history | A way to open a past program's summary, and its Program review too ("another big mock"): issue 285 |
-| Program focus tags | Mock it |
-| Link previews | Wanted; the system behind it goes to Ben first (an outside system: a gateway) |
+| **Ben's picks, 2026-12-03 evening** | His answers to the picks page (the lead's record). Each waited on a mock or an options page; all five are now decided and built: |
+| The day circle, in all three week views | Decided 2026-12-04 (a done day plain moss, the run dot under every circle) and built in Home's This week, the Calendar and the Workout tab's strip (#345) |
+| Training without a program (#71), and a new exercise mid-workout | Built: a workout without a program (#332, #355, #364; Swap on an added exercise in #381), Add exercise's sort and filter (#340), New exercise inside the same sheet (#367, #390). Swap's list is Add exercise's flat rows (Ben, 2026-12-07) |
+| Program history | Built: Past programs, the page and both ways in (#354, issue 285), and Replay the story of a past program (#362) |
+| Program focus tags | Built 2026-12-04 as Ben's pick B, grey pills under the line on Programs' card and the preview's top card (#348) |
+| Link previews | Built (#360, titles #394), behind its gateway |
 | Publishing a workout to Apple Health | Open: he asks whether it helps. Sleep, HRV and resting heart rate come from WHOOP, not Apple Health (decided) |
 | Time-only runs | No: a run keeps needing a distance |
 
@@ -98,7 +98,7 @@ Screens that waited on design. Each joins the list above when its reference buil
 - #323, the audit's small gaps (rows 10, 15, 16), Settings' Privacy row hidden, the picks page's record.
 - `feat/ios-runs-session-summary`: a run's session summary.
 - `feat/ios-lock-screen-log-set`: the lock screen's log-set button.
-- Waiting on Ben's picks (above): the day circle, training without a program with a new exercise mid-workout, program history, focus tags, link previews. Workers plan these read-only until his answers come.
+- Waiting on Ben's picks (above): the day circle, training without a program with a new exercise mid-workout, program history, focus tags, link previews. All built since (2026-12-07): see the picks' rows above.
 - Ben's phone checks, defaults taken: issues 314 (notifications), 307 (clean-up PR 2), 291 (the keyboard rule), and 317 (the Mac).
 
 ## Cross-cutting work, 2026-12-03
@@ -110,7 +110,7 @@ Screens that waited on design. Each joins the list above when its reference buil
 
 ## Deferred
 
-Reserved in the inventory, not designed: training without a program (#71), run history (#73), logging a missed day after the fact, bottom search with a folding tab bar, GPS runs, importing very old logs.
+Reserved in the inventory, not designed: run history (#73), logging a missed day after the fact, bottom search with a folding tab bar, GPS runs, importing very old logs.
 
 ## What every segment should know
 

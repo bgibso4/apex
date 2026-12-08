@@ -3,7 +3,7 @@ import Training
 
 /// Add exercise's list (APEX README, "Workout session, Add exercise"; the live demo's `aRow` and `aHead`): every
 /// exercise in every order, narrowed by the filter and the search alone. Swap's list under Suggested is the same,
-/// in Recent's order, without what the workout holds (Ben, 2026-12-05: "Flat rows"). Recent, newest first, never
+/// A to Z, without what the workout holds (Ben, 2026-12-05: "Flat rows"; 2026-12-07: "alphabetical like we were"). Recent, newest first, never
 /// done after, those already in today's workout last; A to Z, a label per letter; Most done, the most workouts first.
 extension ExercisePicker {
     /// The list's one order at a time, picked on the Filter page (`SORTS`).

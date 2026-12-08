@@ -109,8 +109,8 @@ struct ExerciseFormFields<AfterName: View>: View {
 /// A field's label in the exercise form: 11/700 uppercase, 18 above (14 under the sheet's header above the first), 8
 /// under.
 struct ExerciseFormLabel: View {
-    /// The demo's 14 under the header, less what the sheet's page already puts above its content.
-    static let first: CGFloat = 14 - Tokens.Spacing.sheetContentTop
+    /// The demo's 14 under the header, less the room the sheet's header keeps under it.
+    static let first: CGFloat = 14 - Tokens.Spacing.sheetHeaderBottom
     private static let others: CGFloat = 18
     private static let under: CGFloat = 8
 

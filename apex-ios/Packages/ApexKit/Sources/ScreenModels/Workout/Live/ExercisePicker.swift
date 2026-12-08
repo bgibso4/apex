@@ -3,8 +3,8 @@ import Training
 /// The live workout's sheet of exercises to pick from (plan 2026-12-02-live-card-actions, section 5), leaving out
 /// the archived. Both list Add exercise's flat rows (`list`: the filter, the order and the README's rows). Swap's
 /// ("Swap for today", the live demo's sheet) has its reason and Suggested (`ExercisePicker+Suggested.swift`) above
-/// them, lists them in Recent's order with no filter and without those already in the workout (Ben, 2026-12-05:
-/// "Flat rows"), and swaps on a tap. Add exercise's lists those already in the workout too, dimmed, picks a row,
+/// them, lists them A to Z under their letters with no filter and without those already in the workout (Ben,
+/// 2026-12-05: "Flat rows"; 2026-12-07: "do alphabetical like we were"), and swaps on a tap. Add exercise's lists those already in the workout too, dimmed, picks a row,
 /// then places it with Do it next or Add to end.
 public struct ExercisePicker: Equatable, Sendable {
     public enum Purpose: Equatable, Sendable {
@@ -26,8 +26,9 @@ public struct ExercisePicker: Equatable, Sendable {
     public var search = ""
     /// Add exercise's filter, from its Filter page: it opens on all, and only it lights the button's dot.
     public var filter = ExerciseFilter()
-    /// Add exercise's order, from its Filter page: it opens on Recent.
-    public var order = Order.recent
+    /// The list's order. Add exercise's opens on Recent and changes on its Filter page; Swap's is A to Z, a label per
+    /// letter, and has no Filter page (Ben, 2026-12-07: "maybe not do recent and ... do alphabetical like we were").
+    public var order: Order
     /// Add exercise's Filter page is pushed in the sheet.
     public var isFiltering = false
     /// Swap's reason, picked before the row and kept with the swap. Picked with `pickReason(_:)`; carried over when
@@ -54,6 +55,7 @@ public struct ExercisePicker: Equatable, Sendable {
         self.page = page
         self.excluded = excluded.union(swappedOut)
         self.swappedOut = swappedOut
+        order = purpose == .add ? .recent : .aToZ
         asksWhere = !(excluded.isEmpty && swappedOut.isEmpty)
     }
 

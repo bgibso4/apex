@@ -213,7 +213,7 @@ enum Tokens {
         static let screenPadding: CGFloat = 20
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
-        static let sheetContentTop: CGFloat = 12
+        static let sheetHeaderBottom: CGFloat = 12
         static let sheetInset: CGFloat = 14
         static let supersetHeadingBelow: CGFloat = 8
         static let supersetHeadingInset: CGFloat = 8

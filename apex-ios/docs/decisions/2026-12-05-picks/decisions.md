@@ -39,7 +39,7 @@ About 08:45, in chat, on the lead's reading that the note is about Swap's list: 
 | A run of exactly 3 miles: 3.0 mi | Built in this PR: `Measures` writes a run's distance always to one decimal ("3.0 mi", "5.0 km"): History's run line, the Runs list and its months, the run sheet, Home's check-in, the notification, Program summary, the trends. A lift's weight keeps dropping ".0". |
 | Weighted pull-up, planned load: Added weight, +29 lb | A real job (the app has no idea of added weight): a plan first, a session of its own. |
 | Add exercise, search words: Search exercises | No change. |
-| Swap, the list under Suggested: Flat rows | Drawn, not merged: branch `feat/ios-swap-flat-rows` (Add exercise's own list view under Suggested, "All exercises · Recent", without what the workout holds). The picture of `live.swap.suggested`, before and after, went to the picks page; it merges only once he has seen it. |
+| Swap, the list under Suggested: Flat rows | Drawn on branch `feat/ios-swap-flat-rows`, then shown as a demo (below, 2026-12-07); built in #396. |
 | Note: I need to see a mock showing the alternative first though | Read as the note on Swap's list (confirmed by him at 08:45): the picture above. |
 | Home's small wordmark, one pixel: Fine | No change: the re-recorded reference stands. |
 | Link previews, the Paste fault: A, merge with the fault | PR #360 resumed as designed, with the Paste fault filed (issue 365). |
@@ -59,3 +59,14 @@ About 08:45, in chat, on the lead's reading that the note is about Swap's list: 
 **Not shown, defaults taken (NEEDS BEN):** the sheet's line above; no reason pill on such a swap; the dash is dim (the mock's) on the row that is next too; a program's accessory with no weight yet reads the dash as well, as every cell still to fill in.
 
 **Designed, deferred:** "Nothing under Suggested until I search", the mock's own, set aside for flat rows.
+
+## The demo of 7 December: all flat rows
+
+**Asked:** the lead's scrollable demo of the Swap sheet (`swapdemo.html` here; the same three views as pictures in `img/`), with three switches: **All cards** (`img/swapdemo-cards.jpg`: Suggested in a card of its own, every exercise below it in cards by first letter), **All flat rows** (`img/swapdemo-flat.jpg`: no cards, Suggested and every exercise as plain rows with a line between them, the way Add exercise looks) and **As built today** (`img/swapdemo-today.jpg`: Suggested as plain rows, then lettered cards). Earlier he had said of the built one: "I don't like having it mixed."
+
+**Ben's answer, 2026-12-07:** "All flat rows i think looks best."
+
+**What it led to:** Swap's Suggested and its list under it are drawn with one row, `FlatPickRow` (DesignSystem), which Add exercise's list draws too, so the three cannot drift apart. The list is Add exercise's in Recent's order, without what the workout holds, under "All exercises · Recent"; Suggested's heading and the search stay as they were, and the list's one heading is Add exercise's. A lift never done reads "Never done" at the right, as Add exercise words it (follow-up J1's default). Pictures moved: `live.swap`, `live.swapReason`, `live.swap.suggested`.
+
+**Deferred:** nothing.
+

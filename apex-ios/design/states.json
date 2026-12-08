@@ -43,6 +43,8 @@
     { "name": "live.prompt", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.kilograms", "page": "design/export/app/live.dc.html", "clicks": ["“Go to 170 lb?” prompt"] },
     { "name": "live.allLogged", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"] },
+    { "name": "live.supersetMember", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"], "taps": ["Plyo Push-up #1"] },
+    { "name": "live.supersetHold", "page": "design/export/app/live.dc.html", "clicks": ["Every set logged"], "taps": ["Copenhagen Plank #1"] },
     { "name": "live.timed", "page": "design/export/app/live.dc.html", "clicks": ["Suitcase Carry, 0:45", "Timed sets"] },
     {
       "name": "live.timeEditor",

@@ -66,7 +66,8 @@ struct LogRunSheet: View {
                 pain
                 rpe.padding(.top, Metric.rpeTop)
                 label("Note")
-                FormNoteField(id: Field.note, text: $form.note, focus: $focus)
+                FormNoteField(
+                    id: Field.note, text: $form.note, focus: $focus, look: .run)
             }
             .padding(.bottom, Metric.bottomRoom)
             // The shared bar: the sheet's own, which SwiftUI drew outside its navigation container, showed no Done on

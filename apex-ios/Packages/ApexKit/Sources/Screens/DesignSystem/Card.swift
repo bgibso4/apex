@@ -13,13 +13,17 @@ import SwiftUI
 /// A due card (Home's check-in) is tinted blue down its face and has a blue border, and no lighter top edge: the
 /// Home demo's check-in (`linear-gradient(180deg, rgba(101,155,200,0.10) 0%, rgba(101,155,200,0.04) 100%)` over the
 /// card gradient, `border:1px solid rgba(101,155,200,0.40)`; home-decisions turn 29b).
+///
+/// A holding card (the live workout's superset, whose members are cards inside it) is flat in the field's own mid
+/// colour, with the border and no lighter top edge, so the cards it holds stand up from it: the live demo's superset
+/// (`border:1px solid #20232A; background:#0C0E11`).
 struct Card<Content: View>: View {
     /// The padding inside the border: the README's 14 × 16 unless the card's demo draws another.
     var padding = EdgeInsets.card()
-    /// What the card says by its face: plain, earned (Workout complete, the evening and program-complete cards) or
-    /// due (Home's check-in).
+    /// What the card says by its face: plain, earned (Workout complete, the evening and program-complete cards), due
+    /// (Home's check-in), or holding cards of its own (a superset).
     enum Kind {
-        case plain, earned, due
+        case plain, earned, due, holding
     }
 
     var kind = Kind.plain
@@ -41,8 +45,12 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 ZStack {
-                    LinearGradient(
-                        colors: [Tokens.Color.cardTop, Tokens.Color.cardBase], startPoint: .top, endPoint: .bottom)
+                    if kind == .holding {
+                        Tokens.Color.fieldMid
+                    } else {
+                        LinearGradient(
+                            colors: [Tokens.Color.cardTop, Tokens.Color.cardBase], startPoint: .top, endPoint: .bottom)
+                    }
                     // Over the card's gradient, under its content.
                     if kind == .earned { wash }
                     if kind == .due {
@@ -76,7 +84,7 @@ struct Card<Content: View>: View {
 
     private var edge: Color {
         switch kind {
-        case .plain: Tokens.Color.border
+        case .plain, .holding: Tokens.Color.border
         case .earned: Tokens.Color.mossEdge
         case .due: Tokens.Color.accentEdge
         }

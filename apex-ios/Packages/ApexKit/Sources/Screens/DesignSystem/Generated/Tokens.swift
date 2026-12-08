@@ -190,6 +190,7 @@ enum Tokens {
         static let reviewLine = Font.system(size: 14, weight: .regular).monospacedDigit()
         static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
         static let reviewNameTracking: CGFloat = -1
+        static let rowAmount = Font.system(size: 16, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()
@@ -212,7 +213,17 @@ enum Tokens {
         static let screenPadding: CGFloat = 20
         static let sectionGap: CGFloat = 24
         static let sectionLabelGap: CGFloat = 8
+        static let sheetContentTop: CGFloat = 12
         static let sheetInset: CGFloat = 14
+        static let supersetHeadingBelow: CGFloat = 8
+        static let supersetHeadingInset: CGFloat = 8
+        static let supersetMemberGap: CGFloat = 6
+        static let supersetMemberPaddingHorizontal: CGFloat = 14
+        static let supersetMemberPaddingTopOpen: CGFloat = 12
+        static let supersetMemberPaddingVertical: CGFloat = 8
+        static let supersetPaddingBottom: CGFloat = 8
+        static let supersetPaddingSides: CGFloat = 8
+        static let supersetPaddingTop: CGFloat = 10
     }
 
     enum Radius {

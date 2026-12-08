@@ -54,7 +54,7 @@ struct SessionEditField: View {
         }
         .padding(.horizontal, Metric.inset)
         .frame(height: Metric.height)
-        .editFieldLook(isFocused: isFocused)
+        .editFieldLook(isFocused: isFocused, focusFill: .accentTint)
         .keyboardClearField(id)
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = id }

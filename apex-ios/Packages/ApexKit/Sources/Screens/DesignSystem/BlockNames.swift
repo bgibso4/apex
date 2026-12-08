@@ -11,13 +11,25 @@ import SwiftUI
 /// test reaches it.
 struct BlockNames: View {
     let blocks: [ProgramCard.Block]
+    /// How the names look and stand under their blocks.
+    var look = Look.standard
+
+    /// The app's eyebrow at the start of its block (the Library demo), or Home Explorations 15a's under its pills:
+    /// 9 pt in the faint grey, centred under its block (`text-align:center`). Nonisolated: the layout reads it.
+    nonisolated enum Look {
+        case standard
+        case pills
+
+        /// Where a name stands under its block: at its start, or on its middle.
+        var isCentered: Bool { self == .pills }
+    }
 
     var body: some View {
         ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
             ForEach(Array(block.names.enumerated()), id: \.offset) { _, name in
                 // Never narrower than its text, and clipped to the width it is offered: offered no width, a form
                 // draws nothing. That is how the layout leaves out the forms that are not drawn.
-                Eyebrow(text: name)
+                eyebrow(name)
                     .fixedSize()
                     .frame(minWidth: 0)
                     .clipped()
@@ -25,11 +37,20 @@ struct BlockNames: View {
         }
     }
 
+    private func eyebrow(_ name: String) -> Eyebrow {
+        switch look {
+        case .standard: Eyebrow(text: name)
+        case .pills: Eyebrow(text: name, color: Tokens.Color.textFaint, size: .earnedBlockName)
+        }
+    }
+
     /// Places the names of one row: `names` are this view's subviews, `forms` how many each block has, `row` the
-    /// row they are under, and `origin` the leading end of the line the names stand on, at its top. The form
-    /// `row` chooses for a block starts under the block's first bar and is offered the block's width; every other
-    /// form is offered none.
-    nonisolated static func place(_ names: LayoutSubviews, forms: [Int], under row: BarGroups, at origin: CGPoint) {
+    /// row they are under, `origin` the leading end of the line the names stand on, at its top, and `look`
+    /// where each stands. The form `row` chooses for a block starts under the block's first bar (or stands on the
+    /// block's middle) and is offered the block's width; every other form is offered none.
+    nonisolated static func place(
+        _ names: LayoutSubviews, forms: [Int], under row: BarGroups, at origin: CGPoint, look: Look = .standard
+    ) {
         var rest = names
         let blocks = forms.map { count in
             defer { rest = rest.dropFirst(count) }
@@ -39,8 +60,8 @@ struct BlockNames: View {
         for (block, (group, drawn)) in zip(blocks, zip(row.groups, drawn)) {
             for (form, name) in block.enumerated() {
                 name.place(
-                    at: CGPoint(x: origin.x + group.leading, y: origin.y),
-                    anchor: .topLeading,
+                    at: CGPoint(x: origin.x + group.leading + (look.isCentered ? group.width / 2 : 0), y: origin.y),
+                    anchor: look.isCentered ? .top : .topLeading,
                     proposal: ProposedViewSize(width: form == drawn ? group.width : 0, height: nil)
                 )
             }

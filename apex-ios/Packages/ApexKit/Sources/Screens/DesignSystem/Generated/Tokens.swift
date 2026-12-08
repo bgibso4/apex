@@ -116,6 +116,8 @@ enum Tokens {
             .sRGB, red: 0xED / 255, green: 0xEE / 255, blue: 0xF0 / 255, opacity: 1)
         static let textDim = SwiftUI.Color(
             .sRGB, red: 0x5C / 255, green: 0x5F / 255, blue: 0x68 / 255, opacity: 1)
+        static let textFaint = SwiftUI.Color(
+            .sRGB, red: 0x55 / 255, green: 0x57 / 255, blue: 0x5F / 255, opacity: 1)
         static let textMuted = SwiftUI.Color(
             .sRGB, red: 0x7C / 255, green: 0x7E / 255, blue: 0x86 / 255, opacity: 1)
         static let textSecondary = SwiftUI.Color(
@@ -142,6 +144,8 @@ enum Tokens {
         static let completeTitle = Font.system(size: 26, weight: .heavy).monospacedDigit()
         static let completeTitleTracking: CGFloat = -0.4
         static let dayTitle = Font.system(size: 16, weight: .bold).monospacedDigit()
+        static let earnedBlockName = Font.system(size: 9, weight: .bold).monospacedDigit()
+        static let earnedBlockNameTracking: CGFloat = 0.9
         static let earnedEyebrow = Font.system(size: 10, weight: .bold).monospacedDigit()
         static let earnedEyebrowTracking: CGFloat = 1.1
         static let earnedLabel = Font.system(size: 9, weight: .bold).monospacedDigit()

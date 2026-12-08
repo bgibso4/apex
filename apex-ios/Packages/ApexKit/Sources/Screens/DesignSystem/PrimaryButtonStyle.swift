@@ -23,7 +23,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.buttonPrimary)
             .background(fill(isPressed: configuration.isPressed), in: shape)
             // Dimmed as one layer, as CSS's `opacity` is: dimmed apart, the fill shows through the dark label and
-            // greys it (the check-in's Save before a pick, J7).
+            // greys it (the check-in's Save before a pick, home.checkIn).
             .compositingGroup()
             .opacity(opacity(isPressed: configuration.isPressed))
             .animation(Tokens.Motion.quick, value: configuration.isPressed)

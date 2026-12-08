@@ -56,6 +56,7 @@ struct ReviewStory: View {
                 .foregroundStyle(Tokens.Color.textSecondary)
         }
         .lineLimit(1)
+        .lineBox(Tokens.Typography.reviewHeroLineSpacing)
     }
 
     private var rowsTop: CGFloat {

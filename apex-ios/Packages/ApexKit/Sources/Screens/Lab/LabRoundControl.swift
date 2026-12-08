@@ -4,7 +4,7 @@
     /// A timed set's ▶ or ■ on the set you are on: the set tick's circle with the next set's 2 px accent ring and
     /// faint accent tint (APEX README, "Workout session, set ticks" and "timed sets"), in a 44 pt tap area.
     struct LabRoundControl: View {
-        let symbol: String
+        let glyph: SetGlyph.Kind
         let action: () -> Void
 
         /// The next set's ring, from the README.
@@ -15,8 +15,7 @@
                 ZStack {
                     Circle().fill(Tokens.Color.accentTint)
                     Circle().strokeBorder(Tokens.Color.accent, lineWidth: Self.ringWidth)
-                    Image(systemName: symbol)
-                        .font(Tokens.Typography.eyebrow)
+                    SetGlyph(kind: glyph)
                         .foregroundStyle(Tokens.Color.accent)
                         .contentTransition(.opacity)
                 }

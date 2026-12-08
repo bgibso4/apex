@@ -8,8 +8,10 @@ import SwiftUI
 struct SegmentSwitch<Value: Hashable>: View {
     let segments: [(title: String, value: Value)]
     @Binding var selection: Value
-    /// A segment's height: the preview demo's 30, unless the screen's own demo draws another.
-    var segmentHeight: CGFloat = 30
+    /// A segment's height: the preview demo's 30 (`size.segment`), unless the screen's own demo draws another:
+    /// `size.segment-compact` (28) for the chips and Settings' units, `SegmentSwitchMetric.tonalSegmentHeight` for the
+    /// set editor.
+    var segmentHeight = Tokens.Size.segment
     /// The picked segment's fill: Progress's chips take the demo's 13% (Ben, 2026-12-03: decisions page, card 26).
     var lit = Tokens.Color.segmentLit
 

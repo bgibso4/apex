@@ -30,9 +30,6 @@ struct ProgramCardContent: View {
         static let barsToStats: CGFloat = 14
     }
 
-    /// The line's leading: the demo sets 12 pt text on a line 1.45 times as tall, about 3 pt more than SF's own.
-    private static let lineSpacing: CGFloat = 3
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Gap.eyebrowToTag) {
@@ -51,7 +48,7 @@ struct ProgramCardContent: View {
                 Text(line)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(Tokens.Color.textSecondary)
-                    .lineSpacing(Self.lineSpacing)
+                    .lineSpacing(Tokens.Typography.helperLineSpacing)
                     .padding(.top, Gap.nameToLine)
                 if !card.focus.isEmpty {
                     FocusTags(tags: card.focus)

@@ -20,8 +20,6 @@ struct RunDetailSheet: View {
         static let labelTop: CGFloat = 16
         static let labelToNote: CGFloat = 8
         static let note = EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
-        /// The note's `line-height:1.4` on 15.
-        static let noteLeading: CGFloat = 6
     }
 
     var body: some View {
@@ -40,8 +38,8 @@ struct RunDetailSheet: View {
                         .padding(.top, Metric.labelTop)
                         .padding(.bottom, Metric.labelToNote)
                     Text(note)
-                        .font(Tokens.Typography.lead.weight(.regular))
-                        .lineSpacing(Metric.noteLeading)
+                        .font(Tokens.Typography.formNote)
+                        .lineBox(Tokens.Typography.formNoteLineSpacing)
                         .foregroundStyle(Tokens.Color.text)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Metric.note)

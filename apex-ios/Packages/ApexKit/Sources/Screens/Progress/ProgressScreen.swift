@@ -21,8 +21,6 @@ struct ProgressScreen: View {
         static let periodIntoTitle: CGFloat = 10
         static let periodPastEdge: CGFloat = 8
         static let periodToChips: CGFloat = 12
-        /// The chips: `height:28px`.
-        static let chip: CGFloat = 28
         /// The hero card: `padding:12px 0`.
         static let hero = EdgeInsets.card(top: 12, bottom: 12, sides: 0)
         static let sectionTop: CGFloat = 14
@@ -93,7 +91,7 @@ struct ProgressScreen: View {
                     } set: { chip in
                         withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
                     },
-                    segmentHeight: Metric.chip,
+                    segmentHeight: Tokens.Size.segmentCompact,
                     lit: Tokens.Color.chipLit
                 )
             }

@@ -64,17 +64,30 @@ func color(_ name: String, _ value: Any) -> String {
 
 let weights = [400: "regular", 500: "medium", 600: "semibold", 700: "bold", 800: "heavy"]
 
-/// Fixed sizes (no Dynamic Type) and tabular numerals, always.
+/// Fixed sizes (no Dynamic Type) and tabular numerals, always. A `line-height` is the demo's CSS one, a multiple of
+/// the size; it becomes the spacing SwiftUI adds between lines, worked from the font's own line at run time
+/// (`TextLeading`), never by hand.
 func typography(_ name: String, _ value: Any) -> [String] {
     let what = "type \(name)"
-    let style = record(value, what, keys: ["size", "weight", "tracking"])
+    let style = record(value, what, keys: ["size", "weight", "tracking", "line-height"])
     guard let weight = (style["weight"] as? Int).flatMap({ weights[$0] }) else {
         fail("\(what) weight must be one of \(weights.keys.sorted())")
     }
     let size = number(style["size"], "\(what) size")
-    let font = "\(camelCased(name)) = Font.system(size: \(size), weight: .\(weight)).monospacedDigit()"
-    guard let tracking = style["tracking"] else { return [font] }
-    return [font, "\(camelCased(name))Tracking: CGFloat = \(number(tracking, "\(what) tracking"))"]
+    var lines = ["\(camelCased(name)) = Font.system(size: \(size), weight: .\(weight)).monospacedDigit()"]
+    if let tracking = style["tracking"] {
+        lines.append("\(camelCased(name))Tracking: CGFloat = \(number(tracking, "\(what) tracking"))")
+    }
+    if let lineHeight = style["line-height"] {
+        let multiple = number(lineHeight, "\(what) line-height")
+        // Broken after the parenthesis, as `color` is: the longer names do not fit on one line.
+        lines.append(
+            """
+            \(camelCased(name))LineSpacing: CGFloat = TextLeading.spacing(
+                        lineHeight: \(multiple), size: \(size), weight: .\(weight))
+            """)
+    }
+    return lines
 }
 
 func animation(_ name: String, _ value: Any) -> String {

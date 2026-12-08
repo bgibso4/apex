@@ -21,8 +21,6 @@ struct EstimatedMaxCard: View {
         static let textTop: CGFloat = 14
         static let textBottom: CGFloat = 6
         static let paragraphs: CGFloat = 10
-        /// 13 pt at `line-height:1.5` is 19.5, over the system's 15.5 for the font (as `NoteLine` works it).
-        static let lineSpacing: CGFloat = 4
         /// Open, the chevron points up.
         static let chevronOpen: Double = 180
     }
@@ -100,7 +98,7 @@ struct EstimatedMaxCard: View {
         text
             .font(Tokens.Typography.note)
             .foregroundStyle(Tokens.Color.textSecondary)
-            .lineSpacing(Metric.lineSpacing)
+            .lineSpacing(Tokens.Typography.noteLineSpacing)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

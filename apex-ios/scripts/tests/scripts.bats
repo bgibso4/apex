@@ -167,6 +167,15 @@ fails_untouched() {
   [ "$output" -eq 0 ]
 }
 
+@test "a type with a line height gets the spacing between its lines, worked from the font's own line" {
+  generate "${TOKENS/\"size\": 9.5,/\"size\": 9.5, \"line-height\": 1.5,}"
+  [ "$status" -eq 0 ]
+  has_line "static let bodyLineSpacing: CGFloat = TextLeading.spacing("
+  has_line "lineHeight: 1.5, size: 9.5, weight: .regular)"
+  # Only the type that names one.
+  [ "$(grep -c 'LineSpacing' Tokens.swift)" -eq 1 ]
+}
+
 @test "an 8-digit colour carries its alpha" {
   generate
   has_line ".sRGB, red: 0x65 / 255, green: 0x9B / 255, blue: 0xC8 / 255, opacity: 0x1A / 255)"
@@ -188,6 +197,10 @@ fails_untouched() {
 
 @test "the generator fails on a colour that is not 6 or 8 hex digits" {
   fails_untouched "${TOKENS/\#14161B/#14161}" "#14161"
+}
+
+@test "the generator fails on a line height that is not a number" {
+  fails_untouched "${TOKENS/\"size\": 9.5,/\"size\": 9.5, \"line-height\": \"tall\",}" "line-height"
 }
 
 @test "the generator fails on an unknown curve" {

@@ -23,8 +23,6 @@ struct EstimatedMaxCard: View {
         static let paragraphs: CGFloat = 10
         /// 13 pt at `line-height:1.5` is 19.5, over the system's 15.5 for the font (as `NoteLine` works it).
         static let lineSpacing: CGFloat = 4
-        /// The chevron: a 12 px `M6 9l6 6 6-6`.
-        static let chevron: CGFloat = 12
         /// Open, the chevron points up.
         static let chevronOpen: Double = 180
     }
@@ -70,9 +68,7 @@ struct EstimatedMaxCard: View {
                         .font(Tokens.Typography.field)
                         .foregroundStyle(Tokens.Color.textSoft)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down")
-                        .font(Tokens.Typography.eyebrow)
-                        .frame(width: Metric.chevron, height: Metric.chevron)
+                    RowChevron(direction: .down)
                         .foregroundStyle(Tokens.Color.textMuted)
                         .rotationEffect(.degrees(explanationOpen ? Metric.chevronOpen : 0))
                 }

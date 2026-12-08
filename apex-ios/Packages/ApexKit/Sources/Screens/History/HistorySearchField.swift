@@ -14,15 +14,11 @@ struct HistorySearchField: View {
         static let height: CGFloat = 40
         static let sidePadding: CGFloat = 14
         static let gap: CGFloat = 8
-        static let glass: CGFloat = 16
     }
 
     var body: some View {
         HStack(spacing: Metric.gap) {
-            Image(systemName: "magnifyingglass")
-                .resizable()
-                .scaledToFit()
-                .frame(width: Metric.glass, height: Metric.glass)
+            SearchGlass()
                 .foregroundStyle(Tokens.Color.textSecondary)
             TextField(
                 "",

@@ -24,8 +24,6 @@ struct HistoryFilterSheet: View {
         static let footBottom: CGFloat = 18
         static let resetRow: CGFloat = 44
         static let quarterTurn = Angle.degrees(90)
-        /// The demo's chevron: a 16 px drawing whose stroke spans about 12.
-        static let chevron: CGFloat = 12
     }
 
     var body: some View {
@@ -53,11 +51,7 @@ struct HistoryFilterSheet: View {
                         .font(Tokens.Typography.lead)
                         .foregroundStyle(Tokens.Color.text)
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .resizable()
-                        .scaledToFit()
-                        .font(Tokens.Typography.lead)
-                        .frame(width: Metric.chevron, height: Metric.chevron)
+                    RowChevron()
                         .foregroundStyle(Tokens.Color.textSecondary)
                         .rotationEffect(section.isOpen ? Metric.quarterTurn : .zero)
                 }

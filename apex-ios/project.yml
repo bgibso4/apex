@@ -51,8 +51,19 @@ targets:
         product: Screens
       - package: ApexKit
         product: TestSupport
+      - package: ApexKit
+        product: Whoop
       # The lock-screen card's extension, embedded in the app.
       - target: ApexWidgets
+    # WHOOP's Worker key, from this Mac's login Keychain into the built Info.plist only (Ben, 2026-12-08): never in
+    # the repo. Without it the app builds, WHOOP unavailable. After the plist is made (its input), before signing.
+    postBuildScripts:
+      - name: WHOOP Worker key
+        script: '"${SRCROOT}/scripts/whoop-worker-key.sh"'
+        inputFiles:
+          - $(SRCROOT)/scripts/whoop-worker-key.sh
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -71,6 +82,9 @@ targets:
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+        # The Worker key's phase reads the login Keychain and writes the built plist, which the script sandbox
+        # forbids; the app target has no other script.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
 
   # The widget extension: the phone runs it to draw the lock-screen card and the Dynamic Island (issue 153). It
   # reads nothing: the app hands the Live Activity all it shows, and the extension never opens the database.
@@ -178,3 +192,4 @@ schemes:
         - package: ApexKit/StoreTests
         - package: ApexKit/ScreenModelsTests
         - package: ApexKit/TestSupportTests
+        - package: ApexKit/WhoopTests

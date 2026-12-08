@@ -28,9 +28,14 @@ public nonisolated struct BackupSchedule: Sendable {
     /// The copy `event` asks for, or nil when nothing changed since the last copy.
     public func copies(on event: Event) -> Copy? {
         switch event {
-        case .workoutFinished: Copy(changes: changes)
-        case .wentToBackground: changes == copiedChanges ? nil : Copy(changes: changes)
+        case .workoutFinished: copy()
+        case .wentToBackground: changes == copiedChanges ? nil : copy()
         }
+    }
+
+    /// A copy whatever changed: a finished workout's, or one asked for.
+    public func copy() -> Copy {
+        Copy(changes: changes)
     }
 
     /// `copy` was made: the changes it covers are in a copy. A copy that failed is never told, so its changes stay.

@@ -44,6 +44,8 @@ package enum StoreError: Error, Equatable {
     case notAdded(String)
     /// Swap of an added exercise with a set of it logged: those sets would be lost.
     case setsLogged(String)
+    /// A restore from a copy SQLite finds damaged.
+    case notASoundCopy
 }
 
 /// The app shows a failure's reason as it is (`StorageFailure`), so each case says what happened.
@@ -51,6 +53,7 @@ extension StoreError: CustomStringConvertible {
     package var description: String {
         switch self {
         case .newerSchema: "A newer build of the app has changed this database, and this build cannot use it."
+        case .notASoundCopy: "The copy is damaged: nothing was restored."
         case .notADay(let text): "The database holds a day that no calendar has: \(text)"
         case .notAWeekday(let text): "The database holds a day of the week that no week has: \(text)"
         case .notStarted: "No workout was started: no program is active, or a workout is already in progress."

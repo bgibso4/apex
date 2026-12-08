@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The search field's glass, as every demo draws it (history.dc.html, exercises.dc.html, live.dc.html: a 16 px box on
+/// The search field's glass, as every demo's search field draws it (history.dc.html, exercises.dc.html, live.dc.html: a 16 px box on
 /// a 24 grid, a circle of 7 at (11, 11) and `M20 20l-3.6-3.6`, stroke 2.4, round caps). SF Symbols' magnifying
 /// glass fills its frame and drew about a quarter larger. Coloured by the field's foreground style.
 struct SearchGlass: View {

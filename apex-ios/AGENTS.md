@@ -156,7 +156,7 @@ A reference is `SnapshotTests/__Snapshots__/<Screen>PictureTests/state.<name>.pn
 ## Keeping it fast
 
 - Time is judged on Ben's Mac, per test (issue 101). CI runs no simulator test and judges no time.
-- Two limits, in `scripts/test-times.py`: a journey may take 20 s; a picture test 2 s for each state it draws, counted as the reference images of its class. Each class's time: `docs/areas/keeping-it-fast.md`.
+- Two limits, in `scripts/test-times.py`: a journey's steps may take 12 s, its launches not counted (Ben, 2026-12-08, issue 302); a picture test 2 s for each state it draws, counted as the reference images of its class. Each class's time: `docs/areas/keeping-it-fast.md`.
 - Every simulator run prints the report: the total, how many passed, and the five slowest tests with their limits. The total has no limit; it is printed so that growth is seen.
 - A run is never green when no test ran, a test did not pass or was skipped, or a test is over its limit. That holds for every run, and `make gate` then posts a failure.
 - Over a limit: speed the test up, split a journey that walks two flows, or move the behaviour to a Mac test. Changing a limit needs Ben.

@@ -42,12 +42,17 @@ STUB
 printf '%s' "${STUB_AFFECTED:-}"
 STUB
   # Stub xcresulttool: prints the test results of STUB_RESULTS, one of the time report's fixtures; from a steady's
-  # second run on, those of STUB_LATER_RESULTS when it is set.
+  # second run on, those of STUB_LATER_RESULTS when it is set. Asked for a test's activities (its id the last
+  # argument), it prints that test's line of the fixture's activities, and nothing when it has none.
   cat >"$FIX/bin/xcresulttool" <<'STUB'
 #!/usr/bin/env bash
 results="${STUB_RESULTS:-seven}"
 [ "$(grep -c test-without-building "$CALLS")" -le 1 ] || results="${STUB_LATER_RESULTS:-$results}"
-cat "$TIMES/$results.json"
+case " $* " in
+*" activities "*) grep -F "\"testIdentifier\":\"${@: -1}\"" "$TIMES/$results.activities.json" 2>/dev/null ;;
+*) cat "$TIMES/$results.json" ;;
+esac
+exit 0
 STUB
   # Stub boot: logs the call beside xcodebuild's and exits STUB_BOOT_STATUS.
   cat >"$FIX/bin/boot" <<'STUB'
@@ -282,8 +287,22 @@ until_in() {
 @test "a test over its time limit fails the run, though xcodebuild passed" {
   STUB_RESULTS=over-limits sim gate
   [ "$status" -eq 1 ]
-  [[ "$output" == *"error: JourneyTests/testFlow() took 20.5 s; a journey may take 20 s"* ]] || false
+  [[ "$output" == *"error: JourneyTests/testFlow() took 12.1 s of steps (20.5 s with 8.4 s launching); a journey's steps may take 12 s"* ]] || false
   [ "$(cut -f6 .build/test-runs.log)" = 1 ]
+}
+
+@test "the report judges each journey on its steps, from its activities in the result bundle, kept beside it" {
+  STUB_RESULTS=launches sim gate
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"  25.0 s  JourneyTests/testRelaunch() (15.0 s launching · 10.0 s of steps, limit 12 s)"* ]] || false
+  [ "$(wc -l <.build/results/gate.xcresult.activities.json)" -ge 2 ]
+  grep -q '"testIdentifier":"JourneyTests/testLastIsOpen()"' .build/results/gate.xcresult.activities.json
+}
+
+@test "a journey with no launch among its activities is judged on its whole time" {
+  STUB_RESULTS=no-launch sim gate
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"took 12.5 s of steps (12.5 s with 0.0 s launching)"* ]] || false
 }
 
 @test "the report counts a picture test's states from the references folder" {
@@ -341,7 +360,7 @@ until_in() {
   [ -d .build/results/steady-3.xcresult ]
   ONLY="ApexUITests/A" RUNS=1 sim steady
   [ "$(echo .build/results/steady-*.xcresult)" = ".build/results/steady-1.xcresult" ]
-  [ "$(echo .build/results/steady-*.json)" = ".build/results/steady-1.xcresult.json" ]
+  [ "$(echo .build/results/steady-*.json)" = ".build/results/steady-1.xcresult.activities.json .build/results/steady-1.xcresult.json" ]
 }
 
 @test "steady with no ONLY, or a RUNS that is not a whole number above zero, is a usage error" {
@@ -480,7 +499,7 @@ gate_turn_of() {
   readings "5 40.00 0"
   APEX_CALM_CAP=0 STUB_RESULTS=over-limits sim gate
   [ "$status" -eq 1 ]
-  [[ "$output" == *"a journey may take 20 s"* ]] || false
+  [[ "$output" == *"a journey's steps may take 12 s"* ]] || false
   [[ "$output" == *"BUSY and only over time limits: this run may be repeated once (Ben, 2026-11-30)."*"· BUSY: not calm"* ]] || false
   [ "$(cut -f6 .build/test-runs.log)" = 1 ]
 }

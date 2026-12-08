@@ -2,7 +2,7 @@ import Core
 
 /// Where the app reads a day's recovery from: a wearable's service, or in a Debug build the sample numbers. Home's
 /// Recovery card reads only this, so the source behind it can change without the card changing (AGENTS.md, "Hard
-/// rules": everything outside the app is reached through a gateway). Whoop's arrives with segment 16, behind it.
+/// rules": everything outside the app is reached through a gateway). WHOOP's is behind it (`WhoopAccount`, segment 16).
 public protocol RecoverySource: Sendable {
     /// Who measured it, as the card names it at its right: "Whoop".
     var name: String { get }
@@ -12,6 +12,6 @@ public protocol RecoverySource: Sendable {
     ///
     /// Synchronous, as every read the screens make is (AGENTS.md, "Data"): a source answers from what the phone
     /// already holds. A source whose data lives on a server keeps a copy on the phone and brings it up to date on
-    /// its own; how that copy is kept, and how Home learns it changed, is segment 16's to put to Ben.
+    /// its own (`RecoveryAccount.update()`, which Home asks for at every read and reads again after).
     func recovery(on day: Day, days: Int) throws -> RecoveryReport?
 }

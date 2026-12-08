@@ -27,6 +27,8 @@ extension DesignedState {
         // Notifications allowed, as the demo draws Rest timer and Pain check-in on; set now, since the picture is
         // drawn before Settings' first read of it could answer.
         home.notifications = AllowedNotifications()
+        // WHOOP connected, as the demo opens (`whoop: 'on'`): a stand-in that reaches nothing.
+        home.recoveryAccount = StandInAccount(.connected)
         home.openSettings()
         if case .settings(let settings) = home.path.last { settings.permission = .allowed }
         if self == .settingsBringOverReport { home.path.append(.bringOverReport(Self.broughtOver)) }

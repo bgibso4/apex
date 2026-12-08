@@ -30,6 +30,12 @@ import Training
     /// store is empty again (the last run or workout deleted). A read that fails hides it: the store refuses a
     /// database holding a record anyway.
     public private(set) var offersBringOver = false
+    /// Connections' WHOOP row; nil with no account, where the row waits as drawn.
+    public let connection: ConnectionModel?
+    /// The account was connected or disconnected: Home sets it, to read its card again.
+    var accountChanged: () -> Void = {} {
+        didSet { connection?.changed = accountChanged }
+    }
 
     private let storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport
     private let notifications: any Notifications
@@ -38,10 +44,12 @@ import Training
     init(
         storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport,
         notifications: any Notifications,
+        account: (any RecoveryAccount)? = nil,
         version: String,
         zone: @escaping () -> TimeZone
     ) {
         self.storage = storage
+        connection = account.map(ConnectionModel.init(account:))
         self.notifications = notifications
         self.version = version
         bringOver = BringOverModel(importer: storage, zone: zone)
@@ -50,9 +58,16 @@ import Training
         readWhetherEmpty()
     }
 
-    /// The store rang its bell: a write may have given APEX its first record.
+    /// The store rang its bell, or the app came back: a write may have given APEX its first record, and the
+    /// account may have been signed out meanwhile.
     public func storageChanged() {
         readWhetherEmpty()
+        readAccount()
+    }
+
+    /// The account's readings were updated: it may have been signed out.
+    func readAccount() {
+        connection?.read()
     }
 
     private func readWhetherEmpty() {

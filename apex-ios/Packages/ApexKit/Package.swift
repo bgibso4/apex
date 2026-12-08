@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "ScreenModels", targets: ["ScreenModels"]),
         .library(name: "Screens", targets: ["Screens"]),
         .library(name: "TestSupport", targets: ["TestSupport"]),
+        .library(name: "Whoop", targets: ["Whoop"]),
     ],
     dependencies: [
         // Imported by Store and its tests only: Store is its gateway (scripts/gateways.txt).
@@ -30,6 +31,8 @@ let package = Package(
         .target(name: "Training", dependencies: ["Core"], swiftSettings: moduleSettings),
         // Store implements the storage protocols Training defines. It never depends on ScreenModels.
         .target(name: "Store", dependencies: ["Core", "Training", grdb], swiftSettings: moduleSettings),
+        // WHOOP's gateway: its web API, the Worker and the Keychain. Only the app and its tests import it.
+        .target(name: "Whoop", dependencies: ["Core", "Training"], swiftSettings: moduleSettings),
         .target(name: "ScreenModels", dependencies: ["Core", "Training"], swiftSettings: mainActorSettings),
         .target(
             name: "TestSupport",
@@ -56,6 +59,7 @@ let package = Package(
             dependencies: ["Core", "Training", "Store", "ScreenModels", "TestSupport"],
             swiftSettings: mainActorSettings
         ),
+        .testTarget(name: "WhoopTests", dependencies: ["Core", "Training", "Whoop"], swiftSettings: moduleSettings),
         .testTarget(
             name: "TestSupportTests",
             dependencies: ["Training", "ScreenModels", "TestSupport"],

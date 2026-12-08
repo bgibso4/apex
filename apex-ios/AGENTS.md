@@ -83,6 +83,7 @@ Every simulator test run waits its turn on the Mac ("Keeping it fast") and ends 
 | `Store` | `Core`, `Training`, GRDB |
 | `ScreenModels` | `Core`, `Training` |
 | `TestSupport` | `Core`, `Training`, `Store`, `ScreenModels` |
+| `Whoop` | `Core`, `Training` (WHOOP's gateway: the app alone imports it) |
 | `Screens` | `Core`, `ScreenModels`, `TestSupport` |
 
 A module exists only once it has code. `Screens` takes `TestSupport` for its previews, and the app for `-State`; a Release build ignores that flag.

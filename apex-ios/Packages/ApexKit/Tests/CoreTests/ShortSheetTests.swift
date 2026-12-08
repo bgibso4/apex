@@ -40,4 +40,39 @@ struct ShortSheetTests {
         let scrolledThen = then.scrolls(fieldBottom: Self.fieldBottom, visibleBottom: Self.content - Self.bar)
         #expect(scrolledThen)
     }
+
+    // Where a short sheet opens and rests (Ben, 2026-12-07, after the recordings: "I would preferably like to have
+    // it tall enough, right from the beginning, to show all the content"): its own height, capped at full. The
+    // simulator's full height is 778.
+    private static let full = 778.0
+
+    @Test func aSheetOpensAtItsOwnHeightSoAllItsContentShows() {
+        let sheet = ShortSheet(header: Self.header, content: 440, keyboardBar: 0)
+        #expect(sheet.rest(full: Self.full) == .content(501))
+    }
+
+    @Test func aSheetTallerThanFullOpensAtFull() {
+        #expect(ShortSheet(header: Self.header, content: 900, keyboardBar: 0).rest(full: Self.full) == .full)
+    }
+
+    @Test func aSheetExactlyFullRestsAtItsContent() {
+        #expect(ShortSheet(header: Self.header, content: 717, keyboardBar: 0).rest(full: Self.full) == .content(778))
+    }
+
+    /// Issue 357 kept: a sheet grows by the keyboard's bar while a field types.
+    @Test func aSheetGrowsByTheBarWhileAFieldTypes() {
+        let typing = ShortSheet(header: Self.header, content: 300, keyboardBar: Self.bar)
+        #expect(typing.rest(full: Self.full) == .content(405))
+    }
+
+    /// The bar is left out of the choice: a sheet taller than full stays at full while a field types.
+    @Test func aSheetTallerThanFullStaysAtFullWhileAFieldTypes() {
+        #expect(ShortSheet(header: Self.header, content: 900, keyboardBar: Self.bar).rest(full: Self.full) == .full)
+    }
+
+    /// A sheet that fits grows by the bar past full while a field types: it keeps its own height and its content.
+    @Test func aSheetThatFitsGrowsByTheBarEvenPastFull() {
+        let typing = ShortSheet(header: Self.header, content: 700, keyboardBar: Self.bar)
+        #expect(typing.rest(full: Self.full) == .content(805))
+    }
 }

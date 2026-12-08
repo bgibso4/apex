@@ -27,6 +27,13 @@ import Training
             remind()
         }
     }
+    /// The wearable's account (WHOOP, segment 16): Settings' row, and what every read of Home brings up to date. The
+    /// app sets it, with the recovery source that reads it (`RecoverySources.app(isDebugBuild:account:)`).
+    public var recoveryAccount: (any RecoveryAccount)? {
+        didSet { updateRecovery() }
+    }
+    /// The update of the account's readings under way, the last asked.
+    @ObservationIgnored private var updating: Task<Void, Never>?
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
     var showWorkout: () -> Void = {}
     /// Starts today's session as the Workout tab's Start Workout does, and shows the tab, now the live workout. The
@@ -167,6 +174,7 @@ import Training
         checkIn.refresh()
         remind()
         readRecovery()
+        updateRecovery()
         for case .history(let history) in path {
             history.storageChanged()
         }
@@ -218,9 +226,36 @@ import Training
         }
     }
 
+    /// Brings the account's readings up to date, off the screen's way (the account asks nothing when it did so
+    /// lately), and reads the card again when they changed: at launch, at every read and after Connect.
+    private func updateRecovery() {
+        guard let recoveryAccount else { return }
+        updating = Task { [weak self] in
+            guard await recoveryAccount.update() else { return }
+            self?.recoveryChanged()
+        }
+    }
+
+    // periphery:ignore - awaited by the Mac tests, which check what an update changed
+    /// Waits for the update asked last.
+    public func recoveryUpdated() async { await updating?.value }
+
+    /// The account was connected, signed out or disconnected, or its readings changed: the card and Settings' row
+    /// read again.
+    private func recoveryChanged() {
+        readRecovery()
+        for case .settings(let settings) in path {
+            settings.readAccount()
+        }
+    }
+
     /// Home's gear: Settings.
     public func openSettings() {
-        let settings = programs.settings(version: version, notifications: notifications)
+        let settings = programs.settings(version: version, notifications: notifications, account: recoveryAccount)
+        settings.accountChanged = { [weak self] in
+            self?.recoveryChanged()
+            self?.updateRecovery()
+        }
         settings.bringOver.showReport = { [weak self] in self?.path.append(.bringOverReport($0)) }
         path.append(.settings(settings))
     }

@@ -8,6 +8,7 @@ import SwiftUI
 import TestSupport
 import Training
 import UIKit
+import Whoop
 
 @main
 struct ApexApp: App {
@@ -21,6 +22,12 @@ struct ApexApp: App {
 
     /// The version and build Settings shows, "0.1.0 (1)": `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`
     /// (project.yml), which the build writes into the bundle's Info.plist.
+    /// The Worker's key, which the build put in the built Info.plist from the Mac's Keychain
+    /// (`scripts/whoop-worker-key.sh`); empty when it had none, and WHOOP is then unavailable. Never logged.
+    private static var whoopKey: String {
+        Bundle.main.object(forInfoDictionaryKey: "WhoopWorkerKey") as? String ?? ""
+    }
+
     private static var version: String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? ""
@@ -158,17 +165,21 @@ struct ApexApp: App {
         // Resources' link previews, through their one gateway (Ben's pick A, 2026-12-04): Apple's own, on the phone.
         // A UI test's app reaches no page: none is fetched, and every link keeps today's row.
         programs.linkPreviews = options.isUITest ? NoLinkPreviews() : SystemLinkPreviews()
-        // Recovery is read through its gateway. A Debug build reads the sample numbers, a Release build nothing,
-        // until Whoop's source exists (segment 16): the one switch, `RecoverySources.app(isDebugBuild:)`.
+        // Recovery is read through its gateway: WHOOP's readings once connected, in both builds (segment 16); until
+        // then a Debug build reads the sample numbers and a Release build nothing. The one switch,
+        // `RecoverySources.app(isDebugBuild:account:)`. A UI test's app reaches no network: it has no account.
+        let whoop = options.isUITest ? nil : WhoopAccount(configuration: WhoopConfiguration(workerKey: Self.whoopKey))
         // A workout in progress is shown on the lock screen; notifications, through their one gateway: a rest's end
         // while Settings' Rest timer is on (issue 153), a workout open two hours (issue 283), and the check-in's
         // morning, which Home schedules. A UI test's app shows none of them, and asks no permission.
         let notifications = options.isUITest ? nil : SystemNotifications()
         let app = AppModel(
-            home: HomeModel(programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild)),
+            home: HomeModel(
+                programs: programs, recovery: RecoverySources.app(isDebugBuild: Self.isDebugBuild, account: whoop)),
             bell: bell,
             presence: Self.presence(notifications, settings: store))
         app.home.version = Self.version
+        app.home.recoveryAccount = whoop
         if let notifications {
             notifications.opened = { [weak app] kind in app?.open(kind) }
             app.home.notifications = notifications

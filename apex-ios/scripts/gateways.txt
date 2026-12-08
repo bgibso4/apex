@@ -34,6 +34,10 @@ Training free
 # model reaches it only through a protocol Training defines.
 Store App/ Packages/ApexKit/Sources/TestSupport/ Packages/ApexKit/Tests/
 
+# WHOOP's gateway (segment 16): its web API, the Worker and the Keychain behind `WhoopAccount`, which the app wires
+# in as a RecoveryAccount and a RecoverySource. Nothing else imports it.
+Whoop App/ Packages/ApexKit/Tests/WhoopTests/
+
 # The package's own manifest.
 PackageDescription Packages/ApexKit/Package.swift
 
@@ -60,11 +64,14 @@ LinkPresentation Packages/ApexKit/Sources/Screens/LinkPreviews/
 # The backup's iCloud Drive folder (issue 224, Ben's pick A): FileManager's ubiquity container, through Foundation,
 # so no import line holds it. Review holds it to Training/Backup/ICloudDrive.swift, behind BackupDestination.
 
+# WHOOP's sign-in kept in the Keychain (Ben, 2026-12-08): the one file, behind Whoop's TokenVault.
+Security Packages/ApexKit/Sources/Whoop/KeychainTokenVault.swift
+# Apple's secure sign-in sheet (Ben, 2026-12-08): SystemWebSignIn, behind Core's WebSignIn.
+AuthenticationServices Packages/ApexKit/Sources/Screens/SignIn/
+
 # Not in use, and known to be coming. Each is a technology choice that goes to Ben before its segment starts
 # (docs/roadmap.md).
-AuthenticationServices -
 Charts -
 CloudKit -
 MetricKit -
-Security -
 SQLite3 -

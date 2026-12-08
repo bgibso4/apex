@@ -59,7 +59,11 @@ Packages/ApexKit/              all logic, one local package (Package.swift)
                                Mac-buildable
   Sources/TestSupport/         DesignedState, the Swift side of the state catalog, and fixtures (the mocks' sample
                                programs; the sample recovery, SampleRecovery, and the app's one switch for it,
-                               RecoverySources). Mac-buildable
+                               RecoverySources; StandInAccount, a wearable's account that reaches nothing).
+                               Mac-buildable
+  Sources/Whoop/               WHOOP's gateway (segment 16): WhoopAccount, its sign-in, the Worker, the Keychain
+                               (KeychainTokenVault) and the v2 readings. Imported by the app and its tests alone.
+                               Mac-buildable
   Sources/Screens/             SwiftUI views, one folder per screen. Program/ is the page a program's preview
                                and its overview are both built on (ProgramPage). Session/ draws a session laid out
                                (SessionPlanView) and its preview's page. Workout/ is the Workout tab. iOS-only
@@ -115,6 +119,8 @@ scripts/gate-turn.sh           the gate-turn lock: every target that loads the M
 scripts/mac-gate.sh            `make gate`: runs every simulator test, then posts the result on the pushed commit
 scripts/affected-tests.sh      which test classes a branch's changes can affect, from scripts/test-map.txt
 scripts/build-fingerprint.sh   whether the last simulator build still matches the sources (for retest)
+scripts/whoop-worker-key.sh    the Apex target's build phase: the Worker's key from the Mac's Keychain into the built
+                               Info.plist, never the repo
 scripts/test-times.py          the time report every simulator run ends with, and the two time limits
 scripts/compare-snapshot.swift a state's recorded picture beside its mock
 scripts/frames.sh              a contact sheet of frames from a simulator recording

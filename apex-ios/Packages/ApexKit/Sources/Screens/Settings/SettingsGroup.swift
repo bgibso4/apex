@@ -35,7 +35,7 @@ extension SettingsGroup {
     private func foot(_ text: Text) -> some View {
         text
             .font(Tokens.Typography.helper.weight(.regular))
-            .lineSpacing(GroupMetric.footerLeading)
+            .lineSpacing(Tokens.Typography.helperLineSpacing)
             .foregroundStyle(Tokens.Color.textMuted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, GroupMetric.footerSides)
@@ -53,6 +53,4 @@ enum GroupMetric {
     /// The page's gap and the footer's margin over it.
     fileprivate static let cardToFooter: CGFloat = 16
     fileprivate static let footerSides: CGFloat = 4
-    /// 12 pt at a line height of 1.45 is 17.4 pt, about 3 more than the font's own line.
-    fileprivate static let footerLeading: CGFloat = 3
 }

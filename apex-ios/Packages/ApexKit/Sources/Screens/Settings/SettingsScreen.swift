@@ -134,14 +134,13 @@ struct SettingsScreen: View {
     private var connections: some View {
         SettingsGroup(
             label: "Connections",
-            footer: "WHOOP brings recovery, sleep and strain. Apple Health gets your workouts and runs."
+            footer: "WHOOP brings recovery, sleep and strain. Apple Health gets your workouts and runs.",
+            notice: model.connection?.line.map { AttributedString($0) }
         ) {
-            SettingsRow(name: "WHOOP") {
-                Button("Connect") {}
-                    .font(Tokens.Typography.lead)
-                    .buttonStyle(.borderless)
-                    .tint(Tokens.Color.accent)
-                    .disabled(true)
+            if let connection = model.connection {
+                ConnectionRow(model: connection)
+            } else {
+                ConnectionRow.waiting("WHOOP")
             }
             SettingsRow(name: "Apple Health") { waitingSwitch }
         }

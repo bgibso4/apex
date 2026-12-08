@@ -170,6 +170,8 @@ enum Tokens {
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5
         static let lead = Font.system(size: 15, weight: .semibold).monospacedDigit()
+        static let leadLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.4, size: 15, weight: .semibold)
         static let lockMeta = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let lockNumeral = Font.system(size: 44, weight: .heavy).monospacedDigit()
         static let lockNumeralTracking: CGFloat = -1
@@ -191,13 +193,21 @@ enum Tokens {
         static let restName = Font.system(size: 14, weight: .semibold).monospacedDigit()
         static let reviewCreed = Font.system(size: 26, weight: .heavy).monospacedDigit()
         static let reviewCreedTracking: CGFloat = -0.3
+        static let reviewCreedLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.15, size: 26, weight: .heavy)
         static let reviewCreedLine = Font.system(size: 15, weight: .regular).monospacedDigit()
+        static let reviewCreedLineLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.45, size: 15, weight: .regular)
         static let reviewEyebrow = Font.system(size: 12, weight: .bold).monospacedDigit()
         static let reviewEyebrowTracking: CGFloat = 1.2
         static let reviewHero = Font.system(size: 72, weight: .heavy).monospacedDigit()
         static let reviewHeroTracking: CGFloat = -1.5
+        static let reviewHeroLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1, size: 72, weight: .heavy)
         static let reviewHeroUnit = Font.system(size: 28, weight: .bold).monospacedDigit()
         static let reviewLine = Font.system(size: 14, weight: .regular).monospacedDigit()
+        static let reviewLineLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.4, size: 14, weight: .regular)
         static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
         static let reviewNameTracking: CGFloat = -1
         static let rowAmount = Font.system(size: 16, weight: .bold).monospacedDigit()

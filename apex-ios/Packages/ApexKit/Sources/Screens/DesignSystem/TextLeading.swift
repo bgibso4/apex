@@ -24,3 +24,15 @@ enum TextLeading {
         }
     }
 }
+
+extension View {
+    /// The demo's whole CSS line box for a type token's `…LineSpacing`: the spacing between lines, and half of it
+    /// above the first line and below the last, where CSS puts its half-leading. Below the font's own line (the
+    /// review's 72 at `line-height:1`) the half above and below go negative and the box closes in on the glyphs, as
+    /// the demo draws it. SwiftUI draws lines no closer than the font's own, so between lines a negative spacing
+    /// counts as none: the creed's two lines are 31 apart where the demo's are 29.9. (`lineHeight(.exact)` gets
+    /// 29.9, but sets the lines 1.5 lower in their box than CSS does.)
+    func lineBox(_ spacing: CGFloat) -> some View {
+        lineSpacing(spacing).padding(.vertical, spacing / 2)
+    }
+}

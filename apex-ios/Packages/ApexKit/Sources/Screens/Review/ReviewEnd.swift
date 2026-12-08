@@ -7,10 +7,6 @@ struct ReviewEnd: View {
     let eyebrow: String
 
     private static let gap: CGFloat = 10
-    /// 1.15 × 26 − 26.
-    private static let creedSpacing: CGFloat = 3.9
-    /// 1.45 × 15 − 15.
-    private static let lineSpacing: CGFloat = 6.75
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.gap) {
@@ -18,11 +14,11 @@ struct ReviewEnd: View {
             Text(ProgramReview.creed)
                 .font(Tokens.Typography.reviewCreed)
                 .tracking(Tokens.Typography.reviewCreedTracking)
-                .lineSpacing(Self.creedSpacing)
+                .lineBox(Tokens.Typography.reviewCreedLineSpacing)
                 .foregroundStyle(Tokens.Color.text)
             Text(ProgramReview.creedLine)
                 .font(Tokens.Typography.reviewCreedLine)
-                .lineSpacing(Self.lineSpacing)
+                .lineBox(Tokens.Typography.reviewCreedLineLineSpacing)
                 .foregroundStyle(Tokens.Color.textSecondary)
         }
         .fixedSize(horizontal: false, vertical: true)

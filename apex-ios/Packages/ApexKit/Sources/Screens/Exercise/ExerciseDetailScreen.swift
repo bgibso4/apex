@@ -7,7 +7,7 @@ import SwiftUI
 /// link. Another section with nothing in it is left out, as no demo draws one empty. Remove's Undo is a bar at the
 /// foot of the page while it is offered.
 /// Design: design/export/app/exercise.dc.html. The page's column is the demo's (`gap:10px`); the period's row 24
-/// tall, past the page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall; a section's label 14 above it and 8
+/// tall, past the page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall (`size.segment-compact`); a section's label 14 above it and 8
 /// over its card (`margin:14px 2px -2px`).
 struct ExerciseDetailScreen: View {
     @Bindable var model: ExerciseDetailModel
@@ -16,7 +16,6 @@ struct ExerciseDetailScreen: View {
         static let gap: CGFloat = 10
         static let period: CGFloat = 24
         static let periodPastEdge: CGFloat = 8
-        static let chip: CGFloat = 28
         static let sectionTop: CGFloat = 4
         static let labelToCard: CGFloat = 8
     }
@@ -104,7 +103,7 @@ struct ExerciseDetailScreen: View {
             } set: {
                 model.pick($0)
             },
-            segmentHeight: Metric.chip
+            segmentHeight: Tokens.Size.segmentCompact
         )
         Group {
             if page.isMainLift {

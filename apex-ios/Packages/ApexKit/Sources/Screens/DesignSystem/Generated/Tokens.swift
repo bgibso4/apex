@@ -259,6 +259,8 @@ enum Tokens {
         static let recordTag: CGFloat = 16
         static let rowChevron: CGFloat = 12
         static let searchGlass: CGFloat = 16
+        static let segment: CGFloat = 30
+        static let segmentCompact: CGFloat = 28
         static let setPlay: CGFloat = 11
         static let setStop: CGFloat = 10
         static let tapTarget: CGFloat = 44

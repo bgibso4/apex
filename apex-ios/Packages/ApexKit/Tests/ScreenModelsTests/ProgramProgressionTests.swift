@@ -156,8 +156,27 @@ struct ProgramProgressionTests {
         )
 
         #expect(program.accessoryCount == 2)
-        #expect(program.accessories(inWeek: 1).count == 1)
+        #expect(program.accessoryCount(inWeek: 1) == 1)
         #expect(ProgramProgression(of: program, maxes: [:]).accessories?.title == "1 accessory")
+    }
+
+    /// A week whose accessories all stop short plans none: its sheet would list nothing, so there is no row.
+    @Test func aWeekThatPlansNoAccessoryHasNoRow() {
+        let program = Program(
+            id: "none",
+            name: "None",
+            goal: "Strength",
+            level: "Beginner",
+            line: "One week.",
+            blocks: [Program.Block("Base", weeks: 1, accessories: "3×12")],
+            weekStart: .sunday,
+            sessions: [
+                Program.Session("A", on: .monday, slots: [.single(.accessory(Exercise(id: "c", name: "C"), []))])
+            ]
+        )
+
+        #expect(program.accessoryCount == 1)
+        #expect(ProgramProgression(of: program, maxes: [:]).accessories == nil)
     }
 
     @Test func oneAccessoryIsNotPlural() {

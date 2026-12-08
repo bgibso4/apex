@@ -113,6 +113,6 @@ struct SampleProgramsTests {
         // Every exercise has work in each of the eleven weeks.
         #expect(pillars.planned(thursday, inWeek: 11).flatMap(\.members).count == 6)
         // Pillars' count is its sessions' (J10), never a stated one: some of them list exercises.
-        #expect(pillars.accessoryCount == pillars.accessories(inWeek: 11).count)
+        #expect(pillars.accessoryCount(inWeek: 11) == pillars.accessoryCount)
     }
 }

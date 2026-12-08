@@ -105,6 +105,7 @@ struct AccessoriesPlanTests: SummaryTesting {
             guard case .loaded(let progression) = content.progression else { throw NoSheet() }
             content.openAccessories()
             guard case .accessories(let plan) = content.sheet else { throw NoSheet() }
+            #expect(plan.rows.count > 1)
             #expect(progression.accessories?.title == "\(plan.rows.count) accessories")
         }
     }

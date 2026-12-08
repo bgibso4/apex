@@ -27,9 +27,9 @@ extension Program {
         }
     }
 
-    /// How many accessories week `number` plans: the length of `accessories(inWeek:)`, which Progression's
-    /// Accessories row says over the sheet it opens. A program whose sessions name no accessory (the mock's sample
-    /// programs, whose demos draw no sessions to count from) says its stated count for every week.
+    /// How many accessories week `number` plans: the length of `accessories(inWeek:)`. A program whose sessions
+    /// name no accessory has none to count, so its stated `accessoryCount` stands for every week (the mock's sample
+    /// programs, whose demos draw no sessions).
     public func accessoryCount(inWeek number: Int) -> Int {
         let named = sessions.contains { $0.exercises.contains(where: \.isAccessory) }
         return named ? accessories(inWeek: number).count : accessoryCount

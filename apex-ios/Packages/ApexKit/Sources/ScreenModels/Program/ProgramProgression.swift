@@ -30,7 +30,7 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
     /// Nil when no lift reads in pounds.
     public let note: String?
     public let lifts: [LiftRow]
-    /// Nil for a program with no accessories.
+    /// Nil for a program with no accessories in the week its sheet shows.
     public let accessories: AccessoriesRow?
 
     /// `maxes` is the est. 1RM, in pounds, of every lift that has one, its weights shown in `measures`. With
@@ -59,10 +59,9 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
         }
         let inPounds = program.mainLifts.contains { maxes[$0.lift.id] != nil }
         note = inPounds ? (progress == nil ? "From your est. 1RM" : "Planned weight") : nil
-        let accessoryCount = program.accessoryCount(inWeek: program.accessoriesWeek(during: progress))
-        accessories =
-            accessoryCount > 0
-            ? AccessoriesRow(of: program, count: accessoryCount, currentBlock: progress?.block) : nil
+        // The row counts what its sheet lists, for the same week, and is gone when that is none (J10).
+        let listed = program.accessoryCount(inWeek: program.accessoriesWeek(during: progress))
+        accessories = listed > 0 ? AccessoriesRow(of: program, count: listed, currentBlock: progress?.block) : nil
     }
 
     /// A lift that never changes is a flat line, half way up.

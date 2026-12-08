@@ -1,10 +1,11 @@
 import ScreenModels
 import SwiftUI
 
-/// A run's detail sheet, as tall as its content (run-decisions 20a): the date as its title, the Distance | Time card
-/// with Pace at its foot, Where, the pains and RPE as rows, then the Note when there is one. Its glass ••• is Apple's
-/// menu: Edit run, and Delete run, which asks first with Apple's dialog and its red Delete Run. A delete that fails
-/// is said over the sheet, which stays.
+/// A run's detail sheet, opening at the large height (Ben, 2026-12-07, after the sheet recordings: "it would be nice to
+/// start run as a full sheet"; run-decisions 20a drew it as tall as its content): the date as its title, the Distance |
+/// Time card with Pace at its foot, Where, the pains and RPE as rows, then the Note when there is one. Its glass ••• is
+/// Apple's menu: Edit run, and Delete run, which asks first with Apple's dialog and its red Delete Run. A delete that
+/// fails is said over the sheet, which stays.
 /// Design: design/export/app/run.dc.html, `ddOpen` (the rows' card `padding:0 14px;margin-top:12px`, a row
 /// `min-height:46px`, its label 15 grey and its value 15/600 white with "/ 10" 12/500 muted; the Note's label
 /// `margin:16px 2px 8px` over its box, `padding:12px 14px`, 15 white).
@@ -24,7 +25,7 @@ struct RunDetailSheet: View {
     }
 
     var body: some View {
-        SheetFrame(title: detail.title, line: nil, height: .content) {
+        SheetFrame(title: detail.title, line: nil) {
             menu
         } content: {
             VStack(alignment: .leading, spacing: 0) {

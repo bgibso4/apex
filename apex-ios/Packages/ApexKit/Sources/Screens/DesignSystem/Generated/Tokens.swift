@@ -190,6 +190,7 @@ enum Tokens {
         static let reviewLine = Font.system(size: 14, weight: .regular).monospacedDigit()
         static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
         static let reviewNameTracking: CGFloat = -1
+        static let rowAmount = Font.system(size: 16, weight: .bold).monospacedDigit()
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()

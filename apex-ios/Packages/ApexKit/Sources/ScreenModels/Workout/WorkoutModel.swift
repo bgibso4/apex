@@ -86,7 +86,8 @@ import Training
                         picked: pickedDay(in: progress),
                         maxes: maxes,
                         measures: measures,
-                        days: programs.weekDays)
+                        days: programs.weekDays,
+                        runs: programs.loggedRuns)
                     return WorkoutContent(subheader: progress.subheader, body: .week(week))
                 }
             }
@@ -145,6 +146,15 @@ import Training
         guard case .loaded(let content) = content, case .week(let week) = content.body, let id = week.doneWorkout
         else { return }
         openSession(id)
+    }
+
+    /// A row of Logged today: a session's opens its Session detail (workout-decisions, the Workout demo's note); a
+    /// run's opens the run's detail sheet over the tab, as a run's own row in History does (`ProgramsModel.showRun`).
+    public func open(_ row: LoggedRow) {
+        switch row.opens {
+        case .session(let id): openSession(id)
+        case .run(let id): programs.showRun(id) {}
+        }
     }
 
     /// Workout complete's View session: the workout just finished.

@@ -42,14 +42,23 @@ enum SnapshotHost {
         if states.isEmpty {
             XCTFail("No designed state belongs to the screen \"\(screen)\"", file: file, line: line)
         }
-        // Each state's app is built when its picture is drawn, not all of them first.
-        let pictures = states.map { state in
-            Picture(name: state.rawValue, presents: state.presentsOverScreen, scrolled: state.scrolled) {
-                let app = state.appModel()
-                return (AnyView(RootScreen(model: app)), { state.openSystemDialog(in: app) })
-            }
+        try assert(states.map { picture(of: $0, named: $0.rawValue) }, file: file, line: line)
+    }
+
+    /// Draws `state` as `assertStates` does, compared with the reference `name` names: the state as a device lab
+    /// switch draws it, which is not a designed state of its own (`LabSwapListPictureTests`).
+    static func assertState(
+        _ state: DesignedState, named name: String, file: StaticString = #filePath, line: UInt = #line
+    ) throws {
+        try assert([picture(of: state, named: name)], file: file, line: line)
+    }
+
+    /// The state's picture: its app is built when the picture is drawn, not all of them first.
+    private static func picture(of state: DesignedState, named name: String) -> Picture {
+        Picture(name: name, presents: state.presentsOverScreen, scrolled: state.scrolled) {
+            let app = state.appModel()
+            return (AnyView(RootScreen(model: app)), { state.openSystemDialog(in: app) })
         }
-        try assert(pictures, file: file, line: line)
     }
 
     /// Draws each view on the screen and compares its picture with its reference, named as given: what the app

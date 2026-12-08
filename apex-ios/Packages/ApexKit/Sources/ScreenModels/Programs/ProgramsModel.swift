@@ -40,10 +40,12 @@ import Training
     /// they and the active program's card here are of one read and one day. Nil when none is active, and when
     /// that read failed.
     private(set) var activeProgress: RunProgress?
-    /// The days a run was logged on, for the dots under This week's and the Workout strip's circles. Empty when the
-    /// read failed, which is logged: the dots are context, as `runHistory`'s cards are, and Home is that read's
-    /// failure through its check-in.
-    private(set) var runDays: Set<Day> = []
+    /// Every run logged, newest first: the days for the dots under This week's and the Workout strip's circles, and
+    /// the runs of the Workout tab's Logged today. Empty when the read failed, which is logged: both are context, as
+    /// `runHistory`'s cards are, and Home is that read's failure through its check-in.
+    private(set) var loggedRuns: [LoggedRun] = []
+    /// The days a run was logged on.
+    private var runDays: Set<Day> { Set(loggedRuns.map(\.day)) }
     /// The days a finished workout counts for, of any run or none: done on both strips, as in Calendar
     /// (`HistoryStorage.finishedWorkoutDays`). Read with the run: a read that fails is Programs' failure.
     private(set) var workoutDays: Set<Day> = []
@@ -271,7 +273,7 @@ import Training
         openWorkout = nil
         runHistory = nil
         historyFailure = nil
-        runDays = []
+        loggedRuns = []
         workoutDays = []
         do {
             programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
@@ -304,7 +306,7 @@ import Training
             logger.error("The run's history could not be read: \(String(describing: error), privacy: .public)")
         }
         do {
-            runDays = Set(try storage.loggedRuns().map(\.day))
+            loggedRuns = try storage.loggedRuns()
         } catch {
             logger.error("The runs could not be read: \(String(describing: error), privacy: .public)")
         }

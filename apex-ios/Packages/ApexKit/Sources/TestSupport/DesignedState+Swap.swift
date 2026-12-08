@@ -23,7 +23,7 @@ extension DesignedState {
         picker.pickReason(self == .liveSwapSuggested ? .noEquipment : .machineBusy)
         live.changePicker(picker)
         guard self == .liveSwapped,
-            let row = picker.sections.flatMap(\.rows).first(where: { $0.name == Self.swapsDumbbellRow })
+            let row = picker.list.flatMap(\.rows).first(where: { $0.name == Self.swapsDumbbellRow })
         else { return }
         live.pickRow(row.id)
     }

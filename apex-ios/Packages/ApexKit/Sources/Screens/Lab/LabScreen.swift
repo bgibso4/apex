@@ -29,6 +29,8 @@
                     case .haptics: HapticsExhibit()
                     case .history: SampleHistoryExhibit(model: model.sampleHistory)
                     case .charts: ChartsExhibit()
+                    case .sheets: SheetsExhibit()
+                    case .swapList: SwapListExhibit()
                     }
                 }
             }

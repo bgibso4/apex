@@ -21,7 +21,7 @@ struct SheetPage<Content: View, Trailing: View>: View {
     /// (`sheetGlassButton`), a run's detail sheet's ••• (`SheetMenu`; the Run demo's `ddOpen`).
     let trailing: Trailing?
     /// The height of the grabber's room, the title and the line, and of the content under them, once laid out, for a
-    /// sheet as tall as its content.
+    /// short sheet to find where it rests.
     @Binding var headerHeight: CGFloat?
     @Binding var contentHeight: CGFloat?
     /// The keyboard's bar's height while a field in the page types, 0 otherwise.
@@ -78,8 +78,8 @@ struct SheetPage<Content: View, Trailing: View>: View {
             .padding(.top, headerTop)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
             // Both heights scroll: with the keyboard up, the scrolling area ends at its bar and what is under it can
-            // be scrolled up into view (APEX README, "Forms and editing" › Keyboard). A short sheet as tall as its
-            // content does not move until then.
+            // be scrolled up into view (APEX README, "Forms and editing" › Keyboard). A short sheet resting at its own
+            // height does not move until then; one resting at half scrolls what runs on past its foot.
             ScrollView {
                 padded.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
             }

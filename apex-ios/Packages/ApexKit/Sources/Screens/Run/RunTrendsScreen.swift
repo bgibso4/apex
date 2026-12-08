@@ -9,7 +9,7 @@ import TestSupport
 /// (u1); an arrow slides the range's label and everything under the chips 40 pt in from the side stepped toward, over
 /// 420 ms, the graphs morphing inside it (u2).
 /// Design: design/export/app/run.dc.html, the Trends page: the column `gap:8px`; the range's row 24 tall, past the
-/// page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall; the caption `margin:2px 2px -2px`, white while a week
+/// page's edge by 8 (`margin:0 -8px 0 0`); the chips 28 tall (`size.segment-compact`); the caption `margin:2px 2px -2px`, white while a week
 /// is picked (`capFg`); the plots 84, 52, 84, 72 and 72 high.
 struct RunTrendsScreen: View {
     let model: RunTrendsModel
@@ -18,7 +18,6 @@ struct RunTrendsScreen: View {
         static let gap: CGFloat = 8
         static let period: CGFloat = 24
         static let periodPastEdge: CGFloat = 8
-        static let chip: CGFloat = 28
         static let captionInset: CGFloat = 2
         /// Distance / week, Runs / week, Pace, Pain during, Pain after.
         static let heights: [CGFloat] = [84, 52, 84, 72, 72]
@@ -55,7 +54,7 @@ struct RunTrendsScreen: View {
             } set: { chip in
                 withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
             },
-            segmentHeight: Metric.chip
+            segmentHeight: Tokens.Size.segmentCompact
         )
         graphs(page)
             .turnsIn(model.turns)

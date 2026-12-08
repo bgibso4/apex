@@ -23,9 +23,8 @@ struct SettingsScreen: View {
     }
 
     private enum Metric {
-        /// The unit controls' width and segment height (`width:110px`, `height:28px`).
+        /// The unit controls' width (`width:110px`); their segments are `size.segment-compact` (`height:28px`).
         static let unitsWidth: CGFloat = 110
-        static let segmentHeight: CGFloat = 28
         /// Cardio focus's value and its chevron (`gap:6px`).
         static let menuGap: CGFloat = 6
     }
@@ -98,7 +97,7 @@ struct SettingsScreen: View {
         SegmentSwitch(
             segments: units.map { ($0.rawValue, $0) },
             selection: Binding(get: { chosen }, set: pick),
-            segmentHeight: Metric.segmentHeight
+            segmentHeight: Tokens.Size.segmentCompact
         )
         .frame(width: Metric.unitsWidth)
     }

@@ -32,7 +32,8 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
     /// swap would strand them). An added exercise offers Swap too, which replaces it (Ben, 2026-12-05: "Show Swap,
     /// as the mock", mock 4a of a workout without a program).
     public let swap: String?
-    /// "RPE ≤ 8", "75% · RPE ≤ 7", "RPE ≤ 8 · then 1 box jump", "per side". Nil when the program states none.
+    /// "RPE ≤ 8", "75% · RPE ≤ 7", "3 × 0:45 · RPE ≤ 8" for a set time, "RPE ≤ 8 · then 1 box jump", "per side". Nil
+    /// when the program states none.
     public let target: String?
     /// "Weight" for an exercise that takes one, "Lb" for a carry, "Meters" for a distance alone; nil leaves the
     /// load column empty.
@@ -87,7 +88,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         let toFailure = planned.amount == .toFailure
         // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [
-            toFailure ? SessionPlan.toFailureTarget : nil,
+            toFailure ? SessionPlan.toFailureTarget : Self.setTime(planned),
             planned.percent.map { ProgressionText.percent($0) },
             toFailure ? nil : planned.rpeCap.map { "RPE ≤ \($0)" },
             planned.note,
@@ -145,10 +146,19 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
+    /// A set time heading the target: "3 × 0:45", "0:45" for one set. Its rows hold no time until run, so the
+    /// target says it (the live demo's "3 × 0:45 · RPE ≤ 8"); sets of reps show theirs in their rows, so their
+    /// target is the cap alone. Nil for any work but a set time.
+    private static func setTime(_ planned: PlannedExercise) -> String? {
+        guard case .seconds(let seconds) = planned.amount else { return nil }
+        let time = LiveWorkoutModel.clock(TimeInterval(seconds))
+        return planned.sets == 1 ? time : "\(planned.sets) × \(time)"
+    }
+
     /// "8", "0:30", "40".
     static func value(_ values: SetValues) -> String {
         if let reps = values.reps { return "\(reps)" }
-        if let seconds = values.seconds { return "\(seconds / 60):" + String(format: "%02d", seconds % 60) }
+        if let seconds = values.seconds { return LiveWorkoutModel.clock(TimeInterval(seconds)) }
         if let meters = values.meters { return "\(meters)" }
         return ""
     }

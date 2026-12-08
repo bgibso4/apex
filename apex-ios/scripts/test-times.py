@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """The time report every simulator test run ends with (scripts/sim-tests.sh).
 
-    test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]
+    test-times.py TESTS_JSON SNAPSHOTS_DIR ACTIVITIES [--busy]
+    test-times.py --journeys TESTS_JSON
 
 TESTS_JSON is the output of `xcrun xcresulttool get test-results tests --path <bundle> --compact`. SNAPSHOTS_DIR
-(SnapshotTests/__Snapshots__) holds the pictures' reference images, one folder for each test class.
+(SnapshotTests/__Snapshots__) holds the pictures' reference images, one folder for each test class. ACTIVITIES holds
+the journeys' activity trees, one `xcrun xcresulttool get test-results activities --path <bundle> --compact
+--test-id <id>` document a line; `--journeys` prints the ids to fetch them for, one a line (scripts/sim-tests.sh).
 
 Prints the total test time, how many tests passed, and the five slowest tests with their limits. It exits 1 when no
 test ran, when a test did not pass, and when a test took longer than its limit:
 
-    a journey   20 s. A journey is a test in a UI test bundle.
+    a journey   12 s of steps. A journey is a test in a UI test bundle. Its launches do not count (Ben,
+                2026-12-08, issue 302): an XCUITest launch takes 3 to 8 s on this Mac and moves with how busy it is,
+                none of it the app's code. A launch is an `Open …` (or `Launch …`) activity, a relaunch after a kill
+                too. Activities carry a start time only, so each runs until the next one starts, and the last of a
+                list until its parent ends; the test's own list ends with the test. A journey with no launch among
+                its activities, or none in ACTIVITIES, is judged on its whole time.
     a picture   2 s for each state the test drew. Any other test is a picture test, and one of them draws every
                 state of a screen, so the states are counted: the `state.*.png` references in the folder of the
                 test's class, and one when there are none. The limit is on the class's average state.
@@ -29,9 +37,12 @@ import pathlib
 import sys
 
 SLOWEST_SHOWN = 5
-JOURNEY_LIMIT = 20  # seconds
+JOURNEY_LIMIT = 12  # seconds of steps, launches not counted
 PICTURE_LIMIT = 2  # seconds for each state drawn
 REPEAT_ONCE = "BUSY and only over time limits: this run may be repeated once (Ben, 2026-11-30). A repeat is never repeated."
+
+LAUNCH_TITLES = ("Open ", "Launch ")
+USAGE = "usage: test-times.py TESTS_JSON SNAPSHOTS_DIR ACTIVITIES [--busy]\n       test-times.py --journeys TESTS_JSON"
 
 Test = collections.namedtuple("Test", "identifier seconds result is_journey")
 
@@ -46,10 +57,47 @@ def tests_under(node, in_ui_bundle=False):
         yield from tests_under(child, in_ui_bundle)
 
 
+def read_tests(path):
+    return [test for node in json.loads(path.read_text()).get("testNodes", []) for test in tests_under(node)]
+
+
+def launching(activities, end):
+    """The seconds spent launching among sibling activities, the last of which ends at `end`."""
+    seconds = 0
+    for activity, following in zip(activities, activities[1:] + [None]):
+        until = following["startTime"] if following else end
+        if activity.get("title", "").startswith(LAUNCH_TITLES):
+            seconds += until - activity["startTime"]
+        else:
+            seconds += launching(activity.get("childActivities", []), until)
+    return seconds
+
+
+def launches_in(path, tests):
+    """Each journey's seconds of launches, by identifier, from the activity documents in a file."""
+    seconds_of = {test.identifier: test.seconds for test in tests if test.is_journey}
+    launches = collections.Counter()
+    for line in path.read_text().splitlines():
+        document = json.loads(line) if line.strip() else {}
+        identifier = document.get("testIdentifier")
+        if identifier not in seconds_of:
+            continue
+        for run in document.get("testRuns", []):
+            activities = run.get("activities", [])
+            if activities:
+                launches[identifier] += launching(activities, activities[0]["startTime"] + seconds_of[identifier])
+    return launches
+
+
+def judged(test, launches):
+    """The seconds held against a test's limit: a journey's without its launches."""
+    return max(0, test.seconds - launches[test.identifier]) if test.is_journey else test.seconds
+
+
 def limit_of(test, snapshots):
     """The most seconds a test may take, and what that is the limit of, for the message."""
     if test.is_journey:
-        return JOURNEY_LIMIT, "a journey"
+        return JOURNEY_LIMIT, "a journey's steps"
     pictures = max(1, len(list((snapshots / test.identifier.split("/")[0]).glob("state.*.png"))))
     return PICTURE_LIMIT * pictures, "1 picture" if pictures == 1 else f"{pictures} pictures"
 
@@ -64,29 +112,39 @@ def counts(tests, over):
 
 
 def main(arguments):
-    if len(arguments) < 2 or arguments[2:] not in ([], ["--busy"]):
-        print("usage: test-times.py TESTS_JSON SNAPSHOTS_DIR [--busy]", file=sys.stderr)
+    if len(arguments) == 2 and arguments[0] == "--journeys":
+        for test in read_tests(pathlib.Path(arguments[1])):
+            if test.is_journey:
+                print(test.identifier)
+        return 0
+    if len(arguments) < 3 or arguments[3:] not in ([], ["--busy"]) or "--journeys" in arguments:
+        print(USAGE, file=sys.stderr)
         return 64
-    results, snapshots = (pathlib.Path(argument) for argument in arguments[:2])
-    mac_was_busy = len(arguments) == 3
-    tests = [test for node in json.loads(results.read_text()).get("testNodes", []) for test in tests_under(node)]
+    results, snapshots, activities = (pathlib.Path(argument) for argument in arguments[:3])
+    mac_was_busy = len(arguments) == 4
+    tests = read_tests(results)
     if not tests:
         print("error: no test ran, so this run proves nothing")
         return 1
 
+    launches = launches_in(activities, tests)
     limits = {test: limit_of(test, snapshots) for test in tests}
-    over = [test for test in tests if test.seconds > limits[test][0]]
+    over = [test for test in tests if judged(test, launches) > limits[test][0]]
     print(f"test time: {sum(test.seconds for test in tests):.1f} s · {counts(tests, len(over))}")
     print("slowest:")
     for test in sorted(tests, key=lambda test: test.seconds, reverse=True)[:SLOWEST_SHOWN]:
-        print(f"{test.seconds:6.1f} s  {test.identifier} (limit {limits[test][0]:g} s)")
+        steps = f"{launches[test.identifier]:.1f} s launching · {judged(test, launches):.1f} s of steps, " if test.is_journey else ""
+        print(f"{test.seconds:6.1f} s  {test.identifier} ({steps}limit {limits[test][0]:g} s)")
 
     not_passed = [test for test in tests if test.result != "Passed"]
     for test in not_passed:
         print(f"error: {test.identifier} did not pass ({test.result})")
     for test in over:
         limit, what = limits[test]
-        print(f"error: {test.identifier} took {test.seconds:.1f} s; {what} may take {limit:g} s")
+        took = f"{test.seconds:.1f} s"
+        if test.is_journey:
+            took = f"{judged(test, launches):.1f} s of steps ({took} with {launches[test.identifier]:.1f} s launching)"
+        print(f"error: {test.identifier} took {took}; {what} may take {limit:g} s")
     if over:
         print('Speed it up or move the behaviour to a Mac test (AGENTS.md, "Keeping it fast"). Changing a limit needs Ben.')
     if mac_was_busy and over and not not_passed:

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-import Training
+
+@testable import Training
 
 /// Which copies stay (Ben, 2026-12-07: "sounds good"): the newest 10, and the newest of each day for the last 30.
 struct BackupKeepingTests {

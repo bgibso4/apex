@@ -1,7 +1,8 @@
 import Foundation
 import Synchronization
 import Testing
-import Training
+
+@testable import Training
 
 /// The backup's engine (issue 224) on a temporary folder: copies made by themselves, the oldest removed, a restore
 /// with its undo, and every failure kept in its status.

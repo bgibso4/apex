@@ -71,7 +71,9 @@ targets:
         PRODUCT_NAME: Apex
         # The keys are generated; App/Info.plist holds only what has no build setting: the launch screen (APEX's
         # ground alone, `LaunchBackground`: Ben, 2026-12-03), the same for APEX and APEX Dev; and the backup's
-        # iCloud Drive folder, shown in the Files app under the app's name (issue 224).
+        # iCloud Drive folder, shown in the Files app under the app's name (issue 224). Its key is a container's id,
+        # and a key is never expanded from a build setting, so both apps' ids are written out: each app reads only
+        # the one its entitlements name. Signing with another bundle id (Signing.local.xcconfig) needs its own.
         INFOPLIST_FILE: App/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)

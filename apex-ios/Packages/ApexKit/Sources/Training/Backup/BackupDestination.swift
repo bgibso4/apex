@@ -13,7 +13,7 @@ public protocol BackupDestination: Sendable {
 }
 
 /// Why a backup could not be made or put back, said as Ben would see it.
-public nonisolated enum BackupFailure: Error, Equatable, CustomStringConvertible {
+nonisolated enum BackupFailure: Error, Equatable, CustomStringConvertible {
     /// iCloud Drive is off for the app, or no one is signed in to iCloud.
     case iCloudUnavailable
     /// No room left for the copy.
@@ -21,7 +21,7 @@ public nonisolated enum BackupFailure: Error, Equatable, CustomStringConvertible
     /// Undo restore with nothing kept aside.
     case nothingToUndo
 
-    public var description: String {
+    var description: String {
         switch self {
         case .iCloudUnavailable: "iCloud Drive is off, or no one is signed in to iCloud."
         case .full: "There is no room left in iCloud for the copy."

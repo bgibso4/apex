@@ -7,6 +7,7 @@
         case haptics
         case history
         case charts
+        case sheets
 
         public var title: String {
             switch self {
@@ -15,6 +16,7 @@
             case .haptics: "Haptics"
             case .history: "Sample history"
             case .charts: "Charts"
+            case .sheets: "Sheets"
             }
         }
 
@@ -26,6 +28,7 @@
             case .haptics: "The live workout's nine moments · which tap, or none"
             case .history: "Weeks of Pillars done, to fill APEX Dev · or empty it"
             case .charts: "Training's bars and line, drawn · 6M to 1Y"
+            case .sheets: "Every sheet the app opens · shortest to tallest"
             }
         }
 

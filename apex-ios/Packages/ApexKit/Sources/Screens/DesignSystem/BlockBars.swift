@@ -30,6 +30,8 @@ struct BlockBars: View {
         let deloadHeight: CGFloat
         let barRadius: CGFloat
         let barsToName: CGFloat
+        /// How the blocks' names look and stand under the bars.
+        let names: BlockNames.Look
 
         /// The Library demo's week bars.
         static let weeks = Self(
@@ -38,16 +40,18 @@ struct BlockBars: View {
             barHeight: 8,
             deloadHeight: 4,
             barRadius: 2,
-            barsToName: 6)
+            barsToName: 6,
+            names: .standard)
         /// Home Explorations 15a's pills: 6 pt, 3 apart, a deload's 3 pt (Ben, 2026-12-03: decisions page, card 5,
-        /// the mock by default).
+        /// the mock by default), each block's name 9 pt in the faint grey, centred under its pills.
         static let pills = Self(
             blockGap: 6,
             barGap: 3,
             barHeight: 6,
             deloadHeight: 3,
             barRadius: 3,
-            barsToName: 6)
+            barsToName: 6,
+            names: .earned)
     }
 
     var body: some View {
@@ -63,7 +67,7 @@ struct BlockBars: View {
                             bar.scaleEffect(x: hasArrived || !growsIn ? 1 : 0, anchor: .leading)
                         }
                 }
-                BlockNames(blocks: blocks)
+                BlockNames(blocks: blocks, look: metric.names)
             }
         }
     }
@@ -107,7 +111,8 @@ private nonisolated struct BlockBarsLayout: Layout {
             names(in: subviews),
             forms: forms,
             under: groups,
-            at: CGPoint(x: bounds.minX, y: bounds.minY + metric.barHeight + metric.barsToName)
+            at: CGPoint(x: bounds.minX, y: bounds.minY + metric.barHeight + metric.barsToName),
+            look: metric.names
         )
     }
 

@@ -23,7 +23,8 @@
             let picker = try #require(live.picker)
             let sections = picker.letterSections
 
-            // A to Z, then `#` for names that start with no letter, as All exercises lists them.
+            // A to Z, then `#` for names that start with no letter (the built-in "90/90 Hip Switch"), as All exercises
+            // lists them.
             let letters = sections.map(\.letter).filter { $0 != "#" }
             #expect(letters == letters.sorted())
             #expect(sections.last?.letter == "#")

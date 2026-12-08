@@ -13,17 +13,18 @@ extension Store: DatabaseCopies {
     }
 
     public func restore(from file: URL) throws {
-        var configuration = Configuration()
-        configuration.readonly = true
-        let source = try DatabaseQueue(path: file.path, configuration: configuration)
+        let source = try DatabaseQueue(path: file.path)
         try source.read { database in
             guard try String.fetchOne(database, sql: "PRAGMA quick_check") == "ok" else {
                 throw StoreError.notASoundCopy
             }
             guard try !Migrations.migrator.hasBeenSuperseded(database) else { throw StoreError.newerSchema }
         }
+        // An older copy is brought to this build's schema in its own file first: a migration that fails then
+        // leaves the database as it was.
+        try Migrations.migrator.migrate(source)
+        // One write transaction in SQLite: every page replaced, or none.
         try source.backup(to: queue)
-        // An older copy: brought to this build's schema now, as a launch would.
-        try Migrations.migrator.migrate(queue)
+        try source.close()
     }
 }

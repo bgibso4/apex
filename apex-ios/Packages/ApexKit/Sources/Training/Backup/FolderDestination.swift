@@ -23,7 +23,7 @@ public nonisolated struct FolderDestination: BackupDestination {
             try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])
                 .compactMap { file in
                     BackupCopy(
-                        name: file.lastPathComponent,
+                        name: Self.copyName(file.lastPathComponent),
                         bytes: try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
                 }
         }
@@ -39,6 +39,13 @@ public nonisolated struct FolderDestination: BackupDestination {
         try coordinated(writing: try made().appending(path: copy.name), options: .forDeleting) { file in
             try FileManager.default.removeItem(at: file)
         }
+    }
+
+    /// The name a file stands for: iCloud may show a copy that is only in the cloud as a hidden placeholder,
+    /// `.apex-….sqlite.icloud`; reading the copy's own name downloads it (`fetch`).
+    static func copyName(_ file: String) -> String {
+        guard file.hasPrefix("."), file.hasSuffix(".icloud") else { return file }
+        return String(file.dropFirst().dropLast(".icloud".count))
     }
 
     private func made() throws -> URL {

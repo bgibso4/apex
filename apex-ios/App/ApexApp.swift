@@ -76,13 +76,13 @@ struct ApexApp: App {
     }
 
     /// Leaving the app after a change makes a copy (issue 224, `BackupSchedule`). The system is asked for the
-    /// time to finish it; if that runs out first, the copy is left unmoved in its work file, so no half-written
-    /// copy ever appears in the folder.
+    /// time to finish it; if that runs out first, the copy is cancelled before it is moved in, so no half-written
+    /// copy ever appears in the folder, and its changes wait for the next.
     private func backUpInTheBackground() {
         guard case .loaded(let app) = launch, app.backups != nil else { return }
-        let time = BackgroundTime(named: "Backup")
         app.backUp(on: .wentToBackground)
         let copying = app.backingUp
+        let time = BackgroundTime(named: "Backup") { copying?.cancel() }
         Task {
             await copying?.value
             time.end()
@@ -222,12 +222,15 @@ struct ApexApp: App {
 }
 
 /// Time the system gives the app to finish something after it leaves the screen, ended when the work is done or
-/// when the system says the time is up, whichever comes first.
+/// when the system says the time is up (`expired` is told first), whichever comes first.
 @MainActor private final class BackgroundTime {
     private var task = UIBackgroundTaskIdentifier.invalid
 
-    init(named name: String) {
-        task = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in self?.end() }
+    init(named name: String, expired: @escaping @MainActor () -> Void) {
+        task = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            expired()
+            self?.end()
+        }
     }
 
     func end() {

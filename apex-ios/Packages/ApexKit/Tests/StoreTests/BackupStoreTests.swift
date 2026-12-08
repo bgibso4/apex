@@ -76,6 +76,22 @@ struct BackupStoreTests {
         #expect(try store.estimatedMaxes() == ["back-squat": 200])
     }
 
+    @Test func anOlderCopyWhoseMigrationFailsLeavesTheDatabaseAsItWas() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try store.setEstimatedMax(200, kilograms: nil, for: "back-squat")
+        let older = try DatabaseQueue(path: copy.path)
+        try Migrations.migrator.migrate(older, upTo: "v26")
+        // v27 makes this table: there already, its migration fails.
+        try older.write { try $0.execute(sql: "CREATE TABLE exercise_link_new (id TEXT) STRICT") }
+        try older.close()
+
+        #expect(throws: (any Error).self) { try store.restore(from: copy) }
+
+        #expect(try store.estimatedMaxes() == ["back-squat": 200])
+        #expect(try store.queue.read(Migrations.migrator.appliedMigrations) == Migrations.migrator.migrations)
+    }
+
     @Test func anOlderCopyIsBroughtToThisBuildsSchema() throws {
         defer { folder.remove() }
         let store = try Store(.file(folder.database))
@@ -87,6 +103,34 @@ struct BackupStoreTests {
         let applied = try store.queue.read(Migrations.migrator.appliedMigrations)
         #expect(applied == Migrations.migrator.migrations)
         #expect(try store.estimatedMaxes().isEmpty)
+    }
+}
+
+/// The backup's engine over the real database on a temporary folder: a restore, its undo, and the undo's undo.
+struct BackupOnTheStoreTests {
+    private let folder = TemporaryFolder()
+
+    @Test func aRestoreAndItsUndoGoBackAndForthOnTheRealDatabase() async throws {
+        defer { folder.remove() }
+        let bell = StorageBell()
+        let store = try Store(.file(folder.database), bell: bell)
+        let backups = Backups(
+            database: store,
+            destination: FolderDestination(folder: { [folder] in folder.url.appending(path: "copies") }),
+            files: .init(besideDatabase: folder.database),
+            bell: bell)
+        try store.setEstimatedMax(200, kilograms: nil, for: "back-squat")
+        try await backups.copyNow()
+        try store.setEstimatedMax(210, kilograms: nil, for: "back-squat")
+
+        try await backups.restore(try #require(try await backups.copies().first))
+        #expect(try store.estimatedMaxes() == ["back-squat": 200])
+
+        try await backups.undoRestore()
+        #expect(try store.estimatedMaxes() == ["back-squat": 210])
+
+        try await backups.undoRestore()
+        #expect(try store.estimatedMaxes() == ["back-squat": 200])
     }
 }
 

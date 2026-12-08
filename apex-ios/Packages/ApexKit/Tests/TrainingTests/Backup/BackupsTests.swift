@@ -121,11 +121,37 @@ struct BackupsTests {
         #expect(try await backups.copies().count == 1)
     }
 
-    @Test func aCopyIsNeverLeftHalfWrittenAndItsWorkFileGoes() async throws {
+    @Test func aCopysWorkFileGoesOnceItIsMovedIn() async throws {
         defer { removeRoot() }
         let backups = backups()
         try await backups.copyNow()
         #expect(try FileManager.default.contentsOfDirectory(atPath: files.work.path).isEmpty)
+    }
+
+    @Test func aCopyWhoseTimeRanOutIsNeverMovedInAndItsChangesWait() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        bell.ring()
+
+        await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await backups.copy(on: .wentToBackground)
+        }.value
+
+        #expect(try await backups.copies().isEmpty)
+        #expect(backups.status == BackupStatus())
+        await backups.copy(on: .wentToBackground)
+        #expect(try await backups.copies().count == 1)
+    }
+
+    @Test func aCopyOnlyInTheCloudIsListedUnderItsOwnName() async throws {
+        defer { removeRoot() }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data().write(to: folder.appending(path: ".apex-2026-12-07T21-30-15.000Z.sqlite.icloud"))
+
+        let copies = try await backups().copies()
+
+        #expect(copies.map(\.name) == ["apex-2026-12-07T21-30-15.000Z.sqlite"])
     }
 
     @Test func aRestorePutsTheCopyBackKeepsTheOldAsideAndRingsOnce() async throws {

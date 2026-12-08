@@ -120,7 +120,13 @@ public final class Backups: Sendable {
         try await Self.offTheCallersThread {
             try self.working.withLock { _ in
                 guard self.canUndoRestore else { throw BackupFailure.nothingToUndo }
-                try self.restore(from: self.files.keptAside)
+                // A file of its own, which the restore may migrate: the kept-aside one stays as it is until the
+                // restore went through.
+                let kept = try self.workFile()
+                // try? because a work file left behind is only a temporary file: the system clears the folder.
+                defer { try? FileManager.default.removeItem(at: kept) }
+                try FileManager.default.copyItem(at: self.files.keptAside, to: kept)
+                try self.restore(from: kept)
             }
         }
         bell.ring()
@@ -128,8 +134,8 @@ public final class Backups: Sendable {
 
     // MARK: The work
 
-    /// A copy written to a work file, moved into the folder under its dated name, then the oldest removed. The
-    /// outcome goes into `status`.
+    /// A copy written to a work file and moved into the folder under its dated name; its outcome goes into
+    /// `status`. Then the oldest are removed.
     private func makeCopy(covering copy: BackupSchedule.Copy) throws {
         try working.withLock { _ in
             let file = try workFile()
@@ -137,36 +143,54 @@ public final class Backups: Sendable {
             defer { try? FileManager.default.removeItem(at: file) }
             do {
                 try database.copy(to: file)
+                // The system's time for the app ran out: the copy is never moved in, and its changes wait.
+                try Task.checkCancellation()
                 let madeAt = now()
                 try destination.save(file, as: BackupCopy.name(at: madeAt))
                 schedule.withLock { $0.copied(copy) }
                 record { $0.lastCopy = madeAt }
-                try removeOldest()
+            } catch let error as CancellationError {
+                throw error
             } catch {
                 record { $0.lastFailure = BackupStatus.Failure(failedAt: now(), reason: String(describing: error)) }
                 throw error
             }
+            removeOldest()
         }
     }
 
-    private func removeOldest() throws {
-        for copy in BackupKeeping.removed(from: try destination.copies(), now: now(), calendar: calendar) {
-            try destination.remove(copy)
+    /// Removing old copies is tidying, never the copy's outcome: a removal that fails is logged, and tried again
+    /// after the next copy.
+    private func removeOldest() {
+        do {
+            for copy in BackupKeeping.removed(from: try destination.copies(), now: now(), calendar: calendar) {
+                try Task.checkCancellation()
+                try destination.remove(copy)
+            }
+        } catch {
+            logger.error("Old copies were not removed: \(String(describing: error), privacy: .public)")
         }
     }
 
-    /// The database kept aside first, then replaced by `file`; the kept-aside file is swapped in only once the
-    /// restore went through, so a refused restore keeps the last one's undo.
+    /// The database copied aside first, then replaced by `file` (a work file, which the restore may migrate). The
+    /// copy takes the kept-aside file's place only once the restore went through, so a refused restore keeps the
+    /// last one's undo. Once the database has changed the copy is never deleted: if it cannot take that place, it
+    /// stays in the work folder.
     private func restore(from file: URL) throws {
         let current = try workFile()
-        // try? because a work file left behind is only a temporary file, and the move took it on success.
-        defer { try? FileManager.default.removeItem(at: current) }
         try database.copy(to: current)
-        try database.restore(from: file)
-        if FileManager.default.fileExists(atPath: files.keptAside.path) {
-            try FileManager.default.removeItem(at: files.keptAside)
+        do {
+            try database.restore(from: file)
+        } catch {
+            // try? because the database did not change: the copy of it is only a temporary file.
+            try? FileManager.default.removeItem(at: current)
+            throw error
         }
-        try FileManager.default.moveItem(at: current, to: files.keptAside)
+        if FileManager.default.fileExists(atPath: files.keptAside.path) {
+            _ = try FileManager.default.replaceItemAt(files.keptAside, withItemAt: current)
+        } else {
+            try FileManager.default.moveItem(at: current, to: files.keptAside)
+        }
     }
 
     /// A work file's place, which does not exist yet.

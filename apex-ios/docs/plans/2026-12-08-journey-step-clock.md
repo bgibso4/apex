@@ -49,4 +49,10 @@ The lead, 2026-12-08: (a), keep 12 s; split Swaps the way #294 split Live workou
 `make steady` x10 green on a calm Mac: steps 5.6 to 9.1 s and 5.4 to 6.6 s (9.1 the first after the boot; `mac before
 the run: CPU 93% idle, load 4.67 · calm` on the tenth).
 
-**Next in line:** `ExercisesJourneyTests` at 9.5 to 10.0 s of steps, left as it is (the lead).
+**Next in line:** `ExercisesJourneyTests` at 9.5 to 10.0 s of steps, left as it is (the lead). Also near:
+`WithoutProgramJourneyTests` took 10.5 s of steps in the gate on 77f4c77 (7.6 s in the warm run).
+
+Gate on 77f4c77: green, 65 passed, `mac before the run: CPU 84% idle, load 49.93 · calm after a wait of 63 s`.
+Review (second agent): PASS. Done after it: the first Swap half reopens Swap after ✕ and finds no reason kept (the
+split had lost that proof); the docs no longer say a launch has none of the app's code (its idle wait is the app's
+start); a comment on one run a test. Left: StartAsks' "20 s" comments (history).

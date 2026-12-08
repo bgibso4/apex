@@ -149,8 +149,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
 
     /// Swap's Add reason pill and its ✕ take their touches with the keys down and up (issue 357 found a row's tap
     /// swallowing a button's touch in Add link). On the live demo's Swap sheet over Barbell Row (`live.swap`): Machine
-    /// busy picked with the keys down, changed to It hurts with them up, a search hiding Suggested, ✕ with them up.
-    /// Its Suggested rows are the next test: the two were one journey until its steps took 10.7 to 13.5 s against 12
+    /// busy picked with the keys down, changed to It hurts with them up, a search hiding Suggested, ✕ with them up;
+    /// Swap again opens on Suggested with no reason, ✕ having kept neither. Its Suggested rows are the next test: the two were one journey until its steps took 10.7 to 13.5 s against 12
     /// (issue 302, 2026-12-08).
     func testSwapsReasonPillAndCloseTakeTheirTouchesWithTheKeysUpOrDown() {
         let app = launchApp(["-State", "live.swap"])
@@ -171,6 +171,13 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertFalse(landmine.exists, failure(in: app, "Suggested still shows while he types"))
         app.buttons["Close"].tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "✕ did not close the sheet with the keys up"))
+
+        // ✕ keeps nothing: Swap again opens on Suggested, its pill asking for a reason.
+        app.buttons["live.swap.barbell-row"].tap()
+        XCTAssertTrue(
+            app.buttons["picker.suggested.hammer-row"].appears(within: 5),
+            failure(in: app, "Swap did not open on Suggested again"))
+        XCTAssertTrue(app.buttons["Add reason"].exists, failure(in: app, "The reason was kept through ✕"))
     }
 
     /// Swap's Suggested rows take their touches with the keys down and up, and the reason goes with the swap onto the

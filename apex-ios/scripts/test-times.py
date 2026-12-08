@@ -13,8 +13,9 @@ Prints the total test time, how many tests passed, and the five slowest tests wi
 test ran, when a test did not pass, and when a test took longer than its limit:
 
     a journey   12 s of steps. A journey is a test in a UI test bundle. Its launches do not count (Ben,
-                2026-12-08, issue 302): an XCUITest launch takes 3 to 8 s on this Mac and moves with how busy it is,
-                none of it the app's code. A launch is an `Open …` (or `Launch …`) activity, a relaunch after a kill
+                2026-12-08, issue 302): an XCUITest launch takes 4 to 11 s on this Mac and moves with how busy it is.
+                Its wait for the app to go idle is the app's own start (about 2.5 s), which no limit holds, so a
+                slower start shows only in the report's launching figure. A launch is an `Open …` (or `Launch …`) activity, a relaunch after a kill
                 too. Activities carry a start time only, so each runs until the next one starts, and the last of a
                 list until its parent ends; the test's own list ends with the test. A journey with no launch among
                 its activities, or none in ACTIVITIES, is judged on its whole time.
@@ -82,6 +83,8 @@ def launches_in(path, tests):
         identifier = document.get("testIdentifier")
         if identifier not in seconds_of:
             continue
+        # One run a test: no retries or iterations are passed. With more, each run's last activity would end at the
+        # test's whole time, and the launches be overcounted.
         for run in document.get("testRuns", []):
             activities = run.get("activities", [])
             if activities:

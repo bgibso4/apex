@@ -163,7 +163,7 @@ enum Tokens {
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let formNote = Font.system(size: 15, weight: .regular).monospacedDigit()
         static let formNoteLineSpacing: CGFloat = TextLeading.spacing(
-            lineHeight: 1.4, size: 15, weight: .regular)
+            lineHeight: 1.35, size: 15, weight: .regular)
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
@@ -211,6 +211,9 @@ enum Tokens {
         static let reviewName = Font.system(size: 52, weight: .heavy).monospacedDigit()
         static let reviewNameTracking: CGFloat = -1
         static let rowAmount = Font.system(size: 16, weight: .bold).monospacedDigit()
+        static let runNote = Font.system(size: 15, weight: .regular).monospacedDigit()
+        static let runNoteLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.4, size: 15, weight: .regular)
         static let screenTitle = Font.system(size: 17, weight: .bold).monospacedDigit()
         static let setNumber = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let sheetHeading = Font.system(size: 18, weight: .heavy).monospacedDigit()

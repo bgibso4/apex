@@ -556,6 +556,9 @@ turn_lock() { echo "$CLAUDE_PROJECT_DIR/apex-ios/build/gate-turn/lock"; }
 # whole seconds can read a second off either way (issue 302).
 now() { /usr/bin/perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
 waited_at_least() { awk -v since="$1" -v now="$(now)" -v want="$2" 'BEGIN { exit !(now - since >= want) }'; }
+# Whether the stop hook went straight to its build: its wait loop says why it waits before its first sleep, so no
+# "waiting for" line means no wait at all, whatever the runner's clock did (issue 404).
+never_waited() { [[ "$output" != *"stop gate: waiting for"* ]] || false; }
 take_turn() {
   mkdir -p "$(dirname "$(turn_lock)")"
   echo "rev1 #320 20:51:00" >"$(turn_lock)"
@@ -564,11 +567,10 @@ take_turn() {
 @test "no gate-turn lock: the stop hook builds at once" {
   set_swift 'let a = 2'
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -lt 3 ]
+  never_waited
 }
 
 @test "a fresh gate-turn lock: the stop hook waits, says whose turn, and builds once it is gone" {
@@ -590,11 +592,10 @@ take_turn() {
   take_turn
   touch -t "$(date -v-13M +%Y%m%d%H%M.%S)" "$(turn_lock)"
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -lt 3 ]
+  never_waited
 }
 
 @test "a gate-turn lock that never goes: the stop hook builds after the cap, never skips" {

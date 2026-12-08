@@ -21,7 +21,7 @@
 # may be repeated once (scripts/test-times.py). Nothing here repeats a run.
 # A run that ran tests ends with the time report (scripts/test-times.py) and the Mac's reading from just before it,
 # and is not green when the report is not: no test ran, a test did not pass, or a test took longer than its limit
-# (a picture 2 s a state, a journey 20 s).
+# (a picture 2 s a state, a journey 12 s of steps, its launches not counted).
 # Every run appends a line to .build/test-runs.log: time, mode, scope, build seconds, test seconds, exit status,
 # seconds waited for its turn, seconds waited for a calm Mac, and the Mac's reading before the (last) run.
 # Reads ONLY BASE RUNS SIM_DEST XCB_FLAGS PROJECT DERIVED from the environment (the Makefile exports them).
@@ -147,8 +147,14 @@ while [ "$status" -eq 0 ] && [ "$run" -lt "$runs" ]; do
 	# when xcodebuild itself failed: that run has more wrong with it than its times.
 	busy=""
 	case "$status $mac" in "0 "*" · BUSY: "*) busy=--busy ;; esac
+	# Each journey's activities too, one document a line beside the results: the report takes its launches out of its
+	# time (scripts/test-times.py). One that cannot be had is left out, and that journey judged on its whole time.
 	report="$($xcresulttool get test-results tests --path "$results" --compact >"$results.json" &&
-		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__ $busy)"
+		python3 -I scripts/test-times.py --journeys "$results.json" | while read -r id; do
+			$xcresulttool get test-results activities --path "$results" --compact --test-id "$id"
+			echo
+		done >"$results.activities.json" &&
+		python3 -I scripts/test-times.py "$results.json" SnapshotTests/__Snapshots__ "$results.activities.json" $busy)"
 	report_status=$?
 	[ -z "$report" ] || echo "$report"
 	echo "mac before the run: $mac"

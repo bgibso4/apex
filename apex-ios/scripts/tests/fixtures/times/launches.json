@@ -1,0 +1,42 @@
+{
+  "devices": [],
+  "testNodes": [
+    {
+      "name": "Apex",
+      "nodeType": "Test Plan",
+      "result": "Passed",
+      "children": [
+        {
+          "name": "ApexUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed",
+          "children": [
+            {
+              "name": "JourneyTests",
+              "nodeType": "Test Suite",
+              "result": "Passed",
+              "children": [
+                {
+                  "duration": "25s",
+                  "durationInSeconds": 25.0,
+                  "name": "testRelaunch()",
+                  "nodeIdentifier": "JourneyTests/testRelaunch()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "9s",
+                  "durationInSeconds": 9.0,
+                  "name": "testLastIsOpen()",
+                  "nodeIdentifier": "JourneyTests/testLastIsOpen()",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -88,7 +88,7 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         let toFailure = planned.amount == .toFailure
         // A set to failure has no cap to keep under: its target reads "To failure" (the live demo's Plank).
         let parts: [String?] = [
-            toFailure ? SessionPlan.toFailureTarget : Self.setTime(planned),
+            toFailure ? SessionPlan.toFailureTarget : Self.setTime(entry),
             planned.percent.map { ProgressionText.percent($0) },
             toFailure ? nil : planned.rpeCap.map { "RPE ≤ \($0)" },
             planned.note,
@@ -146,11 +146,12 @@ public nonisolated struct ExerciseCard: Equatable, Sendable {
         return words.isEmpty ? nil : "Last " + words.joined(separator: " · ")
     }
 
-    /// A set time heading the target: "3 × 0:45", "0:45" for one set. Its rows hold no time until run, so the
-    /// target says it (the live demo's "3 × 0:45 · RPE ≤ 8"); sets of reps show theirs in their rows, so their
-    /// target is the cap alone. Nil for any work but a set time.
-    private static func setTime(_ planned: PlannedExercise) -> String? {
-        guard case .seconds(let seconds) = planned.amount else { return nil }
+    /// A clocked set time heading the target: "3 × 0:45", "0:45" for one set, as the live demo writes it ("3 ×
+    /// 0:45 · RPE ≤ 8", "3 × 0:30 · RPE ≤ 7"); its demo writes sets of reps with the cap alone ("RPE ≤ 8"). Nil for
+    /// any other work, and for a time not clocked (the Easy Run, whose card waits on its redesign).
+    private static func setTime(_ entry: LiveWorkout.Entry) -> String? {
+        let planned = entry.planned
+        guard entry.isClocked, case .seconds(let seconds) = planned.amount else { return nil }
         let time = LiveWorkoutModel.clock(TimeInterval(seconds))
         return planned.sets == 1 ? time : "\(planned.sets) × \(time)"
     }

@@ -50,7 +50,7 @@ struct SetGlyph: View {
     /// `<rect x="4" y="4" width="16" height="16" rx="2.5"/>`.
     private nonisolated struct Stop: Shape {
         func path(in rect: CGRect) -> Path {
-            Path(roundedRect: CGRect(x: 4, y: 4, width: 16, height: 16), cornerRadius: 2.5)
+            Path(roundedRect: CGRect(x: 4, y: 4, width: 16, height: 16), cornerRadius: 2.5, style: .circular)
                 .applying(SetGlyph.grid(in: rect))
         }
     }

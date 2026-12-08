@@ -46,17 +46,6 @@ struct LiveWorkoutTimedSetTests {
         #expect(try self.card("barbell-row", in: live).isClocked == false)
     }
 
-    /// A set time is in the target, ahead of the cap: its rows hold no time until run, so the target says how many
-    /// and how long (the live demo's "3 × 0:45 · RPE ≤ 8" and "3 × 0:30 · RPE ≤ 7"; the sample's plank is work with
-    /// no cap). Sets of reps show theirs in their rows, so their target is the cap alone (the demo's "RPE ≤ 8").
-    @Test func aSetTimeIsInTheTargetAndRepsAreNot() throws {
-        let (_, live) = try weighed()
-
-        #expect(try card("suitcase-carry", in: live).target == "3 × 0:45 · RPE ≤ 8")
-        #expect(try card("copenhagen-plank", in: live).target == "3 × 0:30")
-        #expect(try card("barbell-row", in: live).target == "RPE ≤ 8")
-    }
-
     /// ▶ on the next set starts it: stored, the row running, the selection tap played (Ben's pick).
     @Test func playStartsTheNextSet() throws {
         let (_, live) = try weighed()

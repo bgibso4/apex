@@ -162,6 +162,8 @@ enum Tokens {
         static let fieldEntry = Font.system(size: 16, weight: .regular).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let formNote = Font.system(size: 15, weight: .regular).monospacedDigit()
+        static let formNoteLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.4, size: 15, weight: .regular)
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
@@ -170,8 +172,6 @@ enum Tokens {
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5
         static let lead = Font.system(size: 15, weight: .semibold).monospacedDigit()
-        static let leadLineSpacing: CGFloat = TextLeading.spacing(
-            lineHeight: 1.4, size: 15, weight: .semibold)
         static let lockMeta = Font.system(size: 13, weight: .regular).monospacedDigit()
         static let lockNumeral = Font.system(size: 44, weight: .heavy).monospacedDigit()
         static let lockNumeralTracking: CGFloat = -1

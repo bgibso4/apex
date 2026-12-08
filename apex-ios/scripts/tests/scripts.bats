@@ -199,6 +199,10 @@ fails_untouched() {
   fails_untouched "${TOKENS/\#14161B/#14161}" "#14161"
 }
 
+@test "the generator fails on a line height that is not a number" {
+  fails_untouched "${TOKENS/\"size\": 9.5,/\"size\": 9.5, \"line-height\": \"tall\",}" "line-height"
+}
+
 @test "the generator fails on an unknown curve" {
   fails_untouched "${TOKENS/easeOut/bounceOut}" bounceOut
 }

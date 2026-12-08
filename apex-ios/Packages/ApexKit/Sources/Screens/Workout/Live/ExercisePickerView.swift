@@ -30,6 +30,29 @@ struct ExercisePickerView: View {
         static let plusCircle: CGFloat = 28
     }
 
+    #if DEBUG
+        /// The lab's trial switch for Swap's list (`SwapListStyle`), flat rows until it says Cards.
+        @AppStorage(SwapListSetting.key) private var swapListStyle = SwapListStyle.standard
+    #endif
+
+    /// Swap's Suggested and list: flat rows, or in Debug builds the lab's Cards while its switch says so.
+    @ViewBuilder private var swapList: some View {
+        #if DEBUG
+            if swapListStyle == .cards {
+                SwapCardsList(picker: picker, pick: model.pickRow)
+            } else {
+                flatSwapList
+            }
+        #else
+            flatSwapList
+        #endif
+    }
+
+    @ViewBuilder private var flatSwapList: some View {
+        SwapSuggestedList(rows: picker.suggested, pick: model.pickRow)
+        ExercisePickerList(picker: picker, pick: model.pickRow)
+    }
+
     /// The form pushed inside the sheet while it is open; its chevron sets it back.
     private var isMakingExercise: Binding<Bool> {
         Binding(get: { model.newExercise != nil }, set: { if !$0 { model.closeNewExercise() } })
@@ -70,8 +93,7 @@ struct ExercisePickerView: View {
                         if let name = picker.newExerciseName {
                             noMatch(name)
                         } else {
-                            SwapSuggestedList(rows: picker.suggested, pick: model.pickRow)
-                            ExercisePickerList(picker: picker, pick: model.pickRow)
+                            swapList
                         }
                     }
                     .navigationDestination(isPresented: isMakingExercise) { newExercisePage }

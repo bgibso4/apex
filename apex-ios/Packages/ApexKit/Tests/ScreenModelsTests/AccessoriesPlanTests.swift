@@ -93,6 +93,22 @@ struct AccessoriesPlanTests: SummaryTesting {
         #expect(row.change == nil)
     }
 
+    /// The Progression row that opens the sheet counts the sheet's rows, in a run and in a preview (J10: the
+    /// overview said "8 accessories" over a sheet of 7).
+    @Test func theRowThatOpensTheSheetCountsItsRows() throws {
+        let home = home()
+        home.openOverview()
+        guard case .overview(let overview) = home.path.last else { throw NoSheet() }
+        let preview = ProgramContentModel(program: try pillars, storage: fixture.store)
+
+        for content in [overview.content, preview] {
+            guard case .loaded(let progression) = content.progression else { throw NoSheet() }
+            content.openAccessories()
+            guard case .accessories(let plan) = content.sheet else { throw NoSheet() }
+            #expect(progression.accessories?.title == "\(plan.rows.count) accessories")
+        }
+    }
+
     /// Thursday's Barbell Row of `week` done, every set `pounds` × 8.
     private func row(week: Int, _ pounds: Double) throws {
         let pull = "upper-strength-heavy-pull"

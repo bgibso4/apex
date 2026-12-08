@@ -78,7 +78,8 @@ struct SampleProgramsTests {
             }
             #expect(planned == demo[lift.lift.id], "\(lift.lift.id)")
         }
-        #expect(pillars.accessoryCount == 8)
+        // Counted from the sessions the demos list, as its Accessories sheet lists them (J10).
+        #expect(pillars.accessoryCount == 7)
         #expect(pillars.blocks.map(\.rpeCap) == [8, 9, 9])
         #expect(pillars.blocks.map(\.accessories) == ["3×10–12", "3×8", "2 sets"])
     }
@@ -111,7 +112,7 @@ struct SampleProgramsTests {
         #expect(thursday.postWorkout.map(\.name) == ["Hip Mobility", "Dead Hang"])
         // Every exercise has work in each of the eleven weeks.
         #expect(pillars.planned(thursday, inWeek: 11).flatMap(\.members).count == 6)
-        // The counts the demos state stand, where no demo lists the sessions to count from.
-        #expect(pillars.accessoryCount == 8)
+        // Pillars' count is its sessions' (J10), never a stated one: some of them list exercises.
+        #expect(pillars.accessoryCount == pillars.accessories(inWeek: 11).count)
     }
 }

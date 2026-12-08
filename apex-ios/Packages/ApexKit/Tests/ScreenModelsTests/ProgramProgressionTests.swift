@@ -135,6 +135,31 @@ struct ProgramProgressionTests {
         #expect(row?.line == "Base 3×10–12 · step up when easy")
     }
 
+    /// The row counts what its sheet lists: the accessories of the week the sheet shows, not every one the program
+    /// names (J10: the overview said "8 accessories" over a sheet of 7). One with no work that week is not counted.
+    @Test func theAccessoriesRowCountsTheWeekItsSheetLists() {
+        let curl = Exercise(id: "curl", name: "Curl")
+        let raise = Exercise(id: "raise", name: "Raise")
+        let slots: [ExerciseSlot<SessionExercise>] = [
+            .single(.accessory(curl, [SetWork(sets: 3, .reps(12))])),
+            .single(.accessory(raise, [])),
+        ]
+        let program = Program(
+            id: "short",
+            name: "Short",
+            goal: "Strength",
+            level: "Beginner",
+            line: "One week.",
+            blocks: [Program.Block("Base", weeks: 1, accessories: "3×12")],
+            weekStart: .sunday,
+            sessions: [Program.Session("A", on: .monday, slots: slots)]
+        )
+
+        #expect(program.accessoryCount == 2)
+        #expect(program.accessories(inWeek: 1).count == 1)
+        #expect(ProgramProgression(of: program, maxes: [:]).accessories?.title == "1 accessory")
+    }
+
     @Test func oneAccessoryIsNotPlural() {
         let program = Program.one(weeks: [.test, .test], accessoryCount: 1)
 

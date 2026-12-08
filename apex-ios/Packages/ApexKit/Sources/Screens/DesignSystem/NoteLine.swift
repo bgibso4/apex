@@ -6,7 +6,7 @@ import SwiftUI
 /// Design: the demo's row (`gap:8px`; the 14 px icon `M4 6h16M4 12h16M4 18h10`, `text.alignleft`, 2 down, in
 /// `#7C7E86`; the text 14 px, line-height 1.45). The demo's text is 14/400, which has no token: `field`, 14/500.
 /// Without its icon (`showsIcon` false: an exercise's Note while empty, Log a run's always) it is the content alone,
-/// in its own font.
+/// in its own font and line spacing (`FormNoteField` sets both on its field, which wins over the 0 here).
 struct NoteLine<Content: View>: View {
     var showsIcon = true
     let content: Content

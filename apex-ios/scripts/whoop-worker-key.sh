@@ -18,8 +18,11 @@ fi
 
 # 2>/dev/null: the "could not be found" message says nothing more than the line below.
 if ! key="$(security find-generic-password -s apex-health-worker-key -a apex -w 2>/dev/null)" || [[ -z "$key" ]]; then
+  # A key removed since the last build leaves none behind in a plist an incremental build did not remake.
+  plutil -remove WhoopWorkerKey "$plist" >/dev/null 2>&1 || true
   echo "warning: no WHOOP Worker key in this Mac's Keychain, so WHOOP shows as unavailable. Add it once with: security add-generic-password -s apex-health-worker-key -a apex -w"
   exit 0
 fi
 
+# The value is on plutil's command line for an instant (visible to this user's `ps`), and printed nowhere.
 plutil -replace WhoopWorkerKey -string "$key" "$plist"

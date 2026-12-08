@@ -7,11 +7,11 @@ import Training
 @testable import Whoop
 
 @MainActor @Suite struct WhoopAccountTests {
-    private let clock = TestClock()
-    private let configuration = WhoopConfiguration(workerKey: "test-key")
+    let clock = TestClock()
+    let configuration = WhoopConfiguration(workerKey: "test-key")
 
-    private func account(
-        vault: MemoryVault = MemoryVault(),
+    func account(
+        vault: any TokenVault = MemoryVault(),
         web: ScriptedWeb = ScriptedWeb(answer: WhoopFixtures.answers),
         configuration: WhoopConfiguration? = nil
     ) -> WhoopAccount {
@@ -24,12 +24,12 @@ import Training
     }
 
     /// Tokens good for an hour from the clock's now.
-    private func freshTokens() -> WhoopTokens {
+    func freshTokens() -> WhoopTokens {
         WhoopTokens(access: "kept-access", refresh: "kept-refresh", expires: clock.now().addingTimeInterval(3600))
     }
 
     /// Tokens that stopped working a minute ago.
-    private func staleTokens() -> WhoopTokens {
+    func staleTokens() -> WhoopTokens {
         WhoopTokens(access: "kept-access", refresh: "kept-refresh", expires: clock.now().addingTimeInterval(-60))
     }
 
@@ -111,7 +111,7 @@ import Training
     @Test func aWorkerThatRefusesTheCodeKeepsNothing() async throws {
         let vault = MemoryVault()
         let whoop = account(vault: vault, web: ScriptedWeb { _ in (400, #"{"error": "invalid_grant"}"#) })
-        await #expect(throws: WhoopError.status(400)) { try await whoop.connect(through: StandInSignIn.approving()) }
+        await #expect(throws: WhoopError.invalidGrant) { try await whoop.connect(through: StandInSignIn.approving()) }
         #expect(try vault.read() == nil)
         #expect(whoop.status() == .notConnected)
     }
@@ -156,93 +156,6 @@ import Training
         _ = await whoop.update()
         #expect(web.sent.filter { $0.path == "/developer/v2/recovery" }.count == 2)
         #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
-    }
-
-    @Test func aStaleTokenIsRefreshedOnceForTheThreeReadsAndTheNewOneKept() async throws {
-        let vault = MemoryVault(staleTokens())
-        let web = ScriptedWeb(answer: WhoopFixtures.answers)
-        let whoop = account(vault: vault, web: web)
-
-        #expect(await whoop.update())
-
-        let refreshes = web.sent.filter { $0.path == "/v1/auth/whoop/refresh" }
-        #expect(refreshes.count == 1)
-        #expect(refreshes.first?.body == ["refresh_token": "kept-refresh"])
-        #expect(refreshes.first?.headers["X-API-Key"] == "test-key")
-        #expect(
-            web.sent.filter { $0.path.hasPrefix("/developer") }.allSatisfy {
-                $0.headers["Authorization"] == "Bearer new-access"
-            })
-        #expect(try vault.read()?.refresh == "new-refresh")
-        #expect(whoop.status() == .connected)
-    }
-
-    @Test func aTokenWhoopRefusesIsRefreshedAndTheReadMadeAgain() async throws {
-        let web = ScriptedWeb { sent in
-            if sent.path.hasPrefix("/developer"), sent.headers["Authorization"] == "Bearer kept-access" {
-                return (401, "{}")
-            }
-            return try WhoopFixtures.answers(sent)
-        }
-        let whoop = account(vault: MemoryVault(freshTokens()), web: web)
-        #expect(await whoop.update())
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
-    }
-
-    @Test(arguments: [400, 401, 403])
-    func aRefreshWhoopRefusesSignsHimOutToConnectAgain(status: Int) async throws {
-        let vault = MemoryVault(staleTokens())
-        let web = ScriptedWeb { sent in
-            sent.path == "/v1/auth/whoop/refresh"
-                ? (status, #"{"error": "invalid_grant"}"#) : try WhoopFixtures.answers(sent)
-        }
-        let whoop = account(vault: vault, web: web)
-
-        #expect(await whoop.update(), "the screens read again, and the card goes")
-
-        #expect(whoop.status() == .signedOut)
-        #expect(try vault.read() == nil)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
-        #expect(await whoop.update() == false)
-    }
-
-    @Test func aRefreshThatFailsOnTheServerKeepsTheSignInAndTheCopy() async throws {
-        let vault = MemoryVault(freshTokens())
-        let failing = Mutex(false)
-        let web = ScriptedWeb { sent in
-            if failing.withLock({ $0 }), sent.path == "/v1/auth/whoop/refresh" { return (502, "{}") }
-            return try WhoopFixtures.answers(sent)
-        }
-        let whoop = account(vault: vault, web: web)
-        _ = await whoop.update()
-        failing.withLock { $0 = true }
-        clock.advance(2 * 3600)
-
-        #expect(await whoop.update() == false)
-
-        #expect(whoop.status() == .connected)
-        #expect(try vault.read()?.refresh == "kept-refresh")
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
-    }
-
-    @Test func offlineTheCopyStaysAndNothingIsLost() async throws {
-        let offline = Mutex(false)
-        let kept = freshTokens()
-        let vault = MemoryVault(kept)
-        let web = ScriptedWeb { sent in
-            if offline.withLock({ $0 }) { throw URLError(.notConnectedToInternet) }
-            return try WhoopFixtures.answers(sent)
-        }
-        let whoop = account(vault: vault, web: web)
-        _ = await whoop.update()
-        offline.withLock { $0 = true }
-        clock.advance(WhoopAccount.pause)
-
-        #expect(await whoop.update() == false)
-
-        #expect(whoop.status() == .connected)
-        #expect(try vault.read() == kept)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
     }
 
     @Test func anUpdateSoonAfterTheLastAsksNothing() async {

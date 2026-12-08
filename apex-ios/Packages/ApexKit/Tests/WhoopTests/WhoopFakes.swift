@@ -18,6 +18,14 @@ final class MemoryVault: TokenVault {
     func delete() throws { tokens.withLock { $0 = nil } }
 }
 
+/// A Keychain that cannot be read, as before the phone's first unlock.
+final class UnreadableVault: TokenVault {
+    struct Locked: Error {}
+    func read() throws -> WhoopTokens? { throw Locked() }
+    func write(_ tokens: WhoopTokens) throws { throw Locked() }
+    func delete() throws { throw Locked() }
+}
+
 /// The network, answering each request from `answer` by its path, and keeping every request it was sent.
 final class ScriptedWeb: WebRequests {
     struct Sent: Sendable {

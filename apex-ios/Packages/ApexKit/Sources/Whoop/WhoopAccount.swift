@@ -17,7 +17,7 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
     public let name = "Whoop"
 
     private let configuration: WhoopConfiguration
-    private let vault: any TokenVault
+    private let keeper: SignInKeeper
     private let session: WhoopSession
     private let now: @Sendable () -> Date
     private let state: Mutex<State>
@@ -54,14 +54,16 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         now: @escaping @Sendable () -> Date
     ) {
         self.configuration = configuration
-        self.vault = vault
+        keeper = SignInKeeper(vault: vault)
         self.now = now
-        session = WhoopSession(configuration: configuration, vault: vault, web: web, now: now)
+        session = WhoopSession(configuration: configuration, keeper: keeper, web: web, now: now)
         let kept: Bool
         do {
-            kept = try vault.read() != nil
+            kept = try keeper.read() != nil
         } catch {
-            kept = false
+            // A Keychain that cannot be read (before the phone's first unlock) is not taken for no sign-in: it reads
+            // connected, and an update finds out.
+            kept = true
             Logger(subsystem: "com.cadre.apex", category: "Whoop").error(
                 "WHOOP's sign-in could not be read: \(error, privacy: .public)")
         }
@@ -91,7 +93,7 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
     }
 
     public func disconnect() throws {
-        try vault.delete()
+        try keeper.forget()
         state.withLock { $0 = State(status: configuration.workerKey.isEmpty ? .unavailable : .notConnected) }
     }
 
@@ -116,8 +118,12 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
                 return changed
             }
         } catch WhoopError.signedOut {
-            state.withLock { $0 = State(status: .signedOut) }
-            return true
+            return state.withLock { state in
+                // Disconnected meanwhile: that stands.
+                guard state.status == .connected else { return false }
+                state = State(status: .signedOut)
+                return true
+            }
         } catch {
             // Offline, or WHOOP failing: the copy stays as it was, and the next update tries again.
             logger.error("WHOOP could not be read: \(error, privacy: .public)")
@@ -160,7 +166,7 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
             var items = query + [URLQueryItem(name: "limit", value: "25")]
             if let next { items.append(URLQueryItem(name: "nextToken", value: next)) }
             let data = try await session.get(path, query: items)
-            let page = try WhoopPage<Record>.decoder.decode(WhoopPage<Record>.self, from: data)
+            let page = try WhoopJSON.decoder.decode(WhoopPage<Record>.self, from: data)
             records += page.records
             next = page.nextToken
             if next?.isEmpty ?? true { break }

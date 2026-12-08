@@ -6,7 +6,7 @@ import OSLog
 /// `apex-rn/src/health/providers/whoop.ts`). Nothing here logs a token or an answer's body.
 actor WhoopSession {
     private let configuration: WhoopConfiguration
-    private let vault: any TokenVault
+    private let keeper: SignInKeeper
     private let web: any WebRequests
     private let now: @Sendable () -> Date
     /// The refresh under way, which every request waiting on a token shares.
@@ -15,36 +15,36 @@ actor WhoopSession {
 
     init(
         configuration: WhoopConfiguration,
-        vault: any TokenVault,
+        keeper: SignInKeeper,
         web: any WebRequests,
         now: @escaping @Sendable () -> Date
     ) {
         self.configuration = configuration
-        self.vault = vault
+        self.keeper = keeper
         self.web = web
         self.now = now
     }
 
-    /// Swaps the sign-in page's one-time code for tokens through the Worker, and keeps them.
+    /// Swaps the sign-in page's one-time code for tokens through the Worker, and keeps them as a new sign-in.
     func exchange(code: String) async throws {
         let body = ["code": code, "redirect_uri": configuration.redirect]
-        let tokens = try await tokens(from: "token", body: body)
-        try vault.write(tokens)
+        try keeper.start(try await tokens(from: "token", body: body))
     }
 
     /// The answer to a GET of `path` with `query` on WHOOP's API, with a good token. A token WHOOP refuses is
-    /// refreshed once and the request made again; a refresh WHOOP refuses throws `WhoopError.signedOut`.
+    /// refreshed (unless another request already did) and the request made once more; a refresh WHOOP refuses
+    /// throws `WhoopError.signedOut`.
     func get(_ path: String, query: [URLQueryItem]) async throws -> Data {
         var url = configuration.api.appending(path: path)
         url.append(queryItems: query)
-        var refused = false
+        var refused: String?
         while true {
+            let token = try await accessToken(refused: refused)
             var request = URLRequest(url: url)
-            request.setValue(
-                "Bearer \(try await accessToken(refreshing: refused))", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             let (data, response) = try await web.send(request)
-            if response.statusCode == 401, !refused {
-                refused = true
+            if response.statusCode == 401, refused == nil {
+                refused = token
                 continue
             }
             guard response.statusCode == 200 else {
@@ -55,37 +55,40 @@ actor WhoopSession {
         }
     }
 
-    /// The access token kept, refreshed first when it is about to stop or `refreshing` says WHOOP refused it.
-    private func accessToken(refreshing force: Bool) async throws -> String {
-        guard let kept = try vault.read() else { throw WhoopError.notConnected }
-        if !force, kept.isFresh(at: now()) { return kept.access }
-        return try await refreshed(from: kept).access
+    /// The access token kept, refreshed first when it is about to stop, or when it is `refused`, the one WHOOP just
+    /// turned away (a token another request refreshed meanwhile is used as it is).
+    private func accessToken(refused: String?) async throws -> String {
+        guard let (kept, number) = try keeper.read() else { throw WhoopError.notConnected }
+        if kept.access != refused, kept.isFresh(at: now()) { return kept.access }
+        return try await refreshed(from: kept, ofSignIn: number).access
     }
 
     /// One refresh, shared by every caller while it runs.
-    private func refreshed(from kept: WhoopTokens) async throws -> WhoopTokens {
+    private func refreshed(from kept: WhoopTokens, ofSignIn number: Int) async throws -> WhoopTokens {
         if let refreshing { return try await refreshing.value }
-        let task = Task { try await self.refresh(kept) }
+        let task = Task { try await self.refresh(kept, ofSignIn: number) }
         refreshing = task
         defer { refreshing = nil }
         return try await task.value
     }
 
-    private func refresh(_ kept: WhoopTokens) async throws -> WhoopTokens {
+    private func refresh(_ kept: WhoopTokens, ofSignIn number: Int) async throws -> WhoopTokens {
+        let tokens: WhoopTokens
         do {
-            let tokens = try await tokens(from: "refresh", body: ["refresh_token": kept.refresh])
-            try vault.write(tokens)
-            return tokens
-        } catch WhoopError.status(let status) where [400, 401, 403].contains(status) {
-            // WHOOP refused the refresh token (revoked, or already used): the sign-in is dead. Anything else, the
-            // network or a server's 5xx, keeps it for the next try.
-            logger.notice("WHOOP refused the refresh (\(status, privacy: .public)): signed out")
-            try vault.delete()
+            tokens = try await self.tokens(from: "refresh", body: ["refresh_token": kept.refresh])
+        } catch WhoopError.invalidGrant {
+            // WHOOP refused the refresh token (revoked, or already used): the sign-in is dead. Anything else (the
+            // network, a 5xx, the Worker refusing its key) keeps it for the next try.
+            guard try keeper.forget(signIn: number) else { throw WhoopError.superseded }
+            logger.notice("WHOOP refused the refresh: signed out")
             throw WhoopError.signedOut
         }
+        guard try keeper.replace(with: tokens, ofSignIn: number) else { throw WhoopError.superseded }
+        return tokens
     }
 
-    /// A POST of `body` to the Worker's `route`, and the tokens it answers with.
+    /// A POST of `body` to the Worker's `route`, and the tokens it answers with. WHOOP's own refusal of a grant,
+    /// which the Worker passes through as JSON, is `invalidGrant`; any other refusal is its status.
     private func tokens(from route: String, body: [String: String]) async throws -> WhoopTokens {
         guard !configuration.workerKey.isEmpty else { throw WhoopError.notConfigured }
         var request = URLRequest(url: configuration.worker.appending(path: route))
@@ -96,8 +99,11 @@ actor WhoopSession {
         let (data, response) = try await web.send(request)
         guard response.statusCode == 200 else {
             logger.error("The Worker answered \(response.statusCode, privacy: .public) on \(route, privacy: .public)")
+            // try?: an answer that is not OAuth's JSON (the Worker's own plain "Unauthorized") is no grant refused.
+            let refusal = try? WhoopJSON.decoder.decode(WhoopJSON.Refusal.self, from: data)
+            if response.statusCode == 400, refusal?.error == "invalid_grant" { throw WhoopError.invalidGrant }
             throw WhoopError.status(response.statusCode)
         }
-        return WhoopTokens(try WhoopPage<WhoopCycle>.decoder.decode(WhoopTokens.Response.self, from: data), at: now())
+        return WhoopTokens(try WhoopJSON.decoder.decode(WhoopTokens.Response.self, from: data), at: now())
     }
 }

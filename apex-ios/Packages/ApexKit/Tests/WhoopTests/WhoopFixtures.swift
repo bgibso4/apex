@@ -47,7 +47,7 @@ enum WhoopFixtures {
     }
 
     static func decode<Record: Decodable & Sendable>(_ json: String) throws -> [Record] {
-        try WhoopPage<Record>.decoder.decode(WhoopPage<Record>.self, from: Data(json.utf8)).records
+        try WhoopJSON.decoder.decode(WhoopPage<Record>.self, from: Data(json.utf8)).records
     }
 
     /// WHOOP and the Worker, answering every path with the fixtures.

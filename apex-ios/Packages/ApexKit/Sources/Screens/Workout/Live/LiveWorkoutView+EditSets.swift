@@ -8,7 +8,6 @@ extension LiveWorkoutView {
     var editingBar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Close", systemImage: "xmark") { withAnimation(Tokens.Motion.smooth) { model.closeSets() } }
-                .barMark()
                 .tint(Tokens.Color.text)
                 .accessibilityIdentifier("live.editSets.close")
                 .confirmationDialog(
@@ -32,13 +31,11 @@ extension LiveWorkoutView {
         ToolbarItem(placement: .topBarTrailing) {
             if model.canKeepSets {
                 Button("Save", systemImage: "checkmark") { withAnimation(Tokens.Motion.smooth) { model.keepSets() } }
-                    .barMark()
                     .buttonStyle(.glassProminent)
                     .tint(Tokens.Color.accent)
                     .accessibilityIdentifier("live.editSets.keep")
             } else {
                 Button("Save", systemImage: "checkmark") {}
-                    .barMark()
                     .tint(Tokens.Color.textMuted)
                     .accessibilityIdentifier("live.editSets.keep")
             }

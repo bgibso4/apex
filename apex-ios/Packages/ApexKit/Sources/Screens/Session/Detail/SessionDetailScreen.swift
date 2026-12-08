@@ -115,7 +115,6 @@ struct SessionDetailScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Close", systemImage: "xmark", action: model.close)
-                    .barMark()
                     .tint(Tokens.Color.text)
                     .confirmationDialog(
                         "Discard changes?",
@@ -131,12 +130,10 @@ struct SessionDetailScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if draft.isChanged {
                     Button("Save", systemImage: "checkmark", action: model.save)
-                        .barMark()
                         .buttonStyle(.glassProminent)
                         .tint(Tokens.Color.accent)
                 } else {
                     Button("Save", systemImage: "checkmark") {}
-                        .barMark()
                         .tint(Tokens.Color.textMuted)
                 }
             }

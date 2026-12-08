@@ -147,12 +147,11 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertTrue(tally.appears(within: 5), failure(in: app, "The closed card does not say RPE 9"))
     }
 
-    /// Swap's Add reason pill, its ✕ and its Suggested rows take their touches with the keys down and up (issue 357
-    /// found a row's tap swallowing a button's touch in Add link), and the reason goes with the swap onto the card.
-    /// On the live demo's Swap sheet over Barbell Row (`live.swap`): Machine busy picked with the keys down, changed
-    /// to It hurts with them up, a search hiding Suggested, ✕ with them up; Swap again, Hammer Row's Suggested row
-    /// tapped with the keys down, then Undo swap; Swap again, Machine busy picked with the keys up and Landmine
-    /// Explosive Row's Suggested row tapped with them up.
+    /// Swap's Add reason pill and its ✕ take their touches with the keys down and up (issue 357 found a row's tap
+    /// swallowing a button's touch in Add link). On the live demo's Swap sheet over Barbell Row (`live.swap`): Machine
+    /// busy picked with the keys down, changed to It hurts with them up, a search hiding Suggested, ✕ with them up.
+    /// Its Suggested rows are the next test: the two were one journey until its steps took 10.7 to 13.5 s against 12
+    /// (issue 302, 2026-12-08).
     func testSwapsReasonPillAndCloseTakeTheirTouchesWithTheKeysUpOrDown() {
         let app = launchApp(["-State", "live.swap"])
         let search = app.textFields["picker.search"]
@@ -172,11 +171,20 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         XCTAssertFalse(landmine.exists, failure(in: app, "Suggested still shows while he types"))
         app.buttons["Close"].tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "✕ did not close the sheet with the keys up"))
+    }
+
+    /// Swap's Suggested rows take their touches with the keys down and up, and the reason goes with the swap onto the
+    /// card. On the live demo's Swap sheet over Barbell Row (`live.swap`): Hammer Row's Suggested row tapped with the
+    /// keys down, then Undo swap; Swap again, Machine busy picked with the keys up and Landmine Explosive Row's
+    /// Suggested row tapped with them up.
+    func testSwapsSuggestedRowsTakeTheirTouchesWithTheKeysUpOrDown() {
+        let app = launchApp(["-State", "live.swap"])
+        let search = app.textFields["picker.search"]
+        XCTAssertTrue(search.appears(within: 10), failure(in: app, "The Swap sheet did not open"))
 
         // A Suggested row with the keys down: no reason, so the card says only what it stands in for.
-        app.buttons["live.swap.barbell-row"].tap()
         let hammer = app.buttons["picker.suggested.hammer-row"]
-        XCTAssertTrue(hammer.appears(within: 5), failure(in: app, "Swap did not open on Suggested again"))
+        XCTAssertTrue(hammer.appears(within: 5), failure(in: app, "Swap did not open on Suggested"))
         hammer.tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "The Suggested row did not swap"))
         XCTAssertTrue(
@@ -189,8 +197,10 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         swap.tap()
         XCTAssertTrue(search.appears(within: 5), failure(in: app, "Swap did not open its sheet again"))
         search.tap()
-        XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "The search did not bring up its keys again"))
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "The search did not bring up its keys"))
         pickReason("Machine busy", from: "Add reason", in: app)
+        let landmine = app.buttons["picker.suggested.landmine-explosive-row"]
         XCTAssertTrue(landmine.appears(within: 5), failure(in: app, "Suggested does not list it for Machine busy"))
         XCTAssertTrue(keyboard.exists, failure(in: app, "The keys were not up as the row was tapped"))
         landmine.tap()

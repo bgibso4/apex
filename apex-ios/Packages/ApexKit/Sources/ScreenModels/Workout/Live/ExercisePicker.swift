@@ -4,8 +4,8 @@ import Training
 /// the archived. Both list Add exercise's flat rows (`list`: the filter, the order and the README's rows). Swap's
 /// ("Swap for today", the live demo's sheet) has its reason and Suggested (`ExercisePicker+Suggested.swift`) above
 /// them, lists them A to Z under their letters with no filter and without those already in the workout (Ben,
-/// 2026-12-05: "Flat rows"; 2026-12-07: "do alphabetical like we were"), and swaps on a tap. Add exercise's lists those already in the workout too, dimmed, picks a row,
-/// then places it with Do it next or Add to end.
+/// 2026-12-05: "Flat rows"; 2026-12-07: "do alphabetical like we were"), and swaps on a tap. Add exercise's lists
+/// those already in the workout too, dimmed, picks a row, then places it with Do it next or Add to end.
 public struct ExercisePicker: Equatable, Sendable {
     public enum Purpose: Equatable, Sendable {
         /// Swap the planned exercise for the one picked.

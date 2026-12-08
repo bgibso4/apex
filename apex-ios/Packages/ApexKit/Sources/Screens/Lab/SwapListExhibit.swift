@@ -14,7 +14,6 @@
         public var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.sectionLabelGap) {
-                    SectionLabel(text: "Swap's list")
                     SegmentSwitch(segments: SwapListStyle.allCases.map { ($0.title, $0) }, selection: $style)
                     Text(
                         "Suggested and every exercise under it, drawn one way. Open Swap on a card in a workout, "

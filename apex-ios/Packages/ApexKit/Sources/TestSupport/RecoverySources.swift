@@ -1,4 +1,3 @@
-import Core
 import Training
 
 /// The recovery source the app is composed with: the one switch. A wearable's account once connected (WHOOP's,

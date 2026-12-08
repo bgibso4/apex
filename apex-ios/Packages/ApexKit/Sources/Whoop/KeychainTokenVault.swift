@@ -8,8 +8,10 @@ struct KeychainTokenVault: TokenVault {
     private static let service = "com.cadre.apex.whoop"
     private static let account = "tokens"
 
-    struct Failure: Error, Equatable {
+    /// The Keychain's refusal, by its status, as the log says it.
+    struct Failure: Error, Equatable, CustomStringConvertible {
         let status: OSStatus
+        var description: String { "Keychain status \(status)" }
     }
 
     private var query: [String: Any] {

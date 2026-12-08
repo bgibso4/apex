@@ -3,13 +3,14 @@
 
     /// The device lab's Sheets exhibit (Ben, 2026-12-07: "You could just show with the sheets on there"): one row per
     /// sheet the app presents, each opened as the app opens it, over its own screen, on a designed state's sample data
-    /// in memory, so nothing is written to APEX Dev's database. A sheet opened from two screens (Set max, Log a run) is
-    /// one row, on the screen whose state opens it.
+    /// in memory, so nothing is written to APEX Dev's database. A sheet opened from two screens is one row, on the
+    /// screen whose state opens it.
     ///
     /// The cases are in the order the sheets open, shortest first: a sheet as tall as its content first, by the
     /// height its state's picture shows it opening at on the simulator (2026-12-07: Set editor 354 pt
     /// to Edit exercise 783 pt, the keyboard up where the sheet types), then the large sheets (811 pt). Note has no
-    /// picture: it is placed by its content, a field on the keyboard as Add link is, with one row of chips less.
+    /// picture: it is placed by its content, a field on the keyboard as Add link is, with one row of chips less. Edit
+    /// link has none either: it is Add link's sheet with the link's preview row, so just after it.
     public enum LabSheet: CaseIterable, Identifiable, Sendable {
         case setEditor
         case exerciseFilter
@@ -20,6 +21,7 @@
         case changeSchedule
         case note
         case addLink
+        case editLink
         case editExercise
         case lift
         case accessories
@@ -33,7 +35,7 @@
 
         public var id: Self { self }
 
-        /// The sheet's name, as its title says or, untitled, as he would call it.
+        /// The sheet's name, in plain words.
         public var title: String {
             switch self {
             case .setEditor: "Set editor"
@@ -45,6 +47,7 @@
             case .changeSchedule: "Change schedule"
             case .note: "Note"
             case .addLink: "Add link"
+            case .editLink: "Edit link"
             case .editExercise: "Edit exercise"
             case .lift: "A lift's progression"
             case .accessories: "Accessories"
@@ -53,7 +56,7 @@
             case .reorder: "Reorder"
             case .addExercise: "Add exercise"
             case .swap: "Swap"
-            case .logRun: "Log a run"
+            case .logRun: "Log a run · Edit run"
             case .runDetail: "A run's detail"
             }
         }
@@ -67,10 +70,9 @@
             case .block, .lift: "Program preview · Program overview"
             case .setMax: "Program preview's Start · Exercise detail"
             case .changeSchedule, .accessories: "Program overview"
-            case .addLink, .editExercise: "Exercise detail"
+            case .addLink, .editLink, .editExercise: "Exercise detail"
             case .historyFilter: "History"
-            case .logRun: "Run · Edit run too"
-            case .runDetail: "Run · History"
+            case .logRun, .runDetail: "Run · History"
             }
         }
 
@@ -80,13 +82,17 @@
             switch self {
             case .note: app.workout.live?.openNote("barbell-row")
             case .reorder: app.workout.live?.openReorder()
+            case .editLink:
+                if case .exercise(let detail, nil) = app.progress.path.last, let link = detail.links.first {
+                    detail.openEdit(link)
+                }
             default: break
             }
             return app
         }
 
         /// The designed state that opens the sheet; Note and Reorder have none, so they open over the live workout's
-        /// Exercises.
+        /// Exercises, and Edit link over Exercise detail's Resources, on its first link.
         var state: DesignedState {
             switch self {
             case .setEditor: .liveSetEditor
@@ -98,6 +104,7 @@
             case .changeSchedule: .overviewSchedule
             case .note, .reorder: .liveExercises
             case .addLink: .exerciseAddLink
+            case .editLink: .exerciseResources
             case .editExercise: .exerciseEdit
             case .lift: .previewLift
             case .accessories: .overviewAccessories

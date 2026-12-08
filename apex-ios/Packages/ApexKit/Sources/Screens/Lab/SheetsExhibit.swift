@@ -6,8 +6,8 @@
     /// The lab's Sheets exhibit (Ben, 2026-12-07: "You could just show with the sheets on there"): every sheet the app
     /// presents, shortest first (`LabSheet`). A row opens the app itself over the lab, on its designed state's sample
     /// data in memory, with that sheet open over its own screen, as the app opens it: the sheet is the app's own view
-    /// and its own presentation, nothing drawn for the lab. Closing the sheet leaves its screen; the ✕ at the top right
-    /// comes back to the list.
+    /// and its own presentation, nothing drawn for the lab. Closing the sheet leaves its screen; the ✕ in a bar above the
+    /// app comes back to the list.
     public struct SheetsExhibit: View {
         /// The row tapped, and the app it opened.
         @State private var opened: Opened?
@@ -40,12 +40,15 @@
             .navigationTitle(LabExhibit.sheets.title)
             .navigationBarTitleDisplayMode(.inline)
             .fullScreenCover(item: $opened) { opened in
-                RootScreen(model: opened.app)
-                    .overlay(alignment: .topTrailing) {
-                        Button("Back to the lab", systemImage: "xmark") { self.opened = nil }
-                            .sheetGlassButton()
-                            .padding(.horizontal, Tokens.Spacing.screenPadding)
-                    }
+                // The ✕ has a bar of its own over the app, so it never covers one of the app's own buttons.
+                VStack(spacing: 0) {
+                    Button("Back to the lab", systemImage: "xmark") { self.opened = nil }
+                        .sheetGlassButton()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.horizontal, Tokens.Spacing.screenPadding)
+                    RootScreen(model: opened.app)
+                }
+                .background { ScreenField() }
             }
         }
     }

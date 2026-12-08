@@ -24,21 +24,22 @@ struct LiveWorkoutSwapTests {
         (picker?.list ?? []).flatMap(\.rows).map(\.id)
     }
 
-    /// Ben, 2026-12-05: "Swap, the list under Suggested: Flat rows", as Add exercise's list: one label, Recent's
-    /// order, the same rows, without what the workout holds.
-    @Test func swapsListIsAddExercisesFlatRowsWithoutWhatTheWorkoutHolds() throws {
+    /// Ben, 2026-12-05: "Swap, the list under Suggested: Flat rows", as Add exercise's rows, without what the workout
+    /// holds; 2026-12-07: "maybe not do recent and ... do alphabetical like we were": Add exercise's A to Z, a label
+    /// per letter (its own order still opens on Recent).
+    @Test func swapsListIsAddExercisesAToZWithoutWhatTheWorkoutHolds() throws {
         let (_, live) = try fixture.started()
-        live.swapTapped("barbell-row")
-        let list = try #require(live.picker?.list)
-        #expect(list.map(\.label) == ["All exercises"])
-        #expect(list.map(\.note) == ["Recent"])
-        #expect(list[0].rows.allSatisfy { !$0.isInWorkout })
         live.openAdd()
-        let added = try #require(live.picker?.list)
-        let expected = added[0].rows.filter { !$0.isInWorkout && $0.id != "barbell-row" }.map(\.id)
+        #expect(live.picker?.order == .recent)
+        live.picker?.order = .aToZ
+        let expected = try #require(live.picker).list.compactMap { section in
+            let ids = section.rows.filter { !$0.isInWorkout && $0.id != "barbell-row" }.map(\.id)
+            return ids.isEmpty ? nil : [section.label] + ids
+        }
         live.picker = nil
         live.swapTapped("barbell-row")
-        #expect(rowIDs(live.picker) == expected)
+        #expect(live.picker?.list.map { [$0.label] + $0.rows.map(\.id) } == expected)
+        #expect(live.picker?.list.allSatisfy { $0.note == nil } == true)
     }
 
     /// A lift never done reads "Never done" in Swap's list, as Add exercise words it (follow-up J1's default).

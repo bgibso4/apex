@@ -76,6 +76,11 @@ struct SheetPage<Content: View, Trailing: View>: View {
                 }
             }
             .padding(.top, headerTop)
+            // The header stays on the sheet's solid fill, and the content scrolls under it only from a little below
+            // its last line: a row scrolled up never reads through or touches the subtitle (Ben, 2026-12-07, on Swap:
+            // "a little bit more buffer on the title and subtitle ... when we scroll"). At rest the content sits where
+            // it did, this room having been the content's own top padding until then.
+            .padding(.bottom, Tokens.Spacing.sheetHeaderBottom)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
             // Both heights scroll: with the keyboard up, the scrolling area ends at its bar and what is under it can
             // be scrolled up into view (APEX README, "Forms and editing" › Keyboard). A short sheet resting at its own
@@ -125,7 +130,6 @@ struct SheetPage<Content: View, Trailing: View>: View {
     private var padded: some View {
         content
             .padding(.horizontal, Tokens.Spacing.screenPadding)
-            .padding(.top, Tokens.Spacing.sheetContentTop)
             .padding(.bottom, contentBottom)
     }
 }

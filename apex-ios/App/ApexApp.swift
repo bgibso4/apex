@@ -38,10 +38,6 @@ struct ApexApp: App {
         let options = LaunchOptions(arguments: CommandLine.arguments, isDebugBuild: Self.isDebugBuild)
         if options.isUITest {
             UIView.setAnimationsEnabled(false)
-            #if DEBUG
-                // A test draws Swap as main ships it, whatever the lab's switch was left on in this simulator.
-                SwapListSetting.drawsCards(false)
-            #endif
         }
         var afterShown: @MainActor () -> Void = {}
         do {

@@ -30,7 +30,6 @@
                     case .history: SampleHistoryExhibit(model: model.sampleHistory)
                     case .charts: ChartsExhibit()
                     case .sheets: SheetsExhibit()
-                    case .swapList: SwapListExhibit()
                     case .backup: BackupExhibit(model: model.backup)
                     }
                 }

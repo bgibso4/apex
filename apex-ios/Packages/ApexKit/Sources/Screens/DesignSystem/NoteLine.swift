@@ -25,7 +25,7 @@ struct NoteLine<Content: View>: View {
                     .padding(.top, NoteLineMetric.iconDown)
             }
             content
-                .lineSpacing(showsIcon ? NoteLineMetric.lineSpacing : 0)
+                .lineSpacing(showsIcon ? Tokens.Typography.fieldLineSpacing : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(Tokens.Typography.field)
@@ -42,6 +42,4 @@ extension NoteLine where Content == Text {
 private enum NoteLineMetric {
     static let gap: CGFloat = 8
     static let iconDown: CGFloat = 2
-    /// Line-height 1.45 at 14 px is 20.3, over the system's 16.7 for the font.
-    static let lineSpacing: CGFloat = 3.6
 }

@@ -157,12 +157,16 @@ enum Tokens {
         static let eyebrow = Font.system(size: 11, weight: .bold).monospacedDigit()
         static let eyebrowTracking: CGFloat = 0.6
         static let field = Font.system(size: 14, weight: .medium).monospacedDigit()
+        static let fieldLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.45, size: 14, weight: .medium)
         static let fieldEntry = Font.system(size: 16, weight: .regular).monospacedDigit()
         static let footnote = Font.system(size: 12, weight: .semibold).monospacedDigit()
         static let formNote = Font.system(size: 15, weight: .regular).monospacedDigit()
         static let graphBlock = Font.system(size: 9.5, weight: .semibold).monospacedDigit()
         static let graphLabel = Font.system(size: 10, weight: .semibold).monospacedDigit()
         static let helper = Font.system(size: 12, weight: .medium).monospacedDigit()
+        static let helperLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.45, size: 12, weight: .medium)
         static let heroNumeral = Font.system(size: 34, weight: .heavy).monospacedDigit()
         static let heroNumeralTracking: CGFloat = -0.5
         static let lead = Font.system(size: 15, weight: .semibold).monospacedDigit()
@@ -173,6 +177,8 @@ enum Tokens {
         static let metricLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let miniTitle = Font.system(size: 15, weight: .bold).monospacedDigit()
         static let note = Font.system(size: 13, weight: .regular).monospacedDigit()
+        static let noteLineSpacing: CGFloat = TextLeading.spacing(
+            lineHeight: 1.5, size: 13, weight: .regular)
         static let programName = Font.system(size: 20, weight: .bold).monospacedDigit()
         static let promptStrong = Font.system(size: 13, weight: .bold).monospacedDigit()
         static let protocolName = Font.system(size: 14, weight: .regular).monospacedDigit()

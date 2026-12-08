@@ -51,7 +51,7 @@ struct BlockBars: View {
             deloadHeight: 3,
             barRadius: 3,
             barsToName: 6,
-            names: .earned)
+            names: .pills)
     }
 
     var body: some View {

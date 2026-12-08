@@ -3,7 +3,7 @@ import SwiftUI
 /// An eyebrow or section label: uppercase, tracked, muted. Design: APEX README, Type.
 struct Eyebrow: View {
     let text: String
-    /// Muted, or the accent on a field being typed in (the Run demo's `fDistLab`).
+    /// Muted, the accent on a field being typed in (the Run demo's `fDistLab`), or the faint grey of 15a's block names.
     var color = Tokens.Color.textMuted
     /// The app's 11 pt, the earned card's 9 pt stat label (13c, 15a), or 15a's block name under its pills.
     var size = Size.standard

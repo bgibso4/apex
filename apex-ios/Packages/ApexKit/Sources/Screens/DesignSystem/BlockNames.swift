@@ -14,14 +14,14 @@ struct BlockNames: View {
     /// How the names look and stand under their blocks.
     var look = Look.standard
 
-    /// The app's eyebrow at the start of its block (the Library demo), or Home Explorations 15a's: 9 pt in the faint
-    /// grey, centred under its block's pills (`text-align:center`). Nonisolated: the layout reads it.
+    /// The app's eyebrow at the start of its block (the Library demo), or Home Explorations 15a's under its pills:
+    /// 9 pt in the faint grey, centred under its block (`text-align:center`). Nonisolated: the layout reads it.
     nonisolated enum Look {
         case standard
-        case earned
+        case pills
 
         /// Where a name stands under its block: at its start, or on its middle.
-        var isCentered: Bool { self == .earned }
+        var isCentered: Bool { self == .pills }
     }
 
     var body: some View {
@@ -40,7 +40,7 @@ struct BlockNames: View {
     private func eyebrow(_ name: String) -> Eyebrow {
         switch look {
         case .standard: Eyebrow(text: name)
-        case .earned: Eyebrow(text: name, color: Tokens.Color.textFaint, size: .earnedBlockName)
+        case .pills: Eyebrow(text: name, color: Tokens.Color.textFaint, size: .earnedBlockName)
         }
     }
 

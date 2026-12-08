@@ -9,7 +9,7 @@
         @Test func everyRowButNoteAndReorderOpensAStateThatPresentsItsSheet() {
             let byState = LabSheet.allCases.filter { $0 != .note && $0 != .reorder }
 
-            #expect(byState.allSatisfy(\.state.presentsOverScreen))
+            #expect(byState.allSatisfy { $0.state.presentsOverScreen })
         }
 
         @Test func noteOpensOverTheLiveWorkout() {

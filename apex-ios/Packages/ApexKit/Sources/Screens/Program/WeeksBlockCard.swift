@@ -54,8 +54,7 @@ struct WeeksBlockCard: View {
                 Text(week.note)
                     .font(Tokens.Typography.helper)
                     .foregroundStyle(week.fill == .current ? Tokens.Color.accent : Tokens.Color.textMuted)
-                Image(systemName: "chevron.down")
-                    .font(Tokens.Typography.helper)
+                RowChevron(direction: .down)
                     .rotationEffect(openWeeks.contains(week.number) ? .degrees(180) : .zero)
             }
             .foregroundStyle(Tokens.Color.textMuted)

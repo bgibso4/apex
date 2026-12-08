@@ -91,11 +91,7 @@ struct ExerciseFormFields<AfterName: View>: View {
                 Text(draft.equipment?.name ?? "Choose")
                     .font(Tokens.Typography.field)
                     .foregroundStyle(Tokens.Color.text)
-                Image(systemName: "chevron.down")
-                    .resizable()
-                    .scaledToFit()
-                    .font(Tokens.Typography.lead)
-                    .frame(width: FormMetric.chevron, height: FormMetric.chevron)
+                RowChevron(direction: .down)
                     .foregroundStyle(Tokens.Color.textSecondary)
             }
             .padding(.leading, FormMetric.menuLeading)
@@ -147,5 +143,4 @@ private enum FormMetric {
     static let menuLeading: CGFloat = 14
     static let menuTrailing: CGFloat = 12
     static let menuGap: CGFloat = 6
-    static let chevron: CGFloat = 12
 }

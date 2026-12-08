@@ -70,3 +70,5 @@ About 08:45, in chat, on the lead's reading that the note is about Swap's list: 
 
 **Deferred:** nothing.
 
+
+**A trial switch, 2026-12-07** (Ben, on the phone after #396: "Flat swap sheet looks okay...might actually want to check the cards like we had before for everything"): the device lab's Swap's list exhibit switches the real Swap sheet between Flat rows (as built, the default) and Cards (Suggested in a card of its own, then every exercise in cards by first letter, as before #396; picture `SnapshotTests/__Snapshots__/LabSwapListPictureTests/state.lab-swapCards.png`). It is a trial until Ben picks; the loser is then removed, with the switch.

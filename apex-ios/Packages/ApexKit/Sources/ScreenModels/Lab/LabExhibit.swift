@@ -8,6 +8,7 @@
         case history
         case charts
         case sheets
+        case swapList
 
         public var title: String {
             switch self {
@@ -17,6 +18,7 @@
             case .history: "Sample history"
             case .charts: "Charts"
             case .sheets: "Sheets"
+            case .swapList: "Swap's list"
             }
         }
 
@@ -29,6 +31,7 @@
             case .history: "Weeks of Pillars done, to fill APEX Dev · or empty it"
             case .charts: "Training's bars and line, drawn · 6M to 1Y"
             case .sheets: "Every sheet the app opens · shortest to tallest"
+            case .swapList: "Flat rows or cards · in a real workout's Swap"
             }
         }
 

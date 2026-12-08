@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The live workout's list of exercises, Add exercise's and Swap's alike (`ExercisePicker.list`; Ben, 2026-12-05:
 /// Swap's list under Suggested is "Flat rows", as Add exercise's): edge to edge, under one label with the order as
-/// its note, or a label per letter. A row (`FlatPickRow`): the name, under it its equipment and how long ago, at the
+/// its note, or a label per letter, as Swap's always is (Ben, 2026-12-07: "do alphabetical like we were"). A row (`FlatPickRow`): the name, under it its equipment and how long ago, at the
 /// right its last sets; one already in the workout dimmed and not tappable; one picked tinted, saying what it will
 /// get, with the accent dot. Design: APEX README, "Workout session, Add exercise"; the live demo's Add sheet
 /// (design/export/app/live.dc.html: a label `padding:14px 20px 8px` over a line; the dot 7 px).

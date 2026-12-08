@@ -32,6 +32,8 @@ extension DesignedState {
         case .progressPastPrograms, .progressPastProgramsEmpty: .infinity
         // Resources, at Exercise detail's foot (the demo scrolled to its end).
         case .exerciseResources: .infinity
+        // The open card (Suitcase Carry, Plank) is the page's last: the mocks are scrolled to it, above Continue.
+        case .liveTimed, .liveFailure: .infinity
         default: 0
         }
     }

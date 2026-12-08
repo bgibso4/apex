@@ -30,10 +30,7 @@ public nonisolated struct AccessoriesPlan: Equatable, Sendable {
     /// work weighs something else). With no run, or outside its weeks, the first block with accessory work stands in
     /// for the one the run is in. Weights in `measures`.
     init(of program: Program, progress: RunProgress?, entries: [HistoryEntry], measures: Measures) {
-        let week =
-            progress?.week ?? program.blocks.firstIndex { $0.accessories != nil }.map {
-                program.weeks(ofBlock: $0).lowerBound
-            } ?? 1
+        let week = program.accessoriesWeek(during: progress)
         let blockIndex = program.blockIndex(ofWeek: week)
         let block = blockIndex.map { program.blocks[$0] }
         label = progress?.week == nil ? block?.name ?? "" : "This block"

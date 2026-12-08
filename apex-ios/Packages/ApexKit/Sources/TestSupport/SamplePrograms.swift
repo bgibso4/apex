@@ -7,7 +7,8 @@ extension Program {
     /// (`preview.dc.html`) and Pillars' the overview demo's (`program.dc.html`). The demos draw the other four as a
     /// count of days only, so their sessions are numbered. Three of Pillars' sessions have the exercises the Workout
     /// demo lists for a session of that name (`workout.dc.html`); no demo lists the other two's, nor Summit's, so
-    /// those have none and the two programs state their count of accessories.
+    /// those have none. Summit, with no session to count from, states its count of accessories; Pillars' is counted
+    /// from the three it has, so its Progression row says what its Accessories sheet lists (J10).
     public static let samples: [Program] = [
         pillars(heavyPull: pillarsHeavyPull),
         Program(
@@ -162,8 +163,7 @@ extension Program {
                 Session("Full Body · Volume", on: .saturday, kind: .fullBody, slots: fullBody),
             ],
             mainLifts: [.backSquat, .benchPress, .trapBarDeadlift, .weightedPullUp]
-                .map { MainLift($0, weeks: pillarsWork) },
-            accessoryCount: 8
+                .map { MainLift($0, weeks: pillarsWork) }
         )
     }
 

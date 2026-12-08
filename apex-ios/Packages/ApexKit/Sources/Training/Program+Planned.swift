@@ -27,6 +27,14 @@ extension Program {
         }
     }
 
+    /// How many accessories week `number` plans: the length of `accessories(inWeek:)`. A program whose sessions
+    /// name no accessory has none to count, so its stated `accessoryCount` stands for every week (the mock's sample
+    /// programs, whose demos draw no sessions).
+    public func accessoryCount(inWeek number: Int) -> Int {
+        let named = sessions.contains { $0.exercises.contains(where: \.isAccessory) }
+        return named ? accessories(inWeek: number).count : accessoryCount
+    }
+
     private func planned(_ item: SessionExercise, inWeek number: Int, _ week: Week, of block: Block) -> PlannedExercise?
     {
         switch item.plan {

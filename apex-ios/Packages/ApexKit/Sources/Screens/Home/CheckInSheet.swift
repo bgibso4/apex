@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The check-in's sheet, as tall as its content and with no title row (the demo draws none): "Check-in · Run
 /// yesterday", the question, the run it asks about, the value as the hero numeral ("–" dim until the scale is
-/// touched) with "/ 10" beside it, the scale, Save in moss (an earned action, turn 20), at 35% and doing nothing until
+/// touched) with "/ 10" beside it, the scale, Save in moss (an earned action, turn 20), dimmed and doing nothing until
 /// a value is picked, and Not now. The handle, the dimmed screen and a swipe close it as Not now does. A Save that
 /// fails is said over the sheet, which stays.
 /// Design: home-decisions turn 21b (Locked); the Home demo's check-in sheet (design/export/app/home.dc.html), whose
@@ -22,8 +22,6 @@ struct CheckInSheet: View {
         /// Save `margin-top:16px`, Not now 6 under it.
         static let scaleToSave: CGFloat = 16
         static let saveToNotNow: CGFloat = 6
-        /// Save's `opacity: 0.35` until a value is picked.
-        static let unpicked = 0.35
     }
 
     var body: some View {
@@ -60,8 +58,7 @@ struct CheckInSheet: View {
             PainScale(value: model.pain, lowEnd: card.lowEnd, highEnd: card.highEnd, pick: model.pick)
             Button(card.save, action: model.save)
                 .buttonStyle(.earned)
-                .opacity(model.canSave ? 1 : Metric.unpicked)
-                .animation(Tokens.Motion.quick, value: model.canSave)
+                // Dimmed by the style until a value is picked (`PrimaryButtonStyle.disabledOpacity`).
                 .disabled(!model.canSave)
                 .padding(.top, Metric.scaleToSave)
             Button(card.notNow, action: model.notNow)

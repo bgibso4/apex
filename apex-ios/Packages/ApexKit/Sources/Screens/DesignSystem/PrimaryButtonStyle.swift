@@ -10,14 +10,34 @@ struct PrimaryButtonStyle: ButtonStyle {
     /// its own, so it reads pressed as a text action does.
     var isEarned = false
 
+    /// A disabled one is the whole button dimmed as one layer: the Home demo's check-in Save, `opacity: 0.35` until a
+    /// value is picked (design/export/app/home.dc.html).
+    static let disabledOpacity = 0.35
+
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Tokens.Typography.button)
             .foregroundStyle(Tokens.Color.onAccent)
             .frame(maxWidth: .infinity, minHeight: Tokens.Size.buttonPrimary)
             .background(fill(isPressed: configuration.isPressed), in: shape)
-            .opacity(isEarned && configuration.isPressed ? SecondaryButtonStyle.pressedOpacity : 1)
+            // Dimmed as one layer, as CSS's `opacity` is: dimmed apart, the fill shows through the dark label and
+            // greys it (the check-in's Save before a pick, home.checkIn).
+            .compositingGroup()
+            .opacity(opacity(isPressed: configuration.isPressed))
             .animation(Tokens.Motion.quick, value: configuration.isPressed)
+            .animation(Tokens.Motion.quick, value: isEnabled)
+    }
+
+    private func opacity(isPressed: Bool) -> Double {
+        if !isEnabled {
+            Self.disabledOpacity
+        } else if isEarned && isPressed {
+            SecondaryButtonStyle.pressedOpacity
+        } else {
+            1
+        }
     }
 
     private var shape: RoundedRectangle {

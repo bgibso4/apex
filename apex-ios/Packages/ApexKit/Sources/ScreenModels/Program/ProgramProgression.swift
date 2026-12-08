@@ -19,7 +19,7 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
     }
 
     public struct AccessoriesRow: Equatable, Sendable {
-        /// "8 accessories".
+        /// "8 accessories": as many as the sheet it opens lists.
         public let title: String
         /// "Base 3×10–12 · step up when easy": the first block's work, and the app's rule. In a week of a run
         /// the block is the one the run is in: "This block 3×10–12 · step up when easy".
@@ -30,7 +30,7 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
     /// Nil when no lift reads in pounds.
     public let note: String?
     public let lifts: [LiftRow]
-    /// Nil for a program with no accessories.
+    /// Nil for a program with no accessories in the week its sheet shows.
     public let accessories: AccessoriesRow?
 
     /// `maxes` is the est. 1RM, in pounds, of every lift that has one, its weights shown in `measures`. With
@@ -59,7 +59,9 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
         }
         let inPounds = program.mainLifts.contains { maxes[$0.lift.id] != nil }
         note = inPounds ? (progress == nil ? "From your est. 1RM" : "Planned weight") : nil
-        accessories = program.accessoryCount > 0 ? AccessoriesRow(of: program, currentBlock: progress?.block) : nil
+        // The row counts what its sheet lists, for the same week, and is gone when that is none (J10).
+        let listed = program.accessoryCount(inWeek: program.accessoriesWeek(during: progress))
+        accessories = listed > 0 ? AccessoriesRow(of: program, count: listed, currentBlock: progress?.block) : nil
     }
 
     /// A lift that never changes is a flat line, half way up.
@@ -76,9 +78,10 @@ public nonisolated struct ProgramProgression: Equatable, Sendable {
 }
 
 nonisolated extension ProgramProgression.AccessoriesRow {
-    /// `currentBlock` is the block a run is in, by its place from 0. Nil with no run, and outside its weeks.
-    fileprivate init(of program: Program, currentBlock: Int?) {
-        title = program.accessoryCount == 1 ? "1 accessory" : "\(program.accessoryCount) accessories"
+    /// `count` is how many the sheet the row opens lists. `currentBlock` is the block a run is in, by its place
+    /// from 0. Nil with no run, and outside its weeks.
+    fileprivate init(of program: Program, count: Int, currentBlock: Int?) {
+        title = count == 1 ? "1 accessory" : "\(count) accessories"
         let rule = ProgressionText.stepUp
         let stated =
             currentBlock.map { (name: "This block", block: program.blocks[$0]) }

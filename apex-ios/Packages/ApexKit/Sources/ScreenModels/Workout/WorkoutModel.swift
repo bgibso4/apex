@@ -41,6 +41,8 @@ import Training
     /// Set by the app: Done on Workout complete of workout `id`, after the tab is back on today. The app opens the
     /// Program review when it did the run's last session (3c).
     var finished: (UUID) -> Void = { _ in }
+    /// Set by the app: a workout was just finished, and Workout complete is showing. The backup copies then.
+    var completed: () -> Void = {}
     /// Makes a workout's Session detail. The app sets it: Home holds where That day reads from.
     var sessionDetail: ((UUID) -> SessionDetailModel)?
     /// What is pushed over the tab: History, and Session detail (`WorkoutDestination`).
@@ -247,6 +249,8 @@ import Training
             live = programs.liveWorkout(maxes: maxes) { [weak self] complete in
                 self?.complete = complete
                 self?.readAgain()
+                // Nil is a discard: nothing was finished.
+                if complete != nil { self?.completed() }
             }
             live?.openDetail = { [weak self] in self?.openExercise($0) }
         }

@@ -15,6 +15,11 @@ import Training
     /// The Program review, shown over the whole app while it is open (3c): from the Done of the run's last session,
     /// or a summary's "Replay the story", until ✕ or View program summary.
     public private(set) var review: ProgramReviewModel?
+    /// The backup (issue 224): copies made by themselves, in APEX and APEX Dev. Nil where nothing is copied: a
+    /// designed state, a picture, a UI test. The app sets it.
+    public var backups: Backups?
+    /// The copy last asked for, while it is being made: a test waits on it.
+    public private(set) var backingUp: Task<Void, Never>?
     #if DEBUG
         /// The device lab. Debug builds only.
         public let lab = LabModel()
@@ -60,6 +65,7 @@ import Training
         workout.resume = { [weak self] in self?.home.resume() }
         workout.readAgain = { [weak self] in self?.refresh() }
         workout.finished = { [weak self] in self?.openReview(after: $0) }
+        workout.completed = { [weak self] in self?.backUp(on: .workoutFinished) }
         workout.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.sessionDetail = { [home] in home.sessionDetail($0) }
         progress.makePastPrograms = { [home] in home.pastPrograms() }
@@ -70,6 +76,13 @@ import Training
             // Storage rings on the thread that wrote, and every write is made from a screen's model.
             MainActor.assumeIsolated { self?.refresh() }
         }
+    }
+
+    /// Asks the backup for the copy `event` calls for (`BackupSchedule`): made off the main thread, its outcome in
+    /// the backup's status.
+    public func backUp(on event: BackupSchedule.Event) {
+        guard let backups else { return }
+        backingUp = Task { await backups.copy(on: event) }
     }
 
     /// The Program review over the app when finished workout `id` did the run's last session. ✕ closes it on Home,

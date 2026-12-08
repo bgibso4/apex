@@ -9,6 +9,8 @@
         public var path: [LabExhibit] = []
         /// The sample history, on the app's own database. Nil on a designed state's, which is made in memory.
         public var sampleHistory: SampleHistoryModel?
+        /// The backup's copies, on the app's own database and folder. Nil where nothing is copied.
+        public var backup: BackupLabModel?
 
         public init() {}
 

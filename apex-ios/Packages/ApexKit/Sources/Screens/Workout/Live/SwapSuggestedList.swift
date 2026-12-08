@@ -12,7 +12,6 @@ struct SwapSuggestedList: View {
     let pick: (ExercisePicker.Suggestion.ID) -> Void
 
     private enum Metric {
-        static let listTop: CGFloat = 6
         static let labelHeight: CGFloat = 40
         static let labelTop: CGFloat = 6
     }
@@ -27,7 +26,7 @@ struct SwapSuggestedList: View {
                 Hairline(color: Tokens.Color.listLine)
                 ForEach(rows) { suggestedRow($0) }
             }
-            .padding(.top, Metric.listTop)
+            .padding(.top, FlatPickRowMetric.listTop)
             // Edge to edge, as the demo draws it: the sheet's content is inset by the screen's padding.
             .padding(.horizontal, -Tokens.Spacing.screenPadding)
         }

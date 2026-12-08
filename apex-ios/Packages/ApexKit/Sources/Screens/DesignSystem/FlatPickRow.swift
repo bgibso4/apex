@@ -53,6 +53,8 @@ struct FlatPickRow<Trailing: View>: View {
 /// `FlatPickRow`'s measurements, outside it since a generic type holds no stored statics; what draws beside it (a
 /// label's gap, New exercise's row) reads them too.
 enum FlatPickRowMetric {
+    /// A list of them starts 6 under what is above it (the demo's `.scroll`, `margin-top:6px`).
+    static let listTop: CGFloat = 6
     static let height: CGFloat = 58
     static let gap: CGFloat = 12
     static let nameToLine: CGFloat = 2

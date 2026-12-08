@@ -162,7 +162,7 @@ struct ExercisePickerView: View {
             .accessibilityIdentifier("picker.newExercise")
             Hairline(color: Tokens.Color.listLine)
         }
-        .padding(.top, ExercisePickerList.Metric.listTop)
+        .padding(.top, FlatPickRowMetric.listTop)
         // Edge to edge, as Add exercise's list.
         .padding(.horizontal, -Tokens.Spacing.screenPadding)
     }

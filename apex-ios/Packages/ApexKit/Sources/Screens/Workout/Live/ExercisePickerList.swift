@@ -11,11 +11,12 @@ struct ExercisePickerList: View {
     let picker: ExercisePicker
     let pick: (ExercisePicker.Row.ID) -> Void
 
-    enum Metric {
-        static let listTop: CGFloat = 6
-        static let label = EdgeInsets(top: 14, leading: 20, bottom: 8, trailing: 20)
+    private enum Metric {
+        static let label = EdgeInsets(
+            top: 14, leading: Tokens.Spacing.screenPadding, bottom: 8, trailing: Tokens.Spacing.screenPadding)
         static let pickedDot: CGFloat = 7
-        static let empty = EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20)
+        static let empty = EdgeInsets(
+            top: 16, leading: Tokens.Spacing.screenPadding, bottom: 16, trailing: Tokens.Spacing.screenPadding)
     }
 
     var body: some View {
@@ -31,7 +32,7 @@ struct ExercisePickerList: View {
                 ForEach(section.rows) { rowView($0) }
             }
         }
-        .padding(.top, Metric.listTop)
+        .padding(.top, FlatPickRowMetric.listTop)
         // Edge to edge, as the demo draws the list: the sheet's content is inset by the screen's padding.
         .padding(.horizontal, -Tokens.Spacing.screenPadding)
     }

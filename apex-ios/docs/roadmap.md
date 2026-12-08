@@ -98,7 +98,7 @@ Screens that waited on design. Each joins the list above when its reference buil
 - #323, the audit's small gaps (rows 10, 15, 16), Settings' Privacy row hidden, the picks page's record.
 - `feat/ios-runs-session-summary`: a run's session summary.
 - `feat/ios-lock-screen-log-set`: the lock screen's log-set button.
-- Waiting on Ben's picks (above): the day circle, training without a program with a new exercise mid-workout, program history, focus tags, link previews. All built since (2026-12-07): see the picks' rows above.
+- Ben's picks (above): the day circle, training without a program with a new exercise mid-workout, program history, focus tags, link previews: all built since (by 2026-12-07), see their rows above.
 - Ben's phone checks, defaults taken: issues 314 (notifications), 307 (clean-up PR 2), 291 (the keyboard rule), and 317 (the Mac).
 
 ## Cross-cutting work, 2026-12-03

@@ -39,7 +39,7 @@ About 08:45, in chat, on the lead's reading that the note is about Swap's list: 
 | A run of exactly 3 miles: 3.0 mi | Built in this PR: `Measures` writes a run's distance always to one decimal ("3.0 mi", "5.0 km"): History's run line, the Runs list and its months, the run sheet, Home's check-in, the notification, Program summary, the trends. A lift's weight keeps dropping ".0". |
 | Weighted pull-up, planned load: Added weight, +29 lb | A real job (the app has no idea of added weight): a plan first, a session of its own. |
 | Add exercise, search words: Search exercises | No change. |
-| Swap, the list under Suggested: Flat rows | Drawn on branch `feat/ios-swap-flat-rows`, then shown as a demo (below, 2026-12-07); built in PR "Swap's list is all flat rows". |
+| Swap, the list under Suggested: Flat rows | Drawn on branch `feat/ios-swap-flat-rows`, then shown as a demo (below, 2026-12-07); built in #396. |
 | Note: I need to see a mock showing the alternative first though | Read as the note on Swap's list (confirmed by him at 08:45): the picture above. |
 | Home's small wordmark, one pixel: Fine | No change: the re-recorded reference stands. |
 | Link previews, the Paste fault: A, merge with the fault | PR #360 resumed as designed, with the Paste fault filed (issue 365). |
@@ -66,7 +66,7 @@ About 08:45, in chat, on the lead's reading that the note is about Swap's list: 
 
 **Ben's answer, 2026-12-07:** "All flat rows i think looks best."
 
-**What it led to:** Swap's Suggested and its list under it are drawn with one row, `FlatPickRow` (DesignSystem), which Add exercise's list draws too, so the three cannot drift apart. The list is Add exercise's in Recent's order, without what the workout holds, under "All exercises · Recent"; the headings and the search stay as they were. A lift never done reads "Never done" at the right, as Add exercise words it (follow-up J1's default). Pictures moved: `live.swap`, `live.swapReason`, `live.swap.suggested`.
+**What it led to:** Swap's Suggested and its list under it are drawn with one row, `FlatPickRow` (DesignSystem), which Add exercise's list draws too, so the three cannot drift apart. The list is Add exercise's in Recent's order, without what the workout holds, under "All exercises · Recent"; Suggested's heading and the search stay as they were, and the list's one heading is Add exercise's. A lift never done reads "Never done" at the right, as Add exercise words it (follow-up J1's default). Pictures moved: `live.swap`, `live.swapReason`, `live.swap.suggested`.
 
 **Deferred:** nothing.
 

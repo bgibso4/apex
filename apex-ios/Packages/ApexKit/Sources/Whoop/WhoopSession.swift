@@ -98,9 +98,13 @@ actor WhoopSession {
         request.httpBody = try JSONEncoder().encode(body)
         let (data, response) = try await web.send(request)
         guard response.statusCode == 200 else {
-            logger.error("The Worker answered \(response.statusCode, privacy: .public) on \(route, privacy: .public)")
             // try?: an answer that is not OAuth's JSON (the Worker's own plain "Unauthorized") is no grant refused.
             let refusal = try? WhoopJSON.decoder.decode(WhoopJSON.Refusal.self, from: data)
+            // OAuth's error code only ("invalid_grant"): it holds no token.
+            let code = refusal?.error ?? "none"
+            logger.error(
+                "The Worker answered \(response.statusCode, privacy: .public) on \(route, privacy: .public), error \(code, privacy: .public)"
+            )
             if response.statusCode == 400, refusal?.error == "invalid_grant" { throw WhoopError.invalidGrant }
             throw WhoopError.status(response.statusCode)
         }

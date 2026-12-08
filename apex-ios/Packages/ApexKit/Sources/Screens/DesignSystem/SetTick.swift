@@ -8,7 +8,7 @@ import SwiftUI
 /// ring on the strip); motion-decisions w1 (the fill takes the quick timing) and w4 (unticking fades, no pop). The
 /// pop is the demos' `tickPop`, which Ben picked on the phone (design/README.md, "Decided on the phone").
 /// A timed set's control is the same circle with ▶ in it until logged, and ■ while it runs, in the ring's colour
-/// (APEX README, "Workout session, timed sets"; the live demo's 11 px play and 10 px stop).
+/// (APEX README, "Workout session, timed sets"; the live demo's 11 px play and 10 px stop, drawn by `SetGlyph`).
 struct SetTick: View {
     enum Look: Equatable {
         /// Can be logged: the grey ring.
@@ -28,10 +28,6 @@ struct SetTick: View {
     static let diameter: CGFloat = 28
     private static let ringWidth: CGFloat = 1.5
     private static let nextRingWidth: CGFloat = 2
-    /// The demo's glyphs: an 11 px play, nudged 1 px right to sit centred by eye, and a 10 px stop.
-    private static let playGlyph: CGFloat = 11
-    private static let playNudge: CGFloat = 1
-    private static let stopGlyph: CGFloat = 10
 
     private var isTicked: Bool { look == .logged }
 
@@ -76,12 +72,7 @@ struct SetTick: View {
 
     /// ▶, or ■ while it runs: grey on a grey ring, the accent on the accent's.
     private var glyph: some View {
-        let isRunning = look == .running
-        return Image(systemName: isRunning ? "stop.fill" : "play.fill")
-            .resizable()
-            .scaledToFit()
-            .frame(width: isRunning ? Self.stopGlyph : Self.playGlyph)
-            .offset(x: isRunning ? 0 : Self.playNudge)
+        SetGlyph(kind: look == .running ? .stop : .play)
             .foregroundStyle(look == .available ? Tokens.Color.textMuted : Tokens.Color.accent)
             .transition(.opacity.animation(Tokens.Motion.quick))
     }

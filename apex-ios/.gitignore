@@ -15,3 +15,6 @@ xcuserdata/
 
 # Local compare and screenshot output
 build/
+
+# Written by XcodeGen from project.yml (the Apex target's entitlements).
+App/Apex.entitlements

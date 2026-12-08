@@ -55,6 +55,18 @@ targets:
         product: Whoop
       # The lock-screen card's extension, embedded in the app.
       - target: ApexWidgets
+    # The backup (issue 224, Ben's pick A): iCloud Documents in the app's own container, named for its bundle id,
+    # so APEX's is iCloud.com.cadre.apex and APEX Dev's iCloud.com.cadre.apex.dev (Signing.xcconfig). XcodeGen
+    # writes the file from these lines at every generate: change them here, never the file.
+    entitlements:
+      path: App/Apex.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.$(APP_BUNDLE_ID)
+        com.apple.developer.icloud-services:
+          - CloudDocuments
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.$(APP_BUNDLE_ID)
     # WHOOP's Worker key, from this Mac's login Keychain into the built Info.plist only (Ben, 2026-12-08): never in
     # the repo. Without it the app builds, WHOOP unavailable. After the plist is made (its input), before signing.
     postBuildScripts:
@@ -69,7 +81,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         PRODUCT_NAME: Apex
         # The keys are generated; App/Info.plist holds only what has no build setting: the launch screen (APEX's
-        # ground alone, `LaunchBackground`: Ben, 2026-12-03), the same for APEX and APEX Dev.
+        # ground alone, `LaunchBackground`: Ben, 2026-12-03), the same for APEX and APEX Dev; and the backup's
+        # iCloud Drive folder, shown in the Files app under the app's name (issue 224). Its key is a container's id,
+        # and a key is never expanded from a build setting, so both apps' ids are written out: each app reads only
+        # the one its entitlements name. Signing with another bundle id (Signing.local.xcconfig) needs its own.
         INFOPLIST_FILE: App/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)

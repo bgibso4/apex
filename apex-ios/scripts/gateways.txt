@@ -61,6 +61,8 @@ UserNotifications Packages/ApexKit/Sources/Screens/Notifications/
 LinkPresentation Packages/ApexKit/Sources/Screens/LinkPreviews/
 # The page's own title (Ben's pick, 2026-12-07, issue 383): the same file fetches the page's HTML with URLSession.
 # Foundation holds it, so this check cannot: review holds every other use of URLSession to SystemLinkPreviews.
+# The backup's iCloud Drive folder (issue 224, Ben's pick A): FileManager's ubiquity container, through Foundation,
+# so no import line holds it. Review holds it to Training/Backup/ICloudDrive.swift, behind BackupDestination.
 
 # WHOOP's sign-in kept in the Keychain (Ben, 2026-12-08): the one file, behind Whoop's TokenVault.
 Security Packages/ApexKit/Sources/Whoop/KeychainTokenVault.swift

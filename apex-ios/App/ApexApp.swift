@@ -39,6 +39,7 @@ struct ApexApp: App {
     private let launch: Loaded<AppModel>
     /// What the state `-State` names does once its screen is shown (the system's dialog it opens), or nothing.
     private let afterShown: @MainActor () -> Void
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let options = LaunchOptions(arguments: CommandLine.arguments, isDebugBuild: Self.isDebugBuild)
@@ -75,6 +76,23 @@ struct ApexApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { backUpInTheBackground() }
+            }
+        }
+    }
+
+    /// Leaving the app after a change makes a copy (issue 224, `BackupSchedule`). The system is asked for the
+    /// time to finish it; if that runs out first, the copy is cancelled before it is moved in, so no half-written
+    /// copy ever appears in the folder, and its changes wait for the next.
+    private func backUpInTheBackground() {
+        guard case .loaded(let app) = launch, app.backups != nil else { return }
+        app.backUp(on: .wentToBackground)
+        let copying = app.backingUp
+        let time = BackgroundTime(named: "Backup") { copying?.cancel() }
+        Task {
+            await copying?.value
+            time.end()
         }
     }
 
@@ -166,6 +184,7 @@ struct ApexApp: App {
             notifications.opened = { [weak app] kind in app?.open(kind) }
             app.home.notifications = notifications
         }
+        backUp(app, store: store, database: database, bell: bell, options: options)
         #if DEBUG
             // A Debug build is APEX Dev, with a database of its own: the lab fills it with sample history, or
             // empties it. A Release build is APEX, and has neither.
@@ -174,6 +193,24 @@ struct ApexApp: App {
                     store: store, today: today, zone: { .autoupdatingCurrent }))
         #endif
         return app
+    }
+
+    /// The backup (issue 224, Ben's pick A): dated copies in the app's own iCloud Drive folder, made by themselves,
+    /// and in a Debug build the lab's Backup on them. A UI test's app never copies: its database is not Ben's, and
+    /// it never reaches iCloud.
+    private static func backUp(
+        _ app: AppModel, store: Store, database: URL, bell: StorageBell, options: LaunchOptions
+    ) {
+        guard !options.isUITest else { return }
+        let backups = Backups(
+            database: store,
+            destination: ICloudDrive.destination,
+            files: .init(besideDatabase: database),
+            bell: bell)
+        app.backups = backups
+        #if DEBUG
+            app.lab.backup = BackupLabModel(backups: backups)
+        #endif
     }
 
     /// What shows the workout in progress: the lock screen's card and, through the notifications' gateway, a
@@ -192,5 +229,24 @@ struct ApexApp: App {
     private static func stop(_ message: String) -> Never {
         logger.fault("\(message, privacy: .public)")
         fatalError(message)
+    }
+}
+
+/// Time the system gives the app to finish something after it leaves the screen, ended when the work is done or
+/// when the system says the time is up (`expired` is told first), whichever comes first.
+@MainActor private final class BackgroundTime {
+    private var task = UIBackgroundTaskIdentifier.invalid
+
+    init(named name: String, expired: @escaping @MainActor () -> Void) {
+        task = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            expired()
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard task != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(task)
+        task = .invalid
     }
 }

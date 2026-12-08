@@ -79,14 +79,10 @@ public struct AllExercisesPage: Hashable, Sendable {
     }
 
     /// A–Z, a section per first letter (r1b), of the exercises whose name holds `search` (ignoring case) and that
-    /// pass `filter`, leaving out `excluded` (the live workout's picker: those already in the workout).
-    public func sections(
-        matching search: String, filter: ExerciseFilter, excluding excluded: Set<Exercise.ID> = []
-    ) -> [ExerciseSection] {
-        Self.byLetter(shown(matching: search, filter: filter).filter { !excluded.contains($0.exercise.id) }) {
-            $0.exercise.name
-        }
-        .map { ExerciseSection(letter: $0.letter, rows: $0.rows.map(\.row)) }
+    /// pass `filter`.
+    public func sections(matching search: String, filter: ExerciseFilter) -> [ExerciseSection] {
+        Self.byLetter(shown(matching: search, filter: filter)) { $0.exercise.name }
+            .map { ExerciseSection(letter: $0.letter, rows: $0.rows.map(\.row)) }
     }
 
     /// The exercises not archived, A–Z, whose name holds `search` (ignoring case) and that pass `filter`.

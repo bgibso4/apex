@@ -212,6 +212,8 @@ struct LivePickerNewExerciseTests {
 
         #expect(live.picker != nil && live.newExercise == nil)
         #expect(live.workout.exercises[1].exercise.id == "barbell-row")
+        // Swap lists nothing the workout holds, the match brought back included.
+        #expect(!rows(live).contains { $0.id == "hammer-curl" })
     }
 
     /// An archived match tapped is brought back first: the list holds no archived exercise.

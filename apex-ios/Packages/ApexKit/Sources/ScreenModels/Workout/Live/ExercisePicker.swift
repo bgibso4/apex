@@ -1,11 +1,11 @@
 import Training
 
 /// The live workout's sheet of exercises to pick from (plan 2026-12-02-live-card-actions, section 5), leaving out
-/// the archived. Swap's ("Swap for today", the live demo's sheet) has its reason, Suggested
-/// (`ExercisePicker+Suggested.swift`), then All exercises' list and search without those already in the workout, and
-/// swaps on a tap. Add exercise's is its own
-/// list (`list`: the filter, the order and the README's rows, those already in the workout among them), and picks
-/// a row, then places it with Do it next or Add to end.
+/// the archived. Both list Add exercise's flat rows (`list`: the filter, the order and the README's rows). Swap's
+/// ("Swap for today", the live demo's sheet) has its reason and Suggested (`ExercisePicker+Suggested.swift`) above
+/// them, lists them in Recent's order with no filter and without those already in the workout (Ben, 2026-12-05:
+/// "Flat rows"), and swaps on a tap. Add exercise's lists those already in the workout too, dimmed, picks a row,
+/// then places it with Do it next or Add to end.
 public struct ExercisePicker: Equatable, Sendable {
     public enum Purpose: Equatable, Sendable {
         /// Swap the planned exercise for the one picked.
@@ -107,16 +107,7 @@ public struct ExercisePicker: Equatable, Sendable {
     /// 2026-12-04: "C, on no match, with the form"). Only then: while a row matches, he types on (the mock's rule).
     public var newExerciseName: String? {
         let name = search.trimmingCharacters(in: .whitespaces)
-        let matches =
-            switch purpose {
-            case .swap, .replace: !sections.isEmpty
-            case .add: list.contains { !$0.rows.isEmpty }
-            }
+        let matches = list.contains { !$0.rows.isEmpty }
         return name.isEmpty || matches ? nil : name
-    }
-
-    /// Swap's rows, A–Z under their letters, narrowed by the search.
-    public var sections: [ExerciseSection] {
-        page.sections(matching: search, filter: ExerciseFilter(), excluding: excluded)
     }
 }

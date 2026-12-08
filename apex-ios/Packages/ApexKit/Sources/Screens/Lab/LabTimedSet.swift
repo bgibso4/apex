@@ -65,12 +65,12 @@
         @ViewBuilder private var control: some View {
             switch phase {
             case .ready:
-                LabRoundControl(symbol: "play.fill") {
+                LabRoundControl(glyph: .play) {
                     phase = .running(left: HapticTrials.timedSetSeconds)
                     started()
                 }
             case .running(let left):
-                LabRoundControl(symbol: "stop.fill") {
+                LabRoundControl(glyph: .stop) {
                     phase = .done(HapticTrials.timedSetSeconds - left)
                     stopped()
                 }

@@ -12,7 +12,7 @@ struct SegmentSwitch<Value: Hashable>: View {
     /// `size.segment-compact` (28) for the chips and Settings' units, `SegmentSwitchMetric.tonalSegmentHeight` for the
     /// set editor.
     let segmentHeight: CGFloat
-    /// The picked segment's fill: Progress's chips take the demo's 13% (Ben, 2026-12-03: decisions page, card 26).
+    /// The picked segment's fill: `segment-lit`, but the range chips' `chip-lit` (`RangeChips`).
     let lit: Color
 
     /// Disabled (the live workout's tabs in Edit sets, plan 2026-12-03-edit-sets): every title a step dimmer, as

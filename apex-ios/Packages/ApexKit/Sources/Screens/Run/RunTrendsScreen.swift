@@ -47,14 +47,12 @@ struct RunTrendsScreen: View {
         )
         .frame(maxWidth: .infinity, minHeight: Metric.period, maxHeight: Metric.period, alignment: .trailing)
         .padding(.trailing, -Metric.periodPastEdge)
-        SegmentSwitch(
-            segments: ProgressChip.allCases.map { ($0.title, $0) },
+        RangeChips(
             selection: Binding {
                 model.chip
             } set: { chip in
                 withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
-            },
-            segmentHeight: Tokens.Size.segmentCompact
+            }
         )
         graphs(page)
             .turnsIn(model.turns)

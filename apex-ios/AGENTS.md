@@ -70,7 +70,7 @@ docs/                           areas/, specs/, plans/, decisions/, roadmap.md
 | `make compare STATE=<name>` | `build/compare/<name>.png`: the state's picture beside its mock |
 | `make lint` · `make format` · `make unused` | SwiftLint, swift-format and the gateway check · apply swift-format · Periphery |
 | `make mocks` · `make design-import ZIP=` | the mocks from `design/states.json` (Chrome, the network, never CI) · a new export |
-| `make run` · `make device` | APEX Dev on this checkout's simulator · on the paired iPhone; `STATE=<name>` opens a state |
+| `make run` · `make device` · `make device-release` | APEX Dev on this checkout's simulator · on the paired iPhone; `STATE=<name>` opens a state · APEX on the iPhone |
 | `make ci-checks` · `make test-scripts` · `make test-hooks` · `make test-lint` | what CI's `checks` runs · the bats and lint-rule tests |
 
 Every simulator test run waits its turn on the Mac ("Keeping it fast") and ends with a time report. CI runs no simulator test: they run on Ben's Mac, and `make gate` puts the result on the pull request ("Merging").
@@ -95,7 +95,7 @@ A module exists only once it has code. `Screens` takes `TestSupport` for its pre
 
 Ben, 2026-12-01: "what happens if we want to develop a new feature and the only database we have is my actual prod data?" Two apps on his phone, set in `Signing.xcconfig` alone:
 
-- **APEX** is the Release build: bundle ID `com.cadre.apex`, the plain icon (`AppIcon`). His real data will live in it once he switches (segment 17, `docs/roadmap.md`). No build on this Mac installs it today.
+- **APEX** is the Release build: bundle ID `com.cadre.apex`, the plain icon (`AppIcon`). His real data will live in it once he switches (segment 17, `docs/roadmap.md`). `make device-release` installs it (pick A, 2026-12-08).
 - **APEX Dev** is the Debug build, what `make run`, `make device`, the pictures and the journeys build: bundle ID `com.cadre.apex.dev` (its widget extension `com.cadre.apex.dev.widgets`), the name "APEX Dev", the icon marked DEV (`AppIconDev`). A bundle ID has its own container, so APEX Dev has its own `apex.sqlite` and can never open APEX's. Its database is filled with sample history, or emptied, from the device lab.
 - **Nothing names the bundle ID but `Signing.xcconfig`.** `make run`, `make device` and `make frames` read it from the app they install; the UI tests launch their target; the Live Activity and the rest banner ask the system, which knows the app. Logging's subsystem stays `com.cadre.apex` in both.
 - A developer signing with another team sets `APEX_BUNDLE_ID` in a gitignored `Signing.local.xcconfig`; the Debug build's ID follows it with `.dev`.

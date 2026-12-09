@@ -50,8 +50,12 @@ public struct RootScreen: View {
             }
         }
         // Welcome back covers the whole app before Home is used (Ben's pick B5): a page, opaque, until Restore or
-        // Start fresh.
+        // Start fresh. While an empty APEX looks for a copy, the launch's own ground covers Home (issue 428), and
+        // stays under Welcome back as it fades in, so Home never shows through: Welcome back is the first thing seen.
         .overlay {
+            if model.lookingForCopy != nil || model.welcome != nil {
+                Tokens.Color.fieldBase.ignoresSafeArea()
+            }
             if let welcome = model.welcome {
                 WelcomeBackScreen(model: welcome)
                     .transition(.opacity.animation(Tokens.Motion.revealFadeIn))

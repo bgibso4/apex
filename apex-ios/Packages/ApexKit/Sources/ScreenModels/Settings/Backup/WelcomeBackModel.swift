@@ -19,8 +19,8 @@ import Training
     /// Restored, or Start fresh: the app closes the page.
     var close: () -> Void = {}
 
-    /// Why Restore is refused once APEX holds a record: Home shows while the copies are looked up, so a program may
-    /// be started before the page covers it, and this Restore asks no dialog.
+    /// Why Restore is refused once APEX holds a record: this Restore asks no dialog, so it must never replace
+    /// training written after the offer was made.
     static let notEmpty = "APEX holds training now. Restore from Settings › Backup, where what is here is kept aside."
 
     private let backups: any BackupLibrary

@@ -208,7 +208,7 @@ struct ApexApp: App {
             files: .init(besideDatabase: database),
             bell: bell)
         app.backups = backups
-        Task { await app.offerWelcomeBack() }
+        app.offerWelcomeBack()
     }
 
     /// What shows the workout in progress: the lock screen's card and, through the notifications' gateway, a

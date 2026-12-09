@@ -38,3 +38,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-05 | [A weighted pull-up's load as added weight](2026-12-05-added-load/decisions.md) | "Added weight, +29 lb": signed in plans and records, plain in set rows; six defaults with the lead |
 | 2026-12-08 | [The Backup screens, three ways](2026-12-08-backup-screens/decisions.md) | B, a Backup page of its own; B5's welcome page kept; the copy button's place still open |
 | 2026-12-08 | [Where "Make a copy now" sits on the Backup page](2026-12-08-backup-copy-button/decisions.md) | Waiting on Ben |
+| 2026-12-09 | [Where APEX keeps daily health](2026-12-09-daily-health/decisions.md) | Waiting on Ben |

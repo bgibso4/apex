@@ -151,7 +151,7 @@ Progressions, SkipReasons, Timers, WorkoutOrder, the sets, the protocols, finish
 | `Store+ExerciseHistory.swift:63` `liftHistories` | joins `workout` only | unchanged: PRs and est. 1RM already count every finished workout |
 | `Store+ProgramRuns.swift:112-118` `endCurrentRun` | finishes the open workout `WHERE run_id = (open run)` | unchanged on purpose: NULL never equals, so ending a program leaves a workout without one open. A test pins it |
 | `Store+ProgramRuns.swift:139-141` `removeUnbegunRun` | `NOT EXISTS (… WHERE run_id = program_run.id)` | unchanged: a workout without a program never makes a run "begun" |
-| `Store+OldRecords.swift:67-72` | inserts old workouts with their run | only the type changes (`place:`). Old sessions always carry a `programID` (`Training/OldRecords.swift:43`), so the import makes no workout without a program. Old sessions of a program this build cannot place stay dropped, as today; making them workouts without a program is a later choice, not this build's |
+| `Store+OldRecords.swift:67-72` | inserts old workouts with their run | only the type changes (`place:`). Old sessions always carry a `programID` (`Training/OldRecords.swift:43`), so the import makes no workout without a program. Old sessions of a program this build cannot place stay dropped, as today; making them workouts without a program is a later choice, not this build's (made 2026-12-09, issue 234: `docs/plans/2026-12-02-old-records.md`) |
 
 **Exports.** None exist in the code today: no `Store+Export`, nothing writes CSV or a backup. When one comes, it
 reads `place` like any reader. Nothing to change now.

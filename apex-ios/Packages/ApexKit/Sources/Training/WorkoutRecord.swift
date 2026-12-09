@@ -38,6 +38,7 @@ public struct WorkoutRecord: Equatable, Sendable {
     /// plan's count (plan 2026-12-03-edit-sets).
     public let setCounts: [Exercise.ID: Int]
 
+    // periphery:ignore - the Mac tests' way to a run's workout; the import, its last source caller, now gives a place
     /// A workout of a run's session.
     public init(
         week: Int,

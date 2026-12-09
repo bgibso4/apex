@@ -136,15 +136,6 @@ struct CarryOverTests {
                     runs: 1, workouts: 1, sets: 2, ratings: 1, protocols: 1, notes: 2, answers: 1, estimatedMaxes: 0))
     }
 
-    /// The run of "Functional Athlete v2" `everyRowThatHasNoPlaceHereIsLeftOutAndCounted` leaves out.
-    private static func v2Run() throws -> CarryOverReport.LeftOutRun {
-        CarryOverReport.LeftOutRun(
-            name: "Functional Athlete v2",
-            firstDay: try #require(Day(iso: "2026-08-02")),
-            lastDay: try #require(Day(iso: "2026-08-09")),
-            sessions: 1)
-    }
-
     @Test func everyRowThatHasNoPlaceHereIsLeftOutAndCounted() throws {
         let old = OldRecords(
             programs: [
@@ -187,13 +178,14 @@ struct CarryOverTests {
         #expect(
             report.leftOut == [
                 .sample: 1, .neverStarted(name: "Functional Athlete — Pillars"): 1,
-                .programNotHere(try Self.v2Run()): 1,
-                .withWhatHeldIt: 3, .sessionNotInProgram: 2,
+                .withWhatHeldIt: 1, .sessionNotInProgram: 2,
                 .noStart: 1, .neverDone: 1, .notDone: 3, .ratingOutside: 1,
                 .protocolNotInSession: 1, .noHome("run_logs"): 3, .workedOut: 2,
             ])
-        #expect(report.written.workouts == 1)
-        #expect(report.written.sets == 3)
+        // v2's session comes over without a program (`CarryOverWithoutProgramTests`).
+        #expect(report.withoutProgram == ["Functional Athlete v2": 1])
+        #expect(report.written.workouts == 2)
+        #expect(report.written.sets == 4)
         #expect(report.written.exercises == 1)
     }
 

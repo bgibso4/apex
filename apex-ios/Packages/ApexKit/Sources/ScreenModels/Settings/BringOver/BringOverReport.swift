@@ -30,27 +30,31 @@ public nonisolated struct BringOverReport: Hashable, Sendable {
             Self.figure(made.workouts, "Workouts"), Self.figure(made.sets, "Sets"),
             Self.figure(made.estimatedMaxes, "Est. 1RMs"), Self.figure(made.loggedRuns, "Runs"),
         ]
-        broughtOver = [
-            Self.counted(made.runs, "program", "programs"),
-            Self.counted(made.ratings, "RPE", "RPEs"),
-            Self.counted(made.protocols, "warm-up or protocol ticked", "warm-ups and protocols ticked"),
-            Self.counted(made.notes, "note", "notes"),
-            Self.counted(made.answers, "progression accepted", "progressions accepted"),
-            Self.counted(
-                made.exercises,
-                "exercise APEX did not have, now in your library",
-                "exercises APEX did not have, now in your library"),
-            Self.counted(made.addedToWorkouts, "exercise added mid-workout", "exercises added mid-workout"),
-            Self.counted(made.links, "resource link", "resource links"),
-            Self.counted(
-                report.capped,
-                "workout longer than two hours, ended at two hours",
-                "workouts longer than two hours, ended at two hours"),
-            Self.counted(
-                report.daysThatDisagree,
-                "workout falls on another day in this time zone",
-                "workouts fall on another day in this time zone"),
-        ].compactMap(\.self)
+        // Ben, 2026-12-09 (issue 234): a program APEX lacks came over as workouts without a program.
+        let withoutProgram: [String?] = report.withoutProgram.sorted { $0.key < $1.key }.map { name, count in
+            Self.words(count, "workout without a program", "workouts without a program") + ", from \(name)"
+        }
+        broughtOver =
+            ([Self.counted(made.runs, "program", "programs")] + withoutProgram + [
+                Self.counted(made.ratings, "RPE", "RPEs"),
+                Self.counted(made.protocols, "warm-up or protocol ticked", "warm-ups and protocols ticked"),
+                Self.counted(made.notes, "note", "notes"),
+                Self.counted(made.answers, "progression accepted", "progressions accepted"),
+                Self.counted(
+                    made.exercises,
+                    "exercise APEX did not have, now in your library",
+                    "exercises APEX did not have, now in your library"),
+                Self.counted(made.addedToWorkouts, "exercise added mid-workout", "exercises added mid-workout"),
+                Self.counted(made.links, "resource link", "resource links"),
+                Self.counted(
+                    report.capped,
+                    "workout longer than two hours, ended at two hours",
+                    "workouts longer than two hours, ended at two hours"),
+                Self.counted(
+                    report.daysThatDisagree,
+                    "workout falls on another day in this time zone",
+                    "workouts fall on another day in this time zone"),
+            ]).compactMap(\.self)
         leftOut = report.leftOut.compactMap { reason, count in Self.said(reason, count).map { (count, $0) } }
             .sorted { ($1.0, $0.1) < ($0.0, $1.1) }
             .map(\.1)

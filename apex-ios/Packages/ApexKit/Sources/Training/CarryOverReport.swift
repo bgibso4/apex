@@ -27,7 +27,8 @@ public struct CarryOverReport: Equatable, Sendable {
         case sample
         /// A program row never started, by its name: no run.
         case neverStarted(name: String)
-        /// A run of a program this build does not have.
+        /// A run of a program this build does not have that brought no workout over (its sessions come over as
+        /// workouts without a program).
         case programNotHere(LeftOutRun)
         /// A row of a run or session that was left out.
         case withWhatHeldIt
@@ -83,18 +84,23 @@ public struct CarryOverReport: Equatable, Sendable {
     public let daysThatDisagree: Int
     /// Workouts that ran longer than `CarryOver.longestWorkout`, brought over ending that long after their start.
     public let capped: Int
+    /// By the old program's name, how many of its workouts came over without a program: a program this build does
+    /// not have (Ben, 2026-12-09, issue 234).
+    public let withoutProgram: [String: Int]
 
     public init(
         read: [String: Int],
         written: CarryOver.Counts,
         leftOut: [LeftOut: Int],
         daysThatDisagree: Int,
-        capped: Int = 0
+        capped: Int = 0,
+        withoutProgram: [String: Int] = [:]
     ) {
         self.read = read
         self.written = written
         self.leftOut = leftOut
         self.daysThatDisagree = daysThatDisagree
         self.capped = capped
+        self.withoutProgram = withoutProgram
     }
 }

@@ -169,8 +169,8 @@ struct CarryOverRealDataTests {
         #expect(carried.report.leftOut[.libraryNotNeeded] == 2)
     }
 
-    /// Ben, of the real report: "i dont know what run this was." A run of a program this build lacks is named, with
-    /// its days and its sessions; so is a program never started.
+    /// Ben, of the real report: "i dont know what run this was." A run of a program this build lacks is named with
+    /// its workouts brought over without a program (Ben, 2026-12-09); a program never started, as left out.
     @Test func whatIsLeftOutIsNamed() throws {
         let held = (1...6).map { number in
             Rows.session("v2-\(number)", program: "v2", week: number, date: "2026-03-0\(number)")
@@ -188,20 +188,14 @@ struct CarryOverRealDataTests {
             ],
             sessions: held)
 
-        let leftOut = CarryOver(old, zone: Rows.zone).report.leftOut
+        let report = CarryOver(old, zone: Rows.zone).report
 
-        #expect(
-            try leftOut[
-                .programNotHere(
-                    CarryOverReport.LeftOutRun(
-                        name: "Functional Athlete — v2",
-                        firstDay: #require(Day(iso: "2026-03-02")),
-                        lastDay: #require(Day(iso: "2026-04-10")),
-                        sessions: 6))] == 1)
-        #expect(leftOut[.neverStarted(name: "Pillars — Hypertrophy")] == 1)
+        #expect(report.withoutProgram == ["Functional Athlete — v2": 6])
+        #expect(report.leftOut == [.neverStarted(name: "Pillars — Hypertrophy"): 1])
     }
 
-    /// A run with no day it ended reads its last session's; one with no sessions, its first day alone.
+    /// A run left out (nothing of it came over: here its sessions have no start) with no day it ended reads its
+    /// last session's; one with no sessions, its first day alone.
     @Test func aLeftOutRunWithNoEndReadsItsLastSession() throws {
         let old = OldRecords(
             programs: [
@@ -209,8 +203,8 @@ struct CarryOverRealDataTests {
                 Rows.run("b", bundled: nil, on: "2025-12-29", name: "Old B"),
             ],
             sessions: [
-                Rows.session("a1", program: "a", date: "2026-03-02"),
-                Rows.session("a2", program: "a", date: "2026-03-20"),
+                Rows.session("a1", program: "a", date: "2026-03-02", started: nil),
+                Rows.session("a2", program: "a", date: "2026-03-20", started: nil),
             ])
 
         let runs = CarryOver(old, zone: Rows.zone).report.leftOut.keys.compactMap {

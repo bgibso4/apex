@@ -24,10 +24,16 @@ import Training
     /// Welcome back, over the whole app before Home (Ben's pick B5, 2026-12-08): on a fresh install, while APEX holds
     /// no record and a copy exists. Nil once restored or started fresh, and until `offerWelcomeBack` found a copy.
     public private(set) var welcome: WelcomeBackModel?
-    /// The launch's look for a copy, while an empty APEX waits on it (issue 428): the app shows the launch's own
-    /// ground meanwhile, never Home, so Welcome back is the first thing seen. Nil when APEX holds a record, so Home
-    /// shows at once and no launch waits on iCloud. A test waits on it.
+    /// The launch's wait for its look for a copy, while an empty APEX waits on it (issue 428): the app shows the
+    /// launch's own ground meanwhile, never Home, so Welcome back is the first thing seen. It ends when the look-up
+    /// answers or after `copyWaitLimit`, whichever comes first. Nil when APEX holds a record, so Home shows at once
+    /// and no launch waits on iCloud. A test waits on it.
     public private(set) var lookingForCopy: Task<Void, Never>?
+    /// The look-up itself, which a stalled iCloud may never end: a test waits on it.
+    private(set) var copyLookUp: Task<Void, Never>?
+    /// How long an empty APEX's launch waits on iCloud for a copy before it shows Home (issue 428). A copy found
+    /// later is not put over Home: Settings › Backup lists it.
+    public static let copyWaitLimit: Duration = .seconds(3)
     /// The copy last asked for, while it is being made: a test waits on it.
     public private(set) var backingUp: Task<Void, Never>?
     #if DEBUG
@@ -96,9 +102,9 @@ import Training
     }
 
     /// At launch, before the first frame: Welcome back when APEX holds no record and a copy is in iCloud Drive. Only
-    /// an empty APEX looks, and Home waits for the answer (`lookingForCopy`). A read that fails offers nothing:
-    /// Settings › Backup still lists the copies.
-    public func offerWelcomeBack() {
+    /// an empty APEX looks, and Home waits for the answer (`lookingForCopy`) for `limit` at most. A read that fails,
+    /// or a copy found after the limit, offers nothing: Settings › Backup still lists the copies.
+    public func offerWelcomeBack(waitingAtMost limit: Duration = copyWaitLimit) {
         guard let backups else { return }
         let storage = home.programs.storage
         do {
@@ -107,10 +113,18 @@ import Training
             logWelcomeBackFailure(error)
             return
         }
-        lookingForCopy = Task {
+        let wait = Task {
             defer { lookingForCopy = nil }
+            // try? because a cancelled sleep is the look-up answering first: the wait is over either way.
+            try? await Task.sleep(for: limit)
+        }
+        lookingForCopy = wait
+        copyLookUp = Task {
+            defer { wait.cancel() }
             do {
-                guard let newest = try await backups.copies().first,
+                let newest = try await backups.copies().first
+                // Home already shows once the wait is over: Welcome back never comes over it.
+                guard lookingForCopy == wait, let newest,
                     // Again: storage may have been written while the copies were looked up.
                     try !storage.holdsRecords()
                 else { return }

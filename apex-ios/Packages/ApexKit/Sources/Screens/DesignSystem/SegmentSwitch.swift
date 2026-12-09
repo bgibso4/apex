@@ -11,9 +11,9 @@ struct SegmentSwitch<Value: Hashable>: View {
     /// A segment's height: the preview demo's 30 (`size.segment`), unless the screen's own demo draws another:
     /// `size.segment-compact` (28) for the chips and Settings' units, `SegmentSwitchMetric.tonalSegmentHeight` for the
     /// set editor.
-    var segmentHeight = Tokens.Size.segment
+    let segmentHeight: CGFloat
     /// The picked segment's fill: Progress's chips take the demo's 13% (Ben, 2026-12-03: decisions page, card 26).
-    var lit = Tokens.Color.segmentLit
+    let lit: Color
 
     /// Disabled (the live workout's tabs in Edit sets, plan 2026-12-03-edit-sets): every title a step dimmer, as
     /// mock D draws them.
@@ -22,10 +22,31 @@ struct SegmentSwitch<Value: Hashable>: View {
     /// One lit capsule, moved from segment to segment.
     @Namespace private var thumb
 
+    /// The segment drawn lit: the selection, moved to through the switch's own animation. A caller sets the
+    /// selection in a plain transaction or in its own animation (Progress's chips, `chart-range`), and an
+    /// `.animation(_:value:)` on the track gave the capsule its slide only in the second: set plainly, it crossed over
+    /// about twice as slowly (Exercise detail's chips, Ben on the phone, 2026-12-08; measured on the simulator).
+    /// Moved here inside `withAnimation`, it slides the same wherever the switch is drawn, and the screen's own change
+    /// with the selection keeps its own motion.
+    @State private var shown: Value
+
+    init(
+        segments: [(title: String, value: Value)],
+        selection: Binding<Value>,
+        segmentHeight: CGFloat = Tokens.Size.segment,
+        lit: Color = Tokens.Color.segmentLit
+    ) {
+        self.segments = segments
+        _selection = selection
+        self.segmentHeight = segmentHeight
+        self.lit = lit
+        _shown = State(initialValue: selection.wrappedValue)
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(segments, id: \.value) { segment in
-                let isChosen = segment.value == selection
+                let isChosen = segment.value == shown
                 Button {
                     selection = segment.value
                 } label: {
@@ -43,8 +64,9 @@ struct SegmentSwitch<Value: Hashable>: View {
                 .buttonStyle(.plain)
             }
         }
-        // On the track alone, so a screen's own change with the selection keeps its own motion.
-        .animation(Tokens.Motion.segmentSlide, value: selection)
+        .onChange(of: selection) { _, chosen in
+            withAnimation(Tokens.Motion.segmentSlide) { shown = chosen }
+        }
         .padding(SegmentSwitchMetric.trackInset)
         .background(Tokens.Color.tonalFill, in: .capsule)
     }

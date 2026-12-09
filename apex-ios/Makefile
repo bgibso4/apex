@@ -14,16 +14,18 @@ SIM_DEST := platform=iOS Simulator,name=$(SIM_DEVICE),OS=$(SIM_OS)
 BEAUTIFY := xcbeautify
 
 APP_PRODUCT    := $(DERIVED)/Build/Products/Debug-iphonesimulator/Apex.app
-DEVICE_PRODUCT := $(DERIVED)/Build/Products/Debug-iphoneos/Apex.app
-# A built app's bundle id, read from the app itself: a Debug build is APEX Dev (`com.cadre.apex.dev`), and
-# Signing.xcconfig (with a developer's own Signing.local.xcconfig) is the one place that says so.
+# The configuration `make device` builds: Debug, APEX Dev; `make device-release` sets Release, APEX ("Two apps").
+DEVICE_CONFIG  ?= Debug
+DEVICE_PRODUCT  = $(DERIVED)/Build/Products/$(DEVICE_CONFIG)-iphoneos/Apex.app
+# A built app's bundle id, read from the app itself: a Debug build is APEX Dev (`com.cadre.apex.dev`), a Release
+# build APEX, and Signing.xcconfig (with a developer's own Signing.local.xcconfig) is the one place that says so.
 bundle_id = $$(plutil -extract CFBundleIdentifier raw '$(1)/Info.plist')
 # Name, UDID or serial of the target iPhone (see `xcrun devicectl list devices`). Left empty, `make device` takes
 # the one iPhone paired with this Mac (scripts/paired-iphone.sh).
 DEVICE         ?=
 
 .PHONY: setup sim boot shutdown generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
-	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device design-import mocks
+	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device device-release design-import mocks
 
 # Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
 # (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and a checkout's setup, generating, booting and
@@ -253,11 +255,18 @@ device: generate
 	$(WAIT_TURN)
 	@device="$$DEVICE"; [ -n "$$device" ] || device="$$(scripts/paired-iphone.sh)" || exit 1; \
 	set -o pipefail; set -x; \
-	xcodebuild $(XCB_FLAGS) build -project $(PROJECT) -scheme Apex \
+	xcodebuild $(XCB_FLAGS) build -project $(PROJECT) -scheme Apex -configuration $(DEVICE_CONFIG) \
 		-destination 'generic/platform=iOS' -derivedDataPath $(DERIVED) -allowProvisioningUpdates | $(BEAUTIFY) && \
 	xcrun devicectl device install app --device "$$device" '$(DEVICE_PRODUCT)' && \
 	xcrun devicectl device process launch --terminate-existing --device "$$device" -- "$(call bundle_id,$(DEVICE_PRODUCT))" \
 		$(if $(STATE),-State $(STATE))
+
+# The real APEX on the iPhone (segment 17, Ben's install pick A, 2026-12-08): `make device` built in Release. Its data
+# is Ben's own once he switches, so it is installed only from the fetched origin/main tip, as APEX Dev is. No state:
+# a Release build ignores every launch flag. The first build signs in Xcode's account (-allowProvisioningUpdates),
+# which makes APEX's App ID, its profile and its iCloud container.
+device-release:
+	@$(MAKE) --no-print-directory device DEVICE_CONFIG=Release STATE=
 
 # Replace design/export with a new export (design/README.md), list what that changed against git (`??` is a new
 # file, ` D` a removed one, ` M` a changed one, `!!` one an ignore rule would keep out of git), then render the

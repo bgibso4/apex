@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Observation
 import Training
 
@@ -17,7 +18,12 @@ import Training
     public private(set) var review: ProgramReviewModel?
     /// The backup (issue 224): copies made by themselves, in APEX and APEX Dev. Nil where nothing is copied: a
     /// designed state, a picture, a UI test. The app sets it.
-    public var backups: Backups?
+    public var backups: (any BackupLibrary)? {
+        didSet { home.backups = backups }
+    }
+    /// Welcome back, over the whole app before Home (Ben's pick B5, 2026-12-08): on a fresh install, while APEX holds
+    /// no record and a copy exists. Nil once restored or started fresh, and until `offerWelcomeBack` found a copy.
+    public private(set) var welcome: WelcomeBackModel?
     /// The copy last asked for, while it is being made: a test waits on it.
     public private(set) var backingUp: Task<Void, Never>?
     #if DEBUG
@@ -83,6 +89,32 @@ import Training
     public func backUp(on event: BackupSchedule.Event) {
         guard let backups else { return }
         backingUp = Task { await backups.copy(on: event) }
+    }
+
+    /// At launch: Welcome back when APEX holds no record and a copy is in iCloud Drive. A read that fails offers
+    /// nothing: Settings › Backup still lists the copies.
+    public func offerWelcomeBack() async {
+        guard let backups else { return }
+        do {
+            guard try !home.programs.storage.holdsRecords(), let newest = try await backups.copies().first else {
+                return
+            }
+            welcomeBack(with: newest, from: backups)
+        } catch {
+            Logger(subsystem: "com.cadre.apex", category: "ScreenModels").error(
+                "Welcome back could not look for a copy: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Welcome back over the app, offering `copy`: what `offerWelcomeBack` found, or a designed state's.
+    @discardableResult package func welcomeBack(with copy: BackupCopy, from backups: any BackupLibrary)
+        -> WelcomeBackModel
+    {
+        let welcome = WelcomeBackModel(
+            copy: copy, backups: backups, now: home.programs.now(), zone: home.programs.zone())
+        welcome.close = { [weak self] in self?.welcome = nil }
+        self.welcome = welcome
+        return welcome
     }
 
     /// The Program review over the app when finished workout `id` did the run's last session. ✕ closes it on Home,

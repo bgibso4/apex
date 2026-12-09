@@ -9,7 +9,7 @@ import Synchronization
 ///
 /// The work is synchronous file and database work, so the async calls run it off the caller's thread; one runs at
 /// a time.
-public final class Backups: Sendable {
+public final class Backups: BackupLibrary {
     private let database: any DatabaseCopies
     private let destination: any BackupDestination
     private let files: Files
@@ -109,9 +109,29 @@ public final class Backups: Sendable {
                 defer { try? FileManager.default.removeItem(at: fetched) }
                 try self.destination.fetch(copy, to: fetched)
                 try self.restore(from: fetched)
+                self.record { $0.lastRestore = .init(copyMadeAt: copy.madeAt, restoredAt: self.now()) }
             }
         }
         bell.ring()
+    }
+
+    /// What `copy` holds: fetched to the phone (downloaded first if it is only in iCloud), checked and read. A copy
+    /// a restore would refuse is refused here too.
+    public func contents(of copy: BackupCopy) async throws -> BackupContents {
+        try await Self.offTheCallersThread {
+            try self.working.withLock { _ in
+                let fetched = try self.workFile()
+                // try? because a work file left behind is only a temporary file: the system clears the folder.
+                defer { try? FileManager.default.removeItem(at: fetched) }
+                try self.destination.fetch(copy, to: fetched)
+                return try self.database.contents(ofCopyAt: fetched)
+            }
+        }
+    }
+
+    /// What the database holds now.
+    public func contents() async throws -> BackupContents {
+        try await Self.offTheCallersThread { try self.database.contents() }
     }
 
     /// Puts back the database the last restore replaced. The one it replaces is kept aside in turn, so an undo
@@ -127,6 +147,7 @@ public final class Backups: Sendable {
                 defer { try? FileManager.default.removeItem(at: kept) }
                 try FileManager.default.copyItem(at: self.files.keptAside, to: kept)
                 try self.restore(from: kept)
+                self.record { $0.lastRestore = nil }
             }
         }
         bell.ring()

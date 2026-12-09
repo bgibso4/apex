@@ -26,6 +26,10 @@ public nonisolated enum HomeDestination: Hashable, Sendable {
     /// What Settings' Bring over old records brought over, pushed over Settings once it went through. On the path,
     /// not under the row, which the import's own write takes away.
     case bringOverReport(BringOverReport)
+    /// The Backup page, from Settings' Backup row (Ben's pick B, 2026-12-08).
+    case backup(BackupModel)
+    /// One copy's page, from a row of the Backup page.
+    case backupCopy(BackupCopyModel)
 
     var isOverview: Bool {
         if case .overview = self { true } else { false }

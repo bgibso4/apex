@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import GRDB
 import Synchronization
@@ -103,6 +104,77 @@ struct BackupStoreTests {
         let applied = try store.queue.read(Migrations.migrator.appliedMigrations)
         #expect(applied == Migrations.migrator.migrations)
         #expect(try store.estimatedMaxes().isEmpty)
+    }
+
+    // MARK: What a database holds (the copy page's table, Welcome back)
+
+    @Test func anEmptyDatabaseHoldsNothing() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+
+        #expect(try store.contents() == BackupContents(workouts: 0, runs: 0, programs: 0, latestWorkout: nil))
+    }
+
+    @Test func theContentsCountFinishedWorkoutsRunsAndProgramsAndTheLatestWorkoutsDay() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try fill(store)
+
+        #expect(
+            try store.contents()
+                == BackupContents(
+                    workouts: 2, runs: 1, programs: 1, latestWorkout: try #require(Day(iso: "2026-12-08"))))
+    }
+
+    @Test func aCopysContentsAreReadFromItsFile() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try fill(store)
+        try store.copy(to: copy)
+        try store.saveRun(LoggedRun(day: try #require(Day(iso: "2026-12-08")), meters: 5000, seconds: 1500))
+
+        #expect(try store.contents(ofCopyAt: copy).runs == 1)
+        #expect(try store.contents().runs == 2)
+    }
+
+    @Test func anOlderCopysContentsAreReadAfterItIsBroughtToThisBuildsSchema() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try FileManager.default.createDirectory(at: folder.url, withIntermediateDirectories: true)
+        try Migrations.migrator.migrate(try DatabaseQueue(path: copy.path), upTo: "v20")
+
+        #expect(
+            try store.contents(ofCopyAt: copy)
+                == BackupContents(workouts: 0, runs: 0, programs: 0, latestWorkout: nil))
+    }
+
+    @Test func aNewerCopysContentsAreRefused() throws {
+        defer { folder.remove() }
+        let store = try Store(.file(folder.database))
+        try store.copy(to: copy)
+        var newer = Migrations.migrator
+        newer.registerMigration("v999") { database in
+            try database.execute(sql: "CREATE TABLE later (id TEXT PRIMARY KEY NOT NULL) STRICT")
+        }
+        try newer.migrate(try DatabaseQueue(path: copy.path))
+
+        #expect(throws: StoreError.newerSchema) { try store.contents(ofCopyAt: copy) }
+    }
+
+    /// A run of Pillars with two finished workouts, the later on Dec 8 in New York, and one open; one logged run.
+    private func fill(_ store: Store) throws {
+        let zone = try #require(TimeZone(identifier: "America/New_York"))
+        try store.startRun(of: "pillars", on: try #require(Day(iso: "2026-11-29")))
+        let sessions = ["upper", "lower", "full"]
+        // 2026-12-07 23:30 UTC is Dec 7 in New York; 2026-12-09 01:00 UTC is still Dec 8 there.
+        for (index, moment) in [1_796_686_200.0, 1_796_778_000].enumerated() {
+            try store.startWorkout(
+                week: 1, sessionID: sessions[index], at: Date(timeIntervalSince1970: moment), in: zone)
+            try store.finishWorkout(at: Date(timeIntervalSince1970: moment + 3600))
+        }
+        try store.startWorkout(
+            week: 1, sessionID: sessions[2], at: Date(timeIntervalSince1970: 1_796_790_000), in: zone)
+        try store.saveRun(LoggedRun(day: try #require(Day(iso: "2026-12-06")), meters: 5000, seconds: 1500))
     }
 }
 

@@ -12,4 +12,11 @@ public protocol DatabaseCopies: Sendable {
     /// refused, as is one whose migration fails, and the database left as it was. Rings nothing:
     /// the caller tells the screens, on their own thread.
     func restore(from file: URL) throws
+
+    /// What the database holds now.
+    func contents() throws -> BackupContents
+
+    /// What the copy at `file` holds, a file of the caller's own that this may change (an older copy is migrated in
+    /// it first, as a restore does). A copy a restore would refuse is refused here too.
+    func contents(ofCopyAt file: URL) throws -> BackupContents
 }

@@ -49,6 +49,14 @@ public struct RootScreen: View {
                         ))
             }
         }
+        // Welcome back covers the whole app before Home is used (Ben's pick B5): a page, opaque, until Restore or
+        // Start fresh.
+        .overlay {
+            if let welcome = model.welcome {
+                WelcomeBackScreen(model: welcome)
+                    .transition(.opacity.animation(Tokens.Motion.revealFadeIn))
+            }
+        }
     }
 
     @ViewBuilder private func screen(for tab: AppTab) -> some View {

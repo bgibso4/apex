@@ -196,8 +196,8 @@ struct ApexApp: App {
     }
 
     /// The backup (issue 224, Ben's pick A): dated copies in the app's own iCloud Drive folder, made by themselves,
-    /// and in a Debug build the lab's Backup on them. A UI test's app never copies: its database is not Ben's, and
-    /// it never reaches iCloud.
+    /// with Settings › Backup on them (pick B), and Welcome back offered at launch when APEX is empty and a copy
+    /// exists. A UI test's app never copies: its database is not Ben's, and it never reaches iCloud.
     private static func backUp(
         _ app: AppModel, store: Store, database: URL, bell: StorageBell, options: LaunchOptions
     ) {
@@ -208,9 +208,7 @@ struct ApexApp: App {
             files: .init(besideDatabase: database),
             bell: bell)
         app.backups = backups
-        #if DEBUG
-            app.lab.backup = BackupLabModel(backups: backups)
-        #endif
+        Task { await app.offerWelcomeBack() }
     }
 
     /// What shows the workout in progress: the lock screen's card and, through the notifications' gateway, a

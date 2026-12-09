@@ -32,6 +32,9 @@ import Training
     public var recoveryAccount: (any RecoveryAccount)? {
         didSet { updateRecovery() }
     }
+    /// The backup (issue 224): Settings' Backup row and the pages behind it. The app sets it, from `AppModel.backups`;
+    /// a designed state sets a stand-in. Nil under a UI test, where the row is left out.
+    public var backups: (any BackupLibrary)?
     /// The update of the account's readings under way, the last asked.
     @ObservationIgnored private var updating: Task<Void, Never>?
     /// Shows the Workout tab, on today. The app sets it: Home does not know the tabs.
@@ -228,7 +231,7 @@ import Training
 
     /// Brings the account's readings up to date, off the screen's way (the account asks nothing when it did so
     /// lately), and reads the card again when they changed: at launch, at every read and after Connect.
-    private func updateRecovery() {
+    func updateRecovery() {
         guard let recoveryAccount else { return }
         updating = Task { [weak self] in
             guard await recoveryAccount.update() else { return }
@@ -242,22 +245,11 @@ import Training
 
     /// The account was connected, signed out or disconnected, or its readings changed: the card and Settings' row
     /// read again.
-    private func recoveryChanged() {
+    func recoveryChanged() {
         readRecovery()
         for case .settings(let settings) in path {
             settings.readAccount()
         }
-    }
-
-    /// Home's gear: Settings.
-    public func openSettings() {
-        let settings = programs.settings(version: version, notifications: notifications, account: recoveryAccount)
-        settings.accountChanged = { [weak self] in
-            self?.recoveryChanged()
-            self?.updateRecovery()
-        }
-        settings.bringOver.showReport = { [weak self] in self?.path.append(.bringOverReport($0)) }
-        path.append(.settings(settings))
     }
 
     /// This week's card: opens Calendar (calendar-decisions, "Inherited from Home"), whose History button opens

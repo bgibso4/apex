@@ -9,7 +9,7 @@ import SwiftUI
 /// 2026-12-03; the words are not designed, NEEDS BEN). The other rows are drawn as the demo draws them and wait on
 /// work not built yet
 /// (`docs/areas/settings.md`): each is disabled, so iOS dims its control and it takes no tap; a switch shows off,
-/// WHOOP its not-connected Connect, and Export no last export, since none of them has happened.
+/// since none of them has happened. Data's Backup row opens the Backup page (Ben's pick B, 2026-12-08).
 /// Design: the Settings demo (design/export/app/settings.dc.html); the words are its own.
 struct SettingsScreen: View {
     @Bindable var model: SettingsModel
@@ -38,7 +38,7 @@ struct SettingsScreen: View {
                         general(units)
                         notifications
                         connections
-                        backup
+                        data
                         about
                     }
                 case (.failed(let failure), _), (_, .failed(let failure)):
@@ -146,14 +146,37 @@ struct SettingsScreen: View {
         }
     }
 
-    private var backup: some View {
-        SettingsGroup(label: "Backup") {
-            if model.offersBringOver { bringOverRow }
-            SettingsRow(name: "Export backup") { rowIcon("square.and.arrow.up") }
-            SettingsRow(name: "Import backup", hint: "Replaces everything with the backup") {
-                rowIcon("square.and.arrow.down")
+    /// Data (Ben's pick B, 2026-12-08, B1): one Backup row with the last copy's time, or "Failed" with a dot,
+    /// opening the Backup page; and while APEX is empty, Bring over old records. With no backup (a UI test) and a
+    /// record, the group is left out.
+    @ViewBuilder private var data: some View {
+        if model.backupRow != nil || model.offersBringOver {
+            SettingsGroup(
+                label: "Data", footer: model.backupRow == nil ? nil : "Copies in iCloud Drive, made by themselves."
+            ) {
+                if model.offersBringOver { bringOverRow }
+                if let row = model.backupRow { backupRow(row) }
             }
         }
+    }
+
+    private func backupRow(_ row: BackupRow) -> some View {
+        Button {
+            model.openBackup()
+        } label: {
+            SettingsRow(name: "Backup") {
+                HStack(spacing: Metric.menuGap) {
+                    if row.hasFailed { FailureDot() }
+                    Text(row.value)
+                        .font(Tokens.Typography.lead.weight(.regular))
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                    RowChevron()
+                        .foregroundStyle(Tokens.Color.textDim)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     /// Bring over old records (Ben's pick 8, 2026-12-04), while APEX holds no record: the old app's Export Backup,
@@ -188,16 +211,13 @@ struct SettingsScreen: View {
             .disabled(true)
     }
 
-    /// A row's blue icon; with no action built, dimmed and taking no tap.
-    private func rowIcon(_ symbol: String, action: (() -> Void)? = nil) -> some View {
-        Button {
-            action?()
-        } label: {
+    /// A row's blue icon, its tap the row's action.
+    private func rowIcon(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             Image(systemName: symbol)
                 .font(Tokens.Typography.lead)
         }
         .buttonStyle(.borderless)
         .tint(Tokens.Color.accent)
-        .disabled(action == nil)
     }
 }

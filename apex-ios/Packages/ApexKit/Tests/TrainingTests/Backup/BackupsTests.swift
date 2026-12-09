@@ -200,6 +200,58 @@ struct BackupsTests {
         #expect(database.text.withLock { $0 } == "later")
     }
 
+    @Test func aRestoreIsKeptInTheStatusWithItsCopyAndItsTimeAndSurvivesARelaunch() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        try await backups.copyNow()
+        let copy = try #require(try await backups.copies().first)
+        clock.advance(by: 600)
+
+        try await backups.restore(copy)
+
+        let restored = BackupStatus.Restore(copyMadeAt: copy.madeAt, restoredAt: clock.now)
+        #expect(backups.status.lastRestore == restored)
+        #expect(self.backups().status.lastRestore == restored)
+    }
+
+    @Test func undoTakesTheRestoreOutOfTheStatus() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        try await backups.copyNow()
+        try await backups.restore(try #require(try await backups.copies().first))
+
+        try await backups.undoRestore()
+
+        #expect(backups.status.lastRestore == nil)
+        #expect(backups.status.lastCopy == clock.now)
+    }
+
+    @Test func aRefusedRestoreIsNotKeptInTheStatus() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        try await backups.copyNow()
+        database.refuses.withLock { $0 = true }
+
+        await #expect(throws: TextDatabase.Refused.self) {
+            try await backups.restore(try #require(try await backups.copies().first))
+        }
+
+        #expect(backups.status.lastRestore == nil)
+    }
+
+    @Test func aCopysContentsAreReadFromTheCopyFetchedAndThePhonesFromTheDatabase() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        try await backups.copyNow()
+        database.text.withLock { $0 = "later on" }
+
+        let copy = try #require(try await backups.copies().first)
+
+        #expect(try await backups.contents(of: copy).workouts == "first".count)
+        #expect(try await backups.contents().workouts == "later on".count)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: files.work.path).isEmpty)
+    }
+
     @Test func undoWithNothingKeptAsideSaysSo() async throws {
         defer { removeRoot() }
         await #expect(throws: BackupFailure.nothingToUndo) { try await backups().undoRestore() }
@@ -226,6 +278,19 @@ private final class TextDatabase: DatabaseCopies {
         guard !refuses.withLock({ $0 }) else { throw Refused() }
         let restored = try String(contentsOf: file, encoding: .utf8)
         text.withLock { $0 = restored }
+    }
+
+    /// As many workouts as the text has letters.
+    func contents() throws -> BackupContents {
+        Self.contents(text.withLock { $0 })
+    }
+
+    func contents(ofCopyAt file: URL) throws -> BackupContents {
+        Self.contents(try String(contentsOf: file, encoding: .utf8))
+    }
+
+    private static func contents(_ text: String) -> BackupContents {
+        BackupContents(workouts: text.count, runs: 0, programs: 0, latestWorkout: nil)
     }
 }
 

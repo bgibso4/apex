@@ -89,6 +89,11 @@ Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests A
 # Settings: pushed over Home from its gear; the app journey changes Weight there.
 Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests AppJourneyTests
 Packages/ApexKit/Sources/Screens/Settings/ SettingsPictureTests AppJourneyTests
+# Backup: Settings' Backup row pushes the Backup page and a copy's; Welcome back covers the app on a fresh install.
+Packages/ApexKit/Sources/ScreenModels/Settings/Backup/ BackupPictureTests
+Packages/ApexKit/Sources/Screens/Settings/Backup/ BackupPictureTests
+Packages/ApexKit/Sources/TestSupport/DesignedState+Backup.swift BackupPictureTests SettingsPictureTests
+Packages/ApexKit/Sources/TestSupport/StandInBackups.swift BackupPictureTests SettingsPictureTests
 # Calendar: pushed over Home from This week's card; History from its button.
 Packages/ApexKit/Sources/ScreenModels/Calendar/ CalendarPictureTests CalendarJourneyTests
 Packages/ApexKit/Sources/Screens/Calendar/ CalendarPictureTests CalendarJourneyTests

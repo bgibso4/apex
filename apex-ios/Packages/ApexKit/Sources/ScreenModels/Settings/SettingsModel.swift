@@ -30,6 +30,11 @@ import Training
     /// store is empty again (the last run or workout deleted). A read that fails hides it: the store refuses a
     /// database holding a record anyway.
     public private(set) var offersBringOver = false
+    /// Data's Backup row (Ben's pick B, 2026-12-08): the last copy's time, or that the last try failed. Nil with no
+    /// backup (a UI test), where the row is left out.
+    public private(set) var backupRow: BackupRow?
+    /// Home pushes the Backup page. Home sets it.
+    var showBackup: () -> Void = {}
     /// Connections' WHOOP row; nil with no account, where the row waits as drawn.
     public let connection: ConnectionModel?
     /// The account was connected or disconnected: Home sets it, to read its card again.
@@ -39,16 +44,24 @@ import Training
 
     private let storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport
     private let notifications: any Notifications
+    private let backups: (any BackupLibrary)?
+    private let now: () -> Date
+    private let zone: () -> TimeZone
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     init(
         storage: any UnitsStorage & NotificationSettingsStorage & OldRecordsImport,
         notifications: any Notifications,
         account: (any RecoveryAccount)? = nil,
+        backups: (any BackupLibrary)? = nil,
         version: String,
+        now: @escaping () -> Date,
         zone: @escaping () -> TimeZone
     ) {
         self.storage = storage
+        self.backups = backups
+        self.now = now
+        self.zone = zone
         connection = account.map(ConnectionModel.init(account:))
         self.notifications = notifications
         self.version = version
@@ -56,6 +69,7 @@ import Training
         units = .reading("The units", logger: logger) { try storage.units() }
         switches = .reading("The notifications", logger: logger) { try storage.notificationSettings() }
         readWhetherEmpty()
+        readBackup()
     }
 
     /// The store rang its bell, or the app came back: a write may have given APEX its first record, and the
@@ -63,6 +77,17 @@ import Training
     public func storageChanged() {
         readWhetherEmpty()
         readAccount()
+        readBackup()
+    }
+
+    /// The backup's status: read when Settings opens, shows and at every write, since a copy is made off the screen.
+    private func readBackup() {
+        backupRow = backups.map { BackupRow($0.status, words: BackupWords(now: now(), zone: zone())) }
+    }
+
+    /// The Backup row: the Backup page.
+    public func openBackup() {
+        showBackup()
     }
 
     /// The account's readings were updated: it may have been signed out.
@@ -93,6 +118,7 @@ import Training
     /// Settings shows, or the app comes back to it: the permission is read again, so one revoked in iOS Settings
     /// reads off.
     public func appear() async {
+        readBackup()
         permission = await notifications.permission()
     }
 

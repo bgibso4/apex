@@ -24,16 +24,17 @@ struct SettingsGroup<Rows: View>: View {
                     }
                 }
             }
-            if let footer { foot(Text(footer)) }
-            if let notice { foot(Text(notice)).tint(Tokens.Color.accent) }
+            if let footer { Text(footer).groupFooter() }
+            if let notice { Text(notice).groupFooter().tint(Tokens.Color.accent) }
         }
     }
 }
 
-extension SettingsGroup {
-    /// A line under the card, as iOS draws a grouped list's footer.
-    private func foot(_ text: Text) -> some View {
-        text
+extension Text {
+    /// A line under a card, as iOS draws a grouped list's footer: a Settings group's, and the Backup page's status
+    /// card's.
+    func groupFooter() -> some View {
+        self
             .font(Tokens.Typography.helper.weight(.regular))
             .lineSpacing(Tokens.Typography.helperLineSpacing)
             .foregroundStyle(Tokens.Color.textMuted)

@@ -44,6 +44,8 @@ struct HomeScreen: View {
                 case .summary(let summary): ProgramSummaryScreen(model: summary)
                 case .settings(let settings): SettingsScreen(model: settings)
                 case .bringOverReport(let report): BringOverReportScreen(report: report)
+                case .backup(let backup): BackupScreen(model: backup)
+                case .backupCopy(let copy): BackupCopyScreen(model: copy)
                 case .exercise(let detail, let subpage): ExerciseDetailPages(model: detail, subpage: subpage)
                 }
             }

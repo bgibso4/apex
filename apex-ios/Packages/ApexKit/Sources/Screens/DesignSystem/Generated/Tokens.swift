@@ -131,6 +131,8 @@ enum Tokens {
     }
 
     enum Typography {
+        static let backupTitle = Font.system(size: 22, weight: .bold).monospacedDigit()
+        static let backupTitleTracking: CGFloat = -0.2
         static let blockLabel = Font.system(size: 11, weight: .semibold).monospacedDigit()
         static let blockLabelTracking: CGFloat = 0.6
         static let body = Font.system(size: 11, weight: .regular).monospacedDigit()

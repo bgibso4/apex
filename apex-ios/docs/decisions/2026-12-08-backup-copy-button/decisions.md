@@ -10,6 +10,6 @@
 - **4 · A row at the top of the Copies list.** A blue "+ Make a copy now" row heads Copies, where the new copy lands. On B4 Undo restore is a blue row at the foot of the status card.
 - **True of every option:** while a copy is being made the button or row shows the system's small spinner in place of its words; a failed copy changes the card's grey line and the button reads Try again.
 
-**Chosen:** pending.
+**Chosen:** 1, full width at the card's foot (Ben, 2026-12-08); after a restore, Undo restore and Make a copy now split the strip as an equal pair. The pictures the states are drawn beside: `img/1-b2-status.png`, `img/1-b4-restored.png`.
 
 **Designed and deferred:** whatever Ben does not pick of 1 to 4 above, kept on `page.html`.

@@ -42,6 +42,7 @@
                 case .preview(let preview): ProgramPreviewScreen(model: preview)
                 case .overview(let overview): ProgramOverviewScreen(model: overview)
                 case .programs, .session, .calendar, .history, .sessionDetail, .summary, .settings, .bringOverReport,
+                    .backup, .backupCopy,
                     .exercise, .pastPrograms:
                     EmptyView()
                 }

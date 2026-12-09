@@ -15,9 +15,12 @@ extension Store: DatabaseCopies {
 
     public func restore(from file: URL) throws {
         let source = try Self.openCopy(at: file)
+        defer {
+            // try? because the restore is done or refused: a close that fails leaves only a work file open.
+            try? source.close()
+        }
         // One write transaction in SQLite: every page replaced, or none.
         try source.backup(to: queue)
-        try source.close()
     }
 
     public func contents() throws -> BackupContents {

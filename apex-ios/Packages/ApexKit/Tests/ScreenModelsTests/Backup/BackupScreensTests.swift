@@ -304,6 +304,25 @@ struct BackupScreensTests {
         #expect(app.welcome == nil)
         #expect(try fixture.store.holdsRecords())
     }
+
+    /// Home shows while the copies are looked up: a program started then must never be replaced by Welcome back's
+    /// Restore, which asks no dialog.
+    @Test func welcomeBacksRestoreIsRefusedOnceAPEXHoldsARecord() async throws {
+        defer { removeRoot() }
+        let backups = backups()
+        try await backups.copyNow()
+        let app = fixture.appWithNoProgram()
+        app.backups = backups
+        await app.offerWelcomeBack()
+        let welcome = try #require(app.welcome)
+
+        try fixture.store.startRun(of: "pillars", on: fixture.today.day)
+        await welcome.restore()
+
+        #expect(welcome.failure?.reason == WelcomeBackModel.notEmpty)
+        #expect(try fixture.store.holdsRecords())
+        #expect(app.welcome != nil)
+    }
 }
 
 extension Loaded {

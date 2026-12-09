@@ -96,9 +96,11 @@ import Training
     public func offerWelcomeBack() async {
         guard let backups else { return }
         do {
-            guard try !home.programs.storage.holdsRecords(), let newest = try await backups.copies().first else {
-                return
-            }
+            let storage = home.programs.storage
+            guard try !storage.holdsRecords(), let newest = try await backups.copies().first,
+                // Again: Home showed while the copies were looked up, and a program may have been started.
+                try !storage.holdsRecords()
+            else { return }
             welcomeBack(with: newest, from: backups)
         } catch {
             Logger(subsystem: "com.cadre.apex", category: "ScreenModels").error(
@@ -110,8 +112,14 @@ import Training
     @discardableResult package func welcomeBack(with copy: BackupCopy, from backups: any BackupLibrary)
         -> WelcomeBackModel
     {
+        let storage = home.programs.storage
         let welcome = WelcomeBackModel(
-            copy: copy, backups: backups, now: home.programs.now(), zone: home.programs.zone())
+            copy: copy,
+            backups: backups,
+            holdsRecords: { try storage.holdsRecords() },
+            now: home.programs.now(),
+            zone: home.programs.zone()
+        )
         welcome.close = { [weak self] in self?.welcome = nil }
         self.welcome = welcome
         return welcome

@@ -19,12 +19,24 @@ import Training
     /// Restored, or Start fresh: the app closes the page.
     var close: () -> Void = {}
 
+    /// Why Restore is refused once APEX holds a record: Home shows while the copies are looked up, so a program may
+    /// be started before the page covers it, and this Restore asks no dialog.
+    static let notEmpty = "APEX holds training now. Restore from Settings › Backup, where what is here is kept aside."
+
     private let backups: any BackupLibrary
+    private let holdsRecords: () throws -> Bool
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
-    init(copy: BackupCopy, backups: any BackupLibrary, now: Date, zone: TimeZone) {
+    init(
+        copy: BackupCopy,
+        backups: any BackupLibrary,
+        holdsRecords: @escaping () throws -> Bool,
+        now: Date,
+        zone: TimeZone
+    ) {
         self.copy = copy
         self.backups = backups
+        self.holdsRecords = holdsRecords
         moment = BackupWords(now: now, zone: zone).moment(copy.madeAt)
         detail = BackupWords.size(copy.bytes)
     }
@@ -51,6 +63,11 @@ import Training
         guard !isRestoring else { return }
         isRestoring = true
         do {
+            guard try !holdsRecords() else {
+                isRestoring = false
+                failure = StorageFailure(reason: Self.notEmpty)
+                return
+            }
             try await backups.restore(copy)
             isRestoring = false
             close()

@@ -61,6 +61,7 @@ The app runs as a standalone iOS app — no Expo dev server needed at the gym.
 
 **Key details:**
 - Uses free Apple ID signing (7-day expiry — just re-run `npm run device` weekly)
+- `npm run device` reads the health Worker key from the Mac login Keychain (service `apex-health-worker-key`, account `apex`) and Expo inlines it into the bundle; it stops with a message if the key is missing. The key never goes in source.
 - The `ios/` directory is gitignored and fully regenerable via prebuild
 - First install requires trusting the developer certificate on the phone (Settings > General > VPN & Device Management)
 - SQLite data persists across reinstalls

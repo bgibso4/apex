@@ -645,11 +645,10 @@ take_turn() {
   mkdir -p "$(dirname "$(turn_lock)")"
   printf 'seg5v #319 21:00:00\n%s\n' "$(cd "$CLAUDE_PROJECT_DIR" && pwd -P)" >"$(turn_lock)"
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -lt 3 ]
+  never_waited
 }
 
 @test "another checkout's lock with its path still makes the stop hook wait" {

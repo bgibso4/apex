@@ -96,14 +96,12 @@ struct ExerciseDetailScreen: View {
         )
         .frame(maxWidth: .infinity, minHeight: Metric.period, maxHeight: Metric.period, alignment: .trailing)
         .padding(.trailing, -Metric.periodPastEdge)
-        SegmentSwitch(
-            segments: ProgressChip.allCases.map { ($0.title, $0) },
+        RangeChips(
             selection: Binding {
                 model.chip
             } set: {
                 model.pick($0)
-            },
-            segmentHeight: Tokens.Size.segmentCompact
+            }
         )
         Group {
             if page.isMainLift {

@@ -83,16 +83,13 @@ struct ProgressScreen: View {
                 .frame(maxWidth: .infinity, minHeight: Metric.period, maxHeight: Metric.period, alignment: .trailing)
                 .padding(.top, -Metric.periodIntoTitle)
                 .padding(.trailing, -Metric.periodPastEdge)
-                SegmentSwitch(
-                    segments: ProgressChip.allCases.map { ($0.title, $0) },
+                RangeChips(
                     // A chip morphs the charts over 600 ms and counts the numbers (motion 23a).
                     selection: Binding {
                         model.chip
                     } set: { chip in
                         withAnimation(Tokens.Motion.chartRange) { model.pick(chip) }
-                    },
-                    segmentHeight: Tokens.Size.segmentCompact,
-                    lit: Tokens.Color.chipLit
+                    }
                 )
             }
             sections(page)

@@ -24,6 +24,10 @@ import Training
     /// Welcome back, over the whole app before Home (Ben's pick B5, 2026-12-08): on a fresh install, while APEX holds
     /// no record and a copy exists. Nil once restored or started fresh, and until `offerWelcomeBack` found a copy.
     public private(set) var welcome: WelcomeBackModel?
+    /// The launch's look for a copy, while an empty APEX waits on it (issue 428): the app shows the launch's own
+    /// ground meanwhile, never Home, so Welcome back is the first thing seen. Nil when APEX holds a record, so Home
+    /// shows at once and no launch waits on iCloud. A test waits on it.
+    public private(set) var lookingForCopy: Task<Void, Never>?
     /// The copy last asked for, while it is being made: a test waits on it.
     public private(set) var backingUp: Task<Void, Never>?
     #if DEBUG
@@ -91,21 +95,35 @@ import Training
         backingUp = Task { await backups.copy(on: event) }
     }
 
-    /// At launch: Welcome back when APEX holds no record and a copy is in iCloud Drive. A read that fails offers
-    /// nothing: Settings › Backup still lists the copies.
-    public func offerWelcomeBack() async {
+    /// At launch, before the first frame: Welcome back when APEX holds no record and a copy is in iCloud Drive. Only
+    /// an empty APEX looks, and Home waits for the answer (`lookingForCopy`). A read that fails offers nothing:
+    /// Settings › Backup still lists the copies.
+    public func offerWelcomeBack() {
         guard let backups else { return }
+        let storage = home.programs.storage
         do {
-            let storage = home.programs.storage
-            guard try !storage.holdsRecords(), let newest = try await backups.copies().first,
-                // Again: Home showed while the copies were looked up, and a program may have been started.
-                try !storage.holdsRecords()
-            else { return }
-            welcomeBack(with: newest, from: backups)
+            guard try !storage.holdsRecords() else { return }
         } catch {
-            Logger(subsystem: "com.cadre.apex", category: "ScreenModels").error(
-                "Welcome back could not look for a copy: \(String(describing: error), privacy: .public)")
+            logWelcomeBackFailure(error)
+            return
         }
+        lookingForCopy = Task {
+            defer { lookingForCopy = nil }
+            do {
+                guard let newest = try await backups.copies().first,
+                    // Again: storage may have been written while the copies were looked up.
+                    try !storage.holdsRecords()
+                else { return }
+                welcomeBack(with: newest, from: backups)
+            } catch {
+                logWelcomeBackFailure(error)
+            }
+        }
+    }
+
+    private func logWelcomeBackFailure(_ error: any Error) {
+        Logger(subsystem: "com.cadre.apex", category: "ScreenModels").error(
+            "Welcome back could not look for a copy: \(String(describing: error), privacy: .public)")
     }
 
     /// Welcome back over the app, offering `copy`: what `offerWelcomeBack` found, or a designed state's.

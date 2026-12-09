@@ -10,7 +10,7 @@ import Training
 struct BackupScreensTests {
     /// Thursday 2026-08-20, 2:00 PM in GMT, the fixture's own moment: copies are "Today, 2:00 PM".
     private nonisolated static let moment = Date(timeIntervalSince1970: 1_787_234_400)
-    private let fixture: LiveFixture
+    let fixture: LiveFixture
     private let root = FileManager.default.temporaryDirectory.appending(
         path: "apex-backup-screens-\(UUID().uuidString)")
 
@@ -18,7 +18,7 @@ struct BackupScreensTests {
         fixture = try LiveFixture()
     }
 
-    private func backups(folder: (@Sendable () throws -> URL)? = nil) -> Backups {
+    func backups(folder: (@Sendable () throws -> URL)? = nil) -> Backups {
         let root = root
         return Backups(
             database: fixture.store,
@@ -32,7 +32,7 @@ struct BackupScreensTests {
             calendar: Calendar(identifier: .gregorian))
     }
 
-    private func removeRoot() {
+    func removeRoot() {
         // try? because a test that failed before it made the folder has nothing to remove.
         try? FileManager.default.removeItem(at: root)
     }
@@ -253,75 +253,6 @@ struct BackupScreensTests {
         page.open(try #require(rows.first))
         guard case .backupCopy(let copy) = app.home.path.last else { throw Unexpected() }
         return copy
-    }
-
-    // MARK: Welcome back
-
-    @Test func anEmptyAppWithACopyIsWelcomedBackWithTheNewestCopy() async throws {
-        defer { removeRoot() }
-        let backups = backups()
-        try await backups.copyNow()
-        let app = fixture.appWithNoProgram()
-        app.backups = backups
-
-        await app.offerWelcomeBack()
-
-        let welcome = try #require(app.welcome)
-        #expect(welcome.moment == "Today, 2:00 PM")
-        await welcome.read()
-        #expect(welcome.detail.hasPrefix("0 workouts · 0 runs · "))
-    }
-
-    @Test func anAppHoldingARecordOrWithNoCopyIsNotWelcomedBack() async throws {
-        defer { removeRoot() }
-        let empty = fixture.appWithNoProgram()
-        empty.backups = backups()
-        await empty.offerWelcomeBack()
-        #expect(empty.welcome == nil)
-
-        try await backups().copyNow()
-        let holding = try fixture.app()
-        holding.backups = backups()
-        await holding.offerWelcomeBack()
-        #expect(holding.welcome == nil)
-    }
-
-    @Test func startFreshAndRestoreEachCloseWelcomeBack() async throws {
-        defer { removeRoot() }
-        try fixture.store.startRun(of: "pillars", on: fixture.today.day)
-        let backups = backups()
-        try await backups.copyNow()
-        try fixture.store.eraseEverything()
-        let app = fixture.appWithNoProgram()
-        app.backups = backups
-
-        await app.offerWelcomeBack()
-        try #require(app.welcome).startFresh()
-        #expect(app.welcome == nil)
-
-        await app.offerWelcomeBack()
-        await try #require(app.welcome).restore()
-        #expect(app.welcome == nil)
-        #expect(try fixture.store.holdsRecords())
-    }
-
-    /// Home shows while the copies are looked up: a program started then must never be replaced by Welcome back's
-    /// Restore, which asks no dialog.
-    @Test func welcomeBacksRestoreIsRefusedOnceAPEXHoldsARecord() async throws {
-        defer { removeRoot() }
-        let backups = backups()
-        try await backups.copyNow()
-        let app = fixture.appWithNoProgram()
-        app.backups = backups
-        await app.offerWelcomeBack()
-        let welcome = try #require(app.welcome)
-
-        try fixture.store.startRun(of: "pillars", on: fixture.today.day)
-        await welcome.restore()
-
-        #expect(welcome.failure?.reason == WelcomeBackModel.notEmpty)
-        #expect(try fixture.store.holdsRecords())
-        #expect(app.welcome != nil)
     }
 }
 

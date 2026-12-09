@@ -135,3 +135,25 @@ waits_before() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"BUNDLE_ID=\"\$(plutil -extract CFBundleIdentifier raw '$checkout/.build/DerivedData/Build/Products/Debug-iphonesimulator/Apex.app/Info.plist')\" scripts/frames.sh"* ]] || false
 }
+
+# The real APEX (segment 17, Ben's install pick A, 2026-12-08): `make device-release` is `make device` built in
+# Release, which Signing.xcconfig makes APEX. It installs and launches the Release product, and opens no state: a
+# Release build ignores every launch flag.
+@test "device-release builds, installs and launches the Release build, in no state" {
+  checkout="$(cd "$APEX_IOS" && pwd -P)"
+  DEVICE=phone run make -n -C "$APEX_IOS" device-release STATE=home.workoutDay
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"xcodebuild "*" build -project Apex.xcodeproj -scheme Apex -configuration Release "* ]] || false
+  [[ "$output" == *"device install app --device \"\$device\" '$checkout/.build/DerivedData/Build/Products/Release-iphoneos/Apex.app'"* ]] || false
+  [[ "$output" == *"-- \"\$(plutil -extract CFBundleIdentifier raw '$checkout/.build/DerivedData/Build/Products/Release-iphoneos/Apex.app/Info.plist')\""* ]] || false
+  [[ "$output" != *"-State"* ]] || false
+  [[ "$output" != *"Debug-iphoneos"* ]] || false
+  waits_before device 'xcodebuild '
+}
+
+@test "device still builds APEX Dev, the Debug build" {
+  DEVICE=phone run make -n -C "$APEX_IOS" device
+  [ "$status" -eq 0 ]
+  [[ "$output" == *" -configuration Debug "* ]] || false
+  [[ "$output" != *"Release-iphoneos"* ]] || false
+}

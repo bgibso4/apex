@@ -1,4 +1,3 @@
-import Core
 import Foundation
 
 /// The old runs' est. 1RMs (`programs.one_rm_values`), for this build's main lifts.

@@ -19,6 +19,8 @@ struct BackupCopyScreen: View {
         /// `padding-bottom:16px` under it).
         static let footGap: CGFloat = 14
         static let footBottom: CGFloat = 16
+        /// The button's words to its ends (`.btn`'s `padding:0 22px`).
+        static let buttonSides: CGFloat = 22
     }
 
     var body: some View {
@@ -32,8 +34,11 @@ struct BackupCopyScreen: View {
                             model.askRestore()
                         } label: {
                             WorkingLabel(title: "Restore this copy", isWorking: model.isRestoring)
+                                .padding(.horizontal, Metric.buttonSides)
                         }
                         .buttonStyle(TonalButtonStyle(isCapsule: true))
+                        // As wide as its words, centred, as B3 draws it.
+                        .fixedSize()
                         .disabled(model.isRestoring || !model.canRestore)
                         .padding(.top, Metric.footGap)
                         .padding(.bottom, Metric.footBottom)
@@ -101,11 +106,11 @@ struct BackupCopyScreen: View {
             .padding(.bottom, Metric.headBottom)
     }
 
-    /// What differs is the phone's, bright and a weight heavier ("What differs is in white"); the rest grey.
+    /// What differs is the phone's, a weight heavier (B3's `.diff`); the rest regular.
     private func number(_ text: String, isBright: Bool) -> some View {
         Text(text)
             .font(isBright ? Tokens.Typography.lead : Tokens.Typography.lead.weight(.regular))
-            .foregroundStyle(isBright ? Tokens.Color.text : Tokens.Color.textSecondary)
+            .foregroundStyle(Tokens.Color.text)
             .monospacedDigit()
             .frame(width: Metric.column, alignment: .trailing)
     }

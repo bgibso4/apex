@@ -26,11 +26,11 @@ Worker `backupui`, branch `feat/ios-backup-screens`. Brief: lead's `briefs/backu
 - **Lab**: Backup exhibit removed (all its actions are on the real screens).
 
 ## Steps
-- [ ] 1 Store: contents of the phone / of a copy file (tests in BackupStoreTests)
-- [ ] 2 Training: BackupContents, lastRestore, Backups.contents(of:), BackupLibrary (tests in BackupsTests)
-- [ ] 3 ScreenModels: BackupModel, BackupCopyModel, WelcomeBackModel, BackupWords; Settings row; HomeDestination;
+- [x] 1 Store: contents of the phone / of a copy file (tests in BackupStoreTests)
+- [x] 2 Training: BackupContents, lastRestore, Backups.contents(of:), BackupLibrary (tests in BackupsTests)
+- [x] 3 ScreenModels: BackupModel, BackupCopyModel, WelcomeBackModel, BackupWords; Settings row; HomeDestination;
       AppModel/HomeModel wiring (tests)
-- [ ] 4 Screens + DesignSystem pieces; remove lab exhibit
-- [ ] 5 Designed states: mocks cropped from the decision pages (img/), states.json, DesignedState, pictures
-- [ ] 6 Docs: backup.md, settings.md, device-lab.md, decisions.md picks, journeys? (none planned)
+- [x] 4 Screens + DesignSystem pieces; remove lab exhibit
+- [x] 5 Designed states: mocks cropped from the decision pages (img/), states.json, DesignedState, pictures
+- [x] 6 Docs: backup.md, settings.md, device-lab.md, decisions.md picks, journeys? (none planned)
 - [ ] 7 build, fast, lint, affected; PR; review; gate; merge; report

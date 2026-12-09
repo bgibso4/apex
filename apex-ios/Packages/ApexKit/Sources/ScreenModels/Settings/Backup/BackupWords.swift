@@ -63,9 +63,11 @@ nonisolated struct BackupWords {
         day.formatted(style.month(.abbreviated).day())
     }
 
-    /// A copy's size, as the Files app gives it: "2.1 MB".
+    /// A copy's size in megabytes to a tenth, as the mock writes it: "2.1 MB", "2.0 MB" (the system's own drops the
+    /// tenth when it is nought).
     static func size(_ bytes: Int) -> String {
-        bytes.formatted(.byteCount(style: .file).locale(.english))
+        let megabytes = Double(bytes) / 1_000_000
+        return megabytes.formatted(.number.precision(.fractionLength(1)).locale(.english)) + " MB"
     }
 
     /// "1 copy", "14 copies".

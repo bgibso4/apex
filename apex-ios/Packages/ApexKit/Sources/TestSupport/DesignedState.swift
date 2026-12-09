@@ -123,6 +123,14 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// No demo draws it: what Bring over old records brought over, pushed over Settings, drawn beside the Settings
     /// demo it is reached from.
     case settingsBringOverReport = "settings.bringOverReport"
+    /// The Backup page (Ben's pick B2, "Make a copy now" as option 1), drawn beside the picture he picked from.
+    case backupStatus = "backup.status"
+    /// The Backup page after a restore (B4, option 1): Undo restore beside Make a copy now.
+    case backupRestored = "backup.restored"
+    /// One copy's page (B3): the phone against the copy, Restore this copy.
+    case backupCopy = "backup.copy"
+    /// Welcome back over the app on a fresh install (B5).
+    case backupWelcome = "backup.welcome"
     case historyFilter = "history.filter"
     case summaryFinished = "summary.finished"
     case summaryEnded = "summary.ended"
@@ -178,20 +186,13 @@ public enum DesignedState: String, CaseIterable, Sendable {
     case runRuns = "run.runs"
     case runTrends = "run.trends"
 
-    /// The screen the state belongs to: the part of its name before the dot.
-    public var screen: String { String(rawValue.prefix { $0 != "." }) }
-
-    /// What to say when a state is asked for by a name that is not one.
-    public static func unknownMessage(for name: String) -> String {
-        "Unknown state \(name). Known states: \(allCases.map(\.rawValue).joined(separator: ", "))"
-    }
-
     /// The app as the state's mock shows it.
     @MainActor public func appModel() -> AppModel {
         switch self {
         case .homeWorkoutDay, .homePaused, .homeNoProgram, .homeCheckIn, .homeEvening, .homeProgramComplete,
-            .homeScrolledLongName, .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
-            // Settings is pushed over Home.
+            .homeScrolledLongName, .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport,
+            .backupStatus, .backupRestored, .backupCopy, .backupWelcome:
+            // Settings and Backup are pushed over Home; Welcome back covers it.
             return home()
         case .programsActive:
             // The Library demo: Pillars in week 3 of 11, pushed over Home.
@@ -265,12 +266,6 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// The live demo's prompt jump, in pounds or kilograms: Barbell Row rated 6 and asking.
     private var isPrompt: Bool { self == .livePrompt || self == .liveKilograms }
 
-    /// A live or Session detail state drawn with the Weight setting at kg.
-    var isKilograms: Bool {
-        [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
-            .contains(self)
-    }
-
     /// A Session detail state: the live demo's workout finished, then opened from History.
     private var isSession: Bool {
         [.sessionRead, .sessionReadKilograms, .sessionEdit, .sessionEditKilograms].contains(self)
@@ -336,5 +331,21 @@ public enum DesignedState: String, CaseIterable, Sendable {
         show(on: live)
         if isSession { openSession(in: app) }
         return app
+    }
+}
+
+extension DesignedState {
+    /// The screen the state belongs to: the part of its name before the dot.
+    public var screen: String { String(rawValue.prefix { $0 != "." }) }
+
+    /// What to say when a state is asked for by a name that is not one.
+    public static func unknownMessage(for name: String) -> String {
+        "Unknown state \(name). Known states: \(allCases.map(\.rawValue).joined(separator: ", "))"
+    }
+
+    /// A live or Session detail state drawn with the Weight setting at kg.
+    var isKilograms: Bool {
+        [.sessionReadKilograms, .liveKilograms, .liveCompleteKilograms, .liveSetEditorKilograms, .sessionEditKilograms]
+            .contains(self)
     }
 }

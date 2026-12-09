@@ -10,8 +10,9 @@ struct WelcomeBackScreen: View {
     @Bindable var model: WelcomeBackModel
 
     private enum Metric {
-        /// The page's top to the wordmark, under the status bar (`padding-top:120px` less the bar's 54).
-        static let top: CGFloat = 66
+        /// The safe area's top to the wordmark: the page's `padding-top:120px` under its 54 pt status bar and the
+        /// wordmark's own `padding-top:12px`, less the simulator's 8 pt taller status bar.
+        static let top: CGFloat = 124
         static let wordmarkToTitle: CGFloat = 26
         static let titleToLine: CGFloat = 6
         static let lineSides: CGFloat = 20

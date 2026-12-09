@@ -29,6 +29,8 @@ struct BackupWordsTests {
 
     @Test func aSizeIsTheFilesAppsAndACountAgreesWithItsNumber() {
         #expect(BackupWords.size(2_100_000) == "2.1 MB")
+        #expect(BackupWords.size(2_000_000) == "2.0 MB")
+        #expect(BackupWords.size(12_340_000) == "12.3 MB")
         #expect(BackupWords.count(1, "copy", "copies") == "1 copy")
         #expect(BackupWords.count(14, "copy", "copies") == "14 copies")
     }

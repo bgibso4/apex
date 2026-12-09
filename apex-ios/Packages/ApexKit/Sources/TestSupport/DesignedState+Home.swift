@@ -33,6 +33,8 @@ extension DesignedState {
             return AppModel(home: HomeModel(programs: programs, recovery: SampleRecovery()))
         case .settingsGeneral, .settingsKilograms, .settingsEmpty, .settingsBringOverReport:
             return settings()
+        case .backupStatus, .backupRestored, .backupCopy, .backupWelcome:
+            return backup()
         case .homeEvening:
             return Self.evening()
         case .homeProgramComplete:

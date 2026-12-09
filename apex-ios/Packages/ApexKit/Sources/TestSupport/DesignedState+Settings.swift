@@ -16,7 +16,9 @@ extension DesignedState {
     @MainActor func settings() -> AppModel {
         // Home as its demo opens, the gear tapped; with no program and no record for Bring over old records. The
         // version is the demo's sample, so the picture does not change with the build's.
-        let programs = ProgramsModel.samples(run: self == .settingsEmpty ? nil : .pillars, today: .mockToday) { store in
+        let programs = ProgramsModel.samples(
+            run: self == .settingsEmpty ? nil : .pillars, today: .mockToday, now: Self.backupNow
+        ) { store in
             if self == .settingsKilograms {
                 try store.setWeightUnit(.kilograms)
                 try store.setDistanceUnit(.kilometers)
@@ -29,6 +31,8 @@ extension DesignedState {
         home.notifications = AllowedNotifications()
         // WHOOP connected, as the demo opens (`whoop: 'on'`): a stand-in that reaches nothing.
         home.recoveryAccount = StandInAccount(.connected)
+        // Data's Backup row with the last copy tonight (pick B1): a stand-in that reaches nothing.
+        home.backups = Self.standInBackups()
         home.openSettings()
         if case .settings(let settings) = home.path.last { settings.permission = .allowed }
         if self == .settingsBringOverReport { home.path.append(.bringOverReport(Self.broughtOver)) }

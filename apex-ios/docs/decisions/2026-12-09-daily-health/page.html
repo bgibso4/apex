@@ -202,6 +202,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
     <li><b>WHOOP:</b> the app already updates at launch, on coming back, and after Connect, reading the last 31 days. Each update now saves those days in one go. A day it has saved before is replaced in place (WHOOP rescores, and strain grows through the day). A day WHOOP stops reporting is kept, never deleted.</li>
     <li><b>The import:</b> Bring over old records also brings the old days. The same refusals: a file that isn't the old app's version 17 is refused, and so is a database that already holds your records.</li>
     <li><b>Health days don't count as "records" for that refusal</b>, as your units setting doesn't. Otherwise connecting WHOOP first would close the import for good, and Settings' Bring over row would vanish.</li>
+    <li><b>The same "holds records" check decides Welcome back and a restore</b>, so the exception reaches them too, and has to. WHOOP's sign-in survives deleting the app (it is in the Keychain), so after a reinstall the first update would save days and Welcome back would never show. A restore then puts back the copy whole, as decided: health days saved after that copy go, and WHOOP's next update brings back the last 31.</li>
     <li><b>When both have a day, WHOOP wins.</b> The import writes an old day only where no row exists. In practice they meet only on the last month, where WHOOP's own numbers are the fresher copy.</li>
     <li>An old row with no number at all, a source other than WHOOP, or a date no calendar has is left out and counted in the import's report, as other rows are.</li>
   </ul>
@@ -247,7 +248,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
       <div class="card optcard">
         <div class="hd"><span class="ltr">B</span></div>
         <b>All nine of the old app's numbers</b>
-        <span class="muted small">A plus SpO2, skin temperature and breathing rate. Nothing is lost from the old days. The cost is three columns no screen reads, and three more things to bring over and test.</span>
+        <span class="muted small">A plus SpO2, skin temperature and breathing rate. Nothing is lost from the old days. The cost is three columns no screen reads, three more things to bring over and test, and a step past one of your data rules: "the old app never shapes a table". These three would be here only because the old app had them.</span>
       </div>
     </div>
   </div>
@@ -258,7 +259,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
       <div class="card optcard rec">
         <div class="hd"><span class="ltr">A</span><span class="tag rec">Recommended</span></div>
         <b>They stay</b>
-        <span class="muted small">They're your history, and the old app's days are among them. Disconnect forgets the sign-in only; the dialog gets back its line "What has already synced stays." The card goes until you connect again.</span>
+        <span class="muted small">They're your history, and the old app's days are among them. Disconnect forgets the sign-in only; the dialog gets back its line "What has already synced stays." The card goes until you connect again. (Today's written rule says Disconnect forgets what was read; that rule changes with it.)</span>
       </div>
       <div class="card optcard">
         <div class="hd"><span class="ltr">B</span></div>
@@ -274,7 +275,8 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
   <ul>
     <li><b>The database:</b> GRDB, as decided. One migration adds one table (<code>health_day</code>): its id, day, source, the numbers, and the two times. One row per day and source, checked by the table; every number may be empty (WHOOP sometimes can't score a night).</li>
     <li><b>Behind a gateway:</b> a small protocol in <code>Training</code> (save these days, read these days) that <code>Store</code> implements. WHOOP's module saves through it without knowing about the database, and the database knows nothing of WHOOP. The card keeps reading through <code>RecoverySource</code>, unchanged.</li>
-    <li><b>Tested on the Mac:</b> saving and replacing a day, the import's old days and WHOOP winning, health days not blocking the import, the table refusing a bad day or source, a failed read shown as before.</li>
+    <li><b>Disconnect:</b> with 2 A, the account's written rule (<code>RecoveryAccount.disconnect()</code>: "forgets the sign-in and what was read") changes to the sign-in only.</li>
+    <li><b>Tested on the Mac:</b> saving and replacing a day, the import's old days and WHOOP winning, health days not blocking the import, Welcome back or a restore, the table refusing a bad day or source, a failed read shown as before.</li>
   </ul>
 </section>
 

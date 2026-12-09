@@ -22,17 +22,20 @@ extension Fitting {
     }
 
     /// The workouts, oldest first, and each old program's name with how many of its workouts came over. A run
-    /// that brought none is still named, left out, so Ben knows which it was.
+    /// that brought none is still named, left out, so Ben knows which it was: its sessions are then counted only
+    /// as what it held, as before, never also by their own reasons.
     mutating func withoutProgram() -> (workouts: [WorkoutRecord], from: [String: Int]) {
         let sessions = Dictionary(grouping: old.sessions.filter { !$0.isSample }, by: \.programID)
         var workouts: [WorkoutRecord] = []
         var from: [String: Int] = [:]
         for (row, day) in notHere {
             let held = sessions[row.id] ?? []
-            // No week or session, so none is done twice: every one that holds a workout comes over.
-            let kept = held.compactMap { candidate($0, place: nil, planned: .withoutProgram, plan: []) }
-            kept.forEach { weigh($0) }
+            // No week or session, so none is done twice: every one that holds a workout comes over. Fitted on a
+            // copy, kept only when something came over, so a run that brought nothing counts its sessions once.
+            var trial = self
+            let kept = held.compactMap { trial.candidate($0, place: nil, planned: .withoutProgram, plan: []) }
             guard !kept.isEmpty else {
+                drop(.withWhatHeldIt, held.map { 1 + self.held(by: $0.id) }.reduce(0, +))
                 let last = row.completedOn.flatMap(Day.init(iso:)) ?? held.compactMap { Day(iso: $0.date) }.max()
                 drop(
                     .programNotHere(
@@ -40,6 +43,8 @@ extension Fitting {
                             name: row.name, firstDay: day, lastDay: max(last ?? day, day), sessions: held.count)))
                 continue
             }
+            self = trial
+            kept.forEach { weigh($0) }
             from[row.name, default: 0] += kept.count
             workouts += kept.map(\.record)
         }

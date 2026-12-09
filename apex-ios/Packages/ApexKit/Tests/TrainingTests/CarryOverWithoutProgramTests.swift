@@ -146,4 +146,40 @@ struct CarryOverWithoutProgramTests {
             ])
         #expect(report.withoutProgram.isEmpty)
     }
+
+    /// A run that brought nothing over is named once: its sessions are what it held, not also each by its reason
+    /// (review of PR 432).
+    @Test func aRunThatBroughtNothingCountsItsSessionsOnce() throws {
+        var old = Self.v2(sessions: 2)
+        old.sessions[0].startedAt = nil
+        old.sessions[1].startedAt = nil
+        old.sets = [Rows.set(1, session: "v2-1")]
+
+        let report = CarryOver(old, zone: Rows.zone).report
+
+        #expect(
+            try report.leftOut == [
+                .programNotHere(
+                    CarryOverReport.LeftOutRun(
+                        name: "Functional Athlete v2",
+                        firstDay: #require(Day(iso: "2026-03-09")),
+                        lastDay: #require(Day(iso: "2026-03-10")),
+                        sessions: 2)): 1,
+                .withWhatHeldIt: 3,
+            ])
+        #expect(report.written.exercises == 0)
+    }
+
+    /// Its est. 1RMs count as any run's: the latest started run's wins, whichever program it was of.
+    @Test func itsEstOneRepMaxesCountByTheDayItStarted() {
+        var old = Self.v2()
+        old.programs[0].oneRepMaxes = #"{"back_squat": 315}"#
+        old.programs.append(
+            Rows.run("p1", status: "archived", on: "2026-01-04", maxes: #"{"back_squat": 295, "bench_press": 220}"#))
+
+        let carried = CarryOver(old, zone: Rows.zone)
+
+        #expect(carried.estimatedMaxes == ["back-squat": 315, "bench-press": 220])
+        #expect(carried.report.leftOut.isEmpty)
+    }
 }

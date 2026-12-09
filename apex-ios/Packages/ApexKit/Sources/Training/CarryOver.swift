@@ -101,7 +101,10 @@ public struct CarryOver: Sendable {
         var fitting = Fitting(old: old, programs: programs, zone: zone, importedAt: importedAt, newID: newID)
         let runs = fitting.runs()
         let (withoutProgram, fromPrograms) = fitting.withoutProgram()
-        let maxes = fitting.maxes(of: runs)
+        // A run of a program this build lacks has est. 1RMs too: by the day each was started, the latest wins.
+        let maxes = fitting.maxes(
+            of: (runs.map { ($0.run.startedOn, $0.oneRepMaxes) } + fitting.notHere.map { ($0.day, $0.row.oneRepMaxes) })
+                .sorted { $0.0 < $1.0 }.compactMap(\.1))
         fitting.unhomed()
         let loggedRuns = fitting.loggedRuns()
         let links = fitting.links()
@@ -228,7 +231,7 @@ struct Fitting {
     }
 
     /// The rows an old session holds.
-    private func held(by sessionID: String) -> Int {
+    func held(by sessionID: String) -> Int {
         (sets[sessionID]?.count ?? 0) + (protocols[sessionID]?.count ?? 0) + (notes[sessionID]?.count ?? 0)
             + (adjustments[sessionID]?.count ?? 0)
     }
@@ -347,28 +350,6 @@ struct Fitting {
                 changes: Self.added(to: plan, from: logged)),
             oldDay: session.date,
             isCapped: finish > longest)
-    }
-
-    /// Each main lift's est. 1RM: the latest run's that has one.
-    mutating func maxes(of runs: [FittedRun]) -> [Exercise.ID: Double] {
-        let mainLifts = Program.mainLiftIDs(of: programs)
-        var maxes: [Exercise.ID: Double] = [:]
-        for text in runs.compactMap(\.oneRepMaxes) {
-            // try?: a value the old app could not have written is counted, and its reason is the text itself.
-            guard let values = try? JSONDecoder().decode([String: Double].self, from: Data(text.utf8)) else {
-                drop(.maxNotHere)
-                continue
-            }
-            for (oldID, pounds) in values.sorted(by: { $0.key < $1.key }) {
-                guard let id = OldIDs.exercises[oldID], mainLifts.contains(id), pounds > 0, pounds < Self.poundsLimit
-                else {
-                    drop(.maxNotHere)
-                    continue
-                }
-                maxes[id] = pounds
-            }
-        }
-        return maxes
     }
 
     /// The tables with no home here: PRs are worked out, the rest have no place yet.

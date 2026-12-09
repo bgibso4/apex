@@ -13,8 +13,8 @@
     "lint": "eslint .",
     "typecheck": "npx tsc --noEmit",
     "prebuild": "npx expo prebuild --platform ios",
-    "device": "npx expo run:ios --device --configuration Release",
-    "device:clean": "npx expo prebuild --clean --platform ios && npx expo run:ios --device --configuration Release"
+    "device": "scripts/with-worker-key.sh npx expo run:ios --device --configuration Release",
+    "device:clean": "npx expo prebuild --clean --platform ios && npm run device"
   },
   "jest": {
     "collectCoverageFrom": [
@@ -43,7 +43,8 @@
         ],
         "moduleNameMapper": {
           "^expo-file-system/legacy$": "expo-file-system",
-          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js"
+          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js",
+          "^expo/virtual/env$": "<rootDir>/__mocks__/expoVirtualEnv.js"
         },
         "transform": {
           "^.+\\.(ts|tsx)$": [
@@ -106,7 +107,8 @@
           "**/__tests__/health/**"
         ],
         "moduleNameMapper": {
-          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js"
+          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js",
+          "^expo/virtual/env$": "<rootDir>/__mocks__/expoVirtualEnv.js"
         },
         "transform": {
           "^.+\\.(ts|tsx)$": [
@@ -133,7 +135,8 @@
           "**/__tests__/sync/**"
         ],
         "moduleNameMapper": {
-          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js"
+          "\\.(ttf|otf|woff|woff2)$": "<rootDir>/__mocks__/fileMock.js",
+          "^expo/virtual/env$": "<rootDir>/__mocks__/expoVirtualEnv.js"
         },
         "transform": {
           "^.+\\.(ts|tsx)$": [

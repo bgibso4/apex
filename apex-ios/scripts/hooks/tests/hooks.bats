@@ -584,6 +584,7 @@ take_turn() {
   [ "$status" -eq 0 ]
   fast_ran
   waited_at_least "$start" 2
+  [[ "$output" == *"stop gate: waiting for"* ]] || false
   [[ "$output" == *"rev1 #320 20:51:00"* ]] || false
 }
 
@@ -615,11 +616,10 @@ take_turn() {
   "$HOOKS/swift-fingerprint.sh" record "$("$HOOKS/swift-fingerprint.sh")"
   take_turn
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_did_not_run
-  [ $((SECONDS - start)) -lt 3 ]
+  never_waited
 }
 
 @test "in a linked worktree the stop hook waits on the main checkout's lock" {
@@ -645,11 +645,10 @@ take_turn() {
   mkdir -p "$(dirname "$(turn_lock)")"
   printf 'seg5v #319 21:00:00\n%s\n' "$(cd "$CLAUDE_PROJECT_DIR" && pwd -P)" >"$(turn_lock)"
   export APEX_FAST_CMD="echo ran >>'$RAN'" APEX_TURN_POLL=0.1 APEX_TURN_CAP=30
-  start=$SECONDS
   run "$HOOKS/stop-gate.sh" <<<"$(stop_json)"
   [ "$status" -eq 0 ]
   fast_ran
-  [ $((SECONDS - start)) -lt 3 ]
+  never_waited
 }
 
 @test "another checkout's lock with its path still makes the stop hook wait" {

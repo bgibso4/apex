@@ -3,8 +3,9 @@ import Foundation
 
 /// The old app's records fitted to this app's (segment 11, `docs/plans/2026-12-02-old-records.md`): its program rows
 /// as runs, its sessions as finished workouts, its est. 1RMs, and a report of every row left out with why. Only
-/// what this build can read comes over: a program or session it does not have never does. An exercise it does not
-/// have comes over as an added one (`added`).
+/// what this build can read comes over: a session its program here does not have never does. A run of a program it
+/// does not have comes over as workouts without a program (`withoutProgram`), an exercise it does not have as an
+/// added one (`added`).
 public struct CarryOver: Sendable {
     /// A run of one of this build's programs, with its workouts, oldest first.
     public struct Run: Equatable, Sendable {
@@ -76,6 +77,8 @@ public struct CarryOver: Sendable {
 
     /// Oldest first.
     public let runs: [Run]
+    /// Workouts without a program, oldest first: old runs' of programs this build lacks (issue 234).
+    public let withoutProgram: [WorkoutRecord]
     /// By main lift: the est. 1RM of the latest run that has one.
     public let estimatedMaxes: [Exercise.ID: Double]
     /// The exercises the workouts name that this build does not have, to be written before them.
@@ -97,11 +100,12 @@ public struct CarryOver: Sendable {
     ) {
         var fitting = Fitting(old: old, programs: programs, zone: zone, importedAt: importedAt, newID: newID)
         let runs = fitting.runs()
+        let (withoutProgram, fromPrograms) = fitting.withoutProgram()
         let maxes = fitting.maxes(of: runs)
         fitting.unhomed()
         let loggedRuns = fitting.loggedRuns()
         let links = fitting.links()
-        let workouts = runs.flatMap(\.workouts)
+        let workouts = runs.flatMap(\.workouts) + withoutProgram
         // Only what a kept workout or link names: an exercise of a workout left out is not made.
         let named = Set(
             workouts.flatMap {
@@ -113,6 +117,7 @@ public struct CarryOver: Sendable {
             .libraryNotNeeded,
             old.exercises.count { !addedIDs.contains(fitting.exercises.resolved[$0.id] ?? "") })
         self.runs = runs.map(\.run)
+        self.withoutProgram = withoutProgram
         self.added = added
         self.loggedRuns = loggedRuns
         self.links = links
@@ -131,10 +136,12 @@ public struct CarryOver: Sendable {
                 exercises: added.count,
                 loggedRuns: loggedRuns.count,
                 links: links.count,
-                addedToWorkouts: workouts.map(\.changes.count).reduce(0, +)),
+                // In a workout without a program every exercise is an add: none was added to a plan.
+                addedToWorkouts: runs.flatMap(\.workouts).map(\.changes.count).reduce(0, +)),
             leftOut: fitting.leftOut,
             daysThatDisagree: fitting.daysThatDisagree,
-            capped: fitting.capped)
+            capped: fitting.capped,
+            withoutProgram: fromPrograms)
     }
 }
 
@@ -234,20 +241,11 @@ struct Fitting {
                 drop(.neverStarted(name: row.name))
                 continue
             }
-            guard let id = OldIDs.program(bundledID: row.bundledID, name: row.name),
-                let program = programs.first(where: { $0.id == id })
-            else {
-                let held = sessions[row.id] ?? []
-                let last = row.completedOn.flatMap(Day.init(iso:)) ?? held.compactMap { Day(iso: $0.date) }.max()
-                drop(
-                    .programNotHere(
-                        CarryOverReport.LeftOutRun(
-                            name: row.name, firstDay: day, lastDay: max(last ?? day, day), sessions: held.count)))
-                continue
-            }
+            // A program this build does not have: its sessions come over without one (`withoutProgram()`).
+            guard let program = program(of: row) else { continue }
             started.append(Started(row: row, program: program, day: day))
         }
-        let runIDs = Set(started.map(\.row.id))
+        let runIDs = Set(started.map(\.row.id) + notHere.map(\.row.id))
         for session in sessions.filter({ !runIDs.contains($0.key) }).values.joined() {
             drop(.withWhatHeldIt, 1 + held(by: session.id))
         }
@@ -278,14 +276,19 @@ struct Fitting {
                 ($1.record.sets.count, $0.record.startedAt) < ($0.record.sets.count, $1.record.startedAt)
             }
             kept.append(ranked[0].record)
-            if ranked[0].record.day.iso != ranked[0].oldDay { daysThatDisagree += 1 }
-            if ranked[0].isCapped { capped += 1 }
+            weigh(ranked[0])
             for other in ranked.dropFirst() {
                 drop(.doneTwice)
                 drop(.withWhatHeldIt, other.rows)
             }
         }
         return kept.sorted { $0.startedAt < $1.startedAt }
+    }
+
+    /// A workout kept: whether its old day is its day in the zone, and whether it was cut to two hours, are counted.
+    mutating func weigh(_ kept: Candidate) {
+        if kept.record.day.iso != kept.oldDay { daysThatDisagree += 1 }
+        if kept.isCapped { capped += 1 }
     }
 
     private mutating func candidate(_ session: OldRecords.Session, of program: Program) -> Candidate? {
@@ -297,6 +300,21 @@ struct Fitting {
             drop(.withWhatHeldIt, held(by: session.id))
             return nil
         }
+        return candidate(
+            session,
+            place: SessionPlace(week: session.week, sessionID: planned[0].id),
+            planned: planned[0],
+            plan: program.planned(planned[0], inWeek: session.week))
+    }
+
+    /// An old session as a workout of `place` (none: without a program), `planned` its session, `plan` its week's
+    /// plan as the workout is drawn; nil, counted, when it has no start or was never done.
+    mutating func candidate(
+        _ session: OldRecords.Session,
+        place: SessionPlace?,
+        planned: Program.Session,
+        plan: [ExerciseSlot<PlannedExercise>]
+    ) -> Candidate? {
         guard let start = session.startedAt.flatMap(Self.moment) else {
             drop(.noStart)
             drop(.withWhatHeldIt, held(by: session.id))
@@ -317,17 +335,16 @@ struct Fitting {
         }
         return Candidate(
             record: WorkoutRecord(
-                week: session.week,
-                sessionID: planned[0].id,
+                place: place,
                 startedAt: start,
                 zone: zone,
                 finishedAt: end,
                 sets: logged,
-                ticked: ticks(of: session.id, in: planned[0]),
+                ticked: ticks(of: session.id, in: planned),
                 ratings: ratings,
                 answers: answers(of: session.id),
                 notes: workoutNotes(of: session),
-                changes: Self.added(to: program.planned(planned[0], inWeek: session.week), from: logged)),
+                changes: Self.added(to: plan, from: logged)),
             oldDay: session.date,
             isCapped: finish > longest)
     }

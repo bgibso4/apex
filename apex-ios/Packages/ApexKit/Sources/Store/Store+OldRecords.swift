@@ -19,6 +19,7 @@ extension Store: OldRecordsImport {
                 try Self.insert(exercise.fields, id: exercise.id, changed: made, in: database)
             }
             for run in carried.runs { try Self.insert(run, made: made, in: database) }
+            for workout in carried.withoutProgram { try Self.insert(workout, of: nil, made: made, in: database) }
             for run in carried.loggedRuns { try Self.insert(run, changed: made, in: database) }
             // After the added exercises, which a link may name.
             for link in carried.links { try Self.insert(link, changed: made, in: database) }
@@ -69,7 +70,9 @@ extension Store: OldRecordsImport {
         for workout in run.workouts { try insert(workout, of: runID, made: made, in: database) }
     }
 
-    private static func insert(_ workout: WorkoutRecord, of runID: String, made: String, in database: Database) throws {
+    /// A workout of the run `runID`, or of none: one without a program.
+    private static func insert(_ workout: WorkoutRecord, of runID: String?, made: String, in database: Database) throws
+    {
         let id = Stored.id(UUID())
         let finished = Stored.instant(workout.finishedAt ?? workout.startedAt)
         try database.execute(
@@ -79,7 +82,7 @@ extension Store: OldRecordsImport {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
-                // An old workout always has its run's session: a place missing is refused by the table's check.
+                // A run's workout has its session, one without a program has neither: the table's check refuses a mix.
                 id, runID, workout.place?.week, workout.place?.sessionID, Stored.instant(workout.startedAt),
                 workout.zone.identifier,
                 finished, made,

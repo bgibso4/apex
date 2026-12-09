@@ -12,7 +12,8 @@ struct BringOverReportTests {
         written: CarryOver.Counts = CarryOver.Counts(),
         leftOut: [CarryOverReport.LeftOut: Int] = [:],
         daysThatDisagree: Int = 0,
-        capped: Int = 0
+        capped: Int = 0,
+        withoutProgram: [String: Int] = [:]
     ) -> BringOverReport {
         BringOverReport(
             CarryOverReport(
@@ -20,7 +21,24 @@ struct BringOverReportTests {
                 written: written,
                 leftOut: leftOut,
                 daysThatDisagree: daysThatDisagree,
-                capped: capped))
+                capped: capped,
+                withoutProgram: withoutProgram))
+    }
+
+    /// Ben, 2026-12-09 (issue 234): a program APEX lacks is said under Brought over, its workouts without a program,
+    /// after the programs, one line for each old program.
+    @Test func workoutsWithoutAProgramAreSaidByTheProgramTheyCameFrom() {
+        let report = Self.report(
+            written: CarryOver.Counts(runs: 2, ratings: 3),
+            withoutProgram: ["Functional Athlete v2": 6, "Old One": 1])
+
+        #expect(
+            report.broughtOver == [
+                "2 programs",
+                "6 workouts without a program, from Functional Athlete v2",
+                "1 workout without a program, from Old One",
+                "3 RPEs",
+            ])
     }
 
     private static func run(_ name: String, _ first: String, _ last: String, sessions: Int) throws

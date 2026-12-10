@@ -46,8 +46,8 @@ struct ConnectionRow: View {
             Button("Disconnect", role: .destructive) { model.disconnect() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            // The demo's message, without "What has already synced stays.": nothing is kept on the phone yet.
-            Text("Recovery, sleep and strain stop syncing.")
+            // The demo's message: what was synced stays on the phone (Ben, 2026-12-09, pick 2A).
+            Text("Recovery, sleep and strain stop syncing. What has already synced stays.")
         }
     }
 

@@ -42,7 +42,7 @@ package final class StandInAccount: RecoveryAccount, RecoverySource {
         state.withLock { $0.status = .notConnected }
     }
 
-    package func update() async -> Bool {
+    @MainActor package func update() async -> Bool {
         state.withLock {
             $0.updates += 1
             return $0.status == .connected

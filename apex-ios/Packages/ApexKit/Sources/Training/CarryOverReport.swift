@@ -72,6 +72,14 @@ public struct CarryOverReport: Equatable, Sendable {
         case noDistance
         /// A pain outside 0 to 10 (its run came over without it).
         case painOutside
+        /// A day of health data with no number at all.
+        case noNumbers
+        /// A day of health data from a source other than WHOOP.
+        case otherSource
+        /// A day of health data on a date no calendar has.
+        case notADay
+        /// A day of health data WHOOP had already saved: WHOOP's numbers stay, as the fresher copy.
+        case alreadySaved
     }
 
     /// Rows read, by the old table's name.
@@ -102,5 +110,20 @@ public struct CarryOverReport: Equatable, Sendable {
         self.daysThatDisagree = daysThatDisagree
         self.capped = capped
         self.withoutProgram = withoutProgram
+    }
+
+    /// This report once `count` of its days of health data were not written, since WHOOP had saved those days
+    /// already: they leave what was written for what was left out (`alreadySaved`).
+    public func keepingSaved(_ count: Int) -> Self {
+        guard count > 0 else { return self }
+        var written = written
+        written.healthDays -= count
+        return Self(
+            read: read,
+            written: written,
+            leftOut: leftOut.merging([.alreadySaved: count], uniquingKeysWith: +),
+            daysThatDisagree: daysThatDisagree,
+            capped: capped,
+            withoutProgram: withoutProgram)
     }
 }

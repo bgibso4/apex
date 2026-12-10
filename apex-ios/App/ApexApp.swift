@@ -167,8 +167,8 @@ struct ApexApp: App {
         programs.linkPreviews = options.isUITest ? NoLinkPreviews() : SystemLinkPreviews()
         // Recovery is read through its gateway: WHOOP's readings once connected, in both builds (segment 16); until
         // then a Debug build reads the sample numbers and a Release build nothing. The one switch,
-        // `RecoverySources.app(isDebugBuild:account:)`. A UI test's app reaches no network: it has no account.
-        let whoop = options.isUITest ? nil : WhoopAccount(configuration: WhoopConfiguration(workerKey: Self.whoopKey))
+        // `RecoverySources.app(isDebugBuild:account:)`.
+        let whoop = Self.whoop(options, store: store)
         // A workout in progress is shown on the lock screen; notifications, through their one gateway: a rest's end
         // while Settings' Rest timer is on (issue 153), a workout open two hours (issue 283), and the check-in's
         // morning, which Home schedules. A UI test's app shows none of them, and asks no permission.
@@ -209,6 +209,12 @@ struct ApexApp: App {
             bell: bell)
         app.backups = backups
         app.offerWelcomeBack()
+    }
+
+    /// WHOOP's account, its days saved in the database (`health_day`) so the card shows offline. A UI test's app
+    /// reaches no network: it has none.
+    private static func whoop(_ options: LaunchOptions, store: Store) -> WhoopAccount? {
+        options.isUITest ? nil : WhoopAccount(configuration: WhoopConfiguration(workerKey: whoopKey), storage: store)
     }
 
     /// What shows the workout in progress: the lock screen's card and, through the notifications' gateway, a

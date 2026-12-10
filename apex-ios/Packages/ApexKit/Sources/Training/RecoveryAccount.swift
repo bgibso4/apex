@@ -14,13 +14,15 @@ public protocol RecoveryAccount: Sendable {
     /// `WebSignInCancelled` when he closes the sheet, any other error when it fails; either way nothing is kept.
     func connect(through signIn: any WebSignIn) async throws
 
-    /// Forgets the sign-in and what was read: the service is no longer read.
+    /// Forgets the sign-in: the service is no longer read. What it saved stays, his history (Ben, 2026-12-09, pick
+    /// 2A, `docs/decisions/2026-12-09-daily-health/`).
     func disconnect() throws
 
-    /// Brings the phone's copy of the readings up to date. True when the copy changed, so the screens read again. A
-    /// read that fails keeps the copy (offline) or, when the service has signed him out, leaves the account to be
+    /// Brings the readings saved on the phone up to date. True when they changed, so the screens read again. A
+    /// read that fails keeps what was saved (offline) or, when the service has signed him out, leaves the account to be
     /// connected again (`RecoveryAccountStatus.signedOut`). Never throws: there is nothing for a screen to say.
-    func update() async -> Bool
+    /// On the main actor: it saves, and storage's bell rings on the thread that wrote, where the app listens.
+    @MainActor func update() async -> Bool
 }
 
 /// Where a `RecoveryAccount` stands.

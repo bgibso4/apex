@@ -89,7 +89,8 @@ import Training
         home.programs.showRun = { [run] in run.show($0, then: $1) }
         home.programs.replay = { [weak self] in self?.replay($0) }
         bell?.listen { [weak self] in
-            // Storage rings on the thread that wrote, and every write is made from a screen's model.
+            // Storage rings on the thread that wrote, and every write is made on the main actor: from a screen's model,
+            // or a recovery account's update (`RecoveryAccount.update()`, `@MainActor`).
             MainActor.assumeIsolated { self?.refresh() }
         }
     }

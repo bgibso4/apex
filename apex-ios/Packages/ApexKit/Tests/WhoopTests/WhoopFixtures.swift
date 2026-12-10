@@ -13,7 +13,8 @@ enum WhoopFixtures {
     static let recoveries = """
         {"records": [
           {"cycle_id": 2, "sleep_id": "sleep-thu", "user_id": 1, "score_state": "SCORED",
-           "score": {"user_calibrating": false, "recovery_score": 71.6, "resting_heart_rate": 50, "hrv_rmssd_milli": 60.1}},
+           "score": {"user_calibrating": false, "recovery_score": 71.6, "resting_heart_rate": 50, "hrv_rmssd_milli": 60.1,
+                     "spo2_percentage": 95.5, "skin_temp_celsius": 33.7}},
           {"cycle_id": 1, "sleep_id": "sleep-wed", "user_id": 1, "score_state": "SCORED",
            "score": {"user_calibrating": false, "recovery_score": 40, "resting_heart_rate": 55, "hrv_rmssd_milli": 40.2}}
         ], "next_token": null}
@@ -24,7 +25,10 @@ enum WhoopFixtures {
           {"id": "nap-thu", "cycle_id": 2, "start": "2026-08-20T18:00:00.000Z", "end": "2026-08-20T18:30:00.000Z",
            "timezone_offset": "-05:00", "nap": true, "score_state": "SCORED", "score": {"sleep_performance_percentage": 10}},
           {"id": "sleep-thu", "cycle_id": 2, "start": "2026-08-20T03:30:00.000Z", "end": "2026-08-20T11:30:00.000Z",
-           "timezone_offset": "-05:00", "nap": false, "score_state": "SCORED", "score": {"sleep_performance_percentage": 88}},
+           "timezone_offset": "-05:00", "nap": false, "score_state": "SCORED", "score": {"sleep_performance_percentage": 88,
+             "respiratory_rate": 16.1, "stage_summary": {"total_in_bed_time_milli": 28800000,
+             "total_light_sleep_time_milli": 14400000, "total_slow_wave_sleep_time_milli": 6000000,
+             "total_rem_sleep_time_milli": 6720000, "sleep_cycle_count": 4, "disturbance_count": 9}}},
           {"id": "sleep-wed", "cycle_id": 1, "start": "2026-08-19T03:40:00.000Z", "end": "2026-08-19T03:59:00Z",
            "timezone_offset": "-05:00", "nap": false, "score_state": "SCORED", "score": {"sleep_performance_percentage": 64.4}}
         ], "next_token": ""}

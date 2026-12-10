@@ -263,6 +263,7 @@ public struct OldRecords: Sendable {
     public var exercises: [LibraryExercise]
     public var runLogs: [RunLog]
     public var resources: [Resource]
+    public var dailyHealth: [DailyHealth]
     /// The rows of each table this app has no home for, by the old table's name (`run_logs`).
     public var unhomed: [String: Int]
 
@@ -276,6 +277,7 @@ public struct OldRecords: Sendable {
         exercises: [LibraryExercise] = [],
         runLogs: [RunLog] = [],
         resources: [Resource] = [],
+        dailyHealth: [DailyHealth] = [],
         unhomed: [String: Int] = [:]
     ) {
         self.programs = programs
@@ -287,6 +289,7 @@ public struct OldRecords: Sendable {
         self.exercises = exercises
         self.runLogs = runLogs
         self.resources = resources
+        self.dailyHealth = dailyHealth
         self.unhomed = unhomed
     }
 
@@ -298,6 +301,7 @@ public struct OldRecords: Sendable {
                 "session_protocols": protocols.count, "exercise_notes": exerciseNotes.count,
                 "weight_adjustments": adjustments.count, "exercises": exercises.count,
                 "run_logs": runLogs.count, "exercise_resources": resources.count,
+                "daily_health": dailyHealth.count,
             ]
         ) { $1 }
     }

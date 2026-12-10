@@ -12,7 +12,7 @@ extension Store: OldRecordsImport {
         let moment = now()
         let carried = CarryOver(old, zone: zone, importedAt: moment)
         let made = Stored.instant(moment)
-        try write { database in
+        let saved = try write { database in
             guard try !Self.holdsRecords(database) else { throw StoreError.notEmpty }
             // Before the workouts, whose sets name them.
             for exercise in carried.added {
@@ -29,8 +29,10 @@ extension Store: OldRecordsImport {
                         "INSERT INTO estimated_max (id, lift_id, pounds, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
                     arguments: [Stored.id(UUID()), liftID, pounds, made, made])
             }
+            // WHOOP may have saved days already (a day is not a record): those stay, and the old one is counted.
+            return try carried.healthDays.count { try !Self.insertIfNone($0, made: made, in: database) }
         }
-        return carried.report
+        return carried.report.keepingSaved(saved)
     }
 
     /// Whether this database holds any record: the one rule for whether the old records may still come over, both
@@ -39,13 +41,18 @@ extension Store: OldRecordsImport {
         try queue.read(Self.holdsRecords)
     }
 
-    /// A row in any table but `setting`: a setting (the units) is not a record, and the import goes into a database
-    /// that holds one.
+    /// A row in any table but `setting` and `health_day`: a setting (the units) is not a record, and the import goes
+    /// into a database that holds one. Nor is a day of health numbers (Ben, 2026-12-09): WHOOP's sign-in outlives
+    /// the app in the Keychain, so its first update after a reinstall would otherwise close the import and hide
+    /// Welcome back for good.
     private static func holdsRecords(_ database: Database) throws -> Bool {
-        try tables(in: database).filter { $0 != "setting" }.contains {
+        try tables(in: database).filter { !notRecords.contains($0) }.contains {
             try Bool.fetchOne(database, sql: "SELECT EXISTS (SELECT 1 FROM \($0.quotedDatabaseIdentifier))") == true
         }
     }
+
+    /// The tables whose rows are not records.
+    private static let notRecords: Set<String> = ["setting", "health_day"]
 
     /// Every table of this database's own: what is emptied, and what must be empty before the old records come over.
     static func tables(in database: Database) throws -> [String] {
@@ -130,7 +137,7 @@ extension Store: OldRecordsImport {
 
     /// The old app's tables with no home here, counted.
     private static let unhomedTables = [
-        "weekly_checkins", "daily_health", "personal_records",
+        "weekly_checkins", "personal_records",
     ]
 
     /// Reads a copy of the old app's file on a connection of its own. A copy, in a folder of its own:
@@ -170,6 +177,7 @@ extension Store: OldRecordsImport {
                 exercises: try oldExercises(in: database),
                 runLogs: try oldRunLogs(in: database),
                 resources: try oldResources(in: database),
+                dailyHealth: try oldDailyHealth(in: database),
                 unhomed: unhomed)
         }
     }
@@ -218,6 +226,31 @@ extension Store: OldRecordsImport {
                 pickups: $0["included_pickups"],
                 sessionID: $0["session_id"],
                 isSample: $0["is_sample"])
+        }
+    }
+
+    private static func oldDailyHealth(in database: Database) throws -> [OldRecords.DailyHealth] {
+        try Row.fetchAll(
+            database,
+            sql: """
+                SELECT date, source, recovery_score, sleep_score, strain_score, hrv_rmssd, resting_hr,
+                    sleep_duration_min, spo2, skin_temp_celsius, respiratory_rate
+                FROM daily_health
+                """
+        ).map {
+            OldRecords.DailyHealth(
+                date: $0["date"],
+                source: $0["source"],
+                recovery: $0["recovery_score"],
+                sleep: $0["sleep_score"],
+                strain: $0["strain_score"],
+                hrv: $0["hrv_rmssd"],
+                restingHeartRate: $0["resting_hr"],
+                // Minutes the old app wrote as a fraction are whole here; one no Int holds is none.
+                minutesAsleep: ($0["sleep_duration_min"] as Double?).flatMap { Int(exactly: $0.rounded()) },
+                spo2: $0["spo2"],
+                skinTemperature: $0["skin_temp_celsius"],
+                breathingRate: $0["respiratory_rate"])
         }
     }
 

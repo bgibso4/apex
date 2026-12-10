@@ -37,7 +37,7 @@ extension WhoopAccountTests {
         }
         let whoop = account(vault: MemoryVault(freshTokens()), web: web)
         #expect(await whoop.update())
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
     }
 
     @Test func aRefreshWhoopRefusesSignsHimOutToConnectAgain() async throws {
@@ -52,7 +52,7 @@ extension WhoopAccountTests {
 
         #expect(whoop.status() == .signedOut)
         #expect(try vault.read() == nil)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
         #expect(await whoop.update() == false)
     }
 
@@ -85,7 +85,7 @@ extension WhoopAccountTests {
 
         #expect(try vault.read() == nil, "the refreshed tokens are not written back")
         #expect(whoop.status() == .notConnected)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
     }
 
     @Test func anOldRefreshWhoopRefusesNeverEndsTheSignInMadeSince() async throws {
@@ -125,7 +125,7 @@ extension WhoopAccountTests {
         #expect(account(vault: UnreadableVault()).status() == .connected)
     }
 
-    @Test func aRefreshThatFailsOnTheServerKeepsTheSignInAndTheCopy() async throws {
+    @Test func aRefreshThatFailsOnTheServerKeepsTheSignInAndTheSavedDays() async throws {
         let vault = MemoryVault(freshTokens())
         let failing = Mutex(false)
         let web = ScriptedWeb { sent in
@@ -141,10 +141,10 @@ extension WhoopAccountTests {
 
         #expect(whoop.status() == .connected)
         #expect(try vault.read()?.refresh == "kept-refresh")
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
     }
 
-    @Test func offlineTheCopyStaysAndNothingIsLost() async throws {
+    @Test func offlineTheSavedDaysStayAndNothingIsLost() async throws {
         let offline = Mutex(false)
         let kept = freshTokens()
         let vault = MemoryVault(kept)
@@ -161,6 +161,6 @@ extension WhoopAccountTests {
 
         #expect(whoop.status() == .connected)
         #expect(try vault.read() == kept)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
     }
 }

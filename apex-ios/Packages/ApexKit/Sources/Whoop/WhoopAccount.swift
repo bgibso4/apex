@@ -8,9 +8,9 @@ import Training
 /// 16; Ben, 2026-12-08). The module's one public type: the app makes it, Settings sees it as a `RecoveryAccount` and
 /// every screen reads it as a `RecoverySource`, so nothing else knows WHOOP.
 ///
-/// Its readings are a copy in memory, brought up to date by `update()` (at launch, when the app comes back, and
-/// after Connect), so a read never waits on the network. The copy is not kept on disk: a launch offline has no
-/// card until WHOOP can be reached (NEEDS BEN).
+/// Its readings are saved on the phone (`HealthDayStorage`; Ben, 2026-12-09, `docs/decisions/2026-12-09-daily-health/`),
+/// brought up to date by `update()` (at launch, when the app comes back, and after Connect), so a read never waits on
+/// the network and the card shows offline once a day was read. Disconnect forgets only the sign-in (pick 2A).
 public final class WhoopAccount: RecoveryAccount, RecoverySource {
     public let service = "WHOOP"
     /// As Home's card names it at its right (the Home demo: "Whoop").
@@ -20,6 +20,7 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
     private let keeper: SignInKeeper
     private let session: WhoopSession
     private let now: @Sendable () -> Date
+    private let storage: any HealthDayStorage
     private let state: Mutex<State>
     private let logger = Logger(subsystem: "com.cadre.apex", category: "Whoop")
 
@@ -32,17 +33,17 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
 
     private struct State {
         var status: RecoveryAccountStatus
-        var copy = WhoopCopy()
         var updated: Date?
         var updating = false
     }
 
-    /// The app's: WHOOP's sign-in in the Keychain, its requests through `URLSession`.
-    public convenience init(configuration: WhoopConfiguration) {
+    /// The app's: WHOOP's sign-in in the Keychain, its requests through `URLSession`, its days saved in `storage`.
+    public convenience init(configuration: WhoopConfiguration, storage: any HealthDayStorage) {
         self.init(
             configuration: configuration,
             vault: KeychainTokenVault(),
             web: SystemWebRequests(),
+            storage: storage,
             now: { Date() }
         )
     }
@@ -51,9 +52,11 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         configuration: WhoopConfiguration,
         vault: any TokenVault,
         web: any WebRequests,
+        storage: any HealthDayStorage,
         now: @escaping @Sendable () -> Date
     ) {
         self.configuration = configuration
+        self.storage = storage
         keeper = SignInKeeper(vault: vault)
         self.now = now
         session = WhoopSession(configuration: configuration, keeper: keeper, web: web, now: now)
@@ -92,12 +95,13 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         state.withLock { $0 = State(status: .connected) }
     }
 
+    /// Forgets the sign-in only: the days saved stay, his history (Ben, 2026-12-09, pick 2A).
     public func disconnect() throws {
         try keeper.forget()
         state.withLock { $0 = State(status: configuration.workerKey.isEmpty ? .unavailable : .notConnected) }
     }
 
-    public func update() async -> Bool {
+    @MainActor public func update() async -> Bool {
         let moment = now()
         let reads = state.withLock { state in
             guard state.status == .connected, !state.updating else { return false }
@@ -107,16 +111,17 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         }
         guard reads else { return false }
         do {
-            let copy = try await read(since: moment.addingTimeInterval(-Self.window))
-            return state.withLock { state in
+            let days = try await read(since: moment.addingTimeInterval(-Self.window))
+            let connected = state.withLock { state in
                 state.updating = false
                 // Disconnected while it read: what it read is not kept.
-                guard state.status == .connected else { return false }
-                state.updated = moment
-                let changed = state.copy != copy
-                state.copy = copy
-                return changed
+                return state.status == .connected
             }
+            guard connected else { return false }
+            let changed = try save(days)
+            // Only once saved: a save that failed is tried again at the next update, not after the pause.
+            state.withLock { $0.updated = moment }
+            return changed
         } catch WhoopError.signedOut {
             return state.withLock { state in
                 // Disconnected meanwhile: that stands.
@@ -125,15 +130,30 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
                 return true
             }
         } catch {
-            // Offline, or WHOOP failing: the copy stays as it was, and the next update tries again.
+            // Offline, WHOOP failing, or the days not saved: what was saved stays, and the next update tries again.
             logger.error("WHOOP could not be read: \(error, privacy: .public)")
             state.withLock { $0.updating = false }
             return false
         }
     }
 
-    public func recovery(on day: Day, days: Int) -> RecoveryReport? {
-        state.withLock { $0.copy.report(on: day, days: days) }
+    public func recovery(on day: Day, days: Int) throws -> RecoveryReport? {
+        let first = day.adding(days: -(max(days, RecoveryReport.averageDays) - 1))
+        return RecoveryReport(on: day, days: days, from: try storage.healthDays(from: .whoop, between: first, and: day))
+    }
+
+    /// Saves, in one write, the days read that differ from those saved: a day saved before is replaced in place
+    /// (WHOOP rescores, and strain grows through the day), a day WHOOP no longer reports is kept. True when one
+    /// changed. Nothing changed writes nothing, so the screens are not told to read again.
+    private func save(_ days: [HealthDay]) throws -> Bool {
+        guard let first = days.first?.day, let last = days.last?.day else { return false }
+        let saved = Dictionary(
+            try storage.healthDays(from: .whoop, between: first, and: last).map { ($0.day, $0) }
+        ) { _, later in later }
+        let changed = days.filter { saved[$0.day] != $0 }
+        guard !changed.isEmpty else { return false }
+        try storage.saveHealthDays(changed, from: .whoop)
+        return true
     }
 
     /// WHOOP's sign-in page, asking for what the app reads, with `state` to know the answer is this sign-in's.
@@ -147,15 +167,13 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         ])
     }
 
-    /// The days since `start`, from WHOOP's three collections.
-    private func read(since start: Date) async throws -> WhoopCopy {
+    /// The days since `start`, from WHOOP's three collections, oldest first.
+    private func read(since start: Date) async throws -> [HealthDay] {
         let query = [URLQueryItem(name: "start", value: start.formatted(.iso8601))]
         async let recoveries: [WhoopRecovery] = all("v2/recovery", query)
         async let sleeps: [WhoopSleep] = all("v2/activity/sleep", query)
         async let cycles: [WhoopCycle] = all("v2/cycle", query)
-        let days = WhoopReading.days(
-            recoveries: try await recoveries, sleeps: try await sleeps, cycles: try await cycles)
-        return WhoopCopy(days: days)
+        return WhoopDays.days(recoveries: try await recoveries, sleeps: try await sleeps, cycles: try await cycles)
     }
 
     /// Every record of a collection from `query` on, page by page, up to `pages` pages.

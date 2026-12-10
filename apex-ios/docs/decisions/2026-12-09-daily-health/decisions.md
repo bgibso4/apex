@@ -16,6 +16,6 @@
 1. Which numbers a day keeps. **A (recommended):** six: recovery, sleep performance, strain (the card's) plus HRV, resting heart rate and minutes asleep (Ben, 2026-12-03: "sleep, HRV and resting heart rate… get that from Whoop"). **B:** all nine of the old app's, adding SpO2, skin temperature, breathing rate; the page says it steps past "the old app never shapes a table" (`docs/areas/data.md`).
 2. What Disconnect does to saved days. **A (recommended):** they stay; Disconnect forgets the sign-in only, and the dialog's "What has already synced stays." returns; `RecoveryAccount.disconnect()`'s doc ("forgets the sign-in and what was read") changes with it. **B:** they are removed, imported old days with them.
 
-**Chosen:** pending.
+**Chosen:** 1B, 2A (Ben, 2026-12-09). A day keeps all nine numbers the old app kept: recovery, sleep, strain, HRV, resting heart rate, minutes asleep, plus SpO2, skin temperature and breathing rate. Disconnecting WHOOP keeps the saved days, and the dialog's "What has already synced stays." returns. Everything else as the page proposed. Built in `feat/ios-daily-health-store` (plan `docs/plans/2026-12-10-daily-health-store.md`): all nine come from the three WHOOP records the app already read, so every one is stored when WHOOP sends it.
 
-**Designed and deferred:** whichever options Ben does not pick, kept on `page.html`.
+**Designed and deferred:** 1A (six numbers) and 2B (Disconnect removes the days), kept on `page.html`.

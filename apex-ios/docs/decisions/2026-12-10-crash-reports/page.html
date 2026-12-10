@@ -5,7 +5,7 @@
 <title>APEX · How crash reports leave your phone</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&display=swap">
 <style>
-/* Layout: one reading column (max 760px) under a sticky chip nav. Cards only for the four decisions and their options.
+/* Layout: one reading column (max 760px) under a sticky chip nav. Cards only for the recommendation and the three options.
    Single dark look, taken from APEX's own design system, as the foundations doc. */
 :root {
   color-scheme: dark;
@@ -119,33 +119,11 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
 .answer { display: flex; gap: 8px; flex-wrap: wrap; }
 .answer button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: var(--tonal); border: 1px solid var(--border-lt); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
 .answer button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-/* The diagrams: where the data goes. */
-.dia { width: 100%; height: auto; display: block; }
-.dia text { font-family: var(--font-body); fill: var(--text); font-size: 13px; }
-.dia .lab { fill: var(--text-2); font-size: 11.5px; }
-.dia .cap { fill: var(--text-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
-.dia .box { fill: var(--card-top); stroke: var(--border-lt); }
-.dia .cloud { fill: var(--accent-tint); stroke: rgba(101,155,200,.35); }
-.dia .cf { fill: var(--moss-tint); stroke: rgba(108,163,131,.35); }
-.dia .file { fill: var(--tonal); stroke: var(--border-lt); }
-.dia .ln { stroke: var(--accent); stroke-width: 1.6; fill: none; }
-.dia .ln.back { stroke: var(--moss); stroke-dasharray: 5 4; }
-.dia .ln.dim { stroke: var(--text-muted); }
-.can { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 560px) { .can { grid-template-columns: 1fr; } }
-.can h4 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-muted); }
-.can ul { font-size: 14px; color: var(--text-2); }
-.yes h4 { color: var(--moss); }
 #rec .status { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .optcard { gap: 14px; padding: 18px; }
 .optcard.rec { border-color: rgba(101,155,200,.45); }
 .optcard .hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .optcard .ltr { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); }
-.steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
-.steps .card { font-size: 14px; color: var(--text-2); }
-.steps .card b { color: var(--text); display: block; font-size: 14px; }
-.steps .card::before { counter-increment: s; content: counter(s); font-family: var(--font-wordmark); font-weight: 800; color: var(--accent); font-size: 18px; }
-.miss { color: var(--text-muted); font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 </style>
 <div class="wrap">
 <header class="top">
@@ -164,7 +142,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
     <div class="card"><b>You do</b><span>Nothing. Open APEX again after a crash, as you would anyway.</span></div>
     <div class="card"><b>We get</b><span>Each crash and freeze, with where in the code it happened, within minutes of that next open.</span></div>
     <div class="card"><b>It costs</b><span>Nothing. No server, nothing in production, nothing new to sign off.</span></div>
-    <div class="card"><b>Before TestFlight</b><span>Works today, on the direct Mac installs.</span></div>
+    <div class="card"><b>Before TestFlight</b><span>Should work on the direct Mac installs. A test crash proves it first.</span></div>
   </div>
 </section>
 
@@ -172,7 +150,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
   <p class="eyebrow">Free with TestFlight, whichever you pick</p>
   <h2>Once APEX is on TestFlight, Apple sends us its crashes too</h2>
   <ul>
-    <li>A TestFlight build's crashes reach App Store Connect and Xcode's Organizer by themselves, moments after they happen. This works even with "Share with App Developers" off. Nothing to build.</li>
+    <li>A TestFlight build's crashes reach App Store Connect and Xcode's Organizer by themselves, usually within a day. Apple says this works even with "Share with App Developers" off. Nothing to build.</li>
     <li>Filing Cabinet relies on this alone. Its plan held MetricKit and an "Export diagnostics" screen back "if crashes or freezes on Ben's phone become hard to diagnose before TestFlight".</li>
     <li><b>Why it isn't enough here:</b> it doesn't work for the direct Mac installs you use now. Apple's hang and memory figures in the Organizer are counted across many users, and with one user they may never show. MetricKit on the phone reports your freezes as well as your crashes.</li>
   </ul>
@@ -184,7 +162,7 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
     <div class="card optcard rec">
       <div class="hd"><span class="ltr">A</span><span class="tag rec">Recommended</span></div>
       <b>Into APEX's iCloud Drive folder</b>
-      <span class="muted small">APEX writes each report as a small file in a Diagnostics folder, in the same iCloud Drive folder as your backups. iCloud copies it to the Mac, where an agent reads it and works out the code it points at. <b>You:</b> nothing. <b>Speed:</b> minutes after the next open. <b>Cost:</b> free, a few kilobytes a report. <b>Privacy:</b> it stays in your own iCloud; a report holds the app's code addresses, the phone model and iOS version, never your training. <b>Before TestFlight:</b> yes. <b>Catch:</b> the Mac must be signed in to your iCloud, and iCloud Drive on. Old reports are trimmed, as backups are.</span>
+      <span class="muted small">APEX writes each report as a small file in a Diagnostics folder, in the same iCloud Drive folder as your backups. iCloud copies it to the Mac, where an agent reads it and works out the code it points at. <b>You:</b> nothing. <b>Speed:</b> minutes after the next open. <b>Cost:</b> free, a few kilobytes a report. <b>Privacy:</b> it stays in your own iCloud; a report holds the app's code addresses, the phone model and iOS version, never your training. <b>Before TestFlight:</b> should work. A test crash proves it first. <b>Catch:</b> the Mac must be signed in to your iCloud, with iCloud Drive on. The Mac keeps each installed build's symbol file, which turns the addresses back into code. Old reports are trimmed, as backups are.</span>
     </div>
     <div class="card optcard">
       <div class="hd"><span class="ltr">B</span></div>

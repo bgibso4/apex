@@ -33,7 +33,8 @@ public nonisolated struct RecoveryCard: Equatable, Sendable {
     /// The bars Home draws: today and the six days before it.
     static let days = 7
 
-    /// What stands for a number not here yet, as the app writes one elsewhere (a pain not given, a pace not known).
+    /// What stands for a number not here yet: the en dash, the mark the app's other screens write inline for a
+    /// number not given (a pain, a pace).
     static let noNumber = "–"
 
     /// The card while `source` is connected and has no number for `today` yet: every line a full card has, each

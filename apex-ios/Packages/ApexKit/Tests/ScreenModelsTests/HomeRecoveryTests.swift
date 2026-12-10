@@ -112,6 +112,64 @@ struct HomeRecoveryTests {
         #expect(card.average == "30-day avg 0%")
     }
 
+    /// WHOOP connected with nothing saved yet (the first launch after Connect, after a reinstall): the card is there,
+    /// its numbers waiting as "–", with every line a full card has, so nothing moves when a reading arrives (Ben,
+    /// 2026-12-10).
+    @Test func connectedWithNothingSavedGivesTheWaitingCard() throws {
+        let card = try #require(connectedHome(readings: false).recovery)
+
+        #expect(card.isWaiting)
+        #expect(card.score == "–")
+        #expect(card.average == "30-day avg –")
+        #expect(card.sleep == "–")
+        #expect(card.strain == "–")
+        #expect(card.source == "Whoop")
+        #expect(card.bars.map(\.letter) == ["F", "S", "S", "M", "T", "W", "T"])
+        #expect(card.bars.map(\.fill) == Array(repeating: 0, count: 7))
+        #expect(card.bars.map(\.isToday) == [false, false, false, false, false, false, true])
+    }
+
+    /// The reading, once saved, takes the waiting card's place at the next read.
+    @Test func aReadingReplacesTheWaitingCard() throws {
+        let account = StandInAccount(.connected, hasReadings: false)
+        let model = home(account: account)
+        #expect(try #require(model.recovery).isWaiting)
+
+        account.receiveReadings()
+        model.refresh()
+
+        let card = try #require(model.recovery)
+        #expect(!card.isWaiting)
+        #expect(card.score == "78%")
+    }
+
+    /// Connected, a source that cannot be read still keeps the card on Home, waiting, rather than take it away.
+    @Test func connectedAndUnreadableGivesTheWaitingCard() throws {
+        let model = home(recovery: Failing())
+        model.recoveryAccount = StandInAccount(.connected)
+
+        #expect(try #require(model.recovery).isWaiting)
+    }
+
+    /// Not connected, nothing changes: no number, no card.
+    @Test(arguments: [RecoveryAccountStatus.notConnected, .signedOut, .unavailable])
+    func unconnectedWithNoNumberGivesNoCard(status: RecoveryAccountStatus) {
+        #expect(home(account: StandInAccount(status, hasReadings: false)).recovery == nil)
+    }
+
+    /// Home with WHOOP connected, with or without readings saved.
+    private func connectedHome(readings: Bool) -> HomeModel {
+        home(account: StandInAccount(.connected, hasReadings: readings))
+    }
+
+    /// Home as the app composes it in a Release build: the account's readings through the one switch, the account
+    /// set after Home is made, so every test here holds that the card is right from that moment, before any update.
+    private func home(account: StandInAccount) -> HomeModel {
+        let model = home(recovery: RecoverySources.app(isDebugBuild: false, account: account))
+        model.recoveryAccount = account
+        return model
+    }
+
     enum Gap: Sendable { case nothing, noScoreToday, endsYesterday, sparse, outOfRange }
 
     /// The sample on the mocks' Thursday, nothing on the Friday, and a failure on the Saturday.

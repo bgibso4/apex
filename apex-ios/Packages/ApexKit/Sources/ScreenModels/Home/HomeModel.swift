@@ -30,7 +30,10 @@ import Training
     /// The wearable's account (WHOOP, segment 16): Settings' row, and what every read of Home brings up to date. The
     /// app sets it, with the recovery source that reads it (`RecoverySources.app(isDebugBuild:account:)`).
     public var recoveryAccount: (any RecoveryAccount)? {
-        didSet { updateRecovery() }
+        didSet {
+            readRecovery()
+            updateRecovery()
+        }
     }
     /// The backup (issue 224): Settings' Backup row and the pages behind it. The app sets it, from `AppModel.backups`;
     /// a designed state sets a stand-in. Nil under a UI test, where the row is left out.
@@ -46,9 +49,10 @@ import Training
     /// The app sets it.
     var startWithoutProgram: () -> Void = {}
 
-    /// The Recovery card, read from the recovery source on the day of the last read. Nil with no source (a Release
-    /// build, until Whoop's exists), when the source cannot be read, and when it has no number for today: the
-    /// design has no form without one, so the card is left out and no number is made up.
+    /// The Recovery card, read from the recovery source on the day of the last read. While the account is connected
+    /// and there is no number for today (nothing saved yet, or a read that failed), the waiting card, so the card
+    /// never pops in (Ben, 2026-12-10). Otherwise nil with no source, when the source cannot be read, and when it has
+    /// no number for today: no number is made up.
     public private(set) var recovery: RecoveryCard?
     private let recoverySource: (any RecoverySource)?
     /// The check-in's reminder on its way to the system: in order, once (`PlugQueue`).
@@ -210,23 +214,27 @@ import Training
         }
     }
 
-    /// Reads the Recovery card for today. A source that cannot be read is logged and the card left out: Home's
-    /// other cards are not taken away for it, since Recovery is context from outside the app.
+    /// Reads the Recovery card for today. A source that cannot be read is logged and the card left out, or waiting
+    /// while the account is connected: Home's other cards are not taken away for it, since Recovery is context from
+    /// outside the app.
     private func readRecovery() {
         guard let recoverySource else {
             recovery = nil
             return
         }
         let today = programs.today()
+        let read: RecoveryCard?
         do {
-            recovery = try recoverySource.recovery(on: today, days: RecoveryCard.days).flatMap { report in
+            read = try recoverySource.recovery(on: today, days: RecoveryCard.days).flatMap { report in
                 RecoveryCard(report, source: recoverySource.name, today: today)
             }
         } catch {
             let name = recoverySource.name
             logger.error("Recovery could not be read from \(name, privacy: .public): \(error, privacy: .public)")
-            recovery = nil
+            read = nil
         }
+        let isConnected = recoveryAccount?.status() == .connected
+        recovery = read ?? (isConnected ? .waiting(source: recoverySource.name, today: today) : nil)
     }
 
     /// Brings the account's readings up to date, off the screen's way (the account asks nothing when it did so

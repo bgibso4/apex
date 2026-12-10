@@ -6,7 +6,8 @@ import SwiftUI
 /// today's is the accent, never a wearable's green, yellow or red.
 /// Design: home-decisions, the Locked table ("Recovery widget": 6a; "Recovery widget color"); every measurement
 /// is the Home demo's (design/export/app/home.dc.html). It opens nothing yet: a tap opens the source's own app
-/// (Locked: "Whole card opens the Whoop app"), which comes with the source itself (segment 16).
+/// (Locked: "Whole card opens the Whoop app"), which comes with the source itself (segment 16). Waiting for its first
+/// number, each number is "–" in grey, as the check-in's numeral is until touched, and the bars are empty.
 struct RecoveryCardView: View {
     let card: RecoveryCard
 
@@ -42,7 +43,7 @@ struct RecoveryCardView: View {
                         Text(card.score)
                             .font(Tokens.Typography.recordLarge)
                             .tracking(Tokens.Typography.recordLargeTracking)
-                            .foregroundStyle(Tokens.Color.text)
+                            .foregroundStyle(numberInk)
                         if let average = card.average {
                             Text(average)
                                 .font(Tokens.Typography.statNote)
@@ -65,6 +66,9 @@ struct RecoveryCardView: View {
             }
         }
     }
+
+    /// A number's ink: white, or grey while it waits.
+    private var numberInk: Color { card.isWaiting ? Tokens.Color.textMuted : Tokens.Color.text }
 
     /// The seven days, oldest first: each bar over its day's letter, today's in the accent.
     private var bars: some View {
@@ -90,7 +94,7 @@ struct RecoveryCardView: View {
             Text("\(name) ")
                 .foregroundStyle(Tokens.Color.textMuted)
             Text(value)
-                .foregroundStyle(Tokens.Color.text)
+                .foregroundStyle(numberInk)
         }
         .font(Tokens.Typography.footnote)
     }

@@ -58,6 +58,18 @@ extension DesignedState {
         }
     }
 
+    /// Home as it opens (`homeWorkoutDay`) with WHOOP connected and nothing saved yet: the Recovery card waiting for its
+    /// first number (Ben, 2026-12-10). A picture, not a designed state: the demo draws no waiting card, so it has no
+    /// mock (`HomePictureTests.testRecoveryWaiting`).
+    @MainActor public static func homeRecoveryWaiting() -> AppModel {
+        let account = StandInAccount(.connected, hasReadings: false)
+        let home = HomeModel(
+            programs: .samples(run: .pillars, today: .mockToday, now: .mockNow, workout: { try Self.record(in: $0) }),
+            recovery: RecoverySources.app(isDebugBuild: false, account: account))
+        home.recoveryAccount = account
+        return AppModel(home: home)
+    }
+
     /// Home Explorations 13c: the demo's record, then today's Upper Strength · Heavy Pull, started at 7:02 and
     /// finished 54 minutes later with 18 sets, seen that evening. Tuesday's run has its Pain after, so no check-in
     /// asks, as 13c draws none.

@@ -6,11 +6,15 @@ import SwiftUI
 /// today's is the accent, never a wearable's green, yellow or red.
 /// Design: home-decisions, the Locked table ("Recovery widget": 6a; "Recovery widget color"); every measurement
 /// is the Home demo's (design/export/app/home.dc.html). It opens nothing yet: a tap opens the source's own app
-/// (Locked: "Whole card opens the Whoop app"), which comes with the source itself (segment 16).
+/// (Locked: "Whole card opens the Whoop app"), which comes with the source itself (segment 16). Waiting for its first
+/// number, each number is "–" in grey, as the check-in's numeral is until touched, the bars are empty, and the numbers keep a
+/// two-digit reading's room, so neither the height nor the bars move when it arrives.
 struct RecoveryCardView: View {
     let card: RecoveryCard
 
     private static let label = "Recovery"
+    /// The room a two-digit reading's numbers take (the demo's), which the waiting card keeps.
+    private static let readingRoom = (score: "78%", average: "30-day avg 68%")
 
     private enum Metric {
         static let headerToNumbers: CGFloat = 8
@@ -38,16 +42,12 @@ struct RecoveryCardView: View {
                         .foregroundStyle(Tokens.Color.textMuted)
                 }
                 HStack(alignment: .bottom, spacing: Metric.numberToBars) {
-                    VStack(alignment: .leading, spacing: Metric.scoreToAverage) {
-                        Text(card.score)
-                            .font(Tokens.Typography.recordLarge)
-                            .tracking(Tokens.Typography.recordLargeTracking)
-                            .foregroundStyle(Tokens.Color.text)
-                        if let average = card.average {
-                            Text(average)
-                                .font(Tokens.Typography.statNote)
-                                .foregroundStyle(Tokens.Color.textSecondary)
+                    ZStack(alignment: .topLeading) {
+                        // Waiting, the column keeps a reading's room, so the bars do not move when it arrives.
+                        if card.isWaiting {
+                            numbers(score: Self.readingRoom.score, average: Self.readingRoom.average).hidden()
                         }
+                        numbers(score: card.score, average: card.average)
                     }
                     .fixedSize()
                     bars
@@ -65,6 +65,24 @@ struct RecoveryCardView: View {
             }
         }
     }
+
+    /// The score with the 30-day average under it.
+    private func numbers(score: String, average: String?) -> some View {
+        VStack(alignment: .leading, spacing: Metric.scoreToAverage) {
+            Text(score)
+                .font(Tokens.Typography.recordLarge)
+                .tracking(Tokens.Typography.recordLargeTracking)
+                .foregroundStyle(numberInk)
+            if let average {
+                Text(average)
+                    .font(Tokens.Typography.statNote)
+                    .foregroundStyle(Tokens.Color.textSecondary)
+            }
+        }
+    }
+
+    /// A number's ink: white, or grey while it waits.
+    private var numberInk: Color { card.isWaiting ? Tokens.Color.textMuted : Tokens.Color.text }
 
     /// The seven days, oldest first: each bar over its day's letter, today's in the accent.
     private var bars: some View {
@@ -90,7 +108,7 @@ struct RecoveryCardView: View {
             Text("\(name) ")
                 .foregroundStyle(Tokens.Color.textMuted)
             Text(value)
-                .foregroundStyle(Tokens.Color.text)
+                .foregroundStyle(numberInk)
         }
         .font(Tokens.Typography.footnote)
     }

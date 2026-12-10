@@ -59,7 +59,9 @@ let package = Package(
             dependencies: ["Core", "Training", "Store", "ScreenModels", "TestSupport"],
             swiftSettings: mainActorSettings
         ),
-        .testTarget(name: "WhoopTests", dependencies: ["Core", "Training", "Whoop"], swiftSettings: moduleSettings),
+        // The real store in memory, where WHOOP's days are saved: storage is never faked.
+        .testTarget(
+            name: "WhoopTests", dependencies: ["Core", "Training", "Store", "Whoop"], swiftSettings: moduleSettings),
         .testTarget(
             name: "TestSupportTests",
             dependencies: ["Training", "ScreenModels", "TestSupport"],

@@ -10,5 +10,14 @@ struct WhoopSleep: Decodable, Sendable {
 
     struct Score: Decodable, Sendable {
         let sleepPerformancePercentage: Double?
+        let respiratoryRate: Double?
+        let stageSummary: StageSummary?
+    }
+
+    /// How long each stage lasted, in milliseconds.
+    struct StageSummary: Decodable, Sendable {
+        let totalLightSleepTimeMilli: Double?
+        let totalSlowWaveSleepTimeMilli: Double?
+        let totalRemSleepTimeMilli: Double?
     }
 }

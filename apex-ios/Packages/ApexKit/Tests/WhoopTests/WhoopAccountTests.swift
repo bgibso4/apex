@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Store
 import Synchronization
 import Testing
 import Training
@@ -9,6 +10,12 @@ import Training
 @MainActor @Suite struct WhoopAccountTests {
     let clock = TestClock()
     let configuration = WhoopConfiguration(workerKey: "test-key")
+    /// Where the days are saved: the real store, in memory.
+    let store: Store
+
+    init() throws {
+        store = try Store(.inMemory)
+    }
 
     func account(
         vault: any TokenVault = MemoryVault(),
@@ -19,6 +26,7 @@ import Training
             configuration: configuration ?? self.configuration,
             vault: vault,
             web: web,
+            storage: store,
             now: clock.now
         )
     }
@@ -40,12 +48,12 @@ import Training
 
     // MARK: Not connected
 
-    @Test func withNoSignInKeptItIsNotConnectedAndAsksNothing() async {
+    @Test func withNoSignInKeptItIsNotConnectedAndAsksNothing() async throws {
         let web = ScriptedWeb(answer: WhoopFixtures.answers)
         let whoop = account(web: web)
         #expect(whoop.status() == .notConnected)
         #expect(await whoop.update() == false)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
         #expect(web.sent.isEmpty)
     }
 
@@ -138,7 +146,7 @@ import Training
             ])
         #expect(web.sent.allSatisfy { $0.headers["Authorization"] == "Bearer kept-access" })
         #expect(web.sent.allSatisfy { $0.query["start"] == "2026-07-20T12:00:00Z" && $0.query["limit"] == "25" })
-        let report = try #require(whoop.recovery(on: WhoopFixtures.thursday, days: 7))
+        let report = try #require(try whoop.recovery(on: WhoopFixtures.thursday, days: 7))
         #expect(report.days.last == RecoveryReport.Score(day: WhoopFixtures.thursday, percent: 72))
         #expect(report.sleep == 88)
         #expect(report.strain == 6.24)
@@ -155,7 +163,7 @@ import Training
         let whoop = account(vault: MemoryVault(freshTokens()), web: web)
         _ = await whoop.update()
         #expect(web.sent.filter { $0.path == "/developer/v2/recovery" }.count == 2)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) != nil)
     }
 
     @Test func anUpdateSoonAfterTheLastAsksNothing() async {
@@ -172,7 +180,7 @@ import Training
 
     // MARK: Disconnect
 
-    @Test func disconnectForgetsTheSignInAndTheReadings() async throws {
+    @Test func disconnectForgetsTheSignInAndKeepsTheSavedDays() async throws {
         let vault = MemoryVault(freshTokens())
         let whoop = account(vault: vault)
         _ = await whoop.update()
@@ -181,6 +189,56 @@ import Training
 
         #expect(whoop.status() == .notConnected)
         #expect(try vault.read() == nil)
-        #expect(whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
+    }
+
+    // MARK: Saved on the phone
+
+    @Test func anUpdateSavesEveryNumberWhoopSends() async throws {
+        let whoop = account(vault: MemoryVault(freshTokens()))
+
+        _ = await whoop.update()
+
+        let saved = try store.healthDays(
+            from: .whoop, between: WhoopFixtures.thursday.adding(days: -2), and: WhoopFixtures.thursday)
+        #expect(
+            saved.last
+                == HealthDay(
+                    day: WhoopFixtures.thursday,
+                    recovery: 72,
+                    sleep: 88,
+                    strain: 6.24,
+                    hrv: 60.1,
+                    restingHeartRate: 50,
+                    minutesAsleep: 452,
+                    spo2: 95.5,
+                    skinTemperature: 33.7,
+                    breathingRate: 16.1))
+        #expect(saved.count == 2)
+    }
+
+    @Test func aLaunchOfflineReadsTheDaysSavedBefore() async throws {
+        _ = await account(vault: MemoryVault(freshTokens())).update()
+        let offline = ScriptedWeb { _ in throw URLError(.notConnectedToInternet) }
+
+        let relaunched = account(vault: MemoryVault(freshTokens()), web: offline)
+
+        #expect(try relaunched.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
+        #expect(await relaunched.update() == false)
+        #expect(try relaunched.recovery(on: WhoopFixtures.thursday, days: 7)?.sleep == 88)
+    }
+
+    @Test func aDayWhoopRescoresIsReplacedAndADayItStopsReportingIsKept() async throws {
+        let older = HealthDay(day: WhoopFixtures.thursday.adding(days: -10), recovery: 33)
+        try store.saveHealthDays(
+            [older, HealthDay(day: WhoopFixtures.thursday, recovery: 10, sleep: 20)], from: .whoop)
+        let whoop = account(vault: MemoryVault(freshTokens()))
+
+        #expect(await whoop.update())
+
+        let saved = try store.healthDays(from: .whoop, between: older.day, and: WhoopFixtures.thursday)
+        #expect(saved.first == older)
+        #expect(saved.last?.recovery == 72)
+        #expect(saved.last?.sleep == 88)
     }
 }

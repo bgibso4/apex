@@ -11,7 +11,8 @@ public protocol RecoverySource: Sendable {
     /// Throws when it cannot be read.
     ///
     /// Synchronous, as every read the screens make is (AGENTS.md, "Data"): a source answers from what the phone
-    /// already holds. A source whose data lives on a server keeps a copy on the phone and brings it up to date on
-    /// its own (`RecoveryAccount.update()`, which Home asks for at every read and reads again after).
+    /// already holds. A source whose data lives on a server saves its days on the phone (`HealthDayStorage`) and
+    /// brings them up to date on its own (`RecoveryAccount.update()`, which Home asks for at every read and reads
+    /// again after).
     func recovery(on day: Day, days: Int) throws -> RecoveryReport?
 }

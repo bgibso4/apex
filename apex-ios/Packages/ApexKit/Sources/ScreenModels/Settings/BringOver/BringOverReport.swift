@@ -46,6 +46,7 @@ public nonisolated struct BringOverReport: Hashable, Sendable {
                     "exercises APEX did not have, now in your library"),
                 Self.counted(made.addedToWorkouts, "exercise added mid-workout", "exercises added mid-workout"),
                 Self.counted(made.links, "resource link", "resource links"),
+                Self.counted(made.healthDays, "day of health data", "days of health data"),
                 Self.counted(
                     report.capped,
                     "workout longer than two hours, ended at two hours",
@@ -124,13 +125,19 @@ public nonisolated struct BringOverReport: Hashable, Sendable {
         .blankResource: ("resource with no title or address", "resources with no title or address"),
         .noDistance: ("run with no distance", "runs with no distance"),
         .painOutside: ("pain outside 0 to 10 (its run came over)", "pains outside 0 to 10 (their runs came over)"),
+        .noNumbers: ("day of health data with no numbers", "days of health data with no numbers"),
+        .otherSource: ("day of health data not from WHOOP", "days of health data not from WHOOP"),
+        .notADay: ("day of health data on a date no calendar has", "days of health data on dates no calendar has"),
+        .alreadySaved: (
+            "day of health data WHOOP had already saved (WHOOP's numbers kept)",
+            "days of health data WHOOP had already saved (WHOOP's numbers kept)"
+        ),
     ]
 
     /// The old app's tables with no home here (`Store+OldRecords.swift`, `unhomedTables`, less the PRs); another
     /// is said by its old name.
     private static let oldTables = [
-        "weekly_checkins": ("weekly check-in", "weekly check-ins"),
-        "daily_health": ("day of health data", "days of health data"),
+        "weekly_checkins": ("weekly check-in", "weekly check-ins")
     ]
 
     /// The old fields with no home here, by table and column.

@@ -81,7 +81,8 @@ struct BringOverReportTests {
                 answers: 2,
                 exercises: 3,
                 links: 1,
-                addedToWorkouts: 4),
+                addedToWorkouts: 4,
+                healthDays: 280),
             daysThatDisagree: 1,
             capped: 2)
 
@@ -95,6 +96,7 @@ struct BringOverReportTests {
                 "3 exercises APEX did not have, now in your library",
                 "4 exercises added mid-workout",
                 "1 resource link",
+                "280 days of health data",
                 "2 workouts longer than two hours, ended at two hours",
                 "1 workout falls on another day in this time zone",
             ])
@@ -140,8 +142,8 @@ struct BringOverReportTests {
         let reasons: [CarryOverReport.LeftOut] = [
             .sample, .sessionNotInProgram, .noStart, .neverDone, .doneTwice, .notDone, .setNumberTwice,
             .ratingOutside, .outsideTable, .repeated, .blank, .protocolNotInSession, .maxNotHere, .workedOut,
-            .noHome("daily_health"), .noHome("weekly_checkins"), .fieldNoHome("run_logs.session_id"), .blankResource,
-            .noDistance, .painOutside,
+            .noHome("weekly_checkins"), .noHome("old_things"), .fieldNoHome("run_logs.session_id"), .blankResource,
+            .noDistance, .painOutside, .noNumbers, .otherSource, .notADay, .alreadySaved,
         ]
 
         let lines = Self.report(leftOut: Dictionary(uniqueKeysWithValues: reasons.map { ($0, 2) })).leftOut
@@ -156,8 +158,9 @@ struct BringOverReportTests {
         let reasons: [CarryOverReport.LeftOut] = [
             .sample, .sessionNotInProgram, .noStart, .neverDone, .doneTwice, .notDone, .setNumberTwice,
             .ratingOutside, .outsideTable, .repeated, .blank, .protocolNotInSession, .maxNotHere, .workedOut,
-            .noHome("daily_health"), .noHome("weekly_checkins"), .noHome("old_things"),
-            .fieldNoHome("run_logs.session_id"), .fieldNoHome("runs.shoe"), .blankResource, .noDistance, .painOutside,
+            .noHome("weekly_checkins"), .noHome("old_things"), .fieldNoHome("run_logs.session_id"),
+            .fieldNoHome("runs.shoe"), .blankResource, .noDistance, .painOutside, .noNumbers, .otherSource, .notADay,
+            .alreadySaved,
         ]
 
         for reason in reasons {
@@ -173,6 +176,9 @@ struct BringOverReportTests {
         #expect(
             Self.report(leftOut: [.noHome("weekly_checkins"): 1]).leftOut == ["1 weekly check-in (no place for it yet)"]
         )
+        #expect(
+            Self.report(leftOut: [.alreadySaved: 3]).leftOut
+                == ["3 days of health data WHOOP had already saved (WHOOP's numbers kept)"])
         #expect(Self.report(leftOut: [.notDone: 1_240]).leftOut == ["1,240 sets and protocols not done"])
     }
 }

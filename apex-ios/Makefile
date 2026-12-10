@@ -25,7 +25,7 @@ bundle_id = $$(plutil -extract CFBundleIdentifier raw '$(1)/Info.plist')
 DEVICE         ?=
 
 .PHONY: setup sim boot shutdown generate build check-fast-scheme fast lint format test-hooks test-scripts test-lint unused unused-run \
-	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device device-release design-import mocks
+	ci-checks affected retest gate gate-tests steady snapshots-record compare frames run device device-release testflight-archive design-import mocks
 
 # Heavy work outside a simulator test run waits for the run that holds the Mac, and holds nothing while it works
 # (scripts/mac-turn.sh wait): every xcodebuild (issue 180), and a checkout's setup, generating, booting and
@@ -147,7 +147,7 @@ test-hooks:
 # Unit tests for the scripts in scripts/, and for this file's recipes (scripts/tests/makefile.bats). The mock
 # renderer's tests run only on a branch that changed it (scripts/tests/mocks.bats).
 test-scripts:
-	bats scripts/tests
+	bats scripts/tests scripts/testflight/tests
 
 # Fixture tests for the SwiftLint custom rules.
 test-lint:
@@ -267,6 +267,13 @@ device: generate
 # which makes APEX's App ID, its profile and its iCloud container.
 device-release:
 	@$(MAKE) --no-print-directory device DEVICE_CONFIG=Release STATE=
+
+# Archive APEX Dev (CONFIG=Debug) or APEX (CONFIG=Release) for the App Store and upload it to TestFlight: the iOS
+# TestFlight workflow runs this (/.github/workflows/ios-testflight.yml). Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH
+# (the .p8 file), BUILD_NUMBER and WHOOP_WORKER_KEY_PATH in the environment; see scripts/testflight/archive.sh.
+testflight-archive: generate
+	$(WAIT_TURN)
+	@CONFIG='$(CONFIG)' PROJECT='$(PROJECT)' DERIVED='$(DERIVED)' XCB_FLAGS='$(XCB_FLAGS)' scripts/testflight/archive.sh
 
 # Replace design/export with a new export (design/README.md), list what that changed against git (`??` is a new
 # file, ` D` a removed one, ` M` a changed one, `!!` one an ignore rule would keep out of git), then render the

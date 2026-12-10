@@ -1,0 +1,131 @@
+name: iOS TestFlight
+
+# The native app on TestFlight, after Filing Cabinet's (Ben, 2026-12-08). Every merge to main that the iOS workflow
+# passed uploads APEX Dev (the Debug build, com.cadre.apex.dev); the real APEX (the Release build, com.cadre.apex)
+# uploads only when Ben asks: Actions › iOS TestFlight › Run workflow on main, or `gh workflow run ios-testflight.yml
+# --ref main`, once the iOS workflow has passed for main. The internal group (Ben) gets each build automatically;
+# nothing here sends a build to an external group, and nothing should.
+# How it signs, what it needs and why: apex-ios/docs/areas/testflight.md.
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Which app, and the commit: apex-ios/scripts/testflight/plan.sh finds the last APEX Dev upload's commit by it.
+run-name: >-
+  iOS TestFlight ${{ github.event_name == 'workflow_dispatch' && 'APEX' || 'APEX Dev' }}
+  ${{ github.event.workflow_run.head_sha || github.sha }}
+
+# One upload at a time, in order; never cancel one that's running.
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Whether to upload (apex-ios/scripts/testflight/plan.sh): after a green iOS run on a push to main, unless only docs
+  # and Markdown changed since the last APEX Dev upload; on a dispatch, only main and only once the iOS workflow has
+  # passed for it. A run started by a fork never gets here: workflow_run fires for this repository's pushes to main
+  # only, and only people who can write to the repository can dispatch.
+  plan:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      upload: ${{ steps.plan.outputs.upload }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The last upload can be several merges back.
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          upload="$(apex-ios/scripts/testflight/plan.sh "$EVENT" "$SHA" "$REF")"
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
+
+  upload:
+    needs: plan
+    if: needs.plan.outputs.upload == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      # Debug is APEX Dev, Release is APEX (apex-ios/Signing.xcconfig).
+      CONFIG: ${{ github.event_name == 'workflow_dispatch' && 'Release' || 'Debug' }}
+    steps:
+      # The build number is this workflow's run number, one count for both apps, so it only grows. A re-run keeps the
+      # number, so re-run only a run that failed before its upload.
+      - name: Build number and key paths
+        run: |
+          {
+            echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+            echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
+            echo "WHOOP_WORKER_KEY_PATH=$RUNNER_TEMP/whoop-worker-key"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/xcode-setup
+
+      # The WHOOP key is temporary: App Attest replaces it (Ben's choice, December 2026), and with it go this secret, its
+      # file here and in "Delete the keys", and WHOOP_WORKER_KEY_PATH in apex-ios/scripts/testflight/archive.sh and
+      # apex-ios/scripts/whoop-worker-key.sh.
+      # The keys live only in $RUNNER_TEMP for this job; the always() step at the end deletes them. Each is written
+      # from the environment, never from the command line, and printed nowhere (GitHub also masks secrets in the
+      # log). The WHOOP key reaches the app through its build phase (apex-ios/scripts/whoop-worker-key.sh).
+      - name: Write the keys
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          WHOOP_WORKER_KEY: ${{ secrets.WHOOP_WORKER_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          printf '%s' "$WHOOP_WORKER_KEY" > "$WHOOP_WORKER_KEY_PATH"
+
+      # The archive must never create a certificate (Filing Cabinet's each added an Apple Development one, and Apple
+      # caps them). Count them before and after.
+      - name: Count development certificates
+        id: certificates
+        run: |
+          count="$(swift apex-ios/scripts/testflight/asc.swift count-certificates --type DEVELOPMENT)" ||
+            { echo "error: couldn't count the development certificates, so the run can't prove it made none" >&2; exit 1; }
+          echo "before=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Archive and upload
+        run: make -C apex-ios testflight-archive CONFIG="$CONFIG"
+
+      # Also after a failed archive or export: either could have made one.
+      - name: Check no certificate was created
+        if: always() && steps.certificates.outputs.before != ''
+        env:
+          BEFORE: ${{ steps.certificates.outputs.before }}
+        run: |
+          after="$(swift apex-ios/scripts/testflight/asc.swift count-certificates --type DEVELOPMENT)" ||
+            { echo "error: couldn't count the development certificates after the upload" >&2; exit 1; }
+          echo "Development certificates: $BEFORE before, $after after"
+          [ "$after" -le "$BEFORE" ] || { echo "error: the run created a development certificate; revoke it in Certificates, Identifiers & Profiles" >&2; exit 1; }
+
+      - name: Delete the keys
+        if: always()
+        run: rm -f "$ASC_KEY_PATH" "$WHOOP_WORKER_KEY_PATH"

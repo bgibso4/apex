@@ -28,6 +28,7 @@ This file is the core: every session reads it. The rules of each screen and laye
 | The Mac's turn and the wait for calm (`scripts/mac-turn.sh`), the gate-turn lock, a time limit, a run's time | `docs/areas/keeping-it-fast.md` | part of "Keeping it fast" and "Where tests go" | 10.3 KB |
 | A make target's behaviour, the run log, a package's version | `docs/areas/commands.md` | "Commands", in full | 6.0 KB |
 | CI's workflow (`ios.yml`, `main-run`) | `docs/areas/ci.md` | part of "Merging" | 1.7 KB |
+| TestFlight: the upload workflow, its signing, its secrets | `docs/areas/testflight.md` | new | 3.6 KB |
 | A new dependency or framework import, an outside system reached through Foundation (`URLSession`, `UserDefaults`, iCloud), `scripts/gateways.txt`, a review for gateways | `docs/areas/gateways.md` | part of "Hard rules" | 1.5 KB |
 | A file or folder the short map does not name | `docs/areas/map.md` | "Map", in full | 12.0 KB |
 
@@ -95,7 +96,7 @@ A module exists only once it has code. `Screens` takes `TestSupport` for its pre
 
 Ben, 2026-12-01: "what happens if we want to develop a new feature and the only database we have is my actual prod data?" Two apps on his phone, set in `Signing.xcconfig` alone:
 
-- **APEX** is the Release build: bundle ID `com.cadre.apex`, the plain icon (`AppIcon`). His real data will live in it once he switches (segment 17, `docs/roadmap.md`). `make device-release` installs it (pick A, 2026-12-08).
+- **APEX** is the Release build: bundle ID `com.cadre.apex`, the plain icon (`AppIcon`). His real data will live in it once he switches (segment 17, `docs/roadmap.md`). `make device-release` installs it (pick A, 2026-12-08); TestFlight gets it when Ben asks, APEX Dev after every merge (`docs/areas/testflight.md`).
 - **APEX Dev** is the Debug build, what `make run`, `make device`, the pictures and the journeys build: bundle ID `com.cadre.apex.dev` (its widget extension `com.cadre.apex.dev.widgets`), the name "APEX Dev", the icon marked DEV (`AppIconDev`). A bundle ID has its own container, so APEX Dev has its own `apex.sqlite` and can never open APEX's. Its database is filled with sample history, or emptied, from the device lab.
 - **Nothing names the bundle ID but `Signing.xcconfig`.** `make run`, `make device` and `make frames` read it from the app they install; the UI tests launch their target; the Live Activity and the rest banner ask the system, which knows the app. Logging's subsystem stays `com.cadre.apex` in both.
 - A developer signing with another team sets `APEX_BUNDLE_ID` in a gitignored `Signing.local.xcconfig`; the Debug build's ID follows it with `.dev`.

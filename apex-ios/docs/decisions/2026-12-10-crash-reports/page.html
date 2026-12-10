@@ -162,17 +162,17 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
     <div class="card optcard rec">
       <div class="hd"><span class="ltr">A</span><span class="tag rec">Recommended</span></div>
       <b>Into APEX's iCloud Drive folder</b>
-      <span class="muted small">APEX writes each report as a small file in a Diagnostics folder, in the same iCloud Drive folder as your backups. iCloud copies it to the Mac, where an agent reads it and works out the code it points at. <b>You:</b> nothing. <b>Speed:</b> minutes after the next open. <b>Cost:</b> free, a few kilobytes a report. <b>Privacy:</b> it stays in your own iCloud; a report holds the app's code addresses, the phone model and iOS version, never your training. <b>Before TestFlight:</b> should work. A test crash proves it first. <b>Catch:</b> the Mac must be signed in to your iCloud, with iCloud Drive on. The Mac keeps each installed build's symbol file, which turns the addresses back into code. Old reports are trimmed, as backups are.</span>
+      <span class="muted small">APEX writes each report as a small file in a Diagnostics folder, in the same iCloud Drive folder as your backups. iCloud copies it to the Mac, where an agent reads it and works out the code it points at. <b>You:</b> nothing. <b>Speed:</b> minutes after the next open. <b>Cost:</b> free, a few kilobytes a report. <b>Privacy:</b> it stays in your own iCloud; a report holds the app's code addresses, the phone model and iOS version, never your training. <b>Before TestFlight:</b> should work (see below). <b>Catch:</b> the Mac must be signed in to your iCloud, with iCloud Drive on. The Mac keeps each installed build's symbol file, which turns the addresses back into code. Old reports are trimmed, as backups are.</span>
     </div>
     <div class="card optcard">
       <div class="hd"><span class="ltr">B</span></div>
       <b>Sent to your Cloudflare Worker</b>
-      <span class="muted small">APEX posts each report to a new address on <code>apex-health-api</code>, which keeps it in its database for us to read from any session, not only the Mac. <b>You:</b> sign off the Worker change, as with every production change. <b>Speed:</b> seconds after the next open, when there's signal. <b>Cost:</b> inside Cloudflare's free tier. <b>Privacy:</b> reports leave your iCloud for your Cloudflare account; the privacy note gains a line. <b>Before TestFlight:</b> yes. <b>Catch:</b> <b>this touches production</b>: a new route, a new table, and a key so only APEX can post. More to build and look after than A, for the same reports.</span>
+      <span class="muted small">APEX posts each report to a new address on <code>apex-health-api</code>, which keeps it in its database for us to read from any session, not only the Mac. <b>You:</b> sign off the Worker change, as with every production change. <b>Speed:</b> seconds after the next open, when there's signal. <b>Cost:</b> inside Cloudflare's free tier. <b>Privacy:</b> reports leave your iCloud for your Cloudflare account; the privacy note gains a line. <b>Before TestFlight:</b> should work (see below). <b>Catch:</b> <b>this touches production</b>: a new route, a new table, and a key so only APEX can post. More to build and look after than A, for the same reports.</span>
     </div>
     <div class="card optcard">
       <div class="hd"><span class="ltr">C</span></div>
       <b>Kept on the phone, shared by you</b>
-      <span class="muted small">APEX keeps the reports, and a Diagnostics row in Settings opens the share sheet: AirDrop to the Mac, or Mail. <b>You:</b> notice the crash, open Settings, share. <b>Speed:</b> whenever you share. <b>Cost:</b> free. <b>Privacy:</b> nothing leaves the phone unless you send it. <b>Before TestFlight:</b> yes. <b>Catch:</b> it waits on you, which is what this is meant to avoid, and adds a row to Settings.</span>
+      <span class="muted small">APEX keeps the reports, and a Diagnostics row in Settings opens the share sheet: AirDrop to the Mac, or Mail. <b>You:</b> notice the crash, open Settings, share. <b>Speed:</b> whenever you share. <b>Cost:</b> free. <b>Privacy:</b> nothing leaves the phone unless you send it. <b>Before TestFlight:</b> should work (see below). <b>Catch:</b> it waits on you, which is what this is meant to avoid, and adds a row to Settings.</span>
     </div>
   </div>
 </section>
@@ -187,9 +187,10 @@ textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mon
     <tr><td>Cost</td><td>Free</td><td>Free tier</td><td>Free</td></tr>
     <tr><td>Where it lives</td><td>Your iCloud</td><td>Your Cloudflare</td><td>Your phone</td></tr>
     <tr><td>Production</td><td>Untouched</td><td><b>Changed</b></td><td>Untouched</td></tr>
-    <tr><td>Before TestFlight</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Before TestFlight</td><td>Should</td><td>Should</td><td>Should</td></tr>
   </table></div>
   <div class="note">
+    <p><b>All three need MetricKit to report on a direct Mac install.</b> It should, but Apple does not say so outright, so a test crash proves it before anything relies on it.</p>
     <p><b>All three are built the same way inside the app.</b> MetricKit is used in one place only, behind a small protocol of APEX's own that receives a report. Where it goes is one piece behind that. So A can become B later without the rest of the app changing. iOS 27 brought a new MetricKit, and APEX targets iOS 27, so it is built on the new one.</p>
   </div>
 </section>

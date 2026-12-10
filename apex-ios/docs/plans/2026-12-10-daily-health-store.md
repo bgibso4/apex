@@ -28,7 +28,7 @@ Decision: `docs/decisions/2026-12-09-daily-health/`. Branch `feat/ios-daily-heal
 1. [x] Training types (HealthDay, HealthSource, HealthDayStorage, RecoveryReport+HealthDays, OldRecords.DailyHealth)
 2. [x] CarryOver+HealthDays, reasons, counts + TrainingTests
 3. [x] Migration v28, schema.sql, Store+HealthDays, import, holdsRecords + StoreTests
-4. [ ] Whoop: reading all nine, account through storage, WhoopCopy removed + WhoopTests
-5. [ ] App wiring, Disconnect copy, BringOverReport + tests
-6. [ ] Docs
+4. [x] Whoop: reading all nine, account through storage, WhoopCopy removed + WhoopTests
+5. [x] App wiring, Disconnect copy, BringOverReport + tests
+6. [x] Docs
 7. [ ] make fast, lint, build, affected; PR; gate; second-agent review; merge; report to lead

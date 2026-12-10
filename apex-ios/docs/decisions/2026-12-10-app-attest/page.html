@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>APEX · No secret in the app: App Attest for the Worker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&display=swap">
+<style>
+/* Layout: one reading column (max 760px) under a sticky chip nav. Cards only for the recommendation and the three options.
+   Single dark look, taken from APEX's own design system, as the foundations doc. */
+:root {
+  color-scheme: dark;
+  --field: #090A0C;
+  --field-mid: #0C0E11;
+  --halo: #141A22;
+  --card-top: #14161B;
+  --card-base: #0E1013;
+  --border: #20232A;
+  --border-lt: #2C3039;
+  --text: #EDEEF0;
+  --text-2: #A3A5AD;
+  --text-muted: #7C7E86;
+  --accent: #659BC8;
+  --accent-tint: rgba(101, 155, 200, 0.10);
+  --moss: #6CA383;
+  --moss-tint: rgba(108, 163, 131, 0.10);
+  --tonal: rgba(237, 238, 240, 0.06);
+  --on-accent: #0B0C0E;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-wordmark: "Exo 2", -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-card: 10px;
+  --r-nested: 6px;
+}
+* { box-sizing: border-box; }
+body {
+  background: radial-gradient(ellipse 90% 520px at 50% -60px, var(--halo) 0%, var(--field-mid) 55%, var(--field) 100%) no-repeat, var(--field);
+  color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.wrap {
+  max-width: 760px; margin: 0 auto; padding-block: 28px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px;
+}
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 800; font-size: 34px; letter-spacing: -0.5px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--text-2); margin: 0; max-width: 62ch; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 700; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 64px; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--tonal); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+strong { font-weight: 700; }
+.muted { color: var(--text-2); }
+.small { font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+nav.chips {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin: -12px 0 -28px; padding-block: 10px;
+  background: linear-gradient(180deg, var(--field) 70%, transparent);
+}
+nav.chips .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.chips a { flex: none; text-decoration: none; color: var(--text-2); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--tonal); }
+nav.chips a:hover, nav.chips a:focus-visible { color: var(--text); }
+
+.card {
+  background: linear-gradient(180deg, var(--card-top), var(--card-base));
+  border: 1px solid var(--border); border-top-color: var(--border-lt);
+  border-radius: var(--r-card); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.rec { background: var(--accent-tint); color: var(--accent); }
+.tag.built { background: var(--tonal); color: var(--text-2); }
+.tag.july { background: var(--moss-tint); color: var(--moss); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.status .card b { font-size: 15px; }
+.status .card span { color: var(--text-2); font-size: 13px; }
+
+.decision { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; border-top: 1px solid var(--border); }
+.decision:first-of-type { border-top: 0; padding-top: 0; }
+.decision .q { display: flex; gap: 12px; align-items: baseline; }
+.decision .n { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); flex: none; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+button.option {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; align-content: start;
+}
+button.option .name { font-weight: 700; font-size: 15px; }
+button.option .line { font-size: 13px; color: var(--text-2); }
+button.option .pick { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: auto; padding-top: 4px; }
+button.option:hover { border-color: var(--border-lt); }
+button.option[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-tint), transparent 70%), linear-gradient(180deg, var(--card-top), var(--card-base)); }
+button.option[aria-pressed="true"] .pick { color: var(--accent); }
+.note { border-left: 2px solid var(--border-lt); padding-left: 12px; color: var(--text-2); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.note b { color: var(--text); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); padding: 8px 12px 8px 0; white-space: nowrap; }
+td { padding: 9px 12px 9px 0; border-top: 1px solid var(--border); vertical-align: top; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td .muted { font-size: 13px; }
+
+.answers { gap: 12px; }
+.answers ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.answers li span { color: var(--text-2); }
+.answers li.set span { color: var(--text); font-weight: 600; }
+.copyrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button.primary { font: inherit; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--r-card); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+button.primary:disabled { opacity: 0.45; cursor: default; }
+#copied { font-size: 13px; color: var(--moss); }
+textarea#answerText { width: 100%; min-height: 84px; font-family: var(--font-mono); font-size: 13px; color: var(--text); background: var(--tonal); border: 1px solid var(--border); border-radius: var(--r-nested); padding: 10px; resize: vertical; }
+.answer { display: flex; gap: 8px; flex-wrap: wrap; }
+.answer button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: var(--tonal); border: 1px solid var(--border-lt); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.answer button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#rec .status { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.optcard { gap: 14px; padding: 18px; }
+.optcard.rec { border-color: rgba(101,155,200,.45); }
+.optcard .hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.optcard .ltr { font-family: var(--font-wordmark); font-weight: 800; font-size: 22px; color: var(--accent); }
+</style>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">A security plan · 10 December 2026</p>
+  <h1 class="wordmark">No secret in the app: App Attest for the Worker</h1>
+  <p class="sub">Today the native APEX carries the Worker's key inside the app, and anything inside an app can be pulled out of it. You chose Apple's App Attest instead ("A sounds proper"). This page is the plan. It changes production, so nothing is built until you OK it, and two libraries on it are yours to pick.</p>
+</header>
+<nav class="chips" aria-label="Sections"><div class="row">
+  <a href="#ok">What needs your OK</a><a href="#flow">How it works</a><a href="#worker">The Worker</a><a href="#prod">Production</a><a href="#app">The app</a><a href="#libs">Libraries</a><a href="#test">Testing</a>
+</div></nav>
+
+<section id="ok">
+  <p class="eyebrow">What needs your OK</p>
+  <h2>Two things: the production change, and the libraries the Worker uses</h2>
+  <div class="status">
+    <div class="card"><b>1 · Production</b><span>New routes and two new tables on <code>apex-health-api</code>. The old app's routes and key stay exactly as they are until you switch.</span></div>
+    <div class="card"><b>2 · Libraries</b><span>Recommended: <code>@peculiar/x509</code> for Apple's certificates and <code>cbor-x</code> to read Apple's format. Set out <a href="#libs">below</a>.</span></div>
+    <div class="card"><b>You do</b><span>Nothing else. The phone proves itself to the Worker by itself, once per install.</span></div>
+    <div class="card"><b>It costs</b><span>Nothing. Two small tables inside D1's free tier; App Attest is free.</span></div>
+  </div>
+</section>
+
+<section id="flow">
+  <p class="eyebrow">How it works</p>
+  <h2>The phone makes a key Apple vouches for, then signs every request with it</h2>
+  <ul>
+    <li><b>Once per install, attestation.</b> APEX asks the phone for a new key (<code>DCAppAttestService.generateKey</code>). Its private half is made in the Secure Enclave and never leaves it. APEX fetches a one-time challenge from the Worker, then asks Apple to vouch for the key with that challenge in it (<code>attestKey</code>). Apple's answer names the app it was made for. APEX sends it to the Worker, which checks it and keeps the key.</li>
+    <li><b>Every request after, an assertion.</b> APEX fetches a fresh challenge, and the Secure Enclave signs the challenge together with the request's body (<code>generateAssertion</code>). The Worker checks the signature with the key it kept and that the key's counter went up, then does the request.</li>
+    <li><b>Only for WHOOP.</b> The native app uses the Worker only to swap WHOOP's sign-in code, or a refresh token, for tokens (the Worker holds WHOOP's client secret). That happens on sign-in and about once an hour, so one more round trip each time costs nothing you will notice.</li>
+  </ul>
+  <div class="note">
+    <p><b>What the Worker checks in the attestation, Apple's steps in order:</b></p>
+    <ul>
+      <li>Apple's certificates chain to Apple's App Attestation Root CA, a fixed certificate written into the Worker.</li>
+      <li>The nonce in the key's certificate is the hash of Apple's data and the challenge the Worker issued, so the attestation was made just now, for this Worker.</li>
+      <li>The key's hash is the key id the app sent.</li>
+      <li>The app named is one of two, by the hash of team and bundle id: <code>W6S6K84XVM.com.cadre.apex</code> (APEX) or <code>W6S6K84XVM.com.cadre.apex.dev</code> (APEX Dev). No other app can use the Worker this way.</li>
+      <li>The counter starts at 0.</li>
+      <li>The environment matches the app, read from Apple's <code>aaguid</code> field: <code>appattestdevelop</code> for <b>development</b>, <code>appattest</code> and seven zero bytes for <b>production</b>. APEX Dev's keys must be development, APEX's production; a development key presented as APEX is refused.</li>
+      <li>The credential id in Apple's data is the same key id.</li>
+    </ul>
+    <p><b>What is signed, exactly:</b> the client data is the challenge's 32 bytes followed by the request body's bytes as sent. The Worker reads the body's raw bytes once, before anything parses it, and never re-serialises the JSON.</p>
+    <p><b>What it checks in each assertion:</b> the signature over the hash of (Apple's data, the hash of that client data), with the key kept for that id; the app hash again; a counter greater than the one kept, which is then saved; the challenge is one the Worker issued, unused and under five minutes old.</p>
+  </div>
+  <div class="note">
+    <p><b>Replay protection, three locks.</b> A challenge works once: the Worker deletes it as it accepts it. It lasts five minutes. And each key's counter only goes up, so an assertion copied off the network is refused the second time. Signing the body too means a copied assertion cannot carry a different refresh token.</p>
+  </div>
+  <div class="note">
+    <p><b>Development and production.</b> The environment comes from the entitlement <code>com.apple.developer.devicecheck.appattest-environment</code>. The plan: APEX Dev's entitlement says <code>development</code>, APEX's says <code>production</code>, set per build in <code>project.yml</code> the way the iCloud container is. TestFlight and App Store builds are production whatever the entitlement says. That APEX installed straight from the Mac (development-signed) can use production with the entitlement is Apple's documented behaviour; the first direct install proves it before APEX relies on it. If it does not, APEX's Worker entry accepts development too until TestFlight, a one-line change.</p>
+  </div>
+</section>
+
+<section id="worker">
+  <p class="eyebrow">The Worker</p>
+  <h2>What it stores and the exact routes</h2>
+  <div class="scroll"><table>
+    <tr><th>Route</th><th>Guarded by</th><th>Does</th></tr>
+    <tr><td><code>POST /v2/attest/challenge</code></td><td>Nothing</td><td>Makes a random 32-byte challenge, keeps it five minutes, returns it</td></tr>
+    <tr><td><code>POST /v2/attest/key</code></td><td>The attestation itself</td><td>Checks Apple's attestation (above), keeps the key</td></tr>
+    <tr><td><code>POST /v2/auth/whoop/token</code></td><td>An assertion</td><td>As <code>/v1/auth/whoop/token</code> today</td></tr>
+    <tr><td><code>POST /v2/auth/whoop/refresh</code></td><td>An assertion</td><td>As <code>/v1/auth/whoop/refresh</code> today</td></tr>
+    <tr><td><code>/v1/*</code></td><td>The old key, unchanged</td><td>The old app's WHOOP and sync routes, untouched</td></tr>
+  </table></div>
+  <ul>
+    <li><b>One handler for WHOOP, two guards.</b> <code>oauthRoutes</code> is mounted twice: under <code>/v1</code> behind today's <code>authMiddleware</code>, under <code>/v2</code> behind a new <code>assertionMiddleware</code>. The WHOOP code is not copied.</li>
+    <li><b>An assertion travels in headers:</b> <code>X-Attest-Key-Id</code>, <code>X-Attest-Challenge</code> and <code>X-Attest-Assertion</code> (base64). The body is the same JSON as today.</li>
+    <li><b>The table of keys</b>, <code>attested_keys</code>: <code>key_id</code> (primary key), <code>public_key</code>, <code>app</code> (which bundle id), <code>counter</code>, <code>created_at</code>, <code>last_used_at</code>. The public key only; nothing in it is secret.</li>
+    <li><b>The table of challenges</b>, <code>attest_challenges</code>: <code>challenge</code> (primary key), <code>expires_at</code>. Taken with one <code>DELETE FROM attest_challenges WHERE challenge = ? AND expires_at &gt; ? RETURNING challenge</code>, so two requests can never both use one. Expired rows are deleted as each new one is made. A Durable Object or KV is not needed for one user.</li>
+    <li><b>The open challenge route</b> writes to D1 for anyone who calls it. So it refuses a new challenge while 100 unexpired ones are outstanding: a stranger cannot spend the free tier's writes, and one user never comes near it.</li>
+    <li><b>The counter</b> is saved with <code>UPDATE … WHERE counter &lt; new</code>; a row not changed means a replay, refused.</li>
+    <li><b>The App Attest code</b> sits in one file, <code>src/lib/app-attest.ts</code>, the only importer of the two libraries, behind two functions the Worker owns (verify an attestation, verify an assertion). Swapping a library touches that file alone.</li>
+    <li><b>Refusals</b> are 401 with a reason the app can act on: <code>unknown-key</code> (make a new key), anything else (show WHOOP's error). Each is logged with the reason, never the key or the body.</li>
+  </ul>
+</section>
+
+<section id="prod">
+  <p class="eyebrow">Exactly what changes in production</p>
+  <h2>Added beside the old app, never instead of it</h2>
+  <div class="scroll"><table>
+    <tr><th>Step</th><th>What happens</th></tr>
+    <tr><td>Migration</td><td><code>workers/health-api/migrations/0001_app_attest.sql</code>: the two new tables, nothing else. Applied with <code>wrangler d1 migrations apply apex-health-db --remote</code>, which records it as applied. It is the Worker's first migration file (the spec planned the folder; until now <code>schema.sql</code> was run by hand).</td></tr>
+    <tr><td>Deploy</td><td>By hand from the Mac, with your OK, after the merged pull request: <code>wrangler versions upload</code> (staging, <a href="#test">below</a>), then <code>wrangler versions deploy</code> to make that version live. No new secret: App Attest needs none. CI does not deploy the Worker, and this does not change that.</td></tr>
+    <tr><td>Smoke test</td><td><code>/health</code>; a <code>/v1/auth/whoop/refresh</code> with the old key and a bad token answers as before (the old path is unchanged); <code>/v2/attest/challenge</code> answers; <code>/v2/auth/whoop/refresh</code> without an assertion is refused. Then APEX Dev on the phone connects WHOOP.</td></tr>
+    <tr><td>Roll back</td><td><code>wrangler rollback</code> to the version before: the old app never noticed, because nothing it calls changed. The two tables stay (unused, harmless) or are dropped by hand.</td></tr>
+    <tr><td>Meanwhile</td><td>The old app keeps its key and every <code>/v1</code> route, WHOOP and the D1 sync, untouched.</td></tr>
+    <tr><td>At your switch</td><td>A later job, its own pull request and its own OK: remove <code>/v1</code> (the key's <code>authMiddleware</code>, the sync routes), delete the <code>APP_API_KEY</code> secret, and drop <code>X-API-Key</code> from CORS. The sync tables' data is yours to keep or drop then.</td></tr>
+  </table></div>
+  <div class="note">
+    <p><b>Order on the native side:</b> the Worker ships first. The app's change merges after it, and then the build-time key, its script and the Mac Keychain item go. Until then the native app keeps using <code>/v1</code> with the key, so there is no moment when WHOOP stops working.</p>
+  </div>
+</section>
+
+<section id="app">
+  <p class="eyebrow">The app</p>
+  <h2>One protocol, App Attest in one file, no key in the build</h2>
+  <ul>
+    <li><b>The gateway.</b> A protocol in the <code>Whoop</code> module, <code>DeviceAttester</code>: <code>isSupported</code>, <code>makeKey()</code>, <code>attest(key:challenge:)</code>, <code>assert(key:payload:)</code>. <code>SystemDeviceAttester.swift</code> is the one file importing DeviceCheck; <code>scripts/gateways.txt</code> gains DeviceCheck's line, held to that file. Nothing outside <code>Whoop</code> knows App Attest exists.</li>
+    <li><b>The key id in the Keychain,</b> in the file that already holds WHOOP's sign-in (<code>KeychainTokenVault.swift</code>, the one file importing Security), as a second item with its own small type, this device only. Disconnect forgets the sign-in, never the key id. The private key itself is the Secure Enclave's; APEX never holds it.</li>
+    <li><b>Where it plugs in.</b> <code>WhoopSession</code>'s one request to the Worker gains two steps: a challenge, then the assertion in its headers. On <code>unknown-key</code>, or a key the phone says is gone (<code>DCError.invalidKey</code>: after a restore onto a new phone, or a delete and reinstall, which loses the key while the Keychain keeps its id), APEX makes a new key, attests it and tries once more. Apple busy (<code>serverUnavailable</code> from <code>attestKey</code>) is tried again later with the same key, never a new one.</li>
+    <li><b>Removed:</b> <code>scripts/whoop-worker-key.sh</code>, its build phase in <code>project.yml</code>, <code>WhoopWorkerKey</code> in the built Info.plist, <code>workerKey</code> in <code>WhoopConfiguration</code>, and the Mac Keychain item. <code>WhoopAccount</code>'s three checks of <code>workerKey.isEmpty</code> become the attester's <code>isSupported</code>: "WHOOP unavailable" then means the phone cannot do App Attest, not that the Mac had no key.</li>
+    <li><b>Entitlement:</b> <code>com.apple.developer.devicecheck.appattest-environment</code>, development for APEX Dev and production for APEX, in <code>project.yml</code>. Automatic signing adds App Attest to both apps' profiles.</li>
+    <li><b>The simulator</b> cannot do App Attest (<code>isSupported</code> is false). So a Debug build on the simulator shows WHOOP as unavailable, as a build without the key does today; the journeys already run without WHOOP. The Mac tests use a stub <code>DeviceAttester</code> and the existing stand-in for the network, so every step (challenge, attest, assert, the retry on <code>unknown-key</code>) is tested in <code>make fast</code>.</li>
+  </ul>
+</section>
+
+<section id="libs">
+  <p class="eyebrow">Libraries: your pick</p>
+  <h2>The Worker needs to read Apple's format (CBOR) and check Apple's certificates (X.509)</h2>
+  <p class="muted">The signatures themselves are checked with the Worker's built-in WebCrypto (P-256 and Apple's P-384 root), no library. Hashing is built in too. Apple's assertion signature comes DER-encoded and WebCrypto takes the raw form, so <code>app-attest.ts</code> converts it first (a few lines).</p>
+  <div class="options">
+    <div class="card optcard rec">
+      <div class="hd"><span class="ltr">A</span><span class="tag rec">Recommended</span></div>
+      <b><code>@peculiar/x509</code> + <code>cbor-x</code></b>
+      <span class="muted small"><b>x509:</b> parses certificates, builds and checks a chain to a given root, reads an extension by its number (Apple's nonce), all on WebCrypto, so it runs on a Worker without Node. Widely used, maintained. <b>cbor-x:</b> the most used CBOR decoder for JavaScript, small, no Node needed; its fast path may build code at run time, which Workers forbid, and if the first test shows that, <code>cborg</code> takes its place. <b>Catch:</b> two dependencies to keep up to date; behind the one file.</span>
+    </div>
+    <div class="card optcard">
+      <div class="hd"><span class="ltr">B</span></div>
+      <b>An all-in-one App Attest package</b>
+      <span class="muted small">Packages such as <code>node-app-attest</code> do every step in one call. <b>Catch:</b> small, few maintainers, and built on Node's crypto, which a Worker only partly provides (<code>nodejs_compat</code>); a security check resting on a little-watched package is the wrong place to save code.</span>
+    </div>
+    <div class="card optcard">
+      <div class="hd"><span class="ltr">C</span></div>
+      <b>No library: hand-written</b>
+      <span class="muted small">Apple's CBOR is small, and the certificate checks could be written against WebCrypto. <b>Catch:</b> hand-written certificate parsing is where security bugs live. Not recommended.</span>
+    </div>
+  </div>
+  <div class="note"><p>A's Worker compatibility is from the libraries' own docs; the first test on the Worker's own test runner (<code>vitest-pool-workers</code>) proves it before anything else is built on it.</p></div>
+</section>
+
+<section id="test">
+  <p class="eyebrow">What can be tested before production, and what can't</p>
+  <h2>Almost all of it, with a real attestation from the phone</h2>
+  <ul>
+    <li><b>The Worker's tests</b> (<code>npm test</code>, vitest on the Workers runtime with a local D1): an attestation and assertions made once by APEX Dev on the phone with a fixed test challenge (a Debug-only device-lab exhibit, built first), saved as test files (public data, no secret), with the clock fixed so Apple's certificates do not expire in the tests. Every refusal is tested from them: wrong app, wrong environment, reused challenge, expired challenge, counter not raised, changed body, unknown key.</li>
+    <li><b>The app's Mac tests</b>, with the stub attester, as above.</li>
+    <li><b>A staging copy, cheaply:</b> <code>wrangler versions upload</code> puts the new Worker up as a version with its own preview address and sends it no traffic; production keeps serving the old version. With the migration applied first (it only adds tables), APEX Dev on the phone, pointed at the preview address by a Debug-only setting, walks the whole flow against the real WHOOP before <code>wrangler versions deploy</code> makes it live. The preview address is public and uses production's database and WHOOP secret; it is guarded by the same App Attest checks, and it exists because the Worker's <code>workers.dev</code> address is on (the default). A separate staging Worker (<code>[env.staging]</code>) would need its own database and a copy of WHOOP's secret, so it is not proposed.</li>
+    <li><b>Not testable before it is real:</b> Apple's <b>production</b> environment. Only APEX (production entitlement) and, for certain, a TestFlight build make production keys. The first direct install of APEX with the change proves it, and the Worker's logs say why if it is refused. The simulator cannot be tested at all, by Apple's design.</li>
+  </ul>
+</section>
+
+<section>
+  <p class="eyebrow">The jobs, once you OK it</p>
+  <ol class="small muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+    <li>The app's gateway: <code>DeviceAttester</code>, the entitlement, and the device-lab exhibit that makes the Worker's test files on the phone. Not wired to WHOOP yet.</li>
+    <li>The Worker: libraries, <code>app-attest.ts</code>, the migration, the <code>/v2</code> routes, tests from phone-made fixtures. One pull request on the Worker's side; deployed by hand with your OK.</li>
+    <li>The app: <code>WhoopSession</code> on <code>/v2</code>, the key script removed. One pull request on the iOS side, after the Worker is live.</li>
+    <li>At your switch, later: <code>/v1</code>, the key and the sync routes retired.</li>
+  </ol>
+</section>
+</div>

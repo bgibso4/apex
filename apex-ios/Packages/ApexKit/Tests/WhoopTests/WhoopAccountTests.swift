@@ -20,13 +20,14 @@ import Training
     func account(
         vault: any TokenVault = MemoryVault(),
         web: ScriptedWeb = ScriptedWeb(answer: WhoopFixtures.answers),
-        configuration: WhoopConfiguration? = nil
+        configuration: WhoopConfiguration? = nil,
+        storage: (any HealthDayStorage)? = nil
     ) -> WhoopAccount {
         WhoopAccount(
             configuration: configuration ?? self.configuration,
             vault: vault,
             web: web,
-            storage: store,
+            storage: storage ?? store,
             now: clock.now
         )
     }
@@ -226,6 +227,18 @@ import Training
         #expect(try relaunched.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
         #expect(await relaunched.update() == false)
         #expect(try relaunched.recovery(on: WhoopFixtures.thursday, days: 7)?.sleep == 88)
+    }
+
+    @Test func aSaveThatFailsIsTriedAgainAtTheNextUpdateNotAfterThePause() async throws {
+        let failing = FailingHealthDays(store)
+        let whoop = account(vault: MemoryVault(freshTokens()), storage: failing)
+
+        #expect(await whoop.update() == false)
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7) == nil)
+
+        failing.stopFailing()
+        #expect(await whoop.update())
+        #expect(try whoop.recovery(on: WhoopFixtures.thursday, days: 7)?.days.last?.percent == 72)
     }
 
     @Test func aDayWhoopRescoresIsReplacedAndADayItStopsReportingIsKept() async throws {

@@ -83,6 +83,8 @@ struct CarryOverHealthDaysTests {
         OldRecords.DailyHealth(date: "2026-08-03", source: "whoop", minutesAsleep: 1_441),
         OldRecords.DailyHealth(date: "2026-08-03", source: "whoop", spo2: 100.5),
         OldRecords.DailyHealth(date: "2026-08-03", source: "whoop", breathingRate: .infinity),
+        OldRecords.DailyHealth(date: "2026-08-03", source: "whoop", recovery: .nan),
+        OldRecords.DailyHealth(date: "2026-08-03", source: "whoop", sleep: 1e300),
     ])
     func aDayWithANumberTheTableRefusesIsLeftOutAndCounted(_ row: OldRecords.DailyHealth) {
         let carried = Self.carried([row])

@@ -101,7 +101,7 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
         state.withLock { $0 = State(status: configuration.workerKey.isEmpty ? .unavailable : .notConnected) }
     }
 
-    public func update() async -> Bool {
+    @MainActor public func update() async -> Bool {
         let moment = now()
         let reads = state.withLock { state in
             guard state.status == .connected, !state.updating else { return false }
@@ -115,14 +115,13 @@ public final class WhoopAccount: RecoveryAccount, RecoverySource {
             let connected = state.withLock { state in
                 state.updating = false
                 // Disconnected while it read: what it read is not kept.
-                guard state.status == .connected else { return false }
-                state.updated = moment
-                return true
+                return state.status == .connected
             }
             guard connected else { return false }
-            // On the caller's actor (nonisolated async runs there), as every write is: the storage's bell rings on
-            // the thread that wrote, and the app listens on the main one.
-            return try save(days)
+            let changed = try save(days)
+            // Only once saved: a save that failed is tried again at the next update, not after the pause.
+            state.withLock { $0.updated = moment }
+            return changed
         } catch WhoopError.signedOut {
             return state.withLock { state in
                 // Disconnected meanwhile: that stands.

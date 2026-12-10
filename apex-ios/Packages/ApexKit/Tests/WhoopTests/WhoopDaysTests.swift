@@ -77,4 +77,17 @@ import Training
         )
         #expect(days.isEmpty)
     }
+
+    @Test func aNumberOutsideWhatIsKeptIsLeftOutAndTheDayKept() throws {
+        let odd: [WhoopRecovery] = try WhoopFixtures.decode(
+            #"{"records": [{"cycle_id": 2, "sleep_id": "sleep-thu", "score_state": "SCORED","#
+                + #" "score": {"recovery_score": 140, "resting_heart_rate": 50, "hrv_rmssd_milli": 60.1}}]}"#)
+        let days = WhoopDays.days(
+            recoveries: odd,
+            sleeps: try WhoopFixtures.decode(WhoopFixtures.sleeps),
+            cycles: try WhoopFixtures.decode(WhoopFixtures.cycles)
+        )
+        #expect(days.first?.recovery == nil)
+        #expect(days.first?.hrv == 60.1)
+    }
 }

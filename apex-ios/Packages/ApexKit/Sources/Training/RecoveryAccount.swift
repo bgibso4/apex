@@ -21,7 +21,8 @@ public protocol RecoveryAccount: Sendable {
     /// Brings the readings saved on the phone up to date. True when they changed, so the screens read again. A
     /// read that fails keeps what was saved (offline) or, when the service has signed him out, leaves the account to be
     /// connected again (`RecoveryAccountStatus.signedOut`). Never throws: there is nothing for a screen to say.
-    func update() async -> Bool
+    /// On the main actor: it saves, and storage's bell rings on the thread that wrote, where the app listens.
+    @MainActor func update() async -> Bool
 }
 
 /// Where a `RecoveryAccount` stands.

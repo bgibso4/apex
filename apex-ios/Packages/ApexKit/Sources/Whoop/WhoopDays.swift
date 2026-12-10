@@ -8,7 +8,8 @@ enum WhoopDays {
     /// the cycle that began with that sleep, whose strain grows through the day. The recovery gives the day its
     /// recovery, HRV, resting heart rate, SpO2 and skin temperature once scored; the sleep its performance, time
     /// asleep and breathing rate. A recovery not yet scored still gives the day its sleep and strain; one whose sleep
-    /// is missing or unreadable gives no day, since its day cannot be told.
+    /// is missing or unreadable gives no day, since its day cannot be told. A number outside what is kept is left out
+    /// (`HealthDay.storable`), so one odd value never stops the save.
     static func days(recoveries: [WhoopRecovery], sleeps: [WhoopSleep], cycles: [WhoopCycle]) -> [HealthDay] {
         let sleepsByID = Dictionary(sleeps.filter { !$0.nap }.map { ($0.id, $0) }) { first, _ in first }
         let strains = Dictionary(cycles.map { ($0.id, $0.score?.strain) }) { first, _ in first }
@@ -17,17 +18,19 @@ enum WhoopDays {
             guard let sleepID = recovery.sleepId, let sleep = sleepsByID[sleepID], let day = Self.wakeDay(of: sleep)
             else { continue }
             let score = recovery.scoreState == "SCORED" ? recovery.score : nil
-            days[day] = HealthDay(
-                day: day,
-                recovery: score.map { Int($0.recoveryScore.rounded()) },
-                sleep: sleep.score?.sleepPerformancePercentage.map { Int($0.rounded()) },
-                strain: strains[recovery.cycleId].flatMap { $0 },
-                hrv: score?.hrvRmssdMilli,
-                restingHeartRate: score?.restingHeartRate,
-                minutesAsleep: sleep.score?.stageSummary.flatMap(Self.minutesAsleep),
-                spo2: score?.spo2Percentage,
-                skinTemperature: score?.skinTempCelsius,
-                breathingRate: sleep.score?.respiratoryRate)
+            days[day] =
+                HealthDay(
+                    day: day,
+                    recovery: score.map { Int($0.recoveryScore.rounded()) },
+                    sleep: sleep.score?.sleepPerformancePercentage.map { Int($0.rounded()) },
+                    strain: strains[recovery.cycleId].flatMap { $0 },
+                    hrv: score?.hrvRmssdMilli,
+                    restingHeartRate: score?.restingHeartRate,
+                    minutesAsleep: sleep.score?.stageSummary.flatMap(Self.minutesAsleep),
+                    spo2: score?.spo2Percentage,
+                    skinTemperature: score?.skinTempCelsius,
+                    breathingRate: sleep.score?.respiratoryRate
+                ).storable
         }
         return days.values.sorted { $0.day < $1.day }
     }

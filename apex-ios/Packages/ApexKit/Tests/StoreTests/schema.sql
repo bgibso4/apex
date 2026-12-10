@@ -72,6 +72,26 @@ CREATE TABLE exercise_muscle (
     PRIMARY KEY (exercise_id, muscle)
 ) STRICT;
 
+CREATE TABLE health_day (
+    id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+    day TEXT NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    source TEXT NOT NULL CHECK (source IN ('whoop')),
+    recovery INTEGER CHECK (recovery BETWEEN 0 AND 100),
+    sleep INTEGER CHECK (sleep BETWEEN 0 AND 100),
+    strain REAL CHECK (strain BETWEEN 0 AND 21),
+    hrv REAL CHECK (hrv >= 0),
+    resting_heart_rate REAL CHECK (resting_heart_rate >= 0),
+    minutes_asleep INTEGER CHECK (minutes_asleep BETWEEN 0 AND 1440),
+    spo2 REAL CHECK (spo2 BETWEEN 0 AND 100),
+    skin_temperature REAL CHECK (skin_temperature >= 0),
+    breathing_rate REAL CHECK (breathing_rate >= 0),
+    created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
+    CHECK (updated_at >= created_at)
+) STRICT;
+
+CREATE UNIQUE INDEX health_day_one ON health_day (day, source);
+
 CREATE TABLE hint_seen (
     hint TEXT PRIMARY KEY NOT NULL CHECK (hint IN ('resources-press-and-hold')),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),

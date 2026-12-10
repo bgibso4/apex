@@ -39,6 +39,8 @@ public struct CarryOver: Sendable {
         public var links = 0
         /// Exercises the old app's Add exercise put into a workout, each kept as that workout's change.
         public var addedToWorkouts = 0
+        /// Days of a wearable's health numbers.
+        public var healthDays = 0
 
         public init(
             runs: Int = 0,
@@ -52,7 +54,8 @@ public struct CarryOver: Sendable {
             exercises: Int = 0,
             loggedRuns: Int = 0,
             links: Int = 0,
-            addedToWorkouts: Int = 0
+            addedToWorkouts: Int = 0,
+            healthDays: Int = 0
         ) {
             self.runs = runs
             self.workouts = workouts
@@ -66,6 +69,7 @@ public struct CarryOver: Sendable {
             self.loggedRuns = loggedRuns
             self.links = links
             self.addedToWorkouts = addedToWorkouts
+            self.healthDays = healthDays
         }
     }
 
@@ -87,6 +91,8 @@ public struct CarryOver: Sendable {
     public let loggedRuns: [LoggedRun]
     /// The old exercises' resources, as Resources' links.
     public let links: [ExerciseLink]
+    /// The old app's days of health numbers, oldest first.
+    public let healthDays: [HealthDay]
     public let report: CarryOverReport
 
     /// Every moment in `zone`: the old app kept none. `newID` makes an added exercise's id. `importedAt` is when a
@@ -108,6 +114,7 @@ public struct CarryOver: Sendable {
         fitting.unhomed()
         let loggedRuns = fitting.loggedRuns()
         let links = fitting.links()
+        let healthDays = fitting.healthDays().sorted { $0.day < $1.day }
         let workouts = runs.flatMap(\.workouts) + withoutProgram
         // Only what a kept workout or link names: an exercise of a workout left out is not made.
         let named = Set(
@@ -124,6 +131,7 @@ public struct CarryOver: Sendable {
         self.added = added
         self.loggedRuns = loggedRuns
         self.links = links
+        self.healthDays = healthDays
         estimatedMaxes = maxes
         report = CarryOverReport(
             read: old.read,
@@ -140,7 +148,8 @@ public struct CarryOver: Sendable {
                 loggedRuns: loggedRuns.count,
                 links: links.count,
                 // In a workout without a program every exercise is an add: none was added to a plan.
-                addedToWorkouts: runs.flatMap(\.workouts).map(\.changes.count).reduce(0, +)),
+                addedToWorkouts: runs.flatMap(\.workouts).map(\.changes.count).reduce(0, +),
+                healthDays: healthDays.count),
             leftOut: fitting.leftOut,
             daysThatDisagree: fitting.daysThatDisagree,
             capped: fitting.capped,

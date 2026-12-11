@@ -79,6 +79,7 @@ jobs:
             echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER"
             echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
             echo "WHOOP_WORKER_KEY_PATH=$RUNNER_TEMP/whoop-worker-key"
+            echo "KEYCHAIN_PATH=$RUNNER_TEMP/signing.keychain-db"
           } >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
@@ -89,7 +90,7 @@ jobs:
       - uses: ./.github/actions/xcode-setup
 
       # The WHOOP key is temporary: App Attest replaces it (Ben's choice, December 2026), and with it go this secret, its
-      # file here and in "Delete the keys", and WHOOP_WORKER_KEY_PATH in apex-ios/scripts/testflight/archive.sh and
+      # file here and in "Delete the keys and the keychain", and WHOOP_WORKER_KEY_PATH in apex-ios/scripts/testflight/archive.sh and
       # apex-ios/scripts/whoop-worker-key.sh.
       # The keys live only in $RUNNER_TEMP for this job; the always() step at the end deletes them. Each is written
       # from the environment, never from the command line, and printed nowhere (GitHub also masks secrets in the
@@ -103,8 +104,16 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
           printf '%s' "$WHOOP_WORKER_KEY" > "$WHOOP_WORKER_KEY_PATH"
 
-      # The archive must never create a certificate (Filing Cabinet's each added an Apple Development one, and Apple
-      # caps them). Count them before and after.
+      # The one Apple Development certificate kept for CI (Ben, 2026-12-10), in a keychain of its own: APEX's iCloud
+      # entitlement needs a signed archive, which Filing Cabinet's ad-hoc one is not (docs/areas/testflight.md).
+      - name: Import the signing certificate
+        env:
+          APPLE_DEV_CERT_P12: ${{ secrets.APPLE_DEV_CERT_P12 }}
+          APPLE_DEV_CERT_PASSWORD: ${{ secrets.APPLE_DEV_CERT_PASSWORD }}
+        run: apex-ios/scripts/testflight/keychain.sh import
+
+      # The run must never create a certificate (Filing Cabinet's archive once added an Apple Development one each
+      # run, and Apple caps them): automatic signing must use the imported one. Count them before and after.
       - name: Count development certificates
         id: certificates
         run: |
@@ -126,6 +135,8 @@ jobs:
           echo "Development certificates: $BEFORE before, $after after"
           [ "$after" -le "$BEFORE" ] || { echo "error: the run created a development certificate; revoke it in Certificates, Identifiers & Profiles" >&2; exit 1; }
 
-      - name: Delete the keys
+      - name: Delete the keys and the keychain
         if: always()
-        run: rm -f "$ASC_KEY_PATH" "$WHOOP_WORKER_KEY_PATH"
+        run: |
+          rm -f "$ASC_KEY_PATH" "$WHOOP_WORKER_KEY_PATH"
+          apex-ios/scripts/testflight/keychain.sh delete

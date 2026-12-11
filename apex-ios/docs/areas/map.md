@@ -128,7 +128,8 @@ scripts/compare-snapshot.swift a state's recorded picture beside its mock
 scripts/frames.sh              a contact sheet of frames from a simulator recording
 scripts/paired-iphone.sh       the iPhone `make device` installs on when `DEVICE` is not given
 scripts/testflight/            the TestFlight upload: plan.sh (whether to), archive.sh (`make testflight-archive`),
-                               asc.swift (App Store Connect), ExportOptions.plist, tests/ (docs/areas/testflight.md)
+                               keychain.sh (the CI certificate), asc.swift (App Store Connect), ExportOptions.plist, tests/
+                               (docs/areas/testflight.md)
 scripts/ci-main-run.sh         whether a push to main needs CI's full run ("Merging")
 scripts/tests/                 bats tests for the scripts above and for the Makefile's recipes, and their fixtures
 scripts/pre-commit             lint, only when apex-ios files are staged

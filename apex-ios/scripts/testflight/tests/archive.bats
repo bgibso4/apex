@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 bats_require_minimum_version 1.5.0
-# scripts/testflight/archive.sh: the env it needs, the ad-hoc archive check, the WHOOP key's arrival and both keys
+# scripts/testflight/archive.sh: the env it needs, the signing it asks for, the WHOOP key's arrival and both keys
 # kept out of sight. Every `[[ ]]` ends in `|| false`: on macOS's bash 3.2 a failing `[[ ]]` that is not a test's
 # last command does not fail the test.
 
@@ -35,17 +35,8 @@ for i in "${!args[@]}"; do
 done
 exit "${STUB_STATUS:-0}"
 STUB
-  # Stub codesign: ad-hoc unless STUB_SIGNATURE says otherwise. Like the real one it prints more lines after the
-  # signature, which a reader that leaves at the signature line kills it on.
-  cat >"$FIX/bin/codesign" <<'STUB'
-#!/usr/bin/env bash
-echo "Executable=${*: -1}" >&2
-echo "Signature=${STUB_SIGNATURE:-adhoc}" >&2
-echo "Info.plist entries=30" >&2
-echo "TeamIdentifier=not set" >&2
-STUB
-  chmod +x "$FIX/bin/xcodebuild" "$FIX/bin/codesign"
-  export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_CODESIGN="$FIX/bin/codesign" APEX_BEAUTIFY=cat
+  chmod +x "$FIX/bin/xcodebuild"
+  export APEX_XCODEBUILD="$FIX/bin/xcodebuild" APEX_BEAUTIFY=cat
   export DERIVED="$FIX/.build/DerivedData" PROJECT=Apex.xcodeproj XCB_FLAGS="" CONFIG=Debug
 
   printf -- '-----BEGIN PRIVATE KEY-----\nTHEKEYCONTENTS\n-----END PRIVATE KEY-----\n' >"$BATS_TEST_TMPDIR/AuthKey.p8"
@@ -75,30 +66,22 @@ STUB
   [ ! -d .build/testflight ]
 }
 
-@test "archives ad-hoc without the key, then exports and uploads with it" {
+@test "archives with automatic signing and the key's profiles, then exports and uploads with the key" {
   APEX_BEAUTIFY="sed -n /error/p" run -0 scripts/testflight/archive.sh
+  key="-allowProvisioningUpdates -authenticationKeyPath $ASC_KEY_PATH -authenticationKeyID KEYID12345 -authenticationKeyIssuerID issuer-0000"
   archive_call="$(grep '^xcodebuild archive ' .build/testflight/archive.log)"
   [[ "$archive_call" == *"-scheme Apex -configuration Debug "* ]] || false
-  [[ "$archive_call" == *"CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic"* ]] || false
-  [[ "$archive_call" == *"CURRENT_PROJECT_VERSION=7 "* ]] || false
-  [[ "$archive_call" == *"DEBUG_INFORMATION_FORMAT=dwarf-with-dsym ENABLE_DEBUG_DYLIB=NO CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO"* ]] || false
-  [[ "$archive_call" != *"allowProvisioning"* && "$archive_call" != *"authenticationKey"* ]] || false
+  [[ "$archive_call" == *"$key CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=7 "* ]] || false
+  [[ "$archive_call" == *"DEBUG_INFORMATION_FORMAT=dwarf-with-dsym ENABLE_DEBUG_DYLIB=NO"* ]] || false
+  [[ "$archive_call" != *"CODE_SIGN_IDENTITY"* ]] || false # automatic signing picks the Apple Development one
   export_call="$(grep '^xcodebuild -exportArchive ' .build/testflight/export.log)"
-  [[ "$export_call" == *"-allowProvisioningUpdates -authenticationKeyPath $ASC_KEY_PATH"* ]] || false
-  [[ "$export_call" == *"-exportOptionsPlist scripts/testflight/ExportOptions.plist"* ]] || false
+  [[ "$export_call" == *"-exportOptionsPlist scripts/testflight/ExportOptions.plist $key"* ]] || false
   [ "$output" = "$(printf 'App: APEX Dev (com.cadre.apex.dev)\nVersion: 0.1.0\nBuild: 7\nArchive: %s/.build/testflight/Apex.xcarchive' "$PWD")" ]
 }
 
 @test "the real APEX is the Release archive" {
   CONFIG=Release run -0 scripts/testflight/archive.sh
   [[ "$(grep '^xcodebuild archive ' .build/testflight/archive.log)" == *"-configuration Release "* ]] || false
-}
-
-@test "stops before the upload when a bundle in the archive is signed with a certificate" {
-  STUB_SIGNATURE=size=1234 run -1 scripts/testflight/archive.sh
-  [[ "$output" == *"Products/Applications/Apex.app/PlugIns/ApexWidgets.appex is not ad-hoc signed"* ||
-    "$output" == *"Products/Applications/Apex.app is not ad-hoc signed"* ]] || false
-  [ ! -f .build/testflight/export.log ]
 }
 
 @test "stops before the upload when the WHOOP key didn't reach the app" {

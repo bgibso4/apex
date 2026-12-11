@@ -39,5 +39,5 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-08 | [The Backup screens, three ways](2026-12-08-backup-screens/decisions.md) | B, a Backup page of its own; B5's welcome page kept; the copy button's place still open |
 | 2026-12-08 | [Where "Make a copy now" sits on the Backup page](2026-12-08-backup-copy-button/decisions.md) | Waiting on Ben |
 | 2026-12-09 | [Where APEX keeps daily health](2026-12-09-daily-health/decisions.md) | chosen: 1B, 2A · one `health_day` table with all nine of the old app's numbers; Disconnect keeps the saved days; 1A and 2B kept on the page |
-| 2026-12-10 | [How crash reports leave the phone](2026-12-10-crash-reports/decisions.md) | Waiting on Ben |
+| 2026-12-10 | [How crash reports leave the phone](2026-12-10-crash-reports/decisions.md) | chosen: none of A–C; TestFlight's own reports, Ben 2026-12-10 · A, B and C kept on the page |
 | 2026-12-10 | [No secret in the app: App Attest for the Worker](2026-12-10-app-attest/decisions.md) | App Attest chosen; the plan waits on his OK of the production change and the library pick |

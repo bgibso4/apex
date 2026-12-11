@@ -11,6 +11,6 @@
 - **Built the same way for all three:** MetricKit imported in one place, behind an APEX-owned protocol that receives a report (`scripts/gateways.txt` holds MetricKit's line); where it goes is one piece behind it. iOS 27's new Swift `MetricManager` (MXMetricManager is legacy there; WWDC 2026 session 222), since APEX targets iOS 27.
 - **Set aside:** a third-party crash service (Sentry, Crashlytics): not clearly better for one user, an outside SDK and an outside company holding the data; could sit behind the same protocol later. TestFlight alone: blind before TestFlight.
 
-**Chosen:** pending.
+**Chosen:** none of A–C; TestFlight's own reports, Ben 2026-12-10. No crash reporting of the app's own: crashes come through TestFlight and App Store Connect, as Filing Cabinet's do. Built with TestFlight itself (`docs/areas/testflight.md`): every upload carries its dSYM, so the reports can be read.
 
-**Designed and deferred:** written when Ben answers.
+**Designed and deferred:** all three, kept on the page: A (MetricKit reports as files in APEX's iCloud Drive folder, through the backup's iCloud gateway), B (a route and table on the Worker) and C (a Diagnostics row in Settings that opens the share sheet). Each would sit behind one APEX-owned protocol over MetricKit, should TestFlight's reports prove too slow or too thin for one user (its hang and memory figures may never show for one).

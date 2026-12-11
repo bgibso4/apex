@@ -3,10 +3,10 @@ name: iOS
 on:
   pull_request:
     branches: [main]
-    paths: ['apex-ios/**', '.claude/settings.json', '.github/workflows/ios.yml', '.github/actions/xcode-setup/**']
+    paths: ['apex-ios/**', '.claude/settings.json', '.github/workflows/ios.yml', '.github/workflows/ios-testflight.yml', '.github/actions/xcode-setup/**']
   push:
     branches: [main]
-    paths: ['apex-ios/**', '.claude/settings.json', '.github/workflows/ios.yml', '.github/actions/xcode-setup/**']
+    paths: ['apex-ios/**', '.claude/settings.json', '.github/workflows/ios.yml', '.github/workflows/ios-testflight.yml', '.github/actions/xcode-setup/**']
   # A full run on any branch, started by hand (Actions › iOS › Run workflow, or `gh workflow run ios.yml`).
   workflow_dispatch:
 

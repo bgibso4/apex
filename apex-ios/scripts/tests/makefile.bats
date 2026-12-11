@@ -66,7 +66,7 @@ waits_before() {
 # boot; check-fast-scheme and ci-checks generate first; design-import renders through mocks.
 @test "every target that loads the Mac waits for another checkout's gate turn before its work" {
   checkout="$(basename "$(cd "$APEX_IOS/.." && pwd -P)")"
-  for target in build fast unused-run unused device run frames check-fast-scheme ci-checks; do
+  for target in build fast unused-run unused device run frames check-fast-scheme ci-checks testflight-archive; do
     DEVICE=phone run make -n -C "$APEX_IOS" "$target" STATE=home.workoutDay
     [ "$status" -eq 0 ]
     first_wait="$(grep -n "scripts/gate-turn.sh wait '" <<<"$output" | head -1 | cut -d: -f1)"
@@ -156,4 +156,14 @@ waits_before() {
   [ "$status" -eq 0 ]
   [[ "$output" == *" -configuration Debug "* ]] || false
   [[ "$output" != *"Release-iphoneos"* ]] || false
+}
+
+# The iOS TestFlight workflow archives through this target: the configuration it names (Debug is APEX Dev, Release is
+# APEX), into this checkout's build folder, through the script that checks and uploads the archive.
+@test "testflight-archive hands the configuration and this checkout's build to the archive script" {
+  checkout="$(cd "$APEX_IOS" && pwd -P)"
+  run make -n -C "$APEX_IOS" testflight-archive CONFIG=Release
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CONFIG='Release' PROJECT='Apex.xcodeproj' DERIVED='$checkout/.build/DerivedData' "*"scripts/testflight/archive.sh"* ]] || false
+  waits_before testflight-archive 'scripts/testflight/archive.sh'
 }

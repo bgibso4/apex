@@ -25,6 +25,7 @@ Moved word for word from `apex-ios/AGENTS.md` on 2026-12-02. AGENTS.md is the co
 | `make test-lint` | fixture tests for the SwiftLint custom rules |
 | `make test-hooks` | bats tests for the hook scripts and the pre-commit script |
 | `make test-scripts` | bats tests for the scripts in `scripts/`, and for the Makefile's recipes. The mock renderer's tests need Google Chrome and run only on a branch that changed the renderer |
+| `make testflight-archive CONFIG=Debug\|Release` | archives APEX Dev (Debug) or APEX (Release), signed with the CI development certificate, and uploads it to TestFlight; what the iOS TestFlight workflow runs, with the keys it needs in the environment (`docs/areas/testflight.md`) |
 | `make ci-checks` | everything CI's `checks` job runs: generate, a check that the committed generated files match, the test-map check, lint, hook tests, script tests, lint-rule tests, the Mac tests, Periphery. Periphery's build is CI's clean build: the app and its simulator tests, for the simulator, from a fresh copy |
 | `make design-import ZIP=<path>` | replaces `design/export/` from a new export, lists what changed against git, runs `mocks` |
 | `make mocks` | renders `design/mocks/<state>.png` for every state in `design/states.json` (`STATE=<name>` for one). Needs Google Chrome and the network; never runs in CI. Waits first while a simulator test run holds the Mac ("Keeping it fast") |

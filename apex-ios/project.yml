@@ -94,6 +94,9 @@ targets:
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         # The workout's lock-screen card (issue 153): a Live Activity the app starts and updates itself.
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        # Only Apple's own encryption (HTTPS to the Worker), so TestFlight asks no export compliance question at each
+        # upload (scripts/testflight/; Filing Cabinet answers the same).
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic

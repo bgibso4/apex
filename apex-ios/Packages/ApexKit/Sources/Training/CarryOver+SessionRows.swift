@@ -46,25 +46,29 @@ extension Fitting {
             }
             let part: ProtocolPart? = ["warmup": .warmUp, "conditioning": .postWorkout][row.type]
             let listed = part.map { $0 == .warmUp ? session.warmUp : session.postWorkout } ?? []
-            guard let part, listed.contains(where: { $0.name == row.name }) else {
+            // The old app wrote a finisher as its whole line ("5-8 min: KB Swings, …"), which the built-in splits
+            // into name and time: read it the same way, so it matches only the finisher with that name and time.
+            let read = TrainingProtocol.finisher(row.name)
+            guard let part, let done = listed.first(where: { $0.name == row.name || $0 == read }) else {
                 drop(.protocolNotInSession)
                 continue
             }
-            if !ticked.insert(ProtocolTick(part, row.name)).inserted { drop(.repeated) }
+            if !ticked.insert(ProtocolTick(part, done.name)).inserted { drop(.repeated) }
         }
         return ticked
     }
 
     mutating func workoutNotes(of session: OldRecords.Session) -> WorkoutNotes {
         var written = WorkoutNotes()
-        written[nil] = session.notes ?? ""
+        written[nil] = (session.notes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         for note in notes[session.id] ?? [] {
             let exercise = exercises.id(of: note.exerciseID)
-            guard !note.text.allSatisfy(\.isWhitespace) else {
+            let text = note.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
                 drop(.blank)
                 continue
             }
-            written[exercise] = note.text
+            written[exercise] = text
         }
         return written
     }

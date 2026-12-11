@@ -135,3 +135,15 @@ plan() { run -0 --separate-stderr apex-ios/scripts/testflight/plan.sh "$@"; }
   plan workflow_dispatch "$merge" refs/heads/main
   [ "$output" = true ]
 }
+
+# The plan's iOS paths are what starts the iOS workflow: a path added to one and not the other would make the plan
+# ask about the wrong commit, or skip a change that runs the iOS checks.
+@test "the plan's iOS paths are the iOS workflow's, for its pushes and its pull requests" {
+  plan_paths="$(sed -n '/^ios_paths=(/,/)/p' "$APEX_IOS/scripts/testflight/plan.sh" | tr -d '()\t' |
+    sed 's/^ios_paths=//' | tr ' ' '\n' | sed '/^$/d' | sort)"
+  for trigger in pull_request push; do
+    workflow_paths="$(sed -n "/^  $trigger:/,/paths:/p" "$APEX_IOS/../.github/workflows/ios.yml" | grep 'paths:' |
+      grep -oE "'[^']+'" | tr -d "'" | sed 's#/\*\*$##' | sort)"
+    [ -n "$workflow_paths" ] && [ "$plan_paths" = "$workflow_paths" ] || { echo "$trigger: $workflow_paths / $plan_paths"; false; }
+  done
+}

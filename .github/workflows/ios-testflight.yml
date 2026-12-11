@@ -18,9 +18,11 @@ run-name: >-
   iOS TestFlight ${{ github.event_name == 'workflow_dispatch' && 'APEX' || 'APEX Dev' }}
   ${{ github.event.workflow_run.head_sha || github.sha }}
 
-# One upload at a time, in order; never cancel one that's running.
+# One upload of each app at a time; never cancel one that's running. GitHub keeps one run waiting in a group, the
+# newest, so each app has its own group: a merge's APEX Dev run never replaces Ben's waiting APEX one. A waiting APEX
+# Dev run that a newer one replaces loses nothing: plan.sh compares with the last upload, not the last merge.
 concurrency:
-  group: ios-testflight
+  group: ios-testflight-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:

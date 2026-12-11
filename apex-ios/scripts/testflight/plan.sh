@@ -16,7 +16,7 @@ gh="${APEX_GH:-gh}"
 event="$1" sha="$2" ref="$3"
 repo="$GITHUB_REPOSITORY"
 
-# What starts the iOS workflow: its `paths` in /.github/workflows/ios.yml. Change both together.
+# What starts the iOS workflow: its `paths` in /.github/workflows/ios.yml, which plan.bats holds to this list.
 ios_paths=(apex-ios .claude/settings.json .github/workflows/ios.yml .github/workflows/ios-testflight.yml
 	.github/actions/xcode-setup)
 

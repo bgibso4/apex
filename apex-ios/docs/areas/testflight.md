@@ -8,7 +8,7 @@ Ben, 2026-12-08: TestFlight set up like Filing Cabinet's ("that one has worked q
 
 - **APEX Dev** (the Debug build, `com.cadre.apex.dev`): when the iOS workflow (`ios.yml`) finishes green on a push to `main`. Skipped when only docs and Markdown changed under the iOS paths since the last APEX Dev upload. A merge of the React Native side starts no iOS run, so no upload.
 - **APEX** (the Release build, `com.cadre.apex`): Actions › iOS TestFlight › Run workflow on `main`, or `gh workflow run ios-testflight.yml --ref main`. Refused off `main`, and until the iOS workflow has passed for the newest commit on `main` that touched the iOS paths.
-- `plan` (Linux, seconds: `scripts/testflight/plan.sh`) decides; `upload` runs on the `xcode-27` runner, which CI's `checks` also needs (`docs/areas/ci.md`): an upload holds it about as long as a `checks` run. One upload at a time; none cancelled.
+- `plan` (Linux, seconds: `scripts/testflight/plan.sh`) decides; `upload` runs on the `xcode-27` runner, which CI's `checks` also needs (`docs/areas/ci.md`): an upload holds it about as long as a `checks` run. One upload of each app at a time, none cancelled; a newer APEX Dev run waiting replaces an older one waiting, which loses nothing.
 - The build number is the workflow's run number, one count for both apps. A re-run keeps the number, so re-run only a run that failed before its upload.
 - A fork never reaches the secrets: `workflow_run` fires only for this repository's pushes to `main`, `plan` checks the run's repository, and only people who can write to the repository can dispatch.
 

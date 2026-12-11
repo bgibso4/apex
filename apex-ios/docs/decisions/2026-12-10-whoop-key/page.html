@@ -5,7 +5,7 @@
 <title>APEX · The WHOOP key: four options, D recommended</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@800&display=swap">
 <style>
-/* Layout: one reading column (max 760px) under a sticky chip nav. Cards for the two options and their picks; inline SVG figures.
+/* Layout: one reading column (max 760px) under a sticky chip nav. A comparison table, cards for each pick; inline SVG figures.
    Single dark look, taken from APEX's own design system, as the foundations doc. */
 :root {
   color-scheme: dark;
@@ -136,7 +136,7 @@ table.compare th .tag { margin-left: 4px; }
 </style>
 <div class="wrap">
 <header class="top">
-  <p class="eyebrow">A security choice · 10 and 11 December 2026</p>
+  <p class="eyebrow">A security choice · 10 December 2026</p>
   <h1 class="wordmark">The WHOOP key: four options, D recommended</h1>
   <p class="sub">Today the native APEX carries the Worker's key inside the app, and anything inside an app can be pulled out of it. Four ways to deal with that, compared at the top: <b>D</b>, your own WHOOP login is the pass (recommended); <b>A</b>, App Attest, Apple vouches for your phone; <b>B</b>, Sign in with Apple, only your Apple ID gets in; <b>C</b>, keep the key and change it now and then. Full plans for D and App Attest. Each changes production, so nothing is built until you pick one and OK it.</p>
 </header>
@@ -153,16 +153,16 @@ table.compare th .tag { margin-left: 4px; }
     <tr><td>What it is</td><td>Your WHOOP login is the pass: the Worker's two WHOOP routes for the native app drop the key, with a request limit and the sign-in address pinned</td><td>Apple vouches that it is the genuine APEX on a real iPhone; the phone signs every request (chosen 10 Dec, reopened)</td><td>The Worker answers only your Apple ID: APEX sends Apple's sign-in token and the Worker checks it is yours</td><td>Keep today's shared key in the app, and change it now and then</td></tr>
     <tr><td>You do or notice</td><td>Nothing</td><td>Nothing; WHOOP is gone on the simulator</td><td>A Sign in with Apple step before WHOOP connects, again on a new phone</td><td>A new key on the Mac and in CI at each change, then a new build</td></tr>
     <tr><td>It costs</td><td>About thirty lines on the Worker, no tables or libraries; the app's change is mostly deletion</td><td>Apple's key checks on the Worker, two libraries, two tables, a migration, an app gateway, four jobs</td><td>Apple's token checked on the Worker (a library or WebCrypto by hand), a sign-in screen, a session the Worker hands out, an entitlement</td><td>Nothing now; a second key on the Worker so changing it never breaks the old app</td></tr>
-    <tr><td>Protects against</td><td>Anyone reaching your WHOOP data or using the server without a WHOOP login; floods</td><td>Everything D does, and any app but yours using the server</td><td>Everything D does, and anyone but you using the server</td><td>Strangers without a copy of the build (TestFlight is internal only)</td></tr>
+    <tr><td>Protects against</td><td>Anyone reaching your WHOOP data or using the server without a WHOOP login; slows a single caller sending many requests</td><td>Everything D does, and any app but yours using the server</td><td>Everything D does, and anyone but you using the server</td><td>Strangers without a copy of the build (TestFlight is internal only)</td></tr>
     <tr><td>Leaves open</td><td>A stranger's own WHOOP login through your WHOOP registration: their data, never yours</td><td>Little; Apple's production side is proven only by the first install</td><td>An extra step; nobody but you can ever use WHOOP in APEX</td><td>The key is still in every build: whoever has one can dig it out, until the next change</td></tr>
   </table></div>
   <p class="muted small">D leaves App Attest and B open for later: either goes on D's routes as one more guard, and nothing in D is thrown away.</p>
   <div class="note">
-    <p><b>Whichever you pick:</b> the old app keeps its key and every <code>/v1</code> route until you switch for good; then the key and the old sync routes are turned off.</p>
+    <p><b>Whichever you pick:</b> the old app keeps its key and every <code>/v1</code> route until you switch for good; then the key and the old sync routes are turned off. <b>Until then the key still works:</b> it still opens <code>/v1</code>, including reading your synced health records (<code>GET /v1/:table</code>), and every native build already made carries a copy. No option takes those copies back. So once the native app no longer sends it, the key is changed (the old app gets a rebuild with the new one), or that risk is knowingly kept until the switch: yours to say.</p>
   </div>
   <div class="status">
     <div class="card"><b>If D: one pick</b><span>The request limit: Cloudflare's built-in rate limiting (recommended, new to this Worker) or a counter in the D1 database it already has. <a href="#d-limit">Below</a>.</span></div>
-    <div class="card"><b>If App Attest: one pick</b><span>The libraries: A, B or C. <a href="#libs">Below</a>.</span></div>
+    <div class="card"><b>If App Attest: one pick</b><span>The libraries: 1, 2 or 3. <a href="#libs">Below</a>.</span></div>
     <div class="card"><b>Any of them: your OK</b><span>For the production change, deployed by hand from the Mac, one command to roll back.</span></div>
   </div>
 </section>
@@ -235,10 +235,10 @@ table.compare th .tag { margin-left: 4px; }
 <rect x="20" y="304" width="290" height="44" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="5 4"/>
 <text x="165" y="331" text-anchor="middle">Floods the server with requests</text>
 <line x1="312" y1="326" x2="366" y2="326" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="5 4" marker-end="url(#d1)"/>
-<text x="378" y="322">Refused after 10 a minute</text>
+<text x="378" y="322">Slowed: refused after 10 a minute</text>
 <text x="378" y="340" fill="#A3A5AD">“too many requests”, WHOOP never asked</text>
 </g></svg>
-  <figcaption>Nothing secret is in the app, so there is nothing to dig out. What the server still guards: WHOOP's secret, which never leaves it, and the sign-in address, so a code meant for another app is refused.</figcaption>
+  <figcaption>Nothing secret is in the app, so there is nothing to dig out. What the server still guards: WHOOP's secret, which never leaves it, and the sign-in address: it only ever forwards a sign-in made for APEX's own address.</figcaption>
   </figure>
 </section>
 
@@ -349,7 +349,7 @@ table.compare th .tag { margin-left: 4px; }
   </table></div>
   <ul>
     <li><b>One handler, two guards,</b> as App Attest's plan has it: <code>oauthRoutes</code> is mounted again at <code>/v2/auth/whoop</code>, behind a new <code>publicWhoopGuard</code> middleware instead of <code>authMiddleware</code>. The WHOOP code is not copied, and nothing on <code>/v1</code> changes, not even its error answers.</li>
-    <li><b>The sign-in address pinned.</b> On <code>/v2/.../token</code> the guard refuses (400) a <code>redirect_uri</code> other than <code>apex://oauth/callback</code>, the one address registered at WHOOP and the one both apps send. WHOOP checks it too; the Worker checking first means a code minted for any other app is never even sent on. <code>/refresh</code> carries no address.</li>
+    <li><b>The sign-in address pinned.</b> On <code>/v2/.../token</code> the guard refuses (400) a <code>redirect_uri</code> other than <code>apex://oauth/callback</code>, the one address registered at WHOOP and the one both apps send. WHOOP checks it too; the Worker checking first means it never forwards a swap for any other address. Your sign-in sheet already guards your code (<code>ASWebAuthenticationSession</code> and a <code>state</code> check in <code>WhoopAccount</code>). <code>/refresh</code> carries no address.</li>
     <li><b>The request limit,</b> keyed by the caller's address (<code>CF-Connecting-IP</code>): 10 requests a minute. You make one on sign-in and about one an hour; a refused one is 429 and WHOOP is never asked. The app treats 429 as "try again later", as it treats WHOOP being down.</li>
     <li><b>CORS</b> needs no change: the native app is not a browser, and <code>Content-Type</code> is already allowed.</li>
     <li><b>Logged</b> as today by <code>loggingMiddleware</code> (method, path, status, time), never the body: a code or a token is never written to a log.</li>
@@ -360,7 +360,7 @@ table.compare th .tag { margin-left: 4px; }
     <div class="card optcard rec">
       <div class="hd"><span class="ltr">1</span><span class="tag rec">Recommended</span></div>
       <b>Cloudflare's rate limiting binding</b>
-      <span class="muted small">A <code>[[ratelimits]]</code> entry in <code>wrangler.toml</code> (name <code>WHOOP_LIMIT</code>, a namespace number, <code>limit = 10</code>, <code>period = 60</code>) and one call, <code>env.WHOOP_LIMIT.limit({ key })</code>. No table, no write per request. Needs wrangler 4.36 or later; the Worker has 4.76. <b>Catch:</b> new to this Worker, so yours to OK; it counts per Cloudflare location, so it is a brake, not an exact count; the price is confirmed on Cloudflare's page before building.</span>
+      <span class="muted small">A <code>[[ratelimits]]</code> entry in <code>wrangler.toml</code> (<code>name = "WHOOP_LIMIT"</code>, a <code>namespace_id</code>, and <code>simple = { limit = 10, period = 60 }</code>) and one call, <code>env.WHOOP_LIMIT.limit({ key })</code>. No table, no write per request. The Worker's wrangler (4.76) knows the setting. <b>Catch:</b> new to this Worker, so yours to OK; it counts per Cloudflare location, so it is a brake, not an exact count; the price is confirmed on Cloudflare's page before building.</span>
     </div>
     <div class="card optcard">
       <div class="hd"><span class="ltr">2</span></div>
@@ -374,23 +374,24 @@ table.compare th .tag { margin-left: 4px; }
   <div class="scroll"><table>
     <tr><th>Step</th><th>What happens</th></tr>
     <tr><td>Deploy</td><td>By hand from the Mac, with your OK, after the merged pull request: <code>wrangler versions upload</code> (a version with its own preview address, no traffic), the checks below on that address, then <code>wrangler versions deploy</code> to make it live. No migration with pick 1; no new secret. CI does not deploy the Worker.</td></tr>
-    <tr><td>Smoke test</td><td><code>/health</code>; <code>/v1/auth/whoop/refresh</code> without the key is still 401 (the old path is unchanged); <code>/v2/auth/whoop/refresh</code> with a made-up token gets WHOOP's own refusal; <code>/v2/auth/whoop/token</code> with another address is 400; eleven quick calls get a 429. Then APEX Dev on the phone connects WHOOP.</td></tr>
+    <tr><td>Smoke test</td><td><code>/health</code>; <code>/v1/auth/whoop/refresh</code> without the key is still 401 (the old path is unchanged); <code>/v2/auth/whoop/refresh</code> with a made-up token gets WHOOP's own refusal; <code>/v2/auth/whoop/token</code> with another address is 400; a burst of twenty quick calls gets a 429. Then APEX Dev on the phone connects WHOOP.</td></tr>
     <tr><td>Roll back</td><td><code>wrangler rollback</code> to the version before. The old app never notices. If the native app already uses <code>/v2</code>, WHOOP stops connecting there until the version goes back up: so the app's change waits a day or two on a live Worker first.</td></tr>
+    <tr><td>A bad body</td><td>A body that is not JSON is a 500, as on <code>/v1</code> today; the guard reads it once and the handler reuses it.</td></tr>
     <tr><td>At your switch</td><td>A later job, its own OK: remove <code>/v1</code> (the key's <code>authMiddleware</code>, the sync routes), delete the <code>APP_API_KEY</code> secret, drop <code>X-API-Key</code> from CORS.</td></tr>
   </table></div>
 
   <h3>The app: mostly deletion</h3>
   <ul>
-    <li><b>Changed:</b> <code>WhoopConfiguration</code>'s Worker address becomes <code>/v2/auth/whoop</code>; <code>workerKey</code>, <code>workerKeyHeader</code> and <code>init(workerKey:)</code> go. <code>WhoopSession</code> stops setting the header. <code>WhoopAccount</code>'s three <code>workerKey.isEmpty</code> checks go: WHOOP is never "unavailable" for want of a key (the state goes too if nothing else sets it). <code>ApexApp.swift</code> stops reading <code>WhoopWorkerKey</code> from Info.plist.</li>
+    <li><b>Changed:</b> <code>WhoopConfiguration</code>'s Worker address becomes <code>/v2/auth/whoop</code>; <code>workerKey</code>, <code>workerKeyHeader</code> and <code>init(workerKey:)</code> go. <code>WhoopSession</code> loses its <code>workerKey.isEmpty</code> guard and the header, and <code>WhoopError.notConfigured</code> goes if nothing else throws it. <code>WhoopAccount</code>'s <code>workerKey.isEmpty</code> checks go: WHOOP is never "unavailable" for want of a key. The <code>.unavailable</code> state of <code>RecoveryAccountStatus</code> stays (it is drawn by <code>ConnectionModel</code> and <code>ConnectionRow</code>); removing it would be a screen change of its own. <code>ApexApp.swift</code> stops reading <code>WhoopWorkerKey</code> from Info.plist.</li>
     <li><b>Removed:</b> <code>scripts/whoop-worker-key.sh</code> and its test <code>scripts/tests/whoop-worker-key.bats</code>; the "WHOOP Worker key" build phase in <code>project.yml</code>; the Mac Keychain item.</li>
-    <li><b>TestFlight:</b> <code>WHOOP_WORKER_KEY_PATH</code> and the archived app's <code>WhoopWorkerKey</code> check in <code>scripts/testflight/archive.sh</code> and its line in the <code>Makefile</code>; in <code>.github/workflows/ios-testflight.yml</code> the step writing the key's file and its delete; then the repository secret <code>WHOOP_WORKER_KEY</code> deleted (<code>gh secret delete</code>, after the merge). <code>docs/areas/testflight.md</code> and <code>docs/areas/map.md</code> follow.</li>
+    <li><b>TestFlight:</b> <code>WHOOP_WORKER_KEY_PATH</code> and the archived app's <code>WhoopWorkerKey</code> check in <code>scripts/testflight/archive.sh</code>, with their cases in <code>scripts/testflight/tests/archive.bats</code>, and its line in the <code>Makefile</code>; in <code>.github/workflows/ios-testflight.yml</code> the <code>WHOOP_WORKER_KEY_PATH</code> export, the step writing the key's file, its delete and their comments; then the repository secret <code>WHOOP_WORKER_KEY</code> deleted (<code>gh secret delete</code>, after the merge). <code>docs/areas/testflight.md</code>, <code>docs/areas/settings.md</code> and <code>docs/areas/map.md</code> follow.</li>
     <li><b>Order:</b> the Worker ships first; the app's pull request merges after it is live. Until then the native app keeps using <code>/v1</code> with the key, so WHOOP never stops working.</li>
   </ul>
 
   <h3>Tests</h3>
   <ul>
     <li><b>The Worker's</b> (<code>npm test</code>, vitest on the Workers runtime), beside <code>test/routes/oauth.test.ts</code>, with WHOOP's answer stubbed and the limit a stand-in that says yes or no: <code>/v2/.../token</code> without a key and with APEX's address reaches WHOOP; with another address, 400 and WHOOP not asked; the limit says no, 429 and WHOOP not asked; <code>/v2/.../refresh</code> without a key reaches WHOOP; <code>/v1/auth/whoop/*</code> and the sync routes (<code>/v1/:table</code>) without the key are still 401.</li>
-    <li><b>The app's Mac tests</b> in <code>make fast</code>: the request has no key header and goes to <code>/v2</code>; a 429 is "try later", not a sign-out. The bats test goes with its script.</li>
+    <li><b>The app's Mac tests</b> in <code>make fast</code>: the request has no key header and goes to <code>/v2</code>; a 429 is "try later", not a sign-out. Rewritten, not only added to: <code>WhoopAccountTests</code>, <code>WhoopAccountRefreshTests</code> (its <code>/v1</code> paths and header check) and <code>WhoopFixtures</code>. The bats test goes with its script.</li>
   </ul>
 
   <h3>The jobs, once you OK it</h3>
@@ -404,7 +405,7 @@ table.compare th .tag { margin-left: 4px; }
 <section id="attest">
   <p class="eyebrow">Option App Attest's plan</p>
   <h2>If you keep App Attest: the plan of 10 December, as it was</h2>
-  <p class="muted">Kept whole so it can be picked up as written. Its open picks: the production change, and the libraries (A, B or C), for this option only.</p>
+  <p class="muted">Kept whole so it can be picked up as written. Its open picks: the production change, and the libraries (1, 2 or 3; they were A, B and C on 10 December), for this option only.</p>
 </section>
 
 <section id="flow">
@@ -496,22 +497,22 @@ table.compare th .tag { margin-left: 4px; }
   <p class="muted">The signatures themselves are checked with the Worker's built-in WebCrypto (P-256 and Apple's P-384 root), no library. Hashing is built in too. Apple's assertion signature comes DER-encoded and WebCrypto takes the raw form, so <code>app-attest.ts</code> converts it first (a few lines).</p>
   <div class="options">
     <div class="card optcard rec">
-      <div class="hd"><span class="ltr">A</span><span class="tag rec">Recommended</span></div>
+      <div class="hd"><span class="ltr">1</span><span class="tag rec">Recommended</span></div>
       <b><code>@peculiar/x509</code> + <code>cbor-x</code></b>
       <span class="muted small"><b>x509:</b> parses certificates, builds and checks a chain to a given root, reads an extension by its number (Apple's nonce), all on WebCrypto, so it runs on a Worker without Node. Widely used, maintained. <b>cbor-x:</b> the most used CBOR decoder for JavaScript, small, no Node needed; its fast path may build code at run time, which Workers forbid, and if the first test shows that, <code>cborg</code> takes its place. <b>Catch:</b> two dependencies to keep up to date; behind the one file.</span>
     </div>
     <div class="card optcard">
-      <div class="hd"><span class="ltr">B</span></div>
+      <div class="hd"><span class="ltr">2</span></div>
       <b>An all-in-one App Attest package</b>
       <span class="muted small">Packages such as <code>node-app-attest</code> do every step in one call. <b>Catch:</b> small, few maintainers, and built on Node's crypto, which a Worker only partly provides (<code>nodejs_compat</code>); a security check resting on a little-watched package is the wrong place to save code.</span>
     </div>
     <div class="card optcard">
-      <div class="hd"><span class="ltr">C</span></div>
+      <div class="hd"><span class="ltr">3</span></div>
       <b>No library: hand-written</b>
       <span class="muted small">Apple's CBOR is small, and the certificate checks could be written against WebCrypto. <b>Catch:</b> hand-written certificate parsing is where security bugs live. Not recommended.</span>
     </div>
   </div>
-  <div class="note"><p>A's Worker compatibility is from the libraries' own docs; the first test on the Worker's own test runner (<code>vitest-pool-workers</code>) proves it before anything else is built on it.</p></div>
+  <div class="note"><p>Pick 1's Worker compatibility is from the libraries' own docs; the first test on the Worker's own test runner (<code>vitest-pool-workers</code>) proves it before anything else is built on it.</p></div>
 </section>
 
 <section id="test">

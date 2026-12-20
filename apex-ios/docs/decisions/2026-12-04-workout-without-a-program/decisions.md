@@ -55,3 +55,5 @@ The lead's reading: none needed (`lead-durable/answers/2026-12-04-picks-page-ans
 - Swap is never offered on an added exercise, and here every exercise is added, so 4a's Swap pill leaves its place empty.
 - While the workout is empty, the pinned end button is tonal and disabled, and Reorder, Edit sets and Finish workout are disabled in •••: a workout with nothing in it is never finished, only discarded. 2a draws no button.
 - Home's Resume card for such a workout with none in it reads "No exercises yet".
+
+**Added 2026-12-20:** Ben, on the phone, his program past its last week: "I finished a program right now and I realize I can't start a workout without a program. I thought this was a feature we added." Up next, the card a finished program shows, never had the line: home-decisions 20c (Locked) draws its button alone, and `notes.md` says "not under Up next". It now has the same line under Choose next program, on Home and on the Workout tab. The line's words, style and place are the paused card's. Not decided: a way in on a running program's rest days, or between its last session and the end of its last week.

@@ -156,7 +156,7 @@ struct HomeRunTests {
                         title: "Pick your next program",
                         line: "Your history and PRs carry over.",
                         primary: "Choose next program",
-                        secondary: nil
+                        secondary: "Log a workout without a program"
                     )))
         #expect(home.subheader == "Pillars · Complete")
         #expect(home.week.map(\.mark) == [.none, .today, .none, .none, .none, .none, .none])

@@ -55,6 +55,25 @@ import Training
         #expect(try fixture.store.currentRun()?.openPause != nil)
     }
 
+    /// Past the run's last week, Up next has the line too, on both tabs (Ben, 2026-12-20: "I finished a program right
+    /// now and I realize I can't start a workout without a program"). It starts one, and the finished run stays.
+    @Test func upNextsLineStartsOneAndTheFinishedRunStays() throws {
+        let app = try fixture.app()
+        fixture.today.iso = "2026-10-19"
+        app.home.refresh()
+        guard case .loaded(.active(let home)) = app.home.program, case .upNext(let card) = home.today,
+            case .loaded(let tab) = app.workout.content, case .card(let tabCard, _) = tab.body
+        else { throw Unexpected() }
+        #expect(card.secondary == "Log a workout without a program")
+        #expect(tabCard == card)
+
+        app.home.secondary(of: home.today)
+
+        #expect(app.selectedTab == .workout)
+        #expect(try #require(app.workout.live).program == nil)
+        #expect(try fixture.store.currentRun() != nil)
+    }
+
     // MARK: - Home while it is open
 
     /// With no program running, Home resumes it in No Active Program's place.

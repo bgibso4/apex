@@ -137,13 +137,14 @@ import Training
         }
     }
 
-    /// The text action under that button. Under Start Workout it is Preview session; under Resume program it is
-    /// "Log a workout without a program": one starts, and the run stays paused (Ben, pick 6: it stands alone).
+    /// The text action under that button. Under Start Workout it is Preview session; under Resume program and
+    /// Choose next program it is "Log a workout without a program": one starts, and the run stays as it is, paused or
+    /// finished (Ben, pick 6: it stands alone).
     public func secondary(of today: TodayCard) {
         switch today {
         case .workout: showWorkout()
-        case .paused: startWithoutProgram()
-        case .upNext, .rest, .resume, .evening: break
+        case .paused, .upNext: startWithoutProgram()
+        case .rest, .resume, .evening: break
         }
     }
 

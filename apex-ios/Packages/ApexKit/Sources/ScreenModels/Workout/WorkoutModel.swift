@@ -136,7 +136,8 @@ import Training
     }
 
     /// The card's "Log a workout without a program", with no program running, or the run paused or
-    /// finished: a workout without one starts now, and the tab is then the workout, empty (plan 2026-12-04-workout-without-a-program).
+    /// finished: a workout without one starts now, and the tab is then the workout, empty
+    /// (plan 2026-12-04-workout-without-a-program).
     public func logWithoutProgram() {
         failureTitle = "Could not start the workout"
         failure = programs.startWorkoutWithoutProgram()

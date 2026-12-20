@@ -239,8 +239,8 @@ import Training
         }
     }
 
-    /// "Log a workout without a program", under No Active Program and the paused card: starts one now, where the
-    /// phone is, whether a run is on or not, and touches no run (Ben, pick 6: it stands alone). Nil when the write
+    /// "Log a workout without a program", under No Active Program, the paused card and Up next: starts one now,
+    /// where the phone is, whether a run is on or not, and touches no run (Ben, pick 6: it stands alone). Nil when the write
     /// went through; when it failed, the failure. The caller reads again.
     func startWorkoutWithoutProgram() -> StorageFailure? {
         StorageFailure.writing("Could not start the workout", logger: logger) {

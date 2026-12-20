@@ -6,8 +6,8 @@ import Testing
 import Training
 
 /// A workout without a program, started and logged (plan 2026-12-04-workout-without-a-program, PR B; Ben's picks,
-/// docs/decisions/2026-12-04-workout-without-a-program/): the line under No Active Program and under the paused
-/// card starts one, on Home and on the Workout tab; Home resumes it with or without a run; the live workout has
+/// docs/decisions/2026-12-04-workout-without-a-program/): the line under No Active Program, the paused card
+/// and Up next starts one, on Home and on the Workout tab; Home resumes it with or without a run; the live workout has
 /// no parts, an empty state, one "Add" while empty, Add set on every card, and a never-done exercise comes with
 /// one set. The Workout demo's Pillars on Thursday 2026-08-20, on the real store in memory.
 @MainActor struct WithoutProgramLiveTests {
@@ -72,6 +72,26 @@ import Training
         #expect(app.selectedTab == .workout)
         #expect(try #require(app.workout.live).program == nil)
         #expect(try fixture.store.currentRun() != nil)
+    }
+
+    /// Home resumes it on the finished run. Finished, its Done opens no Program review: it did no session of the run.
+    /// Home is then back on Up next.
+    @Test func finishedOnAFinishedRunItOpensNoReviewAndUpNextIsBack() throws {
+        let app = try fixture.app()
+        fixture.today.iso = "2026-10-19"
+        app.home.refresh()
+        app.workout.logWithoutProgram()
+        #expect(app.home.topCard == .resume("pillars"))
+        let live = try #require(app.workout.live)
+        add("back-squat", to: live)
+        live.askToFinish()
+        live.confirmFinish()
+        #expect(app.workout.complete != nil)
+
+        app.workout.done()
+
+        #expect(app.review == nil)
+        #expect(app.home.topCard == .upNext("pillars"))
     }
 
     // MARK: - Home while it is open

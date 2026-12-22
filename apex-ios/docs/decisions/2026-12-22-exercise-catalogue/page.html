@@ -185,7 +185,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
       <tr><td>3. The clock and added weight are code-only</td><td><code>Exercise.timing</code>, <code>Exercise.load</code>, never stored</td><td>Both follow from "counted by" and "weight" (step 1)</td></tr>
       <tr><td>4. Weight asked unless equipment is Bodyweight</td><td><code>takesWeight: equipment != .bodyweight</code> in the store</td><td>"Weight" on the exercise (steps 1, 2)</td></tr>
       <tr><td>5. Short equipment and muscle lists</td><td>Swift enums, and written into the database's checks</td><td>8 equipment and 4 muscles added (step 2)</td></tr>
-      <tr><td>6. A renamed or new built-in duplicates on import</td><td><code>OldIDs.exercises</code> maps 46 of the old app's 117 ids</td><td>Map every old id (step 5)</td></tr>
+      <tr><td>6. A renamed or new built-in duplicates on import</td><td><code>OldIDs.exercises</code> maps the 46 in your programs: 38 of the old library's 116 ids</td><td>Map every old id (step 5)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -234,7 +234,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
   <div class="cards">
     <div class="card">
       <h3>Counted by</h3>
-      <p><b>Reps</b> · <b>Time</b> (holds and carries move by 5 s, other timed work by 1 s, as today) · <b>Distance</b> · <b>A round</b> (a tick, your Core Circuit). The live card's clock runs for Time.</p>
+      <p><b>Reps</b> · <b>Time</b> (holds and carries move by 5 s, other timed work by 1 s, as today) · <b>Distance</b> · <b>A round</b> (a tick, your Core Circuit). The live card's clock runs for Time, with one exception: the Easy Run keeps its planned time and a tick, no clock, until its redesign (the run-logging decision), as built.</p>
       <div class="bars" id="barMeasure"></div>
       <p class="small">"Time or distance" machines (bike, air bike, rower) start as Time: pick 4.</p>
     </div>
@@ -257,7 +257,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
       <p class="small">No muscle at all, on purpose, as the Easy Run has none: Stationary Bike, Assault Bike, Shoulder Mobility Drill. Traps stay Upper back; a glute medius stays Glutes.</p>
     </div>
     <div class="card">
-      <h3>Six of the app's 46 change too</h3>
+      <h3>Seven of the app's 46 change too</h3>
       <ul class="small">
         <li>Dips and Weighted Pull-up: Other → <b>Bodyweight</b>, weight Added to body (they were Other only so they could take a weight).</li>
         <li>Landmine Explosive Row, Landmine Rotation → <b>Landmine</b>. Trap Bar Squat to Box Jump → <b>Trap bar</b>. Close-Stance Smith Squat → <b>Smith machine</b>. SkiErg Intervals → <b>Cardio machine</b>.</li>
@@ -280,7 +280,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
     <div class="r"><span>Lift type</span><span>Automatic ›</span></div>
     <div class="r"><span>Progression step</span><span>5 lb ›</span></div>
   </div>
-  <p class="small">A sketch, not the mock: the rows use the form's existing menu style. Edit exercise gets the same two rows. A timed exercise you add moves by 5 s (my call: most are holds).</p>
+  <p class="small">A sketch, not the mock: the rows use the form's existing menu style. Edit exercise gets the same two rows. On a built-in they start empty, meaning "as the library says"; what you set there wins over the library, and a program's plan still wins for its planned sets. A timed exercise you add moves by 5 s (my call: most are holds). Progression step follows Counted by: pounds when it takes a weight, seconds (5, 10, 15) for Time without weight, none for reps or distance without weight; changing Counted by resets the step to that kind's default (my calls).</p>
 </section>
 
 <section id="mapping">
@@ -297,7 +297,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
     <li><b>New built-ins</b> get an id from their new name (<code>pec-deck</code>), set once and never changed.</li>
     <li><b>History shows today's name</b> everywhere, including sessions done under the old one, because it looks the name up by id. No "was called" line (designed and deferred).</li>
     <li><b>Your own renames win.</b> A name you set in Edit exercise is kept over the library's, as now.</li>
-    <li><b>The old app's import</b> matches an old id first, then a name. Today 46 of the old app's 117 library ids are mapped. Step 5 maps the rest to their new built-ins (Pec Dec → <code>pec-deck</code>, Lat Pulldowns - Machine → <code>lat-pulldown-machine</code> …), with a test that every old id in the old app's library and programs lands on a built-in or is listed as left out. Without it a renamed one would come in twice.</li>
+    <li><b>The old app's import</b> matches an old id first, then a name. Today the 46 exercises of your programs are mapped, which covers 38 of the old app's 116 library ids. Step 5 maps the rest to their new built-ins (Pec Dec → <code>pec-deck</code>, Lat Pulldowns - Machine → <code>lat-pulldown-machine</code> …), with a test that every old id in the old app's library and programs lands on a built-in or is listed as left out. Without it a renamed one would come in twice.</li>
     <li><b>Something already added with a built-in's name</b> (say a Leg Extension you added in APEX Dev) stays as you made it: nothing merges it silently. If your real records are already in APEX, pick 6 adds a one-time merge.</li>
   </ul>
 </section>
@@ -306,10 +306,10 @@ th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
   <h2>The build, in six small pull requests</h2>
   <ol class="plan">
     <li><b>Counted by and Weight on the exercise.</b> Two properties replace takesWeight, timing and load; the 46 built-ins rewritten with them. Nothing on screen changes. Mac tests.</li>
-    <li><b>The database learns them, and the longer lists.</b> One migration rebuilds the added-exercise and edit tables with two new columns and the 15 equipment and 21 muscle words, copying every row; old rows get exactly what they behave as today (reps; None if Bodyweight, else Whole load). Tested against a copy of a database as it is now.</li>
+    <li><b>The database learns them, and the longer lists.</b> One migration rebuilds four tables (<code>exercise</code>, <code>exercise_muscle</code>, <code>exercise_edit</code>, <code>exercise_edit_muscle</code>), copying every row and keeping their links, as the v13 rebuild did. The two new columns, the 15 equipment and 21 muscle words, and the 15 s progression step join. An added exercise's row gets what it behaves as today (reps; None if Bodyweight, else Whole load); an edit of a built-in gets empty columns, so it keeps the built-in's own values (Dips stays Added to body, Copenhagen Plank stays timed). Tested against a copy of a database as it is now.</li>
     <li><b>New exercise and Edit exercise get the two rows</b>, and Add exercise and Swap start a never-done exercise as it says (the clock for Time, "+ lb" for Added). Its picture and a Mac test each.</li>
     <li><b>The library: 171.</b> The 125 added, the 16 renames, Deadlift a main lift; the catalogue starts from the library; All exercises and the pickers list them. A test that every program exercise is in it.</li>
-    <li><b>The old app's ids.</b> Every old id mapped; the import's test runs over the old app's whole library.</li>
+    <li><b>The old app's import.</b> Every old id mapped; an exercise the import still adds gets Counted by and Weight from the old library's input fields; the import's test runs over the old app's whole library.</li>
     <li><b>Only if pick 6 says so:</b> merge any added exercise that has a built-in's name into the built-in.</li>
   </ol>
   <p class="small">Order matters: 1 before 2 so the store has a shape to save; 2 before 3; 4 after 1 to 3 so every new built-in is held correctly from the day it appears; 5 before your records come over.</p>

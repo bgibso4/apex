@@ -1,0 +1,3688 @@
+{
+  "date": "2026-12-22",
+  "groups": [
+    "Chest",
+    "Back",
+    "Quads",
+    "Hamstrings, Glutes & Hips",
+    "Shoulders",
+    "Arms",
+    "Abs & Core",
+    "Calves",
+    "Conditioning & Cardio",
+    "Warm-up & Mobility"
+  ],
+  "groupsNote": "Page groups follow your sheet. The app's own body parts are fewer: Legs (quads, glutes, hamstrings, calves, adductors, hip flexors), Back, Chest, Shoulders, Arms, Core. Each exercise carries the app's muscles, so its body part follows.",
+  "vocabulary": {
+    "equipment": [
+      "barbell",
+      "dumbbell",
+      "cable",
+      "machine",
+      "bodyweight",
+      "kettlebell",
+      "other"
+    ],
+    "tracking": {
+      "weight-reps": "Weight × reps",
+      "reps": "Reps",
+      "added-weight-reps": "Added weight × reps",
+      "time": "Time",
+      "weight-distance": "Weight × distance",
+      "distance": "Distance",
+      "time-distance": "Time or distance",
+      "round": "A round, ticked"
+    },
+    "muscles": [
+      "adductors",
+      "biceps",
+      "calves",
+      "chest",
+      "core",
+      "forearms",
+      "frontDelts",
+      "glutes",
+      "hamstrings",
+      "hipFlexors",
+      "lats",
+      "lowerBack",
+      "quads",
+      "rearDelts",
+      "sideDelts",
+      "triceps",
+      "upperBack"
+    ]
+  },
+  "counts": {
+    "existing": 46,
+    "fromSheet": 78,
+    "proposed": 47,
+    "total": 171,
+    "sheetEntries": 108,
+    "sheetEntriesInApp": 27,
+    "renamed": 15
+  },
+  "gaps": {
+    "kind": "Timed or by distance: New exercise has no way to say so yet, and Add exercise starts a never-done one as reps.",
+    "weight": "Takes no weight, but an exercise you add asks for one unless its equipment is Bodyweight.",
+    "equipment": "The app's equipment list has no word for this; filed under Other or Machine."
+  },
+  "exercises": [
+    {
+      "name": "Bench Press",
+      "proposedName": null,
+      "status": "existing",
+      "id": "bench-press",
+      "group": "Chest",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [
+        "Bench"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Incline Bench Press",
+      "proposedName": null,
+      "status": "existing",
+      "id": "incline-bench-press",
+      "group": "Chest",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Incline Bench - BB"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Incline DB Press",
+      "proposedName": "Incline Bench Press (Dumbbell)",
+      "status": "existing",
+      "id": "incline-db-press",
+      "group": "Chest",
+      "equipment": "dumbbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Incline Bench - DB"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Dips",
+      "proposedName": "Dip",
+      "status": "existing",
+      "id": "dips",
+      "group": "Chest",
+      "equipment": "other",
+      "tracking": "added-weight-reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [
+        "Dips"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Plyo Push-up",
+      "proposedName": null,
+      "status": "existing",
+      "id": "plyo-push-up",
+      "group": "Chest",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Barbell Row",
+      "proposedName": null,
+      "status": "existing",
+      "id": "barbell-row",
+      "group": "Back",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "BB Rows"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hammer Row",
+      "proposedName": null,
+      "status": "existing",
+      "id": "hammer-row",
+      "group": "Back",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Hammer Row"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lat Pulldown",
+      "proposedName": "Lat Pulldown (Cable)",
+      "status": "existing",
+      "id": "lat-pulldown",
+      "group": "Back",
+      "equipment": "cable",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Lat Pulldowns"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Weighted Pull-up",
+      "proposedName": null,
+      "status": "existing",
+      "id": "weighted-pull-up",
+      "group": "Back",
+      "equipment": "other",
+      "tracking": "added-weight-reps",
+      "muscles": [
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Pullups"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Landmine Explosive Row",
+      "proposedName": null,
+      "status": "existing",
+      "id": "landmine-explosive-row",
+      "group": "Back",
+      "equipment": "other",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "KB Swings (Heavy)",
+      "proposedName": "Kettlebell Swing (Heavy)",
+      "status": "existing",
+      "id": "kb-swings-heavy",
+      "group": "Back",
+      "equipment": "kettlebell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes",
+        "hamstrings",
+        "lowerBack"
+      ],
+      "sheetNames": [
+        "KT Swings"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Snatch-Grip High Pull",
+      "proposedName": null,
+      "status": "existing",
+      "id": "snatch-grip-high-pull",
+      "group": "Back",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "upperBack",
+        "sideDelts",
+        "glutes",
+        "hamstrings"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "DB Hang High Pull",
+      "proposedName": "Hang High Pull (Dumbbell)",
+      "status": "existing",
+      "id": "db-hang-high-pull",
+      "group": "Back",
+      "equipment": "dumbbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "upperBack",
+        "sideDelts",
+        "glutes",
+        "hamstrings"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Back Squat",
+      "proposedName": null,
+      "status": "existing",
+      "id": "back-squat",
+      "group": "Quads",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Squat"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Zercher Squat",
+      "proposedName": null,
+      "status": "existing",
+      "id": "zercher-squat",
+      "group": "Quads",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Bulgarian Split Squat",
+      "proposedName": null,
+      "status": "existing",
+      "id": "bulgarian-split-squat",
+      "group": "Quads",
+      "equipment": "dumbbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Close-Stance Smith Squat",
+      "proposedName": "Close-Stance Squat (Smith Machine)",
+      "status": "existing",
+      "id": "close-stance-smith-squat",
+      "group": "Quads",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Cossack Squat",
+      "proposedName": "Cossack Squat (Kettlebell)",
+      "status": "existing",
+      "id": "cossack-squat",
+      "group": "Quads",
+      "equipment": "kettlebell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "adductors"
+      ],
+      "sheetNames": [
+        "Cossack Squat"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Cossack Squat (BW)",
+      "proposedName": "Cossack Squat (Bodyweight)",
+      "status": "existing",
+      "id": "cossack-squat-bw",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "adductors"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Box Jump",
+      "proposedName": null,
+      "status": "existing",
+      "id": "box-jump",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Box Jumps"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "One-Foot Lateral Box Jump",
+      "proposedName": null,
+      "status": "existing",
+      "id": "one-foot-lateral-box-jump",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Step-Out Squat",
+      "proposedName": null,
+      "status": "existing",
+      "id": "step-out-squat",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Trap Bar Squat to Box Jump",
+      "proposedName": null,
+      "status": "existing",
+      "id": "trap-bar-squat-to-box-jump",
+      "group": "Quads",
+      "equipment": "other",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Romanian Deadlift",
+      "proposedName": null,
+      "status": "existing",
+      "id": "romanian-deadlift",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings",
+        "glutes",
+        "lowerBack"
+      ],
+      "sheetNames": [
+        "RDL"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hip Thrust",
+      "proposedName": null,
+      "status": "existing",
+      "id": "hip-thrust",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [
+        "Hip Thrusts"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lying Leg Curl",
+      "proposedName": null,
+      "status": "existing",
+      "id": "lying-leg-curl",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings"
+      ],
+      "sheetNames": [
+        "Lying Leg Curl"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hip Abduction",
+      "proposedName": "Hip Abduction (Machine)",
+      "status": "existing",
+      "id": "hip-abduction",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [
+        "Hip Abductors"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hip Adduction",
+      "proposedName": "Hip Adduction (Machine)",
+      "status": "existing",
+      "id": "hip-adduction",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "adductors"
+      ],
+      "sheetNames": [
+        "Hip Adductors"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hip Flexor Curl",
+      "proposedName": null,
+      "status": "existing",
+      "id": "hip-flexor-curl",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "other",
+      "tracking": "weight-reps",
+      "muscles": [
+        "hipFlexors"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Overhead Press",
+      "proposedName": null,
+      "status": "existing",
+      "id": "overhead-press",
+      "group": "Shoulders",
+      "equipment": "barbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "OHP"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lateral Raises",
+      "proposedName": "Lateral Raise (Dumbbell)",
+      "status": "existing",
+      "id": "lateral-raises",
+      "group": "Shoulders",
+      "equipment": "dumbbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "sideDelts"
+      ],
+      "sheetNames": [
+        "Lateral Raises"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Face Pulls",
+      "proposedName": "Face Pull",
+      "status": "existing",
+      "id": "face-pulls",
+      "group": "Shoulders",
+      "equipment": "cable",
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts",
+        "upperBack"
+      ],
+      "sheetNames": [
+        "Face Pulls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "DB Curls",
+      "proposedName": "Bicep Curl (Dumbbell)",
+      "status": "existing",
+      "id": "db-curls",
+      "group": "Arms",
+      "equipment": "dumbbell",
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Tricep Pushdown",
+      "proposedName": null,
+      "status": "existing",
+      "id": "tricep-pushdown",
+      "group": "Arms",
+      "equipment": "cable",
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps"
+      ],
+      "sheetNames": [
+        "Tri Pushdowns"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Overhead Tricep Extension",
+      "proposedName": "Overhead Tricep Extension (Cable)",
+      "status": "existing",
+      "id": "overhead-tricep-extension",
+      "group": "Arms",
+      "equipment": "cable",
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps"
+      ],
+      "sheetNames": [
+        "Overhead Tri Extensions"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Copenhagen Plank",
+      "proposedName": null,
+      "status": "existing",
+      "id": "copenhagen-plank",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "tracking": "time",
+      "muscles": [
+        "core",
+        "adductors"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Core Circuit",
+      "proposedName": null,
+      "status": "existing",
+      "id": "core-circuit",
+      "group": "Abs & Core",
+      "equipment": "other",
+      "tracking": "round",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Landmine Rotation",
+      "proposedName": null,
+      "status": "existing",
+      "id": "landmine-rotation",
+      "group": "Abs & Core",
+      "equipment": "other",
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Farmer's Carry",
+      "proposedName": null,
+      "status": "existing",
+      "id": "farmers-carry",
+      "group": "Abs & Core",
+      "equipment": "dumbbell",
+      "tracking": "weight-distance",
+      "muscles": [
+        "core",
+        "forearms"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Standing Calf Raises",
+      "proposedName": "Standing Calf Raise",
+      "status": "existing",
+      "id": "standing-calf-raises",
+      "group": "Calves",
+      "equipment": "machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "calves"
+      ],
+      "sheetNames": [
+        "Standing Calf Raises"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Pogo Hops",
+      "proposedName": null,
+      "status": "existing",
+      "id": "pogo-hops",
+      "group": "Calves",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "calves"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Easy Run",
+      "proposedName": null,
+      "status": "existing",
+      "id": "easy-run",
+      "group": "Conditioning & Cardio",
+      "equipment": "other",
+      "tracking": "time",
+      "muscles": [],
+      "sheetNames": [
+        "Treadmill Run",
+        "Run"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Sprints",
+      "proposedName": null,
+      "status": "existing",
+      "id": "sprints",
+      "group": "Conditioning & Cardio",
+      "equipment": "bodyweight",
+      "tracking": "distance",
+      "muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Sprints"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "SkiErg Intervals",
+      "proposedName": null,
+      "status": "existing",
+      "id": "skierg-intervals",
+      "group": "Conditioning & Cardio",
+      "equipment": "machine",
+      "tracking": "distance",
+      "muscles": [
+        "lats",
+        "triceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hip Mobility Flow",
+      "proposedName": null,
+      "status": "existing",
+      "id": "hip-mobility-flow",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "tracking": "time",
+      "muscles": [
+        "glutes",
+        "hipFlexors"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "90/90 Hip IR Lift-off",
+      "proposedName": null,
+      "status": "existing",
+      "id": "90-90-hip-ir-lift-off",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "tracking": "reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Incline Bench Press (Smith Machine)",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "machine",
+      "equipmentReally": "Smith machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Smith Incline Bench"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Cable Fly",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest"
+      ],
+      "sheetNames": [
+        "Cable Flys"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Pec Deck",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest"
+      ],
+      "sheetNames": [
+        "Pec Dec"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Incline Press (Hammer Strength)",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Hammer Incline Press"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Push-up",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [
+        "Pushups"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Bench Press (Dumbbell)",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [
+        "Flat Bench - DB"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Arm Cable Fly",
+      "status": "sheet",
+      "group": "Chest",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest"
+      ],
+      "sheetNames": [
+        "One Arm Cable Fly"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Pull-up",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [
+        "BW Pullups"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Seated Cable Row",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Cable Row"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lat Pulldown (Machine)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Lat Pulldowns - Machine"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lat Pullover (Cable)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats"
+      ],
+      "sheetNames": [
+        "Lat Pullovers"
+      ],
+      "gaps": [],
+      "note": "Cable or dumbbell; cable assumed"
+    },
+    {
+      "name": "Bent-Over Row (Smith Machine)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "machine",
+      "equipmentReally": "Smith machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Smith Machine Rows"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Shrug (Barbell)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "upperBack"
+      ],
+      "sheetNames": [
+        "BB Shrugs"
+      ],
+      "gaps": [],
+      "note": "Traps count as upper back"
+    },
+    {
+      "name": "Seated Row (Technogym)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Techno Seated Row"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Low Row (Machine)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "Low Row"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Shrug (Dumbbell)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "upperBack"
+      ],
+      "sheetNames": [
+        "Shrugs - DB"
+      ],
+      "gaps": [],
+      "note": "Traps count as upper back"
+    },
+    {
+      "name": "Single-Arm Lat Pulldown (Cable)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats"
+      ],
+      "sheetNames": [
+        "One Arm Cable Lat Pulls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "T-Bar Row",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "other",
+      "equipmentReally": "T-bar or landmine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [
+        "T-Bar Row"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": "T-bar or landmine"
+    },
+    {
+      "name": "Deadlift",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings",
+        "glutes",
+        "lowerBack"
+      ],
+      "sheetNames": [
+        "Deadlift"
+      ],
+      "gaps": [],
+      "note": "A main lift candidate"
+    },
+    {
+      "name": "Dumbbell Row (Overhead)",
+      "status": "sheet",
+      "group": "Back",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack"
+      ],
+      "sheetNames": [
+        "DB Row - Overhead"
+      ],
+      "gaps": [],
+      "note": "What it was isn't clear from the sheet: rename to taste"
+    },
+    {
+      "name": "Leg Extension",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads"
+      ],
+      "sheetNames": [
+        "Leg Extension"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Jump Lunge",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Jump Lunges"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Split Squat (Kettlebell)",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Split Squats - KT"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Leg Step-Down Squat",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "One Leg Step Down Squat"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Leg Explosive Jump",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "One Leg Explosive Jump"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Leg Press",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Leg Press"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lunge (Barbell)",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Lunges - BB"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lunge (Kettlebell)",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Lunges - KT"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hack Squat",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Hack Squat"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Reverse Hack Squat",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [
+        "Hack Squat - Front"
+      ],
+      "gaps": [],
+      "note": "Facing the pad: taken as your Hack Squat - Front"
+    },
+    {
+      "name": "Sled Push",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "other",
+      "equipmentReally": "Sled",
+      "tracking": "weight-distance",
+      "muscles": [
+        "quads",
+        "glutes",
+        "calves"
+      ],
+      "sheetNames": [
+        "Sled Push"
+      ],
+      "gaps": [
+        "kind",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Side-to-Side Jumps",
+      "status": "sheet",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "calves"
+      ],
+      "sheetNames": [
+        "Side to Side Jumps"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Glute Medius Raise",
+      "status": "sheet",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "other",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [
+        "Glute Medius Raise"
+      ],
+      "gaps": [],
+      "note": "What you did is unknown: rename to taste"
+    },
+    {
+      "name": "Nordic Hamstring Curl",
+      "status": "sheet",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "hamstrings"
+      ],
+      "sheetNames": [
+        "Nordics"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Leg Standing Leg Curl",
+      "status": "sheet",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings"
+      ],
+      "sheetNames": [
+        "Standing One Leg Ham Curl"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Side Plank",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Side plank"
+      ],
+      "gaps": [
+        "kind"
+      ],
+      "note": "On your sheet under Hamstrings/Glutes; moved to Core"
+    },
+    {
+      "name": "Glute Kickback (Cable)",
+      "status": "sheet",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [
+        "Cable Kick Backs"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Rear Delt Fly (Dumbbell)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [
+        "Rear delt flys"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Shoulder Press (Dumbbell)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Shoulder Press - DB"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Arnold Press",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "sideDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Arnold Press"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Shoulder Press (Hammer Strength)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [
+        "Hammer Shoulder"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Reverse Cable Crossover",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [
+        "Reverse Cable Crossover"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lateral Raise (Cable)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "sideDelts"
+      ],
+      "sheetNames": [
+        "Lateral Flys - Cable"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Arm Reverse Cable Crossover",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [
+        "Rev Cable X - One Arm"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "External Rotation (Dumbbell)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [
+        "Rotator Cuff - DB"
+      ],
+      "gaps": [],
+      "note": "No rotator-cuff muscle in the app; rear delts nearest"
+    },
+    {
+      "name": "Rotator Cuff (Luke)",
+      "status": "sheet",
+      "group": "Shoulders",
+      "equipment": "other",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [
+        "Rotator Cuff - Luke"
+      ],
+      "gaps": [],
+      "note": "Luke's variation: name kept as you wrote it"
+    },
+    {
+      "name": "Dragon Flag",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Dragonflys"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Reverse Crunch",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Reverse Crunch"
+      ],
+      "gaps": [],
+      "note": "Taken as a low-ab crunch: knees to chest"
+    },
+    {
+      "name": "Hanging Leg Raise",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core",
+        "hipFlexors"
+      ],
+      "sheetNames": [
+        "Hanging Leg Raises"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Cable Crunch",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Cable Ab Crunch"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Russian Twist (Kettlebell)",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Russian Twists - KT"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Cable Twist",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Cable Twists"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Decline Sit-up",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Decline Situp"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Lateral Cable Extension",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Lateral Cable Ex"
+      ],
+      "gaps": [],
+      "note": "What it was isn't clear from the sheet: rename to taste"
+    },
+    {
+      "name": "Medicine Ball Slam",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "other",
+      "equipmentReally": "Medicine ball",
+      "tracking": "weight-reps",
+      "muscles": [
+        "core",
+        "lats"
+      ],
+      "sheetNames": [
+        "Medicine Ball Throw Downs",
+        "Med Ball Slams"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Weighted Side Crunch",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Weighted side crunch"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Decline Russian Twist",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Decline Russian Twists"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Suitcase Carry",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-distance",
+      "muscles": [
+        "core",
+        "forearms"
+      ],
+      "sheetNames": [
+        "One Handed Farmers Carry"
+      ],
+      "gaps": [
+        "kind"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Neck-Fixed Twist",
+      "status": "sheet",
+      "group": "Abs & Core",
+      "equipment": "other",
+      "equipmentReally": "None or a plate",
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [
+        "Neck Fixed Twists"
+      ],
+      "gaps": [
+        "weight",
+        "equipment"
+      ],
+      "note": "No neck muscle in the app; core nearest"
+    },
+    {
+      "name": "Incline Bicep Curl (Dumbbell)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [
+        "Incline Curls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Bicep Curl (Barbell)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [
+        "Standing Bicep Curls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Close-Grip Push-up",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "sheetNames": [
+        "Close grip pushups"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Preacher Curl",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "other",
+      "equipmentReally": "EZ bar or machine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [
+        "Preacher Curl"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": "EZ bar or machine"
+    },
+    {
+      "name": "Bicep Curl (Cable)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [
+        "Cable Curls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Wrist Curl (Dumbbell)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "forearms"
+      ],
+      "sheetNames": [
+        "Forearm Curls"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Skull Crusher (EZ Bar)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "other",
+      "equipmentReally": "EZ bar",
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps"
+      ],
+      "sheetNames": [
+        "Skull Crushers"
+      ],
+      "gaps": [
+        "equipment"
+      ],
+      "note": "EZ bar"
+    },
+    {
+      "name": "Seated Dip (Machine)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "sheetNames": [
+        "Seated Dip"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hammer Curl",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps",
+        "forearms"
+      ],
+      "sheetNames": [
+        "Hammer Curl"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Fixed-Elbow Curl",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "other",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "biceps"
+      ],
+      "sheetNames": [
+        "Fixed-Elbow Curl"
+      ],
+      "gaps": [],
+      "note": "What it was isn't clear from the sheet: rename to taste"
+    },
+    {
+      "name": "Single-Arm Tricep Extension (Cable)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps"
+      ],
+      "sheetNames": [
+        "One Arm Tri Ex"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Overhead Tricep Extension (Dumbbell)",
+      "status": "sheet",
+      "group": "Arms",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps"
+      ],
+      "sheetNames": [
+        "Overhead DB Tri Ex"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Seated Calf Raise",
+      "status": "sheet",
+      "group": "Calves",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "calves"
+      ],
+      "sheetNames": [
+        "Seated Calf Raises"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Stationary Bike",
+      "status": "sheet",
+      "group": "Conditioning & Cardio",
+      "equipment": "machine",
+      "equipmentReally": "Bike",
+      "tracking": "time-distance",
+      "muscles": [],
+      "sheetNames": [
+        "Stationary Bike"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": "Warm-up and cardio both"
+    },
+    {
+      "name": "Jump Rope",
+      "status": "sheet",
+      "group": "Conditioning & Cardio",
+      "equipment": "other",
+      "equipmentReally": "Jump rope",
+      "tracking": "time",
+      "muscles": [
+        "calves"
+      ],
+      "sheetNames": [
+        "Jump Rope"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": "Warm-up and cardio both"
+    },
+    {
+      "name": "Shoulder Mobility Drill",
+      "status": "sheet",
+      "group": "Warm-up & Mobility",
+      "equipment": "other",
+      "equipmentReally": "Band or none",
+      "tracking": "time",
+      "muscles": [],
+      "sheetNames": [
+        "Shoulder Mobility Drill"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Assault Bike",
+      "status": "sheet",
+      "group": "Conditioning & Cardio",
+      "equipment": "machine",
+      "equipmentReally": "Air bike",
+      "tracking": "time-distance",
+      "muscles": [],
+      "sheetNames": [
+        "Assault Bike"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Rowing Machine",
+      "status": "sheet",
+      "group": "Conditioning & Cardio",
+      "equipment": "machine",
+      "equipmentReally": "Rowing machine",
+      "tracking": "time-distance",
+      "muscles": [
+        "lats",
+        "quads"
+      ],
+      "sheetNames": [
+        "Rows"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": "Your \"Rows\" under Warm Up: the rowing machine"
+    },
+    {
+      "name": "Clamshell",
+      "status": "sheet",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [
+        "Clam Shells"
+      ],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Close-Grip Bench Press",
+      "status": "new",
+      "group": "Chest",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Dumbbell Fly",
+      "status": "new",
+      "group": "Chest",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Chest Press (Machine)",
+      "status": "new",
+      "group": "Chest",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "chest",
+        "triceps",
+        "frontDelts"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Chin-up",
+      "status": "new",
+      "group": "Back",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Arm Dumbbell Row",
+      "status": "new",
+      "group": "Back",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats",
+        "upperBack",
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Chest-Supported Row (Dumbbell)",
+      "status": "new",
+      "group": "Back",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "upperBack",
+        "lats",
+        "rearDelts"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Straight-Arm Pulldown",
+      "status": "new",
+      "group": "Back",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "lats"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Inverted Row",
+      "status": "new",
+      "group": "Back",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "upperBack",
+        "lats",
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Trap Bar Deadlift",
+      "status": "new",
+      "group": "Back",
+      "equipment": "other",
+      "equipmentReally": "Trap bar",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings",
+        "lowerBack"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Power Clean",
+      "status": "new",
+      "group": "Back",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings",
+        "glutes",
+        "upperBack"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Front Squat",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Goblet Squat",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Walking Lunge (Dumbbell)",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Reverse Lunge (Dumbbell)",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Step-up (Dumbbell)",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Wall Sit",
+      "status": "new",
+      "group": "Quads",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Seated Leg Curl",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Leg RDL (Dumbbell)",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Good Morning",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "hamstrings",
+        "lowerBack",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Back Extension",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "lowerBack",
+        "glutes",
+        "hamstrings"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": "Holding a plate makes it weighted"
+    },
+    {
+      "name": "Glute Bridge",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Sumo Deadlift",
+      "status": "new",
+      "group": "Hamstrings, Glutes & Hips",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "glutes",
+        "hamstrings",
+        "adductors",
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Push Press",
+      "status": "new",
+      "group": "Shoulders",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "triceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Landmine Press",
+      "status": "new",
+      "group": "Shoulders",
+      "equipment": "other",
+      "equipmentReally": "Landmine",
+      "tracking": "weight-reps",
+      "muscles": [
+        "frontDelts",
+        "chest",
+        "triceps"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Rear Delt Fly (Machine)",
+      "status": "new",
+      "group": "Shoulders",
+      "equipment": "machine",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "rearDelts"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": "The pec deck turned round"
+    },
+    {
+      "name": "Reverse Curl",
+      "status": "new",
+      "group": "Arms",
+      "equipment": "barbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "forearms",
+        "biceps"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Dead Hang",
+      "status": "new",
+      "group": "Arms",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "forearms"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind"
+      ],
+      "note": "Grip"
+    },
+    {
+      "name": "Plank",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Ab Wheel Rollout",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "other",
+      "equipmentReally": "Ab wheel",
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "weight",
+        "equipment"
+      ],
+      "note": "In the old app's library"
+    },
+    {
+      "name": "Pallof Press",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "cable",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Dead Bug",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Hollow Hold",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Turkish Get-up",
+      "status": "new",
+      "group": "Abs & Core",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "core",
+        "frontDelts",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Single-Leg Calf Raise (Dumbbell)",
+      "status": "new",
+      "group": "Calves",
+      "equipment": "dumbbell",
+      "equipmentReally": null,
+      "tracking": "weight-reps",
+      "muscles": [
+        "calves"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Tibialis Raise",
+      "status": "new",
+      "group": "Calves",
+      "equipment": "other",
+      "equipmentReally": "Tib bar or plate",
+      "tracking": "reps",
+      "muscles": [],
+      "sheetNames": [],
+      "gaps": [
+        "weight",
+        "equipment"
+      ],
+      "note": "Shins: no muscle in the app for them"
+    },
+    {
+      "name": "Sled Pull",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "other",
+      "equipmentReally": "Sled",
+      "tracking": "weight-distance",
+      "muscles": [
+        "hamstrings",
+        "glutes",
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Burpee",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "chest",
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Wall Ball",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "other",
+      "equipmentReally": "Medicine ball",
+      "tracking": "weight-reps",
+      "muscles": [
+        "quads",
+        "glutes",
+        "frontDelts"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Battle Ropes",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "other",
+      "equipmentReally": "Battle ropes",
+      "tracking": "time",
+      "muscles": [
+        "frontDelts",
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Broad Jump",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": "In the old app's library"
+    },
+    {
+      "name": "Stair Climber",
+      "status": "new",
+      "group": "Conditioning & Cardio",
+      "equipment": "machine",
+      "equipmentReally": "Stair climber",
+      "tracking": "time",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Band Pull-Apart",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "other",
+      "equipmentReally": "Band",
+      "tracking": "reps",
+      "muscles": [
+        "rearDelts",
+        "upperBack"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "weight",
+        "equipment"
+      ],
+      "note": ""
+    },
+    {
+      "name": "World's Greatest Stretch",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "hipFlexors"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Couch Stretch",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "time",
+      "muscles": [
+        "hipFlexors",
+        "quads"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "kind"
+      ],
+      "note": ""
+    },
+    {
+      "name": "Open Book (Thoracic)",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "upperBack"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Bird Dog",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "bodyweight",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "core",
+        "glutes"
+      ],
+      "sheetNames": [],
+      "gaps": [],
+      "note": ""
+    },
+    {
+      "name": "Kettlebell Halo",
+      "status": "new",
+      "group": "Warm-up & Mobility",
+      "equipment": "kettlebell",
+      "equipmentReally": null,
+      "tracking": "reps",
+      "muscles": [
+        "frontDelts",
+        "core"
+      ],
+      "sheetNames": [],
+      "gaps": [
+        "weight"
+      ],
+      "note": ""
+    }
+  ],
+  "sheet": [
+    {
+      "group": "Chest",
+      "name": "Bench",
+      "inApp": true,
+      "exercise": "Bench Press",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Smith Incline Bench",
+      "inApp": false,
+      "exercise": "Incline Bench Press (Smith Machine)",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Incline Bench - DB",
+      "inApp": true,
+      "exercise": "Incline Bench Press (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Dips",
+      "inApp": true,
+      "exercise": "Dip",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Cable Flys",
+      "inApp": false,
+      "exercise": "Cable Fly",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Pec Dec",
+      "inApp": false,
+      "exercise": "Pec Deck",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Hammer Incline Press",
+      "inApp": false,
+      "exercise": "Incline Press (Hammer Strength)",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Pushups",
+      "inApp": false,
+      "exercise": "Push-up",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Flat Bench - DB",
+      "inApp": false,
+      "exercise": "Bench Press (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "Incline Bench - BB",
+      "inApp": true,
+      "exercise": "Incline Bench Press",
+      "note": ""
+    },
+    {
+      "group": "Chest",
+      "name": "One Arm Cable Fly",
+      "inApp": false,
+      "exercise": "Single-Arm Cable Fly",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Pullups",
+      "inApp": true,
+      "exercise": "Weighted Pull-up",
+      "note": "Taken as the app's Weighted Pull-up (added weight can be +0); BW Pullups is listed on its own."
+    },
+    {
+      "group": "Back",
+      "name": "BW Pullups",
+      "inApp": false,
+      "exercise": "Pull-up",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Hammer Row",
+      "inApp": true,
+      "exercise": "Hammer Row",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Cable Row",
+      "inApp": false,
+      "exercise": "Seated Cable Row",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Lat Pulldowns - Machine",
+      "inApp": false,
+      "exercise": "Lat Pulldown (Machine)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Lat Pullovers",
+      "inApp": false,
+      "exercise": "Lat Pullover (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Smith Machine Rows",
+      "inApp": false,
+      "exercise": "Bent-Over Row (Smith Machine)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "BB Shrugs",
+      "inApp": false,
+      "exercise": "Shrug (Barbell)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Techno Seated Row",
+      "inApp": false,
+      "exercise": "Seated Row (Technogym)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Low Row",
+      "inApp": false,
+      "exercise": "Low Row (Machine)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Shrugs - DB",
+      "inApp": false,
+      "exercise": "Shrug (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "KT Swings",
+      "inApp": true,
+      "exercise": "Kettlebell Swing (Heavy)",
+      "note": "The app has one kettlebell swing, KB Swings (Heavy)."
+    },
+    {
+      "group": "Back",
+      "name": "One Arm Cable Lat Pulls",
+      "inApp": false,
+      "exercise": "Single-Arm Lat Pulldown (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Lat Pulldowns",
+      "inApp": true,
+      "exercise": "Lat Pulldown (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "BB Rows",
+      "inApp": true,
+      "exercise": "Barbell Row",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "T-Bar Row",
+      "inApp": false,
+      "exercise": "T-Bar Row",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "Deadlift",
+      "inApp": false,
+      "exercise": "Deadlift",
+      "note": ""
+    },
+    {
+      "group": "Back",
+      "name": "DB Row - Overhead",
+      "inApp": false,
+      "exercise": "Dumbbell Row (Overhead)",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Squat",
+      "inApp": true,
+      "exercise": "Back Squat",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Leg Extension",
+      "inApp": false,
+      "exercise": "Leg Extension",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Jump Lunges",
+      "inApp": false,
+      "exercise": "Jump Lunge",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Split Squats - KT",
+      "inApp": false,
+      "exercise": "Split Squat (Kettlebell)",
+      "note": "Not the app's Bulgarian Split Squat (rear foot raised): listed on its own."
+    },
+    {
+      "group": "Quads",
+      "name": "One Leg Step Down Squat",
+      "inApp": false,
+      "exercise": "Single-Leg Step-Down Squat",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Box Jumps",
+      "inApp": true,
+      "exercise": "Box Jump",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "One Leg Explosive Jump",
+      "inApp": false,
+      "exercise": "Single-Leg Explosive Jump",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Leg Press",
+      "inApp": false,
+      "exercise": "Leg Press",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Lunges - BB",
+      "inApp": false,
+      "exercise": "Lunge (Barbell)",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Lunges - KT",
+      "inApp": false,
+      "exercise": "Lunge (Kettlebell)",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Hack Squat",
+      "inApp": false,
+      "exercise": "Hack Squat",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Hack Squat - Front",
+      "inApp": false,
+      "exercise": "Reverse Hack Squat",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Cossack Squat",
+      "inApp": true,
+      "exercise": "Cossack Squat (Kettlebell)",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Sled Push",
+      "inApp": false,
+      "exercise": "Sled Push",
+      "note": ""
+    },
+    {
+      "group": "Quads",
+      "name": "Side to Side Jumps",
+      "inApp": false,
+      "exercise": "Side-to-Side Jumps",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Glute Medius Raise",
+      "inApp": false,
+      "exercise": "Glute Medius Raise",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Nordics",
+      "inApp": false,
+      "exercise": "Nordic Hamstring Curl",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "RDL",
+      "inApp": true,
+      "exercise": "Romanian Deadlift",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Lying Leg Curl",
+      "inApp": true,
+      "exercise": "Lying Leg Curl",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Standing One Leg Ham Curl",
+      "inApp": false,
+      "exercise": "Single-Leg Standing Leg Curl",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Side plank",
+      "inApp": false,
+      "exercise": "Side Plank",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Hip Thrusts",
+      "inApp": true,
+      "exercise": "Hip Thrust",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Hip Adductors",
+      "inApp": true,
+      "exercise": "Hip Adduction (Machine)",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Hip Abductors",
+      "inApp": true,
+      "exercise": "Hip Abduction (Machine)",
+      "note": ""
+    },
+    {
+      "group": "Hamstrings/Glutes",
+      "name": "Cable Kick Backs",
+      "inApp": false,
+      "exercise": "Glute Kickback (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "OHP",
+      "inApp": true,
+      "exercise": "Overhead Press",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Lateral Raises",
+      "inApp": true,
+      "exercise": "Lateral Raise (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Rear delt flys",
+      "inApp": false,
+      "exercise": "Rear Delt Fly (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Shoulder Press - DB",
+      "inApp": false,
+      "exercise": "Shoulder Press (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Face Pulls",
+      "inApp": true,
+      "exercise": "Face Pull",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Arnold Press",
+      "inApp": false,
+      "exercise": "Arnold Press",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Hammer Shoulder",
+      "inApp": false,
+      "exercise": "Shoulder Press (Hammer Strength)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Reverse Cable Crossover",
+      "inApp": false,
+      "exercise": "Reverse Cable Crossover",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Lateral Flys - Cable",
+      "inApp": false,
+      "exercise": "Lateral Raise (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Rev Cable X - One Arm",
+      "inApp": false,
+      "exercise": "Single-Arm Reverse Cable Crossover",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Rotator Cuff - DB",
+      "inApp": false,
+      "exercise": "External Rotation (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Shoulders",
+      "name": "Rotator Cuff - Luke",
+      "inApp": false,
+      "exercise": "Rotator Cuff (Luke)",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Dragonflys",
+      "inApp": false,
+      "exercise": "Dragon Flag",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Reverse Crunch",
+      "inApp": false,
+      "exercise": "Reverse Crunch",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Hanging Leg Raises",
+      "inApp": false,
+      "exercise": "Hanging Leg Raise",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Cable Ab Crunch",
+      "inApp": false,
+      "exercise": "Cable Crunch",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Russian Twists - KT",
+      "inApp": false,
+      "exercise": "Russian Twist (Kettlebell)",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Cable Twists",
+      "inApp": false,
+      "exercise": "Cable Twist",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Decline Situp",
+      "inApp": false,
+      "exercise": "Decline Sit-up",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Lateral Cable Ex",
+      "inApp": false,
+      "exercise": "Lateral Cable Extension",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Medicine Ball Throw Downs",
+      "inApp": false,
+      "exercise": "Medicine Ball Slam",
+      "note": "Taken as the same movement as Med Ball Slams: one exercise."
+    },
+    {
+      "group": "Abs",
+      "name": "Weighted side crunch",
+      "inApp": false,
+      "exercise": "Weighted Side Crunch",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Decline Russian Twists",
+      "inApp": false,
+      "exercise": "Decline Russian Twist",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "One Handed Farmers Carry",
+      "inApp": false,
+      "exercise": "Suitcase Carry",
+      "note": "One hand is a suitcase carry; the app's Farmer's Carry is two."
+    },
+    {
+      "group": "Abs",
+      "name": "Med Ball Slams",
+      "inApp": false,
+      "exercise": "Medicine Ball Slam",
+      "note": ""
+    },
+    {
+      "group": "Abs",
+      "name": "Neck Fixed Twists",
+      "inApp": false,
+      "exercise": "Neck-Fixed Twist",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Incline Curls",
+      "inApp": false,
+      "exercise": "Incline Bicep Curl (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Standing Bicep Curls",
+      "inApp": false,
+      "exercise": "Bicep Curl (Barbell)",
+      "note": "If these were dumbbells, it is the app's DB Curls already."
+    },
+    {
+      "group": "Arms",
+      "name": "Overhead Tri Extensions",
+      "inApp": true,
+      "exercise": "Overhead Tricep Extension (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Tri Pushdowns",
+      "inApp": true,
+      "exercise": "Tricep Pushdown",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Close grip pushups",
+      "inApp": false,
+      "exercise": "Close-Grip Push-up",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Preacher Curl",
+      "inApp": false,
+      "exercise": "Preacher Curl",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Cable Curls",
+      "inApp": false,
+      "exercise": "Bicep Curl (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Forearm Curls",
+      "inApp": false,
+      "exercise": "Wrist Curl (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Skull Crushers",
+      "inApp": false,
+      "exercise": "Skull Crusher (EZ Bar)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Seated Dip",
+      "inApp": false,
+      "exercise": "Seated Dip (Machine)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Hammer Curl",
+      "inApp": false,
+      "exercise": "Hammer Curl",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Fixed-Elbow Curl",
+      "inApp": false,
+      "exercise": "Fixed-Elbow Curl",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "One Arm Tri Ex",
+      "inApp": false,
+      "exercise": "Single-Arm Tricep Extension (Cable)",
+      "note": ""
+    },
+    {
+      "group": "Arms",
+      "name": "Overhead DB Tri Ex",
+      "inApp": false,
+      "exercise": "Overhead Tricep Extension (Dumbbell)",
+      "note": ""
+    },
+    {
+      "group": "Calves",
+      "name": "Seated Calf Raises",
+      "inApp": false,
+      "exercise": "Seated Calf Raise",
+      "note": ""
+    },
+    {
+      "group": "Calves",
+      "name": "Standing Calf Raises",
+      "inApp": true,
+      "exercise": "Standing Calf Raise",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Stationary Bike",
+      "inApp": false,
+      "exercise": "Stationary Bike",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Jump Rope",
+      "inApp": false,
+      "exercise": "Jump Rope",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Shoulder Mobility Drill",
+      "inApp": false,
+      "exercise": "Shoulder Mobility Drill",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Assault Bike",
+      "inApp": false,
+      "exercise": "Assault Bike",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Sprints",
+      "inApp": true,
+      "exercise": "Sprints",
+      "note": ""
+    },
+    {
+      "group": "Warm Up",
+      "name": "Rows",
+      "inApp": false,
+      "exercise": "Rowing Machine",
+      "note": ""
+    },
+    {
+      "group": "Cardio",
+      "name": "Stationary Bike",
+      "inApp": false,
+      "exercise": "Stationary Bike",
+      "note": ""
+    },
+    {
+      "group": "Cardio",
+      "name": "Jump Rope",
+      "inApp": false,
+      "exercise": "Jump Rope",
+      "note": ""
+    },
+    {
+      "group": "Cardio",
+      "name": "Sprints",
+      "inApp": true,
+      "exercise": "Sprints",
+      "note": ""
+    },
+    {
+      "group": "Cardio",
+      "name": "Treadmill Run",
+      "inApp": true,
+      "exercise": "Easy Run",
+      "note": "A run is logged as a run (Easy Run, the Run log), not as a gym exercise."
+    },
+    {
+      "group": "Cardio",
+      "name": "Run",
+      "inApp": true,
+      "exercise": "Easy Run",
+      "note": "A run is logged as a run (Easy Run, the Run log), not as a gym exercise."
+    },
+    {
+      "group": "Mobility",
+      "name": "Clam Shells",
+      "inApp": false,
+      "exercise": "Clamshell",
+      "note": ""
+    }
+  ]
+}

@@ -55,9 +55,9 @@
   },
   "counts": {
     "existing": 46,
-    "fromSheet": 77,
+    "fromSheet": 78,
     "proposed": 47,
-    "total": 170,
+    "total": 171,
     "sheetEntries": 108,
     "sheetEntriesInApp": 27,
     "renamed": 16
@@ -2228,6 +2228,25 @@
       "liftType": null
     },
     {
+      "name": "Shoulder Mobility Drill",
+      "status": "sheet",
+      "group": "Warm-up & Mobility",
+      "equipment": "other",
+      "equipmentReally": "Band or none",
+      "tracking": "time",
+      "muscles": [],
+      "sheetNames": [
+        "Shoulder Mobility"
+      ],
+      "gaps": [
+        "kind",
+        "weight",
+        "equipment"
+      ],
+      "note": "",
+      "liftType": null
+    },
+    {
       "name": "Clamshell",
       "status": "sheet",
       "group": "Warm-up & Mobility",
@@ -3871,9 +3890,9 @@
       "group": "Warm Up",
       "name": "Shoulder Mobility",
       "inApp": false,
-      "exercise": null,
+      "exercise": "Shoulder Mobility Drill",
       "id": null,
-      "dropped": true,
+      "dropped": false,
       "note": ""
     },
     {

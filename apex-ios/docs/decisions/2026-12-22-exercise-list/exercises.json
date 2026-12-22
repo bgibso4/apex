@@ -60,7 +60,7 @@
     "total": 171,
     "sheetEntries": 108,
     "sheetEntriesInApp": 27,
-    "renamed": 15
+    "renamed": 16
   },
   "gaps": {
     "kind": "Timed or by distance: New exercise has no way to say so yet, and Add exercise starts a never-done one as reps.",
@@ -841,7 +841,7 @@
     },
     {
       "name": "90/90 Hip IR Lift-off",
-      "proposedName": null,
+      "proposedName": "90/90 Hip Internal Rotation Lift-off",
       "status": "existing",
       "id": "90-90-hip-ir-lift-off",
       "group": "Warm-up & Mobility",
@@ -1187,7 +1187,7 @@
       "note": "A main lift candidate"
     },
     {
-      "name": "Dumbbell Row (Overhead)",
+      "name": "Overhead Row (Dumbbell)",
       "status": "sheet",
       "group": "Back",
       "equipment": "dumbbell",
@@ -1421,7 +1421,7 @@
         "glutes"
       ],
       "sheetNames": [
-        "Glute Medius Raise"
+        "Glute Med"
       ],
       "gaps": [],
       "note": "What you did is unknown: rename to taste"
@@ -1667,7 +1667,7 @@
         "core"
       ],
       "sheetNames": [
-        "Reverse Crunch"
+        "Low Ab Crunch"
       ],
       "gaps": [],
       "note": "Taken as a low-ab crunch: knees to chest"
@@ -1857,7 +1857,7 @@
         "weight",
         "equipment"
       ],
-      "note": "No neck muscle in the app; core nearest"
+      "note": "What it was isn't clear from the sheet: rename to taste. No neck muscle in the app; core nearest"
     },
     {
       "name": "Incline Bicep Curl (Dumbbell)",
@@ -2021,7 +2021,7 @@
         "biceps"
       ],
       "sheetNames": [
-        "Fixed-Elbow Curl"
+        "Fixed Elbow Curl"
       ],
       "gaps": [],
       "note": "What it was isn't clear from the sheet: rename to taste"
@@ -2083,7 +2083,7 @@
       "tracking": "time-distance",
       "muscles": [],
       "sheetNames": [
-        "Stationary Bike"
+        "Bike"
       ],
       "gaps": [
         "kind",
@@ -2103,7 +2103,7 @@
         "calves"
       ],
       "sheetNames": [
-        "Jump Rope"
+        "Speed Rope"
       ],
       "gaps": [
         "kind",
@@ -2121,7 +2121,7 @@
       "tracking": "time",
       "muscles": [],
       "sheetNames": [
-        "Shoulder Mobility Drill"
+        "Shoulder Mobility"
       ],
       "gaps": [
         "kind",
@@ -2246,7 +2246,7 @@
       "note": ""
     },
     {
-      "name": "Single-Arm Dumbbell Row",
+      "name": "Single-Arm Row (Dumbbell)",
       "status": "new",
       "group": "Back",
       "equipment": "dumbbell",
@@ -2449,7 +2449,7 @@
       "note": ""
     },
     {
-      "name": "Single-Leg RDL (Dumbbell)",
+      "name": "Single-Leg Romanian Deadlift (Dumbbell)",
       "status": "new",
       "group": "Hamstrings, Glutes & Hips",
       "equipment": "dumbbell",
@@ -2910,20 +2910,18 @@
       "note": ""
     },
     {
-      "name": "Kettlebell Halo",
+      "name": "Halo (Kettlebell)",
       "status": "new",
       "group": "Warm-up & Mobility",
       "equipment": "kettlebell",
       "equipmentReally": null,
-      "tracking": "reps",
+      "tracking": "weight-reps",
       "muscles": [
         "frontDelts",
         "core"
       ],
       "sheetNames": [],
-      "gaps": [
-        "weight"
-      ],
+      "gaps": [],
       "note": ""
     }
   ],
@@ -2933,6 +2931,7 @@
       "name": "Bench",
       "inApp": true,
       "exercise": "Bench Press",
+      "id": "bench-press",
       "note": ""
     },
     {
@@ -2940,6 +2939,7 @@
       "name": "Smith Incline Bench",
       "inApp": false,
       "exercise": "Incline Bench Press (Smith Machine)",
+      "id": null,
       "note": ""
     },
     {
@@ -2947,6 +2947,7 @@
       "name": "Incline Bench - DB",
       "inApp": true,
       "exercise": "Incline Bench Press (Dumbbell)",
+      "id": "incline-db-press",
       "note": ""
     },
     {
@@ -2954,6 +2955,7 @@
       "name": "Dips",
       "inApp": true,
       "exercise": "Dip",
+      "id": "dips",
       "note": ""
     },
     {
@@ -2961,6 +2963,7 @@
       "name": "Cable Flys",
       "inApp": false,
       "exercise": "Cable Fly",
+      "id": null,
       "note": ""
     },
     {
@@ -2968,6 +2971,7 @@
       "name": "Pec Dec",
       "inApp": false,
       "exercise": "Pec Deck",
+      "id": null,
       "note": ""
     },
     {
@@ -2975,6 +2979,7 @@
       "name": "Hammer Incline Press",
       "inApp": false,
       "exercise": "Incline Press (Hammer Strength)",
+      "id": null,
       "note": ""
     },
     {
@@ -2982,6 +2987,7 @@
       "name": "Pushups",
       "inApp": false,
       "exercise": "Push-up",
+      "id": null,
       "note": ""
     },
     {
@@ -2989,6 +2995,7 @@
       "name": "Flat Bench - DB",
       "inApp": false,
       "exercise": "Bench Press (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -2996,6 +3003,7 @@
       "name": "Incline Bench - BB",
       "inApp": true,
       "exercise": "Incline Bench Press",
+      "id": "incline-bench-press",
       "note": ""
     },
     {
@@ -3003,6 +3011,7 @@
       "name": "One Arm Cable Fly",
       "inApp": false,
       "exercise": "Single-Arm Cable Fly",
+      "id": null,
       "note": ""
     },
     {
@@ -3010,6 +3019,7 @@
       "name": "Pullups",
       "inApp": true,
       "exercise": "Weighted Pull-up",
+      "id": "weighted-pull-up",
       "note": "Taken as the app's Weighted Pull-up (added weight can be +0); BW Pullups is listed on its own."
     },
     {
@@ -3017,6 +3027,7 @@
       "name": "BW Pullups",
       "inApp": false,
       "exercise": "Pull-up",
+      "id": null,
       "note": ""
     },
     {
@@ -3024,6 +3035,7 @@
       "name": "Hammer Row",
       "inApp": true,
       "exercise": "Hammer Row",
+      "id": "hammer-row",
       "note": ""
     },
     {
@@ -3031,6 +3043,7 @@
       "name": "Cable Row",
       "inApp": false,
       "exercise": "Seated Cable Row",
+      "id": null,
       "note": ""
     },
     {
@@ -3038,6 +3051,7 @@
       "name": "Lat Pulldowns - Machine",
       "inApp": false,
       "exercise": "Lat Pulldown (Machine)",
+      "id": null,
       "note": ""
     },
     {
@@ -3045,6 +3059,7 @@
       "name": "Lat Pullovers",
       "inApp": false,
       "exercise": "Lat Pullover (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3052,6 +3067,7 @@
       "name": "Smith Machine Rows",
       "inApp": false,
       "exercise": "Bent-Over Row (Smith Machine)",
+      "id": null,
       "note": ""
     },
     {
@@ -3059,6 +3075,7 @@
       "name": "BB Shrugs",
       "inApp": false,
       "exercise": "Shrug (Barbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3066,6 +3083,7 @@
       "name": "Techno Seated Row",
       "inApp": false,
       "exercise": "Seated Row (Technogym)",
+      "id": null,
       "note": ""
     },
     {
@@ -3073,6 +3091,7 @@
       "name": "Low Row",
       "inApp": false,
       "exercise": "Low Row (Machine)",
+      "id": null,
       "note": ""
     },
     {
@@ -3080,6 +3099,7 @@
       "name": "Shrugs - DB",
       "inApp": false,
       "exercise": "Shrug (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3087,6 +3107,7 @@
       "name": "KT Swings",
       "inApp": true,
       "exercise": "Kettlebell Swing (Heavy)",
+      "id": "kb-swings-heavy",
       "note": "The app has one kettlebell swing, KB Swings (Heavy)."
     },
     {
@@ -3094,6 +3115,7 @@
       "name": "One Arm Cable Lat Pulls",
       "inApp": false,
       "exercise": "Single-Arm Lat Pulldown (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3101,6 +3123,7 @@
       "name": "Lat Pulldowns",
       "inApp": true,
       "exercise": "Lat Pulldown (Cable)",
+      "id": "lat-pulldown",
       "note": ""
     },
     {
@@ -3108,6 +3131,7 @@
       "name": "BB Rows",
       "inApp": true,
       "exercise": "Barbell Row",
+      "id": "barbell-row",
       "note": ""
     },
     {
@@ -3115,6 +3139,7 @@
       "name": "T-Bar Row",
       "inApp": false,
       "exercise": "T-Bar Row",
+      "id": null,
       "note": ""
     },
     {
@@ -3122,13 +3147,15 @@
       "name": "Deadlift",
       "inApp": false,
       "exercise": "Deadlift",
+      "id": null,
       "note": ""
     },
     {
       "group": "Back",
       "name": "DB Row - Overhead",
       "inApp": false,
-      "exercise": "Dumbbell Row (Overhead)",
+      "exercise": "Overhead Row (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3136,6 +3163,7 @@
       "name": "Squat",
       "inApp": true,
       "exercise": "Back Squat",
+      "id": "back-squat",
       "note": ""
     },
     {
@@ -3143,6 +3171,7 @@
       "name": "Leg Extension",
       "inApp": false,
       "exercise": "Leg Extension",
+      "id": null,
       "note": ""
     },
     {
@@ -3150,6 +3179,7 @@
       "name": "Jump Lunges",
       "inApp": false,
       "exercise": "Jump Lunge",
+      "id": null,
       "note": ""
     },
     {
@@ -3157,6 +3187,7 @@
       "name": "Split Squats - KT",
       "inApp": false,
       "exercise": "Split Squat (Kettlebell)",
+      "id": null,
       "note": "Not the app's Bulgarian Split Squat (rear foot raised): listed on its own."
     },
     {
@@ -3164,6 +3195,7 @@
       "name": "One Leg Step Down Squat",
       "inApp": false,
       "exercise": "Single-Leg Step-Down Squat",
+      "id": null,
       "note": ""
     },
     {
@@ -3171,6 +3203,7 @@
       "name": "Box Jumps",
       "inApp": true,
       "exercise": "Box Jump",
+      "id": "box-jump",
       "note": ""
     },
     {
@@ -3178,6 +3211,7 @@
       "name": "One Leg Explosive Jump",
       "inApp": false,
       "exercise": "Single-Leg Explosive Jump",
+      "id": null,
       "note": ""
     },
     {
@@ -3185,6 +3219,7 @@
       "name": "Leg Press",
       "inApp": false,
       "exercise": "Leg Press",
+      "id": null,
       "note": ""
     },
     {
@@ -3192,6 +3227,7 @@
       "name": "Lunges - BB",
       "inApp": false,
       "exercise": "Lunge (Barbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3199,6 +3235,7 @@
       "name": "Lunges - KT",
       "inApp": false,
       "exercise": "Lunge (Kettlebell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3206,6 +3243,7 @@
       "name": "Hack Squat",
       "inApp": false,
       "exercise": "Hack Squat",
+      "id": null,
       "note": ""
     },
     {
@@ -3213,6 +3251,7 @@
       "name": "Hack Squat - Front",
       "inApp": false,
       "exercise": "Reverse Hack Squat",
+      "id": null,
       "note": ""
     },
     {
@@ -3220,6 +3259,7 @@
       "name": "Cossack Squat",
       "inApp": true,
       "exercise": "Cossack Squat (Kettlebell)",
+      "id": "cossack-squat",
       "note": ""
     },
     {
@@ -3227,6 +3267,7 @@
       "name": "Sled Push",
       "inApp": false,
       "exercise": "Sled Push",
+      "id": null,
       "note": ""
     },
     {
@@ -3234,13 +3275,15 @@
       "name": "Side to Side Jumps",
       "inApp": false,
       "exercise": "Side-to-Side Jumps",
+      "id": null,
       "note": ""
     },
     {
       "group": "Hamstrings/Glutes",
-      "name": "Glute Medius Raise",
+      "name": "Glute Med",
       "inApp": false,
       "exercise": "Glute Medius Raise",
+      "id": null,
       "note": ""
     },
     {
@@ -3248,6 +3291,7 @@
       "name": "Nordics",
       "inApp": false,
       "exercise": "Nordic Hamstring Curl",
+      "id": null,
       "note": ""
     },
     {
@@ -3255,6 +3299,7 @@
       "name": "RDL",
       "inApp": true,
       "exercise": "Romanian Deadlift",
+      "id": "romanian-deadlift",
       "note": ""
     },
     {
@@ -3262,6 +3307,7 @@
       "name": "Lying Leg Curl",
       "inApp": true,
       "exercise": "Lying Leg Curl",
+      "id": "lying-leg-curl",
       "note": ""
     },
     {
@@ -3269,6 +3315,7 @@
       "name": "Standing One Leg Ham Curl",
       "inApp": false,
       "exercise": "Single-Leg Standing Leg Curl",
+      "id": null,
       "note": ""
     },
     {
@@ -3276,6 +3323,7 @@
       "name": "Side plank",
       "inApp": false,
       "exercise": "Side Plank",
+      "id": null,
       "note": ""
     },
     {
@@ -3283,6 +3331,7 @@
       "name": "Hip Thrusts",
       "inApp": true,
       "exercise": "Hip Thrust",
+      "id": "hip-thrust",
       "note": ""
     },
     {
@@ -3290,6 +3339,7 @@
       "name": "Hip Adductors",
       "inApp": true,
       "exercise": "Hip Adduction (Machine)",
+      "id": "hip-adduction",
       "note": ""
     },
     {
@@ -3297,6 +3347,7 @@
       "name": "Hip Abductors",
       "inApp": true,
       "exercise": "Hip Abduction (Machine)",
+      "id": "hip-abduction",
       "note": ""
     },
     {
@@ -3304,6 +3355,7 @@
       "name": "Cable Kick Backs",
       "inApp": false,
       "exercise": "Glute Kickback (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3311,6 +3363,7 @@
       "name": "OHP",
       "inApp": true,
       "exercise": "Overhead Press",
+      "id": "overhead-press",
       "note": ""
     },
     {
@@ -3318,6 +3371,7 @@
       "name": "Lateral Raises",
       "inApp": true,
       "exercise": "Lateral Raise (Dumbbell)",
+      "id": "lateral-raises",
       "note": ""
     },
     {
@@ -3325,6 +3379,7 @@
       "name": "Rear delt flys",
       "inApp": false,
       "exercise": "Rear Delt Fly (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3332,6 +3387,7 @@
       "name": "Shoulder Press - DB",
       "inApp": false,
       "exercise": "Shoulder Press (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3339,6 +3395,7 @@
       "name": "Face Pulls",
       "inApp": true,
       "exercise": "Face Pull",
+      "id": "face-pulls",
       "note": ""
     },
     {
@@ -3346,6 +3403,7 @@
       "name": "Arnold Press",
       "inApp": false,
       "exercise": "Arnold Press",
+      "id": null,
       "note": ""
     },
     {
@@ -3353,6 +3411,7 @@
       "name": "Hammer Shoulder",
       "inApp": false,
       "exercise": "Shoulder Press (Hammer Strength)",
+      "id": null,
       "note": ""
     },
     {
@@ -3360,6 +3419,7 @@
       "name": "Reverse Cable Crossover",
       "inApp": false,
       "exercise": "Reverse Cable Crossover",
+      "id": null,
       "note": ""
     },
     {
@@ -3367,6 +3427,7 @@
       "name": "Lateral Flys - Cable",
       "inApp": false,
       "exercise": "Lateral Raise (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3374,6 +3435,7 @@
       "name": "Rev Cable X - One Arm",
       "inApp": false,
       "exercise": "Single-Arm Reverse Cable Crossover",
+      "id": null,
       "note": ""
     },
     {
@@ -3381,6 +3443,7 @@
       "name": "Rotator Cuff - DB",
       "inApp": false,
       "exercise": "External Rotation (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3388,6 +3451,7 @@
       "name": "Rotator Cuff - Luke",
       "inApp": false,
       "exercise": "Rotator Cuff (Luke)",
+      "id": null,
       "note": ""
     },
     {
@@ -3395,13 +3459,15 @@
       "name": "Dragonflys",
       "inApp": false,
       "exercise": "Dragon Flag",
+      "id": null,
       "note": ""
     },
     {
       "group": "Abs",
-      "name": "Reverse Crunch",
+      "name": "Low Ab Crunch",
       "inApp": false,
       "exercise": "Reverse Crunch",
+      "id": null,
       "note": ""
     },
     {
@@ -3409,6 +3475,7 @@
       "name": "Hanging Leg Raises",
       "inApp": false,
       "exercise": "Hanging Leg Raise",
+      "id": null,
       "note": ""
     },
     {
@@ -3416,6 +3483,7 @@
       "name": "Cable Ab Crunch",
       "inApp": false,
       "exercise": "Cable Crunch",
+      "id": null,
       "note": ""
     },
     {
@@ -3423,6 +3491,7 @@
       "name": "Russian Twists - KT",
       "inApp": false,
       "exercise": "Russian Twist (Kettlebell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3430,6 +3499,7 @@
       "name": "Cable Twists",
       "inApp": false,
       "exercise": "Cable Twist",
+      "id": null,
       "note": ""
     },
     {
@@ -3437,6 +3507,7 @@
       "name": "Decline Situp",
       "inApp": false,
       "exercise": "Decline Sit-up",
+      "id": null,
       "note": ""
     },
     {
@@ -3444,6 +3515,7 @@
       "name": "Lateral Cable Ex",
       "inApp": false,
       "exercise": "Lateral Cable Extension",
+      "id": null,
       "note": ""
     },
     {
@@ -3451,6 +3523,7 @@
       "name": "Medicine Ball Throw Downs",
       "inApp": false,
       "exercise": "Medicine Ball Slam",
+      "id": null,
       "note": "Taken as the same movement as Med Ball Slams: one exercise."
     },
     {
@@ -3458,6 +3531,7 @@
       "name": "Weighted side crunch",
       "inApp": false,
       "exercise": "Weighted Side Crunch",
+      "id": null,
       "note": ""
     },
     {
@@ -3465,6 +3539,7 @@
       "name": "Decline Russian Twists",
       "inApp": false,
       "exercise": "Decline Russian Twist",
+      "id": null,
       "note": ""
     },
     {
@@ -3472,6 +3547,7 @@
       "name": "One Handed Farmers Carry",
       "inApp": false,
       "exercise": "Suitcase Carry",
+      "id": null,
       "note": "One hand is a suitcase carry; the app's Farmer's Carry is two."
     },
     {
@@ -3479,6 +3555,7 @@
       "name": "Med Ball Slams",
       "inApp": false,
       "exercise": "Medicine Ball Slam",
+      "id": null,
       "note": ""
     },
     {
@@ -3486,6 +3563,7 @@
       "name": "Neck Fixed Twists",
       "inApp": false,
       "exercise": "Neck-Fixed Twist",
+      "id": null,
       "note": ""
     },
     {
@@ -3493,6 +3571,7 @@
       "name": "Incline Curls",
       "inApp": false,
       "exercise": "Incline Bicep Curl (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3500,6 +3579,7 @@
       "name": "Standing Bicep Curls",
       "inApp": false,
       "exercise": "Bicep Curl (Barbell)",
+      "id": null,
       "note": "If these were dumbbells, it is the app's DB Curls already."
     },
     {
@@ -3507,6 +3587,7 @@
       "name": "Overhead Tri Extensions",
       "inApp": true,
       "exercise": "Overhead Tricep Extension (Cable)",
+      "id": "overhead-tricep-extension",
       "note": ""
     },
     {
@@ -3514,6 +3595,7 @@
       "name": "Tri Pushdowns",
       "inApp": true,
       "exercise": "Tricep Pushdown",
+      "id": "tricep-pushdown",
       "note": ""
     },
     {
@@ -3521,6 +3603,7 @@
       "name": "Close grip pushups",
       "inApp": false,
       "exercise": "Close-Grip Push-up",
+      "id": null,
       "note": ""
     },
     {
@@ -3528,6 +3611,7 @@
       "name": "Preacher Curl",
       "inApp": false,
       "exercise": "Preacher Curl",
+      "id": null,
       "note": ""
     },
     {
@@ -3535,6 +3619,7 @@
       "name": "Cable Curls",
       "inApp": false,
       "exercise": "Bicep Curl (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3542,6 +3627,7 @@
       "name": "Forearm Curls",
       "inApp": false,
       "exercise": "Wrist Curl (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3549,6 +3635,7 @@
       "name": "Skull Crushers",
       "inApp": false,
       "exercise": "Skull Crusher (EZ Bar)",
+      "id": null,
       "note": ""
     },
     {
@@ -3556,6 +3643,7 @@
       "name": "Seated Dip",
       "inApp": false,
       "exercise": "Seated Dip (Machine)",
+      "id": null,
       "note": ""
     },
     {
@@ -3563,13 +3651,15 @@
       "name": "Hammer Curl",
       "inApp": false,
       "exercise": "Hammer Curl",
+      "id": null,
       "note": ""
     },
     {
       "group": "Arms",
-      "name": "Fixed-Elbow Curl",
+      "name": "Fixed Elbow Curl",
       "inApp": false,
       "exercise": "Fixed-Elbow Curl",
+      "id": null,
       "note": ""
     },
     {
@@ -3577,6 +3667,7 @@
       "name": "One Arm Tri Ex",
       "inApp": false,
       "exercise": "Single-Arm Tricep Extension (Cable)",
+      "id": null,
       "note": ""
     },
     {
@@ -3584,6 +3675,7 @@
       "name": "Overhead DB Tri Ex",
       "inApp": false,
       "exercise": "Overhead Tricep Extension (Dumbbell)",
+      "id": null,
       "note": ""
     },
     {
@@ -3591,6 +3683,7 @@
       "name": "Seated Calf Raises",
       "inApp": false,
       "exercise": "Seated Calf Raise",
+      "id": null,
       "note": ""
     },
     {
@@ -3598,27 +3691,31 @@
       "name": "Standing Calf Raises",
       "inApp": true,
       "exercise": "Standing Calf Raise",
+      "id": "standing-calf-raises",
       "note": ""
     },
     {
       "group": "Warm Up",
-      "name": "Stationary Bike",
+      "name": "Bike",
       "inApp": false,
       "exercise": "Stationary Bike",
+      "id": null,
       "note": ""
     },
     {
       "group": "Warm Up",
-      "name": "Jump Rope",
+      "name": "Speed Rope",
       "inApp": false,
       "exercise": "Jump Rope",
+      "id": null,
       "note": ""
     },
     {
       "group": "Warm Up",
-      "name": "Shoulder Mobility Drill",
+      "name": "Shoulder Mobility",
       "inApp": false,
       "exercise": "Shoulder Mobility Drill",
+      "id": null,
       "note": ""
     },
     {
@@ -3626,6 +3723,7 @@
       "name": "Assault Bike",
       "inApp": false,
       "exercise": "Assault Bike",
+      "id": null,
       "note": ""
     },
     {
@@ -3633,6 +3731,7 @@
       "name": "Sprints",
       "inApp": true,
       "exercise": "Sprints",
+      "id": "sprints",
       "note": ""
     },
     {
@@ -3640,20 +3739,23 @@
       "name": "Rows",
       "inApp": false,
       "exercise": "Rowing Machine",
+      "id": null,
       "note": ""
     },
     {
       "group": "Cardio",
-      "name": "Stationary Bike",
+      "name": "Bike",
       "inApp": false,
       "exercise": "Stationary Bike",
+      "id": null,
       "note": ""
     },
     {
       "group": "Cardio",
-      "name": "Jump Rope",
+      "name": "Speed Rope",
       "inApp": false,
       "exercise": "Jump Rope",
+      "id": null,
       "note": ""
     },
     {
@@ -3661,6 +3763,7 @@
       "name": "Sprints",
       "inApp": true,
       "exercise": "Sprints",
+      "id": "sprints",
       "note": ""
     },
     {
@@ -3668,6 +3771,7 @@
       "name": "Treadmill Run",
       "inApp": true,
       "exercise": "Easy Run",
+      "id": "easy-run",
       "note": "A run is logged as a run (Easy Run, the Run log), not as a gym exercise."
     },
     {
@@ -3675,6 +3779,7 @@
       "name": "Run",
       "inApp": true,
       "exercise": "Easy Run",
+      "id": "easy-run",
       "note": "A run is logged as a run (Easy Run, the Run log), not as a gym exercise."
     },
     {
@@ -3682,6 +3787,7 @@
       "name": "Clam Shells",
       "inApp": false,
       "exercise": "Clamshell",
+      "id": null,
       "note": ""
     }
   ]

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where the exercise catalogue lives</title>
+<meta name="claude:search" content="A decision page for a strength training app: three ways to hold a full list of 171 built-in exercises, with a recommendation, the proposed exercise properties (how a set is counted, weight, equipment, muscles), how renames keep old records, and a build plan in small steps. Dark, one blue accent, tap-to-pick questions with a copy button. Also called a design options page or architecture decision record.">
+<style>
+:root {
+  color-scheme: dark;
+  --field: #090A0C; --field-mid: #0C0E11; --halo: #141A22;
+  --card-top: #14161B; --card-base: #0E1013; --border: #20232A; --border-lt: #2C3039;
+  --text: #EDEEF0; --text-2: #A3A5AD; --text-muted: #7C7E86;
+  --accent: #659BC8; --accent-tint: rgba(101, 155, 200, 0.12); --tonal: rgba(237, 238, 240, 0.06);
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-wordmark: "Exo 2", -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: radial-gradient(ellipse 90% 520px at 50% -60px, var(--halo) 0%, var(--field-mid) 55%, var(--field) 100%) no-repeat, var(--field);
+  color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 800; font-size: 20px; letter-spacing: -0.3px; color: var(--text-2); margin: 0; }
+h1 { font-size: 34px; line-height: 1.08; font-weight: 800; letter-spacing: -0.6px; margin: 0; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; margin: 0; }
+h3 { font-size: 16px; font-weight: 700; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.84em; background: var(--tonal); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.muted { color: var(--text-2); }
+.small { font-size: 14px; color: var(--text-2); }
+section { display: flex; flex-direction: column; gap: 14px; }
+nav.chips { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: -16px 0 -28px; padding-block: 10px;
+  background: linear-gradient(180deg, var(--field) 70%, transparent); }
+nav.chips .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.chips a { flex: none; text-decoration: none; color: var(--text-2); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--tonal); }
+.card { background: linear-gradient(180deg, var(--card-top), var(--card-base)); border: 1px solid var(--border); border-top-color: var(--border-lt);
+  border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.card.rec { border-color: rgba(101, 155, 200, 0.45); }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; background: var(--tonal); color: var(--text-2); }
+.tag.acc { background: var(--accent-tint); color: var(--accent); }
+.verdict { font-size: 17px; }
+.verdict b { color: var(--accent); }
+ul, ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+li { max-width: 68ch; }
+dl.facts { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 15px; }
+dl.facts dt { color: var(--text-muted); font-weight: 600; }
+dl.facts dd { margin: 0; }
+
+/* The picture: today beside the proposal. */
+.model { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 560px) { .model { grid-template-columns: minmax(0, 1fr); } }
+.side { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-base); }
+.side.new { border-color: rgba(101, 155, 200, 0.45); }
+.side h3 { color: var(--text-2); font-size: 14px; }
+.box { border-radius: 9px; padding: 9px 11px; background: var(--tonal); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.box b { font-size: 15px; }
+.box .small { font-size: 13px; }
+.box.code { border-left: 3px solid var(--text-muted); }
+.box.db { border-left: 3px dashed var(--text-muted); }
+.box.acc { background: var(--accent-tint); border-left-color: var(--accent); }
+.arrow { text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1; }
+.box.out { background: transparent; border: 1px solid var(--border-lt); }
+.miss { color: var(--text-muted); text-decoration: line-through; }
+
+/* Count bars. */
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 2.5em; gap: 10px; align-items: center; font-size: 14px; }
+.bar .track { display: block; height: 10px; border-radius: 5px; background: var(--tonal); overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--text-muted); border-radius: 5px; }
+.bar.acc .fill { background: var(--accent); }
+.bar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar.acc .lab { color: var(--accent); font-weight: 600; }
+
+/* The mapping list. */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); background: var(--tonal); border: 1px solid transparent; border-radius: 999px;
+  padding: 0 14px; min-height: 40px; cursor: pointer; }
+.filters button[aria-pressed=true] { color: var(--accent); background: var(--accent-tint); border-color: rgba(101, 155, 200, 0.45); }
+ul.map { list-style: none; padding: 0; gap: 0; }
+ul.map li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; max-width: none; }
+ul.map .nm { font-weight: 600; }
+ul.map .gp { font-size: 12.5px; color: var(--text-muted); margin-left: 6px; font-weight: 500; }
+ul.map .props { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 13px; }
+ul.map .p { padding: 1px 7px; border-radius: 6px; background: var(--tonal); color: var(--text-2); white-space: nowrap; }
+ul.map .p.ch { background: var(--accent-tint); color: var(--accent); }
+ul.map .was { font-size: 13px; color: var(--text-muted); }
+.flag { color: var(--text); }
+
+/* Picks. */
+.pick { display: flex; flex-direction: column; gap: 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts button { font: inherit; font-size: 15px; color: var(--text); background: var(--tonal); border: 1px solid var(--border-lt); border-radius: 10px;
+  padding: 8px 14px; min-height: 44px; cursor: pointer; text-align: left; }
+.opts button[aria-pressed=true] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.opts button .r { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-left: 6px; }
+textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--field-mid); border: 1px solid var(--border-lt); border-radius: 10px; padding: 8px 10px; min-height: 44px; resize: vertical; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copyrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.copy { font: inherit; font-weight: 700; font-size: 15px; color: #0B0D10; background: var(--accent); border: 0; border-radius: 10px; padding: 0 18px; min-height: 44px; cursor: pointer; }
+pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px; background: var(--field-mid); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 0; color: var(--text-2); }
+
+/* The New exercise sketch. */
+.phone { max-width: 340px; border-radius: 22px; border: 1px solid var(--border-lt); background: #0F1114; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.phone .ttl { font-weight: 700; text-align: center; padding-bottom: 8px; }
+.phone .r { display: flex; justify-content: space-between; gap: 8px; padding: 10px 4px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.phone .r span:last-child { color: var(--text-2); }
+.phone .r.nw span:first-child { color: var(--accent); font-weight: 600; }
+.phone .r.nw span:last-child { color: var(--accent); }
+
+ol.plan { gap: 10px; }
+ol.plan li b { display: block; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-muted); font-weight: 600; font-size: 13px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 600px) { .stack thead { display: none; } .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--border); }
+  .stack td { display: flow-root; border: 0; padding: 2px 0; padding-inline-start: 7.5em; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 7em; margin-inline-start: -7.5em; color: var(--text-muted); font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="wordmark">APEX</p>
+  <h1>Where the exercise catalogue lives</h1>
+  <p class="verdict">Recommended: <b>A, a library in code.</b> All 171 exercises are written out once in the app, each one saying how a set is counted and what weight it takes. Programs pick from that list. No seeded table, no new file format, nothing to migrate in your history.</p>
+  <p class="small">22 December 2026 · design only: no app code changes until you pick. The list itself was agreed in <a href="../2026-12-22-exercise-list/page.html" style="color:var(--accent)">the exercise list</a> (Deadlift a main lift, Shoulder Mobility kept).</p>
+</header>
+
+<nav class="chips" aria-label="Sections"><div class="row">
+  <a href="#picks">Your picks</a><a href="#picture">Today and proposed</a><a href="#gaps">The six gaps</a><a href="#options">Options</a>
+  <a href="#properties">Properties</a><a href="#mapping">The 125 mapped</a><a href="#renames">Renames</a><a href="#plan">Build plan</a>
+</div></nav>
+
+<section id="picks">
+  <h2>Seven picks</h2>
+  <p class="muted">Tap one in each. The recommended one is selected already, so you only need to tap where you disagree. Add a note if you like, then Copy and paste it back.</p>
+  <div class="cards" id="pickCards"></div>
+  <div class="copyrow"><button class="copy" id="copyBtn" type="button">Copy picks</button><span class="small" id="copyMsg" role="status"></span></div>
+  <pre class="out" id="out"></pre>
+</section>
+
+<section id="picture">
+  <h2>Today the app only knows the exercises its programs use</h2>
+  <p>The 46 built-in exercises exist because a program lists them. Anything else is a row you typed in. How a set is counted (reps, seconds, meters) lives in each program's plan, not on the exercise, so an exercise you add always starts as reps and asks for a weight.</p>
+  <div class="model">
+    <div class="side">
+      <h3>Today</h3>
+      <div class="box code"><b>Programs, in code</b><span class="small">3 programs · each lists its exercises and how each set is counted</span></div>
+      <div class="arrow">↓ the exercises they happen to use</div>
+      <div class="box code"><b>46 built-in exercises</b><span class="small">name · equipment (7) · muscles (17) · takes weight yes/no · clock only in code</span></div>
+      <div class="box db"><b>Added exercises, in the database</b><span class="small">what New exercise saved · weight = "not Bodyweight" · always reps</span></div>
+      <div class="arrow">↓ both</div>
+      <div class="box out"><b>The catalogue</b><span class="small">what every screen reads</span></div>
+    </div>
+    <div class="side new">
+      <h3>Proposed (A)</h3>
+      <div class="box code acc"><b>The library, in code: 171</b><span class="small">name · <b style="font-size:13px;color:var(--accent)">counted by</b> · <b style="font-size:13px;color:var(--accent)">weight</b> · equipment (15) · muscles (21)</span></div>
+      <div class="arrow">↓ programs pick from it</div>
+      <div class="box code"><b>Programs, in code</b><span class="small">unchanged · a plan can still ask for time where the exercise says reps</span></div>
+      <div class="box db"><b>Added exercises, in the database</b><span class="small">gain <span style="color:var(--accent)">counted by</span> and <span style="color:var(--accent)">weight</span> · your edits to built-ins as today</span></div>
+      <div class="arrow">↓ all three</div>
+      <div class="box out"><b>The catalogue</b><span class="small">same screens, same reads</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="gaps">
+  <h2>Six things the app can't hold yet, all confirmed in the code</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Gap</th><th>Where it is</th><th>What fixes it</th></tr></thead>
+    <tbody>
+      <tr><td>1. No home for an exercise outside a program</td><td><code>ExerciseCatalog</code> builds built-ins from <code>programs</code> only</td><td>The library (step 4)</td></tr>
+      <tr><td>2. How a set is counted lives in the plan</td><td><code>SetWork.Amount</code>; a never-done added exercise is planned as reps (<code>WorkoutChange.Plan</code>)</td><td>"Counted by" on the exercise (steps 1, 3)</td></tr>
+      <tr><td>3. The clock and added weight are code-only</td><td><code>Exercise.timing</code>, <code>Exercise.load</code>, never stored</td><td>Both follow from "counted by" and "weight" (step 1)</td></tr>
+      <tr><td>4. Weight asked unless equipment is Bodyweight</td><td><code>takesWeight: equipment != .bodyweight</code> in the store</td><td>"Weight" on the exercise (steps 1, 2)</td></tr>
+      <tr><td>5. Short equipment and muscle lists</td><td>Swift enums, and written into the database's checks</td><td>8 equipment and 4 muscles added (step 2)</td></tr>
+      <tr><td>6. A renamed or new built-in duplicates on import</td><td><code>OldIDs.exercises</code> maps 46 of the old app's 117 ids</td><td>Map every old id (step 5)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="options">
+  <h2>Three places the catalogue could live</h2>
+  <p class="muted">In every option your records keep pointing at an exercise by its id, the database stays behind the app's own storage protocol (<code>ExercisesStorage</code>, GRDB in one place), and every screen keeps reading <code>ExerciseCatalog</code>.</p>
+  <div class="cards">
+    <div class="card rec">
+      <h3>A · A library in code <span class="tag acc">Recommended</span></h3>
+      <p>The 46 built-ins in <code>BuiltInExercises.swift</code> grow to 171, each with its properties. The catalogue is the library, then what you added. Programs keep naming their exercises the way they do now.</p>
+      <dl class="facts">
+        <dt>Cost</dt><dd>Lowest. One Swift file grows; one test checks every program exercise is in the library.</dd>
+        <dt>Your data</dt><dd>Safe. Built-ins have no rows, so adding or renaming one writes nothing. A rename is a one-word code change; the id stays.</dd>
+        <dt>Programs</dt><dd>No change. A plan still says what each week asks.</dd>
+        <dt>Gateway</dt><dd>Nothing outside is added: the list is plain app code. If it ever moves (a file, a server), only the catalogue's start changes.</dd>
+        <dt>Trade-off</dt><dd>A new built-in needs an app build. You are the one user and every change ships as a build anyway.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>B · A bundled file read at launch</h3>
+      <p>A <code>catalogue.json</code> shipped inside the app, decoded at start, behind a new <code>ExerciseLibrary</code> protocol.</p>
+      <dl class="facts">
+        <dt>Cost</dt><dd>Medium. A file format, a decoder, a reader behind a gateway, and errors that show at launch rather than when building.</dd>
+        <dt>Your data</dt><dd>Safe, as A: still no rows.</dd>
+        <dt>Programs</dt><dd>Name exercises by id text instead of by name in code, or move to files too. Two sources to keep in step.</dd>
+        <dt>Trade-off</dt><dd>Easier to edit the list by hand; nothing else gained for one user.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>C · Rows written into the database</h3>
+      <p>A migration inserts 171 rows into a built-in exercise table; the catalogue reads them like added ones.</p>
+      <dl class="facts">
+        <dt>Cost</dt><dd>Highest. Every later rename, fix or new built-in is another migration that edits your database.</dd>
+        <dt>Your data</dt><dd>Riskiest. A mistake in a seed lives in your database; an exercise you added with the same name has to be merged into the seeded one, rewriting history rows.</dd>
+        <dt>Programs</dt><dd>Programs in code would point at rows the database must hold: two places that must agree.</dd>
+        <dt>Trade-off</dt><dd>Only pays if the list changed without an app update, which nothing needs.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="properties">
+  <h2>Each exercise says how a set is counted and what weight it takes</h2>
+  <p>Two new properties replace three code-only ones (<code>takesWeight</code>, <code>timing</code>, <code>load</code>). They are what an exercise starts with when you add it to a workout; a program's plan can still ask for something else (a run planned as time).</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Counted by</h3>
+      <p><b>Reps</b> · <b>Time</b> (holds and carries move by 5 s, other timed work by 1 s, as today) · <b>Distance</b> · <b>A round</b> (a tick, your Core Circuit). The live card's clock runs for Time.</p>
+      <div class="bars" id="barMeasure"></div>
+      <p class="small">"Time or distance" machines (bike, air bike, rower) start as Time: pick 4.</p>
+    </div>
+    <div class="card">
+      <h3>Weight</h3>
+      <p><b>None</b> · <b>Whole load</b> (a bar, a dumbbell, a stack) · <b>Added to body</b> ("+29 lb", the weighted pull-up). No longer guessed from equipment.</p>
+      <div class="bars" id="barWeight"></div>
+      <p class="small">Fixes the 11 the list flagged (a bike, a jump rope, a band pull-apart no longer ask for a weight). Back Extension and Neck-Fixed Twist sometimes take a plate: they stay None, and a plate goes in the note.</p>
+    </div>
+    <div class="card">
+      <h3>Equipment: 7 today, 15 proposed</h3>
+      <p>Added: <b>Smith machine · Trap bar · EZ bar · Landmine · Sled · Medicine ball · Band · Cardio machine</b>. Kept: Barbell, Dumbbell, Cable, Machine, Bodyweight, Kettlebell, Other.</p>
+      <div class="bars" id="barEquip"></div>
+      <p class="small">All 22 the list filed under Other or Machine now have a word, but for four with no common one (Jump Rope, Ab Wheel Rollout, Tibialis Raise, Battle Ropes), which stay Other on purpose. Three whose movement is unclear (Glute Medius Raise, Rotator Cuff (Luke), Fixed-Elbow Curl) stay Other: pick 7.</p>
+    </div>
+    <div class="card">
+      <h3>Muscles: 17 today, 21 proposed</h3>
+      <p>Added: <b>Obliques</b> (under Core) · <b>Rotator cuff</b> (under Shoulders) · <b>Shins</b> (under Legs) · <b>Neck</b> (under Back, pick 3). Each exercise keeps the muscles it moves as a main mover, as today; secondary muscles are pick 2.</p>
+      <div class="bars" id="barMuscle"></div>
+      <p class="small">No muscle at all, on purpose, as the Easy Run has none: Stationary Bike, Assault Bike, Shoulder Mobility Drill. Traps stay Upper back; a glute medius stays Glutes.</p>
+    </div>
+    <div class="card">
+      <h3>Six of the app's 46 change too</h3>
+      <ul class="small">
+        <li>Dips and Weighted Pull-up: Other → <b>Bodyweight</b>, weight Added to body (they were Other only so they could take a weight).</li>
+        <li>Landmine Explosive Row, Landmine Rotation → <b>Landmine</b>. Trap Bar Squat to Box Jump → <b>Trap bar</b>. Close-Stance Smith Squat → <b>Smith machine</b>. SkiErg Intervals → <b>Cardio machine</b>.</li>
+        <li>Landmine Rotation gains <b>Obliques</b>. Everything else about the 46 stays as built.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="form">
+  <h2>New exercise gains two rows</h2>
+  <p>So an exercise you add can be timed or by distance, and choose its own weight. Choosing Bodyweight still sets Weight to None for you, as today; you can change it.</p>
+  <div class="phone" aria-label="Sketch of the New exercise form">
+    <div class="ttl">New exercise</div>
+    <div class="r"><span>Name</span><span>Sled Drag</span></div>
+    <div class="r"><span>Equipment</span><span>Sled ›</span></div>
+    <div class="r nw"><span>Counted by</span><span>Distance ›</span></div>
+    <div class="r nw"><span>Weight</span><span>Whole load ›</span></div>
+    <div class="r"><span>Muscles</span><span>Quads, Glutes ›</span></div>
+    <div class="r"><span>Lift type</span><span>Automatic ›</span></div>
+    <div class="r"><span>Progression step</span><span>5 lb ›</span></div>
+  </div>
+  <p class="small">A sketch, not the mock: the rows use the form's existing menu style. Edit exercise gets the same two rows. A timed exercise you add moves by 5 s (my call: most are holds).</p>
+</section>
+
+<section id="mapping">
+  <h2>The 125 new exercises, mapped</h2>
+  <p class="muted">Every exercise the list adds, with its proposed properties. Blue marks what changed from the list: a new equipment word, a new muscle, or a kind that is no longer reps.</p>
+  <div class="filters" id="filters"></div>
+  <ul class="map" id="map"></ul>
+</section>
+
+<section id="renames">
+  <h2>A rename changes the name, never the id</h2>
+  <ul>
+    <li><b>Stable ids.</b> Every record (a set, a best, an est. 1RM) points at an id such as <code>db-curls</code>. Renaming DB Curls to Bicep Curl (Dumbbell) changes the name in the library; the id stays, so nothing in your database is touched.</li>
+    <li><b>New built-ins</b> get an id from their new name (<code>pec-deck</code>), set once and never changed.</li>
+    <li><b>History shows today's name</b> everywhere, including sessions done under the old one, because it looks the name up by id. No "was called" line (designed and deferred).</li>
+    <li><b>Your own renames win.</b> A name you set in Edit exercise is kept over the library's, as now.</li>
+    <li><b>The old app's import</b> matches an old id first, then a name. Today 46 of the old app's 117 library ids are mapped. Step 5 maps the rest to their new built-ins (Pec Dec → <code>pec-deck</code>, Lat Pulldowns - Machine → <code>lat-pulldown-machine</code> …), with a test that every old id in the old app's library and programs lands on a built-in or is listed as left out. Without it a renamed one would come in twice.</li>
+    <li><b>Something already added with a built-in's name</b> (say a Leg Extension you added in APEX Dev) stays as you made it: nothing merges it silently. If your real records are already in APEX, pick 6 adds a one-time merge.</li>
+  </ul>
+</section>
+
+<section id="plan">
+  <h2>The build, in six small pull requests</h2>
+  <ol class="plan">
+    <li><b>Counted by and Weight on the exercise.</b> Two properties replace takesWeight, timing and load; the 46 built-ins rewritten with them. Nothing on screen changes. Mac tests.</li>
+    <li><b>The database learns them, and the longer lists.</b> One migration rebuilds the added-exercise and edit tables with two new columns and the 15 equipment and 21 muscle words, copying every row; old rows get exactly what they behave as today (reps; None if Bodyweight, else Whole load). Tested against a copy of a database as it is now.</li>
+    <li><b>New exercise and Edit exercise get the two rows</b>, and Add exercise and Swap start a never-done exercise as it says (the clock for Time, "+ lb" for Added). Its picture and a Mac test each.</li>
+    <li><b>The library: 171.</b> The 125 added, the 16 renames, Deadlift a main lift; the catalogue starts from the library; All exercises and the pickers list them. A test that every program exercise is in it.</li>
+    <li><b>The old app's ids.</b> Every old id mapped; the import's test runs over the old app's whole library.</li>
+    <li><b>Only if pick 6 says so:</b> merge any added exercise that has a built-in's name into the built-in.</li>
+  </ol>
+  <p class="small">Order matters: 1 before 2 so the store has a shape to save; 2 before 3; 4 after 1 to 3 so every new built-in is held correctly from the day it appears; 5 before your records come over.</p>
+</section>
+
+</div>
+<script>
+{
+const MAP = [{"name":"Incline Bench Press (Smith Machine)","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"smithMachine","oldEquipment":"machine","muscles":["chest","frontDelts","triceps"],"oldMuscles":["chest","frontDelts","triceps"]},{"name":"Cable Fly","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["chest"],"oldMuscles":["chest"]},{"name":"Pec Deck","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["chest"],"oldMuscles":["chest"]},{"name":"Incline Press (Hammer Strength)","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["chest","frontDelts","triceps"],"oldMuscles":["chest","frontDelts","triceps"]},{"name":"Push-up","status":"sheet","group":"Chest","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["chest","triceps","frontDelts"],"oldMuscles":["chest","triceps","frontDelts"]},{"name":"Bench Press (Dumbbell)","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["chest","triceps","frontDelts"],"oldMuscles":["chest","triceps","frontDelts"]},{"name":"Single-Arm Cable Fly","status":"sheet","group":"Chest","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["chest"],"oldMuscles":["chest"]},{"name":"Pull-up","status":"sheet","group":"Back","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["lats","biceps"],"oldMuscles":["lats","biceps"]},{"name":"Seated Cable Row","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Lat Pulldown (Machine)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["lats","biceps"],"oldMuscles":["lats","biceps"]},{"name":"Lat Pullover (Cable)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["lats"],"oldMuscles":["lats"]},{"name":"Bent-Over Row (Smith Machine)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"smithMachine","oldEquipment":"machine","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Shrug (Barbell)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["upperBack"],"oldMuscles":["upperBack"]},{"name":"Seated Row (Technogym)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Low Row (Machine)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Shrug (Dumbbell)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["upperBack"],"oldMuscles":["upperBack"]},{"name":"Single-Arm Lat Pulldown (Cable)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["lats"],"oldMuscles":["lats"]},{"name":"T-Bar Row","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"landmine","oldEquipment":"other","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Deadlift","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["hamstrings","glutes","lowerBack"],"oldMuscles":["hamstrings","glutes","lowerBack"]},{"name":"Overhead Row (Dumbbell)","status":"sheet","group":"Back","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["lats","upperBack"],"oldMuscles":["lats","upperBack"]},{"name":"Leg Extension","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["quads"],"oldMuscles":["quads"]},{"name":"Jump Lunge","status":"sheet","group":"Quads","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Split Squat (Kettlebell)","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Single-Leg Step-Down Squat","status":"sheet","group":"Quads","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Single-Leg Explosive Jump","status":"sheet","group":"Quads","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Leg Press","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Lunge (Barbell)","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Lunge (Kettlebell)","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Hack Squat","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Reverse Hack Squat","status":"sheet","group":"Quads","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Sled Push","status":"sheet","group":"Quads","measure":"distance","weight":"total","equipment":"sled","oldEquipment":"other","muscles":["quads","glutes","calves"],"oldMuscles":["quads","glutes","calves"]},{"name":"Side-to-Side Jumps","status":"sheet","group":"Quads","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads","calves"],"oldMuscles":["quads","calves"]},{"name":"Glute Medius Raise","status":"sheet","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"other","oldEquipment":"other","muscles":["glutes"],"oldMuscles":["glutes"]},{"name":"Nordic Hamstring Curl","status":"sheet","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["hamstrings"],"oldMuscles":["hamstrings"]},{"name":"Single-Leg Standing Leg Curl","status":"sheet","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["hamstrings"],"oldMuscles":["hamstrings"]},{"name":"Side Plank","status":"sheet","group":"Abs & Core","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core","obliques"],"oldMuscles":["core"]},{"name":"Glute Kickback (Cable)","status":"sheet","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["glutes"],"oldMuscles":["glutes"]},{"name":"Rear Delt Fly (Dumbbell)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["rearDelts"],"oldMuscles":["rearDelts"]},{"name":"Shoulder Press (Dumbbell)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["frontDelts","triceps"],"oldMuscles":["frontDelts","triceps"]},{"name":"Arnold Press","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["frontDelts","sideDelts","triceps"],"oldMuscles":["frontDelts","sideDelts","triceps"]},{"name":"Shoulder Press (Hammer Strength)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["frontDelts","triceps"],"oldMuscles":["frontDelts","triceps"]},{"name":"Reverse Cable Crossover","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["rearDelts"],"oldMuscles":["rearDelts"]},{"name":"Lateral Raise (Cable)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["sideDelts"],"oldMuscles":["sideDelts"]},{"name":"Single-Arm Reverse Cable Crossover","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["rearDelts"],"oldMuscles":["rearDelts"]},{"name":"External Rotation (Dumbbell)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["rotatorCuff"],"oldMuscles":["rearDelts"]},{"name":"Rotator Cuff (Luke)","status":"sheet","group":"Shoulders","measure":"reps","weight":"total","equipment":"other","oldEquipment":"other","muscles":["rotatorCuff"],"oldMuscles":["rearDelts"]},{"name":"Dragon Flag","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Reverse Crunch","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Hanging Leg Raise","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core","hipFlexors"],"oldMuscles":["core","hipFlexors"]},{"name":"Cable Crunch","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["core"],"oldMuscles":["core"]},{"name":"Russian Twist (Kettlebell)","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["obliques","core"],"oldMuscles":["core"]},{"name":"Cable Twist","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["obliques","core"],"oldMuscles":["core"]},{"name":"Decline Sit-up","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Lateral Cable Extension","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["core"],"oldMuscles":["core"]},{"name":"Medicine Ball Slam","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"medicineBall","oldEquipment":"other","muscles":["core","lats"],"oldMuscles":["core","lats"]},{"name":"Weighted Side Crunch","status":"sheet","group":"Abs & Core","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["obliques"],"oldMuscles":["core"]},{"name":"Decline Russian Twist","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["obliques","core"],"oldMuscles":["core"]},{"name":"Suitcase Carry","status":"sheet","group":"Abs & Core","measure":"distance","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["core","forearms"],"oldMuscles":["core","forearms"]},{"name":"Neck-Fixed Twist","status":"sheet","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"other","muscles":["neck"],"oldMuscles":["core"]},{"name":"Incline Bicep Curl (Dumbbell)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["biceps"],"oldMuscles":["biceps"]},{"name":"Bicep Curl (Barbell)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["biceps"],"oldMuscles":["biceps"]},{"name":"Close-Grip Push-up","status":"sheet","group":"Arms","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["triceps","chest"],"oldMuscles":["triceps","chest"]},{"name":"Preacher Curl","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"ezBar","oldEquipment":"other","muscles":["biceps"],"oldMuscles":["biceps"]},{"name":"Bicep Curl (Cable)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["biceps"],"oldMuscles":["biceps"]},{"name":"Wrist Curl (Dumbbell)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["forearms"],"oldMuscles":["forearms"]},{"name":"Skull Crusher (EZ Bar)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"ezBar","oldEquipment":"other","muscles":["triceps"],"oldMuscles":["triceps"]},{"name":"Seated Dip (Machine)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["triceps","chest"],"oldMuscles":["triceps","chest"]},{"name":"Hammer Curl","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["biceps","forearms"],"oldMuscles":["biceps","forearms"]},{"name":"Fixed-Elbow Curl","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"other","oldEquipment":"other","muscles":["biceps"],"oldMuscles":["biceps"]},{"name":"Single-Arm Tricep Extension (Cable)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["triceps"],"oldMuscles":["triceps"]},{"name":"Overhead Tricep Extension (Dumbbell)","status":"sheet","group":"Arms","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["triceps"],"oldMuscles":["triceps"]},{"name":"Seated Calf Raise","status":"sheet","group":"Calves","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["calves"],"oldMuscles":["calves"]},{"name":"Stationary Bike","status":"sheet","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"cardioMachine","oldEquipment":"machine","muscles":[],"oldMuscles":[]},{"name":"Jump Rope","status":"sheet","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"other","oldEquipment":"other","muscles":["calves"],"oldMuscles":["calves"]},{"name":"Assault Bike","status":"sheet","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"cardioMachine","oldEquipment":"machine","muscles":[],"oldMuscles":[]},{"name":"Rowing Machine","status":"sheet","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"cardioMachine","oldEquipment":"machine","muscles":["lats","quads"],"oldMuscles":["lats","quads"]},{"name":"Shoulder Mobility Drill","status":"sheet","group":"Warm-up & Mobility","measure":"time-work","weight":"none","equipment":"band","oldEquipment":"other","muscles":[],"oldMuscles":[]},{"name":"Clamshell","status":"sheet","group":"Warm-up & Mobility","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["glutes"],"oldMuscles":["glutes"]},{"name":"Close-Grip Bench Press","status":"new","group":"Chest","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["triceps","chest"],"oldMuscles":["triceps","chest"]},{"name":"Dumbbell Fly","status":"new","group":"Chest","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["chest"],"oldMuscles":["chest"]},{"name":"Chest Press (Machine)","status":"new","group":"Chest","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["chest","triceps","frontDelts"],"oldMuscles":["chest","triceps","frontDelts"]},{"name":"Chin-up","status":"new","group":"Back","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["lats","biceps"],"oldMuscles":["lats","biceps"]},{"name":"Single-Arm Row (Dumbbell)","status":"new","group":"Back","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["lats","upperBack","biceps"],"oldMuscles":["lats","upperBack","biceps"]},{"name":"Chest-Supported Row (Dumbbell)","status":"new","group":"Back","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["upperBack","lats","rearDelts"],"oldMuscles":["upperBack","lats","rearDelts"]},{"name":"Straight-Arm Pulldown","status":"new","group":"Back","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["lats"],"oldMuscles":["lats"]},{"name":"Inverted Row","status":"new","group":"Back","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["upperBack","lats","biceps"],"oldMuscles":["upperBack","lats","biceps"]},{"name":"Trap Bar Deadlift","status":"new","group":"Back","measure":"reps","weight":"total","equipment":"trapBar","oldEquipment":"other","muscles":["quads","glutes","hamstrings","lowerBack"],"oldMuscles":["quads","glutes","hamstrings","lowerBack"]},{"name":"Power Clean","status":"new","group":"Back","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["hamstrings","glutes","upperBack"],"oldMuscles":["hamstrings","glutes","upperBack"]},{"name":"Front Squat","status":"new","group":"Quads","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["quads","glutes","core"],"oldMuscles":["quads","glutes","core"]},{"name":"Goblet Squat","status":"new","group":"Quads","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Walking Lunge (Dumbbell)","status":"new","group":"Quads","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Reverse Lunge (Dumbbell)","status":"new","group":"Quads","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Step-up (Dumbbell)","status":"new","group":"Quads","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Wall Sit","status":"new","group":"Quads","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads"],"oldMuscles":["quads"]},{"name":"Seated Leg Curl","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["hamstrings"],"oldMuscles":["hamstrings"]},{"name":"Single-Leg Romanian Deadlift (Dumbbell)","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["hamstrings","glutes"],"oldMuscles":["hamstrings","glutes"]},{"name":"Good Morning","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["hamstrings","lowerBack","glutes"],"oldMuscles":["hamstrings","lowerBack","glutes"]},{"name":"Back Extension","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["lowerBack","glutes","hamstrings"],"oldMuscles":["lowerBack","glutes","hamstrings"]},{"name":"Glute Bridge","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["glutes"],"oldMuscles":["glutes"]},{"name":"Sumo Deadlift","status":"new","group":"Hamstrings, Glutes & Hips","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["glutes","hamstrings","adductors","quads"],"oldMuscles":["glutes","hamstrings","adductors","quads"]},{"name":"Push Press","status":"new","group":"Shoulders","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["frontDelts","triceps"],"oldMuscles":["frontDelts","triceps"]},{"name":"Landmine Press","status":"new","group":"Shoulders","measure":"reps","weight":"total","equipment":"landmine","oldEquipment":"other","muscles":["frontDelts","chest","triceps"],"oldMuscles":["frontDelts","chest","triceps"]},{"name":"Rear Delt Fly (Machine)","status":"new","group":"Shoulders","measure":"reps","weight":"total","equipment":"machine","oldEquipment":"machine","muscles":["rearDelts"],"oldMuscles":["rearDelts"]},{"name":"Reverse Curl","status":"new","group":"Arms","measure":"reps","weight":"total","equipment":"barbell","oldEquipment":"barbell","muscles":["forearms","biceps"],"oldMuscles":["forearms","biceps"]},{"name":"Dead Hang","status":"new","group":"Arms","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["forearms"],"oldMuscles":["forearms"]},{"name":"Plank","status":"new","group":"Abs & Core","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Ab Wheel Rollout","status":"new","group":"Abs & Core","measure":"reps","weight":"none","equipment":"other","oldEquipment":"other","muscles":["core"],"oldMuscles":["core"]},{"name":"Pallof Press","status":"new","group":"Abs & Core","measure":"reps","weight":"total","equipment":"cable","oldEquipment":"cable","muscles":["core","obliques"],"oldMuscles":["core"]},{"name":"Dead Bug","status":"new","group":"Abs & Core","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Hollow Hold","status":"new","group":"Abs & Core","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core"],"oldMuscles":["core"]},{"name":"Turkish Get-up","status":"new","group":"Abs & Core","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["core","frontDelts","glutes"],"oldMuscles":["core","frontDelts","glutes"]},{"name":"Single-Leg Calf Raise (Dumbbell)","status":"new","group":"Calves","measure":"reps","weight":"total","equipment":"dumbbell","oldEquipment":"dumbbell","muscles":["calves"],"oldMuscles":["calves"]},{"name":"Tibialis Raise","status":"new","group":"Calves","measure":"reps","weight":"none","equipment":"other","oldEquipment":"other","muscles":["shins"],"oldMuscles":[]},{"name":"Sled Pull","status":"new","group":"Conditioning & Cardio","measure":"distance","weight":"total","equipment":"sled","oldEquipment":"other","muscles":["hamstrings","glutes","quads"],"oldMuscles":["hamstrings","glutes","quads"]},{"name":"Burpee","status":"new","group":"Conditioning & Cardio","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["chest","quads"],"oldMuscles":["chest","quads"]},{"name":"Wall Ball","status":"new","group":"Conditioning & Cardio","measure":"reps","weight":"total","equipment":"medicineBall","oldEquipment":"other","muscles":["quads","glutes","frontDelts"],"oldMuscles":["quads","glutes","frontDelts"]},{"name":"Battle Ropes","status":"new","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"other","oldEquipment":"other","muscles":["frontDelts","core"],"oldMuscles":["frontDelts","core"]},{"name":"Broad Jump","status":"new","group":"Conditioning & Cardio","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Stair Climber","status":"new","group":"Conditioning & Cardio","measure":"time-work","weight":"none","equipment":"cardioMachine","oldEquipment":"machine","muscles":["quads","glutes"],"oldMuscles":["quads","glutes"]},{"name":"Band Pull-Apart","status":"new","group":"Warm-up & Mobility","measure":"reps","weight":"none","equipment":"band","oldEquipment":"other","muscles":["rearDelts","upperBack"],"oldMuscles":["rearDelts","upperBack"]},{"name":"World's Greatest Stretch","status":"new","group":"Warm-up & Mobility","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["hipFlexors"],"oldMuscles":["hipFlexors"]},{"name":"Couch Stretch","status":"new","group":"Warm-up & Mobility","measure":"time-hold","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["hipFlexors","quads"],"oldMuscles":["hipFlexors","quads"]},{"name":"Open Book (Thoracic)","status":"new","group":"Warm-up & Mobility","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["upperBack"],"oldMuscles":["upperBack"]},{"name":"Bird Dog","status":"new","group":"Warm-up & Mobility","measure":"reps","weight":"none","equipment":"bodyweight","oldEquipment":"bodyweight","muscles":["core","glutes"],"oldMuscles":["core","glutes"]},{"name":"Halo (Kettlebell)","status":"new","group":"Warm-up & Mobility","measure":"reps","weight":"total","equipment":"kettlebell","oldEquipment":"kettlebell","muscles":["frontDelts","core"],"oldMuscles":["frontDelts","core"]}];
+const COUNTS = {"measure":{"reps":109,"distance":3,"time-hold":6,"time-work":7},"weight":{"total":84,"none":41},"equipment":{"smithMachine":2,"cable":16,"machine":16,"bodyweight":31,"dumbbell":21,"barbell":11,"landmine":2,"kettlebell":6,"sled":2,"other":7,"medicineBall":2,"ezBar":2,"cardioMachine":4,"band":2,"trapBar":1},"newMuscleUsed":{"obliques":6,"rotatorCuff":2,"neck":1,"shins":1}};
+const EQUIP = {barbell:"Barbell",dumbbell:"Dumbbell",cable:"Cable",machine:"Machine",bodyweight:"Bodyweight",kettlebell:"Kettlebell",smithMachine:"Smith machine",trapBar:"Trap bar",ezBar:"EZ bar",landmine:"Landmine",sled:"Sled",medicineBall:"Medicine ball",band:"Band",cardioMachine:"Cardio machine",other:"Other"};
+const NEW_EQUIP = ["smithMachine","trapBar","ezBar","landmine","sled","medicineBall","band","cardioMachine"];
+const MUSCLE = {quads:"Quads",glutes:"Glutes",hamstrings:"Hamstrings",calves:"Calves",adductors:"Adductors",hipFlexors:"Hip flexors",shins:"Shins",lats:"Lats",upperBack:"Upper back",lowerBack:"Lower back",neck:"Neck",chest:"Chest",frontDelts:"Front delts",rearDelts:"Rear delts",sideDelts:"Side delts",rotatorCuff:"Rotator cuff",triceps:"Triceps",biceps:"Biceps",forearms:"Forearms",core:"Core",obliques:"Obliques"};
+const NEW_MUSCLE = ["shins","neck","rotatorCuff","obliques"];
+const MEASURE = {reps:"Reps","time-hold":"Time, by 5 s","time-work":"Time, by 1 s",distance:"Distance",round:"A round"};
+const WEIGHT = {none:"None",total:"Whole load",added:"Added to body"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const bars = (el, entries, accent) => {
+  const max = Math.max(...entries.map(e => e[1]));
+  document.getElementById(el).innerHTML = entries.map(([k, n, lab]) =>
+    `<div class="bar${accent(k) ? " acc" : ""}"><span class="lab">${esc(lab)}</span><span class="track"><span class="fill" style="width:${(n / max * 100).toFixed(1)}%"></span></span><span class="n">${n}</span></div>`).join("");
+};
+const sorted = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+bars("barMeasure", sorted(COUNTS.measure).map(([k, n]) => [k, n, MEASURE[k]]), k => k !== "reps");
+bars("barWeight", sorted(COUNTS.weight).map(([k, n]) => [k, n, WEIGHT[k]]), () => false);
+bars("barEquip", sorted(COUNTS.equipment).map(([k, n]) => [k, n, EQUIP[k]]), k => NEW_EQUIP.includes(k));
+bars("barMuscle", sorted(COUNTS.newMuscleUsed).map(([k, n]) => [k, n, MUSCLE[k]]), () => true);
+
+// The mapping list, with a filter.
+const FILTERS = [
+  ["all", "All 125"],
+  ["changed", "Changed by this proposal"],
+  ["notReps", "Not counted by reps"],
+  ["noWeight", "No weight"],
+  ["other", "Still Other"],
+];
+const changed = r => r.equipment !== r.oldEquipment || r.muscles.join() !== r.oldMuscles.join() || r.measure !== "reps";
+const test = {all: () => true, changed, notReps: r => r.measure !== "reps", noWeight: r => r.weight === "none", other: r => r.equipment === "other"};
+let filter = "all";
+const drawFilters = () => {
+  document.getElementById("filters").innerHTML = FILTERS.map(([k, lab]) =>
+    `<button type="button" id="f-${k}" data-f="${k}" aria-pressed="${k === filter}">${esc(lab)} · ${MAP.filter(test[k]).length}</button>`).join("");
+};
+const drawMap = () => {
+  document.getElementById("map").innerHTML = MAP.filter(test[filter]).map(r => {
+    const eqCh = r.equipment !== r.oldEquipment;
+    const mus = r.muscles.map(m => `<span class="p${NEW_MUSCLE.includes(m) ? " ch" : ""}">${esc(MUSCLE[m])}</span>`).join("");
+    const was = [];
+    if (eqCh) was.push(`list said ${esc(EQUIP[r.oldEquipment] || r.oldEquipment)}`);
+    if (r.muscles.join() !== r.oldMuscles.join()) was.push(`list said ${esc(r.oldMuscles.map(m => MUSCLE[m]).join(", ") || "no muscle")}`);
+    if (!r.muscles.length) was.push("no muscle, on purpose");
+    if (r.equipment === "other") was.push("still Other");
+    return `<li><span class="nm">${esc(r.name)}<span class="gp">${esc(r.group)} · ${r.status === "new" ? "proposed" : "your sheet"}</span></span>
+      <span class="props"><span class="p${r.measure !== "reps" ? " ch" : ""}">${esc(MEASURE[r.measure])}</span><span class="p">${esc(WEIGHT[r.weight])}</span><span class="p${eqCh ? " ch" : ""}">${esc(EQUIP[r.equipment])}</span>${mus}</span>
+      ${was.length ? `<span class="was">${was.join(" · ")}</span>` : ""}</li>`;
+  }).join("");
+};
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  filter = b.dataset.f; drawFilters(); drawMap();
+});
+drawFilters(); drawMap();
+
+// The picks.
+const PICKS = [
+  {id: "p1", q: "1. Where the catalogue lives", o: ["A · a library in code", "B · a bundled file", "C · rows in the database"]},
+  {id: "p2", q: "2. Muscles on an exercise", o: ["Main movers only, as today", "Main and secondary"]},
+  {id: "p3", q: "3. Neck sits under", o: ["Back", "Shoulders", "A group of its own"]},
+  {id: "p4", q: "4. A bike, rower or air bike added to a workout starts as", o: ["Time", "Distance"]},
+  {id: "p5", q: "5. New exercise's two new rows (Counted by, Weight)", o: ["Build them as sketched", "Show me a mock first"]},
+  {id: "p6", q: "6. Have your old records been brought into APEX (the real app, not APEX Dev) yet?", o: ["No: nothing to merge", "Yes: add the merge step"]},
+  {id: "p7", q: "7. Glute Medius Raise, Rotator Cuff (Luke), Fixed-Elbow Curl", o: ["Other until I rename them", "I'll say what they are in a note"]},
+];
+let state = {};
+try { state = JSON.parse(localStorage.getItem("excatalog-picks") || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem("excatalog-picks", JSON.stringify(state)); } catch (e) {} };
+const chosen = p => state[p.id]?.c ?? 0;
+const drawPicks = () => {
+  document.getElementById("pickCards").innerHTML = PICKS.map(p => `<div class="card pick"><h3>${esc(p.q)}</h3>
+    <div class="opts">${p.o.map((o, i) => `<button type="button" id="${p.id}-${i}" data-p="${p.id}" data-i="${i}" aria-pressed="${chosen(p) === i}">${esc(o)}${i === 0 ? '<span class="r">recommended</span>' : ""}</button>`).join("")}</div>
+    <textarea id="${p.id}-note" data-n="${p.id}" rows="1" placeholder="Note (optional)" aria-label="Note for pick ${esc(p.q)}">${esc(state[p.id]?.n ?? "")}</textarea></div>`).join("");
+  drawOut();
+};
+const text = () => "Exercise catalogue picks:\n" + PICKS.map(p => {
+  const n = (state[p.id]?.n ?? "").trim();
+  return `${p.q}: ${p.o[chosen(p)]}${n ? ` (note: ${n})` : ""}`;
+}).join("\n");
+const drawOut = () => { document.getElementById("out").textContent = text(); };
+document.getElementById("pickCards").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  state[b.dataset.p] = {...state[b.dataset.p], c: Number(b.dataset.i)}; save();
+  b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  drawOut();
+});
+document.getElementById("pickCards").addEventListener("input", e => {
+  const t = e.target.closest("textarea[data-n]"); if (!t) return;
+  state[t.dataset.n] = {...state[t.dataset.n], n: t.value}; save(); drawOut();
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const msg = document.getElementById("copyMsg");
+  try { await navigator.clipboard.writeText(text()); msg.textContent = "Copied."; }
+  catch (e) { msg.textContent = "Couldn't copy: select the text below instead."; }
+});
+drawPicks();
+window.claude?.hot?.snapshot?.(() => state);
+}
+</script>
+</body>
+</html>

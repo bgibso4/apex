@@ -41,4 +41,5 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-09 | [Where APEX keeps daily health](2026-12-09-daily-health/decisions.md) | chosen: 1B, 2A · one `health_day` table with all nine of the old app's numbers; Disconnect keeps the saved days; 1A and 2B kept on the page |
 | 2026-12-10 | [How crash reports leave the phone](2026-12-10-crash-reports/decisions.md) | chosen: none of A–C; TestFlight's own reports, Ben 2026-12-10 · A, B and C kept on the page |
 | 2026-12-10 | [The WHOOP key: four options, D recommended](2026-12-10-whoop-key/decisions.md) | App Attest chosen 2026-12-10, reopened: one page (Ben, 2026-12-10) comparing D (the WHOOP login is the pass, recommended), A App Attest, B Sign in with Apple, C a rotated key; waiting on Ben |
+| 2026-12-22 | [The exercise list: the app's 46, the old sheet's 78 missing, 47 proposed](2026-12-22-exercise-list/decisions.md) | Waiting on Ben |
 | 2026-12-22 | [Reorder on the screen, not in a sheet](2026-12-22-reorder-in-place/decisions.md) | In place, as Edit sets: ✕ · Reorder · ✓, rows dragged by the handle at the touch; overrules the sheet (turn 416) and "press and hold: Fine" |

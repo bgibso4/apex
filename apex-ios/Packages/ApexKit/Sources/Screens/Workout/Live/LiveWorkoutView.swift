@@ -7,7 +7,7 @@ import Training
 /// the count and the clock), the parts as tabs, the part on show, and its one button pinned above the tab bar.
 /// Once the page has scrolled past the header, the bar shows the session's name fitted between its buttons and the
 /// progress bar under them (`Core.MiniTitle`: the demo's header "large title · fit mini title").
-/// ••• holds Reorder, then Finish workout and Discard workout (Add exercise above Reorder; pull request C of
+/// ••• holds Reorder (in place, `reorderBar`), then Finish workout and Discard workout (Add exercise above Reorder; pull request C of
 /// docs/plans/2026-12-02-live-card-actions.md). A set's numbers open the set editor's sheet; Finish workout with an
 /// exercise not logged, the skip sheet.
 /// Design: `Workout Session Demo` (design/export/app/live.dc.html); APEX README, "Workout session", "header and
@@ -51,7 +51,7 @@ struct LiveWorkoutView: View {
                             selection: Binding(get: { model.part }, set: model.show)
                         )
                         // Edit sets stays on the Exercises part (plan 2026-12-03-edit-sets).
-                        .disabled(model.isEditingSets)
+                        .disabled(model.isEditingSets || model.isReordering)
                         .padding(.top, Metric.headerToTabs - Tokens.Spacing.cardGap)
                     }
                     part(model.part)
@@ -95,6 +95,8 @@ struct LiveWorkoutView: View {
         .toolbar {
             if model.isEditingSets {
                 editingBar
+            } else if model.isReordering {
+                reorderBar
             } else {
                 ToolbarItem(placement: .principal) {
                     // Rises the demo's 7 as it fades in, over its 0.22 s.
@@ -114,8 +116,10 @@ struct LiveWorkoutView: View {
                         Section {
                             Button("Add exercise", systemImage: "plus", action: model.openAdd)
                             // With nothing in the workout there is nothing to order, edit or finish.
-                            Button("Reorder", systemImage: "line.3.horizontal", action: model.openReorder)
-                                .disabled(model.isEmpty)
+                            Button("Reorder", systemImage: "line.3.horizontal") {
+                                withAnimation(Tokens.Motion.quick) { model.openReorder() }
+                            }
+                            .disabled(model.isEmpty)
                             Button("Edit sets", systemImage: "pencil") {
                                 withAnimation(Tokens.Motion.smooth) { model.editSets() }
                             }
@@ -165,9 +169,6 @@ struct LiveWorkoutView: View {
                     save: model.saveNote
                 )
             }
-        }
-        .sheet(isPresented: isReordering) {
-            if let sheet = model.reorderSheet { ReorderSheetView(model: model, sheet: sheet) }
         }
         .sheet(isPresented: isPicking) {
             if let picker = model.picker {
@@ -246,7 +247,9 @@ struct LiveWorkoutView: View {
                 toggleSteps: { model.toggleSteps(of: $0, in: part) }
             )
         case .exercises:
-            if model.isEmpty {
+            if let draft = model.reorder {
+                ReorderView(model: model, draft: draft)
+            } else if model.isEmpty {
                 // A workout without a program, nothing in it yet (mock 2a): ••• keeps Add exercise too.
                 ActionCardView(card: .emptyWorkout, primary: model.openAdd)
                     .accessibilityIdentifier("live.empty")
@@ -295,10 +298,5 @@ extension LiveWorkoutView {
     /// Swap's or Add exercise's sheet: a swipe down or a tap outside closes it, changing nothing.
     private var isPicking: Binding<Bool> {
         Binding(get: { model.picker != nil }, set: { if !$0 { model.closePicker() } })
-    }
-
-    /// Reorder's sheet: a swipe down or a tap outside closes it, keeping nothing.
-    private var isReordering: Binding<Bool> {
-        Binding(get: { model.reorderSheet != nil }, set: { if !$0 { model.cancelReorder() } })
     }
 }

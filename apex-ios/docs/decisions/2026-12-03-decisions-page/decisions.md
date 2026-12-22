@@ -96,7 +96,7 @@
 - Live, a scroll that starts on an unrated RPE slider: Needs work — "To be honest, now that I look at it, the RPE slider is kind of aggressive. I wonder if our original RPE slider was actually better. The one we built ourselves."
 - Live, the RPE slider's 6 and 10 labels: Fine
 - Live, the Note sheet's keyboard and chips: Fine
-- Live, Reorder's press and hold: Fine
+- Live, Reorder's press and hold: Fine. Overruled 2026-12-22: nothing moved on his phone, and Reorder now happens in place with a handle that drags at the touch ([the record](../2026-12-22-reorder-in-place/decisions.md))
 - History row's press: Needs work — "We probably should align the clicks together, right?"
 - Calendar, the month slide: Needs work — "Yeah, the month slide actually does not work. I cannot slide back. I can slide forward, but when I go to slide back, it tries to just slide back to the home screen. Okay, there's no way to slide just the calendar. So it's broken."
 - Session detail, swiping a set to delete against scrolling: Fine — "No, I don't think so. Not editing the session."

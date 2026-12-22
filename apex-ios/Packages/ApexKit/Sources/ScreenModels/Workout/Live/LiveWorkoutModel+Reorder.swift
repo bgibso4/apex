@@ -1,11 +1,17 @@
 import Training
 
-/// ••• › Reorder (the live demo's Reorder; workout-decisions turn 416, Locked): a large sheet of the slots, the
-/// finished under Done and the rest dragged under Remaining; ✓ keeps the order and lands on the Exercises part.
+/// ••• › Reorder (the live demo's Reorder; workout-decisions turn 416, Locked): the Exercises part turns into its
+/// reorder state in place, as Edit sets does (Ben, 2026-12-22: "click the re-order menu options but then just re-order
+/// on the screen instead of in that new sheet"): the finished slots under Done and the rest dragged under Remaining;
+/// ✓ keeps the order, ✕ keeps nothing.
 extension LiveWorkoutModel {
-    /// ••• › Reorder: the sheet opens on the workout as it stands.
+    /// The Exercises part is in its reorder state.
+    public var isReordering: Bool { reorder != nil }
+
+    /// ••• › Reorder: the Exercises part shows, in its reorder state, on the workout as it stands.
     public func openReorder() {
-        reorderSheet = ReorderSheet(workout, roundNote: roundNote(ofSuperset:))
+        reorder = ReorderDraft(workout, roundNote: roundNote(ofSuperset:))
+        show(.exercises)
     }
 
     /// A row picked up: Ben's light tap (`WorkoutMoment.reorder`).
@@ -13,24 +19,23 @@ extension LiveWorkoutModel {
 
     /// A row dropped at place `index` of the remaining: the light tap again.
     public func dropRow(_ id: Exercise.ID, at index: Int) {
-        reorderSheet?.move(id, to: index)
+        reorder?.move(id, to: index)
         felt(.reorder)
     }
 
     /// ✓: the finished slots keep their places and the remaining fill the others in the order dragged (`reDone`),
-    /// kept in one write, and the Exercises part shows. A write that fails is said and the sheet stays open.
+    /// kept in one write, and the cards show again. A write that fails is said and the reorder state stays.
     public func keepReorder() {
-        guard let reorderSheet else { return }
-        let binned = reorderSheet.binned
-        let order = workout.order(remaining: reorderSheet.remaining.map(\.id)).filter { !binned.contains($0) }
+        guard let reorder else { return }
+        let binned = reorder.binned
+        let order = workout.order(remaining: reorder.remaining.map(\.id)).filter { !binned.contains($0) }
         guard write("Could not keep the order", { try storage.reorder(order, removing: binned) }) else { return }
-        self.reorderSheet = nil
-        show(.exercises)
+        self.reorder = nil
     }
 
     /// The bin on an added row (the demo swipes it left; here a button: NEEDS BEN).
-    public func binRow(_ id: Exercise.ID) { reorderSheet?.bin(id) }
+    public func binRow(_ id: Exercise.ID) { reorder?.bin(id) }
 
-    /// ✕, a swipe down: nothing is kept.
-    public func cancelReorder() { reorderSheet = nil }
+    /// ✕: nothing is kept.
+    public func cancelReorder() { reorder = nil }
 }

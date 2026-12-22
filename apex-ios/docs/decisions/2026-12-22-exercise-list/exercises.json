@@ -872,7 +872,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Cable Fly",
@@ -888,7 +889,8 @@
         "Cable Flys"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Pec Deck",
@@ -904,7 +906,8 @@
         "Pec Dec"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Incline Press (Hammer Strength)",
@@ -922,7 +925,8 @@
         "Hammer Incline Press"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Push-up",
@@ -940,7 +944,8 @@
         "Pushups"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Bench Press (Dumbbell)",
@@ -958,7 +963,8 @@
         "Flat Bench - DB"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Single-Arm Cable Fly",
@@ -974,7 +980,8 @@
         "One Arm Cable Fly"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Pull-up",
@@ -991,7 +998,8 @@
         "BW Pullups"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Seated Cable Row",
@@ -1009,7 +1017,8 @@
         "Cable Row"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lat Pulldown (Machine)",
@@ -1026,7 +1035,8 @@
         "Lat Pulldowns - Machine"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lat Pullover (Cable)",
@@ -1042,7 +1052,8 @@
         "Lat Pullovers"
       ],
       "gaps": [],
-      "note": "Cable or dumbbell; cable assumed"
+      "note": "Cable or dumbbell; cable assumed",
+      "liftType": null
     },
     {
       "name": "Bent-Over Row (Smith Machine)",
@@ -1062,7 +1073,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Shrug (Barbell)",
@@ -1078,7 +1090,8 @@
         "BB Shrugs"
       ],
       "gaps": [],
-      "note": "Traps count as upper back"
+      "note": "Traps count as upper back",
+      "liftType": null
     },
     {
       "name": "Seated Row (Technogym)",
@@ -1096,7 +1109,8 @@
         "Techno Seated Row"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Low Row (Machine)",
@@ -1114,7 +1128,8 @@
         "Low Row"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Shrug (Dumbbell)",
@@ -1130,7 +1145,8 @@
         "Shrugs - DB"
       ],
       "gaps": [],
-      "note": "Traps count as upper back"
+      "note": "Traps count as upper back",
+      "liftType": null
     },
     {
       "name": "Single-Arm Lat Pulldown (Cable)",
@@ -1146,7 +1162,8 @@
         "One Arm Cable Lat Pulls"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "T-Bar Row",
@@ -1166,7 +1183,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": "T-bar or landmine"
+      "note": "T-bar or landmine",
+      "liftType": null
     },
     {
       "name": "Deadlift",
@@ -1184,7 +1202,8 @@
         "Deadlift"
       ],
       "gaps": [],
-      "note": "A main lift candidate"
+      "note": "",
+      "liftType": "main-lift"
     },
     {
       "name": "Overhead Row (Dumbbell)",
@@ -1201,7 +1220,8 @@
         "DB Row - Overhead"
       ],
       "gaps": [],
-      "note": "What it was isn't clear from the sheet: rename to taste"
+      "note": "What it was isn't clear from the sheet: rename to taste",
+      "liftType": null
     },
     {
       "name": "Leg Extension",
@@ -1217,7 +1237,8 @@
         "Leg Extension"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Jump Lunge",
@@ -1234,7 +1255,8 @@
         "Jump Lunges"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Split Squat (Kettlebell)",
@@ -1251,7 +1273,8 @@
         "Split Squats - KT"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Single-Leg Step-Down Squat",
@@ -1268,7 +1291,8 @@
         "One Leg Step Down Squat"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Single-Leg Explosive Jump",
@@ -1285,7 +1309,8 @@
         "One Leg Explosive Jump"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Leg Press",
@@ -1302,7 +1327,8 @@
         "Leg Press"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lunge (Barbell)",
@@ -1319,7 +1345,8 @@
         "Lunges - BB"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lunge (Kettlebell)",
@@ -1336,7 +1363,8 @@
         "Lunges - KT"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Hack Squat",
@@ -1353,7 +1381,8 @@
         "Hack Squat"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Reverse Hack Squat",
@@ -1370,7 +1399,8 @@
         "Hack Squat - Front"
       ],
       "gaps": [],
-      "note": "Facing the pad: taken as your Hack Squat - Front"
+      "note": "Facing the pad: taken as your Hack Squat - Front",
+      "liftType": null
     },
     {
       "name": "Sled Push",
@@ -1391,7 +1421,8 @@
         "kind",
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Side-to-Side Jumps",
@@ -1408,7 +1439,8 @@
         "Side to Side Jumps"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Glute Medius Raise",
@@ -1424,7 +1456,8 @@
         "Glute Med"
       ],
       "gaps": [],
-      "note": "What you did is unknown: rename to taste"
+      "note": "What you did is unknown: rename to taste",
+      "liftType": null
     },
     {
       "name": "Nordic Hamstring Curl",
@@ -1440,7 +1473,8 @@
         "Nordics"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Single-Leg Standing Leg Curl",
@@ -1456,7 +1490,8 @@
         "Standing One Leg Ham Curl"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Side Plank",
@@ -1474,7 +1509,8 @@
       "gaps": [
         "kind"
       ],
-      "note": "On your sheet under Hamstrings/Glutes; moved to Core"
+      "note": "On your sheet under Hamstrings/Glutes; moved to Core",
+      "liftType": null
     },
     {
       "name": "Glute Kickback (Cable)",
@@ -1490,7 +1526,8 @@
         "Cable Kick Backs"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Rear Delt Fly (Dumbbell)",
@@ -1506,7 +1543,8 @@
         "Rear delt flys"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Shoulder Press (Dumbbell)",
@@ -1523,7 +1561,8 @@
         "Shoulder Press - DB"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Arnold Press",
@@ -1541,7 +1580,8 @@
         "Arnold Press"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Shoulder Press (Hammer Strength)",
@@ -1558,7 +1598,8 @@
         "Hammer Shoulder"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Reverse Cable Crossover",
@@ -1574,7 +1615,8 @@
         "Reverse Cable Crossover"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lateral Raise (Cable)",
@@ -1590,7 +1632,8 @@
         "Lateral Flys - Cable"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Single-Arm Reverse Cable Crossover",
@@ -1606,7 +1649,8 @@
         "Rev Cable X - One Arm"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "External Rotation (Dumbbell)",
@@ -1622,7 +1666,8 @@
         "Rotator Cuff - DB"
       ],
       "gaps": [],
-      "note": "No rotator-cuff muscle in the app; rear delts nearest"
+      "note": "No rotator-cuff muscle in the app; rear delts nearest",
+      "liftType": null
     },
     {
       "name": "Rotator Cuff (Luke)",
@@ -1638,7 +1683,8 @@
         "Rotator Cuff - Luke"
       ],
       "gaps": [],
-      "note": "Luke's variation: name kept as you wrote it"
+      "note": "Luke's variation: name kept as you wrote it",
+      "liftType": null
     },
     {
       "name": "Dragon Flag",
@@ -1654,7 +1700,8 @@
         "Dragonflys"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Reverse Crunch",
@@ -1670,7 +1717,8 @@
         "Low Ab Crunch"
       ],
       "gaps": [],
-      "note": "Taken as a low-ab crunch: knees to chest"
+      "note": "Taken as a low-ab crunch: knees to chest",
+      "liftType": null
     },
     {
       "name": "Hanging Leg Raise",
@@ -1687,7 +1735,8 @@
         "Hanging Leg Raises"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Cable Crunch",
@@ -1703,7 +1752,8 @@
         "Cable Ab Crunch"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Russian Twist (Kettlebell)",
@@ -1719,7 +1769,8 @@
         "Russian Twists - KT"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Cable Twist",
@@ -1735,7 +1786,8 @@
         "Cable Twists"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Decline Sit-up",
@@ -1751,7 +1803,8 @@
         "Decline Situp"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Lateral Cable Extension",
@@ -1767,7 +1820,8 @@
         "Lateral Cable Ex"
       ],
       "gaps": [],
-      "note": "What it was isn't clear from the sheet: rename to taste"
+      "note": "What it was isn't clear from the sheet: rename to taste",
+      "liftType": null
     },
     {
       "name": "Medicine Ball Slam",
@@ -1787,7 +1841,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Weighted Side Crunch",
@@ -1803,7 +1858,8 @@
         "Weighted side crunch"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Decline Russian Twist",
@@ -1819,7 +1875,8 @@
         "Decline Russian Twists"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Suitcase Carry",
@@ -1838,7 +1895,8 @@
       "gaps": [
         "kind"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Neck-Fixed Twist",
@@ -1857,7 +1915,8 @@
         "weight",
         "equipment"
       ],
-      "note": "What it was isn't clear from the sheet: rename to taste. No neck muscle in the app; core nearest"
+      "note": "What it was isn't clear from the sheet: rename to taste. No neck muscle in the app; core nearest",
+      "liftType": null
     },
     {
       "name": "Incline Bicep Curl (Dumbbell)",
@@ -1873,7 +1932,8 @@
         "Incline Curls"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Bicep Curl (Barbell)",
@@ -1889,7 +1949,8 @@
         "Standing Bicep Curls"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Close-Grip Push-up",
@@ -1906,7 +1967,8 @@
         "Close grip pushups"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Preacher Curl",
@@ -1924,7 +1986,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": "EZ bar or machine"
+      "note": "EZ bar or machine",
+      "liftType": null
     },
     {
       "name": "Bicep Curl (Cable)",
@@ -1940,7 +2003,8 @@
         "Cable Curls"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Wrist Curl (Dumbbell)",
@@ -1956,7 +2020,8 @@
         "Forearm Curls"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Skull Crusher (EZ Bar)",
@@ -1974,7 +2039,8 @@
       "gaps": [
         "equipment"
       ],
-      "note": "EZ bar"
+      "note": "EZ bar",
+      "liftType": null
     },
     {
       "name": "Seated Dip (Machine)",
@@ -1991,7 +2057,8 @@
         "Seated Dip"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Hammer Curl",
@@ -2008,7 +2075,8 @@
         "Hammer Curl"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Fixed-Elbow Curl",
@@ -2024,7 +2092,8 @@
         "Fixed Elbow Curl"
       ],
       "gaps": [],
-      "note": "What it was isn't clear from the sheet: rename to taste"
+      "note": "What it was isn't clear from the sheet: rename to taste",
+      "liftType": null
     },
     {
       "name": "Single-Arm Tricep Extension (Cable)",
@@ -2040,7 +2109,8 @@
         "One Arm Tri Ex"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Overhead Tricep Extension (Dumbbell)",
@@ -2056,7 +2126,8 @@
         "Overhead DB Tri Ex"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Seated Calf Raise",
@@ -2072,7 +2143,8 @@
         "Seated Calf Raises"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Stationary Bike",
@@ -2090,7 +2162,8 @@
         "weight",
         "equipment"
       ],
-      "note": "Warm-up and cardio both"
+      "note": "Warm-up and cardio both",
+      "liftType": null
     },
     {
       "name": "Jump Rope",
@@ -2110,7 +2183,8 @@
         "weight",
         "equipment"
       ],
-      "note": "Warm-up and cardio both"
+      "note": "Warm-up and cardio both",
+      "liftType": null
     },
     {
       "name": "Shoulder Mobility Drill",
@@ -2128,7 +2202,8 @@
         "weight",
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Assault Bike",
@@ -2146,7 +2221,8 @@
         "weight",
         "equipment"
       ],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Rowing Machine",
@@ -2167,7 +2243,8 @@
         "weight",
         "equipment"
       ],
-      "note": "Your \"Rows\" under Warm Up: the rowing machine"
+      "note": "Your \"Rows\" under Warm Up: the rowing machine",
+      "liftType": null
     },
     {
       "name": "Clamshell",
@@ -2183,7 +2260,8 @@
         "Clam Shells"
       ],
       "gaps": [],
-      "note": ""
+      "note": "",
+      "liftType": null
     },
     {
       "name": "Close-Grip Bench Press",

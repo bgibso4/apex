@@ -16,6 +16,6 @@
   5. Equipment has no Smith machine, landmine, trap bar, sled, EZ bar, medicine ball, band, jump rope or cardio machine (22 entries filed under Other or Machine); muscles have no neck, rotator cuff, obliques or shins.
   6. The import of old records matches by old id, else by name: a renamed built-in (Pec Dec to Pec Deck) would come in twice unless its old id is mapped in `OldIDs.exercises`. Each entry keeps its old names for that.
 
-**Chosen:** pending.
+**Chosen:** pending. So far, on the page (Ben's comments, 2026-12-22): Deadlift is a main lift ("yes it should be a main lift").
 
 **Designed and deferred:** nothing yet; the list is built in a later job once Ben has agreed it (no app code and no catalogue change in this one).

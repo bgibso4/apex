@@ -14,6 +14,13 @@
 
 **Picks put to Ben (recommended first):** 1 secondary muscles: A2 / A1 · 2 the switch: B1 / B2 · 3 a distance set also records how long it took (so the Distance side has a chart): yes / no, distance and a tick as today · 4 anything else on the rows: fine as drawn / his note.
 
-**Chosen:** pending.
+**Chosen** (Ben, 2026-12-23, through the lead):
 
-**Designed and deferred:** whichever of A1, A2, B1, B2 he doesn't pick stays on the page. Not drawn: the secondary pills as a separate sheet (A2 shows them opening in place), Rounds' set row, and Progress tab's lists.
+1. **A2**, Main muscles' pills and an "Also works" row.
+2. **B2**, the switch inside Edit sets, hidden: "It should be very very rare this is needed since we should be able to set it up via a program... regardless, having these types of exercises editable in the sets screen would be best."
+3. **A distance set records its time too, for cardio only**; other distance work (a farmer's carry, say) stays distance and a tick.
+4. **The rows are fine as drawn.** He asked: "how will we identify which exercises to do this for?" The lead's answer, which is the rule: it is set per exercise in the library, so Cardio and Conditioning exercises are distance plus time and every other distance exercise is distance only; an exercise he adds himself follows the group he files it under.
+
+So on Exercise detail's History, the Distance side charts pace only for a cardio exercise; another distance exercise's side shows its records and sessions with no pace chart.
+
+**Designed and deferred:** A1 (tap twice) and B1 (tap the card's heading) stay on the page. Not drawn: the secondary pills as a separate sheet (A2 shows them opening in place), Rounds' set row, and Progress tab's lists.

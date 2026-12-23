@@ -43,3 +43,4 @@ A folder per page: `page.html` (with `img/` where it had pictures) and `decision
 | 2026-12-10 | [The WHOOP key: four options, D recommended](2026-12-10-whoop-key/decisions.md) | App Attest chosen 2026-12-10, reopened: one page (Ben, 2026-12-10) comparing D (the WHOOP login is the pass, recommended), A App Attest, B Sign in with Apple, C a rotated key; waiting on Ben |
 | 2026-12-22 | [The exercise list: the app's 46, the old sheet's 78 missing, 47 proposed](2026-12-22-exercise-list/decisions.md) | Waiting on Ben |
 | 2026-12-22 | [Where the exercise catalogue lives: three options, A recommended](2026-12-22-exercise-catalogue/decisions.md) | Waiting on Ben: A, a library in code, recommended; seven picks |
+| 2026-12-22 | [Reorder on the screen, not in a sheet](2026-12-22-reorder-in-place/decisions.md) | In place, as Edit sets: ✕ · Reorder · ✓, rows dragged by the handle at the touch; overrules the sheet (turn 416) and "press and hold: Fine" |

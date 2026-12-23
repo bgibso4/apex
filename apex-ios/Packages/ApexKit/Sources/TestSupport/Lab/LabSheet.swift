@@ -27,7 +27,6 @@
         case accessories
         case historyFilter
         case newExercise
-        case reorder
         case addExercise
         case swap
         case logRun
@@ -53,7 +52,6 @@
             case .accessories: "Accessories"
             case .historyFilter: "Filter history"
             case .newExercise: "New exercise"
-            case .reorder: "Reorder"
             case .addExercise: "Add exercise"
             case .swap: "Swap"
             case .logRun: "Log a run · Edit run"
@@ -64,7 +62,7 @@
         /// The screen it opens over, and any other that opens the same sheet.
         public var screen: String {
             switch self {
-            case .setEditor, .skip, .note, .reorder, .addExercise, .swap: "Live workout"
+            case .setEditor, .skip, .note, .addExercise, .swap: "Live workout"
             case .exerciseFilter, .newExercise: "All exercises"
             case .checkIn: "Home"
             case .block, .lift: "Program preview · Program overview"
@@ -81,7 +79,6 @@
             let app = state.appModel()
             switch self {
             case .note: app.workout.live?.openNote("barbell-row")
-            case .reorder: app.workout.live?.openReorder()
             case .editLink:
                 if case .exercise(let detail, nil) = app.progress.path.last, let link = detail.links.first {
                     detail.openEdit(link)
@@ -91,8 +88,7 @@
             return app
         }
 
-        /// The designed state that opens the sheet; Note and Reorder have none, so they open over the live workout's
-        /// Exercises, and Edit link over Exercise detail's Resources, on its first link.
+        /// The designed state that opens the sheet; Note has none, so it opens over the live workout's Exercises, and Edit link over Exercise detail's Resources, on its first link.
         var state: DesignedState {
             switch self {
             case .setEditor: .liveSetEditor
@@ -102,7 +98,7 @@
             case .setMax: .previewStartAsks
             case .skip: .liveSkip
             case .changeSchedule: .overviewSchedule
-            case .note, .reorder: .liveExercises
+            case .note: .liveExercises
             case .addLink: .exerciseAddLink
             case .editLink: .exerciseResources
             case .editExercise: .exerciseEdit

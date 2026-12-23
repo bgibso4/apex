@@ -234,8 +234,8 @@ struct LiveWorkoutSwapTests {
         live.pickRow("lat-pulldown")
         live.addPicked(next: false)
         live.openReorder()
-        #expect(live.reorderSheet?.remaining.last?.canBin == true)
-        #expect(live.reorderSheet?.remaining.first?.canBin == false)
+        #expect(live.reorder?.remaining.last?.canBin == true)
+        #expect(live.reorder?.remaining.first?.canBin == false)
 
         live.binRow("weighted-pull-up")
         live.binRow("lat-pulldown")
@@ -274,8 +274,8 @@ struct LiveWorkoutSwapTests {
             in: .gmt
         )
         live.openReorder()
-        #expect(live.reorderSheet?.remaining.last?.id == "face-pulls")
-        #expect(live.reorderSheet?.remaining.last?.canBin == false)
+        #expect(live.reorder?.remaining.last?.id == "face-pulls")
+        #expect(live.reorder?.remaining.last?.canBin == false)
     }
 
     @Test func swapIsNotOfferedWhileASetOfItRuns() throws {

@@ -41,8 +41,8 @@ import Training
     public var editor: SetEditor?
     /// The Note sheet while it is open: the draft is the screen's until ✓.
     public var noteSheet: NoteSheet?
-    /// Reorder's sheet while it is open: the order is the screen's until ✓.
-    public var reorderSheet: ReorderSheet?
+    /// Reorder, while the Exercises part is in its reorder state: the order is the screen's until ✓.
+    public var reorder: ReorderDraft?
     /// Edit sets is open: each exercise's change held until ✓, by its id (an exercise not in it is unchanged).
     /// Nil while it is closed.
     public internal(set) var setsDraft: [Exercise.ID: SetsEdit]?

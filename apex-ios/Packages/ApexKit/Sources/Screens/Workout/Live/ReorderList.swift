@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// Reorder's Remaining rows and their drag (APEX README, "Workout session, Reorder"; the live demo's Reorder): rows
-/// 52 tall and 8 apart, a list handle on the left; press and hold a row to pick it up, as the system's lists do,
-/// then drag. The lifted row takes the accent border and a slight tilt, grows 2% and follows the finger, the rows it
+/// 52 tall and 8 apart, a list handle on the left that picks its row up at the touch and drags it, as the demo grabs
+/// at once and as a list's handle does in edit mode. Until 2026-12-22 a row was picked up only by a still press of
+/// half a second, which nothing on screen said, and a drag started at once went to the scroll view: Ben, "Nothing
+/// is happening" (`ReorderJourneyTests`). The lifted row takes the accent border and a slight tilt, grows 2% and follows the finger, the rows it
 /// passes step aside, and a dashed accent slot shows where it will land (the demo's `round(dy / 60)`). Shared with
 /// the device lab's Haptics exhibit, which tries its tap.
 struct ReorderList<Row: Identifiable, Content: View>: View where Row.ID: Sendable {
@@ -70,14 +72,13 @@ struct ReorderList<Row: Identifiable, Content: View>: View where Row.ID: Sendabl
 
     private func item(_ row: Row, at index: Int) -> some View {
         let isLifted = hold?.id == row.id
-        return HStack(spacing: Tokens.Spacing.cardGap) {
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(Tokens.Color.textMuted)
+        return HStack(spacing: 0) {
+            handle(of: row, at: index)
             content(row)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Metric.rowHeight)
-        .padding(.horizontal, Tokens.Spacing.sectionLabelGap)
+        .padding(.trailing, Tokens.Spacing.sectionLabelGap)
         .background {
             RoundedRectangle(cornerRadius: Tokens.Radius.nested)
                 .fill(Tokens.Color.cardTop)
@@ -89,26 +90,33 @@ struct ReorderList<Row: Identifiable, Content: View>: View where Row.ID: Sendabl
         .rotationEffect(isLifted ? Metric.liftTilt : .zero)
         .offset(y: isLifted ? hold?.drag ?? 0 : shift(of: index))
         .zIndex(isLifted ? 1 : 0)
-        .contentShape(.rect)
         .animation(Tokens.Motion.quick, value: isLifted)
         .animation(Tokens.Motion.quick, value: target?.to)
-        .gesture(
-            // Measured in the window's space: the row moves under the finger, so its own space would move too.
-            LongPressGesture()
-                .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
-                .updating($hold) { value, hold, _ in
-                    guard case .second(true, let moving) = value else { return }
-                    hold = Hold(id: row.id, drag: moving?.translation.height ?? 0)
-                }
-                .onEnded { value in
-                    guard case .second(true, let moving) = value else { return }
-                    let place = Self.place(from: index, drag: moving?.translation.height ?? 0, count: rows.count)
-                    withAnimation(Tokens.Motion.smooth) { dropped(row.id, place) }
-                }
-        )
         .onChange(of: isLifted) { _, isLifted in
             if isLifted { lifted() }
         }
+    }
+
+    /// The list handle: the row's leading tap target, which picks the row up at the touch.
+    private func handle(of row: Row, at index: Int) -> some View {
+        Image(systemName: "line.3.horizontal")
+            .foregroundStyle(Tokens.Color.textMuted)
+            .frame(width: Tokens.Size.tapTarget, height: Metric.rowHeight)
+            .contentShape(.rect)
+            .gesture(
+                // Measured in the window's space: the row moves under the finger, so its own space would move too.
+                DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                    .updating($hold) { moving, hold, _ in
+                        hold = Hold(id: row.id, drag: moving.translation.height)
+                    }
+                    .onEnded { moving in
+                        let place = Self.place(from: index, drag: moving.translation.height, count: rows.count)
+                        // A touch that lands it where it was is no move: no write, and no second tap.
+                        guard place != index else { return }
+                        withAnimation(Tokens.Motion.quick) { dropped(row.id, place) }
+                    }
+            )
+            .accessibilityIdentifier("reorder.handle.\(row.id)")
     }
 
     /// A row the lifted one passes steps aside into the place it left (the demo's `shift`).

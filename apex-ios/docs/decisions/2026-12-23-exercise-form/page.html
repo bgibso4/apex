@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The exercise form's new rows, and counting a set another way today</title>
+<meta name="claude:search" content="Mocks for a strength training app: the add and edit exercise form gains Counted by and Weight rows and secondary muscles, and a live workout lets one exercise be counted by time or distance for one session, with how history shows mixed sessions. Dark, one blue accent, tappable phone mocks, pick buttons with a copy button.">
+<style>
+:root {
+  color-scheme: dark;
+  --field: #090A0C; --field-mid: #0C0E11; --halo: #141A22;
+  --card-top: #14161B; --card-base: #0E1013; --border: #20232A; --border-lt: #2C3039; --row-line: #1A1D22;
+  --text: #EDEEF0; --text-2: #8F9098; --text-muted: #7C7E86; --text-dim: #5C5F68; --text-soft: #C9CAD0;
+  --accent: #659BC8; --accent-tint: rgba(101,155,200,0.10); --accent-edge: rgba(101,155,200,0.40);
+  --tonal: rgba(237,238,240,0.06); --segment-lit: rgba(237,238,240,0.12); --sheet: #181A1F; --ring: #3A3D45; --moss: #6CA383;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-wordmark: "Exo 2", -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: radial-gradient(ellipse 90% 520px at 50% -60px, var(--halo) 0%, var(--field-mid) 55%, var(--field) 100%) no-repeat, var(--field);
+  color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--field); }
+.wrap { max-width: 820px; margin: 0 auto; padding-block: 28px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 800; font-size: 20px; letter-spacing: -0.3px; color: var(--text-2); margin: 0; }
+h1 { font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.6px; margin: 0; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; margin: 0; }
+h3 { font-size: 16px; font-weight: 700; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.small { font-size: 14px; color: var(--text-2); }
+section { display: flex; flex-direction: column; gap: 14px; }
+nav.chips { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin: -16px 0 -28px; padding-block: 10px;
+  background: linear-gradient(180deg, var(--field) 70%, transparent); }
+nav.chips .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.chips a { flex: none; text-decoration: none; color: var(--text-2); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--tonal); }
+.verdict { font-size: 17px; }
+.verdict b { color: var(--accent); }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+li { max-width: 68ch; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--tonal); color: var(--text-2); }
+.tag.acc { background: var(--accent-tint); color: var(--accent); }
+.tryit { font-size: 13px; color: var(--accent); font-weight: 600; }
+
+/* Variants side by side; one column on a phone. */
+.variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+@media (max-width: 720px) { .variants { grid-template-columns: minmax(0, 1fr); } }
+.variant { display: flex; flex-direction: column; gap: 10px; }
+.variant > h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* The phone. Measurements follow the app's form and live card (ExerciseFormFields, the live demo). */
+.phone { width: 100%; max-width: 372px; border-radius: 30px; border: 1px solid var(--border-lt); background: var(--field); overflow: hidden; position: relative;
+  font-size: 15px; line-height: 1.3; }
+.sheetp { background: var(--sheet); border-radius: 22px 22px 0 0; margin-top: 18px; padding: 8px 16px 22px; min-height: 560px; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--ring); margin: 0 auto 10px; }
+.shead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.circ { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--segment-lit); color: var(--text); font-size: 17px; font-weight: 600; border: 0; font-family: inherit; }
+.circ.ok { background: var(--accent); color: #0B0C0E; }
+.circ.ok.off { background: var(--segment-lit); color: var(--text-dim); }
+.stitle { font-weight: 700; font-size: 17px; }
+.lab { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-2); margin: 18px 4px 8px; display: flex; justify-content: space-between; }
+.lab .aside { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text-muted); }
+.field { height: 48px; border-radius: 10px; background: var(--tonal); display: flex; align-items: center; padding: 0 14px; font-weight: 600; }
+.helper { font-size: 12px; font-weight: 500; color: var(--text-2); margin: 8px 4px 0; }
+.helper b { color: var(--text-soft); font-weight: 600; }
+.seg { display: flex; background: var(--tonal); border-radius: 999px; padding: 3px; }
+.seg button { flex: 1; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); background: none; border: 0; border-radius: 999px; min-height: 36px; padding: 0 4px; cursor: pointer; white-space: nowrap; }
+.seg button.on { background: var(--segment-lit); color: var(--text); }
+.seg button.lib { color: var(--text-soft); }
+.pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill { font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); background: var(--tonal); border: 1.5px solid transparent; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.pill.main { color: var(--text); background: var(--accent-tint); border-color: var(--accent); }
+.pill.also { color: var(--text-soft); background: transparent; border: 1.5px dashed var(--accent-edge); }
+.grp { font-size: 11px; font-weight: 600; color: var(--text-dim); margin: 10px 4px 6px; }
+.grp:first-child { margin-top: 0; }
+.capsule { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 14px; border-radius: 999px; background: var(--tonal); font-weight: 600; }
+.capsule::after { content: "⌄"; color: var(--text-2); font-size: 13px; position: relative; top: -3px; }
+.navrow { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 10px; background: var(--tonal); cursor: pointer; }
+.navrow .v { color: var(--text-2); font-size: 14px; }
+.navrow .v::after { content: " ›"; color: var(--text-muted); }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--text-2); margin: 10px 4px 0; align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 5px; margin-right: 5px; vertical-align: -1px; }
+.legend i.m { background: var(--accent-tint); border: 1.5px solid var(--accent); }
+.legend i.a { border: 1.5px dashed var(--accent-edge); }
+.dim { opacity: 0.45; }
+
+/* The live workout. */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
+.topbar .t { font-weight: 700; font-size: 16px; }
+.prog { height: 3px; margin: 0 16px 12px; border-radius: 2px; background: var(--border-lt); }
+.prog i { display: block; width: 30%; height: 100%; background: var(--text-muted); border-radius: 2px; }
+.lcard { margin: 0 12px 10px; border-radius: 14px; border: 1px solid var(--border); border-top-color: var(--border-lt); background: linear-gradient(180deg, var(--card-top), var(--card-base)); padding: 14px 16px; }
+.lcard.closed { display: flex; justify-content: space-between; color: var(--text-2); font-weight: 600; }
+.lcard .nm { font-weight: 700; font-size: 17px; }
+.plan { font-size: 13.5px; color: var(--text-soft); font-weight: 600; margin-top: 6px; }
+.plan .last { color: var(--text-muted); font-weight: 500; }
+.cols { display: grid; grid-template-columns: 40px 1fr 1fr 44px; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-2); margin-top: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--row-line); }
+.cols .chip { font: inherit; letter-spacing: 1px; color: var(--accent); background: var(--accent-tint); border: 0; border-radius: 999px; padding: 3px 8px 3px 9px; justify-self: start; cursor: pointer; }
+.cols .chip::after { content: " ⌄"; letter-spacing: 0; }
+.srow { display: grid; grid-template-columns: 40px 1fr 1fr 44px; align-items: center; height: 50px; border-bottom: 1px solid var(--row-line); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.srow .n { font-size: 15px; color: var(--text-2); font-weight: 600; }
+.srow.later { color: var(--text-2); }
+.ring { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ring); justify-self: end; }
+.ring.next { border-color: var(--accent); }
+.bin { justify-self: end; color: var(--text-2); font-size: 16px; }
+.acts { display: flex; gap: 8px; margin-top: 12px; }
+.acts span { flex: 1; text-align: center; padding: 9px 0; border-radius: 999px; background: var(--tonal); font-weight: 600; font-size: 14px; }
+.menu { position: absolute; z-index: 3; background: rgba(52,56,65,0.97); border-radius: 14px; padding: 4px 0; min-width: 210px; font-size: 15px; }
+.menu .mi { padding: 10px 16px; display: flex; justify-content: space-between; gap: 14px; cursor: pointer; }
+.menu .mi + .mi { border-top: 1px solid rgba(255,255,255,0.06); }
+.menu .mi .ck { color: var(--accent); }
+.menu .mh { font-size: 12px; color: var(--text-2); padding: 8px 16px 4px; }
+.editbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; }
+.cnt { margin-top: 12px; }
+.cnt .lab { margin: 0 0 6px; }
+.note { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 3; background: rgba(52,56,65,0.97); border-radius: 12px; padding: 10px 14px; font-size: 14px; display: flex; justify-content: space-between; }
+.toast b { color: var(--accent); }
+.hidden { display: none !important; }
+.resetb { font: inherit; font-size: 13px; color: var(--text-2); background: var(--tonal); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; align-self: flex-start; }
+
+/* Exercise detail. */
+.dbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 6px; }
+.dcard { margin: 10px 12px; border-radius: 14px; border: 1px solid var(--border); border-top-color: var(--border-lt); background: linear-gradient(180deg, var(--card-top), var(--card-base)); padding: 14px 16px; }
+.big { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+.big small { font-size: 15px; color: var(--text-2); font-weight: 600; margin-left: 3px; }
+svg.chart { width: 100%; height: 110px; display: block; margin-top: 8px; }
+.rec { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--row-line); font-size: 15px; }
+.rec:last-child { border-bottom: 0; }
+.rec .d { color: var(--text-2); }
+.sess { display: grid; grid-template-columns: 1fr auto; padding: 9px 0; border-bottom: 1px solid var(--row-line); font-size: 15px; }
+.sess:last-child { border-bottom: 0; }
+.sess .k { font-size: 11px; font-weight: 700; letter-spacing: .8px; color: var(--text-muted); margin-left: 6px; }
+.sess .d { color: var(--text-2); }
+
+/* Picks. */
+.pick { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: linear-gradient(180deg, var(--card-top), var(--card-base)); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts button { font: inherit; font-size: 15px; color: var(--text); background: var(--tonal); border: 1px solid var(--border-lt); border-radius: 10px; padding: 8px 14px; min-height: 44px; cursor: pointer; text-align: left; }
+.opts button[aria-pressed=true] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.opts button .r { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-left: 6px; }
+textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--field-mid); border: 1px solid var(--border-lt); border-radius: 10px; padding: 8px 10px; min-height: 44px; resize: vertical; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copyrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.copy { font: inherit; font-weight: 700; font-size: 15px; color: #0B0D10; background: var(--accent); border: 0; border-radius: 10px; padding: 0 18px; min-height: 44px; cursor: pointer; }
+pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px; background: var(--field-mid); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 0; color: var(--text-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="wordmark">APEX</p>
+  <h1>The exercise form's new rows, and counting a set another way today</h1>
+  <p class="verdict">Recommended: <b>A2</b> for the form (secondary muscles on a row of their own) and <b>B1</b> in a workout (tap the TIME or METERS heading on the card to switch, until the first set is logged).</p>
+  <p class="verdict">Chosen by you, 23 December: <b>A2</b>, <b>B2</b> (inside Edit sets), a distance set records its time for cardio only, and the rows as drawn.</p>
+  <p class="small">23 December 2026 · mocks only, no app code. Answers your picks 4 and 5 on <a href="../2026-12-22-exercise-catalogue/page.html" style="color:var(--accent)">the catalogue page</a>. Every phone below can be tapped.</p>
+</header>
+
+<nav class="chips" aria-label="Sections"><div class="row">
+  <a href="#form">A · The form</a><a href="#workout">B · In a workout</a><a href="#history">History</a><a href="#picks">Picks</a>
+</div></nav>
+
+<!-- ───────────── A ───────────── -->
+<section id="form">
+  <h2>A · New exercise and Edit exercise</h2>
+  <p>Two new rows under Equipment: <b>Counted by</b> (Reps, Time, Distance, Rounds) and <b>Weight</b> (None, Whole load, Added to body). Progression step follows Counted by. The two variants differ only in how a muscle is marked main or secondary; lists group an exercise by its main muscle alone.</p>
+  <p class="tryit">Try it: tap Counted by, Weight and the muscle pills.</p>
+
+  <div class="variants">
+    <div class="variant">
+      <h3>A1 · One set of pills, tap twice for secondary</h3>
+      <div class="phone"><div class="sheetp" id="a1">
+        <div class="grab"></div>
+        <div class="shead"><span class="circ">✕</span><span class="stitle">New exercise</span><span class="circ ok">✓</span></div>
+        <div class="lab">Name</div>
+        <div class="field">Romanian Deadlift</div>
+        <div class="lab">Muscles</div>
+        <div class="pills" data-cycle>
+          <div class="grp" style="width:100%">Legs</div>
+          <button class="pill also">Glutes</button><button class="pill main">Hamstrings</button><button class="pill">Quads</button><button class="pill">Adductors</button>
+          <div class="grp" style="width:100%">Back</div>
+          <button class="pill also">Lower back</button><button class="pill">Upper back</button><button class="pill">Lats</button><button class="pill">Neck</button>
+          <div class="grp" style="width:100%">Arms · Core</div>
+          <button class="pill">Forearms</button><button class="pill">Core</button><button class="pill">Obliques</button>
+        </div>
+        <div class="legend"><span><i class="m"></i>Main · tap once</span><span><i class="a"></i>Also works · tap twice</span></div>
+        <div class="lab">Equipment</div>
+        <span class="capsule">Barbell</span>
+        <div data-rows></div>
+      </div></div>
+      <p class="small">Every muscle on one screen; one tap more turns main into secondary, a third clears it. Quick, but the second tap is a thing to learn. Only 11 of the 21 muscles drawn here, to save room.</p>
+    </div>
+
+    <div class="variant">
+      <h3>A2 · Main muscles, then an "Also works" row <span class="tag acc">recommended</span></h3>
+      <div class="phone"><div class="sheetp" id="a2">
+        <div class="grab"></div>
+        <div class="shead"><span class="circ">✕</span><span class="stitle">New exercise</span><span class="circ ok">✓</span></div>
+        <div class="lab">Name</div>
+        <div class="field">Romanian Deadlift</div>
+        <div class="lab">Main muscles</div>
+        <div class="pills" data-toggle>
+          <button class="pill">Quads</button><button class="pill">Glutes</button><button class="pill main">Hamstrings</button><button class="pill">Calves</button>
+          <button class="pill">Lower back</button><button class="pill">Upper back</button><button class="pill">Lats</button><button class="pill">Core</button>
+        </div>
+        <div class="lab">Also works</div>
+        <div class="navrow" data-also><span>Secondary</span><span class="v">Glutes, Lower back</span></div>
+        <div class="pills hidden" data-also-list style="margin-top:10px">
+          <button class="pill also">Glutes</button><button class="pill also">Lower back</button><button class="pill">Adductors</button><button class="pill">Forearms</button><button class="pill">Core</button><button class="pill">Upper back</button>
+        </div>
+        <div class="lab">Equipment</div>
+        <span class="capsule">Barbell</span>
+        <div data-rows></div>
+      </div></div>
+      <p class="small">Looks like today's Body part pills, one meaning per tap. Secondary muscles sit behind a row, so the form stays short; tap it to open their pills in place (here) or as a small sheet. Only 8 of 21 main pills drawn.</p>
+    </div>
+  </div>
+
+  <h3>Both variants: the two rows</h3>
+  <ul>
+    <li><b>Counted by</b> decides the set row's second column: REPS, TIME, METERS (your heading of 1 December) or ROUNDS. Time runs the clock; Easy Run stays the one exception until its redesign.</li>
+    <li><b>Weight</b>: None hides the WEIGHT column; Whole load is today's barbell or dumbbell weight; Added to body shows "+25 lb", as a weighted pull-up does now.</li>
+    <li><b>Progression step</b> follows: pounds when it takes weight, 5 · 10 · 15 s for Time without weight, and no row for Distance or Rounds. It resets when Counted by changes.</li>
+    <li>On a <b>built-in</b> exercise (Edit exercise on Rower, say) nothing is lit at first: the helper line says what the library says ("As the library says · Distance"). A tap makes your own choice, which wins from then on.</li>
+  </ul>
+  <div class="variants">
+    <div class="variant">
+      <h3>Edit exercise on a built-in: Rower</h3>
+      <div class="phone"><div class="sheetp" id="a3" style="min-height:0">
+        <div class="grab"></div>
+        <div class="shead"><span class="circ">✕</span><span class="stitle">Edit exercise</span><span class="circ ok off">✓</span></div>
+        <div class="lab">Equipment</div>
+        <span class="capsule">Cardio machine</span>
+        <div data-rows data-lib-count="Distance" data-lib-weight="None"></div>
+      </div></div>
+      <p class="small">Tap a segment to override the library; the ✓ lights once something changes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── B ───────────── -->
+<section id="workout">
+  <h2>B · Counting one exercise another way, today only</h2>
+  <p>Your note on pick 4: <i>"I actually think it depends on session... is there a way to pick one or change it?"</i> Yes. The exercise keeps a default (Rower: Distance, from the library or from Edit exercise). In a workout you can switch it for this session alone. Same rule in both variants: <b>you can switch until the first set of that exercise is logged</b>; after that the heading is plain, so one session's sets are never half time, half distance. The switch never changes the default or the program.</p>
+  <p>What fills the sets after a switch: the last session counted that way ("Last 8:00 · Dec 16"), else your program's plan if it is counted that way, else empty cells with a dash.</p>
+  <p class="tryit">Try it: B1, tap METERS on the card. B2, tap ••• then Edit sets.</p>
+
+  <div class="variants">
+    <div class="variant">
+      <h3>B1 · Tap the heading on the card <span class="tag acc">recommended</span></h3>
+      <div class="phone" id="b1">
+        <div class="topbar"><span class="t">Conditioning · Row day</span><span class="circ">•••</span></div>
+        <div class="prog"><i></i></div>
+        <div class="lcard closed"><span>Air Bike</span><span>2/2</span></div>
+        <div class="lcard">
+          <div class="nm">Rower</div>
+          <div class="plan" data-plan></div>
+          <div class="cols"><span>SET</span><button class="chip" data-chip>METERS</button><span></span><span></span></div>
+          <div data-sets></div>
+          <div class="acts"><span>Detail</span><span>Swap</span><span>Note</span></div>
+        </div>
+        <div class="menu hidden" data-menu style="left:60px; top:236px">
+          <div class="mh">Count Rower today by</div>
+          <div class="mi" data-pick="dist"><span>Distance</span><span class="ck">✓</span></div>
+          <div class="mi" data-pick="time"><span>Time</span><span class="ck"></span></div>
+          <div class="mh" style="padding-bottom:8px">Default stays Distance</div>
+        </div>
+        <div class="toast hidden" data-toast><span>Rower by time · today only</span><b data-undo>Undo</b></div>
+        <div style="height:60px"></div>
+      </div>
+      <button class="resetb" data-reset="b1">Start again</button>
+      <p class="small">Two taps, where you are already looking. The heading wears a quiet tinted chip only while it can change; once a set is logged it is a plain heading again. The cost: a small control on the card at all times before the first set, which you asked to avoid for adding sets.</p>
+    </div>
+
+    <div class="variant">
+      <h3>B2 · Inside Edit sets</h3>
+      <div class="phone" id="b2">
+        <div data-view="live">
+          <div class="topbar"><span class="t">Conditioning · Row day</span><span class="circ" data-more style="cursor:pointer">•••</span></div>
+          <div class="prog"><i></i></div>
+          <div class="lcard closed"><span>Air Bike</span><span>2/2</span></div>
+          <div class="lcard">
+            <div class="nm">Rower</div>
+            <div class="plan" data-plan></div>
+            <div class="cols"><span>SET</span><span data-head>METERS</span><span></span><span></span></div>
+            <div data-sets></div>
+            <div class="acts"><span>Detail</span><span>Swap</span><span>Note</span></div>
+          </div>
+          <div class="menu hidden" data-menu style="right:14px; top:58px">
+            <div class="mi"><span>Add exercise</span><span>＋</span></div>
+            <div class="mi"><span>Reorder</span><span>⇅</span></div>
+            <div class="mi" data-edit><span>Edit sets</span><span>✎</span></div>
+            <div class="mi"><span>Finish workout</span><span></span></div>
+          </div>
+        </div>
+        <div data-view="edit" class="hidden">
+          <div class="editbar"><span class="circ" data-cancel style="cursor:pointer">✕</span><span class="t" style="font-weight:700">Edit sets</span><button class="circ ok off" data-done>✓</button></div>
+          <div class="prog"><i></i></div>
+          <div class="lcard closed dim"><span>Air Bike</span><span>2/2</span></div>
+          <div class="lcard">
+            <div class="nm">Rower</div>
+            <div class="cnt"><div class="lab">Counted by, today</div>
+              <div class="seg" data-seg><button data-k="dist" class="on">Distance</button><button data-k="time">Time</button></div>
+              <div class="note">Today only · the default stays Distance</div></div>
+            <div class="cols"><span>SET</span><span data-head>METERS</span><span></span><span></span></div>
+            <div data-sets data-edit-rows></div>
+            <div class="acts"><span style="flex:none;padding-inline:22px">＋ Add set</span></div>
+          </div>
+        </div>
+        <div style="height:60px"></div>
+      </div>
+      <button class="resetb" data-reset="b2">Start again</button>
+      <p class="small">Follows your pick D for adding sets: nothing extra on the card, the switch lives in the edit view with the bins and Add set. The cost: four taps (••• · Edit sets · Time · ✓) for something you may do every row day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── History ───────────── -->
+<section id="history">
+  <h2>History and progress when sessions are mixed</h2>
+  <p>A time session and a distance session can't sit on one line, so Exercise detail splits them with a switch at the top, <b>only on an exercise that has both</b>. It opens on the exercise's default. Each side has its own chart, its own records and its own list of sessions. Session detail and History show each session as it was logged ("Rower · 2,000 m" or "Rower · 20:00"). Same for both B1 and B2.</p>
+  <p class="tryit">Try it: tap Time.</p>
+  <div class="variants">
+    <div class="variant">
+      <div class="phone" id="hist">
+        <div class="dbar"><span class="circ">‹</span><span class="t" style="font-weight:700;font-size:17px">Rower</span><span class="circ">•••</span></div>
+        <div style="padding:6px 12px 0"><div class="seg" data-seg><button data-k="dist" class="on">Distance · 4</button><button data-k="time">Time · 3</button></div></div>
+        <div class="dcard">
+          <div class="lab" style="margin:0 0 4px" data-hlab></div>
+          <div class="big" data-hbig></div>
+          <svg class="chart" viewBox="0 0 300 110" preserveAspectRatio="none" data-hchart></svg>
+        </div>
+        <div class="lab" style="margin:16px 16px 8px">Records</div>
+        <div class="dcard" style="padding-block:4px" data-hrec></div>
+        <div class="lab" style="margin:16px 16px 8px">Sessions</div>
+        <div class="dcard" style="padding-block:4px" data-hsess></div>
+      </div>
+    </div>
+    <div class="variant">
+      <h3>What the page decides, either way</h3>
+      <ul>
+        <li>Both sides chart pace per 500 m, the one number that compares a 500 m piece with a 5,000 m one. Faster is drawn higher.</li>
+        <li>The Distance side keeps a best time for each distance rowed: 500 m, 1,000 m, 2,000 m, 5,000 m. The Time side keeps a best distance for each time: 8:00, 10:00, 20:00.</li>
+        <li>An exercise only ever counted one way shows no switch, exactly as today.</li>
+        <li>Progress's lists and the program summary use the session as it was logged; nothing is converted between time and distance.</li>
+        <li>Today a distance set logs only its distance with a tick (your pick of 1 December). The Distance side's pace needs a time per set, so it asks: either a distance set also records how long it took, or that side shows distances only, no chart. Drawn here as if it records the time; pick 3 below.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Picks ───────────── -->
+<section id="picks">
+  <h2>Picks</h2>
+  <div class="pick" data-q="1"><h3>1 · How the form marks secondary muscles</h3>
+    <div class="opts"><button data-v="A2">A2 · an "Also works" row<span class="r">recommended</span></button><button data-v="A1">A1 · tap twice</button></div>
+    <textarea placeholder="Note (optional)"></textarea></div>
+  <div class="pick" data-q="2"><h3>2 · Switching how an exercise is counted, in a workout</h3>
+    <div class="opts"><button data-v="B1">B1 · tap the heading<span class="r">recommended</span></button><button data-v="B2">B2 · inside Edit sets</button></div>
+    <textarea placeholder="Note (optional)"></textarea></div>
+  <div class="pick" data-q="3"><h3>3 · A distance set also records how long it took?</h3>
+    <div class="opts"><button data-v="yes">Yes, so distance sessions get a chart<span class="r">recommended</span></button><button data-v="no">No, distance and a tick, as today</button></div>
+    <textarea placeholder="Note (optional)"></textarea></div>
+  <div class="pick" data-q="4"><h3>4 · Anything else about the rows (Counted by, Weight, the built-in's helper line)?</h3>
+    <div class="opts"><button data-v="fine">Fine as drawn</button><button data-v="note">See my note</button></div>
+    <textarea placeholder="Note (optional)"></textarea></div>
+  <div class="copyrow"><button class="copy" id="copy">Copy my answers</button><span class="small" id="copied"></span></div>
+  <pre class="out" id="out">Nothing picked yet.</pre>
+</section>
+
+</div>
+<script>
+const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
+
+/* A · the form's two rows, drawn into each [data-rows]. */
+const COUNT = ["Reps", "Time", "Distance", "Rounds"], WEIGHT = ["None", "Whole load", "Added to body"];
+function seg(opts, on, lib) {
+  return `<div class="seg">${opts.map(o => `<button class="${o === on ? "on" : ""}${!on && o === lib ? " lib" : ""}">${o}</button>`).join("")}</div>`;
+}
+function drawRows(box, st) {
+  const lc = box.dataset.libCount, lw = box.dataset.libWeight;
+  const count = st.count || lc, weight = st.weight || lw;
+  let step = "";
+  if (count === "Reps" && weight !== "None") step = seg(["2.5 lb", "5 lb", "10 lb"], "5 lb") + `<div class="helper">What “Felt easy” adds and “Felt hard” takes off.</div>`;
+  else if (count === "Time" && weight === "None") step = seg(["5 s", "10 s", "15 s"], "5 s") + `<div class="helper">What “Felt easy” adds to the time and “Felt hard” takes off.</div>`;
+  else if (count === "Time") step = seg(["2.5 lb", "5 lb", "10 lb"], "5 lb") + `<div class="helper">What “Felt easy” adds to the weight; the time stays.</div>`;
+  const cols = { Reps: "REPS", Time: "TIME", Distance: "METERS", Rounds: "ROUNDS" }[count];
+  const wcol = weight === "None" ? "" : weight === "Added to body" ? "ADDED · " : "WEIGHT · ";
+  const countHelp = lc && !st.count ? `As the library says · <b>${lc}</b>` : `A set row reads SET · ${wcol}${cols}${count === "Time" ? " · the clock runs" : ""}.`;
+  const weightHelp = lw && !st.weight ? `As the library says · <b>${lw}</b>` :
+    { "None": "No weight column.", "Whole load": "The weight you lift: bar, dumbbell or stack.", "Added to body": "Your body plus what you add, shown “+25 lb”." }[weight];
+  box.innerHTML = `<div class="lab">Counted by</div>${seg(COUNT, st.count, lc)}<div class="helper">${countHelp}</div>
+    <div class="lab">Weight</div>${seg(WEIGHT, st.weight, lw)}<div class="helper">${weightHelp}</div>
+    ${step ? `<div class="lab">Progression step</div>${step}` : `<div class="lab">Progression step <span class="aside">none for ${count.toLowerCase()}</span></div>`}`;
+  const [c, w] = $$(box, ".seg");
+  $$(c, "button").forEach(b => b.onclick = () => { st.count = b.textContent; drawRows(box, st); st.changed?.(); });
+  $$(w, "button").forEach(b => b.onclick = () => { st.weight = b.textContent; drawRows(box, st); st.changed?.(); });
+}
+for (const box of $$(document, "[data-rows]")) {
+  const st = box.dataset.libCount ? {} : { count: "Reps", weight: "Whole load" };
+  const ok = $(box.closest(".sheetp"), ".ok.off");
+  if (ok) st.changed = () => ok.classList.remove("off");
+  drawRows(box, st);
+}
+$$(document, "[data-cycle] .pill").forEach(p => p.onclick = () => {
+  if (p.classList.contains("main")) { p.classList.replace("main", "also"); }
+  else if (p.classList.contains("also")) { p.classList.remove("also"); }
+  else p.classList.add("main");
+});
+$$(document, "[data-toggle] .pill").forEach(p => p.onclick = () => p.classList.toggle("main"));
+const alsoRow = $(document, "[data-also]"), alsoList = $(document, "[data-also-list]");
+alsoRow.onclick = () => alsoList.classList.toggle("hidden");
+$$(alsoList, ".pill").forEach(p => p.onclick = () => {
+  p.classList.toggle("also");
+  $(alsoRow, ".v").textContent = $$(alsoList, ".pill.also").map(x => x.textContent).join(", ") || "None";
+});
+
+/* B · the rower card, by distance or by time. */
+const ROW = {
+  dist: { head: "METERS", plan: `3 × 1,000 m <span class="last">· Last 3 × 1,000 m · Dec 12</span>`, sets: ["1,000 m", "1,000 m", "1,000 m"] },
+  time: { head: "TIME", plan: `3 × 8:00 <span class="last">· Last 8:00 · Dec 16</span>`, sets: ["8:00", "8:00", "8:00"] },
+};
+function drawCard(root, k, edit) {
+  const r = ROW[k];
+  $$(root, "[data-plan]").forEach(e => e.innerHTML = r.plan);
+  $$(root, "[data-head]").forEach(e => e.textContent = r.head);
+  const chip = $(root, "[data-chip]"); if (chip) chip.textContent = r.head;
+  $$(root, "[data-sets]").forEach(box => {
+    const bin = box.hasAttribute("data-edit-rows");
+    box.innerHTML = r.sets.map((v, i) => `<div class="srow ${i ? "later" : ""}"><span class="n">${i + 1}</span><span>${v}</span><span></span>${bin ? `<span class="bin">✕</span>` : `<span class="ring ${i ? "" : "next"}"></span>`}</div>`).join("");
+  });
+}
+function setupB1() {
+  const root = $(document, "#b1"), menu = $(root, "[data-menu]"), toast = $(root, "[data-toast]");
+  let k = "dist"; drawCard(root, k);
+  $(root, "[data-chip]").onclick = () => menu.classList.toggle("hidden");
+  $$(menu, "[data-pick]").forEach(mi => mi.onclick = () => {
+    const was = k; k = mi.dataset.pick; drawCard(root, k); menu.classList.add("hidden");
+    $$(menu, "[data-pick]").forEach(x => $(x, ".ck").textContent = x.dataset.pick === k ? "✓" : "");
+    toast.classList.toggle("hidden", k === "dist");
+    $(toast, "[data-undo]").onclick = () => { k = was; drawCard(root, k); toast.classList.add("hidden");
+      $$(menu, "[data-pick]").forEach(x => $(x, ".ck").textContent = x.dataset.pick === k ? "✓" : ""); };
+  });
+}
+function setupB2() {
+  const root = $(document, "#b2"), live = $(root, "[data-view=live]"), edit = $(root, "[data-view=edit]"), menu = $(live, "[data-menu]");
+  let k = "dist", pending = "dist"; drawCard(root, k);
+  const done = $(edit, "[data-done]");
+  $(live, "[data-more]").onclick = () => menu.classList.toggle("hidden");
+  $(live, "[data-edit]").onclick = () => { menu.classList.add("hidden"); live.classList.add("hidden"); edit.classList.remove("hidden"); pending = k; done.classList.add("off"); };
+  $$(edit, "[data-seg] button").forEach(b => b.onclick = () => {
+    pending = b.dataset.k; $$(edit, "[data-seg] button").forEach(x => x.classList.toggle("on", x === b));
+    drawCard(edit, pending); done.classList.toggle("off", pending === k);
+  });
+  done.onclick = () => { if (done.classList.contains("off")) return; k = pending; drawCard(root, k); edit.classList.add("hidden"); live.classList.remove("hidden"); };
+  $(edit, "[data-cancel]").onclick = () => { drawCard(root, k); $$(edit, "[data-seg] button").forEach(x => x.classList.toggle("on", x.dataset.k === k)); edit.classList.add("hidden"); live.classList.remove("hidden"); };
+}
+setupB1(); setupB2();
+$$(document, "[data-reset]").forEach(b => b.onclick = () => {
+  const id = b.dataset.reset; const fresh = document.createElement("div"); fresh.innerHTML = PHONES[id];
+  const old = $(document, "#" + id); old.replaceWith(fresh.firstElementChild); id === "b1" ? setupB1() : setupB2();
+});
+const PHONES = { b1: $(document, "#b1").outerHTML, b2: $(document, "#b2").outerHTML };
+
+/* History · Rower's detail, by distance or by time. */
+const H = {
+  dist: { lab: "Pace now · per 500 m", big: `1:50<small>· Dec 12</small>`, pace: [123, 108, 118, 110],
+    rec: [["500 m", "1:46 · Nov 30"], ["1,000 m", "3:41 · Dec 12"], ["2,000 m", "7:52 · Dec 5"], ["5,000 m", "20:31 · Nov 21"]],
+    sess: [["3 × 1,000 m", "Dec 12"], ["2,000 m", "Dec 5"], ["5 × 500 m", "Nov 30"], ["5,000 m", "Nov 21"]] },
+  time: { lab: "Pace now · per 500 m", big: `1:57<small>· Dec 16</small>`, pace: [118, 120, 117],
+    rec: [["8:00", "2,050 m · Dec 16"], ["10:00", "2,540 m · Dec 2"], ["20:00", "4,980 m · Dec 9"]],
+    sess: [["3 × 8:00", "Dec 16"], ["20:00", "Dec 9"], ["10:00", "Dec 2"]] },
+};
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+function drawHist(k) {
+  const root = $(document, "#hist"), h = H[k];
+  $(root, "[data-hlab]").textContent = h.lab; $(root, "[data-hbig]").innerHTML = h.big;
+  /* Oldest first; 1:40 at the top, 2:10 at the foot, so faster is higher. */
+  const pts = h.pace, top = 100, foot = 130, y = t => 10 + (t - top) / (foot - top) * 90;
+  const xs = pts.map((t, i) => [10 + i * (240 / Math.max(1, pts.length - 1)), y(t)]);
+  $(root, "[data-hchart]").innerHTML = [top, foot].map(t => `<line x1="0" x2="262" y1="${y(t)}" y2="${y(t)}" stroke="#20232A"/><text x="298" y="${y(t) + 4}" fill="#8F9098" font-size="11" text-anchor="end">${mmss(t)}</text>`).join("") +
+    `<polyline fill="none" stroke="#EDEEF0" stroke-width="2" points="${xs.map(p => p.join(",")).join(" ")}"/>` +
+    xs.map(([x, yy]) => `<circle cx="${x}" cy="${yy}" r="3" fill="#EDEEF0"/>`).join("");
+  $(root, "[data-hrec]").innerHTML = h.rec.map(([a, b]) => `<div class="rec"><span>${a}</span><span class="d">${b}</span></div>`).join("");
+  $(root, "[data-hsess]").innerHTML = h.sess.map(([a, b]) => `<div class="sess"><span>${a}</span><span class="d">${b}</span></div>`).join("");
+}
+$$(document, "#hist [data-seg] button").forEach(b => b.onclick = () => { $$(document, "#hist [data-seg] button").forEach(x => x.classList.toggle("on", x === b)); drawHist(b.dataset.k); });
+drawHist("dist");
+
+/* Picks and the copy button. */
+const QS = $$(document, ".pick");
+function answers() {
+  return QS.map(q => {
+    const on = $(q, "button[aria-pressed=true]"), note = $(q, "textarea").value.trim();
+    return `${$(q, "h3").textContent}: ${on ? on.dataset.v : "(no pick)"}${note ? ` · note: ${note}` : ""}`;
+  }).join("\n");
+}
+QS.forEach(q => $$(q, ".opts button").forEach(b => b.onclick = () => {
+  $$(q, ".opts button").forEach(x => x.setAttribute("aria-pressed", x === b)); $(document, "#out").textContent = answers();
+}));
+QS.forEach(q => $(q, "textarea").oninput = () => $(document, "#out").textContent = answers());
+$(document, "#copy").onclick = async () => {
+  const text = "Exercise form mocks (2026-12-23)\n" + answers();
+  try { await navigator.clipboard.writeText(text); $(document, "#copied").textContent = "Copied."; }
+  catch { $(document, "#copied").textContent = "Copy blocked: select the text below."; }
+};
+</script>
+</body>
+</html>

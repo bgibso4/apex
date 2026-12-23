@@ -14,6 +14,14 @@
 
 **Picks put to Ben (recommended first):** 1 where it lives: A / B / C · 2 muscles: main movers only / main and secondary · 3 Neck under: Back / Shoulders / its own group · 4 bike, rower, air bike start as: Time / Distance · 5 the two form rows: build as sketched / mock first · 6 old records already in APEX (release)?: no, nothing to merge / yes, add the merge · 7 Glute Medius Raise, Rotator Cuff (Luke), Fixed-Elbow Curl: Other until renamed / he says in a note.
 
-**Chosen:** pending.
+**Chosen** (Ben, 2026-12-23, through the lead):
 
-**Designed and deferred:** B and C kept on the page; secondary muscles; a "was called" line in History; a merge step for name duplicates (built only on pick 6 = yes).
+1. **A, a library in code.** First "not convinced"; after the lead explained it: "library it is".
+2. **Main and secondary muscles**, but lists group an exercise by its main muscle only.
+3. **Neck under Back.**
+4. **Distance** for bike, rower and air bike, with his note: "I actually think it depends on session... is there a way to pick one or change it?" Confirmed: a default per exercise, plus switching how it is counted for one workout. Mocked in [the exercise form page](../2026-12-23-exercise-form/decisions.md).
+5. **"Show me a mock first"**: the form's rows, in [the exercise form page](../2026-12-23-exercise-form/decisions.md). Pending.
+6. **Yes**, the old records need a merge, but an investigation of them comes first (a separate job). Pending.
+7. Glute Medius Raise is a side-lying leg raise under Glutes ("I don't know what it is... just go with that"); Rotator Cuff (Luke) is rotator cuff work under Shoulders; Fixed-Elbow Curl is biceps, elbow braced.
+
+**Designed and deferred:** B and C kept on the page; a "was called" line in History; a merge step for name duplicates (built only on pick 6 = yes).

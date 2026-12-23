@@ -80,12 +80,12 @@ Packages/ApexKit/Sources/Screens/Session/ SessionPictureTests ProgramOverviewJou
 # The Workout tab: it shows the run Programs' model read (Home's cards for no program, a paused run and one past
 # its last week among them), and the strip journey walks it. The History and Calendar journeys finish today's
 # workout on it.
-Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests EditSetsJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests WithoutProgramJourneyTests
+Packages/ApexKit/Sources/ScreenModels/Workout/ WorkoutPictureTests LivePictureTests LockScreenPictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests EditSetsJourneyTests ReorderJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests SummaryPictureTests ProgressPictureTests ExercisePictureTests WithoutProgramJourneyTests
 Packages/ApexKit/Sources/Screens/LockScreen/ LockScreenPictureTests
 # Notifications: the gateway and its notices, shown with the app closed; Settings' switches ask through it.
 Packages/ApexKit/Sources/ScreenModels/Notifications/ SettingsPictureTests AppJourneyTests
 Packages/ApexKit/Sources/Screens/Notifications/ NotificationTapTests
-Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests EditSetsJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests WithoutProgramJourneyTests
+Packages/ApexKit/Sources/Screens/Workout/ WorkoutPictureTests LivePictureTests AppJourneyTests LabDoorJourneyTests WorkoutStripJourneyTests LiveWorkoutJourneyTests EditSetsJourneyTests ReorderJourneyTests SessionPictureTests HistoryJourneyTests CalendarJourneyTests WithoutProgramJourneyTests
 # Settings: pushed over Home from its gear; the app journey changes Weight there.
 Packages/ApexKit/Sources/ScreenModels/Settings/ SettingsPictureTests AppJourneyTests
 Packages/ApexKit/Sources/Screens/Settings/ SettingsPictureTests AppJourneyTests

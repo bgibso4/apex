@@ -1,8 +1,8 @@
 #if DEBUG
     import SwiftUI
 
-    /// Reorder's Remaining rows, as the Workout session draws them (`ReorderList`), over three sample rows: press and
-    /// hold a row to pick it up, then drag. The lab's stand-in for trying the tap its pick-up and drop play.
+    /// Reorder's Remaining rows, as the Workout session draws them (`ReorderList`), over three sample rows: a row's
+    /// handle picks it up at the touch and drags it. The lab's stand-in for trying the tap its pick-up and drop play.
     struct LabReorderRows: View {
         /// Called on pick-up and on drop.
         let moved: () -> Void

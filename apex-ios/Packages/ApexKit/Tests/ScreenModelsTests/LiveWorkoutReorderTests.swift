@@ -6,9 +6,9 @@ import TestSupport
 import Testing
 import Training
 
-/// ••• › Reorder (the live demo's Reorder, `openReorder`, `reDone`; workout-decisions turn 416, Locked): the sheet
-/// opens on the slots, finished under Done and the rest under Remaining; a drop moves a row; ✓ keeps the order, the
-/// finished keeping their places, and lands on the Exercises part; ✕ keeps nothing. Against the real store in memory
+/// ••• › Reorder (the live demo's Reorder, `openReorder`, `reDone`; workout-decisions turn 416, Locked; in place on
+/// the Exercises part, Ben 2026-12-22): it opens on the slots, finished under Done and the rest under Remaining; a
+/// drop moves a row; ✓ keeps the order, the finished keeping their places; ✕ keeps nothing. Against the real store in memory
 /// (`LiveFixture`: the Workout demo's Pillars, on Thursday 2026-08-20, Upper Strength · Heavy Pull).
 struct LiveWorkoutReorderTests {
     private let fixture: LiveFixture
@@ -28,20 +28,20 @@ struct LiveWorkoutReorderTests {
         }
     }
 
-    @Test func theSheetListsEverySlotASupersetAsOneRow() throws {
+    @Test func itListsEverySlotASupersetAsOneRow() throws {
         let (_, live) = try fixture.started()
 
         live.openReorder()
 
-        let sheet = try #require(live.reorderSheet)
-        #expect(sheet.done.isEmpty)
-        #expect(sheet.remaining.map(\.id) == Self.session)
+        let draft = try #require(live.reorder)
+        #expect(draft.done.isEmpty)
+        #expect(draft.remaining.map(\.id) == Self.session)
         #expect(
-            sheet.remaining.map(\.name) == [
+            draft.remaining.map(\.name) == [
                 "Weighted Pull-up", "Barbell Row", "Overhead Press", "Superset", "Hammer Curl",
             ])
-        #expect(sheet.remaining[3].members == "Plyo Push-up · Copenhagen Plank")
-        #expect(sheet.remaining.allSatisfy { $0.tally == nil })
+        #expect(draft.remaining[3].members == "Plyo Push-up · Copenhagen Plank")
+        #expect(draft.remaining.allSatisfy { $0.tally == nil })
     }
 
     @Test func aFinishedSlotIsDoneWithItsTally() throws {
@@ -50,11 +50,11 @@ struct LiveWorkoutReorderTests {
 
         live.openReorder()
 
-        let sheet = try #require(live.reorderSheet)
+        let draft = try #require(live.reorder)
         let sets = try #require(live.workout.exercises.first).rows.count
-        #expect(sheet.done.map(\.id) == ["weighted-pull-up"])
-        #expect(sheet.done.first?.tally == "\(sets)/\(sets) ✓")
-        #expect(sheet.remaining.map(\.id) == Array(Self.session.dropFirst()))
+        #expect(draft.done.map(\.id) == ["weighted-pull-up"])
+        #expect(draft.done.first?.tally == "\(sets)/\(sets) ✓")
+        #expect(draft.remaining.map(\.id) == Array(Self.session.dropFirst()))
     }
 
     /// ✓: the finished keep their places, the remaining fill the rest in the order dropped; the cards follow it,
@@ -71,10 +71,36 @@ struct LiveWorkoutReorderTests {
         let order = [
             "weighted-pull-up", "hammer-curl", "plyo-push-up", "copenhagen-plank", "barbell-row", "overhead-press",
         ]
-        #expect(live.reorderSheet == nil)
+        #expect(live.reorder == nil)
         #expect(live.part == .exercises)
         #expect(live.cards.map(\.card.id) == order)
         #expect(try fixture.reopened().cards.map(\.card.id) == order)
+    }
+
+    /// Reorder is drawn on the Exercises part (Ben, 2026-12-22: "re-order on the screen instead of in that new
+    /// sheet"), so it opens there from any part, and the end button waits until it is left.
+    @Test func itOpensOnTheExercisesPartAndHoldsTheEndButton() throws {
+        let (_, live) = try fixture.started()
+        live.show(.warmUp)
+
+        live.openReorder()
+
+        #expect(live.isReordering)
+        #expect(live.part == .exercises)
+        #expect(!live.canEnd)
+        live.cancelReorder()
+        #expect(!live.isReordering)
+        #expect(live.canEnd)
+    }
+
+    /// One edit of the workout at a time: Reorder does not open over Edit sets.
+    @Test func itDoesNotOpenWhileEditingSets() throws {
+        let (_, live) = try fixture.started()
+        live.editSets()
+
+        live.openReorder()
+
+        #expect(!live.isReordering)
     }
 
     @Test func cancellingKeepsNothing() throws {
@@ -84,7 +110,7 @@ struct LiveWorkoutReorderTests {
 
         live.cancelReorder()
 
-        #expect(live.reorderSheet == nil)
+        #expect(live.reorder == nil)
         #expect(try fixture.store.openWorkout()?.order == [])
         #expect(live.cards.first?.card.id == "weighted-pull-up")
     }
@@ -101,7 +127,7 @@ struct LiveWorkoutReorderTests {
         #expect(live.felt?.count == 2)
     }
 
-    @Test func aFailedKeepIsSaidAndTheSheetStays() throws {
+    @Test func aFailedKeepIsSaidAndTheReorderStays() throws {
         let failing = FailingStorage(fixture.store)
         let (_, live) = try fixture.started(failing)
         live.openReorder()
@@ -111,6 +137,6 @@ struct LiveWorkoutReorderTests {
         live.keepReorder()
 
         #expect(live.failureTitle == "Could not keep the order")
-        #expect(live.reorderSheet?.remaining.first?.id == "hammer-curl")
+        #expect(live.reorder?.remaining.first?.id == "hammer-curl")
     }
 }

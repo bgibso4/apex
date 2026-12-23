@@ -6,18 +6,14 @@
 
     /// The device lab's Sheets exhibit: each row opens the app with its sheet up, on sample data in memory.
     @MainActor struct LabSheetTests {
-        @Test func everyRowButNoteReorderAndEditLinkOpensAStateThatPresentsItsSheet() {
-            let byState = LabSheet.allCases.filter { ![.note, .reorder, .editLink].contains($0) }
+        @Test func everyRowButNoteAndEditLinkOpensAStateThatPresentsItsSheet() {
+            let byState = LabSheet.allCases.filter { ![.note, .editLink].contains($0) }
 
             #expect(byState.allSatisfy { $0.state.presentsOverScreen })
         }
 
         @Test func noteOpensOverTheLiveWorkout() {
             #expect(LabSheet.note.appModel().workout.live?.noteSheet != nil)
-        }
-
-        @Test func reorderOpensOverTheLiveWorkout() {
-            #expect(LabSheet.reorder.appModel().workout.live?.reorderSheet != nil)
         }
 
         @Test func editLinkOpensOnExerciseDetailsFirstLink() {

@@ -21,7 +21,7 @@ extension LiveWorkoutModel {
 
     /// The end button can be tapped: not while Edit sets is open (it is kept or closed first), and not while the
     /// workout is empty, which would keep a workout with nothing in it (••• › Discard workout leaves it instead).
-    public var canEnd: Bool { !isEmpty && !isEditingSets }
+    public var canEnd: Bool { !isEmpty && !isEditingSets && !isReordering }
 
     /// What the lock-screen card and the rest-over banner say (`WorkoutPresence`).
     public var glance: WorkoutGlance {

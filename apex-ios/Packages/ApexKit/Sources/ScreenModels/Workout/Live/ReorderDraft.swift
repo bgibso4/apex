@@ -1,9 +1,10 @@
 import Training
 
-/// Reorder's sheet: the slots finished, which keep their places, and the rest in the order Ben drags them to, the
-/// screen's until ✓ keeps it. Design: the live demo's Reorder (`openReorder`, `reDone`; workout-decisions turn 416,
-/// Locked: no undo toast, since nothing is final until ✓ and ✕ brings everything back).
-public struct ReorderSheet: Equatable, Sendable {
+/// Reorder, in place on the Exercises part: the slots finished, which keep their places, and the rest in the order
+/// Ben drags them to, the screen's until ✓ keeps it. Design: the live demo's Reorder (`openReorder`, `reDone`;
+/// workout-decisions turn 416, Locked: no undo toast, since nothing is final until ✓ and ✕ brings everything back),
+/// drawn on the screen itself and not in a sheet (Ben, 2026-12-22).
+public struct ReorderDraft: Equatable, Sendable {
     /// A slot's row: an exercise, or a superset as one row with its members under its name.
     public struct Row: Equatable, Sendable, Identifiable {
         /// The slot's id (`LiveWorkout.Slot.id`).
@@ -26,7 +27,7 @@ public struct ReorderSheet: Equatable, Sendable {
     /// The added exercises the bin took out: ✓ removes them from the workout.
     public private(set) var binned: [Exercise.ID] = []
 
-    /// The sheet as `workout` stands: `roundNote` says a finished superset's tally, as its heading does.
+    /// The draft as `workout` stands: `roundNote` says a finished superset's tally, as its heading does.
     init(_ workout: LiveWorkout, roundNote: (Int) -> RoundNote) {
         let entries = Dictionary(
             workout.exercises.map { ($0.exercise.id, $0) }, uniquingKeysWith: { first, _ in first })

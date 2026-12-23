@@ -111,6 +111,8 @@ struct ReorderList<Row: Identifiable, Content: View>: View where Row.ID: Sendabl
                     }
                     .onEnded { moving in
                         let place = Self.place(from: index, drag: moving.translation.height, count: rows.count)
+                        // A touch that lands it where it was is no move: no write, and no second tap.
+                        guard place != index else { return }
                         withAnimation(Tokens.Motion.quick) { dropped(row.id, place) }
                     }
             )

@@ -10,6 +10,8 @@ extension LiveWorkoutModel {
 
     /// ••• › Reorder: the Exercises part shows, in its reorder state, on the workout as it stands.
     public func openReorder() {
+        // One edit of the workout at a time: Edit sets' bar hides •••, and the model holds the rule too.
+        guard !isEditingSets else { return }
         reorder = ReorderDraft(workout, roundNote: roundNote(ofSuperset:))
         show(.exercises)
     }

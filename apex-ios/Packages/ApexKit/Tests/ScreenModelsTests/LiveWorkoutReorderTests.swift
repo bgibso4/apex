@@ -93,6 +93,16 @@ struct LiveWorkoutReorderTests {
         #expect(live.canEnd)
     }
 
+    /// One edit of the workout at a time: Reorder does not open over Edit sets.
+    @Test func itDoesNotOpenWhileEditingSets() throws {
+        let (_, live) = try fixture.started()
+        live.editSets()
+
+        live.openReorder()
+
+        #expect(!live.isReordering)
+    }
+
     @Test func cancellingKeepsNothing() throws {
         let (_, live) = try fixture.started()
         live.openReorder()

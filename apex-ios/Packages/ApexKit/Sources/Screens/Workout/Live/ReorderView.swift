@@ -21,7 +21,7 @@ struct ReorderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.rowGap) {
             if !draft.done.isEmpty {
-                label("Done")
+                Eyebrow(text: "Done")
                 ForEach(draft.done) { row in
                     HStack(spacing: Tokens.Spacing.cardGap) {
                         name(row, color: Tokens.Color.textSecondary)
@@ -36,7 +36,7 @@ struct ReorderView: View {
                         in: .rect(cornerRadius: Tokens.Radius.nested))
                 }
             }
-            label("Remaining")
+            Eyebrow(text: "Remaining")
             ReorderList(rows: draft.remaining, lifted: model.liftRow, dropped: model.dropRow) { row in
                 HStack {
                     name(row, color: Tokens.Color.text)
@@ -57,10 +57,6 @@ struct ReorderView: View {
                 }
             }
         }
-    }
-
-    private func label(_ text: String) -> some View {
-        Eyebrow(text: text)
     }
 
     private func name(_ row: ReorderDraft.Row, color: Color) -> some View {

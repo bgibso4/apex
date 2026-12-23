@@ -54,6 +54,35 @@ struct ExerciseStoreTests {
         #expect(added.equipment == .bodyweight)
     }
 
+    /// Every equipment the app has, the catalogue's eight among them (migration `v29`), is kept and read back.
+    @Test func everyEquipmentTheAppHasIsKeptAndReadBack() throws {
+        let store = try Store(.inMemory)
+        for equipment in Equipment.allCases {
+            try store.add(ExerciseFields(name: "\(equipment)", equipment: equipment))
+        }
+        #expect(Set(try store.exercises().added.compactMap(\.equipment)) == Set(Equipment.allCases))
+    }
+
+    /// How a set is counted and its weight, once New exercise picks them, are kept as picked (build plan step 2).
+    @Test(arguments: [
+        Exercise.CountedBy.reps, .time(clock: .hold), .time(clock: .work), .time(clock: nil), .distance, .round,
+    ])
+    func anAddedExercisesCountingIsKept(_ countedBy: Exercise.CountedBy) throws {
+        let store = try Store(.inMemory)
+        try store.add(ExerciseFields(name: "Sled Push", equipment: .sled, countedBy: countedBy, weight: .added))
+        let added = try #require(try store.exercises().added.first)
+        #expect(added.countedBy == countedBy)
+        #expect(added.weight == .added)
+    }
+
+    /// Until Edit exercise has the rows, an added exercise's weight follows its equipment, as it always has.
+    @Test func editingAnAddedExerciseToBodyweightTakesItsWeightAway() throws {
+        let store = try Store(.inMemory)
+        let id = try store.add(ExerciseFields(name: "Dip", equipment: .other))
+        try store.edit(id, to: ExerciseFields(name: "Dip", equipment: .bodyweight))
+        #expect(try store.exercises().added.first?.weight == Exercise.Weight.none)
+    }
+
     @Test func addedExercisesAreReadByNameIgnoringCase() throws {
         let store = try Store(.inMemory)
         for name in ["pec deck", "Ab Wheel", "Leg Press"] { try store.add(ExerciseFields(name: name)) }

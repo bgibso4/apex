@@ -72,6 +72,18 @@ struct ProgramSummaryBodyPartsTests: SummaryTesting {
         #expect(rows[2].muscles.map(\.name) == ["Triceps"])
     }
 
+    /// Core holds Obliques too now (the catalogue page, 2026-12-22, "Properties"), yet a group whose only muscle
+    /// with sets is its namesake still draws nothing under it.
+    @Test func aGroupThatTrainedOnlyItsNamesakeHasNoRowsUnderIt() throws {
+        try fixture.store.edit("pallof-press", to: ExerciseFields(name: "Pallof Press", muscles: [.core]))
+        try done(week: 1, session: "lower-strength-squat", sets: ["pallof-press": [1: SetValues(reps: 10)]])
+
+        let rows = try summary(on: home()).bodyParts
+
+        #expect(rows.map(\.name) == ["Core"])
+        #expect(rows[0].muscles.isEmpty)
+    }
+
     /// A working set is a logged one: a set with numbers and no tick counts nowhere.
     @Test func aSetNotLoggedIsNotCounted() throws {
         let start = fixture.clock.now

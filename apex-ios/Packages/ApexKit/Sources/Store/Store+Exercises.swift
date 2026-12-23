@@ -4,7 +4,7 @@ import GRDB
 import Training
 
 /// The tables `exercise`, `exercise_muscle` and `exercise_archive` (migration `v14`), `exercise_edit` and
-/// `exercise_edit_muscle` (`v16`): the exercises Ben added, the built-in ones he edited, and the ones he archived,
+/// `exercise_edit_muscle` (`v16`), the four rebuilt with how a set is counted and its weight (`v29`): the exercises Ben added, the built-in ones he edited, and the ones he archived,
 /// built-in or added (`ExercisesStorage`). An exercise's links are `Store+ExerciseLinks.swift`.
 extension Store: ExercisesStorage {
     public func exercises() throws -> StoredExercises {
@@ -21,7 +21,10 @@ extension Store: ExercisesStorage {
             var edited: [Exercise.ID: ExerciseFields] = [:]
             for row in try Row.fetchAll(
                 database,
-                sql: "SELECT exercise_id, name, equipment, lift_type, progression_step, note FROM exercise_edit")
+                sql: """
+                    SELECT exercise_id, name, equipment, counted_by, weight, lift_type, progression_step, note
+                    FROM exercise_edit
+                    """)
             {
                 let id: String = row["exercise_id"]
                 edited[id] = ExerciseFields(
@@ -30,7 +33,9 @@ extension Store: ExercisesStorage {
                     equipment: try (row["equipment"] as String?).map(Self.equipment),
                     liftType: try Self.liftType(row["lift_type"]),
                     progressionStep: row["progression_step"],
-                    note: row["note"]
+                    note: row["note"],
+                    countedBy: try (row["counted_by"] as String?).map(Self.countedBy),
+                    weight: try (row["weight"] as String?).map(Self.weight)
                 )
             }
             return StoredExercises(added: added, archived: archived, edited: edited)
@@ -56,19 +61,20 @@ extension Store: ExercisesStorage {
         return try Row.fetchAll(
             database,
             sql: """
-                SELECT id, name, equipment, lift_type, progression_step, note FROM exercise WHERE \(condition)
+                SELECT id, name, equipment, counted_by, weight, lift_type, progression_step, note FROM exercise
+                WHERE \(condition)
                 ORDER BY name COLLATE NOCASE, id
                 """,
             arguments: arguments
         ).map { row in
             let id: String = row["id"]
-            let equipment = try (row["equipment"] as String?).map(Self.equipment)
             return Exercise(
                 id: id,
                 name: row["name"],
-                weight: equipment == .bodyweight ? .none : .whole,
+                countedBy: try countedBy(row["counted_by"]),
+                weight: try weight(row["weight"]),
                 trains: muscles[id] ?? [],
-                equipment: equipment,
+                equipment: try (row["equipment"] as String?).map(Self.equipment),
                 liftType: try liftType(row["lift_type"]),
                 progressionStep: row["progression_step"],
                 note: row["note"]
@@ -88,12 +94,14 @@ extension Store: ExercisesStorage {
     static func insert(_ exercise: ExerciseFields, id: Exercise.ID, changed: String, in database: Database) throws {
         try database.execute(
             sql: """
-                INSERT INTO exercise (id, name, equipment, lift_type, progression_step, note, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO exercise (id, name, equipment, counted_by, weight, lift_type, progression_step, note,
+                    created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
-                id, exercise.name.trimmingCharacters(in: .whitespacesAndNewlines), exercise.equipment?.rawValue,
-                exercise.liftType.rawValue, exercise.progressionStep, note(exercise), changed, changed,
+                id, exercise.name.trimmingCharacters(in: .whitespacesAndNewlines), exercise.equipment.map(stored),
+                stored(exercise.addedCountedBy), stored(exercise.addedWeight), exercise.liftType.rawValue,
+                exercise.progressionStep, note(exercise), changed, changed,
             ])
         for muscle in exercise.muscles {
             try database.execute(
@@ -104,31 +112,38 @@ extension Store: ExercisesStorage {
 
     public func edit(_ id: Exercise.ID, to fields: ExerciseFields) throws {
         let changed = Stored.instant(now())
-        let arguments: StatementArguments = [
-            fields.name.trimmingCharacters(in: .whitespacesAndNewlines), fields.equipment?.rawValue,
-            fields.liftType.rawValue, fields.progressionStep, Self.note(fields), changed, id,
-        ]
+        let name = fields.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let equipment = fields.equipment.map(Self.stored)
         try write { database in
+            // One Ben added has no library behind it, so its row always says how it is counted and weighed.
             try database.execute(
                 sql: """
-                    UPDATE exercise SET name = ?, equipment = ?, lift_type = ?, progression_step = ?, note = ?,
-                        updated_at = MAX(?, created_at)
+                    UPDATE exercise SET name = ?, equipment = ?, counted_by = ?, weight = ?, lift_type = ?,
+                        progression_step = ?, note = ?, updated_at = MAX(?, created_at)
                     WHERE id = ?
                     """,
-                arguments: arguments)
+                arguments: [
+                    name, equipment, Self.stored(fields.addedCountedBy), Self.stored(fields.addedWeight),
+                    fields.liftType.rawValue, fields.progressionStep, Self.note(fields), changed, id,
+                ])
             let isAdded = database.changesCount > 0
             let table = isAdded ? "exercise_muscle" : "exercise_edit_muscle"
             if !isAdded {
+                // A built-in's edit says only what Ben picked: no counting or weight is the library's.
                 try database.execute(
                     sql: """
-                        INSERT INTO exercise_edit (name, equipment, lift_type, progression_step, note, created_at,
-                            updated_at, exercise_id)
-                        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)
+                        INSERT INTO exercise_edit (name, equipment, counted_by, weight, lift_type, progression_step,
+                            note, created_at, updated_at, exercise_id)
+                        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)
                         ON CONFLICT (exercise_id) DO UPDATE SET name = excluded.name, equipment = excluded.equipment,
+                            counted_by = excluded.counted_by, weight = excluded.weight,
                             lift_type = excluded.lift_type, progression_step = excluded.progression_step,
                             note = excluded.note, updated_at = MAX(excluded.updated_at, created_at)
                         """,
-                    arguments: arguments)
+                    arguments: [
+                        name, equipment, fields.countedBy.map(Self.stored), fields.weight.map(Self.stored),
+                        fields.liftType.rawValue, fields.progressionStep, Self.note(fields), changed, id,
+                    ])
             }
             try database.execute(sql: "DELETE FROM \(table) WHERE exercise_id = ?", arguments: [id])
             for muscle in fields.muscles {
@@ -160,27 +175,5 @@ extension Store: ExercisesStorage {
     /// A note of only spaces is none.
     private static func note(_ fields: ExerciseFields) -> String? {
         fields.note.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
-    }
-
-    /// A muscle as the table writes it: its name in lowercase with hyphens.
-    static func stored(_ muscle: Muscle) -> String {
-        muscle.rawValue.replacing(/[A-Z]/) { "-" + $0.output.lowercased() }
-    }
-
-    private static func muscle(_ text: String) throws -> Muscle {
-        guard let muscle = Muscle.allCases.first(where: { stored($0) == text }) else {
-            throw StoreError.notAnExerciseValue(text)
-        }
-        return muscle
-    }
-
-    private static func equipment(_ text: String) throws -> Equipment {
-        guard let equipment = Equipment(rawValue: text) else { throw StoreError.notAnExerciseValue(text) }
-        return equipment
-    }
-
-    private static func liftType(_ text: String) throws -> LiftType {
-        guard let type = LiftType(rawValue: text) else { throw StoreError.notAnExerciseValue(text) }
-        return type
     }
 }

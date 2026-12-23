@@ -13,14 +13,16 @@ struct BodyPartTests {
     /// The summary's Body part balance names the muscles under each group (summary-decisions 3b, locked), in the
     /// locked list's order; Chest and Core are each their own one muscle. Adductors, Hip flexors and Forearms are
     /// what Ben's programs train that the list leaves out (plan 2026-12-02-program-summary, NEEDS BEN 20).
+    /// The catalogue's four join (the catalogue page, 2026-12-22, "Properties": "Obliques (under Core) · Rotator
+    /// cuff (under Shoulders) · Shins (under Legs) · Neck (under Back, pick 3)"), each last in its group.
     @Test func eachGroupHasItsMuscles() {
         let muscles = Dictionary(uniqueKeysWithValues: BodyPart.allCases.map { ($0, $0.muscles.map(\.name)) })
-        #expect(muscles[.legs] == ["Quads", "Glutes", "Hamstrings", "Calves", "Adductors", "Hip flexors"])
-        #expect(muscles[.back] == ["Lats", "Upper back", "Lower back"])
+        #expect(muscles[.legs] == ["Quads", "Glutes", "Hamstrings", "Calves", "Adductors", "Hip flexors", "Shins"])
+        #expect(muscles[.back] == ["Lats", "Upper back", "Lower back", "Neck"])
         #expect(muscles[.chest] == ["Chest"])
-        #expect(muscles[.shoulders] == ["Front delts", "Rear delts", "Side delts"])
+        #expect(muscles[.shoulders] == ["Front delts", "Rear delts", "Side delts", "Rotator cuff"])
         #expect(muscles[.arms] == ["Triceps", "Biceps", "Forearms"])
-        #expect(muscles[.core] == ["Core"])
+        #expect(muscles[.core] == ["Core", "Obliques"])
     }
 
     /// An exercise's body parts are its muscles' groups: one fact, written once.

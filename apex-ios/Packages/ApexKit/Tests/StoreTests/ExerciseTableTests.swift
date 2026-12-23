@@ -4,9 +4,10 @@ import Testing
 
 @testable import Store
 
-/// The tables migration `v14` makes: `exercise` (one Ben added), `exercise_muscle` (what it trains) and
-/// `exercise_archive` (the day an exercise was archived). What they take, and each shape they refuse. Rows go in
-/// as SQL, past the store's own statements, as a restore or a later writer could.
+/// The tables migration `v14` makes, as `v29` rebuilt them (what `v29` added: `ExerciseCatalogueTableTests`):
+/// `exercise` (one Ben added), `exercise_muscle` (what it trains) and `exercise_archive` (the day an exercise was
+/// archived). What they take, and each shape they refuse. Rows go in as SQL, past the store's own statements, as a
+/// restore or a later writer could.
 struct ExerciseTableTests {
     private static let id = "0b5f8a52-3c1d-4e6f-9a7b-1c2d3e4f5a6b"
     private static let moment = "2026-08-20T14:03:27.123Z"
@@ -15,6 +16,8 @@ struct ExerciseTableTests {
         var id = ExerciseTableTests.id
         var name = "Pec Deck"
         var equipment: String? = "machine"
+        var countedBy = "reps"
+        var weight = "whole"
         var liftType = "automatic"
         var step = 5.0
         var note: String?
@@ -25,11 +28,11 @@ struct ExerciseTableTests {
             try queue.write { database in
                 try database.execute(
                     sql: """
-                        INSERT INTO exercise (id, name, equipment, lift_type, progression_step, note, created_at,
-                            updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO exercise (id, name, equipment, counted_by, weight, lift_type, progression_step,
+                            note, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                    arguments: [id, name, equipment, liftType, step, note, createdAt, updatedAt])
+                    arguments: [id, name, equipment, countedBy, weight, liftType, step, note, createdAt, updatedAt])
             }
         }
     }
@@ -83,7 +86,7 @@ struct ExerciseTableTests {
     }
 
     @Test(arguments: [0, 2, 7.5, 20])
-    func aStepOtherThan2Point5Or5Or10IsRefused(step: Double) throws {
+    func aStepOutsideTheListIsRefused(step: Double) throws {
         let queue = try migrated()
         #expect(throws: DatabaseError.self) { try Row(step: step).insert(into: queue) }
     }

@@ -99,4 +99,30 @@ struct ExercisePropertiesTests {
         #expect(catalog.exercise(id)?.countedBy == Self.hold)
         #expect(catalog.exercise(id)?.weight == Exercise.Weight.none)
     }
+
+    /// Ben's own Counted by and Weight, once Edit exercise has them, win over the library (the catalogue page,
+    /// "Properties": "Ben's value wins over the library").
+    @Test func anEditsOwnCountingAndWeightWin() {
+        let id = Exercise.copenhagenPlank.id
+        let fields = ExerciseFields(name: "Side Plank", countedBy: .reps, weight: .added)
+        let catalog = ExerciseCatalog(programs: Program.builtIn, stored: StoredExercises(edited: [id: fields]))
+        #expect(catalog.exercise(id)?.countedBy == .reps)
+        #expect(catalog.exercise(id)?.weight == .added)
+    }
+
+    /// One Ben added has no library behind it: until he picks, it is counted by reps and takes a weight unless it
+    /// is Bodyweight, as it did before the store kept either (build plan step 2).
+    @Test(arguments: [(Equipment?.none, Exercise.Weight.whole), (.barbell, .whole), (.bodyweight, .none)])
+    func oneAddedWithoutAPickIsRepsAndWeighedUnlessBodyweight(_ equipment: Equipment?, _ weight: Exercise.Weight) {
+        let fields = ExerciseFields(name: "Sled Push", equipment: equipment)
+        #expect(fields.addedCountedBy == .reps)
+        #expect(fields.addedWeight == weight)
+    }
+
+    @Test func oneAddedKeepsItsPicks() {
+        let fields = ExerciseFields(
+            name: "Sled Push", equipment: .bodyweight, countedBy: .distance, weight: .added)
+        #expect(fields.addedCountedBy == .distance)
+        #expect(fields.addedWeight == .added)
+    }
 }

@@ -9,8 +9,8 @@ public nonisolated struct BodyPartRow: Equatable, Sendable, Identifiable {
     public let sets: Int
     /// Its bar's length: its sets' share of the largest group's, as the demo draws a muscle's and a group's alike.
     public let share: Double
-    /// The muscles under a group, most sets first. None under a muscle, nor under a group that is one muscle
-    /// (Chest, Core), as the demo draws them.
+    /// The muscles under a group, most sets first. None under a muscle, nor under a group whose only muscle with
+    /// sets is its namesake (Chest; Core without Obliques), as the demo draws them.
     public let muscles: [Self]
 
     public var id: String { name }
@@ -34,7 +34,8 @@ public nonisolated struct BodyPartRow: Equatable, Sendable, Identifiable {
             Self(name: name, sets: sets, share: Double(sets) / largest, muscles: under)
         }
         return mostFirst(BodyPart.allCases, counted: groups).map { part in
-            let under = part.muscles.count > 1 ? mostFirst(part.muscles, counted: muscles) : []
+            let trained = mostFirst(part.muscles, counted: muscles)
+            let under = trained.map(\.name) == [part.name] ? [] : trained
             return row(part.name, groups[part] ?? 0, under.map { row($0.name, muscles[$0] ?? 0) })
         }
     }

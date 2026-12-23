@@ -1,12 +1,12 @@
 extension Exercise {
     /// The exercise as Ben saved it in Edit exercise: his name, muscles, equipment, lift type, step and note, over
-    /// what the program wrote. How it is counted and its weight stay the program's: the form has neither yet.
+    /// what the program wrote; how it is counted and its weight too, where he picked them, else the library's.
     func edited(by fields: ExerciseFields) -> Exercise {
         Exercise(
             id: id,
             name: fields.name,
-            countedBy: countedBy,
-            weight: weight,
+            countedBy: fields.countedBy ?? countedBy,
+            weight: fields.weight ?? weight,
             trains: fields.muscles,
             equipment: fields.equipment,
             liftType: fields.liftType,

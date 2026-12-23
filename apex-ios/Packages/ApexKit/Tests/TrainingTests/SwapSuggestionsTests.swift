@@ -122,6 +122,9 @@ struct SwapSuggestionsTests {
         #expect(why(.cable) == "Same muscles · cable")
         #expect(why(.kettlebell) == "Same muscles · kettlebell")
         #expect(why(.bodyweight) == "Same muscles · nothing needed")
+        #expect(why(.smithMachine) == "Same muscles · smith machine")
+        #expect(why(.ezBar) == "Same muscles · EZ bar")
+        #expect(why(.cardioMachine) == "Same muscles · cardio machine")
         #expect(why(.other) == "Same muscles")
         #expect(why(nil) == "Same muscles")
     }

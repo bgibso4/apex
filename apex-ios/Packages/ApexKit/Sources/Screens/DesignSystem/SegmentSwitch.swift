@@ -14,6 +14,9 @@ struct SegmentSwitch<Value: Hashable>: View {
     let segmentHeight: CGFloat
     /// The picked segment's fill: `segment-lit`, but the range chips' `chip-lit` (`RangeChips`).
     let lit: Color
+    /// The segment a built-in's library picks, its title a step brighter while no segment is lit (the exercise form
+    /// page, 2026-12-23: `.seg button.lib`, `text-soft`). With an optional `Value`, a selection of nil lights none.
+    let suggested: Value?
 
     /// Disabled (the live workout's tabs in Edit sets, plan 2026-12-03-edit-sets): every title a step dimmer, as
     /// mock D draws them.
@@ -34,12 +37,14 @@ struct SegmentSwitch<Value: Hashable>: View {
         segments: [(title: String, value: Value)],
         selection: Binding<Value>,
         segmentHeight: CGFloat = Tokens.Size.segment,
-        lit: Color = Tokens.Color.segmentLit
+        lit: Color = Tokens.Color.segmentLit,
+        suggested: Value? = nil
     ) {
         self.segments = segments
         _selection = selection
         self.segmentHeight = segmentHeight
         self.lit = lit
+        self.suggested = suggested
         _shown = State(initialValue: selection.wrappedValue)
     }
 
@@ -52,7 +57,7 @@ struct SegmentSwitch<Value: Hashable>: View {
                 } label: {
                     Text(segment.title)
                         .font(Tokens.Typography.value)
-                        .foregroundStyle(title(isChosen: isChosen))
+                        .foregroundStyle(title(isChosen: isChosen, isSuggested: segment.value == suggested))
                         .frame(maxWidth: .infinity, minHeight: segmentHeight)
                         .background {
                             if isChosen {
@@ -71,8 +76,11 @@ struct SegmentSwitch<Value: Hashable>: View {
         .background(Tokens.Color.tonalFill, in: .capsule)
     }
 
-    private func title(isChosen: Bool) -> Color {
-        switch (isChosen, isEnabled) {
+    private func title(isChosen: Bool, isSuggested: Bool) -> Color {
+        if isSuggested, !isChosen, isEnabled, !segments.contains(where: { $0.value == shown }) {
+            return Tokens.Color.textSoft
+        }
+        return switch (isChosen, isEnabled) {
         case (true, true): Tokens.Color.text
         case (true, false), (false, true): Tokens.Color.textSecondary
         case (false, false): Tokens.Color.textMuted

@@ -81,10 +81,14 @@ extension LiveWorkoutModel {
         openExercise = id
     }
 
-    /// What an exercise coming into the workout is planned with: its last time's sets, or, never done, one set
-    /// without a program (a set is added from the card at any time) and three in a program's workout.
+    /// What an exercise coming into the workout is planned with: its last time's sets, or, never done, sets
+    /// counted as it says, one without a program (a set is added from the card at any time) and three in a
+    /// program's workout.
     private func plan(for id: Exercise.ID) -> WorkoutChange.Plan {
-        WorkoutChange.Plan(last: last[id], neverDone: addsSetsAnytime ? 1 : WorkoutChange.Plan.setsWhenNeverDone)
+        WorkoutChange.Plan(
+            last: last[id],
+            countedBy: picker?.page.exercise(id)?.countedBy ?? .reps,
+            neverDone: addsSetsAnytime ? 1 : WorkoutChange.Plan.setsWhenNeverDone)
     }
 
     /// ✕, a swipe down, from the list or from New exercise's form: nothing changes.

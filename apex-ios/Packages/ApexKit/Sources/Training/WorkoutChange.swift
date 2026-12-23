@@ -39,8 +39,7 @@ extension WorkoutChange {
         case meters
     }
 
-    /// An added exercise's sets and the kind of each: what its last time did, or sets of reps to fill in when never
-    /// done: three in a program's workout (the live demo's "Never done, you fill in the first set", `0/3`), one in a
+    /// An added exercise's sets and the kind of each: what its last time did, or sets to fill in when never done: three in a program's workout (the live demo's "Never done, you fill in the first set", `0/3`), one in a
     /// workout without a program (its mock 4a, "1 set, no history yet").
     public struct Plan: Equatable, Sendable {
         public let sets: Int
@@ -58,9 +57,15 @@ extension WorkoutChange {
         /// A never-done exercise's sets in a program's workout.
         public static let setsWhenNeverDone = 3
 
-        /// The plan of an exercise added now, from `last`, its last time; `neverDone` sets when it has none.
-        public init(last: LastTime?, neverDone: Int = setsWhenNeverDone) {
-            let first = last?.inOrder.first
+        /// The plan of an exercise added now, from `last`, its last time; with none, `neverDone` sets counted as
+        /// the exercise says (`countedBy`: the catalogue page's step 3), to fill in. A plan keeps no round
+        /// (`workout_change` checks its kind), so a round is filled in as reps.
+        public init(last: LastTime?, countedBy: Exercise.CountedBy = .reps, neverDone: Int = setsWhenNeverDone) {
+            guard let last else {
+                self.init(sets: neverDone, kind: Self.kind(of: countedBy), amount: 0)
+                return
+            }
+            let first = last.inOrder.first
             let (kind, amount): (PlanKind, Int) =
                 if let seconds = first?.seconds {
                     (.seconds, seconds)
@@ -69,7 +74,15 @@ extension WorkoutChange {
                 } else {
                     (.reps, first?.reps ?? 0)
                 }
-            self.init(sets: last?.sets.count ?? neverDone, kind: kind, amount: amount)
+            self.init(sets: last.sets.count, kind: kind, amount: amount)
+        }
+
+        private static func kind(of countedBy: Exercise.CountedBy) -> PlanKind {
+            switch countedBy {
+            case .reps, .round: .reps
+            case .time: .seconds
+            case .distance: .meters
+            }
         }
 
         /// The work each set plans.

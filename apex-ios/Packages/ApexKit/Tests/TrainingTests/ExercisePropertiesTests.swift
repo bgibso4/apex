@@ -97,11 +97,6 @@ struct ExercisePropertiesTests {
         let catalog = ExerciseCatalog(
             programs: Program.builtIn, stored: StoredExercises(edited: [id: ExerciseFields(name: "Side Plank")]))
         #expect(catalog.exercise(id)?.countedBy == Self.hold)
-        #expect(catalog.exercise(id)?.weight == Exercise.none)
+        #expect(catalog.exercise(id)?.weight == Exercise.Weight.none)
     }
-}
-
-extension Exercise {
-    /// Spelled out so `.none` is the weight, never Optional's.
-    fileprivate static let none = Exercise.Weight.none
 }

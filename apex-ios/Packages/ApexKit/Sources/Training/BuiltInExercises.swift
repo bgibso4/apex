@@ -1,13 +1,12 @@
-/// The exercises of the programs that come with the app, named as Ben's programs name them. An exercise two
-/// programs share is one exercise: what is kept of it (a main lift's est. 1RM) is kept once, by its id. An id is
-/// the name in lowercase with hyphens, and stays as it is when a name changes. How each is counted and its weight are the list
-/// Ben approved (decisions/2026-12-22-exercise-list, `tracking`): a whole load when his definitions plan one (a
-/// percentage, or a starting weight), and Hammer Row and Standing Calf Raises, machines whose definitions state no
-/// starting weight; added to the body for Dips and the Weighted Pull-up. What each trains is the muscles it moves as a primary mover,
-/// written by hand (summary-decisions 3b, and the movers Ben added on 2026-12-03: decisions page, card 18); its
-/// body parts, as the History Demo tags its own (`PARTS`), are their groups. What it is done with is written by
-/// hand too (plan 2026-12-02-all-exercises, rule 6; Dips are Other, as they take weight: card 29). The run trains
-/// none.
+/// The exercises of the programs that come with the app, named as Ben's programs name them. An exercise two programs
+/// share is one exercise: what is kept of it (a main lift's est. 1RM) is kept once, by its id. An id is the name in
+/// lowercase with hyphens, and stays as it is when a name changes. How each is counted and its weight are the list Ben
+/// approved (decisions/2026-12-22-exercise-list, `tracking`): a whole load when his definitions plan one (a percentage,
+/// or a starting weight), and Hammer Row and Standing Calf Raises, machines whose definitions state no starting weight;
+/// added to the body for Dips and the Weighted Pull-up. What each trains is the muscles it moves as a primary mover,
+/// written by hand (summary-decisions 3b, and the movers Ben added on 2026-12-03: decisions page, card 18); its body
+/// parts, as the History Demo tags its own (`PARTS`), are their groups. What it is done with is written by hand too
+/// (plan 2026-12-02-all-exercises, rule 6; Dips are Other, as they take weight: card 29). The run trains none.
 extension Exercise {
     // The main lifts.
     package static let backSquat = Exercise(

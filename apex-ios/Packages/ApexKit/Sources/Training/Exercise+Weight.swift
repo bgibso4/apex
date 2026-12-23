@@ -2,7 +2,7 @@ extension Exercise {
     /// What weight a set of it takes (the catalogue page, 2026-12-22, "Properties"): written for a built-in, never
     /// guessed from its equipment.
     public enum Weight: Hashable, Sendable {
-        /// None: a bodyweight, timed or distance exercise, whose load column is empty.
+        /// None: bodyweight work, or a time or a distance alone; its load column is empty.
         case none
         /// The weight is all of it: a bar, a dumbbell, a machine's stack.
         case whole

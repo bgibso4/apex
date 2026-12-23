@@ -1,9 +1,9 @@
 /// An exercise the app knows by name: what a session of a program lists, and, for a main lift, what an est. 1RM
 /// belongs to. A lift, a carry, a hold and a run are all one.
 public struct Exercise: Identifiable, Hashable, Sendable {
-    /// How a timed set of it is clocked in the live workout (`CountedBy.time`), and the step its time moves by in
-    /// the time editor (workout-notes, "Timed sets": "Seconds move in steps of 5 for holds and carries and 1 for other timed work.
-    /// This is a property of the exercise").
+    /// How a timed set of it is clocked in the live workout (`CountedBy.time`), and the step its time moves by in the
+    /// time editor (workout-notes, "Timed sets": "Seconds move in steps of 5 for holds and carries and 1 for other
+    /// timed work. This is a property of the exercise").
     public enum Timing: Hashable, Sendable {
         /// A hold or a carry: by 5 seconds.
         case hold

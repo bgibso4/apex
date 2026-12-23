@@ -8,13 +8,14 @@ CREATE TABLE estimated_max (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
-CREATE TABLE exercise (
+CREATE TABLE "exercise" (
     id TEXT PRIMARY KEY NOT NULL CHECK (id GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
     name TEXT NOT NULL CHECK (trim(name) <> ''),
-    equipment TEXT CHECK (equipment IN (
-        'barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'kettlebell', 'other')),
+    equipment TEXT CHECK (equipment IN ('barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'kettlebell', 'smith-machine', 'trap-bar', 'ez-bar', 'landmine', 'sled', 'medicine-ball', 'band', 'cardio-machine', 'other')),
+    counted_by TEXT NOT NULL CHECK (counted_by IN ('reps', 'time-hold', 'time-work', 'time-unclocked', 'distance', 'round')),
+    weight TEXT NOT NULL CHECK (weight IN ('none', 'whole', 'added')),
     lift_type TEXT NOT NULL CHECK (lift_type IN ('automatic', 'main-lift', 'accessory')),
-    progression_step REAL NOT NULL CHECK (progression_step IN (2.5, 5, 10)),
+    progression_step REAL NOT NULL CHECK (progression_step IN (2.5, 5, 10, 15)),
     note TEXT CHECK (note IS NULL OR trim(note) <> ''),
     created_at TEXT NOT NULL CHECK (created_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
     updated_at TEXT NOT NULL CHECK (updated_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'),
@@ -30,12 +31,13 @@ CREATE TABLE exercise_archive (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
-CREATE TABLE exercise_edit (
+CREATE TABLE "exercise_edit" (
     exercise_id TEXT PRIMARY KEY NOT NULL
         CHECK (exercise_id <> '' AND exercise_id NOT GLOB '*[^a-z0-9-]*'),
     name TEXT NOT NULL CHECK (trim(name) <> ''),
-    equipment TEXT CHECK (equipment IN (
-        'barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'kettlebell', 'other')),
+    equipment TEXT CHECK (equipment IN ('barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'kettlebell', 'smith-machine', 'trap-bar', 'ez-bar', 'landmine', 'sled', 'medicine-ball', 'band', 'cardio-machine', 'other')),
+    counted_by TEXT CHECK (counted_by IN ('reps', 'time-hold', 'time-work', 'time-unclocked', 'distance', 'round')),
+    weight TEXT CHECK (weight IN ('none', 'whole', 'added')),
     lift_type TEXT NOT NULL CHECK (lift_type IN ('automatic', 'main-lift', 'accessory')),
     progression_step REAL NOT NULL CHECK (progression_step IN (2.5, 5, 10, 15)),
     note TEXT CHECK (note IS NULL OR trim(note) <> ''),
@@ -44,10 +46,9 @@ CREATE TABLE exercise_edit (
     CHECK (updated_at >= created_at)
 ) STRICT;
 
-CREATE TABLE exercise_edit_muscle (
+CREATE TABLE "exercise_edit_muscle" (
     exercise_id TEXT NOT NULL REFERENCES exercise_edit (exercise_id) ON DELETE CASCADE,
-    muscle TEXT NOT NULL CHECK (muscle IN (
-        'quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'lats', 'upper-back', 'lower-back', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'triceps', 'biceps', 'forearms', 'core')),
+    muscle TEXT NOT NULL CHECK (muscle IN ('quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'shins', 'lats', 'upper-back', 'lower-back', 'neck', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'rotator-cuff', 'triceps', 'biceps', 'forearms', 'core', 'obliques')),
     PRIMARY KEY (exercise_id, muscle)
 ) STRICT;
 
@@ -65,10 +66,9 @@ CREATE TABLE "exercise_link" (
 
 CREATE INDEX exercise_link_exercise ON exercise_link (exercise_id);
 
-CREATE TABLE exercise_muscle (
+CREATE TABLE "exercise_muscle" (
     exercise_id TEXT NOT NULL REFERENCES exercise (id) ON DELETE CASCADE,
-    muscle TEXT NOT NULL CHECK (muscle IN (
-        'quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'lats', 'upper-back', 'lower-back', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'triceps', 'biceps', 'forearms', 'core')),
+    muscle TEXT NOT NULL CHECK (muscle IN ('quads', 'glutes', 'hamstrings', 'calves', 'adductors', 'hip-flexors', 'shins', 'lats', 'upper-back', 'lower-back', 'neck', 'chest', 'front-delts', 'rear-delts', 'side-delts', 'rotator-cuff', 'triceps', 'biceps', 'forearms', 'core', 'obliques')),
     PRIMARY KEY (exercise_id, muscle)
 ) STRICT;
 

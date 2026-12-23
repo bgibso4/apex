@@ -71,7 +71,10 @@ package enum SwapSuggestions {
             switch exercise.equipment {
             case .dumbbell: "dumbbells"
             case .bodyweight: "nothing needed"
-            case .barbell, .cable, .machine, .kettlebell: exercise.equipment?.name.lowercased()
+            case .ezBar: "EZ bar"
+            case .barbell, .cable, .machine, .kettlebell, .smithMachine, .trapBar, .landmine, .sled, .medicineBall,
+                .band, .cardioMachine:
+                exercise.equipment?.name.lowercased()
             case .other, nil: nil
             }
         return ["Same muscles", with].compactMap(\.self).joined(separator: " · ")

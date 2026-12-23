@@ -6,10 +6,13 @@ import Training
 struct EquipmentTests {
     private let exercises = Program.builtIn.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise) }
 
-    @Test func theEquipmentIsTheDemosInItsOrder() {
+    /// The demo's seven and the catalogue's eight (the catalogue page, 2026-12-22, "Properties": "Added: Smith
+    /// machine · Trap bar · EZ bar · Landmine · Sled · Medicine ball · Band · Cardio machine"), Other last.
+    @Test func theEquipmentIsTheCataloguesInItsOrder() {
         #expect(
             Equipment.allCases.map(\.name) == [
-                "Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight", "Kettlebell", "Other",
+                "Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight", "Kettlebell", "Smith machine", "Trap bar",
+                "EZ bar", "Landmine", "Sled", "Medicine ball", "Band", "Cardio machine", "Other",
             ])
     }
 

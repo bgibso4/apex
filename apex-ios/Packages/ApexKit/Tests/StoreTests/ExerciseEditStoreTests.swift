@@ -50,6 +50,18 @@ struct ExerciseEditStoreTests {
             added.id == id && added.name == "Pec Fly" && added.muscles == [.frontDelts] && added.equipment == .cable)
     }
 
+    /// An edit that picks neither keeps none, "as the library says"; one that picks keeps its picks (step 2).
+    @Test func aBuiltInsEditKeepsItsCountingAndWeightOnlyWhenPicked() throws {
+        let store = try Store(.inMemory)
+        try store.edit("back-squat", to: squat)
+        let picked = ExerciseFields(name: "Rower", countedBy: .time(clock: .work), weight: Exercise.Weight.none)
+        try store.edit("rower", to: picked)
+        let edited = try store.exercises().edited
+        #expect(edited["back-squat"]?.countedBy == nil)
+        #expect(edited["back-squat"]?.weight == nil)
+        #expect(edited["rower"] == picked)
+    }
+
     @Test func aTimedExercisesStepOfFifteenSecondsIsKept() throws {
         let store = try Store(.inMemory)
         try store.edit("copenhagen-plank", to: ExerciseFields(name: "Copenhagen Plank", progressionStep: 15))

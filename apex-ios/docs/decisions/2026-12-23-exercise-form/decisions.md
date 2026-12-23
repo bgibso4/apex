@@ -8,9 +8,9 @@
   - **A1:** one set of muscle pills grouped by body part; tap once for main, twice for "also works" (a dashed ring), a third time clears.
   - **A2 (recommended):** Main muscles' pills as today's Body part, then an "Also works" row that opens the secondary pills. One meaning per tap, and the form stays short.
 - **B · in a live workout**, in both variants: the switch changes only this session, never the default or the program, and only until the first set of that exercise is logged, so a session is never half time, half distance. New sets fill from the last session counted that way, else the plan if it is counted that way, else a dash.
-  - **B1 (recommended):** the card's TIME or DISTANCE heading is a tinted chip; a tap opens "Count Rower today by" Distance / Time, with an Undo toast. Two taps. It is a control on the card before the first set, which he asked to avoid for adding sets.
+  - **B1 (recommended):** the card's TIME or METERS heading (his heading of 2026-12-01) is a tinted chip; a tap opens "Count Rower today by" Distance / Time, with an Undo toast. Two taps. It is a control on the card before the first set, which he asked to avoid for adding sets.
   - **B2:** the switch lives in Edit sets (his pick D of 2026-12-03), beside the bins and Add set. Four taps.
-- **History, either way:** on an exercise with both kinds, Exercise detail gets a Distance · Time switch at the top, opening on the default; each side has its own chart, records and sessions. History and Session detail show each session as logged. Nothing converts between time and distance.
+- **History, either way:** on an exercise with both kinds, Exercise detail gets a Distance · Time switch at the top, opening on the default; each side has its own records and sessions, and both chart pace per 500 m, faster drawn higher (the Distance side's pace needs pick 3). History and Session detail show each session as logged. Nothing converts between time and distance.
 
 **Picks put to Ben (recommended first):** 1 secondary muscles: A2 / A1 · 2 the switch: B1 / B2 · 3 a distance set also records how long it took (so the Distance side has a chart): yes / no, distance and a tick as today · 4 anything else on the rows: fine as drawn / his note.
 

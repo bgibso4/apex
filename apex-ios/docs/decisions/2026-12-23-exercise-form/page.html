@@ -156,7 +156,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
 <header>
   <p class="wordmark">APEX</p>
   <h1>The exercise form's new rows, and counting a set another way today</h1>
-  <p class="verdict">Recommended: <b>A2</b> for the form (secondary muscles on a row of their own) and <b>B1</b> in a workout (tap the TIME or DISTANCE heading on the card to switch, until the first set is logged).</p>
+  <p class="verdict">Recommended: <b>A2</b> for the form (secondary muscles on a row of their own) and <b>B1</b> in a workout (tap the TIME or METERS heading on the card to switch, until the first set is logged).</p>
   <p class="small">23 December 2026 · mocks only, no app code. Answers your picks 4 and 5 on <a href="../2026-12-22-exercise-catalogue/page.html" style="color:var(--accent)">the catalogue page</a>. Every phone below can be tapped.</p>
 </header>
 
@@ -222,7 +222,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
 
   <h3>Both variants: the two rows</h3>
   <ul>
-    <li><b>Counted by</b> decides the set row's second column: REPS, TIME, DISTANCE or ROUNDS. Time runs the clock, by 5 s; Easy Run stays the one exception until its redesign.</li>
+    <li><b>Counted by</b> decides the set row's second column: REPS, TIME, METERS (your heading of 1 December) or ROUNDS. Time runs the clock; Easy Run stays the one exception until its redesign.</li>
     <li><b>Weight</b>: None hides the WEIGHT column; Whole load is today's barbell or dumbbell weight; Added to body shows "+25 lb", as a weighted pull-up does now.</li>
     <li><b>Progression step</b> follows: pounds when it takes weight, 5 · 10 · 15 s for Time without weight, and no row for Distance or Rounds. It resets when Counted by changes.</li>
     <li>On a <b>built-in</b> exercise (Edit exercise on Rower, say) nothing is lit at first: the helper line says what the library says ("As the library says · Distance"). A tap makes your own choice, which wins from then on.</li>
@@ -247,7 +247,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
   <h2>B · Counting one exercise another way, today only</h2>
   <p>Your note on pick 4: <i>"I actually think it depends on session... is there a way to pick one or change it?"</i> Yes. The exercise keeps a default (Rower: Distance, from the library or from Edit exercise). In a workout you can switch it for this session alone. Same rule in both variants: <b>you can switch until the first set of that exercise is logged</b>; after that the heading is plain, so one session's sets are never half time, half distance. The switch never changes the default or the program.</p>
   <p>What fills the sets after a switch: the last session counted that way ("Last 20:00 · Dec 9"), else your program's plan if it is counted that way, else empty cells with a dash.</p>
-  <p class="tryit">Try it: B1, tap DISTANCE on the card. B2, tap ••• then Edit sets.</p>
+  <p class="tryit">Try it: B1, tap METERS on the card. B2, tap ••• then Edit sets.</p>
 
   <div class="variants">
     <div class="variant">
@@ -259,7 +259,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
         <div class="lcard">
           <div class="nm">Rower</div>
           <div class="plan" data-plan></div>
-          <div class="cols"><span>SET</span><button class="chip" data-chip>DISTANCE</button><span></span><span></span></div>
+          <div class="cols"><span>SET</span><button class="chip" data-chip>METERS</button><span></span><span></span></div>
           <div data-sets></div>
           <div class="acts"><span>Detail</span><span>Swap</span><span>Note</span></div>
         </div>
@@ -286,7 +286,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
           <div class="lcard">
             <div class="nm">Rower</div>
             <div class="plan" data-plan></div>
-            <div class="cols"><span>SET</span><span data-head>DISTANCE</span><span></span><span></span></div>
+            <div class="cols"><span>SET</span><span data-head>METERS</span><span></span><span></span></div>
             <div data-sets></div>
             <div class="acts"><span>Detail</span><span>Swap</span><span>Note</span></div>
           </div>
@@ -294,7 +294,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
             <div class="mi"><span>Add exercise</span><span>＋</span></div>
             <div class="mi"><span>Reorder</span><span>⇅</span></div>
             <div class="mi" data-edit><span>Edit sets</span><span>✎</span></div>
-            <div class="mi"><span>End workout</span><span></span></div>
+            <div class="mi"><span>Finish workout</span><span></span></div>
           </div>
         </div>
         <div data-view="edit" class="hidden">
@@ -306,7 +306,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
             <div class="cnt"><div class="lab">Counted by, today</div>
               <div class="seg" data-seg><button data-k="dist" class="on">Distance</button><button data-k="time">Time</button></div>
               <div class="note">Today only · the default stays Distance</div></div>
-            <div class="cols"><span>SET</span><span data-head>DISTANCE</span><span></span><span></span></div>
+            <div class="cols"><span>SET</span><span data-head>METERS</span><span></span><span></span></div>
             <div data-sets data-edit-rows></div>
             <div class="acts"><span style="flex:none;padding-inline:22px">＋ Add set</span></div>
           </div>
@@ -328,7 +328,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
     <div class="variant">
       <div class="phone" id="hist">
         <div class="dbar"><span class="circ">‹</span><span class="t" style="font-weight:700;font-size:17px">Rower</span><span class="circ">•••</span></div>
-        <div style="padding:6px 12px 0"><div class="seg" data-seg><button data-k="dist" class="on">Distance · 6</button><button data-k="time">Time · 3</button></div></div>
+        <div style="padding:6px 12px 0"><div class="seg" data-seg><button data-k="dist" class="on">Distance · 4</button><button data-k="time">Time · 3</button></div></div>
         <div class="dcard">
           <div class="lab" style="margin:0 0 4px" data-hlab></div>
           <div class="big" data-hbig></div>
@@ -343,11 +343,11 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
     <div class="variant">
       <h3>What the page decides, either way</h3>
       <ul>
-        <li>The Distance side charts the time each distance took (lower is better) and keeps a best for each distance rowed: 500 m, 2,000 m, 5,000 m.</li>
-        <li>The Time side charts the distance covered in each time and keeps a best for each time: 10:00, 20:00.</li>
+        <li>Both sides chart pace per 500 m, the one number that compares a 500 m piece with a 5,000 m one. Faster is drawn higher.</li>
+        <li>The Distance side keeps a best time for each distance rowed: 500 m, 1,000 m, 2,000 m, 5,000 m. The Time side keeps a best distance for each time: 8:00, 10:00, 20:00.</li>
         <li>An exercise only ever counted one way shows no switch, exactly as today.</li>
         <li>Progress's lists and the program summary use the session as it was logged; nothing is converted between time and distance.</li>
-        <li>Today a distance set logs only its distance with a tick (your pick of 1 December). The Distance side's chart needs a time per set, so it asks: either a distance set also records how long it took, or that side shows distances only, no chart. Drawn here as if it records the time; pick 3 below.</li>
+        <li>Today a distance set logs only its distance with a tick (your pick of 1 December). The Distance side's pace needs a time per set, so it asks: either a distance set also records how long it took, or that side shows distances only, no chart. Drawn here as if it records the time; pick 3 below.</li>
       </ul>
     </div>
   </div>
@@ -388,7 +388,7 @@ function drawRows(box, st) {
   if (count === "Reps" && weight !== "None") step = seg(["2.5 lb", "5 lb", "10 lb"], "5 lb") + `<div class="helper">What “Felt easy” adds and “Felt hard” takes off.</div>`;
   else if (count === "Time" && weight === "None") step = seg(["5 s", "10 s", "15 s"], "5 s") + `<div class="helper">What “Felt easy” adds to the time and “Felt hard” takes off.</div>`;
   else if (count === "Time") step = seg(["2.5 lb", "5 lb", "10 lb"], "5 lb") + `<div class="helper">What “Felt easy” adds to the weight; the time stays.</div>`;
-  const cols = { Reps: "REPS", Time: "TIME", Distance: "DISTANCE", Rounds: "ROUNDS" }[count];
+  const cols = { Reps: "REPS", Time: "TIME", Distance: "METERS", Rounds: "ROUNDS" }[count];
   const wcol = weight === "None" ? "" : weight === "Added to body" ? "ADDED · " : "WEIGHT · ";
   const countHelp = lc && !st.count ? `As the library says · <b>${lc}</b>` : `A set row reads SET · ${wcol}${cols}${count === "Time" ? " · the clock runs" : ""}.`;
   const weightHelp = lw && !st.weight ? `As the library says · <b>${lw}</b>` :
@@ -421,7 +421,7 @@ $$(alsoList, ".pill").forEach(p => p.onclick = () => {
 
 /* B · the rower card, by distance or by time. */
 const ROW = {
-  dist: { head: "DISTANCE", plan: `3 × 1,000 m <span class="last">· Last 3 × 1,000 m · Dec 12</span>`, sets: ["1,000 m", "1,000 m", "1,000 m"] },
+  dist: { head: "METERS", plan: `3 × 1,000 m <span class="last">· Last 3 × 1,000 m · Dec 12</span>`, sets: ["1,000 m", "1,000 m", "1,000 m"] },
   time: { head: "TIME", plan: `3 × 8:00 <span class="last">· Last 8:00 · Dec 9</span>`, sets: ["8:00", "8:00", "8:00"] },
 };
 function drawCard(root, k, edit) {
@@ -468,20 +468,23 @@ const PHONES = { b1: $(document, "#b1").outerHTML, b2: $(document, "#b2").outerH
 
 /* History · Rower's detail, by distance or by time. */
 const H = {
-  dist: { lab: "Best 2,000 m", big: `7:48<small>· Dec 12</small>`, pts: [82, 76, 70, 66, 58, 50],
-    rec: [["500 m", "1:46 · Nov 30"], ["1,000 m", "3:41 · Dec 12"], ["2,000 m", "7:48 · Dec 12"], ["5,000 m", "20:31 · Nov 21"]],
+  dist: { lab: "Pace now · per 500 m", big: `1:50<small>· Dec 12</small>`, pace: [123, 108, 118, 110],
+    rec: [["500 m", "1:46 · Nov 30"], ["1,000 m", "3:41 · Dec 12"], ["2,000 m", "7:52 · Dec 5"], ["5,000 m", "20:31 · Nov 21"]],
     sess: [["3 × 1,000 m", "Dec 12"], ["2,000 m", "Dec 5"], ["5 × 500 m", "Nov 30"], ["5,000 m", "Nov 21"]] },
-  time: { lab: "Best in 20:00", big: `4,980<small>m · Dec 9</small>`, pts: [70, 58, 46],
-    rec: [["8:00", "2,050 m · Dec 9"], ["10:00", "2,540 m · Dec 2"], ["20:00", "4,980 m · Dec 9"]],
-    sess: [["3 × 8:00", "Dec 9"], ["20:00", "Dec 9"], ["10:00", "Dec 2"]] },
+  time: { lab: "Pace now · per 500 m", big: `1:57<small>· Dec 16</small>`, pace: [118, 120, 117],
+    rec: [["8:00", "2,050 m · Dec 16"], ["10:00", "2,540 m · Dec 2"], ["20:00", "4,980 m · Dec 9"]],
+    sess: [["3 × 8:00", "Dec 16"], ["20:00", "Dec 9"], ["10:00", "Dec 2"]] },
 };
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 function drawHist(k) {
   const root = $(document, "#hist"), h = H[k];
   $(root, "[data-hlab]").textContent = h.lab; $(root, "[data-hbig]").innerHTML = h.big;
-  const n = h.pts.length, xs = h.pts.map((y, i) => [20 + i * (260 / Math.max(1, n - 1)), y]);
-  $(root, "[data-hchart]").innerHTML = `<line x1="0" x2="300" y1="100" y2="100" stroke="#20232A"/><line x1="0" x2="300" y1="40" y2="40" stroke="#20232A"/>
-    <polyline fill="none" stroke="#EDEEF0" stroke-width="2" points="${xs.map(p => p.join(",")).join(" ")}"/>` +
-    xs.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#EDEEF0"/>`).join("");
+  /* Oldest first; 1:40 at the top, 2:10 at the foot, so faster is higher. */
+  const pts = h.pace, top = 100, foot = 130, y = t => 10 + (t - top) / (foot - top) * 90;
+  const xs = pts.map((t, i) => [10 + i * (240 / Math.max(1, pts.length - 1)), y(t)]);
+  $(root, "[data-hchart]").innerHTML = [top, foot].map(t => `<line x1="0" x2="262" y1="${y(t)}" y2="${y(t)}" stroke="#20232A"/><text x="298" y="${y(t) + 4}" fill="#8F9098" font-size="11" text-anchor="end">${mmss(t)}</text>`).join("") +
+    `<polyline fill="none" stroke="#EDEEF0" stroke-width="2" points="${xs.map(p => p.join(",")).join(" ")}"/>` +
+    xs.map(([x, yy]) => `<circle cx="${x}" cy="${yy}" r="3" fill="#EDEEF0"/>`).join("");
   $(root, "[data-hrec]").innerHTML = h.rec.map(([a, b]) => `<div class="rec"><span>${a}</span><span class="d">${b}</span></div>`).join("");
   $(root, "[data-hsess]").innerHTML = h.sess.map(([a, b]) => `<div class="sess"><span>${a}</span><span class="d">${b}</span></div>`).join("");
 }

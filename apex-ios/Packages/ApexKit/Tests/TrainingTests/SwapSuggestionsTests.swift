@@ -16,7 +16,13 @@ struct SwapSuggestionsTests {
     private func exercise(
         _ id: String, _ muscles: Set<Muscle>, _ equipment: Equipment?, timing: Exercise.Timing? = nil
     ) -> Exercise {
-        Exercise(id: id, name: id, timing: timing, trains: muscles, equipment: equipment)
+        Exercise(
+            id: id,
+            name: id,
+            countedBy: timing.map { .time(clock: $0) } ?? .reps,
+            trains: muscles,
+            equipment: equipment
+        )
     }
 
     private func candidate(_ exercise: Exercise, daysAgo: Int? = nil, archived: Bool = false)

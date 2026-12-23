@@ -6,12 +6,12 @@ import Training
 /// Swap and Add exercise in the live workout (plan 2026-12-02-live-card-actions, section 5): a swapped-in exercise
 /// takes the planned one's place and work, an added one is a slot of its own.
 struct LiveWorkoutChangeTests {
-    private static let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
-    private static let row = Exercise(id: "row", name: "Row", takesWeight: true)
+    private static let squat = Exercise(id: "squat", name: "Squat", weight: .whole)
+    private static let row = Exercise(id: "row", name: "Row", weight: .whole)
     private static let pullUp = Exercise(id: "pull-up", name: "Pull-Up")
-    private static let goblet = Exercise(id: "goblet-squat", name: "Goblet Squat", takesWeight: true)
-    private static let dumbbellRow = Exercise(id: "dumbbell-row", name: "Dumbbell Row", takesWeight: true)
-    private static let sled = Exercise(id: "sled", name: "Sled Push", takesWeight: true)
+    private static let goblet = Exercise(id: "goblet-squat", name: "Goblet Squat", weight: .whole)
+    private static let dumbbellRow = Exercise(id: "dumbbell-row", name: "Dumbbell Row", weight: .whole)
+    private static let sled = Exercise(id: "sled", name: "Sled Push", weight: .whole)
 
     private static let session = Program.Session(
         "Day",

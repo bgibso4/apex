@@ -71,8 +71,8 @@ public nonisolated struct LiftPlan: Equatable, Identifiable, Sendable {
         title = lift.lift.name
         let source =
             max.map { max in
-                switch lift.lift.load {
-                case .total: "from your est. 1RM \(measures.wholeWeightWithUnit(max))"
+                switch lift.lift.weight {
+                case .none, .whole: "from your est. 1RM \(measures.wholeWeightWithUnit(max))"
                 // The overview demo's Weighted Pull-up sheet: its weeks are the weight on the belt.
                 case .added: "added weight"
                 }
@@ -106,7 +106,7 @@ nonisolated extension LiftPlan.Row {
         let planned = ProgressionText.planned(week.work)
         let percent = planned.map { ProgressionText.percent($0.percent) }
         let weight = planned.flatMap { planned in
-            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.load) }
+            max.map { measures.loadWithUnit(measures.plannedWeight(percent: planned.percent, of: $0), as: lift.weight) }
         }
         self.init(
             id: number,

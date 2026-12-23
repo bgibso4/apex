@@ -121,7 +121,7 @@ extension ExercisePicker {
     /// +25 lb, from last time". Weighted Pull-up and Dips are (issue 375, B1).
     private func pickedLine(_ sets: [SetValues], of exercise: Exercise) -> String {
         guard let first = sets.first else { return "Never done, you fill in the first set" }
-        let weight = first.pounds.map { page.measures.loadWithUnit($0, typed: first.kilograms, as: exercise.load) }
+        let weight = first.pounds.map { page.measures.loadWithUnit($0, typed: first.kilograms, as: exercise.weight) }
         let what = [amount(first), weight.map { "at \($0)" }].compactMap(\.self)
         return "\(sets.count) sets of \(what.joined(separator: " ")), from last time"
     }

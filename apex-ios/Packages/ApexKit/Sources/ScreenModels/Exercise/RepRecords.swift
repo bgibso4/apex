@@ -23,7 +23,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
         /// Its weights are shown through it: the Weight setting.
         let measures: Measures
         /// The exercise's load: one added to the body is signed, "+55" (issue 375).
-        let load: Exercise.Load
+        let load: Exercise.Weight
 
         /// "1 rep", "8 reps".
         public var repsText: String { RepRecords.repsText(reps) }
@@ -104,7 +104,7 @@ public nonisolated struct RepRecords: Equatable, Sendable {
 
     /// The records of `sessions`, the newest first as History reads them (two workouts on a day by their start), as
     /// of `today`; the weights shown through `measures`, signed for a load added to the body (`load`).
-    package init(of sessions: [ExerciseSession], today: Day, measures: Measures, load: Exercise.Load) {
+    package init(of sessions: [ExerciseSession], today: Day, measures: Measures, load: Exercise.Weight) {
         let counts = PersonalRecord.trackedReps.sorted()
         var best: [Int: Double] = [:]
         var set: [Setting] = []

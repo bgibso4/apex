@@ -66,7 +66,7 @@ extension Store: ExercisesStorage {
             return Exercise(
                 id: id,
                 name: row["name"],
-                takesWeight: equipment != .bodyweight,
+                weight: equipment == .bodyweight ? .none : .whole,
                 trains: muscles[id] ?? [],
                 equipment: equipment,
                 liftType: try liftType(row["lift_type"]),

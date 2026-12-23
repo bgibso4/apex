@@ -56,7 +56,7 @@ struct ExerciseEditTests: ProgressTesting {
     }
 
     @Test func aTimedExercisesStepIsInSeconds() throws {
-        let plank = Exercise(id: "copenhagen-plank", name: "Copenhagen Plank", timing: .hold)
+        let plank = Exercise(id: "copenhagen-plank", name: "Copenhagen Plank", countedBy: .time(clock: .hold))
         let model = home().programs.exerciseDetail(of: plank)
         model.openEdit()
         #expect(model.editing?.draft.steps.map(\.title) == ["5 sec", "10 sec", "15 sec"])

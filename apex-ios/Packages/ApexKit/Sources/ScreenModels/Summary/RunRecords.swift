@@ -83,7 +83,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
             let rise = Int(measures.weightValue(record.pounds).rounded()) - Int(measures.weightValue(start).rounded())
             let max = EstimatedMax(
                 exercise: record.exercise,
-                value: measures.wholeLoadWithUnit(record.pounds, as: record.exercise.load),
+                value: measures.wholeLoadWithUnit(record.pounds, as: record.exercise.weight),
                 rise: measures.wholeGain(record.pounds, over: start),
                 pounds: record.pounds)
             return (max, rise)
@@ -103,7 +103,7 @@ public nonisolated struct RunRecords: Equatable, Sendable {
                     RepRecord(
                         exercise: record.exercise,
                         reps: count == 1 ? "1 rep · " : "\(count) reps · ",
-                        weight: measures.load(record.pounds, typed: record.kilograms, as: record.exercise.load),
+                        weight: measures.load(record.pounds, typed: record.kilograms, as: record.exercise.weight),
                         day: record.day.monthAndDay,
                         count: count
                     )

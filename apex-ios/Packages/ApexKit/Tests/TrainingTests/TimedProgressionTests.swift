@@ -8,10 +8,10 @@ import Training
 /// set to failure or a distance.
 struct TimedProgressionTests {
     private static let carry = Exercise(
-        id: "carry", name: "Carry", takesWeight: true, timing: .hold, progressionStep: 15)
-    private static let plank = Exercise(id: "plank", name: "Plank", timing: .hold)
-    private static let wallSit = Exercise(id: "wall-sit", name: "Wall Sit", timing: .hold)
-    private static let sled = Exercise(id: "sled", name: "Sled", takesWeight: true)
+        id: "carry", name: "Carry", countedBy: .time(clock: .hold), weight: .whole, progressionStep: 15)
+    private static let plank = Exercise(id: "plank", name: "Plank", countedBy: .time(clock: .hold))
+    private static let wallSit = Exercise(id: "wall-sit", name: "Wall Sit", countedBy: .time(clock: .hold))
+    private static let sled = Exercise(id: "sled", name: "Sled", weight: .whole)
 
     /// Base (cap 8) for two weeks.
     private static let program = Program(
@@ -160,7 +160,7 @@ struct TimedProgressionTests {
     /// An exercise added from last time starts from last time's sets, its time the one taken there (✓), its weights
     /// as they were.
     @Test func anAddedExerciseStartsFromTheTimeTaken() {
-        let hang = Exercise(id: "hang", name: "Dead Hang", takesWeight: true, timing: .hold)
+        let hang = Exercise(id: "hang", name: "Dead Hang", countedBy: .time(clock: .hold), weight: .whole)
         let live = LiveWorkout(
             program: Self.program,
             session: Self.program.sessions[0],

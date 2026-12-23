@@ -5,8 +5,8 @@ import Training
 /// A finished workout's numbers, as Workout complete's earned card and its PRs say them and Session detail will
 /// (APEX README, "Workout complete"; workout-notes: "Its numbers must match what Session detail then shows").
 struct WorkoutSummaryTests {
-    private static let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
-    private static let row = Exercise(id: "row", name: "Row", takesWeight: true)
+    private static let squat = Exercise(id: "squat", name: "Squat", weight: .whole)
+    private static let row = Exercise(id: "row", name: "Row", weight: .whole)
     private static let jump = Exercise(id: "jump", name: "Jump")
 
     private static let session = Program.Session(

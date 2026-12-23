@@ -6,19 +6,15 @@ import Training
 /// one keeps the plate's pounds.
 struct ExerciseLoadTests {
     @Test func aWeightedPullUpAndDipsCarryAnAddedLoad() {
-        #expect(Exercise.weightedPullUp.load == .added)
-        #expect(Exercise.dips.load == .added)
+        #expect(Exercise.weightedPullUp.weight == .added)
+        #expect(Exercise.dips.weight == .added)
     }
 
-    @Test func everyOtherBuiltInExerciseCarriesItsTotal() {
+    @Test func everyOtherBuiltInExerciseThatTakesAWeightCarriesTheWholeLoad() {
         let others = Program.builtIn.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise)
-            .filter { ![Exercise.weightedPullUp.id, Exercise.dips.id].contains($0.id) }
+            .filter { ![Exercise.weightedPullUp.id, Exercise.dips.id].contains($0.id) && $0.takesWeight }
         #expect(!others.isEmpty)
-        #expect(others.allSatisfy { $0.load == .total })
-    }
-
-    @Test func anExerciseWithNoLoadSaidCarriesItsTotal() {
-        #expect(Exercise(id: "pec-deck", name: "Pec Deck", takesWeight: true).load == .total)
+        #expect(others.allSatisfy { $0.weight == .whole })
     }
 
     @Test func editingAnExerciseKeepsItsLoad() {
@@ -26,6 +22,6 @@ struct ExerciseLoadTests {
         let catalog = ExerciseCatalog(
             programs: Program.builtIn, stored: StoredExercises(edited: [id: ExerciseFields(name: "Belt Pull-up")]))
         #expect(catalog.exercise(id)?.name == "Belt Pull-up")
-        #expect(catalog.exercise(id)?.load == .added)
+        #expect(catalog.exercise(id)?.weight == .added)
     }
 }

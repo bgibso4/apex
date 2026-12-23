@@ -137,14 +137,14 @@ struct MeasuresTests {
 
     // MARK: Added load (Ben, 2026-12-05, issue 375: "Added weight, +29 lb")
 
-    private let pullUp = Exercise(id: "weighted-pull-up", name: "Weighted Pull-up", takesWeight: true, load: .added)
-    private let squat = Exercise(id: "back-squat", name: "Back Squat", takesWeight: true)
+    private let pullUp = Exercise(id: "weighted-pull-up", name: "Weighted Pull-up", weight: .added)
+    private let squat = Exercise(id: "back-squat", name: "Back Squat", weight: .whole)
 
     @Test func anAddedLoadIsSignedAndATotalIsNot() {
         #expect(pounds.load(29, as: .added) == "+29")
         #expect(pounds.loadWithUnit(29, as: .added) == "+29 lb")
-        #expect(pounds.load(260, as: .total) == "260")
-        #expect(pounds.loadWithUnit(260, as: .total) == "260 lb")
+        #expect(pounds.load(260, as: .whole) == "260")
+        #expect(pounds.loadWithUnit(260, as: .whole) == "260 lb")
     }
 
     @Test func nothingAddedReadsPlusZero() {

@@ -34,7 +34,7 @@ extension LiveWorkout {
                 reasons[exercise.id] = change.reason
             } else {
                 // An add kept before `v20` has no plan: worked out from last time, as it was then.
-                let plan = change.plan ?? WorkoutChange.Plan(last: last[exercise.id])
+                let plan = change.plan ?? WorkoutChange.Plan(last: last[exercise.id], countedBy: exercise.countedBy)
                 added.append(.single(PlannedExercise.added(exercise, plan: plan)))
             }
         }

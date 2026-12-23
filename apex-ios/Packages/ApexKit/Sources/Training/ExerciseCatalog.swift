@@ -12,6 +12,10 @@ public struct ExerciseCatalog: Equatable, Sendable {
     /// The built-in exercises in the order the programs first hold them, edited, then the added ones.
     public let exercises: [Exercise]
     private let archived: [Exercise.ID: Day]
+    /// Each built-in exercise as the app's code writes it, before Ben's edit.
+    private let library: [Exercise.ID: Exercise]
+    /// Each built-in exercise Ben edited, as he saved it: what he picked of how it is counted and its weight.
+    private let edited: [Exercise.ID: ExerciseFields]
 
     public init(programs: [Program], stored: StoredExercises) {
         self.programs = programs.map { program in
@@ -23,6 +27,23 @@ public struct ExerciseCatalog: Equatable, Sendable {
         }
         exercises = builtIn + stored.added.filter { seen.insert($0.id).inserted }
         archived = stored.archived
+        library = Dictionary(
+            programs.flatMap { $0.sessions.flatMap(\.exercises) }.map { ($0.exercise.id, $0.exercise) }
+        ) { first, _ in first }
+        edited = stored.edited
+    }
+
+    /// The built-in exercise `id` as the app's code writes it, before Ben's edit: what Edit exercise's Counted by
+    /// and Weight say until he picks. Nil for one he added, which has no library behind it.
+    public func library(_ id: Exercise.ID) -> Exercise? { library[id] }
+
+    /// What Edit exercise opens on for `exercise`: one Ben added says how it is counted and its weight, so a save
+    /// keeps them; a built-in says only what he picked of those two, nil where the library speaks (the catalogue
+    /// page, 2026-12-22: "On a built-in they start empty").
+    public func fields(of exercise: Exercise) -> ExerciseFields {
+        guard library[exercise.id] != nil else { return exercise.fields }
+        let picks = edited[exercise.id]
+        return exercise.fields(countedBy: picks?.countedBy, weight: picks?.weight)
     }
 
     /// The exercise `id` as it is now: nil for one the app does not know.

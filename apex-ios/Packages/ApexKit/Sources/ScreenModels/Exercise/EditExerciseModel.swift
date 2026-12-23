@@ -18,14 +18,16 @@ import Training
     private let automatic: Automatic
     private let keep: (ExerciseFields) -> StorageFailure?
 
-    /// `keep` writes the form and closes the sheet once it went through; it returns the failure otherwise.
+    /// The form opens on `fields` (`ExerciseCatalog.fields(of:)`), a built-in's rows on its `library`. `keep`
+    /// writes the form and closes the sheet once it went through; it returns the failure otherwise.
     init(
-        _ exercise: Exercise,
+        _ fields: ExerciseFields,
+        library: Exercise?,
         automatic: Automatic,
         measures: Measures,
         keep: @escaping (ExerciseFields) -> StorageFailure?
     ) {
-        draft = ExerciseDraft(exercise.fields, isTimed: exercise.timing != nil, measures: measures)
+        draft = ExerciseDraft(fields, library: library.map(ExerciseDraft.Library.init), measures: measures)
         self.automatic = automatic
         self.keep = keep
     }

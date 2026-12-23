@@ -3,8 +3,10 @@ import SwiftUI
 import Training
 
 /// New exercise's and Edit exercise's fields (APEX README, "Editing an exercise"): Name, what the sheet puts under
-/// it (New exercise's "Already in your list"), Body part's pills, Equipment's menu, Lift type and Progression step as
-/// switches with their helper lines, Note.
+/// it (New exercise's "Already in your list"), Body part's pills, Equipment's menu, Counted by, Weight, Lift type and
+/// Progression step as switches with their helper lines, Note. Counted by and Weight are the exercise form page's
+/// (2026-12-23, A: under Equipment, a helper line each; on a built-in nothing lit, the library's segment brighter;
+/// Progression step's label says "none for distance" where it has no switch).
 /// Design: the All Exercises Demo's sheet (design/export/app/exercises.dc.html: labels 11/700 uppercase, 14 above
 /// the first and 18 above the others, 8 under; the name's field 48 tall, `padding:0 14px`, radius 10, ringed in
 /// the accent; the helper lines 12/500, 8 under; Equipment's capsule 40 tall, `padding:0 12px 0 14px`,
@@ -48,14 +50,28 @@ struct ExerciseFormFields<AfterName: View>: View {
             }
             ExerciseFormLabel(text: "Equipment")
             equipment
+            ExerciseFormLabel(text: "Counted by")
+            SegmentSwitch(
+                segments: ExerciseCounting.allCases.map { ($0.title, Optional($0)) },
+                selection: $draft.counting,
+                suggested: draft.libraryCounting)
+            ExerciseFormHelper(line: draft.countingLine)
+            ExerciseFormLabel(text: "Weight")
+            SegmentSwitch(
+                segments: ExerciseDraft.weights.map { ($0.title, Optional($0.value)) },
+                selection: $draft.weight,
+                suggested: draft.libraryWeight)
+            ExerciseFormHelper(line: draft.weightLine)
             ExerciseFormLabel(text: "Lift type")
             SegmentSwitch(
                 segments: [("Automatic", .automatic), ("Main lift", .mainLift), ("Accessory", .accessory)],
                 selection: $draft.liftType)
             ExerciseFormHelper(text: typeLine)
-            ExerciseFormLabel(text: "Progression step")
-            SegmentSwitch(segments: draft.steps.map { ($0.title, $0.value) }, selection: $draft.progressionStep)
-            ExerciseFormHelper(text: "What “Felt easy” adds and “Felt hard” takes off.")
+            ExerciseFormLabel(text: "Progression step", aside: draft.noStep)
+            if let stepLine = draft.stepLine {
+                SegmentSwitch(segments: draft.steps.map { ($0.title, $0.value) }, selection: $draft.progressionStep)
+                ExerciseFormHelper(text: stepLine)
+            }
             ExerciseFormLabel(text: "Note")
             FormNoteField(
                 id: Field.note, text: $draft.note, focus: $focus, look: .exerciseForm)
@@ -104,6 +120,7 @@ struct ExerciseFormFields<AfterName: View>: View {
 
 /// A field's label in the exercise form: 11/700 uppercase, 18 above (14 under the sheet's header above the first), 8
 /// under.
+/// Its aside, right-aligned in normal case, is the exercise form page's `.lab .aside` (11/600, `text-muted`).
 struct ExerciseFormLabel: View {
     /// The demo's 14 under the header, less the room the sheet's header keeps under it.
     static let first: CGFloat = 14 - Tokens.Spacing.sheetHeaderBottom
@@ -112,25 +129,43 @@ struct ExerciseFormLabel: View {
 
     let text: String
     var top = Self.others
+    var aside: String?
 
     var body: some View {
-        Eyebrow(text: text)
-            .padding(.top, top)
-            .padding(.bottom, Self.under)
+        HStack(spacing: 0) {
+            Eyebrow(text: text)
+            if let aside {
+                Spacer(minLength: 0)
+                Text(aside)
+                    .font(Tokens.Typography.metricLabel)
+                    .foregroundStyle(Tokens.Color.textMuted)
+            }
+        }
+        .padding(.top, top)
+        .padding(.bottom, Self.under)
     }
 }
 
-/// A helper line in the exercise form: 12/500 grey, 8 under what it explains.
+/// A helper line in the exercise form: 12/500 grey, 8 under what it explains; the library's value after it 12/600
+/// (`footnote`) and a step brighter (the exercise form page's `.helper b`, `text-soft`).
 struct ExerciseFormHelper: View {
     private static let top: CGFloat = 8
 
-    let text: String
+    let line: ExerciseFormLine
+
+    init(text: String) { line = ExerciseFormLine(text) }
+
+    init(line: ExerciseFormLine) { self.line = line }
 
     var body: some View {
-        Text(text)
+        Text("\(line.text)\(value)")
             .font(Tokens.Typography.helper)
             .foregroundStyle(Tokens.Color.textSecondary)
             .padding(.top, Self.top)
+    }
+
+    private var value: Text {
+        Text(line.value ?? "").font(Tokens.Typography.footnote).foregroundStyle(Tokens.Color.textSoft)
     }
 }
 

@@ -15,15 +15,21 @@ extension Exercise {
         )
     }
 
-    /// What its form holds now: the start of Edit exercise.
-    public var fields: ExerciseFields {
+    /// What its form holds now, how it is counted and its weight with the rest: the start of Edit exercise for one
+    /// Ben added. A built-in's start says only what he picked of those two (`ExerciseCatalog.fields(of:)`).
+    public var fields: ExerciseFields { fields(countedBy: countedBy, weight: weight) }
+
+    /// What its form holds now, with `countedBy` and `weight` for those two picks.
+    func fields(countedBy: CountedBy?, weight: Weight?) -> ExerciseFields {
         ExerciseFields(
             name: name,
             muscles: muscles,
             equipment: equipment,
             liftType: liftType ?? .automatic,
             progressionStep: progressionStep,
-            note: note
+            note: note,
+            countedBy: countedBy,
+            weight: weight
         )
     }
 

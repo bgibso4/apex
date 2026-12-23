@@ -157,6 +157,22 @@ struct LiveWorkoutChangeTests {
         #expect(WorkoutChange.Plan(last: nil) == WorkoutChange.Plan(sets: 3, kind: .reps, amount: 0))
     }
 
+    /// The catalogue page's step 3: a never-done exercise starts as it says it is counted, its sets to fill in.
+    @Test func aNeverDoneExerciseIsPlannedAsItIsCounted() {
+        func plan(_ countedBy: Exercise.CountedBy) -> WorkoutChange.Plan {
+            WorkoutChange.Plan(last: nil, countedBy: countedBy)
+        }
+        #expect(plan(.time(clock: .hold)) == WorkoutChange.Plan(sets: 3, kind: .seconds, amount: 0))
+        #expect(plan(.distance) == WorkoutChange.Plan(sets: 3, kind: .meters, amount: 0))
+        #expect(plan(.reps) == WorkoutChange.Plan(sets: 3, kind: .reps, amount: 0))
+        // A plan keeps no round (`workout_change` checks its kind): a round is filled in as reps.
+        #expect(plan(.round) == WorkoutChange.Plan(sets: 3, kind: .reps, amount: 0))
+        // Last time wins over how it is counted now.
+        let last = LastTime(sets: [1: SetValues(reps: 8)], rpe: nil)
+        #expect(
+            WorkoutChange.Plan(last: last, countedBy: .distance) == WorkoutChange.Plan(sets: 1, kind: .reps, amount: 8))
+    }
+
     @Test func anAddedExerciseTakesThePlaceTheOrderGivesIt() {
         let live = workout([add(Self.sled)], order: ["squat", "sled", "row", "pull-up"])
         #expect(live.exercises.map(\.exercise.id) == ["squat", "sled", "row", "pull-up"])

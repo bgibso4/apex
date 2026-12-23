@@ -18,7 +18,7 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
     /// Its weights are shown through it: the Weight setting.
     let measures: Measures
     /// The exercise's load: its est. 1RM added to the body is signed, "+53" (issue 375).
-    let load: Exercise.Load
+    let load: Exercise.Weight
 
     public var id: UUID { workoutID }
 
@@ -31,7 +31,7 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
         isDeload: Bool,
         hasRecord: Bool,
         measures: Measures,
-        load: Exercise.Load = .total
+        load: Exercise.Weight = .whole
     ) {
         self.workoutID = workoutID
         self.day = day
@@ -58,7 +58,7 @@ public nonisolated struct ExerciseSession: Equatable, Sendable, Identifiable {
             isDeload: entry.isDeload,
             hasRecord: entry.summary.records.contains { $0.exercise.id == exercise.id },
             measures: measures,
-            load: exercise.load
+            load: exercise.weight
         )
     }
 

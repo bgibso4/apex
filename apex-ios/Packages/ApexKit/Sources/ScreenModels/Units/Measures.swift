@@ -107,30 +107,30 @@ public nonisolated struct Measures: Hashable, Sendable {
     /// for one added to the body (Ben, 2026-12-05, issue 375; the overview, summary, review and Progress demos). A
     /// set row never signs it ("45 lb", not "+45": session-decisions, turn 1), nor the workout's own screens, whose
     /// demos write "45 lb": they write `weight(of:)` instead. With `typed` kilograms, as typed (`weight(_:typed:)`).
-    public func load(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+    public func load(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Weight) -> String {
         Self.signed(weight(pounds, typed: kilograms), as: load)
     }
 
     /// `load(_:typed:as:)` with the unit: "260 lb", "+29 lb".
-    public func loadWithUnit(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Load) -> String {
+    public func loadWithUnit(_ pounds: Double, typed kilograms: Double? = nil, as load: Exercise.Weight) -> String {
         "\(self.load(pounds, typed: kilograms, as: load)) \(weightUnit)"
     }
 
     /// An est. 1RM of an exercise whose load is `load`, to the whole pound or kilogram (`wholeWeight`): "209",
     /// "+52".
-    public func wholeLoad(_ pounds: Double, as load: Exercise.Load) -> String {
+    public func wholeLoad(_ pounds: Double, as load: Exercise.Weight) -> String {
         Self.signed(wholeWeight(pounds), as: load)
     }
 
     /// `wholeLoad(_:as:)` with the unit: "209 lb", "+52 lb".
-    public func wholeLoadWithUnit(_ pounds: Double, as load: Exercise.Load) -> String {
+    public func wholeLoadWithUnit(_ pounds: Double, as load: Exercise.Weight) -> String {
         "\(wholeLoad(pounds, as: load)) \(weightUnit)"
     }
 
     /// `weight` as an exercise whose load is `load` writes it: a load added to the body signed.
-    private static func signed(_ weight: String, as load: Exercise.Load) -> String {
+    private static func signed(_ weight: String, as load: Exercise.Weight) -> String {
         switch load {
-        case .total: weight
+        case .none, .whole: weight
         case .added: "+\(weight)"
         }
     }

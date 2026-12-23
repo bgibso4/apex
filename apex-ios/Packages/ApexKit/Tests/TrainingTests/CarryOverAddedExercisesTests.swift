@@ -82,7 +82,7 @@ struct CarryOverAddedExercisesTests {
     /// "Planned" is the week's plan, as the workout is drawn (`Program.planned(_:inWeek:)`): an exercise its session
     /// lists only for week 1, done in week 2, is an add there.
     @Test func anExerciseTheWeekDoesNotPlanIsAnAddThoughItsSessionListsIt() throws {
-        let pulldown = Exercise(id: "lat-pulldown", name: "Lat Pulldown", takesWeight: true)
+        let pulldown = Exercise(id: "lat-pulldown", name: "Lat Pulldown", weight: .whole)
         let program = Program(
             id: "pillars",
             name: "Pillars",

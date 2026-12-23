@@ -5,11 +5,11 @@ import Training
 /// The progression prompt (APEX README, "when the progression prompt shows"; workout-notes, "The progression
 /// prompt"; plan 2026-12-01-workout-finishing, 6c): who is asked, Up, Down, the weight, and next session's weight.
 struct ProgressionTests {
-    private static let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
-    private static let row = Exercise(id: "row", name: "Row", takesWeight: true)
-    private static let curl = Exercise(id: "curl", name: "Curl", takesWeight: true)
+    private static let squat = Exercise(id: "squat", name: "Squat", weight: .whole)
+    private static let row = Exercise(id: "row", name: "Row", weight: .whole)
+    private static let curl = Exercise(id: "curl", name: "Curl", weight: .whole)
     private static let dip = Exercise(id: "dip", name: "Dip")
-    private static let carry = Exercise(id: "carry", name: "Carry", takesWeight: true, timing: .hold)
+    private static let carry = Exercise(id: "carry", name: "Carry", countedBy: .time(clock: .hold), weight: .whole)
 
     private static let session = Program.Session(
         "Day",

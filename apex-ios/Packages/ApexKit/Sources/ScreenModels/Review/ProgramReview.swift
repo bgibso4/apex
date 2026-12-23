@@ -210,8 +210,8 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
 
     /// "245 → 295": in kilograms, each set as typed where it was typed in kilograms (issue 262, 4).
     private static func startToEnd(_ lift: LiftChange, _ measures: Measures) -> String {
-        "\(measures.load(lift.startPounds, typed: lift.startKilograms, as: lift.exercise.load)) → "
-            + measures.load(lift.endPounds, typed: lift.endKilograms, as: lift.exercise.load)
+        "\(measures.load(lift.startPounds, typed: lift.startKilograms, as: lift.exercise.weight)) → "
+            + measures.load(lift.endPounds, typed: lift.endKilograms, as: lift.exercise.weight)
     }
 
     /// The count large, the first three PRs across both lists (est. 1RMs, then rep records, as the summary lists
@@ -224,7 +224,7 @@ public nonisolated struct ProgramReview: Equatable, Sendable {
                 Row(
                     name: $0.name,
                     detail: "Est. 1RM",
-                    value: measures.wholeLoad($0.pounds, as: $0.exercise.load),
+                    value: measures.wholeLoad($0.pounds, as: $0.exercise.weight),
                     ink: .text
                 )
             }

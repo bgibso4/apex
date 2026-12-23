@@ -39,15 +39,16 @@ struct ExerciseStoreTests {
         #expect(added.liftType == .accessory)
         #expect(added.progressionStep == 2.5)
         #expect(added.note == "Seat at 4")
-        #expect(added.takesWeight)
-        #expect(added.timing == nil)
+        #expect(added.weight == .whole)
+        #expect(added.countedBy == .reps)
     }
 
     @Test func aBodyweightExerciseTakesNoWeightAndABlankNoteIsNone() throws {
         let store = try Store(.inMemory)
         try store.add(ExerciseFields(name: "Nordic Curl", equipment: .bodyweight, note: "  "))
         let added = try #require(try store.exercises().added.first)
-        #expect(!added.takesWeight)
+        #expect(added.weight == Exercise.Weight.none)
+        #expect(added.countedBy == .reps)
         #expect(added.note == nil)
         #expect(added.liftType == .automatic)
         #expect(added.equipment == .bodyweight)

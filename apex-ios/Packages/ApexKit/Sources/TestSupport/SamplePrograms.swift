@@ -340,40 +340,41 @@ extension Program {
 extension Exercise {
     /// The demos' own main lifts, each taking a weight as the app's own main lifts do. None of the app's own programs
     /// trains them.
-    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift", takesWeight: true)
+    fileprivate static let deadlift = Exercise(id: "deadlift", name: "Deadlift", weight: .whole)
     fileprivate static let trapBarDeadlift = Exercise(
-        id: "trap-bar-deadlift", name: "Trap Bar Deadlift", takesWeight: true)
+        id: "trap-bar-deadlift", name: "Trap Bar Deadlift", weight: .whole)
 
     /// The Workout demo's own exercises.
     fileprivate static let walkingLunge = Exercise(id: "walking-lunge", name: "Walking Lunge")
     fileprivate static let legCurl = Exercise(id: "leg-curl", name: "Leg Curl")
     fileprivate static let calfRaise = Exercise(id: "calf-raise", name: "Calf Raise")
     fileprivate static let pallofPress = Exercise(id: "pallof-press", name: "Pallof Press")
-    fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl", takesWeight: true)
+    fileprivate static let hammerCurl = Exercise(id: "hammer-curl", name: "Hammer Curl", weight: .whole)
     fileprivate static let hipCARs = Exercise(id: "hip-cars", name: "Hip CARs")
     fileprivate static let hipSwitch = Exercise(id: "90-90-hip-switch", name: "90/90 Hip Switch")
-    fileprivate static let couchStretch = Exercise(id: "couch-stretch", name: "Couch Stretch", timing: .hold)
+    fileprivate static let couchStretch = Exercise(
+        id: "couch-stretch", name: "Couch Stretch", countedBy: .time(clock: .hold))
     /// The History demo's own exercises.
-    fileprivate static let frontSquat = Exercise(id: "front-squat", name: "Front Squat", takesWeight: true)
-    fileprivate static let dbBenchPress = Exercise(id: "db-bench-press", name: "DB Bench Press", takesWeight: true)
+    fileprivate static let frontSquat = Exercise(id: "front-squat", name: "Front Squat", weight: .whole)
+    fileprivate static let dbBenchPress = Exercise(id: "db-bench-press", name: "DB Bench Press", weight: .whole)
     fileprivate static let pullUp = Exercise(id: "pull-up", name: "Pull-up")
-    fileprivate static let gobletSquat = Exercise(id: "goblet-squat", name: "Goblet Squat", takesWeight: true)
+    fileprivate static let gobletSquat = Exercise(id: "goblet-squat", name: "Goblet Squat", weight: .whole)
     fileprivate static let pushUp = Exercise(id: "push-up", name: "Push-up")
-    fileprivate static let dbRow = Exercise(id: "db-row", name: "DB Row", takesWeight: true)
+    fileprivate static let dbRow = Exercise(id: "db-row", name: "DB Row", weight: .whole)
     fileprivate static let deadBug = Exercise(id: "dead-bug", name: "Dead Bug")
-    fileprivate static let splitSquat = Exercise(id: "split-squat", name: "Split Squat", takesWeight: true)
-    fileprivate static let cableRow = Exercise(id: "cable-row", name: "Cable Row", takesWeight: true)
+    fileprivate static let splitSquat = Exercise(id: "split-squat", name: "Split Squat", weight: .whole)
+    fileprivate static let cableRow = Exercise(id: "cable-row", name: "Cable Row", weight: .whole)
     /// The live demo's timed card with its Timed sets switch on "Suitcase Carry, 0:45".
     fileprivate static let suitcaseCarry = Exercise(
         id: "suitcase-carry",
         name: "Suitcase Carry",
-        takesWeight: true,
-        timing: .hold,
+        countedBy: .time(clock: .hold),
+        weight: .whole,
         // A step of 15 s: the README's "Felt easy. Go to 1:00?" from 0:45 (`:124`).
         progressionStep: 15
     )
     /// The live demo's timed card with its Timed sets switch on "Plank, to failure".
-    fileprivate static let plank = Exercise(id: "plank", name: "Plank", timing: .hold)
+    fileprivate static let plank = Exercise(id: "plank", name: "Plank", countedBy: .time(clock: .hold))
 }
 
 extension Program.Session {

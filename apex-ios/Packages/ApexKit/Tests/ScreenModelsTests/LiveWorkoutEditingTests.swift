@@ -309,7 +309,7 @@ struct LiveWorkoutEditingTests {
 
     /// A test week's heavy single plans one rep: its typed weight is kept with it, and then logs it.
     @Test func aHeavySinglesTypedWeightKeepsAndLogs() throws {
-        let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
+        let squat = Exercise(id: "squat", name: "Squat", weight: .whole)
         let program = Program(
             id: "test",
             name: "Test",

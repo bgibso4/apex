@@ -203,7 +203,7 @@ struct ExerciseDetailModelTests: ProgressTesting {
 
         #expect(try page(detail(try squat())).isMainLift)
         #expect(
-            try page(detail(Exercise(id: "hammer-curl", name: "Hammer Curl", takesWeight: true))).isMainLift == false)
+            try page(detail(Exercise(id: "hammer-curl", name: "Hammer Curl", weight: .whole))).isMainLift == false)
     }
 
     /// The program the app is on does not hold it: a main lift when any built-in program has it as one (rule 3).

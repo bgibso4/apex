@@ -5,10 +5,10 @@ import Training
 
 /// The rules of a workout in progress (workout-notes, "Logging", "Supersets"; the decisions of 2026-12-01).
 struct LiveWorkoutTests {
-    private static let squat = Exercise(id: "squat", name: "Squat", takesWeight: true)
-    private static let row = Exercise(id: "row", name: "Row", takesWeight: true)
+    private static let squat = Exercise(id: "squat", name: "Squat", weight: .whole)
+    private static let row = Exercise(id: "row", name: "Row", weight: .whole)
     private static let jump = Exercise(id: "jump", name: "Jump")
-    private static let carry = Exercise(id: "carry", name: "Carry", takesWeight: true)
+    private static let carry = Exercise(id: "carry", name: "Carry", weight: .whole)
     private static let plank = Exercise(id: "plank", name: "Plank")
 
     private static let session = Program.Session(

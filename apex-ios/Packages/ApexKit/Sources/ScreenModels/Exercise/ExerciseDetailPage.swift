@@ -73,7 +73,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         let measures = history.measures
         unit = measures.weightUnit
         sessions = history.entries.compactMap { ExerciseSession(of: exercise, in: $0, measures: measures) }
-        records = RepRecords(of: sessions, today: history.today, measures: measures, load: exercise.load)
+        records = RepRecords(of: sessions, today: history.today, measures: measures, load: exercise.weight)
         let days = page.period.days
         trend = isMainLift ? TrendSeries(of: sessions, runs: history.runs, over: days, measures: measures) : nil
         weight = isMainLift ? nil : WeightSeries(of: sessions, runs: history.runs, over: days, measures: measures)
@@ -84,7 +84,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
         if let stated, page.period.days.contains(history.today),
             stated.isInUse(of: exercise.id, after: history.entries.flatMap(\.record.sets))
         {
-            now = measures.wholeLoad(stated.pounds, as: exercise.load)
+            now = measures.wholeLoad(stated.pounds, as: exercise.weight)
             isStated = true
         } else {
             now = tile.tile.value
@@ -96,7 +96,7 @@ public nonisolated struct ExerciseDetailPage: Equatable, Sendable {
                 (next.estimatedMax ?? 0) > (kept?.estimatedMax ?? 0) ? next : kept
             }
         self.best = best.flatMap { session in
-            session.estimatedMax.map { "\(measures.wholeLoad($0, as: exercise.load)) · \(session.day.monthAndDay)" }
+            session.estimatedMax.map { "\(measures.wholeLoad($0, as: exercise.weight)) · \(session.day.monthAndDay)" }
         }
     }
 }

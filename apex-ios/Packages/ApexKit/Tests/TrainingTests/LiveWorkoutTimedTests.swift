@@ -5,8 +5,8 @@ import Training
 /// Timed sets in a workout in progress (APEX README, "Workout session, timed sets"; workout-notes, "Timed sets"):
 /// one set runs at a time, a set time counts down from ▶, and no rest shows while one runs.
 struct LiveWorkoutTimedTests {
-    private static let carry = Exercise(id: "carry", name: "Carry", takesWeight: true, timing: .hold)
-    private static let plank = Exercise(id: "plank", name: "Plank", timing: .hold)
+    private static let carry = Exercise(id: "carry", name: "Carry", countedBy: .time(clock: .hold), weight: .whole)
+    private static let plank = Exercise(id: "plank", name: "Plank", countedBy: .time(clock: .hold))
     private static let run = Exercise(id: "run", name: "Run")
     private static let row = Exercise(id: "row", name: "Row")
 

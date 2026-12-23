@@ -246,7 +246,7 @@ pre.out { white-space: pre-wrap; font-family: var(--font-mono); font-size: 13px;
 <section id="workout">
   <h2>B · Counting one exercise another way, today only</h2>
   <p>Your note on pick 4: <i>"I actually think it depends on session... is there a way to pick one or change it?"</i> Yes. The exercise keeps a default (Rower: Distance, from the library or from Edit exercise). In a workout you can switch it for this session alone. Same rule in both variants: <b>you can switch until the first set of that exercise is logged</b>; after that the heading is plain, so one session's sets are never half time, half distance. The switch never changes the default or the program.</p>
-  <p>What fills the sets after a switch: the last session counted that way ("Last 20:00 · Dec 9"), else your program's plan if it is counted that way, else empty cells with a dash.</p>
+  <p>What fills the sets after a switch: the last session counted that way ("Last 8:00 · Dec 16"), else your program's plan if it is counted that way, else empty cells with a dash.</p>
   <p class="tryit">Try it: B1, tap METERS on the card. B2, tap ••• then Edit sets.</p>
 
   <div class="variants">
@@ -422,7 +422,7 @@ $$(alsoList, ".pill").forEach(p => p.onclick = () => {
 /* B · the rower card, by distance or by time. */
 const ROW = {
   dist: { head: "METERS", plan: `3 × 1,000 m <span class="last">· Last 3 × 1,000 m · Dec 12</span>`, sets: ["1,000 m", "1,000 m", "1,000 m"] },
-  time: { head: "TIME", plan: `3 × 8:00 <span class="last">· Last 8:00 · Dec 9</span>`, sets: ["8:00", "8:00", "8:00"] },
+  time: { head: "TIME", plan: `3 × 8:00 <span class="last">· Last 8:00 · Dec 16</span>`, sets: ["8:00", "8:00", "8:00"] },
 };
 function drawCard(root, k, edit) {
   const r = ROW[k];

@@ -10,6 +10,7 @@ package enum ExerciseLibrary {
         chest + back + quads + hamstringsGlutesAndHips + shoulders + arms + absAndCore + calves
         + conditioningAndCardio + warmUpAndMobility
 
+    // periphery:ignore - kept for the sheet's import, a later job; only its test reads it until then
     /// Each name of Ben's pre-app Google Sheet, to the id of the exercise it became (the list's `sheetNames`): what a
     /// later import of the sheet matches its rows by. A name the sheet has under two groups (Bike) is here once.
     package static let sheetNames: [String: Exercise.ID] = [

@@ -14,7 +14,7 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
     /// The program whose main lifts the page shows (Locked "Landing lifts"): the run the app is on's, else the
     /// run that ended last's.
     let program: Program?
-    /// How many exercises the app's programs hold: All exercises' line.
+    /// How many built-in exercises there are, the library's and the programs': All exercises' line.
     let exerciseCount: Int
     /// Every weight on the page is shown through it: the Weight setting, read with History.
     let measures: Measures
@@ -34,7 +34,7 @@ nonisolated struct ProgressHistory: Equatable, Sendable {
         self.today = today
         self.weekOpens = weekOpens
         program = active?.program ?? lastEnded?.program
-        exerciseCount = Set(programs.flatMap(\.sessions).flatMap(\.exercises).map(\.exercise.id)).count
+        exerciseCount = ExerciseCatalog(programs: programs, stored: StoredExercises()).exercises.count
         let known = history.reversed().compactMap { run -> ProgressRun? in
             // `entries` has already refused a run of a program this build does not have.
             guard let program = programs.first(where: { $0.id == run.run.programID }) else { return nil }

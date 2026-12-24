@@ -10,8 +10,9 @@ extension DesignedState {
         [.liveAdd, .liveAddPicked, .liveAddFilter, .liveAddNoMatch, .liveAddNewExercise, .liveAddMade].contains(self)
     }
 
-    /// ••• › Add exercise on the Exercises part; Lat Pulldown picked, the Filter page pushed, or "Landmine Press"
-    /// searched for, its form opened and kept, as the state shows.
+    /// ••• › Add exercise on the Exercises part; Lat Pulldown picked, the Filter page pushed, or "Viking Press"
+    /// searched for, its form opened and kept, as the state shows. The demo searches "Landmine Press", which the
+    /// library of 171 holds, so a name it lacks stands in.
     @MainActor func showAddExercise(on live: LiveWorkoutModel) {
         guard isAddExercise else { return }
         live.show(.exercises)
@@ -24,7 +25,7 @@ extension DesignedState {
         guard [.liveAddNoMatch, .liveAddNewExercise, .liveAddMade].contains(self), var picker = live.picker else {
             return
         }
-        picker.search = "Landmine Press"
+        picker.search = "Viking Press"
         live.changePicker(picker)
         guard self != .liveAddNoMatch else { return }
         live.newExerciseTapped()

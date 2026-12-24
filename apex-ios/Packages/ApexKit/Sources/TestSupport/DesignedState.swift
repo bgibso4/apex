@@ -72,7 +72,8 @@ public enum DesignedState: String, CaseIterable, Sendable {
     /// is compared with it by eye.
     case liveAddFilter = "live.addFilter"
     /// A new exercise from inside Add exercise (Ben's pick C, 2026-12-04; `docs/decisions/2026-12-04-new-exercise-in-
-    /// picker/`): "Landmine Press" searched for and nothing found, its one row (n-c-row); the form pushed inside the
+    /// picker/`): "Viking Press" searched for (the demo's "Landmine Press" is a built-in now) and nothing found, its
+    /// one row (n-c-row); the form pushed inside the
     /// sheet with the name (n-a-form); kept, the list with it first, picked and tagged "New" (n-a-saved).
     case liveAddNoMatch = "live.add.noMatch"
     case liveAddNewExercise = "live.add.newExercise"

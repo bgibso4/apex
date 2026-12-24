@@ -81,8 +81,8 @@ struct OldExerciseMergeMigrationTests {
                 database, sql: "SELECT exercise_id FROM workout_change ORDER BY exercise_id")
             #expect(
                 changes == [
-                    Self.hisOwn, "db-curls", "dips", "hip-adduction", "jump-lunge", "lat-pulldown-machine",
-                    "leg-extension",
+                    Self.hisOwn, "db-curls", "dips", "face-pulls", "hip-adduction", "jump-lunge",
+                    "lat-pulldown-machine", "leg-extension",
                 ])
             #expect(
                 try Row.fetchAll(database, sql: "SELECT exercise_id, rpe FROM workout_exercise ORDER BY exercise_id")
@@ -93,6 +93,37 @@ struct OldExerciseMergeMigrationTests {
             #expect(try String.fetchAll(database, sql: "SELECT exercise_id FROM exercise_link") == ["db-curls"])
             let slots = try String.fetchAll(database, sql: "SELECT slot_id FROM workout_order ORDER BY position")
             #expect(slots == ["hip-adduction", "db-curls", "dips"])
+        }
+    }
+
+    /// The rest that can name an exercise, each where a plain move would be refused: a set running, an est. 1RM, a
+    /// progression answer and a skip reason, a swap that stood in for an added one (and one that would then stand in
+    /// for itself), an archive and an edit.
+    @Test func everyOtherRowFollowsAndNoneRefusesTheMove() throws {
+        let queue = try Self.importedAsBens()
+
+        try Migrations.migrator.migrate(queue)
+
+        try queue.read { database in
+            let timer = try Row.fetchOne(database, sql: "SELECT exercise_id, set_number FROM workout_timer")
+            #expect(timer?["exercise_id"] == "hip-adduction")
+            #expect(timer?["set_number"] == 3)
+            let maxes = try Row.fetchAll(database, sql: "SELECT lift_id, pounds FROM estimated_max ORDER BY lift_id")
+                .map { "\($0["lift_id"] as String) \($0["pounds"] as Double)" }
+            #expect(maxes == ["db-curls 40.0", "hip-adduction 200.0"])
+            #expect(
+                try String.fetchAll(database, sql: "SELECT exercise_id || ' ' || direction FROM workout_progression")
+                    == ["hip-adduction up"])
+            #expect(
+                try String.fetchAll(database, sql: "SELECT exercise_id FROM workout_skip_reason") == ["db-curls"])
+            #expect(
+                try String.fetchAll(
+                    database,
+                    sql: "SELECT exercise_id || ' ' || replaces FROM workout_change WHERE replaces IS NOT NULL")
+                    == ["face-pulls jump-lunge"])
+            #expect(try Int.fetchOne(database, sql: "SELECT count(*) FROM exercise_archive") == 0)
+            #expect(try Int.fetchOne(database, sql: "SELECT count(*) FROM exercise_edit") == 0)
+            #expect(try Row.fetchAll(database, sql: "PRAGMA foreign_key_check").isEmpty)
         }
     }
 
@@ -203,6 +234,7 @@ extension OldExerciseMergeMigrationTests {
             }
             try fillLoose(database)
             try fillProgram(database)
+            try fillTheRest(database)
         }
         return queue
     }
@@ -244,7 +276,6 @@ extension OldExerciseMergeMigrationTests {
             "workout": loose, "custom": custom, "curls": curls, "made": made, "rpe1": uuid(30), "rpe2": uuid(31),
             "rpe3": uuid(32), "note1": uuid(33), "note2": uuid(34), "link": uuid(35),
         ]
-        // One statement a call, sharing the named arguments.
         for sql in [
             """
             INSERT INTO workout_exercise (id, workout_id, exercise_id, rpe, created_at, updated_at)
@@ -286,6 +317,54 @@ extension OldExerciseMergeMigrationTests {
         try insertSets(of: hisOwn, in: program, from: 630, pounds: [0], database)
         for (index, exercise) in [legExtension, jumpLunges, latMachine, hisOwn].enumerated() {
             try insertAdd(of: exercise, in: program, number: 40 + index, database)
+        }
+    }
+
+    /// A set running on Custom Exercise's second; est. 1RMs and answers on it and on Hip Adduction; Curls' est. 1RM and
+    /// skip; swaps of Face Pull for Jump Lunges and Bicep Curl for Curls; an archive and an edit.
+    private static func fillTheRest(_ database: Database) throws {
+        let arguments: StatementArguments = [
+            "loose": loose, "program": program, "custom": custom, "curls": curls, "tricepWork": tricepWork,
+            "jumpLunges": jumpLunges, "made": made, "timer": uuid(50), "max1": uuid(51), "max2": uuid(52),
+            "max3": uuid(53), "up": uuid(54), "down": uuid(55), "skip": uuid(56), "swap1": uuid(57), "swap2": uuid(58),
+        ]
+        // One statement a call, sharing the named arguments.
+        for sql in [
+            """
+            INSERT INTO workout_timer (id, workout_id, exercise_id, set_number, started_at, started_zone, created_at,
+                updated_at)
+            VALUES (:timer, :loose, :custom, 2, :made, 'America/Chicago', :made, :made)
+            """,
+            """
+            INSERT INTO estimated_max (id, lift_id, pounds, created_at, updated_at)
+            VALUES (:max1, 'hip-adduction', 200, :made, :made), (:max2, :custom, 150, :made, :made),
+                (:max3, :curls, 40, :made, :made)
+            """,
+            """
+            INSERT INTO workout_progression (id, workout_id, exercise_id, direction, pounds, taken, created_at,
+                updated_at)
+            VALUES (:up, :loose, 'hip-adduction', 'up', 95, 1, :made, :made),
+                (:down, :loose, :custom, 'down', 105, 0, :made, :made)
+            """,
+            """
+            INSERT INTO workout_skip_reason (id, workout_id, exercise_id, reason, created_at, updated_at)
+            VALUES (:skip, :loose, :curls, 'no-equipment', :made, :made)
+            """,
+            """
+            INSERT INTO workout_change (id, workout_id, exercise_id, replaces, created_at, updated_at)
+            VALUES (:swap1, :program, 'face-pulls', :jumpLunges, :made, :made),
+                (:swap2, :program, 'db-curls', :curls, :made, :made)
+            """,
+            """
+            INSERT INTO exercise_archive (exercise_id, archived_on, created_at, updated_at)
+            VALUES (:tricepWork, '2026-12-21', :made, :made)
+            """,
+            """
+            INSERT INTO exercise_edit (exercise_id, name, lift_type, progression_step, created_at, updated_at)
+            VALUES (:custom, 'Custom Exercise', 'accessory', 5, :made, :made)
+            """,
+        ] {
+            try database.execute(sql: sql, arguments: arguments)
         }
     }
 

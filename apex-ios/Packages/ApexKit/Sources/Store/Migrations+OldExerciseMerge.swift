@@ -11,12 +11,13 @@ extension Migrations {
     /// - An added exercise is matched by its exact name: the import kept no old id. One Ben added himself under
     ///   another name is left alone.
     /// - The Curls sets with no weight take 35 lb (Ben: "If there was no weight just record it as 35 lb"); no other
-    ///   blank weight changes.
+    ///   blank weight changes. His number in a migration, an exception Ben ruled to "his numbers are data".
     /// - Every set moves, none is dropped or doubled. Its number follows any set the built-in already has in that
     ///   workout, in its old order (his file has none, so his keep 1, 2, 3); a set running moves with it.
     /// - What is one an exercise a workout (an RPE, an add, a progression answer, a skip reason, a slot in the
     ///   order) moves where the built-in has none there; where it has one, the built-in's stays and the added one's
-    ///   goes. A note is kept as one: the built-in's, then the added one's on a new line. Links move; an archive or
+    ///   goes. A note is kept as one: the built-in's, then the added one's on a new line. A swap that stood in for the
+    ///   added exercise stands in for the built-in, unless that is itself (then it goes). Links move; an archive or
     ///   an edit of the added exercise goes with it; an est. 1RM moves unless the built-in has one.
     ///
     /// The migrator runs with foreign keys off, so no `ON DELETE CASCADE` fires: an exercise's muscles are removed
@@ -82,6 +83,7 @@ extension Migrations {
             replaces = (SELECT built_in FROM old_exercise_merge WHERE added = workout_change.replaces),
             updated_at = \(changed)
         WHERE replaces IN (SELECT added FROM old_exercise_merge);
+        DELETE FROM workout_change WHERE replaces IN (SELECT added FROM old_exercise_merge);
 
         UPDATE exercise_link SET
             exercise_id = (SELECT built_in FROM old_exercise_merge WHERE added = exercise_link.exercise_id),

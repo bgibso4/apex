@@ -54,17 +54,20 @@ public nonisolated struct WorkoutComplete: Equatable, Sendable {
     /// Every exercise swapped in: its name and "for Barbell Row" (the live demo's Swapped). Shown when it has rows.
     public let swapped: [NameRow]
 
-    /// Of `record`, finished, its PRs' weights through `measures`, the Weight setting. Nil for a workout in progress.
+    /// Of `record`, finished, its PRs' weights through `measures`, the Weight setting, its exercises named as
+    /// `catalog` has them. Nil for a workout in progress.
     init?(
         program: Program?,
         session: Program.Session,
         record: WorkoutRecord,
         histories: [Exercise.ID: LiftHistory],
+        catalog: ExerciseCatalog,
         measures: Measures
     ) {
         guard
             let finishedAt = record.finishedAt,
-            let summary = WorkoutSummary(program: program, session: session, record: record, histories: histories)
+            let summary = WorkoutSummary(
+                program: program, session: session, record: record, histories: histories, catalog: catalog)
         else { return nil }
         workoutID = record.id
         if let program, let week = record.place?.week {

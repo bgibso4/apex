@@ -74,7 +74,7 @@ struct SessionDetailUnitsTests {
         let storage = FailingStorage(fixture.store)
         storage.failsUnitsRead = true
 
-        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+        let model = SessionDetailModel(id: id, storage: storage, catalog: .samples)
 
         guard case .failed = model.page else {
             Issue.record("expected the page to fail, got \(model.page)")

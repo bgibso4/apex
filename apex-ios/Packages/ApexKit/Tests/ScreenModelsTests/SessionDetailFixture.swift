@@ -47,7 +47,7 @@ extension LiveFixture {
     }
 
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)? = nil) -> SessionDetailModel {
-        SessionDetailModel(id: id, storage: store, recovery: recovery, programs: Program.samples)
+        SessionDetailModel(id: id, storage: store, recovery: recovery, catalog: .samples)
     }
 
     static func page(of model: SessionDetailModel) throws -> SessionDetailPage {
@@ -56,4 +56,9 @@ extension LiveFixture {
     }
 
     private struct NotLoaded: Error {}
+}
+
+extension ExerciseCatalog {
+    /// The Workout demo's programs with nothing edited: what `LiveFixture`'s Session detail reads.
+    static let samples = ExerciseCatalog(programs: Program.samples, stored: StoredExercises())
 }

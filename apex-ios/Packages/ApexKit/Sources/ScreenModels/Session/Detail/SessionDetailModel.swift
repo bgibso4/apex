@@ -36,9 +36,9 @@ import Training
     var showExercise: (Exercise) -> Void = { _ in }
 
     private let storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage
-    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
-    /// made is named as edited (`ExerciseCatalog`).
-    private let programs: () -> [Program]
+    /// The app's catalogue as `ProgramsModel` has it at each read, so an exercise edited since this model was made
+    /// is named as edited, in a program or not.
+    private let catalog: () -> ExerciseCatalog
     private let recovery: (any RecoverySource)?
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
@@ -47,12 +47,12 @@ import Training
         id: UUID,
         storage: any SessionDetailStorage & UnitsStorage & RunLogStorage & HistoryStorage,
         recovery: (any RecoverySource)? = nil,
-        programs: @autoclosure @escaping () -> [Program] = Program.builtIn
+        catalog: @autoclosure @escaping () -> ExerciseCatalog = .unedited
     ) {
         self.id = id
         self.storage = storage
         self.recovery = recovery
-        self.programs = programs
+        self.catalog = catalog
         read()
     }
 
@@ -77,11 +77,13 @@ import Training
         page = .reading("The session", logger: logger) {
             guard let workout = try storage.finishedWorkout(id) else { return nil }
             record = workout.record
-            let (program, session) = try Self.session(of: workout, among: programs())
+            let catalog = catalog()
+            let (program, session) = try Self.session(of: workout, among: catalog.programs)
             return SessionDetailPage(
                 program: program,
                 session: session,
                 workout: workout,
+                catalog: catalog,
                 recovery: recovery(on: workout.record.day),
                 runs: try runs(with: workout.record),
                 measures: Measures(try storage.units()))

@@ -4,12 +4,13 @@ import Training
 
 /// Reading the workout again, and the four-hour question each read may ask.
 extension LiveWorkoutModel {
-    /// Reads the workout again after another screen changed the data (the bell), with its program as that read
-    /// found it (Edit exercise may have renamed or retyped an exercise of it).
-    func show(_ record: WorkoutRecord, of program: Program? = nil) {
+    /// Reads the workout again after another screen changed the data (the bell), with its program and the
+    /// catalogue as that read found them (Edit exercise may have renamed or retyped an exercise); nil keeps each.
+    func show(_ record: WorkoutRecord, of program: Program? = nil, catalog: ExerciseCatalog? = nil) {
         if let program, let session = program.sessions.first(where: { $0.id == session.id }) {
             (self.program, self.session) = (program, session)
         }
+        if let catalog { self.catalog = catalog }
         self.record = record
         readMeasures()
         readHistories(of: record.changes.map(\.exerciseID).filter { !historiesRead.contains($0) })
@@ -31,7 +32,8 @@ extension LiveWorkoutModel {
             maxes: maxes,
             last: last,
             histories: histories,
-            plannedWeight: measures.plannedWeight)
+            plannedWeight: measures.plannedWeight,
+            catalog: catalog)
     }
 
     /// Reads the Weight setting into `measures`. A failed read keeps the unit the weights were shown in (a workout

@@ -20,6 +20,9 @@ import Training
     /// workout without a program (`session` is then `Program.Session.withoutProgram`).
     public internal(set) var program: Program?
     public internal(set) var session: Program.Session
+    /// Every exercise the app knows, as Home's last read found it: one the program does not hold (added or swapped
+    /// in) is named as edited too (issue 449).
+    var catalog: ExerciseCatalog
     public internal(set) var record: WorkoutRecord
     /// What the program plans with what was logged laid over it.
     public internal(set) var workout: LiveWorkout
@@ -88,6 +91,7 @@ import Training
     package init(
         program: Program?,
         session: Program.Session,
+        catalog: ExerciseCatalog,
         record: WorkoutRecord,
         storage: any WorkoutStorage & HistoryStorage & ExercisesStorage & UnitsStorage,
         maxes: [Exercise.ID: Double],
@@ -97,6 +101,7 @@ import Training
     ) {
         self.program = program
         self.session = session
+        self.catalog = catalog
         self.record = record
         self.storage = storage
         self.maxes = maxes
@@ -120,7 +125,8 @@ import Training
             record: record,
             maxes: maxes,
             last: read.last,
-            histories: read.histories
+            histories: read.histories,
+            catalog: catalog
         )
         if let failed {
             failureTitle = "Could not read your last sets"
@@ -300,6 +306,7 @@ import Training
                 session: session,
                 record: record.finished(at: moment, running: workout.running),
                 histories: histories,
+                catalog: catalog,
                 measures: measures))
         return true
     }

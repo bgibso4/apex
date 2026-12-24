@@ -36,17 +36,17 @@ import Training
     var openRun: (UUID, _ closed: @escaping () -> Void) -> Void = { _, _ in }
 
     private let storage: any HistoryStorage & RunLogStorage & UnitsStorage
-    /// The app's programs as `ProgramsModel` has them at each read, so an exercise edited since this model was
-    /// made is named as edited (`ExerciseCatalog`).
-    private let programs: () -> [Program]
+    /// The app's catalogue as `ProgramsModel` has it at each read, so an exercise edited since this model was made
+    /// is named as edited, in a program or not.
+    private let catalog: () -> ExerciseCatalog
     private let logger = Logger(subsystem: "com.cadre.apex", category: "ScreenModels")
 
     public init(
         storage: any HistoryStorage & RunLogStorage & UnitsStorage,
-        programs: @autoclosure @escaping () -> [Program] = Program.builtIn
+        catalog: @autoclosure @escaping () -> ExerciseCatalog = .unedited
     ) {
         self.storage = storage
-        self.programs = programs
+        self.catalog = catalog
         read()
     }
 
@@ -54,8 +54,10 @@ import Training
     public func read() {
         isStale = false
         items = .reading("History", logger: logger) {
-            try HistoryItem.items(
-                of: HistoryEntry.entries(of: storage.history(), programs: programs()), runs: storage.loggedRuns())
+            let catalog = catalog()
+            return try HistoryItem.items(
+                of: HistoryEntry.entries(of: storage.history(), programs: catalog.programs, catalog: catalog),
+                runs: storage.loggedRuns())
         }
         measures = storage.readMeasures(logger: logger)
     }
@@ -126,7 +128,7 @@ import Training
                 }),
             section(
                 .program,
-                programs().filter { programIDs.contains($0.id) }.map {
+                catalog().programs.filter { programIDs.contains($0.id) }.map {
                     Option(id: $0.id, name: $0.name, isPicked: filter.programs.contains($0.id))
                 }),
             section(

@@ -41,6 +41,8 @@ enum Migrations {
         migrator.registerMigration("v28") { database in try database.execute(sql: healthDayV28) }
         // The four exercise tables rebuilt for the catalogue (build plan step 2): `exerciseCatalogueV29`.
         migrator.registerMigration("v29") { database in try database.execute(sql: exerciseCatalogueV29) }
+        // The old records' six added exercises onto the built-ins Ben ruled (catalogue step 5): `oldExerciseMergeV30`.
+        migrator.registerMigration("v30") { database in try database.execute(sql: oldExerciseMergeV30) }
         return migrator
     }()
 }

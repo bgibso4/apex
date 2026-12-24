@@ -23,9 +23,10 @@ enum OldIDs {
     /// Every old exercise id, of his definitions (`apex-rn/src/data/*.json`) and of the old app's library
     /// (`exercise-library.ts`), to the built-in it is (the approved list, `sheetNames`, decisions
     /// 2026-12-22-exercise-list): Pec Dec is `pec-deck`, Pullups the Weighted Pull-up. Four the list does not name are
-    /// taken as the nearest (defaults, NEEDS BEN): Curls as the Bicep Curl (Dumbbell), Tricep Dips as the Dip, Ab
-    /// Wheel as the Ab Wheel Rollout, Light Farmer's Carry as the Farmer's Carry. Only `agility_drills` has no home,
-    /// and comes over as an added exercise (`CarryOver.added`), as any id not listed here would.
+    /// taken as the nearest, as Ben approved (2026-12-23 and 12-24): Curls as the Bicep Curl (Dumbbell), Tricep Dips
+    /// as the Dip, Ab Wheel as the Ab Wheel Rollout, Light Farmer's Carry as the Farmer's Carry. One is his own old
+    /// exercise, not the library's: `custom_exercise`, his hip adductors (Ben, 2026-12-23). Only `agility_drills` has
+    /// no home, and comes over as an added exercise (`CarryOver.added`), as any id not listed here would.
     static let exercises: [String: Exercise.ID] = [
         "ab_wheel": "ab-wheel-rollout",
         "arnold_press": "arnold-press",
@@ -50,6 +51,7 @@ enum OldIDs {
         "cossack_squat": "cossack-squat",
         "cossack_squat_bw": "cossack-squat-bw",
         "curls": "db-curls",
+        "custom_exercise": "hip-adduction",
         "db_curls": "db-curls",
         "db_hang_high_pull": "db-hang-high-pull",
         "db_row_overhead": "overhead-row-dumbbell",

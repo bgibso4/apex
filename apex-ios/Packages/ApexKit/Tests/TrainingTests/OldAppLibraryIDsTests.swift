@@ -20,6 +20,21 @@ struct OldAppLibraryIDsTests {
         #expect(Set(unmapped) == Self.leftOut)
     }
 
+    /// The six his file logged that the import once added (the old-data answer, 2026-12-23), each to the built-in Ben
+    /// ruled it is. `custom_exercise` is his own old exercise, not the library's: an id made from its name.
+    @Test func hisSixOnceAddedAreTheBuiltInsHeRuled() {
+        let ruled: [String: Exercise.ID] = [
+            "leg_extension": "leg-extension", "jump_lunges": "jump-lunge",
+            "lat_pulldowns_machine": "lat-pulldown-machine",
+            "custom_exercise": "hip-adduction", "tricep_dips": "dips", "curls": "db-curls",
+        ]
+        let library = Set(ExerciseLibrary.all.map(\.id))
+        for (oldID, id) in ruled {
+            #expect(OldIDs.exercises[oldID] == id, "\(oldID)")
+            #expect(library.contains(id), "\(id)")
+        }
+    }
+
     /// The import over the whole old library adds only what has no home: nothing comes in twice.
     @Test func importingTheOldLibraryAddsOnlyTheLeftOut() {
         let rows = OldAppLibrary.exercises.map {

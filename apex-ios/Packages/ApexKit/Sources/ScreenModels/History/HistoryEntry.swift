@@ -28,7 +28,10 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
 
     /// Every workout of `history`, of a run or not, newest first. Each one's PRs are judged against every workout
     /// before it, of any run or none (`LiftHistory`, as the live workout judges them against the store's read).
-    static func entries(of history: WorkoutHistory, programs: [Program]) throws -> [Self] {
+    /// `catalog` names an exercise its program does not hold as Ben edited it (issue 449).
+    static func entries(
+        of history: WorkoutHistory, programs: [Program], catalog: ExerciseCatalog = .unedited
+    ) throws -> [Self] {
         let ofRuns = try history.runs.flatMap { run in
             let program = try Self.program(of: run.run, among: programs)
             let ofRun = HistoryRun(id: run.id, program: program, run: run.run)
@@ -42,7 +45,7 @@ public nonisolated struct HistoryEntry: Equatable, Sendable {
             let session = try Self.session(of: record, in: ofRun?.program)
             guard
                 let summary = WorkoutSummary(
-                    program: ofRun?.program, session: session, record: record, histories: histories)
+                    program: ofRun?.program, session: session, record: record, histories: histories, catalog: catalog)
             else { throw NotInThisBuild(description: "A workout in History is not finished") }
             let logged = Dictionary(grouping: record.sets.filter(\.isLogged), by: \.exerciseID)
             entries.append(

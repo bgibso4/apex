@@ -134,7 +134,9 @@ public struct LiveWorkout: Equatable, Sendable {
     /// `Program.Session.withoutProgram`, and every exercise is one Ben added); `maxes` the est. 1RMs, which plan a main lift's weight; `last` what was
     /// done in each exercise the last time, which any other weight starts from (5A); `histories` what each
     /// exercise's PRs are judged against; `plannedWeight` the pounds a main lift is planned at, `percent` of its
-    /// est. 1RM: to 5 lb unless the screen gives its Weight setting's step (`Measures.plannedWeight`, 2.5 kg).
+    /// est. 1RM: to 5 lb unless the screen gives its Weight setting's step (`Measures.plannedWeight`, 2.5 kg);
+    /// `catalog` every exercise the app knows, as Ben edited it, which names one the program does not hold (issue
+    /// 449).
     public init(
         program: Program?,
         session: Program.Session,
@@ -144,17 +146,18 @@ public struct LiveWorkout: Equatable, Sendable {
         histories: [Exercise.ID: LiftHistory] = [:],
         plannedWeight: (_ percent: Double, _ max: Double) -> Double = {
             Double(PlannedWeight.pounds(percent: $0, of: $1))
-        }
+        },
+        catalog: ExerciseCatalog = .unedited
     ) {
         rests = program?.rests ?? .byKind
         sets = record.sets
         let written = Self.written(session)
         let stored = Dictionary(grouping: record.sets, by: \.exerciseID)
-        let programs = (program.map { [$0] } ?? []) + Program.builtIn
+        let programs = (program.map { [$0] } ?? []) + catalog.programs
         let planned = program.flatMap { program in record.place.map { program.planned(session, inWeek: $0.week) } }
-        let changed = Self.changed(planned ?? [], by: record.changes, among: programs, last: last)
-        let placed = WorkoutOrder.arranged(
-            Array(changed.slots.enumerated()), by: record.order, id: { $0.element.id })
+        let changed = Self.changed(
+            planned ?? [], by: record.changes, among: programs, known: catalog.exercises, last: last)
+        let placed = WorkoutOrder.arranged(Array(changed.slots.enumerated()), by: record.order, id: { $0.element.id })
         exercises = placed.flatMap { place, slot in
             let superset: Int? =
                 if case .superset = slot { place } else { nil }

@@ -156,7 +156,7 @@ struct SessionEditTests {
     @Test func aFailedSaveIsSaidAndTheFormStays() throws {
         let id = try done()
         let model = SessionDetailModel(
-            id: id, storage: FailingStorage(fixture.store, failsWrites: true), programs: Program.samples)
+            id: id, storage: FailingStorage(fixture.store, failsWrites: true), catalog: .samples)
         model.startEditing()
         model.draft?.rate("barbell-row", 10)
 

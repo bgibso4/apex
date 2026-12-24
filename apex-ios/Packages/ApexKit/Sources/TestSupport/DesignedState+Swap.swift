@@ -38,6 +38,8 @@ extension DesignedState {
     private struct DoneLift {
         let name: String
         let equipment: Equipment
+        /// The library's own, where it has one of the name: then nothing is added.
+        var builtIn: Exercise.ID?
         let daysAgo: Double
         let pounds: Double
         let reps: [Int]
@@ -46,17 +48,26 @@ extension DesignedState {
 
     /// The demo's four suggestions (its `SUGG`), made as Ben would make them: Dumbbell Row two weeks ago ("Last 60 lb
     /// × 10 · 10 · 10 · 9 · RPE 8"), Chest-Supported Row and T-Bar Row a month and more back, Inverted Row never
-    /// done. Each trains the row's muscles, so Suggested lists them beside the built-in rows.
+    /// done. Each trains the row's muscles, so Suggested lists them beside the built-in rows. T-Bar Row and Inverted
+    /// Row are the library's; the other two are made as he would make them.
     static func swapSuggestions(in store: Store, before start: Date) throws {
         let row: Set<Muscle> = [.lats, .upperBack, .biceps]
         let done = [
             DoneLift(
                 name: swapsDumbbellRow, equipment: .dumbbell, daysAgo: 14, pounds: 60, reps: [10, 10, 10, 9], rpe: 8),
             DoneLift(name: "Chest-Supported Row", equipment: .machine, daysAgo: 33, pounds: 90, reps: [10, 10, 9, 9]),
-            DoneLift(name: "T-Bar Row", equipment: .barbell, daysAgo: 47, pounds: 115, reps: [8, 8, 8, 8]),
+            DoneLift(
+                name: "T-Bar Row",
+                equipment: .landmine,
+                builtIn: "t-bar-row",
+                daysAgo: 47,
+                pounds: 115,
+                reps: [8, 8, 8, 8]
+            ),
         ]
         for lift in done {
-            let id = try store.add(ExerciseFields(name: lift.name, muscles: row, equipment: lift.equipment))
+            let id =
+                try lift.builtIn ?? store.add(ExerciseFields(name: lift.name, muscles: row, equipment: lift.equipment))
             let then = start.addingTimeInterval(-lift.daysAgo * 86_400)
             try store.startWorkoutWithoutProgram(at: then, in: .gmt)
             for (number, reps) in lift.reps.enumerated() {
@@ -66,6 +77,5 @@ extension DesignedState {
             if let rpe = lift.rpe { try store.rate(exerciseID: id, rpe: rpe) }
             try store.finishWorkout(at: then + 3600)
         }
-        try store.add(ExerciseFields(name: "Inverted Row", muscles: row, equipment: .bodyweight))
     }
 }

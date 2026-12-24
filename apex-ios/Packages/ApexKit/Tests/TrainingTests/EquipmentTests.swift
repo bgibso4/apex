@@ -22,14 +22,15 @@ struct EquipmentTests {
 
     @Test func theMainLiftsAreBarbellLifts() {
         #expect(Exercise.backSquat.equipment == .barbell)
-        #expect(Exercise.weightedPullUp.equipment == .other)
+        #expect(Exercise.weightedPullUp.equipment == .bodyweight)
         #expect(Exercise.facePulls.equipment == .cable)
     }
 
-    /// Ben, 2026-12-03 (decisions page, card 29; issue 239, item 6): Dips take weight, so they are no longer
-    /// "Bodyweight": Other, as Weighted Pull-up's is. They leave the Bodyweight filter (NEEDS BEN).
-    @Test func dipsTakeWeightAndAreNotBodyweight() {
-        #expect(Exercise.dips.takesWeight)
-        #expect(Exercise.dips.equipment == .other)
+    /// Ben, 2026-12-03 (decisions page, card 29; issue 239, item 6): Dips take weight. They were Other so that they
+    /// could; now that weight is its own property they are Bodyweight with weight added to the body, as the Weighted
+    /// Pull-up is (the catalogue page, 2026-12-22, "Seven of the app's 46 change too").
+    @Test func theDipTakesWeightAddedToTheBody() {
+        #expect(Exercise.dips.weight == .added)
+        #expect(Exercise.dips.equipment == .bodyweight)
     }
 }

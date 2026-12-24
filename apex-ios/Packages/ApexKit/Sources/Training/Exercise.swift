@@ -37,7 +37,8 @@ public struct Exercise: Identifiable, Hashable, Sendable {
     /// pick for one he added, which may be none.
     public let equipment: Equipment?
     /// What New exercise's Lift type said of one Ben added; nil for a built-in, which is a main lift when one of
-    /// the app's programs has it as one.
+    /// the app's programs has it as one, but for Deadlift, a main lift that no program holds (Ben, 2026-12-22: "yes
+    /// it should be a main lift").
     public let liftType: LiftType?
     /// What the progression prompt adds when a session felt easy and takes off when two felt hard: 5 lb, the
     /// design's default (APEX README, "Editing an exercise", Progression step), or what New exercise chose.

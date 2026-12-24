@@ -284,10 +284,10 @@ struct OldRecordsStoreTests {
             try $0.execute(
                 sql: """
                     INSERT INTO exercises (id, name, type, muscle_groups, weight_increment)
-                    VALUES ('leg_extension', 'Leg Extension', 'accessory', '["quads"]', 5);
+                    VALUES ('sissy_squat', 'Sissy Squat', 'accessory', '["quads"]', 5);
                     INSERT INTO set_logs (id, session_id, exercise_id, set_number, actual_weight, actual_reps, status,
                         timestamp)
-                    VALUES ('d', 's1', 'leg_extension', 1, 90, 12, 'completed', '2026-08-09T23:00:00.000Z');
+                    VALUES ('d', 's1', 'sissy_squat', 1, 90, 12, 'completed', '2026-08-09T23:00:00.000Z');
                     UPDATE sessions SET completed_at = '2026-08-12T22:30:00.000Z' WHERE id = 's1';
                     """)
         }
@@ -297,7 +297,7 @@ struct OldRecordsStoreTests {
         let report = try store.bringOver(from: file, zone: Self.zone)
 
         let added = try #require(try store.exercises().added.first)
-        #expect(added.name == "Leg Extension")
+        #expect(added.name == "Sissy Squat")
         #expect(added.muscles == [.quads])
         let workout = try #require(try store.history().runs.first?.workouts.first)
         #expect(workout.sets.map(\.exerciseID).contains(added.id))

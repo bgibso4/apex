@@ -47,7 +47,7 @@ struct CarryOverAddedExercisesTests {
         let old = OldRecords(
             programs: [Rows.run()],
             sessions: [Rows.session()],
-            sets: [Rows.set(1)] + Self.sets("jump_lunges", 3, from: 0))
+            sets: [Rows.set(1)] + Self.sets("zottman_curls", 3, from: 0))
         var next = 0
         let carried = CarryOver(old, zone: Rows.zone) {
             next += 1
@@ -66,7 +66,7 @@ struct CarryOverAddedExercisesTests {
         let old = OldRecords(
             programs: [Rows.run()],
             sessions: [Rows.session()],
-            sets: Self.sets("leg_extension", 2, from: 10) + Self.sets("lat_pulldown", 2, from: 0) + [Rows.set(1)])
+            sets: Self.sets("sissy_squats", 2, from: 10) + Self.sets("lat_pulldown", 2, from: 0) + [Rows.set(1)])
         var next = 0
         let carried = CarryOver(old, zone: Rows.zone) {
             next += 1

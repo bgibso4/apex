@@ -129,10 +129,10 @@ struct CarryOverRunsTests {
 
     @Test func aResourceOfAnExerciseNotHereAddsTheExerciseThoughNoWorkoutNamesIt() throws {
         let library = OldRecords.LibraryExercise(
-            id: "nordic_curl", name: "Nordic Curl", type: "accessory", muscleGroups: "[]")
-        let carried = Self.carried(OldRecords(exercises: [library], resources: [Self.resource(of: "nordic_curl")]))
+            id: "jefferson_curl", name: "Jefferson Curl", type: "accessory", muscleGroups: "[]")
+        let carried = Self.carried(OldRecords(exercises: [library], resources: [Self.resource(of: "jefferson_curl")]))
         let added = try #require(carried.added.first)
-        #expect(added.fields.name == "Nordic Curl")
+        #expect(added.fields.name == "Jefferson Curl")
         #expect(try #require(carried.links.first).exerciseID == added.id)
         #expect(carried.report.leftOut[.libraryNotNeeded] == nil)
     }

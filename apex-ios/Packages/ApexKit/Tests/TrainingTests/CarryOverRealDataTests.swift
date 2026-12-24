@@ -87,24 +87,24 @@ struct CarryOverRealDataTests {
     }
 
     /// An exercise this build does not have comes over as an added one, made from the old library's row, and its
-    /// sets, RPE, note and progression come with it (the real report: jump_lunges, lat_pulldowns_machine,
-    /// leg_extension, 3 rows each).
+    /// sets, RPE, note and progression come with it. (The real report's three, jump_lunges, lat_pulldowns_machine
+    /// and leg_extension, are built-ins since the library of 171; a sissy squat is not.)
     @Test func anExerciseThisBuildLacksComesOverAsAnAddedOne() throws {
         var old = OldRecords(
             programs: [Rows.run()],
             sessions: [Rows.session()],
-            sets: [Rows.set(1, exercise: "leg_extension"), Rows.set(2, exercise: "leg_extension")],
-            exerciseNotes: [OldRecords.ExerciseNote(sessionID: "s1", exerciseID: "leg_extension", text: "Seat 4")],
+            sets: [Rows.set(1, exercise: "sissy_squat"), Rows.set(2, exercise: "sissy_squat")],
+            exerciseNotes: [OldRecords.ExerciseNote(sessionID: "s1", exerciseID: "sissy_squat", text: "Seat 4")],
             adjustments: [
                 OldRecords.Adjustment(
                     sessionID: "s1",
-                    exerciseID: "leg_extension",
+                    exerciseID: "sissy_squat",
                     newPounds: 230,
                     reason: "easy",
                     createdAt: "2026-08-09 23:39:00")
             ])
         old.exercises = [
-            Self.library("leg_extension", name: "Leg Extension", muscles: #"["quads"]"#, increment: 5),
+            Self.library("sissy_squat", name: "Sissy Squat", muscles: #"["quads"]"#, increment: 5),
             Self.library("back_squat", name: "Back Squat", type: "main"),
         ]
 
@@ -115,13 +115,13 @@ struct CarryOverRealDataTests {
         #expect(carried.added.count == 1)
         #expect(
             added.fields
-                == ExerciseFields(name: "Leg Extension", muscles: [.quads], liftType: .accessory, progressionStep: 5))
+                == ExerciseFields(name: "Sissy Squat", muscles: [.quads], liftType: .accessory, progressionStep: 5))
         #expect(workout.sets.map(\.exerciseID) == [added.id, added.id])
         #expect(workout.ratings[added.id] == 8)
         #expect(workout.notes[added.id] == "Seat 4")
         #expect(workout.answers[added.id] != nil)
         #expect(carried.report.written.exercises == 1)
-        #expect(!carried.report.leftOut.keys.contains { String(describing: $0).contains("leg_extension") })
+        #expect(!carried.report.leftOut.keys.contains { String(describing: $0).contains("sissy_squat") })
     }
 
     /// With no row in the old library its name is made from its id, and it trains nothing it can name.
@@ -129,11 +129,13 @@ struct CarryOverRealDataTests {
         let old = OldRecords(
             programs: [Rows.run()],
             sessions: [Rows.session()],
-            sets: [Rows.set(1, exercise: "jump_lunges"), Rows.set(1, session: "s1", exercise: "lat_pulldowns_machine")])
+            sets: [
+                Rows.set(1, exercise: "zottman_curls"), Rows.set(1, session: "s1", exercise: "sissy_squats_machine"),
+            ])
 
         let added = CarryOver(old, zone: Rows.zone, newID: Self.ids()).added.map(\.fields)
 
-        #expect(added.map(\.name) == ["Jump Lunges", "Lat Pulldowns Machine"])
+        #expect(added.map(\.name) == ["Zottman Curls", "Sissy Squats Machine"])
         #expect(added.allSatisfy { $0.muscles.isEmpty && $0.liftType == .automatic && $0.progressionStep == 5 })
     }
 
@@ -161,7 +163,7 @@ struct CarryOverRealDataTests {
     /// The old library's rows nothing logged are counted, with no exercise made.
     @Test func libraryRowsNothingLoggedAreCounted() {
         var old = OldRecords(programs: [Rows.run()], sessions: [Rows.session()], sets: [Rows.set(1)])
-        old.exercises = [Self.library("leg_extension", name: "Leg Extension"), Self.library("curls", name: "Curls")]
+        old.exercises = [Self.library("sissy_squat", name: "Sissy Squat"), Self.library("curls", name: "Curls")]
 
         let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
 
@@ -224,7 +226,7 @@ struct CarryOverRealDataTests {
         let old = OldRecords(
             programs: [Rows.run()],
             sessions: [Rows.session(completed: nil)],
-            sets: [Rows.set(1, exercise: "leg_extension", status: "skipped", loggedAt: nil)])
+            sets: [Rows.set(1, exercise: "sissy_squat", status: "skipped", loggedAt: nil)])
 
         let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())
 
@@ -239,7 +241,7 @@ struct CarryOverRealDataTests {
             sessions: [Rows.session()],
             sets: [Rows.set(1, exercise: "leg_ext"), Rows.set(2, exercise: "leg_extension_v2")])
         old.exercises = [
-            Self.library("leg_ext", name: "Leg Extension"), Self.library("leg_extension_v2", name: "leg extension"),
+            Self.library("leg_ext", name: "Sissy Squat"), Self.library("leg_extension_v2", name: "sissy squat"),
         ]
 
         let carried = CarryOver(old, zone: Rows.zone, newID: Self.ids())

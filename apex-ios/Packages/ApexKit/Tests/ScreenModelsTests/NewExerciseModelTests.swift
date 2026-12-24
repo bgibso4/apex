@@ -37,7 +37,7 @@ struct NewExerciseModelTests: ProgressTesting {
         #expect(!form.draft.canSave)
         form.draft.name = "   "
         #expect(!form.draft.canSave)
-        form.draft.name = "Pec Deck"
+        form.draft.name = "Zottman Curl"
         #expect(form.draft.canSave)
     }
 
@@ -83,7 +83,7 @@ struct NewExerciseModelTests: ProgressTesting {
     @Test func aNewNameIsKeptWithWhatTheFormSaysAndListedAtOnce() throws {
         let list = list()
         let form = try opened(list)
-        form.draft.name = "  Pec Deck "
+        form.draft.name = "  Zottman Curl "
         form.draft.toggle(.chest)
         form.draft.toggle(.frontDelts)
         form.draft.toggle(.frontDelts)
@@ -95,14 +95,14 @@ struct NewExerciseModelTests: ProgressTesting {
 
         #expect(list.newExercise == nil)
         let added = try #require(try fixture.store.exercises().added.first)
-        #expect(added.name == "Pec Deck" && added.muscles == [.chest] && added.equipment == .machine)
+        #expect(added.name == "Zottman Curl" && added.muscles == [.chest] && added.equipment == .machine)
         #expect(added.liftType == .accessory && added.progressionStep == 2.5 && added.note == "Seat on 4")
         #expect(rows(list).contains { $0.id == added.id && $0.line == "Not logged yet" })
     }
 
     @Test func anEmptyNoteIsKeptAsNone() throws {
         let form = try opened(list())
-        form.draft.name = "Pec Deck"
+        form.draft.name = "Zottman Curl"
         form.draft.note = "  "
         form.save()
         #expect(try fixture.store.exercises().added.first?.note == nil)
@@ -169,13 +169,13 @@ struct NewExerciseModelTests: ProgressTesting {
         let storage = FailingStorage(fixture.store)
         let list = list(storage)
         let form = try opened(list)
-        form.draft.name = "Pec Deck"
+        form.draft.name = "Zottman Curl"
         storage.failsWrites = true
         form.save()
 
         #expect(form.failure != nil)
         #expect(list.newExercise === form)
-        #expect(form.draft.name == "Pec Deck")
+        #expect(form.draft.name == "Zottman Curl")
     }
 
     @Test func openAndAMatchTappedOpenTheExerciseDetailOverTheList() throws {

@@ -17,10 +17,10 @@ extension OldRecordsStoreTests {
             try $0.execute(
                 sql: """
                     INSERT INTO exercises (id, name, type)
-                    VALUES ('lat_pulldown', 'Lat Pulldown', 'accessory'), ('leg_extension', 'Leg Extension', 'accessory');
+                    VALUES ('lat_pulldown', 'Lat Pulldown', 'accessory'), ('sissy_squat', 'Sissy Squat', 'accessory');
                     INSERT INTO set_logs (id, session_id, exercise_id, set_number, actual_weight, actual_reps, status,
                         timestamp, is_adhoc)
-                    VALUES ('f', 's1', 'leg_extension', 1, 90, 12, 'completed', '2026-08-09T23:10:00.000Z', 1),
+                    VALUES ('f', 's1', 'sissy_squat', 1, 90, 12, 'completed', '2026-08-09T23:10:00.000Z', 1),
                         ('d', 's1', 'lat_pulldown', 1, 120, 10, 'completed', '2026-08-09T23:00:00.000Z', 1),
                         ('e', 's1', 'lat_pulldown', 2, 120, 10, 'completed', '2026-08-09T23:03:00.000Z', 1);
                     """)
@@ -30,7 +30,7 @@ extension OldRecordsStoreTests {
 
         _ = try store.bringOver(from: file, zone: Self.zone)
 
-        // Lat Pulldown was first done before Leg Extension, so it is added first, however the ids fall.
+        // Lat Pulldown was first done before Sissy Squat, so it is added first, however the ids fall.
         let legExtension = try #require(try store.exercises().added.first?.id)
         let workout = try #require(try store.history().runs.first?.workouts.first)
         #expect(workout.changes.map(\.exerciseID) == ["lat-pulldown", legExtension])

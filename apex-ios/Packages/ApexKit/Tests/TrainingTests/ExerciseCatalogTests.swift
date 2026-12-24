@@ -12,12 +12,12 @@ struct ExerciseCatalogTests {
         Exercise(id: id, name: name, liftType: liftType)
     }
 
-    @Test func itHoldsEveryExerciseOfTheProgramsOnceAndEveryAddedOne() {
+    @Test func itHoldsTheLibraryAndEveryExerciseOfTheProgramsOnceAndEveryAddedOne() {
         let catalog = ExerciseCatalog(
-            programs: programs, stored: StoredExercises(added: [added("Pec Deck", id: "a")]))
+            programs: programs, stored: StoredExercises(added: [added("Zottman Curl", id: "a")]))
         let builtIn = Set(programs.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise.id) })
-        #expect(catalog.exercises.count == builtIn.count + 1)
-        #expect(Set(catalog.exercises.map(\.id)) == builtIn.union(["a"]))
+        #expect(builtIn.isSubset(of: ExerciseLibrary.all.map(\.id)))
+        #expect(catalog.exercises.map(\.id) == ExerciseLibrary.all.map(\.id) + ["a"])
     }
 
     @Test func anArchivedExerciseIsKeptButNotActive() throws {

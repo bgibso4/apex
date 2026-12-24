@@ -134,7 +134,7 @@ struct SessionPlanTests {
                     rows: [
                         PlanRow(name: "SkiErg Intervals", amount: "250 m"),
                         PlanRow(name: "Farmer's Carry", amount: "60 m"),
-                        PlanRow(name: "KB Swings (Heavy)", amount: "10"),
+                        PlanRow(name: "Kettlebell Swing (Heavy)", amount: "10"),
                         PlanRow(name: "Sprints", amount: "80 m"),
                     ]
                 ),

@@ -245,7 +245,7 @@ import Training
             return
         }
         if let live, live.record.startedAt == record.startedAt, live.record.place == record.place {
-            live.show(record, of: programs.activeProgress?.program)
+            live.show(record, of: programs.activeProgress?.program, catalog: programs.catalog)
         } else {
             live = programs.liveWorkout(maxes: maxes) { [weak self] complete in
                 self?.complete = complete

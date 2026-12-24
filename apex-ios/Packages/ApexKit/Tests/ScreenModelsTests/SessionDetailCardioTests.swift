@@ -54,7 +54,7 @@ struct SessionDetailCardioTests {
         try store.saveRun(LoggedRun(day: day, meters: Measures.meters(3.1, in: .miles), seconds: 28 * 60))
         try store.saveRun(LoggedRun(day: day, meters: Measures.meters(2, in: .miles), seconds: 20 * 60))
 
-        let page = try LiveFixture.page(of: SessionDetailModel(id: id, storage: store, programs: Program.samples))
+        let page = try LiveFixture.page(of: SessionDetailModel(id: id, storage: store, catalog: .samples))
 
         #expect(page.cardio.map(\.detail) == ["3.1 mi · 28 min", "2.0 mi · 20 min"])
     }
@@ -106,7 +106,7 @@ struct SessionDetailCardioTests {
         let storage = FailingStorage(fixture.store)
         storage.failsHistoryRead = true
 
-        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+        let model = SessionDetailModel(id: id, storage: storage, catalog: .samples)
 
         #expect(try LiveFixture.page(of: model).cardio.isEmpty)
     }
@@ -117,7 +117,7 @@ struct SessionDetailCardioTests {
         let storage = FailingStorage(fixture.store)
         storage.failsHistoryRead = true
 
-        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+        let model = SessionDetailModel(id: id, storage: storage, catalog: .samples)
 
         guard case .failed = model.page else {
             Issue.record("expected the page to fail, got \(model.page)")
@@ -130,7 +130,7 @@ struct SessionDetailCardioTests {
         let storage = FailingStorage(fixture.store)
         storage.failsRunsRead = true
 
-        let model = SessionDetailModel(id: id, storage: storage, programs: Program.samples)
+        let model = SessionDetailModel(id: id, storage: storage, catalog: .samples)
 
         guard case .failed = model.page else {
             Issue.record("expected the page to fail, got \(model.page)")

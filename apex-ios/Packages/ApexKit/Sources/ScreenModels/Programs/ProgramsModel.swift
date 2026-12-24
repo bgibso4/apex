@@ -109,9 +109,10 @@ import Training
 
     /// The app's programs as written (`Program.builtIn`).
     private let definitions: [Program]
-    /// The same programs with Ben's edits of their exercises laid over them (`ExerciseCatalog`), as of the last
-    /// read: everything this model makes is handed these, so every screen names an exercise as he edited it.
-    private(set) var programs: [Program]
+    /// Every exercise the app knows with Ben's edits laid over them, in the programs and out (`ExerciseCatalog`), as
+    /// of the last read: everything this model makes is handed it or its programs, so every screen names an
+    /// exercise as he edited it.
+    private(set) var catalog: ExerciseCatalog
     /// Settings over the same storage.
     package func settings(
         version: String,
@@ -132,7 +133,7 @@ import Training
 
     /// History over the same storage and the same programs (`HistoryModel`).
     package func history() -> HistoryModel {
-        let history = HistoryModel(storage: storage, programs: self.programs)
+        let history = HistoryModel(storage: storage, catalog: self.catalog)
         history.openRun = showRun
         return history
     }
@@ -202,7 +203,7 @@ import Training
 
     /// Session detail of the finished workout `id`, its That day read from `recovery`.
     func sessionDetail(_ id: UUID, recovery: (any RecoverySource)?) -> SessionDetailModel {
-        SessionDetailModel(id: id, storage: storage, recovery: recovery, programs: self.programs)
+        SessionDetailModel(id: id, storage: storage, recovery: recovery, catalog: self.catalog)
     }
 
     let storage: any AppStorage
@@ -223,7 +224,7 @@ import Training
         zone: @escaping () -> TimeZone = { .autoupdatingCurrent }
     ) {
         definitions = programs
-        self.programs = programs
+        catalog = ExerciseCatalog(programs: programs, stored: StoredExercises())
         self.storage = storage
         self.today = today
         self.now = now
@@ -268,6 +269,7 @@ import Training
         return LiveWorkoutModel(
             program: program,
             session: session,
+            catalog: catalog,
             record: record,
             storage: storage,
             maxes: maxes,
@@ -289,7 +291,7 @@ import Training
         loggedRuns = []
         workoutDays = []
         do {
-            programs = try ExerciseCatalog(programs: definitions, stored: storage.exercises()).programs
+            catalog = try ExerciseCatalog(programs: definitions, stored: storage.exercises())
             let run = try storage.currentRun()
             // What ended is said only while no program is active, so it is read only then.
             let ended = run == nil ? try storage.lastEndedRun() : nil
@@ -347,11 +349,6 @@ import Training
         }
     }
 
-    /// Every finished workout there is, as History knows them: each one's PRs judged against every workout before it.
-    private static func historyEntries(of storage: any AppStorage, programs: [Program]) throws -> [HistoryEntry] {
-        try HistoryEntry.entries(of: storage.history(), programs: programs)
-    }
-
     private func makeContent(run: ProgramRun?, workouts: [WorkoutRecord]) -> Loaded<[ProgramsSection]> {
         let today = today()
         guard let run else {
@@ -372,5 +369,15 @@ import Training
             activeSection,
             ProgramsSection(label: "All programs", cards: others, cardsBefore: activeSection.cards.count),
         ])
+    }
+}
+
+extension ProgramsModel {
+    /// The catalogue's programs: the app's, with Ben's edits.
+    var programs: [Program] { catalog.programs }
+
+    /// Every finished workout there is, as History knows them: each one's PRs judged against every workout before it.
+    fileprivate static func historyEntries(of storage: any AppStorage, programs: [Program]) throws -> [HistoryEntry] {
+        try HistoryEntry.entries(of: storage.history(), programs: programs)
     }
 }

@@ -57,6 +57,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         program: Program?,
         session: Program.Session,
         workout: FinishedWorkout,
+        catalog: ExerciseCatalog,
         recovery: RecoveryReport?,
         runs: [LoggedRun],
         measures: Measures
@@ -68,6 +69,7 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
                 session: session,
                 record: record,
                 histories: workout.histories,
+                catalog: catalog,
                 measures: measures)
         else { return nil }
         title = record.day.weekdayMonthAndDay
@@ -75,7 +77,13 @@ public nonisolated struct SessionDetailPage: Equatable, Sendable {
         cardio = runs.map { CardioLine($0, measures: measures) }
         thatDay = recovery.map { ThatDay($0, on: record.day) } ?? (runs.isEmpty ? nil : .undated)
         let live = LiveWorkout(
-            program: program, session: session, record: record, maxes: [:], histories: workout.histories)
+            program: program,
+            session: session,
+            record: record,
+            maxes: [:],
+            histories: workout.histories,
+            catalog: catalog
+        )
         note = record.notes.read(nil)
         let started = live.exercises.filter(\.isStarted)
         exercises = started.map {

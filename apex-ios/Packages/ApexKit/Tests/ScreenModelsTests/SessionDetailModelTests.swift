@@ -117,7 +117,7 @@ struct SessionDetailModelTests {
     @Test func aFailedReadIsAFailureNotAnEmptyPage() throws {
         let id = try done()
         let model = SessionDetailModel(
-            id: id, storage: FailingStorage(fixture.store, failsReads: true), programs: Program.samples)
+            id: id, storage: FailingStorage(fixture.store, failsReads: true), catalog: .samples)
 
         guard case .failed = model.page else {
             Issue.record("expected a failure, got \(model.page)")
@@ -156,7 +156,7 @@ struct SessionDetailModelTests {
     @Test func aFailedDeleteIsSaidAndThePageStays() throws {
         let id = try done()
         let model = SessionDetailModel(
-            id: id, storage: FailingStorage(fixture.store, failsWrites: true), programs: Program.samples)
+            id: id, storage: FailingStorage(fixture.store, failsWrites: true), catalog: .samples)
         var left = 0
         model.leave = { left += 1 }
 

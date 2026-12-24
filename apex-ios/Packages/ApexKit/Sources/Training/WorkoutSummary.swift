@@ -59,13 +59,19 @@ public struct WorkoutSummary: Equatable, Sendable {
     }
 
     /// The summary of `record`, finished, of `session` of `program` (nil: without one). Its PRs are judged against `histories`: what
-    /// each exercise had done before this workout. Nil for a workout in progress.
+    /// each exercise had done before this workout; `catalog` names its exercises as Ben edited them. Nil for a
+    /// workout in progress.
     public init?(
-        program: Program?, session: Program.Session, record: WorkoutRecord, histories: [Exercise.ID: LiftHistory]
+        program: Program?,
+        session: Program.Session,
+        record: WorkoutRecord,
+        histories: [Exercise.ID: LiftHistory],
+        catalog: ExerciseCatalog = .unedited
     ) {
         guard let minutes = record.minutes else { return nil }
         // The live workout's own rows and tags: what was planned, what was logged, which set is each PR.
-        let workout = LiveWorkout(program: program, session: session, record: record, maxes: [:], histories: histories)
+        let workout = LiveWorkout(
+            program: program, session: session, record: record, maxes: [:], histories: histories, catalog: catalog)
         let rows = workout.exercises.flatMap(\.rows)
         self.minutes = minutes
         records = workout.exercises.compactMap { entry in

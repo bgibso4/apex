@@ -18,6 +18,10 @@ public struct ExerciseCatalog: Equatable, Sendable {
     /// Each built-in exercise Ben edited, as he saved it: what he picked of how it is counted and its weight.
     private let edited: [Exercise.ID: ExerciseFields]
 
+    /// The app's programs and the library as the code writes them, with nothing Ben added or edited: what a
+    /// screen not handed the app's catalogue reads.
+    public static let unedited = Self(programs: Program.builtIn, stored: StoredExercises())
+
     public init(programs: [Program], stored: StoredExercises) {
         self.programs = programs.map { program in
             program.replacingExercises { exercise in stored.edited[exercise.id].map(exercise.edited(by:)) ?? exercise }

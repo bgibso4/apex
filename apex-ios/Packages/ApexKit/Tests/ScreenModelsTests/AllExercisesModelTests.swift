@@ -27,12 +27,12 @@ struct AllExercisesModelTests: ProgressTesting {
         try #require(rows(model).first { $0.id == id })
     }
 
-    @Test func everyExerciseOfTheProgramsIsListedAToZUnderItsLetter() throws {
+    @Test func everyExerciseOfTheLibraryAndTheProgramsIsListedAToZUnderItsLetter() throws {
         let model = model()
         let names = rows(model).map(\.name)
         let programs = Set(Program.samples.flatMap { $0.sessions.flatMap(\.exercises).map(\.exercise.id) })
 
-        #expect(Set(rows(model).map(\.id)) == programs)
+        #expect(Set(rows(model).map(\.id)) == programs.union(ExerciseLibrary.all.map(\.id)))
         #expect(
             names.filter { $0.first?.isLetter == true }
                 == names.filter { $0.first?.isLetter == true }

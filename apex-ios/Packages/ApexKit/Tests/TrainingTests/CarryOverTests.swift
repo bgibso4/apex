@@ -162,7 +162,7 @@ struct CarryOverTests {
                 Self.set(1),
                 Self.set(2, status: "pending", loggedAt: nil),
                 Self.set(3, status: "skipped", loggedAt: nil),
-                Self.set(1, exercise: "sled_push"),
+                Self.set(1, exercise: "zottman_curls"),
                 Self.set(1, exercise: "lying_leg_curl", rpe: 5),
                 Self.set(1, session: "of-v2"),
                 Self.set(1, session: "saturday"),
@@ -255,11 +255,7 @@ struct CarryOverTests {
     }
 
     @Test func everyOldIDNamesSomethingThisBuildHas() {
-        let exercises = Set(
-            Program.builtIn.flatMap {
-                $0.sessions.flatMap(\.exercises).map(\.exercise.id) + $0.mainLifts.map(\.lift.id)
-            })
-        #expect(Set(OldIDs.exercises.values).isSubset(of: exercises))
+        #expect(Set(OldIDs.exercises.values).isSubset(of: ExerciseLibrary.all.map(\.id)))
         let programs = Set(Program.builtIn.map(\.id))
         #expect(Set(OldIDs.programs.values).isSubset(of: programs))
         #expect(Set(OldIDs.programNames.values).isSubset(of: programs))

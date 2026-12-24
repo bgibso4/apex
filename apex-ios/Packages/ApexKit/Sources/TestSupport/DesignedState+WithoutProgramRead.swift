@@ -84,7 +84,7 @@ extension DesignedState {
     /// Finished 1 h 23 m in, unless it is left open for Finish.
     private static func hotelWorkout(in store: Store, at start: Date, finished: Bool) throws {
         try store.startWorkoutWithoutProgram(at: start, in: .gmt)
-        let landmine = try store.add(ExerciseFields(name: "Landmine Press"))
+        let landmine: Exercise.ID = "landmine-press"
         let lifts = [
             Lift(id: "bench-press", sets: 4, values: SetValues(pounds: 135, reps: 5), rpe: 9),
             Lift(id: landmine, sets: 3, values: SetValues(pounds: 45, reps: 8), rpe: 7),

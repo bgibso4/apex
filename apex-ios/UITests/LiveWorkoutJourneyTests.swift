@@ -157,8 +157,8 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let search = app.textFields["picker.search"]
         XCTAssertTrue(search.appears(within: 10), failure(in: app, "The Swap sheet did not open"))
         pickReason("Machine busy", from: "Add reason", in: app)
-        let landmine = app.buttons["picker.suggested.landmine-explosive-row"]
-        XCTAssertTrue(landmine.appears(within: 5), failure(in: app, "Suggested does not list Landmine Explosive Row"))
+        let chinUp = app.buttons["picker.suggested.chin-up"]
+        XCTAssertTrue(chinUp.appears(within: 5), failure(in: app, "Suggested does not list Chin-up"))
 
         search.tap()
         let keyboard = app.keyboards.firstMatch
@@ -168,35 +168,35 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         search.typeText("Hammer Row")
         XCTAssertTrue(
             app.buttons["picker.row.hammer-row"].appears(within: 5), failure(in: app, "The search did not find it"))
-        XCTAssertFalse(landmine.exists, failure(in: app, "Suggested still shows while he types"))
+        XCTAssertFalse(chinUp.exists, failure(in: app, "Suggested still shows while he types"))
         app.buttons["Close"].tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "✕ did not close the sheet with the keys up"))
 
         // ✕ keeps nothing: Swap again opens on Suggested, its pill asking for a reason.
         app.buttons["live.swap.barbell-row"].tap()
         XCTAssertTrue(
-            app.buttons["picker.suggested.hammer-row"].appears(within: 5),
+            app.buttons["picker.suggested.bent-over-row-smith-machine"].appears(within: 5),
             failure(in: app, "Swap did not open on Suggested again"))
         XCTAssertTrue(app.buttons["Add reason"].exists, failure(in: app, "The reason was kept through ✕"))
     }
 
     /// Swap's Suggested rows take their touches with the keys down and up, and the reason goes with the swap onto the
-    /// card. On the live demo's Swap sheet over Barbell Row (`live.swap`): Hammer Row's Suggested row tapped with the
-    /// keys down, then Undo swap; Swap again, Machine busy picked with the keys up and Landmine Explosive Row's
-    /// Suggested row tapped with them up.
+    /// card. On the live demo's Swap sheet over Barbell Row (`live.swap`): Bent-Over Row (Smith Machine)'s Suggested
+    /// row tapped with the keys down, then Undo swap; Swap again, Machine busy picked with the keys up and Chin-up's
+    /// Suggested row, which only Machine busy brings in, tapped with them up.
     func testSwapsSuggestedRowsTakeTheirTouchesWithTheKeysUpOrDown() {
         let app = launchApp(["-State", "live.swap"])
         let search = app.textFields["picker.search"]
         XCTAssertTrue(search.appears(within: 10), failure(in: app, "The Swap sheet did not open"))
 
         // A Suggested row with the keys down: no reason, so the card says only what it stands in for.
-        let hammer = app.buttons["picker.suggested.hammer-row"]
-        XCTAssertTrue(hammer.appears(within: 5), failure(in: app, "Swap did not open on Suggested"))
-        hammer.tap()
+        let smithRow = app.buttons["picker.suggested.bent-over-row-smith-machine"]
+        XCTAssertTrue(smithRow.appears(within: 5), failure(in: app, "Swap did not open on Suggested"))
+        smithRow.tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "The Suggested row did not swap"))
         XCTAssertTrue(
             app.staticTexts["for Barbell Row"].appears(within: 5), failure(in: app, "The card does not say for what"))
-        app.buttons["live.swap.hammer-row"].tap()
+        app.buttons["live.swap.bent-over-row-smith-machine"].tap()
 
         // This time the reason that reaches the card is picked, and the Suggested row tapped, with the keys up.
         let swap = app.buttons["live.swap.barbell-row"]
@@ -207,10 +207,10 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.appears(within: 5), failure(in: app, "The search did not bring up its keys"))
         pickReason("Machine busy", from: "Add reason", in: app)
-        let landmine = app.buttons["picker.suggested.landmine-explosive-row"]
-        XCTAssertTrue(landmine.appears(within: 5), failure(in: app, "Suggested does not list it for Machine busy"))
+        let chinUp = app.buttons["picker.suggested.chin-up"]
+        XCTAssertTrue(chinUp.appears(within: 5), failure(in: app, "Suggested does not list it for Machine busy"))
         XCTAssertTrue(keyboard.exists, failure(in: app, "The keys were not up as the row was tapped"))
-        landmine.tap()
+        chinUp.tap()
         XCTAssertTrue(search.disappears(within: 5), failure(in: app, "The row did not swap with the keys up"))
         XCTAssertTrue(
             app.staticTexts["for Barbell Row · Machine busy"].appears(within: 5),

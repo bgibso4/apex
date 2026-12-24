@@ -123,7 +123,9 @@ struct LiveWorkoutSwapTests {
         live.finishAsItIs()
         let complete = try #require(app.workout.complete)
         #expect(
-            complete.swapped == [WorkoutComplete.NameRow(name: "Lat Pulldown", line: "for Barbell Row · Machine busy")])
+            complete.swapped == [
+                WorkoutComplete.NameRow(name: "Lat Pulldown (Cable)", line: "for Barbell Row · Machine busy")
+            ])
     }
 
     @Test func addPicksARowThenPlacesItNext() throws {
@@ -224,8 +226,8 @@ struct LiveWorkoutSwapTests {
         live.finishAsItIs()
 
         let complete = try #require(app.workout.complete)
-        #expect(complete.added == [WorkoutComplete.NameRow(name: "Face Pulls", line: "3 sets")])
-        #expect(complete.swapped == [WorkoutComplete.NameRow(name: "Lat Pulldown", line: "for Barbell Row")])
+        #expect(complete.added == [WorkoutComplete.NameRow(name: "Face Pull", line: "3 sets")])
+        #expect(complete.swapped == [WorkoutComplete.NameRow(name: "Lat Pulldown (Cable)", line: "for Barbell Row")])
     }
 
     @Test func theBinTakesAnAddedExerciseOutAtTheTick() throws {

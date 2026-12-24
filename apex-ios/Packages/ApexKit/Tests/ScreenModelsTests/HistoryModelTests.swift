@@ -197,7 +197,7 @@ struct HistoryModelTests {
 
         model.query = "pulldown"
         #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
-        model.query = "face pulls"
+        model.query = "face pull"
         #expect(try rows(model).map(\.title) == ["Upper Strength · Heavy Pull"])
     }
 

@@ -225,4 +225,15 @@ struct LiveWorkoutChangeTests {
         #expect(try entry(live, "dumbbell-row").rows.count == 1)
         #expect(try entry(live, "sled").rows.count == 4)
     }
+
+    /// A built-in of the library that no program holds (Landmine Press) is known by its id alone, added or swapped
+    /// in: the store keeps no row for it, so nothing comes with the change.
+    @Test func aLibraryExerciseNoProgramHoldsIsAddedAndSwappedIn() throws {
+        let live = workout([
+            WorkoutChange(exerciseID: "landmine-press", replaces: nil),
+            WorkoutChange(exerciseID: "chin-up", replaces: "row"),
+        ])
+        #expect(try entry(live, "landmine-press").planned.exercise.name == "Landmine Press")
+        #expect(try entry(live, "chin-up").planned.exercise.name == "Chin-up")
+    }
 }

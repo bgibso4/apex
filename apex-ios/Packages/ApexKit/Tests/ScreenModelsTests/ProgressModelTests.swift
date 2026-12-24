@@ -308,6 +308,14 @@ struct ProgressModelTests: ProgressTesting {
         #expect(page.exercises.hasSuffix("exercises · history, records, how-to"))
     }
 
+    /// The row into All exercises counts every built-in it lists: the library of 171 and what the programs hold.
+    @Test func theExercisesRowCountsTheWholeLibrary() throws {
+        let page = try page(model())
+        let builtIn = ExerciseCatalog(programs: Program.samples, stored: StoredExercises()).exercises.count
+        #expect(builtIn >= 171)
+        #expect(page.exercises == "\(builtIn) exercises · history, records, how-to")
+    }
+
     @Test func aReadThatFailsIsShownAsAFailure() throws {
         let storage = FailingStorage(fixture.store)
         storage.failsHistoryRead = true

@@ -47,8 +47,8 @@ struct LivePickerNewExerciseTests {
 
     @Test func aSearchWithNoMatchOffersTheTypedName() throws {
         let live = try adding()
-        try typed("  Landmine Press ", in: live)
-        #expect(live.picker?.newExerciseName == "Landmine Press")
+        try typed("  Viking Press ", in: live)
+        #expect(live.picker?.newExerciseName == "Viking Press")
     }
 
     @Test func aSearchWithAMatchOffersNothing() throws {
@@ -75,31 +75,31 @@ struct LivePickerNewExerciseTests {
     @Test func swapOffersItToo() throws {
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
-        try typed("Landmine Press", in: live)
-        #expect(live.picker?.newExerciseName == "Landmine Press")
+        try typed("Viking Press", in: live)
+        #expect(live.picker?.newExerciseName == "Viking Press")
     }
 
     /// Archived exercises are left out of the list, so an archived one's name offers the row; the form then asks.
     @Test func anArchivedNameOffersTheRow() throws {
         try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
         let live = try adding()
-        try typed("Face Pulls", in: live)
-        #expect(live.picker?.newExerciseName == "Face Pulls")
+        try typed("Face Pull", in: live)
+        #expect(live.picker?.newExerciseName == "Face Pull")
     }
 
     // MARK: - The form
 
     @Test func theFormStartsWithTheTypedNameAndCanBeKeptAtOnce() throws {
         let live = try adding()
-        let form = try form(typing: "Landmine Press ", in: live)
-        #expect(form.draft.name == "Landmine Press")
+        let form = try form(typing: "Viking Press ", in: live)
+        #expect(form.draft.name == "Viking Press")
         #expect(form.draft.canSave)
     }
 
     @Test func madeFromAddItIsPickedFirstAndTaggedNew() throws {
         let live = try adding()
-        try form(typing: "Landmine Press", in: live).save()
-        let id = try #require(try stored(named: "Landmine Press"))
+        try form(typing: "Viking Press", in: live).save()
+        let id = try #require(try stored(named: "Viking Press"))
 
         #expect(live.newExercise == nil)
         let picker = try #require(live.picker)
@@ -114,8 +114,8 @@ struct LivePickerNewExerciseTests {
     /// A never-done exercise arrives as any never-done add does: three sets to fill in, in a program's workout.
     @Test func madeThenPlacedItJoinsTheWorkout() throws {
         let live = try adding()
-        try form(typing: "Landmine Press", in: live).save()
-        let id = try #require(try stored(named: "Landmine Press"))
+        try form(typing: "Viking Press", in: live).save()
+        let id = try #require(try stored(named: "Viking Press"))
         live.addPicked(next: false)
 
         #expect(live.picker == nil)
@@ -131,7 +131,7 @@ struct LivePickerNewExerciseTests {
         picker.filter = ExerciseFilter(bodyPart: .chest)
         picker.order = .mostDone
         live.changePicker(picker)
-        try form(typing: "Landmine Press", in: live).save()
+        try form(typing: "Viking Press", in: live).save()
 
         #expect(live.picker?.filter == ExerciseFilter(bodyPart: .chest))
         #expect(live.picker?.order == .mostDone)
@@ -141,8 +141,8 @@ struct LivePickerNewExerciseTests {
     @Test func madeFromSwapItSwapsAtOnce() throws {
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
-        try form(typing: "Landmine Press", in: live).save()
-        let id = try #require(try stored(named: "Landmine Press"))
+        try form(typing: "Viking Press", in: live).save()
+        let id = try #require(try stored(named: "Viking Press"))
 
         #expect(live.picker == nil && live.newExercise == nil)
         #expect(live.workout.exercises[1].exercise.id == id)
@@ -157,7 +157,7 @@ struct LivePickerNewExerciseTests {
         var picker = try #require(live.picker)
         picker.pickReason(.noEquipment)
         live.changePicker(picker)
-        try form(typing: "Landmine Press", in: live).save()
+        try form(typing: "Viking Press", in: live).save()
 
         #expect(live.workout.exercises[1].swapReason == .noEquipment)
         #expect(try fixture.store.openWorkout()?.changes.first?.reason == .noEquipment)
@@ -165,7 +165,7 @@ struct LivePickerNewExerciseTests {
 
     @Test func aMatchTappedPicksTheOneThatExists() throws {
         let live = try adding()
-        let form = try form(typing: "Landmine Press", in: live)
+        let form = try form(typing: "Viking Press", in: live)
         form.draft.name = "Lat Pull"
         form.openMatch("lat-pulldown")
 
@@ -177,8 +177,8 @@ struct LivePickerNewExerciseTests {
 
     @Test func theDuplicateAlertsOpenPicksTheOneThatExists() throws {
         let live = try adding()
-        let form = try form(typing: "Landmine Press", in: live)
-        form.draft.name = "lat pulldown"
+        let form = try form(typing: "Viking Press", in: live)
+        form.draft.name = "lat pulldown (cable)"
         form.save()
         let duplicate = try #require(form.duplicate)
         form.keepDuplicate(duplicate)
@@ -191,7 +191,7 @@ struct LivePickerNewExerciseTests {
     @Test func anArchivedTwinUnarchivedIsPicked() throws {
         try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
         let live = try adding()
-        let form = try form(typing: "Face Pulls", in: live)
+        let form = try form(typing: "Face Pull", in: live)
         form.save()
         let duplicate = try #require(form.duplicate)
         #expect(duplicate.isArchived)
@@ -207,7 +207,7 @@ struct LivePickerNewExerciseTests {
     @Test func fromSwapAMatchInTheWorkoutSwapsNothing() throws {
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
-        let form = try form(typing: "Landmine Press", in: live)
+        let form = try form(typing: "Viking Press", in: live)
         form.openMatch("hammer-curl")
 
         #expect(live.picker != nil && live.newExercise == nil)
@@ -220,7 +220,7 @@ struct LivePickerNewExerciseTests {
     @Test func anArchivedMatchTappedIsUnarchivedAndPicked() throws {
         try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
         let live = try adding()
-        try form(typing: "Face Pulls", in: live).openMatch("face-pulls")
+        try form(typing: "Face Pull", in: live).openMatch("face-pulls")
 
         #expect(try fixture.store.exercises().archived["face-pulls"] == nil)
         #expect(live.picker?.picked == "face-pulls")
@@ -231,7 +231,7 @@ struct LivePickerNewExerciseTests {
         try fixture.store.archive("face-pulls", on: try #require(Day(iso: "2026-08-19")))
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
-        try form(typing: "Face Pulls", in: live).openMatch("face-pulls")
+        try form(typing: "Face Pull", in: live).openMatch("face-pulls")
 
         #expect(try fixture.store.exercises().archived["face-pulls"] == nil)
         #expect(live.workout.exercises[1].exercise.id == "face-pulls")
@@ -243,7 +243,7 @@ struct LivePickerNewExerciseTests {
         var picker = try #require(live.picker)
         picker.filter = ExerciseFilter(bodyPart: .chest)
         live.changePicker(picker)
-        try form(typing: "Landmine Press", in: live).openMatch("lat-pulldown")
+        try form(typing: "Viking Press", in: live).openMatch("lat-pulldown")
 
         let first = try #require(rows(live).first)
         #expect(first.id == "lat-pulldown" && first.isPicked && !first.isNew)
@@ -252,7 +252,7 @@ struct LivePickerNewExerciseTests {
     /// One already in today's workout comes back first, dimmed, and nothing is picked.
     @Test func aMatchInTheWorkoutIsShownAndNotPicked() throws {
         let live = try adding()
-        try form(typing: "Landmine Press", in: live).openMatch("barbell-row")
+        try form(typing: "Viking Press", in: live).openMatch("barbell-row")
 
         #expect(live.picker?.picked == nil)
         let first = try #require(rows(live).first)
@@ -262,7 +262,7 @@ struct LivePickerNewExerciseTests {
     /// The one just made passes the filter, never the search: a later search that finds nothing offers the row again.
     @Test func aLaterSearchStillOffersTheRow() throws {
         let live = try adding()
-        try form(typing: "Landmine Press", in: live).save()
+        try form(typing: "Viking Press", in: live).save()
         try typed("Squat", in: live)
         #expect(!rows(live).contains { $0.isNew })
         try typed("Zercher Carry", in: live)
@@ -273,7 +273,7 @@ struct LivePickerNewExerciseTests {
     @Test func aReadThatFailsAfterTheWriteClosesTheSheet() throws {
         let failing = FailingStorage(fixture.store)
         let live = try adding(failing)
-        let form = try form(typing: "Landmine Press", in: live)
+        let form = try form(typing: "Viking Press", in: live)
         failing.failsReads = true
         form.save()
 
@@ -283,22 +283,22 @@ struct LivePickerNewExerciseTests {
 
     @Test func backKeepsTheSearchAndPicksNothing() throws {
         let live = try adding()
-        _ = try form(typing: "Landmine Press", in: live)
+        _ = try form(typing: "Viking Press", in: live)
         live.closeNewExercise()
 
         #expect(live.newExercise == nil)
-        #expect(live.picker?.search == "Landmine Press")
+        #expect(live.picker?.search == "Viking Press")
         #expect(live.picker?.picked == nil)
-        #expect(try stored(named: "Landmine Press") == nil)
+        #expect(try stored(named: "Viking Press") == nil)
     }
 
     @Test func closingTheSheetOnTheFormMakesNothing() throws {
         let live = try adding()
-        _ = try form(typing: "Landmine Press", in: live)
+        _ = try form(typing: "Viking Press", in: live)
         live.closePicker()
 
         #expect(live.picker == nil && live.newExercise == nil)
-        #expect(try stored(named: "Landmine Press") == nil)
+        #expect(try stored(named: "Viking Press") == nil)
         live.openAdd()
         #expect(live.newExercise == nil)
     }
@@ -306,7 +306,7 @@ struct LivePickerNewExerciseTests {
     @Test func aWriteThatFailsKeepsTheFormAndSaysSo() throws {
         let failing = FailingStorage(fixture.store)
         let live = try adding(failing)
-        let form = try form(typing: "Landmine Press", in: live)
+        let form = try form(typing: "Viking Press", in: live)
         failing.failsWrites = true
         form.save()
 
@@ -321,7 +321,7 @@ struct LivePickerNewExerciseTests {
         let (_, live) = try fixture.started()
         live.swapTapped("barbell-row")
         let leaving = try #require(live.picker)
-        try form(typing: "Landmine Press", in: live).save()
+        try form(typing: "Viking Press", in: live).save()
         live.changePicker(leaving)
 
         #expect(live.picker == nil && live.newExercise == nil)

@@ -91,7 +91,7 @@ struct ExercisePickerTests {
             let names = rows(picker).map(\.name)
             #expect(!names.isEmpty)
             #expect(names.contains("Bench Press"))
-            #expect(!names.contains("Lat Pulldown"))
+            #expect(!names.contains("Lat Pulldown (Cable)"))
         }
         picker.order = .recent
         #expect(picker.list.first?.label == "All chest")
@@ -239,14 +239,19 @@ struct ExercisePickerTests {
         let rows = picker.suggested.map { [$0.id, $0.name, $0.why, $0.last, $0.when ?? "–"] }
         #expect(
             rows == [
-                ["lat-pulldown", "Lat Pulldown", "Same muscles · cable", "100 lb × 10", "2 weeks ago"],
+                ["lat-pulldown", "Lat Pulldown (Cable)", "Same muscles · cable", "100 lb × 10", "2 weeks ago"],
+                [
+                    "bent-over-row-smith-machine", "Bent-Over Row (Smith Machine)", "Same muscles · smith machine",
+                    "Never done", "–",
+                ],
+                ["chin-up", "Chin-up", "Same muscles · nothing needed", "Never done", "–"],
                 ["hammer-row", "Hammer Row", "Same muscles · machine", "Never done", "–"],
-                ["landmine-explosive-row", "Landmine Explosive Row", "Same muscles", "Never done", "–"],
             ])
         #expect(!picker.list.flatMap(\.rows).isEmpty)
 
         picker.pickReason(.machineBusy)
-        #expect(picker.suggested.map(\.id) == ["lat-pulldown", "landmine-explosive-row", "hammer-row"])
+        #expect(
+            picker.suggested.map(\.id) == ["lat-pulldown", "bent-over-row-smith-machine", "chin-up", "inverted-row"])
 
         picker.search = "row"
         #expect(picker.suggested.isEmpty)

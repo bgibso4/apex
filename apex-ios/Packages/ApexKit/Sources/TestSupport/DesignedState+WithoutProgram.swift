@@ -21,7 +21,7 @@ extension DesignedState {
             try Self.otherLifts(in: store, before: started)
             try store.startWorkoutWithoutProgram(at: started, in: .gmt)
             guard self == .liveWithoutProgramExercises else { return }
-            let landmine = try store.add(ExerciseFields(name: "Landmine Press"))
+            let landmine: Exercise.ID = "landmine-press"
             try store.addToWorkout("bench-press", plan: .init(sets: 3, kind: .reps, amount: 5), order: nil)
             try store.addToWorkout(landmine, plan: .init(last: nil, neverDone: 1), order: nil)
             // Written in one millisecond, the adds would tie on their time and fall in a random order: the order is

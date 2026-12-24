@@ -116,7 +116,7 @@ struct CarryOverWithoutProgramTests {
     /// An exercise APEX does not have, logged only in such a workout, goes to the library as any other.
     @Test func anExerciseAPEXLacksIsAddedToTheLibrary() throws {
         var old = Self.v2()
-        old.sets = [Rows.set(1, session: "v2-1", exercise: "sled_push", rpe: nil)]
+        old.sets = [Rows.set(1, session: "v2-1", exercise: "zottman_curls", rpe: nil)]
 
         let carried = CarryOver(old, zone: Rows.zone, newID: { "made" })
 

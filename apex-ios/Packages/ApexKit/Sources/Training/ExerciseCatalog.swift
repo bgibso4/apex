@@ -1,15 +1,16 @@
 import Core
 
-/// Every exercise the app knows: each exercise the app's programs hold (code), once, and each one Ben added
-/// (storage), with the day each archived one was archived (plan 2026-12-02-all-exercises, rules 1, 2 and 7), and
-/// each built-in one as Ben edited it (plan 2026-12-02-exercise-detail, PR 5). It is the one place an edit is laid
+/// Every exercise the app knows: each of the library's (code, `ExerciseLibrary`) and of the app's programs, once, and
+/// each one Ben added (storage), with the day each archived one was archived (plan 2026-12-02-all-exercises, rules 1,
+/// 2 and 7), and each built-in one as Ben edited it (plan 2026-12-02-exercise-detail, PR 5). It is the one place an edit is laid
 /// over the programs: everything that names or classifies an exercise reads `programs` or `exercises` from here.
 /// An archived exercise keeps its history; it is only left out of what lists exercises to pick or browse
 /// (`archivedOn(_:)` is nil for the rest).
 public struct ExerciseCatalog: Equatable, Sendable {
     /// The app's programs with every exercise as Ben edited it.
     public let programs: [Program]
-    /// The built-in exercises in the order the programs first hold them, edited, then the added ones.
+    /// The built-in exercises, edited: the library's in its order, then any a program holds that it lacks (a test's
+    /// own program); then the added ones.
     public let exercises: [Exercise]
     private let archived: [Exercise.ID: Day]
     /// Each built-in exercise as the app's code writes it, before Ben's edit.
@@ -21,15 +22,14 @@ public struct ExerciseCatalog: Equatable, Sendable {
         self.programs = programs.map { program in
             program.replacingExercises { exercise in stored.edited[exercise.id].map(exercise.edited(by:)) ?? exercise }
         }
+        let held = programs.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise)
         var seen = Set<Exercise.ID>()
-        let builtIn = self.programs.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise).filter {
-            seen.insert($0.id).inserted
-        }
-        exercises = builtIn + stored.added.filter { seen.insert($0.id).inserted }
+        let written = (ExerciseLibrary.all + held).filter { seen.insert($0.id).inserted }
+        exercises =
+            written.map { exercise in stored.edited[exercise.id].map(exercise.edited(by:)) ?? exercise }
+            + stored.added.filter { seen.insert($0.id).inserted }
         archived = stored.archived
-        library = Dictionary(
-            programs.flatMap { $0.sessions.flatMap(\.exercises) }.map { ($0.exercise.id, $0.exercise) }
-        ) { first, _ in first }
+        library = Dictionary(uniqueKeysWithValues: written.map { ($0.id, $0) })
         edited = stored.edited
     }
 

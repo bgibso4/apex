@@ -41,11 +41,11 @@ struct LiveWorkoutReplaceTests {
         let live = try added("lat-pulldown")
         live.swapTapped("lat-pulldown")
         var picker = try #require(live.picker)
-        picker.search = "Landmine Press"
+        picker.search = "Viking Press"
         live.changePicker(picker)
         live.newExerciseTapped()
         try #require(live.newExercise).save()
-        let id = try #require(try fixture.store.exercises().added.first { $0.name == "Landmine Press" }?.id)
+        let id = try #require(try fixture.store.exercises().added.first { $0.name == "Viking Press" }?.id)
 
         #expect(live.picker == nil && live.newExercise == nil)
         let ids = live.workout.exercises.map(\.exercise.id)
@@ -64,7 +64,7 @@ struct LiveWorkoutReplaceTests {
         live.addPicked(next: false)
 
         live.swapTapped("lat-pulldown")
-        #expect(live.picker?.line == "Lat Pulldown leaves this workout")
+        #expect(live.picker?.line == "Lat Pulldown (Cable) leaves this workout")
         #expect(live.picker?.takesReason == false)
         live.pickRow("hammer-row")
 

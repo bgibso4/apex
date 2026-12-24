@@ -59,7 +59,9 @@ struct ExercisePropertiesTests {
     ]
 
     private static var builtIn: [Exercise] {
-        ExerciseCatalog(programs: Program.builtIn, stored: StoredExercises()).exercises
+        let held = Program.builtIn.flatMap { $0.sessions.flatMap(\.exercises) }.map(\.exercise)
+        var seen = Set<Exercise.ID>()
+        return held.filter { seen.insert($0.id).inserted }
     }
 
     @Test func theTableHoldsEveryBuiltInExerciseAndNoOther() {
